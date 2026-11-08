@@ -26,6 +26,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -34,6 +35,9 @@ use Illuminate\View\View;
 
 class ProductController extends Controller
 {
+    /** Nama sementara untuk draft yang belum diberi nama (sama dengan yang disembunyikan di form). */
+    private const DRAFT_NAME = 'Draft tanpa judul';
+
     public function __construct(
         private ImageWatermarkService $watermark,
         private ImageOptimizerService $optimizer,
@@ -101,12 +105,21 @@ class ProductController extends Controller
         $data['is_active'] = $request->boolean('is_active');
 
         // Produk variable boleh tanpa SKU/harga/berat di level produk (diisi per varian).
-        if (($data['type'] ?? null) === Product::TYPE_VARIABLE && blank($data['sku'] ?? null)) {
-            $data['sku'] = 'VAR-'.strtoupper(Str::random(8));
+        if (($data['type'] ?? null) === Product::TYPE_VARIABLE) {
+            if (blank($data['sku'] ?? null)) {
+                $data['sku'] = 'VAR-'.strtoupper(Str::random(8));
+            }
+            // 0 = belum diisi; harga sebenarnya ada di tiap varian.
+            $data['price_rmb'] = $data['price_rmb'] ?? 0;
         }
 
-        $data['slug'] = blank($data['slug'] ?? null)
-            ? Str::slug($data['name']).'-'.Str::random(4)
+        if (blank($data['name'] ?? null)) {
+            $data['name'] = self::DRAFT_NAME;
+        }
+
+        // Slug otomatis dari nama (atau diketik manual); selalu dibuat unik.
+        $data['slug'] = (blank($data['slug'] ?? null) || $request->boolean('slug_auto'))
+            ? $this->uniqueSlug(($data['slug'] ?? null) ?: $data['name'])
             : $data['slug'];
         $data = $this->processUploads($request, $data, null);
     
@@ -146,6 +159,16 @@ class ProductController extends Controller
         unset($data['variants'], $data['tags'], $data['attributes']);
         $data['is_active'] = $request->boolean('is_active');
 
+        // Draft boleh tanpa nama → pertahankan nama lama (bisa nama sementara).
+        if (blank($data['name'] ?? null)) {
+            unset($data['name']);
+        }
+
+        // Slug otomatis mengikuti nama baru; selalu dibuat unik.
+        if (blank($data['slug'] ?? null) || $request->boolean('slug_auto')) {
+            $data['slug'] = $this->uniqueSlug(($data['slug'] ?? null) ?: ($data['name'] ?? $product->name), $product);
+        }
+
         // Produk variable tidak mengirim SKU/harga/berat produk → jangan menimpa nilai lama dengan kosong.
         foreach (['sku', 'price_rmb', 'weight_gram'] as $key) {
             if (array_key_exists($key, $data) && blank($data[$key]) && filled($product->{$key})) {
@@ -166,6 +189,7 @@ class ProductController extends Controller
             $this->syncAttributes($request, $product);
             $this->syncVariants($request, $product);
         });
+        $this->fillSummaryPrice($product);
         $this->syncSplitBox($product);
         $blocked = $this->enforcePublishRules($product);
 
@@ -233,7 +257,7 @@ class ProductController extends Controller
             $variant = $product->variants()->create([
                 'name' => $name,
                 'sku' => ProductVariant::generateSku($product),
-                'price_rmb' => $product->price_rmb,
+                'price_rmb' => (float) $product->price_rmb > 0 ? $product->price_rmb : ($this->variantPriceNullable() ? null : 0),
                 'weight_gram' => $product->weight_gram,
                 'availability' => Product::AVAIL_TERSEDIA,
             ]);
@@ -385,6 +409,53 @@ class ProductController extends Controller
         }
     }
 
+    /** Slug unik: nama-produk, nama-produk-2, nama-produk-3, ... */
+    private function uniqueSlug(string $source, ?Product $ignore = null): string
+    {
+        $base = Str::slug($source) ?: 'produk';
+        $slug = $base;
+
+        for ($n = 2; Product::where('slug', $slug)->when($ignore, fn ($q) => $q->whereKeyNot($ignore->id))->exists(); $n++) {
+            $slug = $base.'-'.$n;
+        }
+
+        return $slug;
+    }
+
+    /** Apakah kolom product_variants.price_rmb boleh NULL (dibaca dari skema, di-cache per request). */
+    private function variantPriceNullable(): bool
+    {
+        return once(function (): bool {
+            try {
+                foreach (Schema::getColumns('product_variants') as $column) {
+                    if ($column['name'] === 'price_rmb') {
+                        return (bool) $column['nullable'];
+                    }
+                }
+            } catch (\Throwable) {
+                // skema tidak terbaca → anggap tidak boleh NULL (pakai 0)
+            }
+
+            return false;
+        });
+    }
+
+    /** Produk variable tanpa harga produk: isi sekali dengan harga varian terendah (cadangan agar tidak Rp0). */
+    private function fillSummaryPrice(Product $product): void
+    {
+        $product->refresh();
+
+        if ($product->type !== Product::TYPE_VARIABLE || (float) $product->price_rmb > 0) {
+            return;
+        }
+
+        $lowest = $product->variants()->where('price_rmb', '>', 0)->min('price_rmb');
+
+        if ($lowest !== null) {
+            $product->update(['price_rmb' => $lowest]);
+        }
+    }
+
     /**
      * Produk variable hanya boleh terbit bila punya varian dengan harga & berat.
      * Kalau belum memenuhi, produk dijadikan draft dan alasannya dikembalikan.
@@ -402,8 +473,11 @@ class ProductController extends Controller
         $reason = null;
         if ($variants->isEmpty()) {
             $reason = 'Produk variable belum punya varian.';
-        } elseif ($variants->contains(fn ($v) => blank($v->price_rmb ?? $product->price_rmb) || blank($v->weight_gram ?? $product->weight_gram))) {
-            $reason = 'Harga dan berat semua varian harus diisi.';
+        } elseif ($variants->contains(fn ($v) => (float) ($v->price_rmb ?? $product->price_rmb) <= 0)) {
+            $reason = 'Harga semua varian harus diisi.';
+        } elseif ((int) setting('default_weight_gram', 0) <= 0
+            && $variants->contains(fn ($v) => (int) ($v->weight_gram ?? $product->weight_gram) <= 0)) {
+            $reason = 'Berat semua varian harus diisi (default berat belum diset).';
         }
 
         if ($reason) {
