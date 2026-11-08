@@ -474,7 +474,8 @@
                         @endif
                         @if ($mainPath)
                             <img id="product-main-img" class="pp-img"
-                                 src="{{ Storage::url($mainPath) }}"
+                                 src="{{ \App\Services\Image\ImageOptimizerService::fullUrl($mainPath) }}"
+                                 data-full="{{ \App\Services\Image\ImageOptimizerService::fullUrl($mainPath) }}"
                                  alt="{{ $product->name }}"
                                  onclick="document.getElementById('product-lightbox').showModal()">
                             <div class="pp-zoom-lens">
@@ -489,7 +490,8 @@
                         <div class="pp-thumbs">
                             @foreach ($thumbs as $thumb)
                                 <button type="button" class="{{ $mainPath === $thumb['path'] ? 'is-on' : '' }}" title="{{ $thumb['label'] }}"
-                                        onclick="var u='{{ Storage::url($thumb['path']) }}';document.getElementById('product-main-img').src=u;document.getElementById('lightbox-img').src=u;">
+                                        data-full="{{ \App\Services\Image\ImageOptimizerService::fullUrl($thumb['path']) }}"
+                                        onclick="var u=this.dataset.full;document.getElementById('product-main-img').src=u;document.getElementById('product-main-img').dataset.full=u;document.getElementById('lightbox-img').src=u;">
                                     <img src="{{ \App\Services\Image\ImageOptimizerService::url($thumb['path'], 'thumb') }}" alt="{{ $thumb['label'] }}">
                                 </button>
                             @endforeach

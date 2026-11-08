@@ -95,6 +95,21 @@ class ImageOptimizerService
     }
 
     /**
+     * URL gambar full-res (file asli ter-watermark, tanpa -compressed/-thumb).
+     * Dipakai untuk zoom halaman produk supaya tetap tajam saat diperbesar.
+     */
+    public static function fullUrl(?string $relativePath): ?string
+    {
+        if (! $relativePath) {
+            return null;
+        }
+
+        // Versi optimasi (-compressed) boleh jadi lebih kecil/lebih ramah; zoom butuh
+        // piksel asli, jadi selalu arahkan ke file dasar (bukan varian).
+        return Storage::url($relativePath);
+    }
+
+    /**
      * Encode + tulis varian. PNG dikodeksi lewat GD langsung dengan compression level
      * dari quality — encodeByExtension tidak bisa: Format::encoder membuang opsi
      * `quality` untuk PngEncoder (parameternya hanya interlaced/indexed).
