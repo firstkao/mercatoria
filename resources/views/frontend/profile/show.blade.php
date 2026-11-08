@@ -9,7 +9,7 @@
 
         <div class="ac-head">
             <div>
-                <h1 class="ac-title">Dashboard</h1>
+                <h1 class="ac-title">Dashboard Pelanggan</h1>
                 <p class="ac-lead">Selamat datang, {{ $user->name }}</p>
                 <div class="ac-meta">
                     <x-user-badge :value="$stateBadge" type="state" />
@@ -142,7 +142,7 @@
                         <li><span class="ac-num">5.</span> <span><b>Kuota Akun Baru</b> — Kamu punya kuota melihat 10 detail produk.</span></li>
                     </ol>
                     <div class="ac-modal-actions">
-                        <a href="{{ route('page.cara-belanja') }}" class="ac-btn is-ghost is-sm">Baca Selengkapnya</a>
+                        <a href="{{ route('page.cara-belanja') }}" id="tour-read" class="ac-btn is-ghost is-sm">Baca Selengkapnya</a>
                         <form method="POST" action="{{ route('profile.tour-seen') }}">
                             @csrf
                             <button type="submit" class="ac-btn is-sm">Mengerti</button>
@@ -154,6 +154,16 @@
                 (function () {
                     var modal = document.getElementById('tour-modal');
                     if (modal && typeof modal.showModal === 'function') modal.showModal();
+
+                    // "Baca Selengkapnya" juga menandai tour sudah dilihat (sebelumnya hanya link biasa).
+                    var read = document.getElementById('tour-read');
+                    if (read) {
+                        read.addEventListener('click', function () {
+                            var fd = new FormData();
+                            fd.append('_token', '{{ csrf_token() }}');
+                            if (navigator.sendBeacon) navigator.sendBeacon('{{ route('profile.tour-seen') }}', fd);
+                        });
+                    }
                 })();
             </script>
         @endif
