@@ -88,6 +88,8 @@
     .pf-attr { margin-bottom: 14px; border: 1px solid #ddd; background: #fff; }
     .pf-attr-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #ddd; background: #fbfbfb; }
     .pf-attr-top .pf-input { flex: 1 1 160px; max-width: 240px; }
+    .pf-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #555; cursor: pointer; }
+    .pf-check input { width: 15px; height: 15px; margin: 0; accent-color: #26222f; }
     .pf-attr-b { padding: 14px; }
     .pf-vals { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .pf-val { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 4px 0 8px; border: 1px solid #ddd; background: #f7f7f7; }
@@ -111,6 +113,7 @@
     .var-table tbody tr:last-child td { border-bottom: 0; }
     .var-table .pf-input, .var-table .pf-select { height: 32px; font-size: 13px; line-height: 30px; }
     .var-table input[type="checkbox"] { width: 15px; height: 15px; accent-color: #26222f; }
+    .var-table .is-missing { border-color: #c62828; }
     .pf-empty { padding: 36px 20px; border: 1px dashed #ccc; text-align: center; color: #888; }
 
     /* Sidebar */
@@ -118,19 +121,29 @@
     .pf-side-sec { padding: 16px 18px; border-bottom: 1px solid #ddd; }
     .pf-side-sec:last-child { border-bottom: 0; }
     .pf-side-label { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #888; }
+    .pf-side-label + .pf-select, .pf-side-label + .pf-input { margin-bottom: 0; }
+    .pf-side-gap { margin-top: 14px; }
     .pf-tag { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 13px; }
     .pf-tag input { accent-color: #26222f; }
+    .pf-img { display: block; width: 100%; margin-top: 8px; border: 1px solid #ddd; }
 
-    /* Uploader */
-    .pf-up-frame { position: relative; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; min-height: 140px; padding: 12px; border: 1px dashed #bbb; background: #fafafa; color: #999; font-size: 13px; text-align: center; overflow: hidden; }
+    /* Uploader (tombol jelas + pratinjau + seret & lepas) */
+    .pf-up-frame { position: relative; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; min-height: 140px; padding: 12px; border: 1px dashed #bbb; background: #fafafa; color: #999; font-size: 13px; text-align: center; overflow: hidden; transition: border-color .15s, background .15s; }
+    .pf-up-frame.is-drag { border-color: #26222f; background: #f1f1f1; }
     .pf-up-frame img { display: block; max-width: 100%; max-height: 260px; object-fit: contain; }
+    .pf-up-frame.is-removed img { opacity: .25; filter: grayscale(1); }
     .pf-up-frame.is-square { aspect-ratio: 1 / 1; min-height: 0; }
     .pf-up-btn { position: relative; margin-top: 10px; cursor: pointer; }
+    .pf-up-btn:focus-within { outline: 2px solid #02a1ea; outline-offset: 2px; }
     .pf-up-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); }
-    .pf-up-name, .pf-up-err { margin: 6px 0 0; font-size: 12px; color: #c62828; }
-    .pf-up-hint { margin: 6px 0 0; font-size: 12px; color: #999; }
+    .pf-up-name { margin: 8px 0 0; font-size: 12px; line-height: 17px; color: #555; word-break: break-all; }
+    .pf-up-name b { font-weight: 500; color: #26222f; }
+    .pf-up-cancel { margin-left: 6px; padding: 0; border: 0; background: none; color: #c62828; font-size: 12px; cursor: pointer; text-decoration: underline; }
+    .pf-up-err { margin: 6px 0 0; font-size: 12px; color: #c62828; }
+    .pf-up-hint { margin: 6px 0 0; font-size: 12px; line-height: 17px; color: #999; }
     .pf-up-remove { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; color: #c62828; cursor: pointer; }
     .pf-up-remove input { width: 15px; height: 15px; accent-color: #c62828; margin: 0; }
+    .pf-up-name[hidden], .pf-up-err[hidden], .pf-up-cancel[hidden] { display: none; }
 </style>
 
 <div class="pf-wrap pf">
@@ -167,7 +180,7 @@
         <div class="pf-layout">
             {{-- ═════════ KIRI ═════════ --}}
             <div>
-                {{-- Informasi Produk --}}
+                {{-- Informasi produk (selalu tampil, tanpa field wajib khusus produk simple) --}}
                 <section class="pf-card">
                     <div class="pf-card-h"><h2>Informasi Produk</h2></div>
                     <div class="pf-card-b">
@@ -204,7 +217,7 @@
                     </div>
                 </section>
 
-                {{-- Data Produk (WooCommerce Style) --}}
+                {{-- Data produk (gaya WooCommerce) --}}
                 <section class="pf-card">
                     <div class="pf-card-h">
                         <h2>Data Produk</h2>
@@ -222,22 +235,22 @@
                         </div>
 
                         <div>
-                            {{-- General (Produk Simple) --}}
+                            {{-- General: hanya Produk Simple --}}
                             <div class="pf-panel" data-prod-panel="general">
                                 <div class="pf-grid-3">
                                     <div>
                                         <label class="pf-label">SKU <i class="pf-req">*</i></label>
-                                        <input type="text" name="sku" value="{{ old('sku', $product->sku) }}" data-simple-only class="pf-input">
+                                        <input type="text" name="sku" value="{{ old('sku', $product->sku) }}" data-simple-only required class="pf-input">
                                         @error('sku')<p class="pf-err">{{ $message }}</p>@enderror
                                     </div>
                                     <div>
                                         <label class="pf-label">Harga RMB <i class="pf-req">*</i></label>
-                                        <input type="number" step="0.01" min="0" name="price_rmb" value="{{ old('price_rmb', $product->price_rmb) }}" data-simple-only class="pf-input">
+                                        <input type="number" step="0.01" min="0" name="price_rmb" value="{{ old('price_rmb', $product->price_rmb) }}" data-simple-only required class="pf-input">
                                         @error('price_rmb')<p class="pf-err">{{ $message }}</p>@enderror
                                     </div>
                                     <div>
                                         <label class="pf-label">Berat (gram) <i class="pf-req">*</i></label>
-                                        <input type="number" min="1" name="weight_gram" value="{{ old('weight_gram', $product->weight_gram) }}" data-simple-only class="pf-input">
+                                        <input type="number" min="1" name="weight_gram" value="{{ old('weight_gram', $product->weight_gram) }}" data-simple-only required class="pf-input">
                                         @error('weight_gram')<p class="pf-err">{{ $message }}</p>@enderror
                                     </div>
                                 </div>
@@ -246,7 +259,7 @@
                             {{-- Atribut --}}
                             <div class="pf-panel" data-prod-panel="atribut" hidden>
                                 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap">
-                                    <p style="margin:0;font-size:13px;color:#888">Tambah atribut (misal: Karakter), lalu isi nilainya dan tekan Enter.</p>
+                                    <p style="margin:0;font-size:13px;color:#888">Tambah atribut (misal: Karakter), lalu isi nilainya (Luke, Artem, ...).</p>
                                     <button type="button" id="btn-add-attr" class="pf-btn is-sm">+ Tambah Atribut</button>
                                 </div>
 
@@ -299,6 +312,21 @@
                                         <p style="margin:0;font-size:12px;color:#888">Harga &amp; berat diisi per varian.</p>
                                     </div>
 
+                                    <div class="pf-bulk">
+                                        <select id="bulk-action" class="pf-select" aria-label="Aksi massal">
+                                            <option value="price">Set Harga RMB</option>
+                                            <option value="weight">Set Berat (gram)</option>
+                                            <option value="availability">Set Ketersediaan</option>
+                                        </select>
+                                        <input type="number" step="0.01" min="0" id="bulk-value" class="pf-input" placeholder="Nilai">
+                                        <select id="bulk-avail" class="pf-select" hidden>
+                                            <option value="tersedia">Tersedia</option>
+                                            <option value="kosong">Kosong</option>
+                                        </select>
+                                        <button type="button" id="btn-bulk" class="pf-btn is-sm">Terapkan</button>
+                                        <span class="pf-gen-hint">ke varian yang dicentang (atau semua bila tidak ada yang dicentang)</span>
+                                    </div>
+
                                     <div class="pf-table-wrap">
                                         <table class="var-table">
                                             <thead>
@@ -329,7 +357,7 @@
                                                             $vWeight = $variant->weight_gram ?? $product->weight_gram;
                                                         @endphp
                                                         <td><input type="number" step="0.01" min="0" name="variants[{{ $variant->id }}][price_rmb]" value="{{ (float) $vPrice > 0 ? $vPrice : '' }}" class="pf-input" style="width:110px" data-v-price placeholder="Wajib"></td>
-                                                        <td><input type="number" min="1" name="variants[{{ $variant->id }}][weight_gram]" value="{{ (int) $vWeight > 0 ? $vWeight : '' }}" class="pf-input" style="width:100px" data-v-weight placeholder="Wajib"></td>
+                                                        <td><input type="number" min="1" name="variants[{{ $variant->id }}][weight_gram]" value="{{ (int) $vWeight > 0 ? $vWeight : '' }}" class="pf-input" style="width:100px" data-v-weight placeholder="{{ $weightRequired ? 'Wajib' : 'Default' }}"></td>
                                                         <td>
                                                             <select name="variants[{{ $variant->id }}][availability]" class="pf-select" style="width:110px" data-v-avail>
                                                                 <option value="tersedia" @selected($variant->availability === 'tersedia')>Tersedia</option>
@@ -356,21 +384,26 @@
                 <section class="pf-card">
                     <div class="pf-card-h"><h2>Deskripsi Produk (Gambar Panjang)</h2></div>
                     <div class="pf-card-b">
-                        <div style="max-width:520px">
-                            <div class="pf-up-frame">
+                        <div data-up data-has-image="{{ $product->description_image_path ? '1' : '0' }}" data-label-new="Pilih Gambar" data-label-change="Ganti Gambar" style="max-width:520px">
+                            <div class="pf-up-frame" data-up-frame>
                                 @if ($product->description_image_path)
                                     <img src="{{ asset('storage/'.$product->description_image_path) }}" alt="">
                                 @else
-                                    <span>Belum ada gambar deskripsi</span>
+                                    <svg width="28" height="28" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/><path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z"/></svg>
+                                    <span>Belum ada gambar deskripsi<br>Seret &amp; lepas di sini</span>
                                 @endif
                             </div>
                             <label class="pf-btn pf-up-btn">
+                                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708z"/></svg>
                                 <span data-up-label>{{ $product->description_image_path ? 'Ganti Gambar' : 'Pilih Gambar' }}</span>
-                                <input type="file" name="description_image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input">
+                                <input type="file" name="description_image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input" data-up-input>
                             </label>
+                            <p class="pf-up-name" data-up-name hidden></p>
+                            <p class="pf-up-err" data-up-err hidden></p>
+                            <p class="pf-up-hint">JPG, PNG, atau WebP · maks. 6 MB</p>
                             @if ($product->description_image_path)
                                 <label class="pf-up-remove">
-                                    <input type="checkbox" name="remove_description_image" value="1"> Hapus gambar saat disimpan
+                                    <input type="checkbox" name="remove_description_image" value="1" data-up-remove> Hapus gambar saat disimpan
                                 </label>
                             @endif
                         </div>
@@ -395,26 +428,31 @@
                         <p class="pf-side-label">Kategori</p>
                         <select name="merch_category_id" class="pf-select">
                             <option value="">— Otomatis (AI/Nama) —</option>
-                            @foreach ($categories as $cat)
-                                <option value="{{ $cat->id }}" @selected(old('merch_category_id', $product->merch_category_id) == $cat->id)>{{ $cat->name }}</option>
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->id }}" @selected(old('merch_category_id', $product->merch_category_id) == $category->id)>{{ $category->name }}</option>
                             @endforeach
                         </select>
                     </div>
 
                     <div class="pf-side-sec">
                         <p class="pf-side-label">Foto Utama <i class="pf-req">*</i></p>
-                        <div>
-                            <div class="pf-up-frame is-square">
+                        <div data-up data-has-image="{{ $product->image_path ? '1' : '0' }}" data-label-new="Pilih Foto" data-label-change="Ganti Foto">
+                            <div class="pf-up-frame is-square" data-up-frame>
                                 @if ($product->image_path)
                                     <img src="{{ asset('storage/'.$product->image_path) }}" alt="">
                                 @else
-                                    <span>Foto Utama</span>
+                                    <svg width="28" height="28" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/><path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z"/></svg>
+                                    <span>Belum ada foto<br>Seret &amp; lepas di sini</span>
                                 @endif
                             </div>
-                            <label class="pf-btn pf-up-btn is-block">
-                                <span>{{ $product->image_path ? 'Ganti Foto' : 'Pilih Foto' }}</span>
-                                <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input">
+                            <label class="pf-btn is-block pf-up-btn">
+                                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708z"/></svg>
+                                <span data-up-label>{{ $product->image_path ? 'Ganti Foto' : 'Pilih Foto' }}</span>
+                                <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input" data-up-input>
                             </label>
+                            <p class="pf-up-name" data-up-name hidden></p>
+                            <p class="pf-up-err" data-up-err hidden></p>
+                            <p class="pf-up-hint">JPG, PNG, atau WebP · maks. 6 MB</p>
                         </div>
                     </div>
 
@@ -430,12 +468,50 @@
                         </div>
                     </div>
 
+                    <div class="pf-side-sec">
+                        <p class="pf-side-label">Ketersediaan</p>
+                        <select name="availability" class="pf-select">
+                            <option value="tersedia" @selected(old('availability', $product->availability ?: 'tersedia') === 'tersedia')>Tersedia</option>
+                            <option value="kosong" @selected(old('availability') === 'kosong' || $product->availability === 'kosong')>Kosong</option>
+                        </select>
+                        <p class="pf-side-label pf-side-gap">Store</p>
+                        <select name="store_id" class="pf-select">
+                            <option value="">— default game —</option>
+                            @foreach ($stores as $store)
+                                <option value="{{ $store->id }}" @selected(old('store_id', $product->store_id) == $store->id)>{{ $store->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="pf-side-sec">
+                        <p class="pf-side-label">Diskon</p>
+                        <input type="number" step="0.01" min="0" name="discount_amount" value="{{ old('discount_amount', $product->discount_amount) }}" placeholder="Nominal RMB" class="pf-input">
+                        <div class="pf-grid-2" style="margin-top:8px;gap:8px">
+                            <input type="date" name="discount_start" value="{{ old('discount_start', $product->discount_start?->toDateString()) }}" class="pf-input" style="font-size:12px">
+                            <input type="date" name="discount_end" value="{{ old('discount_end', $product->discount_end?->toDateString()) }}" class="pf-input" style="font-size:12px">
+                        </div>
+                    </div>
                     @if ($product->exists)
+                        <div class="pf-side-sec">
+                            <p class="pf-side-label">Order</p>
+                            <p style="margin:0;font-size:24px;line-height:30px;font-weight:500;color:#26222f">{{ $orderCount }}</p>
+                        </div>
+                        <div class="pf-side-sec">
+                            <p class="pf-side-label">Split Box</p>
+                            @if (! $product->is_split_box)
+                                <a href="#split-box-manager" class="pf-btn is-block">Kelola Split Box</a>
+                            @else
+                                <span class="pf-chip is-on">Aktif</span>
+                                @if ($product->parent_id)
+                                    <a href="{{ route('office.products.edit', $product->parent_id) }}" class="pf-btn is-block" style="margin-top:8px">Lihat Produk Asli</a>
+                                @endif
+                            @endif
+                        </div>
                         <div class="pf-side-sec" style="background:#fafafa">
                             <p class="pf-side-label">Aksi Lain</p>
                             <div style="display:flex;flex-direction:column;gap:8px">
-                                <button type="submit" formaction="{{ route('office.products.duplicate', $product) }}" class="pf-btn is-sm is-block">Duplikat Produk</button>
-                                <button type="submit" formaction="{{ route('office.products.destroy', $product) }}" formmethod="POST" class="pf-btn is-danger is-sm is-block" onclick="return confirm('Hapus permanen produk ini?')">Hapus Permanen</button>
+                                <button type="submit" form="form-duplicate" class="pf-btn is-sm is-block">Duplikat Produk</button>
+                                <button type="button" onclick="if(confirm('Hapus permanen produk ini?')) document.getElementById('form-delete').submit()" class="pf-btn is-danger is-sm is-block">Hapus Permanen</button>
                             </div>
                         </div>
                     @endif
@@ -443,161 +519,402 @@
             </aside>
         </div>
     </form>
+
+    @if ($product->exists)
+        <form id="form-duplicate" method="POST" action="{{ route('office.products.duplicate', $product) }}" style="display:none">@csrf</form>
+        <form id="form-delete" method="POST" action="{{ route('office.products.destroy', $product) }}" style="display:none">
+            @csrf @method('DELETE')
+        </form>
+        <div id="split-box-manager" style="margin-top:4px">
+            <livewire:split-box-manager :product="$product" />
+        </div>
+    @endif
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    // 1. Tab Switching Berdasarkan Tipe Produk (Simple / Variable)
-    const typeSelect = document.getElementById('input-type');
-    const tabs = document.querySelectorAll('[data-prod-tab]');
-    const panels = document.querySelectorAll('[data-prod-panel]');
+(function () {
+    var form = document.getElementById('product-form');
+    var isSplitBox = {{ $isSplitBox ? 'true' : 'false' }};
+    var productExists = {{ $product->exists ? 'true' : 'false' }};
+    var generateUrl = '{{ $product->exists ? route('office.products.generate-variations', $product) : '' }}';
+    var editUrlTemplate = '{{ route('office.products.edit', ['product' => '__ID__']) }}';
+    var csrf = '{{ csrf_token() }}';
+    var weightRequired = {{ $weightRequired ? 'true' : 'false' }};
+    var isPublished = {{ $isPublished ? 'true' : 'false' }};
+    var typeSel = document.getElementById('input-type');
+    var msg = document.getElementById('pf-msg');
+    var attrList = document.getElementById('attributes-list');
+    var attrIndex = parseInt(attrList.getAttribute('data-attr-count'), 10) || 0;
 
-    function updateTypeView() {
-        const isVar = typeSelect.value === 'variable';
-        tabs.forEach(tab => {
-            const forType = tab.getAttribute('data-for');
-            if (forType === 'variable') {
-                tab.hidden = !isVar;
-            }
+    /* ───────── Pesan inline (pengganti alert) ───────── */
+    function flash(kind, text) {
+        msg.hidden = false;
+        msg.className = 'pf-flash' + (kind === 'error' ? ' is-error' : kind === 'info' ? ' is-info' : '');
+        msg.innerHTML = '';
+        (Array.isArray(text) ? text : [text]).forEach(function (t) {
+            var d = document.createElement('div'); d.textContent = t; msg.appendChild(d);
         });
-        
-        let activeTab = document.querySelector('.pf-tab.is-on');
-        if (!activeTab || activeTab.hidden) {
-            tabs.forEach(t => t.classList.remove('is-on'));
-            const firstVisible = Array.from(tabs).find(t => !t.hidden);
-            if (firstVisible) {
-                firstVisible.classList.add('is-on');
-                activeTab = firstVisible;
-            }
-        }
-        
-        const targetPanelName = activeTab ? activeTab.getAttribute('data-prod-tab') : 'general';
-        panels.forEach(p => {
-            p.hidden = p.getAttribute('data-prod-panel') !== targetPanelName;
-        });
+        msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function clearFlash() { msg.hidden = true; }
+
+    /* ───────── Tab & tipe produk ───────── */
+    var tabs = document.querySelectorAll('[data-prod-tab]');
+    var panels = document.querySelectorAll('[data-prod-panel]');
+
+    function openTab(name) {
+        tabs.forEach(function (t) { t.classList.toggle('is-on', t.getAttribute('data-prod-tab') === name); });
+        panels.forEach(function (p) { p.hidden = p.getAttribute('data-prod-panel') !== name; });
     }
 
-    if (typeSelect) {
-        typeSelect.addEventListener('change', updateTypeView);
-        updateTypeView();
+    function applyType() {
+        var variable = typeSel.value === 'variable';
+        tabs.forEach(function (t) { t.hidden = t.getAttribute('data-for') === (variable ? 'single' : 'variable'); });
+        // SKU / harga / berat produk hanya untuk Simple (Variable: diisi per varian)
+        document.querySelectorAll('[data-simple-only]').forEach(function (el) { el.disabled = variable; });
+        var current = document.querySelector('[data-prod-tab].is-on');
+        if (!current || current.hidden) openTab(variable ? 'atribut' : 'general');
+        else openTab(current.getAttribute('data-prod-tab'));
+        updateHint();
     }
 
-    tabs.forEach(tab => {
-        tab.addEventListener('click', function () {
-            tabs.forEach(t => t.classList.remove('is-on'));
-            tab.classList.add('is-on');
-            const targetName = tab.getAttribute('data-prod-tab');
-            panels.forEach(p => {
-                p.hidden = p.getAttribute('data-prod-panel') !== targetName;
+    tabs.forEach(function (t) { t.addEventListener('click', function () { openTab(t.getAttribute('data-prod-tab')); }); });
+    typeSel.addEventListener('change', applyType);
+
+    /* ───────── Atribut & nilai ───────── */
+    function valueHtml(i, j, text) {
+        var mod = isSplitBox
+            ? '<select name="attributes[' + i + '][values][' + j + '][modifier]"><option value="0">—</option><option value="1">+1</option><option value="2">+2</option></select>'
+            : '<input type="hidden" name="attributes[' + i + '][values][' + j + '][modifier]" value="0">';
+        return '<span class="pf-val" data-val>'
+            + '<input type="text" name="attributes[' + i + '][values][' + j + '][value]" size="' + Math.max(4, text.length) + '">'
+            + mod
+            + '<button type="button" class="pf-val-x" data-remove-val aria-label="Hapus nilai">&times;</button></span>';
+    }
+
+    function addValue(box, raw) {
+        var i = box.getAttribute('data-attr');
+        var added = false;
+        String(raw).split(/[|,\n]/).forEach(function (piece) {
+            var text = piece.trim();
+            if (!text) return;
+            var exists = Array.prototype.some.call(box.querySelectorAll('.pf-val input[type="text"]'), function (inp) {
+                return inp.value.trim().toLowerCase() === text.toLowerCase();
             });
+            if (exists) return;
+            var j = parseInt(box.getAttribute('data-next'), 10) || 0;
+            box.setAttribute('data-next', j + 1);
+            var adder = box.querySelector('[data-val-add]');
+            adder.insertAdjacentHTML('beforebegin', valueHtml(i, j, text));
+            adder.previousElementSibling.querySelector('input[type="text"]').value = text;
+            added = true;
+        });
+        if (added) updateHint();
+    }
+
+    function addAttribute() {
+        var i = attrIndex++;
+        attrList.insertAdjacentHTML('beforeend',
+            '<div class="pf-attr" data-attr="' + i + '" data-next="0">'
+            + '<div class="pf-attr-top">'
+            + '<input type="text" name="attributes[' + i + '][name]" class="pf-input" placeholder="Nama atribut">'
+            + '<button type="button" class="pf-btn is-danger is-sm" data-remove-attr style="margin-left:auto">Hapus</button>'
+            + '</div>'
+            + '<div class="pf-attr-b"><div class="pf-vals">'
+            + '<input type="text" class="pf-val-add" data-val-add placeholder="Tambah nilai, tekan Enter" autocomplete="off">'
+            + '</div></div></div>');
+        var box = attrList.lastElementChild;
+        box.querySelector('.pf-attr-top input[type="text"]').focus();
+        updateHint();
+    }
+
+    document.getElementById('btn-add-attr').addEventListener('click', addAttribute);
+
+    attrList.addEventListener('click', function (e) {
+        var rmVal = e.target.closest('[data-remove-val]');
+        if (rmVal) { rmVal.closest('[data-val]').remove(); updateHint(); return; }
+        var rmAttr = e.target.closest('[data-remove-attr]');
+        if (rmAttr) { rmAttr.closest('.pf-attr').remove(); updateHint(); }
+    });
+    attrList.addEventListener('keydown', function (e) {
+        var adder = e.target.closest('[data-val-add]');
+        if (!adder) return;
+        if (e.key === 'Enter' || e.key === ',') {
+            e.preventDefault();
+            addValue(adder.closest('.pf-attr'), adder.value);
+            adder.value = '';
+        }
+    });
+    attrList.addEventListener('blur', function (e) {
+        var adder = e.target.closest && e.target.closest('[data-val-add]');
+        if (adder && adder.value.trim()) { addValue(adder.closest('.pf-attr'), adder.value); adder.value = ''; }
+    }, true);
+    attrList.addEventListener('change', updateHint);
+    attrList.addEventListener('input', function (e) { if (e.target.matches('.pf-val input[type="text"]')) updateHint(); });
+
+    /* Hitung jumlah kombinasi varian */
+    function variationSets() {
+        var sets = [];
+        attrList.querySelectorAll('.pf-attr').forEach(function (box) {
+            var nameInput = box.querySelector('.pf-attr-top input[type="text"]');
+            var vals = Array.prototype.filter.call(box.querySelectorAll('.pf-val input[type="text"]'), function (i) { return i.value.trim(); });
+            if (nameInput && nameInput.value.trim() && vals.length) sets.push(vals.length);
+        });
+        return sets;
+    }
+    function updateHint() {
+        var hint = document.getElementById('gen-hint');
+        if (!hint) return;
+        var sets = variationSets();
+        var total = sets.length ? sets.reduce(function (a, b) { return a * b; }, 1) : 0;
+        hint.textContent = total ? 'Akan membuat ' + total + ' varian' : 'Isi minimal satu atribut beserta nilainya.';
+    }
+
+    /* ───────── Simpan atribut → generate varian (tanpa SKU/harga/berat) ───────── */
+    function errorsFrom(data) {
+        var out = [];
+        if (data && data.errors) Object.keys(data.errors).forEach(function (k) { out = out.concat(data.errors[k]); });
+        else if (data && data.message) out.push(data.message);
+        return out.length ? out : ['Gagal menyimpan.'];
+    }
+
+    function saveDraft() {
+        var fd = new FormData(form);
+        if (!productExists) fd.set('is_active', '0');   // produk baru dibuat sebagai draft
+        return fetch(form.action, {
+            method: 'POST', body: fd,
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+        }).then(function (res) {
+            var json = (res.headers.get('content-type') || '').indexOf('json') > -1;
+            if (res.status === 422) return res.json().then(function (d) { throw { list: errorsFrom(d) }; });
+            if (!res.ok) throw { list: ['Gagal menyimpan (HTTP ' + res.status + ').'] };
+            return json ? res.json() : {};
+        });
+    }
+
+    function runGenerate(url) {
+        return fetch(url, { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' } })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                if (!data.success) throw { list: [data.message || 'Gagal generate varian.'] };
+                return data;
+            });
+    }
+
+    function goVarian() { window.location.hash = 'varian'; window.location.reload(); }
+
+    var btnGen = document.getElementById('btn-generate');
+    btnGen.addEventListener('click', function () {
+        clearFlash();
+        var problems = [];
+        if (!document.getElementById('field-game').value) problems.push('Pilih game.');
+        if (!variationSets().length) problems.push('Tambahkan minimal satu atribut beserta nilainya.');
+        if (problems.length) { flash('error', problems); return; }
+
+        var label = btnGen.textContent;
+        btnGen.disabled = true;
+        btnGen.textContent = 'Menyimpan atribut…';
+
+        saveDraft().then(function (data) {
+            if (!productExists) {
+                if (!data.product_id) throw { list: ['Produk tersimpan, tapi respons server tidak berisi product_id.'] };
+                window.location.href = editUrlTemplate.replace('__ID__', data.product_id) + '?generate=1';
+                return null;
+            }
+            btnGen.textContent = 'Membuat varian…';
+            return runGenerate(generateUrl).then(goVarian);
+        }).catch(function (err) {
+            flash('error', err && err.list ? err.list : [(err && err.message) || 'Terjadi kesalahan.']);
+            btnGen.disabled = false;
+            btnGen.textContent = label;
         });
     });
 
-    // 2. Tambah Atribut & Nilai Secara Dinamis
-    const attrsList = document.getElementById('attributes-list');
-    const btnAddAttr = document.getElementById('btn-add-attr');
-
-    if (btnAddAttr && attrsList) {
-        btnAddAttr.addEventListener('click', function () {
-            let attrIndex = attrsList.querySelectorAll('.pf-attr').length;
-            let html = `
-                <div class="pf-attr" data-attr="${attrIndex}" data-next="0">
-                    <div class="pf-attr-top">
-                        <input type="text" name="attributes[${attrIndex}][name]" class="pf-input" placeholder="Nama atribut (mis: Karakter)">
-                        <input type="hidden" name="attributes[${attrIndex}][id]" value="">
-                        <button type="button" class="pf-btn is-danger is-sm" data-remove-attr style="margin-left:auto">Hapus</button>
-                    </div>
-                    <div class="pf-attr-b">
-                        <div class="pf-vals">
-                            <input type="text" class="pf-val-add" data-val-add placeholder="Tambah nilai, tekan Enter" autocomplete="off">
-                        </div>
-                    </div>
-                </div>
-            `;
-            attrsList.insertAdjacentHTML('beforeend', html);
+    @if (request('generate') && $product->exists)
+    /* Produk baru baru saja disimpan sebagai draft → langsung generate */
+    document.addEventListener('DOMContentLoaded', function () {
+        flash('info', 'Membuat varian…');
+        runGenerate(generateUrl).then(function () {
+            history.replaceState(null, '', window.location.pathname);
+            goVarian();
+        }).catch(function (err) {
+            flash('error', err && err.list ? err.list : ['Gagal generate varian.']);
         });
+    });
+    @endif
 
-        attrsList.addEventListener('click', function (e) {
-            if (e.target.hasAttribute('data-remove-attr')) {
-                e.target.closest('.pf-attr').remove();
-            }
-            if (e.target.hasAttribute('data-remove-val')) {
-                e.target.closest('.pf-val').remove();
-            }
+    /* ───────── Varian: aksi massal ───────── */
+    var bulkAction = document.getElementById('bulk-action');
+    if (bulkAction) {
+        var bulkValue = document.getElementById('bulk-value');
+        var bulkAvail = document.getElementById('bulk-avail');
+        bulkAction.addEventListener('change', function () {
+            var isAvail = bulkAction.value === 'availability';
+            bulkValue.hidden = isAvail; bulkAvail.hidden = !isAvail;
+            bulkValue.step = bulkAction.value === 'weight' ? '1' : '0.01';
         });
-
-        attrsList.addEventListener('keydown', function (e) {
-            if (e.target.classList.contains('pf-val-add') && e.key === 'Enter') {
-                e.preventDefault();
-                let valInput = e.target;
-                let valText = valInput.value.trim();
-                if (!valText) return;
-
-                let attrEl = valInput.closest('.pf-attr');
-                let attrIndex = attrEl.getAttribute('data-attr');
-                let nextValIdx = parseInt(attrEl.getAttribute('data-next') || '0', 10);
-
-                let valHtml = `
-                    <span class="pf-val" data-val>
-                        <input type="hidden" name="attributes[${attrIndex}][values][${nextValIdx}][id]" value="">
-                        <input type="text" name="attributes[${attrIndex}][values][${nextValIdx}][value]" value="${valText}" size="${Math.max(4, valText.length)}">
-                        <input type="hidden" name="attributes[${attrIndex}][values][${nextValIdx}][modifier]" value="0">
-                        <button type="button" class="pf-val-x" data-remove-val aria-label="Hapus nilai">&times;</button>
-                    </span>
-                `;
-                valInput.insertAdjacentHTML('beforebegin', valHtml);
-                attrEl.setAttribute('data-next', nextValIdx + 1);
-                valInput.value = '';
-            }
+        document.getElementById('btn-bulk').addEventListener('click', function () {
+            var rows = Array.prototype.slice.call(document.querySelectorAll('[data-variant-row]'));
+            var picked = rows.filter(function (r) { return r.querySelector('.variant-check').checked; });
+            if (picked.length) rows = picked;
+            var action = bulkAction.value;
+            if (action !== 'availability' && bulkValue.value === '') { flash('error', 'Isi nilai terlebih dahulu.'); return; }
+            clearFlash();
+            rows.forEach(function (r) {
+                if (action === 'price') r.querySelector('[data-v-price]').value = bulkValue.value;
+                if (action === 'weight') r.querySelector('[data-v-weight]').value = bulkValue.value;
+                if (action === 'availability') r.querySelector('[data-v-avail]').value = bulkAvail.value;
+            });
+        });
+    }
+    var checkAll = document.getElementById('check-all-variants');
+    if (checkAll) {
+        checkAll.addEventListener('change', function () {
+            document.querySelectorAll('.variant-check').forEach(function (c) { c.checked = checkAll.checked; });
         });
     }
 
-    // 3. Tombol Simpan & Generate Varian via AJAX
-    const btnGenerate = document.getElementById('btn-generate');
-    if (btnGenerate) {
-        btnGenerate.addEventListener('click', function () {
-            const form = document.getElementById('product-form');
-            const formData = new FormData(form);
-            const genHint = document.getElementById('gen-hint');
+    /* ───────── Validasi saat Terbitkan ───────── */
+    form.addEventListener('submit', function (e) {
+        clearFlash();
+        var publish = document.getElementById('input-is-active').value === '1';
+        var problems = [];
 
-            btnGenerate.disabled = true;
-            btnGenerate.textContent = 'Memproses...';
-            if (genHint) genHint.textContent = 'Menyimpan atribut dan membuat varian...';
+        if (publish && !document.getElementById('field-name').value.trim()) problems.push('Nama produk wajib diisi untuk menerbitkan.');
+        var photoInput = form.querySelector('input[name="image"]');
+        var hasPhoto = {{ $product->image_path ? 'true' : 'false' }} || (photoInput && photoInput.files && photoInput.files.length > 0);
+        if (publish && !hasPhoto) problems.push('Foto utama wajib untuk menerbitkan.');
 
-            @if ($product->exists)
-                let generateUrl = '{{ route('office.products.generate-variations', $product) }}';
-                
-                fetch(generateUrl, {
-                    method: 'POST',
-                    body: formData,
-                    headers: { 
-                        'X-Requested-With': 'XMLHttpRequest', 
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}' 
-                    }
-                })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.success) {
-                        window.location.reload();
-                    } else {
-                        alert(data.message || 'Gagal generate varian.');
-                        btnGenerate.disabled = false;
-                        btnGenerate.textContent = 'Simpan & Generate Varian';
-                        if (genHint) genHint.textContent = '';
-                    }
-                })
-                .catch(err => {
-                    console.error(err);
-                    alert('Terjadi kesalahan saat membuat varian.');
-                    btnGenerate.disabled = false;
-                    btnGenerate.textContent = 'Simpan & Generate Varian';
-                    if (genHint) genHint.textContent = '';
+        if (typeSel.value === 'single') {
+            if (publish) {
+                form.querySelectorAll('[data-simple-only]').forEach(function (el) {
+                    if (!el.value.trim()) problems.push('Lengkapi SKU, harga, dan berat produk.');
                 });
-            @else
-                form.submit();
-            @endif
-        });
+            }
+        } else if (publish) {
+            var rows = document.querySelectorAll('[data-variant-row]');
+            if (!rows.length) {
+                problems.push('Produk variable belum punya varian. Generate varian dulu atau simpan sebagai draft.');
+            } else {
+                var missing = 0;
+                rows.forEach(function (r) {
+                    ['[data-v-price]', '[data-v-weight]'].forEach(function (sel) {
+                        var el = r.querySelector(sel);
+                        var needed = sel === '[data-v-price]' || weightRequired;
+                        var bad = needed && (!el.value.trim() || parseFloat(el.value) <= 0);
+                        el.classList.toggle('is-missing', bad);
+                        if (bad) missing++;
+                    });
+                });
+                if (missing) problems.push('Lengkapi harga' + (weightRequired ? ' dan berat' : '') + ' di semua varian (' + missing + ' kolom masih kosong).');
+            }
+        }
+
+        // Duplikat pesan
+        problems = problems.filter(function (p, i) { return problems.indexOf(p) === i; });
+        if (problems.length) {
+            e.preventDefault();
+            if (typeSel.value === 'variable' && document.querySelector('.is-missing')) openTab('varian');
+            flash('error', problems);
+        }
+    });
+
+    /* ───────── Slug otomatis dari nama (seperti WooCommerce: berhenti setelah produk terbit / slug diubah manual) ───────── */
+    var nameEl = document.getElementById('field-name');
+    var slugEl = document.getElementById('field-slug');
+    var slugAutoEl = document.getElementById('field-slug-auto');
+
+    function slugify(s) {
+        return String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     }
-});
+
+    var slugManual = isPublished
+        || (slugEl.value.trim() !== ''
+            && slugEl.value.trim() !== slugify(nameEl.value)
+            && !/^draft-tanpa-judul(-\d+)?$/.test(slugEl.value.trim()));
+
+    function syncSlug() {
+        slugAutoEl.value = slugManual ? '' : '1';
+        if (!slugManual) slugEl.value = slugify(nameEl.value);
+    }
+    nameEl.addEventListener('input', function () { if (!slugManual) syncSlug(); });
+    slugEl.addEventListener('input', function () {
+        slugManual = slugEl.value.trim() !== '';   // dikosongkan = kembali otomatis
+        syncSlug();
+    });
+    syncSlug();
+
+    /* ───────── Uploader gambar: pratinjau, validasi, seret & lepas ───────── */
+    var OK_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+    var MAX_BYTES = 6 * 1024 * 1024;
+
+    document.querySelectorAll('[data-up]').forEach(function (box) {
+        var input = box.querySelector('[data-up-input]');
+        var frame = box.querySelector('[data-up-frame]');
+        var nameEl = box.querySelector('[data-up-name]');
+        var errEl = box.querySelector('[data-up-err]');
+        var label = box.querySelector('[data-up-label]');
+        var removeBox = box.querySelector('[data-up-remove]');
+        var hadImage = box.getAttribute('data-has-image') === '1';
+        var original = frame.innerHTML;
+        var objUrl = null;
+
+        function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+        function showError(text) { errEl.textContent = text; errEl.hidden = false; }
+
+        function reset() {
+            input.value = '';
+            if (objUrl) { URL.revokeObjectURL(objUrl); objUrl = null; }
+            frame.innerHTML = original;
+            nameEl.hidden = true; errEl.hidden = true;
+            label.textContent = hadImage ? box.getAttribute('data-label-change') : box.getAttribute('data-label-new');
+        }
+
+        function choose(file) {
+            errEl.hidden = true;
+            if (!file) { reset(); return; }
+            if (OK_TYPES.indexOf(file.type) === -1) { input.value = ''; showError('Format harus JPG, PNG, atau WebP.'); return; }
+            if (file.size > MAX_BYTES) { input.value = ''; showError('Ukuran file ' + fmtSize(file.size) + ' melebihi 6 MB.'); return; }
+            if (objUrl) URL.revokeObjectURL(objUrl);
+            objUrl = URL.createObjectURL(file);
+            frame.innerHTML = '';
+            var img = document.createElement('img'); img.src = objUrl; img.alt = '';
+            frame.appendChild(img);
+            frame.classList.remove('is-removed');
+            if (removeBox) removeBox.checked = false;
+            label.textContent = box.getAttribute('data-label-change');
+            nameEl.innerHTML = '<b></b> (' + fmtSize(file.size) + ') <button type="button" class="pf-up-cancel" data-up-cancel>Batal</button>';
+            nameEl.querySelector('b').textContent = file.name;
+            nameEl.hidden = false;
+            nameEl.querySelector('[data-up-cancel]').addEventListener('click', reset);
+        }
+
+        input.addEventListener('change', function () { choose(input.files && input.files[0]); });
+
+        ['dragenter', 'dragover'].forEach(function (ev) {
+            frame.addEventListener(ev, function (e) { e.preventDefault(); frame.classList.add('is-drag'); });
+        });
+        ['dragleave', 'drop'].forEach(function (ev) {
+            frame.addEventListener(ev, function (e) { e.preventDefault(); frame.classList.remove('is-drag'); });
+        });
+        frame.addEventListener('drop', function (e) {
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+                input.files = e.dataTransfer.files;
+                choose(input.files[0]);
+            }
+        });
+
+        if (removeBox) {
+            removeBox.addEventListener('change', function () { frame.classList.toggle('is-removed', removeBox.checked); });
+        }
+    });
+
+    /* ───────── Init ───────── */
+    applyType();
+    var hash = window.location.hash.replace('#', '');
+    if (typeSel.value === 'variable' && (hash === 'varian' || hash === 'atribut')) openTab(hash);
+    else if (typeSel.value === 'variable' && document.querySelector('[data-variant-row]')) openTab('varian');
+})();
 </script>
 @endsection
