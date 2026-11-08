@@ -81,7 +81,7 @@ test('duplicate produk variable menyalin atribut, varian, harga, dan relasi atri
     expect($copy->tags->pluck('id')->all())->toBe([$tag->id]);
 });
 
-test('duplicate produk single dengan gambar menyalin file gambar', function () {
+test('duplicate produk single TIDAK menyalin gambar', function () {
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin)->post('/office/products', [
@@ -97,12 +97,62 @@ test('duplicate produk single dengan gambar menyalin file gambar', function () {
     ])->assertRedirect();
 
     $product = Product::where('name', 'Kaos Gambar')->latest('id')->firstOrFail();
+    expect($product->image_path)->not->toBeNull();
+
     $this->actingAs($admin)->post("/office/products/{$product->id}/duplicate")->assertRedirect();
 
     $copy = Product::where('name', 'Kaos Gambar (Salinan)')->latest('id')->firstOrFail();
-    expect($copy->image_path)->not->toBe($product->image_path)
-        ->and(file_exists(storage_path('app/private/'.$copy->image_path)))->toBeTrue()
+    expect($copy->image_path)->toBeNull()
+        ->and($copy->description_image_path)->toBeNull()
         ->and($copy->is_active)->toBeFalse();
+});
+
+test('upload gambar baru ke produk salinan berjalan normal', function () {
+    $admin = User::factory()->admin()->create();
+    $product = productFinal255();
+
+    $this->actingAs($admin)->post("/office/products/{$product->id}/duplicate")->assertRedirect();
+    $copy = Product::where('name', $product->name.' (Salinan)')->latest('id')->firstOrFail();
+    expect($copy->image_path)->toBeNull();
+
+    $this->actingAs($admin)->put("/office/products/{$copy->id}", [
+        'game_id' => $copy->game_id,
+        'store_id' => $copy->store_id,
+        'name' => $copy->name,
+        'sku' => $copy->sku,
+        'type' => $copy->type,
+        'price_rmb' => $copy->price_rmb,
+        'weight_gram' => $copy->weight_gram,
+        'availability' => 'tersedia',
+        'is_active' => 1,
+        'image' => UploadedFile::fake()->image('baru.jpg'),
+    ])->assertRedirect();
+
+    $copy->refresh();
+    expect($copy->image_path)->not->toBeNull()
+        ->and(file_exists(storage_path('app/private/'.$copy->image_path)))->toBeTrue();
+});
+
+test('order & invoice tetap tampil setelah produk dihapus', function () {
+    [$user, $order] = placeTestOrder();
+    $product = $order->items->first()->product;
+    $snapshot = $order->items->first()->snapshot;
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->delete("/office/products/{$product->id}")->assertRedirect();
+
+    expect(Product::where('id', $product->id)->exists())->toBeFalse();
+
+    $this->actingAs($user)->get("/orders/{$order->no_order}")->assertOk()
+        ->assertSee($snapshot->product_name);
+
+    // Invoice PDF tetap ter-render dari snapshot (tidak crash walau produk hilang).
+    $this->actingAs($user)->get("/orders/{$order->no_order}/invoice")
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/pdf');
+
+    $invoiceHtml = view('frontend.order.invoice', ['order' => $order->fresh()->load('items.snapshot', 'user')])->render();
+    expect($invoiceHtml)->toContain($snapshot->product_name);
 });
 
 test('hapus produk permanen hilang dari daftar dan frontend', function () {

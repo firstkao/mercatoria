@@ -542,13 +542,9 @@ class ProductController extends Controller
         $copy->slug = $product->slug.'-copy-'.Str::random(4);
         $copy->is_active = false;
 
-        if ($product->image_path) {
-            $copy->image_path = $this->copyImageFile($product->image_path);
-        }
-
-        if ($product->description_image_path) {
-            $copy->description_image_path = $this->copyImageFile($product->description_image_path);
-        }
+        // Foto tidak disalin — produk baru butuh gambar sendiri (hemat storage).
+        $copy->image_path = null;
+        $copy->description_image_path = null;
 
         $copy->save();
 
@@ -571,10 +567,7 @@ class ProductController extends Controller
             $variantCopy = $variant->replicate();
             $variantCopy->sku = $variant->sku.'-COPY-'.Str::random(4);
             $variantCopy->product_id = $copy->id;
-
-            if ($variant->image_path) {
-                $variantCopy->image_path = $this->copyImageFile($variant->image_path);
-            }
+            $variantCopy->image_path = null;
 
             $variantCopy->save();
 
@@ -916,27 +909,6 @@ class ProductController extends Controller
                 $this->optimizer->deleteVariants($path);
             }
         }
-    }
-
-    private function copyImageFile(string $path): string
-    {
-        $ext = pathinfo($path, PATHINFO_EXTENSION);
-        $dir = pathinfo($path, PATHINFO_DIRNAME);
-        $newPath = $dir.'/'.Str::random(20).'.'.$ext;
-
-        $srcMain = storage_path('app/private/'.$path);
-        if (file_exists($srcMain)) {
-            @copy($srcMain, storage_path('app/private/'.$newPath));
-        }
-
-        $srcOrig = storage_path('app/private/originals/'.$path);
-        if (file_exists($srcOrig)) {
-            @copy($srcOrig, storage_path('app/private/originals/'.$newPath));
-        }
-
-        $this->optimizer->copyVariants($path, $newPath);
-
-        return $newPath;
     }
 
     private function processUploads(Request $request, array $data, ?Product $product): array
