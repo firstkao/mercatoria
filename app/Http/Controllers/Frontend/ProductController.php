@@ -63,6 +63,7 @@ class ProductController extends Controller
             'product' => $product,
             'variant' => $variant,
             'pricing' => $pricing,
+            'variantOptions' => [], // <-- Ditambahkan di sini agar tidak error
             'userState' => $userState,
             'kuotaViewUsed' => $viewUsage['used'] ?? null,
             'kuotaViewTotal' => $viewUsage['total'] ?? null,
