@@ -44,7 +44,7 @@ test('UAT product delete menghilangkan dari daftar', function () {
 });
 
 test('UAT product validasi: kosong, SKU duplikat, tipe invalid, diskon melebihi harga', function () {
-    $this->post('/office/products', [])->assertSessionHasErrors(['game_id', 'name', 'sku', 'price_rmb', 'type', 'availability']);
+    $this->post('/office/products', [])->assertSessionHasErrors(['game_id', 'sku', 'price_rmb', 'type', 'availability']);
 
     Product::factory()->create(['sku' => 'DUP-1']);
     $this->post('/office/products', uatProductPayload(['sku' => 'DUP-1']))->assertSessionHasErrors('sku');

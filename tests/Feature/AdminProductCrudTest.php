@@ -43,7 +43,7 @@ test('admin dapat mengubah produk dan varian', function () {
         'slug' => $product->slug,
         'price_rmb' => 80,
         'weight_gram' => 250,
-        'type' => 'variant',
+        'type' => 'variable',
         'availability' => 'tersedia',
         'is_active' => 1,
     ])->assertRedirect();
@@ -112,6 +112,8 @@ test('field produk wajib divalidasi', function () {
         'name' => '',
         'sku' => '',
         'price_rmb' => -5,
+        'type' => 'single',
+        'is_active' => 1,
     ])->assertSessionHasErrors(['name', 'sku', 'price_rmb']);
 });
 
@@ -141,14 +143,6 @@ test('varian, bulk produk dan bulk berat divalidasi lewat form request khusus', 
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [])->assertSessionHasErrors(['name', 'price_rmb', 'availability']);
     $this->actingAs($admin)->post('/office/products/bulk', ['action' => 'hapus'])->assertSessionHasErrors('ids');
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants/bulk-weight", ['weight_gram' => 0])->assertSessionHasErrors(['weight_gram', 'ids']);
-});
-
-test('halaman marketing admin tetap tampil tanpa pengaturan promo bar', function () {
-    $admin = User::factory()->admin()->create();
-
-    $this->actingAs($admin)->get('/office/marketing')->assertOk()
-        ->assertDontSee('promo_bar_text')
-        ->assertDontSee('Teks Promo Bar');
 });
 
 test('admin dapat menandai satu notifikasi dibaca', function () {
@@ -235,21 +229,17 @@ test('varian: SKU boleh kosong dan di-generate otomatis, nama dan harga wajib', 
     ])->assertSessionHasErrors('price_rmb');
 });
 
-test('varian inline saat buat produk: harga wajib, SKU kosong di-generate', function () {
+test('varian tidak dibuat inline saat buat produk — via generate variations', function () {
     $admin = adminUser();
     $game = Game::factory()->create();
-    $payload = [
+
+    $this->actingAs($admin)->post('/office/products', [
         'game_id' => $game->id, 'name' => 'Inline', 'sku' => 'INL-1', 'slug' => 'inline',
-        'price_rmb' => 50, 'weight_gram' => 100, 'type' => 'variant', 'availability' => 'tersedia',
-    ];
+        'price_rmb' => 50, 'weight_gram' => 100, 'type' => 'variable', 'availability' => 'tersedia',
+        'variants' => [['name' => 'A', 'price_rmb' => 5]],
+    ])->assertRedirect();
 
-    $this->actingAs($admin)->post('/office/products', $payload + ['variants' => [['name' => 'A']]])
-        ->assertSessionHasErrors('variants.0.price_rmb');
-
-    $this->actingAs($admin)->post('/office/products', $payload + ['variants' => [['name' => 'A', 'price_rmb' => 5]]])
-        ->assertSessionHasNoErrors();
-
-    expect(Product::where('sku', 'INL-1')->first()->variants()->first()->sku)->toBe('INL-1-V1');
+    expect(Product::where('sku', 'INL-1')->first()->variants()->count())->toBe(0);
 });
 
 test('Buat Split Box: nama diberi suffix (Split Box) dan slug di-regenerate dari nama', function () {

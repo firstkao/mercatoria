@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\Game;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Services\Order\ShippingCalculatorService;
 use App\Services\User\UserStateService;
 use Illuminate\Http\Request;
@@ -42,6 +43,22 @@ class ProductController extends Controller
 
         $pricing = $this->shipping->calculateItemShipping($product, $variant);
 
+        $variantOptions = $product->isVariable()
+            ? $product->variants->map(function (ProductVariant $v) use ($product): array {
+                $p = $this->shipping->calculateItemShipping($product, $v);
+
+                return [
+                    'id' => $v->id,
+                    'sku' => $v->sku,
+                    'values' => $v->attributeValues->pluck('id')->map(fn ($id) => (int) $id)->all(),
+                    'final_price' => format_rp($p['final_price_bersih']),
+                    'base_price' => format_rp($p['base_price_bersih']),
+                    'has_discount' => $product->hasActiveDiscount(),
+                    'availability' => $v->availability,
+                ];
+            })->values()->all()
+            : [];
+
         $userState = $user ? $this->userState->stateName($user) : null;
         $viewUsage = $user && $this->userState->isViewLimited($user)
             ? $this->userState->viewUsage($user)
@@ -63,7 +80,7 @@ class ProductController extends Controller
             'product' => $product,
             'variant' => $variant,
             'pricing' => $pricing,
-            'variantOptions' => [], // <-- Ditambahkan di sini agar tidak error
+            'variantOptions' => $variantOptions,
             'userState' => $userState,
             'kuotaViewUsed' => $viewUsage['used'] ?? null,
             'kuotaViewTotal' => $viewUsage['total'] ?? null,

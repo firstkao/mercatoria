@@ -697,7 +697,7 @@
                 @endif
                 <div class="pp-modal-pinfo">
                     <div class="pp-modal-pname">{{ $product->name }}</div>
-                    <div class="pp-modal-pprice">{{ format_rp($pricing['final_price_bersih']) }}</div>
+                    <div class="pp-modal-pprice" id="pp-modal-price">{{ format_rp($pricing['final_price_bersih']) }}</div>
                 </div>
                 <div class="pp-modal-pqty" id="pp-modal-qty">×1</div>
             </div>
@@ -779,6 +779,19 @@
                         if (match && hidden) {
                             hidden.value = match.id;
                             if (skuEl) skuEl.textContent = match.sku;
+
+                            var priceEl = document.getElementById('pp-price');
+                            if (priceEl) {
+                                priceEl.innerHTML = match.has_discount
+                                    ? '<s>' + match.base_price + '</s> ' + match.final_price
+                                    : match.final_price;
+                            }
+
+                            var modalPrice = document.getElementById('pp-modal-price');
+                            if (modalPrice) modalPrice.textContent = match.final_price;
+
+                            var addBtn = document.getElementById('pp-add-btn');
+                            if (addBtn) addBtn.disabled = match.availability !== 'tersedia';
                         }
                     });
                 });

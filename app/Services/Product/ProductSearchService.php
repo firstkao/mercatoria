@@ -51,7 +51,8 @@ class ProductSearchService
                                 ->orWhere('product_variants.sku', 'LIKE', $like);
                         })
                         ->orWhereHas('developer', fn (Builder $dq) => $dq->where('developers.name', 'LIKE', $like))
-                        ->orWhereHas('game.developers', fn (Builder $dq) => $dq->where('developers.name', 'LIKE', $like));
+                        ->orWhereHas('game.developers', fn (Builder $dq) => $dq->where('developers.name', 'LIKE', $like))
+                        ->orWhereHas('game', fn (Builder $gq) => $gq->where('games.name', 'LIKE', $like));
                 });
             });
 

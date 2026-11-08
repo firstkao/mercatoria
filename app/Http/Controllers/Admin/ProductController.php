@@ -122,19 +122,19 @@ class ProductController extends Controller
             ? $this->uniqueSlug(($data['slug'] ?? null) ?: $data['name'])
             : $data['slug'];
         $data = $this->processUploads($request, $data, null);
-    
+
         $product = Product::create($data + ['sold_count' => 0]);
-    
+
         if (! $product->merch_category_id) {
             $product->update([
                 'merch_category_id' => MerchCategory::matchFor($product->name, $product->slug)?->id,
             ]);
         }
-    
+
         if ($request->filled('tags')) {
             $product->tags()->sync($request->input('tags'));
         }
-    
+
         $this->syncAttributes($request, $product);
         $this->syncSplitBox($product);
         $blocked = $this->enforcePublishRules($product);
@@ -627,6 +627,7 @@ class ProductController extends Controller
             'product' => $product,
             'variant' => null,
             'pricing' => $this->shipping->calculateItemShipping($product),
+            'variantOptions' => [],
             'userState' => null,
             'kuotaViewUsed' => null,
             'kuotaViewTotal' => null,
