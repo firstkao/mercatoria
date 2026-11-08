@@ -40,7 +40,8 @@ class AddToCartRequest extends FormRequest
                 $validator->errors()->add('variant_id', 'Varian bukan milik produk ini.');
             }
 
-            if ($product && ! $variantId && $product->type === Product::TYPE_VARIANT) {
+            // [FIX] Mengubah TYPE_VARIANT menjadi TYPE_VARIABLE
+            if ($product && ! $variantId && $product->type === Product::TYPE_VARIABLE) {
                 $validator->errors()->add('variant_id', 'Pilih varian untuk produk ini.');
             }
         });
