@@ -11,8 +11,7 @@ class ImageWatermarkService
      */
     public function watermark(string $sourcePath, string $relativeTarget): string
     {
-        $target = 'products/'.basename($relativeTarget);
-        $target = str_starts_with($relativeTarget, 'products/') ? $relativeTarget : $target;
+        $target = str_replace('\\', '/', $relativeTarget);
 
         // Simpan master asli ke folder privat (PRD 8.10).
         $originalDir = storage_path('app/private/originals/'.dirname($target));
