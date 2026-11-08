@@ -23,6 +23,7 @@ class VoucherController extends Controller
     {
         $data = $this->validateVoucher($request);
         $data['is_active'] = $request->boolean('is_active');
+        $data['is_public'] = $request->boolean('is_public');
 
         $voucher = Voucher::create($data);
         AdminLog::record($request->user(), 'create', 'Voucher', $voucher->id, null, $data, 'Buat voucher template');
@@ -34,6 +35,7 @@ class VoucherController extends Controller
     {
         $data = $this->validateVoucher($request, $voucher);
         $data['is_active'] = $request->boolean('is_active');
+        $data['is_public'] = $request->boolean('is_public');
 
         [$old, $new] = AdminLog::diff($voucher, array_keys($data), $data);
         $voucher->update($data);
@@ -95,6 +97,7 @@ class VoucherController extends Controller
             'nominal' => ['required', 'numeric', 'min:0'],
             'min_belanja' => ['nullable', 'numeric', 'min:0'],
             'valid_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
+            'is_public' => ['nullable', 'boolean'],
         ]);
     }
 }

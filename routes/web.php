@@ -372,6 +372,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/complete', [ProfileController::class, 'storeComplete'])->name('profile.complete.store');
     Route::get('/profile/koin', [ProfileController::class, 'coins'])->name('profile.coins');
     Route::get('/profile/wallet', [ProfileController::class, 'wallet'])->name('profile.wallet');
+    Route::post('/profile/vouchers/{voucher}/claim', [ProfileController::class, 'claimVoucher'])->name('profile.vouchers.claim');
     Route::get('/profile/undang', [ProfileController::class, 'referral'])->name('profile.referral');
 
     // Notifikasi user

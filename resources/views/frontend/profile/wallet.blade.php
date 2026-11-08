@@ -12,6 +12,50 @@
 
         @include('frontend.partials._account-nav', ['active' => 'wallet'])
 
+        @if (session('error'))
+            <div class="ac-note" style="margin-top:24px;border-top-color:#E53935;color:#E53935;">
+                <i class="bi bi-exclamation-circle"></i> {{ session('error') }}
+            </div>
+        @endif
+
+        <section class="ac-sec">
+            <div class="ac-sec-h"><h2>Klaim Voucher</h2></div>
+
+            @if (($claimable ?? collect())->isEmpty())
+                <div class="ac-empty">Belum ada voucher yang bisa diklaim.</div>
+            @else
+                <div class="ac-rows">
+                    @foreach ($claimable as $item)
+                        @php $cv = $item['voucher']; @endphp
+                        <div class="ac-row">
+                            <div>
+                                <p class="ac-row-t">{{ $cv->code }}</p>
+                                <p class="ac-row-s">
+                                    Potong {{ format_rp($cv->nominal) }}
+                                    @if ($cv->min_belanja > 0)
+                                        &middot; min. belanja {{ format_rp($cv->min_belanja) }}
+                                    @endif
+                                    @if ($cv->valid_days)
+                                        &middot; berlaku {{ $cv->valid_days }} hari
+                                    @endif
+                                </p>
+                            </div>
+                            <div class="ac-row-end">
+                                @if ($item['claimed'])
+                                    <span class="ac-badge">Sudah Diklaim</span>
+                                @else
+                                    <form method="POST" action="{{ route('profile.vouchers.claim', $cv) }}">
+                                        @csrf
+                                        <button type="submit" class="ac-btn is-sm">Klaim</button>
+                                    </form>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+
         <section class="ac-sec">
             <div class="ac-chips" role="tablist">
                 <button type="button" data-voucher-tab="aktif" class="ac-chip voucher-tab is-on">Aktif</button>

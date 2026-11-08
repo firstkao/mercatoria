@@ -18,6 +18,7 @@ class Voucher extends Model
         'min_belanja',
         'valid_days',
         'is_active',
+        'is_public',
     ];
 
     protected function casts(): array
@@ -27,6 +28,7 @@ class Voucher extends Model
             'min_belanja' => 'decimal:2',
             'valid_days' => 'integer',
             'is_active' => 'boolean',
+            'is_public' => 'boolean',
         ];
     }
 

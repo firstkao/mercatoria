@@ -12,6 +12,7 @@ use App\Models\Spammer;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Models\UserVoucher;
+use App\Models\Voucher;
 use App\Services\User\UserStateService;
 use App\Services\User\UserTierService;
 use Illuminate\Http\JsonResponse;
@@ -210,12 +211,50 @@ class ProfileController extends Controller
 
     public function wallet(Request $request): View
     {
+        $user = $request->user();
+        $claimedIds = UserVoucher::where('user_id', $user->id)->pluck('voucher_id');
+
         return view('frontend.profile.wallet', [
             'vouchers' => UserVoucher::with('voucher')
-                ->where('user_id', $request->user()->id)
+                ->where('user_id', $user->id)
                 ->orderByDesc('id')
                 ->get(),
+            'claimable' => Voucher::query()
+                ->where('is_public', true)
+                ->where('is_active', true)
+                ->orderByDesc('id')
+                ->get()
+                ->map(fn (Voucher $v) => [
+                    'voucher' => $v,
+                    'claimed' => $claimedIds->contains($v->id),
+                ]),
         ]);
+    }
+
+    /**
+     * Klaim voucher publik (Shopee-style) — buat user_voucher aktif dengan masa
+     * berlaku dari valid_days template.
+     */
+    public function claimVoucher(Request $request, Voucher $voucher): RedirectResponse
+    {
+        $user = $request->user();
+
+        if (! $voucher->is_public || ! $voucher->is_active) {
+            return back()->with('error', 'Voucher tidak tersedia untuk diklaim.');
+        }
+
+        if (UserVoucher::where('user_id', $user->id)->where('voucher_id', $voucher->id)->exists()) {
+            return back()->with('error', 'Voucher ini sudah kamu klaim.');
+        }
+
+        UserVoucher::create([
+            'user_id' => $user->id,
+            'voucher_id' => $voucher->id,
+            'status' => UserVoucher::STATUS_ACTIVE,
+            'expires_at' => $voucher->valid_days ? now()->addDays($voucher->valid_days) : null,
+        ]);
+
+        return back()->with('status', 'Voucher '.$voucher->code.' berhasil diklaim.');
     }
 
     public function referral(Request $request): View

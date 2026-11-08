@@ -88,6 +88,11 @@
                         Aktif
                     </label>
 
+                    <label class="flex h-11 shrink-0 items-center gap-2 text-sm text-ink/70">
+                        <input type="checkbox" name="is_public" value="1" @checked(old('is_public')) class="h-4 w-4 rounded border-rule" style="accent-color:#000">
+                        Bisa diklaim user
+                    </label>
+
                     <button class="h-11 shrink-0 rounded-lg bg-black px-5 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">
                         + Tambah
                     </button>
@@ -139,7 +144,12 @@
                     <tbody>
                         @foreach ($vouchers as $voucher)
                             <tr class="border-b border-rule/50 align-middle">
-                                <td class="px-4 py-3 font-mono text-[13px] font-semibold text-ink">{{ $voucher->code }}</td>
+                                <td class="px-4 py-3">
+                                    <div class="font-mono text-[13px] font-semibold text-ink">{{ $voucher->code }}</div>
+                                    @if ($voucher->is_public)
+                                        <span class="mt-1 inline-block rounded-full bg-[#FFF3E0] px-2 py-0.5 text-[9px] font-bold uppercase text-[#EF6C00]">Publik</span>
+                                    @endif
+                                </td>
                                 <td class="px-4 py-3 text-sm text-ink/80">{{ $voucher->name ?: '—' }}</td>
                                 <td class="px-4 py-3 text-sm text-ink/70">{{ $voucher->type === 'persen' ? 'Persen' : 'Nominal' }}</td>
                                 <td class="px-4 py-3 text-sm font-semibold text-ink">{{ format_rp($voucher->nominal) }}</td>
@@ -222,10 +232,16 @@
                 </div>
 
                 <div class="flex items-center justify-between border-t border-rule px-5 py-3">
-                    <label class="flex items-center gap-2 text-sm text-ink/70">
-                        <input type="checkbox" name="is_active" value="1" @checked($voucher->is_active) class="h-4 w-4 rounded border-rule" style="accent-color:#000">
-                        Aktif
-                    </label>
+                    <div class="flex items-center gap-4">
+                        <label class="flex items-center gap-2 text-sm text-ink/70">
+                            <input type="checkbox" name="is_active" value="1" @checked($voucher->is_active) class="h-4 w-4 rounded border-rule" style="accent-color:#000">
+                            Aktif
+                        </label>
+                        <label class="flex items-center gap-2 text-sm text-ink/70">
+                            <input type="checkbox" name="is_public" value="1" @checked($voucher->is_public) class="h-4 w-4 rounded border-rule" style="accent-color:#000">
+                            Bisa diklaim user
+                        </label>
+                    </div>
                     <button class="rounded-lg bg-black px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-ink">Simpan</button>
                 </div>
             </form>
