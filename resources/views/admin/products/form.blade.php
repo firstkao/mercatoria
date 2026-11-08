@@ -177,6 +177,14 @@
             </div>
         </div>
 
+        @if (session('just_created'))
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px;padding:10px 14px;border:1px solid #c8e6c9;background:#f1f8e9">
+                <span style="font-size:13px;color:#26222f">Aksi cepat:</span>
+                <form method="POST" action="{{ route('office.products.duplicate', $product) }}" style="display:inline">@csrf<button class="pf-btn is-sm">Salin Produk Ini</button></form>
+                <form method="POST" action="{{ route('office.products.destroy', $product) }}" style="display:inline" onsubmit="return confirm('Yakin hapus produk ini?')">@csrf @method('DELETE')<button class="pf-btn is-danger is-sm">Hapus Produk Ini</button></form>
+            </div>
+        @endif
+
         <div class="pf-layout">
             {{-- ═════════ KIRI ═════════ --}}
             <div>

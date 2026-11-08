@@ -148,7 +148,9 @@ class ProductController extends Controller
             ]);
         }
 
-        $redirect = redirect()->route('office.products.edit', $product)->with('status', 'Produk dibuat.');
+        $redirect = redirect()->route('office.products.edit', $product)
+            ->with('status', 'Produk berhasil dibuat.')
+            ->with('just_created', true);
 
         return $blocked ? $redirect->withErrors(['publish' => $blocked]) : $redirect;
     }
@@ -532,6 +534,8 @@ class ProductController extends Controller
 
     private function duplicateProduct(Product $product, $user, bool $withVariants = true): Product
     {
+        $product->loadMissing(['variants.attributeValues', 'attributes.values', 'tags']);
+
         $copy = $product->replicate(['sold_count']);
         $copy->name = $product->name.' (Salinan)';
         $copy->sku = $product->sku.'-COPY-'.Str::random(4);
@@ -548,6 +552,21 @@ class ProductController extends Controller
 
         $copy->save();
 
+        // Salin atribut + nilainya; simpan pemetaan id nilai lama → baru.
+        $valueMap = [];
+        foreach ($product->attributes as $attribute) {
+            $newAttribute = $attribute->replicate();
+            $newAttribute->product_id = $copy->id;
+            $newAttribute->save();
+
+            foreach ($attribute->values as $value) {
+                $newValue = $value->replicate();
+                $newValue->product_attribute_id = $newAttribute->id;
+                $newValue->save();
+                $valueMap[$value->id] = $newValue->id;
+            }
+        }
+
         foreach ($withVariants ? $product->variants : [] as $variant) {
             $variantCopy = $variant->replicate();
             $variantCopy->sku = $variant->sku.'-COPY-'.Str::random(4);
@@ -558,6 +577,15 @@ class ProductController extends Controller
             }
 
             $variantCopy->save();
+
+            // Relasi varian ↔ nilai atribut ikut disalin.
+            $newValueIds = $variant->attributeValues
+                ->pluck('id')
+                ->map(fn ($id) => $valueMap[$id] ?? null)
+                ->filter()
+                ->values()
+                ->all();
+            $variantCopy->attributeValues()->sync($newValueIds);
         }
 
         $copy->tags()->sync($product->tags->pluck('id')->all());
