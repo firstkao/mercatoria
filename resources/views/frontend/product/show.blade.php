@@ -753,31 +753,27 @@
             // Attribute selection
             var attrButtons = document.querySelectorAll('[data-attr]');
             if (attrButtons.length) {
-                var variants = @json($product->variants->map(fn ($v) => [
-                    'id' => $v->id,
-                    'values' => $v->attributeValues->pluck('id')->all(),
-                    'sku' => $v->sku ?? $product->sku,
-                ]));
-
+                var variants = @json($variantOptions);
+            
                 var selected = {};
-
+            
                 attrButtons.forEach(function (btn) {
                     btn.addEventListener('click', function () {
                         var attrId = btn.getAttribute('data-attr');
                         var valueId = parseInt(btn.getAttribute('data-value'), 10);
-
+            
                         document.querySelectorAll('[data-attr="' + attrId + '"]').forEach(function (b) {
                             b.classList.remove('is-on');
                         });
                         btn.classList.add('is-on');
                         selected[attrId] = valueId;
-
+            
                         var selectedIds = Object.values(selected);
                         var match = variants.find(function (v) {
                             return selectedIds.length === v.values.length &&
                                    selectedIds.every(function (id) { return v.values.indexOf(id) !== -1; });
                         });
-
+            
                         var hidden = document.getElementById('selected-variant-id');
                         var skuEl = document.getElementById('pp-sku');
                         if (match && hidden) {
