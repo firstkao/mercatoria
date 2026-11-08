@@ -565,7 +565,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (genHint) genHint.textContent = 'Menyimpan atribut dan membuat varian...';
 
             @if ($product->exists)
-                let generateUrl = '{{ route('products.generate-variations', $product) }}';
+                let generateUrl = '{{ route('office.products.generate-variations', $product) }}';
                 
                 // Langsung tembak ke endpoint generate dengan POST secara eksplisit
                 fetch(generateUrl, {
