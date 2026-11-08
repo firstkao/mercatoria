@@ -8,6 +8,8 @@ use App\Models\Developer;
 use App\Models\Game;
 use App\Models\Page;
 use App\Models\Store;
+use App\Services\Image\ImageOptimizerService;
+use App\Services\Image\ImageWatermarkService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -17,6 +19,10 @@ use Illuminate\View\View;
 
 class GameController extends Controller
 {
+    public function __construct(
+        private ImageWatermarkService $watermark,
+        private ImageOptimizerService $optimizer,
+    ) {}
     public function index(): View
     {
         return view('admin.games.index', [
@@ -43,7 +49,14 @@ class GameController extends Controller
         // Handle logo terpisah — kalau gagal, data tetap tersimpan
         $logo = $request->file('logo');
         if ($logo && $logo->isValid()) {
-            $data['logo_path'] = $logo->store('games');
+            $ext = strtolower($logo->getClientOriginalExtension() ?: 'jpg');
+            $data['logo_path'] = $this->watermark->watermark(
+                $logo->getRealPath(),
+                'games/'.sprintf('game-%s.%s', Str::random(20), $ext)
+            );
+            try {
+                $this->optimizer->generate(storage_path('app/private/'.$data['logo_path']));
+            } catch (\Throwable) {}
         }
 
         // [FIX] boolean tanpa default
@@ -85,8 +98,17 @@ class GameController extends Controller
         if ($request->hasFile('logo') && $request->file('logo')->isValid()) {
             if ($game->logo_path) {
                 @unlink(storage_path('app/private/'.$game->logo_path));
+                @unlink(storage_path('app/private/originals/'.$game->logo_path));
+                $this->optimizer->deleteVariants($game->logo_path);
             }
-            $data['logo_path'] = $request->file('logo')->store('games');
+            $ext = strtolower($request->file('logo')->getClientOriginalExtension() ?: 'jpg');
+            $data['logo_path'] = $this->watermark->watermark(
+                $request->file('logo')->getRealPath(),
+                'games/'.sprintf('game-%s.%s', Str::random(20), $ext)
+            );
+            try {
+                $this->optimizer->generate(storage_path('app/private/'.$data['logo_path']));
+            } catch (\Throwable) {}
         }
         unset($data['logo']);
 
@@ -126,6 +148,8 @@ class GameController extends Controller
 
         if ($game->logo_path) {
             @unlink(storage_path('app/private/'.$game->logo_path));
+            @unlink(storage_path('app/private/originals/'.$game->logo_path));
+            $this->optimizer->deleteVariants($game->logo_path);
         }
         $game->delete();
 

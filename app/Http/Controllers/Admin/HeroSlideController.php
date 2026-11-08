@@ -5,12 +5,19 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AdminLog;
 use App\Models\HeroSlide;
+use App\Services\Image\ImageOptimizerService;
+use App\Services\Image\ImageWatermarkService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class HeroSlideController extends Controller
 {
+    public function __construct(
+        private ImageWatermarkService $watermark,
+        private ImageOptimizerService $optimizer,
+    ) {}
     public function index(): View
     {
         return view('admin.hero-slides.index', [
@@ -46,6 +53,8 @@ class HeroSlideController extends Controller
         AdminLog::record($request->user(), 'delete', 'HeroSlide', $heroSlide->id, $heroSlide->only(['image', 'sort_order', 'is_active']), null, 'Hapus hero slide');
         if (str_starts_with((string) $heroSlide->image, 'hero-slides/')) {
             @unlink(storage_path('app/private/'.$heroSlide->image));
+            @unlink(storage_path('app/private/originals/'.$heroSlide->image));
+            $this->optimizer->deleteVariants($heroSlide->image);
         }
         $heroSlide->delete();
 
@@ -65,8 +74,18 @@ class HeroSlideController extends Controller
         if ($request->hasFile('image')) {
             if ($slide?->image && str_starts_with((string) $slide->image, 'hero-slides/')) {
                 @unlink(storage_path('app/private/'.$slide->image));
+                @unlink(storage_path('app/private/originals/'.$slide->image));
+                $this->optimizer->deleteVariants($slide->image);
             }
-            $data['image'] = $request->file('image')->store('hero-slides');
+            $ext = strtolower($request->file('image')->getClientOriginalExtension() ?: 'jpg');
+            $target = $this->watermark->watermark(
+                $request->file('image')->getRealPath(),
+                'hero-slides/'.sprintf('hero-%s.%s', Str::random(20), $ext)
+            );
+            try {
+                $this->optimizer->generate(storage_path('app/private/'.$target));
+            } catch (\Throwable) {}
+            $data['image'] = $target;
         }
 
         return $data;
