@@ -28,12 +28,12 @@
                     <tr class="border-b border-gray-50" wire:key="slot-{{ $slot->id }}">
                         <td class="py-2">{{ $slot->variant?->name ?? '—' }}</td>
                         <td class="py-2">
-                            <select wire:model="slotRoles.{{ $slot->id }}"
-                                    class="rounded border border-gray-200 px-2 py-1 text-xs">
-                                @foreach (['normal', 'hot_1', 'hot_2'] as $role)
-                                    <option value="{{ $role }}">{{ \Illuminate\Support\Str::headline($role) }}</option>
-                                @endforeach
-                            </select>
+                            @php $modifier = (int) ($slot->variant?->attributeValues->max('modifier') ?? 0); @endphp
+                            @if ($modifier > 0)
+                                <span class="rounded bg-orange-100 px-1.5 py-0.5 text-[10px] text-orange-700">Wajib Pair +{{ $modifier }}</span>
+                            @else
+                                <span class="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] text-emerald-700">Normal</span>
+                            @endif
                         </td>
                         <td class="py-2">
                             <input type="number" wire:model="slotQtys.{{ $slot->id }}" min="1"
@@ -78,9 +78,6 @@
                                 @elseif ($batch->status === 'cancelled') text-red-600
                                 @else text-red-500 @endif
                             ">{{ $batch->status }}</span>
-                            @if ($batch->is_auto_opened)
-                                <span class="ml-1 rounded bg-gray-100 px-1.5 py-0.5 text-[10px] text-gray-500">auto</span>
-                            @endif
                             @if ($batch->status === 'open')
                                 <input type="datetime-local" value="{{ $batch->closes_at?->format('Y-m-d\TH:i') }}"
                                        wire:change="setClosesAt({{ $batch->id }}, $event.target.value)"

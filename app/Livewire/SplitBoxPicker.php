@@ -49,6 +49,7 @@ class SplitBoxPicker extends Component
         if (! $this->product->splitBox) {
             $this->message = 'Produk ini bukan split box.';
             $this->messageIsError = true;
+
             return;
         }
 
@@ -63,6 +64,7 @@ class SplitBoxPicker extends Component
                 if ($qty > $available) {
                     $this->message = "Slot \"{$slot->variant?->name}\" tersisa {$available}. Kurangi jumlahnya.";
                     $this->messageIsError = true;
+
                     return;
                 }
 
@@ -73,12 +75,14 @@ class SplitBoxPicker extends Component
         if ($lines === []) {
             $this->message = 'Pilih minimal 1 karakter.';
             $this->messageIsError = true;
+
             return;
         }
 
         if (! $splitBox->validatePair($lines)) {
             $this->message = 'Karakter dengan tanda + membutuhkan karakter normal yang cukup.';
             $this->messageIsError = true;
+
             return;
         }
 
@@ -106,6 +110,7 @@ class SplitBoxPicker extends Component
 
         $modifierNeeded = 0;
         $normalCount = 0;
+        $hotCount = 0;
 
         foreach ($this->product->splitBox?->slots ?? [] as $slot) {
             $qty = (int) ($this->selected[$slot->id] ?? 0);
@@ -113,6 +118,7 @@ class SplitBoxPicker extends Component
 
             if ($modifier > 0) {
                 $modifierNeeded += $modifier * $qty;
+                $hotCount += $qty;
             } else {
                 $normalCount += $qty;
             }
@@ -121,6 +127,7 @@ class SplitBoxPicker extends Component
         return view('livewire.split-box-picker', [
             'modifierNeeded' => $modifierNeeded,
             'normalCount' => $normalCount,
+            'hotCount' => $hotCount,
             'pairMissing' => max(0, $modifierNeeded - $normalCount),
             'slots' => $this->product->splitBox?->slots->map(fn ($slot) => [
                 'id' => $slot->id,

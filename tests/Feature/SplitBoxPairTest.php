@@ -2,8 +2,6 @@
 
 use App\Models\Cart;
 use App\Models\Order;
-use App\Models\ProductVariant;
-use App\Models\SplitBoxSlot;
 use App\Services\SplitBox\SplitBoxService;
 use Illuminate\Support\Str;
 
@@ -27,13 +25,7 @@ test('pair kumulatif â€” 1 hot wajib 1 normal', function () {
 
 test('pair kumulatif â€” 2 hot wajib 2 normal', function () {
     $fx = splitBoxFixture();
-    $hot2 = SplitBoxSlot::create([
-        'split_box_id' => $fx['splitBox']->id,
-        'variant_id' => ProductVariant::factory()->create(['product_id' => $fx['product']->id, 'name' => 'Hot 2', 'price_rmb' => 58, 'weight_gram' => 50])->id,
-        'split_role' => 'hot_1',
-        'qty_per_box' => 1,
-        'sort_order' => 3,
-    ]);
+    $hot2 = makeSplitSlot($fx['splitBox'], $fx['product'], 'Hot 2', 1, 3);
 
     // 2 hot + 1 normal â†’ gagal
     expect(splitBoxService()->validatePair([
@@ -53,13 +45,7 @@ test('pair kumulatif â€” 2 hot wajib 2 normal', function () {
 
 test('hot_2 butuh 2 normal dan hot tidak bisa jadi pasangan', function () {
     $fx = splitBoxFixture();
-    $hot2Role = SplitBoxSlot::create([
-        'split_box_id' => $fx['splitBox']->id,
-        'variant_id' => ProductVariant::factory()->create(['product_id' => $fx['product']->id, 'name' => 'Hot2Role', 'price_rmb' => 58, 'weight_gram' => 50])->id,
-        'split_role' => 'hot_2',
-        'qty_per_box' => 1,
-        'sort_order' => 4,
-    ]);
+    $hot2Role = makeSplitSlot($fx['splitBox'], $fx['product'], 'Hot2Role', 2, 4);
 
     // hot_2 + 1 hot_1 â†’ hot_1 bukan pasangan â†’ gagal
     expect(splitBoxService()->validatePair([

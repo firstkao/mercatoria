@@ -5,6 +5,8 @@ use App\Models\Coin;
 use App\Models\Game;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\ProductAttribute;
+use App\Models\ProductAttributeValue;
 use App\Models\ProductVariant;
 use App\Models\SplitBox;
 use App\Models\SplitBoxBatch;
@@ -305,7 +307,7 @@ function splitBoxFixture(int $stockPerSlot = 1): array
     $product = Product::factory()->create([
         'game_id' => $game->id,
         'store_id' => $store->id,
-        'type' => 'variant',
+        'type' => 'variable',
         'is_split_box' => true,
         'price_rmb' => 58,
         'weight_gram' => 50,
@@ -313,30 +315,15 @@ function splitBoxFixture(int $stockPerSlot = 1): array
 
     $splitBox = SplitBox::create([
         'product_id' => $product->id,
-        'max_auto_batches' => 3,
-        'auto_open_batch' => true,
     ]);
 
-    $makeSlot = function (string $name, string $role, int $sort) use ($product, $splitBox): SplitBoxSlot {
-        $variant = ProductVariant::factory()->create([
-            'product_id' => $product->id,
-            'name' => $name,
-            'price_rmb' => 58,
-            'weight_gram' => 50,
-        ]);
-
-        return SplitBoxSlot::create([
-            'split_box_id' => $splitBox->id,
-            'variant_id' => $variant->id,
-            'split_role' => $role,
-            'qty_per_box' => 1,
-            'sort_order' => $sort,
-        ]);
+    $makeSlot = function (string $name, int $modifier, int $sort) use ($product, $splitBox): SplitBoxSlot {
+        return makeSplitSlot($splitBox, $product, $name, $modifier, $sort);
     };
 
-    $hot = $makeSlot('Hot', 'hot_1', 0);
-    $normalA = $makeSlot('Normal A', 'normal', 1);
-    $normalB = $makeSlot('Normal B', 'normal', 2);
+    $hot = $makeSlot('Hot', 1, 0);
+    $normalA = $makeSlot('Normal A', 0, 1);
+    $normalB = $makeSlot('Normal B', 0, 2);
 
     $batch = SplitBoxBatch::create([
         'split_box_id' => $splitBox->id,
@@ -354,6 +341,37 @@ function splitBoxFixture(int $stockPerSlot = 1): array
     }
 
     return compact('user', 'product', 'splitBox', 'hot', 'normalA', 'normalB', 'batch');
+}
+
+/**
+ * Buat varian + slot split box. $modifier > 0 = karakter "hot" (butuh N normal),
+ * diambil dari attribute value modifier (model baru, bukan split_role).
+ */
+function makeSplitSlot(SplitBox $splitBox, Product $product, string $name, int $modifier, int $sort): SplitBoxSlot
+{
+    $variant = ProductVariant::factory()->create([
+        'product_id' => $product->id,
+        'name' => $name,
+        'price_rmb' => 58,
+        'weight_gram' => 50,
+    ]);
+
+    if ($modifier > 0) {
+        $attribute = ProductAttribute::create(['product_id' => $product->id, 'name' => 'Role']);
+        $value = ProductAttributeValue::create([
+            'product_attribute_id' => $attribute->id,
+            'value' => $name,
+            'modifier' => $modifier,
+        ]);
+        $variant->attributeValues()->sync([$value->id]);
+    }
+
+    return SplitBoxSlot::create([
+        'split_box_id' => $splitBox->id,
+        'variant_id' => $variant->id,
+        'qty_per_box' => 1,
+        'sort_order' => $sort,
+    ]);
 }
 
 /**

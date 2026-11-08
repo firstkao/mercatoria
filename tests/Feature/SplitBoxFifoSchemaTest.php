@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\SplitRole;
 use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\SplitBoxBatch;
@@ -55,28 +54,6 @@ test('pair boleh lintas kloter', function () {
 
     $batchIds = $order->items()->get()->map(fn ($i) => $i->splitBoxBatchSlot->batch_id)->all();
     expect($batchIds)->toContain($fx['batch']->id, $b2->id);
-});
-
-test('closed_at terisi saat kloter ditutup dan opened_at saat auto-open', function () {
-    $fx = splitBoxFixture(stockPerSlot: 1);
-    $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-
-    app(SplitBoxService::class)->closeBatchAndRefund($fx['batch'], $admin);
-    expect($fx['batch']->fresh()->closed_at)->not->toBeNull();
-
-    $fx2 = splitBoxFixture(stockPerSlot: 1);
-    $fx2['batch']->batchSlots()->update(['qty_taken' => 1]);
-    app(SplitBoxService::class)->ensureBatchHealth($fx2['splitBox']);
-
-    $opened = SplitBoxBatch::where('split_box_id', $fx2['splitBox']->id)->where('batch_no', 2)->first();
-    expect($opened?->opened_at)->not->toBeNull();
-});
-
-test('SplitRole pair requirement', function () {
-    expect(SplitRole::Normal->pairRequirement())->toBe(0)
-        ->and(SplitRole::Hot1->pairRequirement())->toBe(1)
-        ->and(SplitRole::Hot2->pairRequirement())->toBe(2)
-        ->and(SplitRole::Hot2->isHot())->toBeTrue();
 });
 
 test('kolom skema tambahan tersedia', function () {
