@@ -30,9 +30,11 @@ test('watermark tidak aktif bila setting mati', function () {
 
     $resultPath = app(ImageWatermarkService::class)->watermark($tmp, 'products/skip.png');
 
-    // Gambar disalin apa adanya ke storage privat, tanpa perubahan piksel
-    expect(file_exists(storage_path('app/private/'.$resultPath)))->toBeTrue()
-        ->and(file_get_contents(storage_path('app/private/'.$resultPath)))->toBe(file_get_contents($tmp));
+    // Resize + webp tetap jalan; tanpa watermark → file tayang identik dengan master.
+    expect($resultPath)->toEndWith('.webp')
+        ->and(file_exists(storage_path('app/private/'.$resultPath)))->toBeTrue()
+        ->and(file_get_contents(storage_path('app/private/'.$resultPath)))
+        ->toBe(file_get_contents(storage_path('app/private/originals/'.$resultPath)));
 });
 
 test('watermark menyimpan master asli ke folder privat', function () {
@@ -43,5 +45,5 @@ test('watermark menyimpan master asli ke folder privat', function () {
 
     app(ImageWatermarkService::class)->watermark($tmp, 'products/orig.png');
 
-    expect(file_exists(storage_path('app/private/originals/products/orig.png')))->toBeTrue();
+    expect(file_exists(storage_path('app/private/originals/products/orig.webp')))->toBeTrue();
 });

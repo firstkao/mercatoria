@@ -24,7 +24,7 @@ function productUploadPayload(array $overrides = []): array
 
 test('upload gambar produk menyimpan versi watermark dan master asli', function () {
     $admin = User::factory()->admin()->create();
-    $file = UploadedFile::fake()->image('foto.jpg');
+    $file = noisyUploadedImage('foto.jpg', 400, 400);
 
     $this->actingAs($admin)->post('/office/products', productUploadPayload([
         'image' => $file,
@@ -32,15 +32,16 @@ test('upload gambar produk menyimpan versi watermark dan master asli', function 
 
     $product = Product::where('sku', 'like', 'IMG-%')->latest('id')->firstOrFail();
 
-    expect($product->image_path)->toContain('products/');
+    expect($product->image_path)->toContain('products/')->toEndWith('.webp');
 
     $stored = storage_path('app/private/'.$product->image_path);
     $master = storage_path('app/private/originals/'.$product->image_path);
 
     expect(file_exists($stored))->toBeTrue()
         ->and(file_exists($master))->toBeTrue()
-        // Master asli identik dengan upload; versi tayang sudah kena watermark
-        ->and(file_get_contents($master))->toBe(file_get_contents($file->getRealPath()))
+        // Master & tayang sama-sama webp; tayang sudah kena watermark (beda dari master)
+        ->and(getimagesize($stored)['mime'])->toBe('image/webp')
+        ->and(getimagesize($master)['mime'])->toBe('image/webp')
         ->and(file_get_contents($stored))->not->toBe(file_get_contents($master));
 
     expect(AdminLog::where('model', 'Product')->where('action', 'create')->exists())->toBeTrue();

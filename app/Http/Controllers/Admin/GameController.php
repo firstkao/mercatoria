@@ -23,6 +23,7 @@ class GameController extends Controller
         private ImageWatermarkService $watermark,
         private ImageOptimizerService $optimizer,
     ) {}
+
     public function index(): View
     {
         return view('admin.games.index', [
@@ -56,7 +57,8 @@ class GameController extends Controller
             );
             try {
                 $this->optimizer->generate(storage_path('app/private/'.$data['logo_path']));
-            } catch (\Throwable) {}
+            } catch (\Throwable) {
+            }
         }
 
         // [FIX] boolean tanpa default
@@ -108,7 +110,8 @@ class GameController extends Controller
             );
             try {
                 $this->optimizer->generate(storage_path('app/private/'.$data['logo_path']));
-            } catch (\Throwable) {}
+            } catch (\Throwable) {
+            }
         }
         unset($data['logo']);
 
@@ -215,8 +218,10 @@ class GameController extends Controller
         foreach ($games as $game) {
             AdminLog::record($request->user(), 'delete', 'Game', $game->id, $game->only(['name', 'slug']), null, 'Bulk hapus game');
             $game->developers()->detach();
-            if ($game->logo_path) {
+            if ($game->logo_path && str_starts_with($game->logo_path, 'games/')) {
                 @unlink(storage_path('app/private/'.$game->logo_path));
+                @unlink(storage_path('app/private/originals/'.$game->logo_path));
+                $this->optimizer->deleteVariants($game->logo_path);
             }
             $game->delete();
         }

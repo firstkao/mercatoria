@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AdminLog;
 use App\Models\Developer;
+use App\Services\Image\ImageOptimizerService;
+use App\Services\Image\ImageWatermarkService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -13,6 +15,11 @@ use Illuminate\View\View;
 
 class DeveloperController extends Controller
 {
+    public function __construct(
+        private ImageWatermarkService $watermark,
+        private ImageOptimizerService $optimizer,
+    ) {}
+
     public function index(): View
     {
         return view('admin.developers.index', [
@@ -33,9 +40,16 @@ class DeveloperController extends Controller
             : $this->uniqueSlug($data['name']);
         $data['logo_path'] = null;
 
-        // Simpan logo kalau ada
+        // Simpan logo kalau ada (resize + compress + webp).
         if ($request->hasFile('logo') && $request->file('logo')->isValid()) {
-            $data['logo_path'] = $request->file('logo')->store('developers');
+            $data['logo_path'] = $this->watermark->watermark(
+                $request->file('logo')->getRealPath(),
+                'developers/'.sprintf('dev-%s.%s', Str::random(20), $request->file('logo')->getClientOriginalExtension() ?: 'jpg')
+            );
+            try {
+                $this->optimizer->generate(storage_path('app/private/'.$data['logo_path']));
+            } catch (\Throwable) {
+            }
         }
 
         // [FIX] boolean tanpa default — checkbox unchecked = false
@@ -65,10 +79,19 @@ class DeveloperController extends Controller
         }
 
         if ($request->hasFile('logo') && $request->file('logo')->isValid()) {
-            if ($developer->logo_path) {
+            if ($developer->logo_path && str_starts_with($developer->logo_path, 'developers/')) {
                 @unlink(storage_path('app/private/'.$developer->logo_path));
+                @unlink(storage_path('app/private/originals/'.$developer->logo_path));
+                $this->optimizer->deleteVariants($developer->logo_path);
             }
-            $data['logo_path'] = $request->file('logo')->store('developers');
+            $data['logo_path'] = $this->watermark->watermark(
+                $request->file('logo')->getRealPath(),
+                'developers/'.sprintf('dev-%s.%s', Str::random(20), $request->file('logo')->getClientOriginalExtension() ?: 'jpg')
+            );
+            try {
+                $this->optimizer->generate(storage_path('app/private/'.$data['logo_path']));
+            } catch (\Throwable) {
+            }
         }
         unset($data['logo']);
 
@@ -97,8 +120,10 @@ class DeveloperController extends Controller
         }
 
         AdminLog::record($request->user(), 'delete', 'Developer', $developer->id, $developer->only(['name', 'slug']), null, 'Hapus developer');
-        if ($developer->logo_path) {
+        if ($developer->logo_path && str_starts_with($developer->logo_path, 'developers/')) {
             @unlink(storage_path('app/private/'.$developer->logo_path));
+            @unlink(storage_path('app/private/originals/'.$developer->logo_path));
+            $this->optimizer->deleteVariants($developer->logo_path);
         }
         $developer->delete();
 
@@ -171,8 +196,10 @@ class DeveloperController extends Controller
 
         foreach ($developers as $developer) {
             AdminLog::record($request->user(), 'delete', 'Developer', $developer->id, $developer->only(['name', 'slug']), null, 'Bulk hapus developer');
-            if ($developer->logo_path) {
+            if ($developer->logo_path && str_starts_with($developer->logo_path, 'developers/')) {
                 @unlink(storage_path('app/private/'.$developer->logo_path));
+                @unlink(storage_path('app/private/originals/'.$developer->logo_path));
+                $this->optimizer->deleteVariants($developer->logo_path);
             }
             $developer->delete();
         }

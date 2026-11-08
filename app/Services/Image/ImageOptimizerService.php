@@ -79,8 +79,9 @@ class ImageOptimizerService
         ]);
 
         foreach ($candidates as $candidate) {
-            if (is_file(storage_path('app/private/'.$candidate))) {
-                return $candidate;
+            $resolved = self::resolveExisting($candidate);
+            if ($resolved) {
+                return $resolved;
             }
         }
 
@@ -104,9 +105,32 @@ class ImageOptimizerService
             return null;
         }
 
-        // Versi optimasi (-compressed) boleh jadi lebih kecil/lebih ramah; zoom butuh
-        // piksel asli, jadi selalu arahkan ke file dasar (bukan varian).
-        return Storage::url($relativePath);
+        $resolved = self::resolveExisting($relativePath) ?? $relativePath;
+
+        return Storage::url($resolved);
+    }
+
+    /**
+     * Cari file yang benar-benar ada di disk privat, dengan fallback ekstensi
+     * (webp/jpg/jpeg/png) — supaya path lama (jpg/png) & baru (webp) sama-sama jalan.
+     */
+    private static function resolveExisting(string $relativePath): ?string
+    {
+        $candidates = [$relativePath];
+        $stem = preg_replace('/\.[^.]+$/', '', $relativePath);
+        if ($stem !== $relativePath) {
+            foreach (['webp', 'jpg', 'jpeg', 'png'] as $ext) {
+                $candidates[] = $stem.'.'.$ext;
+            }
+        }
+
+        foreach (array_unique($candidates) as $candidate) {
+            if (is_file(storage_path('app/private/'.$candidate))) {
+                return $candidate;
+            }
+        }
+
+        return null;
     }
 
     /**
