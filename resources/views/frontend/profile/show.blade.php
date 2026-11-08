@@ -153,17 +153,33 @@
             <script>
                 (function () {
                     var modal = document.getElementById('tour-modal');
-                    if (modal && typeof modal.showModal === 'function') modal.showModal();
+                    if (!modal) return;
+                    if (typeof modal.showModal === 'function') modal.showModal();
 
-                    // "Baca Selengkapnya" juga menandai tour sudah dilihat (sebelumnya hanya link biasa).
+                    // Tandai "sudah dilihat" ke server: lewat tombol Mengerti (form), atau lewat
+                    // Baca Selengkapnya / menutup dengan Esc (dikirim di latar belakang).
+                    var seenUrl = '{{ route('profile.tour-seen') }}';
+                    var token = '{{ csrf_token() }}';
+                    var sent = false;
+
+                    function markSeen() {
+                        if (sent) return;
+                        sent = true;
+                        var fd = new FormData();
+                        fd.append('_token', token);
+                        if (navigator.sendBeacon) {
+                            navigator.sendBeacon(seenUrl, fd);
+                        } else {
+                            fetch(seenUrl, { method: 'POST', body: fd, keepalive: true, credentials: 'same-origin' });
+                        }
+                    }
+
                     var read = document.getElementById('tour-read');
                     if (read) {
-                        read.addEventListener('click', function () {
-                            var fd = new FormData();
-                            fd.append('_token', '{{ csrf_token() }}');
-                            if (navigator.sendBeacon) navigator.sendBeacon('{{ route('profile.tour-seen') }}', fd);
-                        });
+                        read.addEventListener('click', markSeen);
+                        read.addEventListener('auxclick', markSeen);   // klik tengah / buka di tab baru
                     }
+                    modal.addEventListener('close', markSeen);          // Esc
                 })();
             </script>
         @endif
