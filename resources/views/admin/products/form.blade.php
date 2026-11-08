@@ -567,7 +567,6 @@ document.addEventListener('DOMContentLoaded', function () {
             @if ($product->exists)
                 let generateUrl = '{{ route('office.products.generate-variations', $product) }}';
                 
-                // Langsung tembak ke endpoint generate dengan POST secara eksplisit
                 fetch(generateUrl, {
                     method: 'POST',
                     body: formData,
