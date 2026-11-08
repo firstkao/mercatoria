@@ -565,18 +565,16 @@ document.addEventListener('DOMContentLoaded', function () {
             if (genHint) genHint.textContent = 'Menyimpan atribut dan membuat varian...';
 
             @if ($product->exists)
-                let generateUrl = '{{ route('office.products.generate-variations', $product) }}';
+                let generateUrl = '{{ route('products.generate-variations', $product) }}';
                 
-                fetch(form.action, {
-                    method: 'POST', // Pastikan method untuk simpan data utama (jika diperlukan) atau langsung tembak generate
+                // Langsung tembak ke endpoint generate dengan POST secara eksplisit
+                fetch(generateUrl, {
+                    method: 'POST',
                     body: formData,
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
-                }).then(res => {
-                    return fetch(generateUrl, {
-                        method: 'POST', // <-- Pastikan di sini tetap 'POST'
-                        body: formData,
-                        headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
-                    });
+                    headers: { 
+                        'X-Requested-With': 'XMLHttpRequest', 
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}' 
+                    }
                 })
                 .then(res => res.json())
                 .then(data => {
@@ -591,7 +589,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 })
                 .catch(err => {
                     console.error(err);
-                    form.submit();
+                    alert('Terjadi kesalahan saat membuat varian.');
+                    btnGenerate.disabled = false;
+                    btnGenerate.textContent = 'Simpan & Generate Varian';
+                    if (genHint) genHint.textContent = '';
                 });
             @else
                 form.submit();
