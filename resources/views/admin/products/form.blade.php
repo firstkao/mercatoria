@@ -88,8 +88,6 @@
     .pf-attr { margin-bottom: 14px; border: 1px solid #ddd; background: #fff; }
     .pf-attr-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #ddd; background: #fbfbfb; }
     .pf-attr-top .pf-input { flex: 1 1 160px; max-width: 240px; }
-    .pf-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #555; cursor: pointer; }
-    .pf-check input { width: 15px; height: 15px; margin: 0; accent-color: #26222f; }
     .pf-attr-b { padding: 14px; }
     .pf-vals { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .pf-val { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 4px 0 8px; border: 1px solid #ddd; background: #f7f7f7; }
@@ -113,7 +111,6 @@
     .var-table tbody tr:last-child td { border-bottom: 0; }
     .var-table .pf-input, .var-table .pf-select { height: 32px; font-size: 13px; line-height: 30px; }
     .var-table input[type="checkbox"] { width: 15px; height: 15px; accent-color: #26222f; }
-    .var-table .is-missing { border-color: #c62828; }
     .pf-empty { padding: 36px 20px; border: 1px dashed #ccc; text-align: center; color: #888; }
 
     /* Sidebar */
@@ -121,29 +118,19 @@
     .pf-side-sec { padding: 16px 18px; border-bottom: 1px solid #ddd; }
     .pf-side-sec:last-child { border-bottom: 0; }
     .pf-side-label { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #888; }
-    .pf-side-label + .pf-select, .pf-side-label + .pf-input { margin-bottom: 0; }
-    .pf-side-gap { margin-top: 14px; }
     .pf-tag { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 13px; }
     .pf-tag input { accent-color: #26222f; }
-    .pf-img { display: block; width: 100%; margin-top: 8px; border: 1px solid #ddd; }
 
     /* Uploader */
-    .pf-up-frame { position: relative; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; min-height: 140px; padding: 12px; border: 1px dashed #bbb; background: #fafafa; color: #999; font-size: 13px; text-align: center; overflow: hidden; transition: border-color .15s, background .15s; }
-    .pf-up-frame.is-drag { border-color: #26222f; background: #f1f1f1; }
+    .pf-up-frame { position: relative; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; min-height: 140px; padding: 12px; border: 1px dashed #bbb; background: #fafafa; color: #999; font-size: 13px; text-align: center; overflow: hidden; }
     .pf-up-frame img { display: block; max-width: 100%; max-height: 260px; object-fit: contain; }
-    .pf-up-frame.is-removed img { opacity: .25; filter: grayscale(1); }
     .pf-up-frame.is-square { aspect-ratio: 1 / 1; min-height: 0; }
     .pf-up-btn { position: relative; margin-top: 10px; cursor: pointer; }
-    .pf-up-btn:focus-within { outline: 2px solid #02a1ea; outline-offset: 2px; }
     .pf-up-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); }
-    .pf-up-name { margin: 8px 0 0; font-size: 12px; line-height: 17px; color: #555; word-break: break-all; }
-    .pf-up-name b { font-weight: 500; color: #26222f; }
-    .pf-up-cancel { margin-left: 6px; padding: 0; border: 0; background: none; color: #c62828; font-size: 12px; cursor: pointer; text-decoration: underline; }
-    .pf-up-err { margin: 6px 0 0; font-size: 12px; color: #c62828; }
-    .pf-up-hint { margin: 6px 0 0; font-size: 12px; line-height: 17px; color: #999; }
+    .pf-up-name, .pf-up-err { margin: 6px 0 0; font-size: 12px; color: #c62828; }
+    .pf-up-hint { margin: 6px 0 0; font-size: 12px; color: #999; }
     .pf-up-remove { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; color: #c62828; cursor: pointer; }
     .pf-up-remove input { width: 15px; height: 15px; accent-color: #c62828; margin: 0; }
-    .pf-up-name[hidden], .pf-up-err[hidden], .pf-up-cancel[hidden] { display: none; }
 </style>
 
 <div class="pf-wrap pf">
@@ -180,7 +167,7 @@
         <div class="pf-layout">
             {{-- ═════════ KIRI ═════════ --}}
             <div>
-                {{-- Informasi produk --}}
+                {{-- Informasi Produk --}}
                 <section class="pf-card">
                     <div class="pf-card-h"><h2>Informasi Produk</h2></div>
                     <div class="pf-card-b">
@@ -217,7 +204,7 @@
                     </div>
                 </section>
 
-                {{-- Data produk (gaya WooCommerce) --}}
+                {{-- Data Produk (WooCommerce Style) --}}
                 <section class="pf-card">
                     <div class="pf-card-h">
                         <h2>Data Produk</h2>
@@ -235,22 +222,22 @@
                         </div>
 
                         <div>
-                            {{-- General: hanya Produk Simple --}}
+                            {{-- General (Produk Simple) --}}
                             <div class="pf-panel" data-prod-panel="general">
                                 <div class="pf-grid-3">
                                     <div>
                                         <label class="pf-label">SKU <i class="pf-req">*</i></label>
-                                        <input type="text" name="sku" value="{{ old('sku', $product->sku) }}" data-simple-only required class="pf-input">
+                                        <input type="text" name="sku" value="{{ old('sku', $product->sku) }}" data-simple-only class="pf-input">
                                         @error('sku')<p class="pf-err">{{ $message }}</p>@enderror
                                     </div>
                                     <div>
                                         <label class="pf-label">Harga RMB <i class="pf-req">*</i></label>
-                                        <input type="number" step="0.01" min="0" name="price_rmb" value="{{ old('price_rmb', $product->price_rmb) }}" data-simple-only required class="pf-input">
+                                        <input type="number" step="0.01" min="0" name="price_rmb" value="{{ old('price_rmb', $product->price_rmb) }}" data-simple-only class="pf-input">
                                         @error('price_rmb')<p class="pf-err">{{ $message }}</p>@enderror
                                     </div>
                                     <div>
                                         <label class="pf-label">Berat (gram) <i class="pf-req">*</i></label>
-                                        <input type="number" min="1" name="weight_gram" value="{{ old('weight_gram', $product->weight_gram) }}" data-simple-only required class="pf-input">
+                                        <input type="number" min="1" name="weight_gram" value="{{ old('weight_gram', $product->weight_gram) }}" data-simple-only class="pf-input">
                                         @error('weight_gram')<p class="pf-err">{{ $message }}</p>@enderror
                                     </div>
                                 </div>
@@ -259,7 +246,7 @@
                             {{-- Atribut --}}
                             <div class="pf-panel" data-prod-panel="atribut" hidden>
                                 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap">
-                                    <p style="margin:0;font-size:13px;color:#888">Tambah atribut (misal: Karakter), lalu isi nilainya.</p>
+                                    <p style="margin:0;font-size:13px;color:#888">Tambah atribut (misal: Karakter), lalu isi nilainya dan tekan Enter.</p>
                                     <button type="button" id="btn-add-attr" class="pf-btn is-sm">+ Tambah Atribut</button>
                                 </div>
 
@@ -310,21 +297,6 @@
                                     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap">
                                         <p style="margin:0;font-size:15px;font-weight:500;color:#26222f">Varian ({{ $product->variants->count() }})</p>
                                         <p style="margin:0;font-size:12px;color:#888">Harga &amp; berat diisi per varian.</p>
-                                    </div>
-
-                                    <div class="pf-bulk">
-                                        <select id="bulk-action" class="pf-select" aria-label="Aksi massal">
-                                            <option value="price">Set Harga RMB</option>
-                                            <option value="weight">Set Berat (gram)</option>
-                                            <option value="availability">Set Ketersediaan</option>
-                                        </select>
-                                        <input type="number" step="0.01" min="0" id="bulk-value" class="pf-input" placeholder="Nilai">
-                                        <select id="bulk-avail" class="pf-select" hidden>
-                                            <option value="tersedia">Tersedia</option>
-                                            <option value="kosong">Kosong</option>
-                                        </select>
-                                        <button type="button" id="btn-bulk" class="pf-btn is-sm">Terapkan</button>
-                                        <span class="pf-gen-hint">ke varian yang dicentang</span>
                                     </div>
 
                                     <div class="pf-table-wrap">
@@ -384,26 +356,21 @@
                 <section class="pf-card">
                     <div class="pf-card-h"><h2>Deskripsi Produk (Gambar Panjang)</h2></div>
                     <div class="pf-card-b">
-                        <div data-up data-has-image="{{ $product->description_image_path ? '1' : '0' }}" data-label-new="Pilih Gambar" data-label-change="Ganti Gambar" style="max-width:520px">
-                            <div class="pf-up-frame" data-up-frame>
+                        <div style="max-width:520px">
+                            <div class="pf-up-frame">
                                 @if ($product->description_image_path)
                                     <img src="{{ asset('storage/'.$product->description_image_path) }}" alt="">
                                 @else
-                                    <svg width="28" height="28" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/><path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z"/></svg>
-                                    <span>Belum ada gambar deskripsi<br>Seret &amp; lepas di sini</span>
+                                    <span>Belum ada gambar deskripsi</span>
                                 @endif
                             </div>
                             <label class="pf-btn pf-up-btn">
-                                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708z"/></svg>
                                 <span data-up-label>{{ $product->description_image_path ? 'Ganti Gambar' : 'Pilih Gambar' }}</span>
-                                <input type="file" name="description_image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input" data-up-input>
+                                <input type="file" name="description_image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input">
                             </label>
-                            <p class="pf-up-name" data-up-name hidden></p>
-                            <p class="pf-up-err" data-up-err hidden></p>
-                            <p class="pf-up-hint">JPG, PNG, atau WebP · maks. 6 MB</p>
                             @if ($product->description_image_path)
                                 <label class="pf-up-remove">
-                                    <input type="checkbox" name="remove_description_image" value="1" data-up-remove> Hapus gambar saat disimpan
+                                    <input type="checkbox" name="remove_description_image" value="1"> Hapus gambar saat disimpan
                                 </label>
                             @endif
                         </div>
@@ -436,21 +403,18 @@
 
                     <div class="pf-side-sec">
                         <p class="pf-side-label">Foto Utama <i class="pf-req">*</i></p>
-                        <div data-up data-has-image="{{ $product->image_path ? '1' : '0' }}" data-label-new="Pilih Foto" data-label-change="Ganti Foto">
-                            <div class="pf-up-frame is-square" data-up-frame>
+                        <div>
+                            <div class="pf-up-frame is-square">
                                 @if ($product->image_path)
                                     <img src="{{ asset('storage/'.$product->image_path) }}" alt="">
                                 @else
-                                    <svg width="28" height="28" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/><path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z"/></svg>
                                     <span>Foto Utama</span>
                                 @endif
                             </div>
                             <label class="pf-btn pf-up-btn is-block">
-                                <span data-up-label>{{ $product->image_path ? 'Ganti Foto' : 'Pilih Foto' }}</span>
-                                <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input" data-up-input>
+                                <span>{{ $product->image_path ? 'Ganti Foto' : 'Pilih Foto' }}</span>
+                                <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input">
                             </label>
-                            <p class="pf-up-name" data-up-name hidden></p>
-                            <p class="pf-up-err" data-up-err hidden></p>
                         </div>
                     </div>
 
@@ -483,7 +447,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // Tab Switching, Uploader, dan logika form produk variable/simple
+    // 1. Tab Switching Berdasarkan Tipe Produk (Simple / Variable)
     const typeSelect = document.getElementById('input-type');
     const tabs = document.querySelectorAll('[data-prod-tab]');
     const panels = document.querySelectorAll('[data-prod-panel]');
@@ -497,7 +461,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
         
-        // Atur panel aktif
         let activeTab = document.querySelector('.pf-tab.is-on');
         if (!activeTab || activeTab.hidden) {
             tabs.forEach(t => t.classList.remove('is-on'));
@@ -529,6 +492,112 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
     });
+
+    // 2. Tambah Atribut & Nilai Secara Dinamis
+    const attrsList = document.getElementById('attributes-list');
+    const btnAddAttr = document.getElementById('btn-add-attr');
+
+    if (btnAddAttr && attrsList) {
+        btnAddAttr.addEventListener('click', function () {
+            let attrIndex = attrsList.querySelectorAll('.pf-attr').length;
+            let html = `
+                <div class="pf-attr" data-attr="${attrIndex}" data-next="0">
+                    <div class="pf-attr-top">
+                        <input type="text" name="attributes[${attrIndex}][name]" class="pf-input" placeholder="Nama atribut (mis: Karakter)">
+                        <input type="hidden" name="attributes[${attrIndex}][id]" value="">
+                        <button type="button" class="pf-btn is-danger is-sm" data-remove-attr style="margin-left:auto">Hapus</button>
+                    </div>
+                    <div class="pf-attr-b">
+                        <div class="pf-vals">
+                            <input type="text" class="pf-val-add" data-val-add placeholder="Tambah nilai, tekan Enter" autocomplete="off">
+                        </div>
+                    </div>
+                </div>
+            `;
+            attrsList.insertAdjacentHTML('beforeend', html);
+        });
+
+        attrsList.addEventListener('click', function (e) {
+            if (e.target.hasAttribute('data-remove-attr')) {
+                e.target.closest('.pf-attr').remove();
+            }
+            if (e.target.hasAttribute('data-remove-val')) {
+                e.target.closest('.pf-val').remove();
+            }
+        });
+
+        attrsList.addEventListener('keydown', function (e) {
+            if (e.target.classList.contains('pf-val-add') && e.key === 'Enter') {
+                e.preventDefault();
+                let valInput = e.target;
+                let valText = valInput.value.trim();
+                if (!valText) return;
+
+                let attrEl = valInput.closest('.pf-attr');
+                let attrIndex = attrEl.getAttribute('data-attr');
+                let nextValIdx = parseInt(attrEl.getAttribute('data-next') || '0', 10);
+
+                let valHtml = `
+                    <span class="pf-val" data-val>
+                        <input type="hidden" name="attributes[${attrIndex}][values][${nextValIdx}][id]" value="">
+                        <input type="text" name="attributes[${attrIndex}][values][${nextValIdx}][value]" value="${valText}" size="${Math.max(4, valText.length)}">
+                        <input type="hidden" name="attributes[${attrIndex}][values][${nextValIdx}][modifier]" value="0">
+                        <button type="button" class="pf-val-x" data-remove-val aria-label="Hapus nilai">&times;</button>
+                    </span>
+                `;
+                valInput.insertAdjacentHTML('beforebegin', valHtml);
+                attrEl.setAttribute('data-next', nextValIdx + 1);
+                valInput.value = '';
+            }
+        });
+    }
+
+    // 3. Tombol Simpan & Generate Varian via AJAX
+    const btnGenerate = document.getElementById('btn-generate');
+    if (btnGenerate) {
+        btnGenerate.addEventListener('click', function () {
+            const form = document.getElementById('product-form');
+            const formData = new FormData(form);
+            const genHint = document.getElementById('gen-hint');
+
+            btnGenerate.disabled = true;
+            btnGenerate.textContent = 'Memproses...';
+            if (genHint) genHint.textContent = 'Menyimpan atribut dan membuat varian...';
+
+            @if ($product->exists)
+                let generateUrl = '{{ route('office.products.generate-variations', $product) }}';
+                
+                fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                }).then(res => {
+                    return fetch(generateUrl, {
+                        method: 'POST',
+                        body: formData,
+                        headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
+                    });
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        window.location.reload();
+                    } else {
+                        alert(data.message || 'Gagal generate varian.');
+                        btnGenerate.disabled = false;
+                        btnGenerate.textContent = 'Simpan & Generate Varian';
+                        if (genHint) genHint.textContent = '';
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    form.submit();
+                });
+            @else
+                form.submit();
+            @endif
+        });
+    }
 });
 </script>
 @endsection
