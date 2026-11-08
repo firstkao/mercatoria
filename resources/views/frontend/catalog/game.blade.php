@@ -124,7 +124,7 @@
             {{-- Header Game --}}
             <div class="cg-head">
                 @if ($game->logo_path ?? null)
-                    <img src="{{ Storage::url($game->logo_path) }}" alt="{{ $game->name }}"
+                    <img src="{{ \App\Services\Image\ImageOptimizerService::url($game->logo_path, 'thumb') }}" alt="{{ $game->name }}"
                          class="cg-logo">
                 @endif
                 <h1 class="au-title cg-title is-head">{{ $game->name }}</h1>
@@ -135,7 +135,7 @@
             {{-- Header Developer --}}
             <div class="cg-head">
                 @if ($developer->logo_path)
-                    <img src="{{ Storage::url($developer->logo_path) }}" alt="{{ $developer->name }}"
+                    <img src="{{ \App\Services\Image\ImageOptimizerService::url($developer->logo_path, 'thumb') }}" alt="{{ $developer->name }}"
                          class="cg-logo">
                 @endif
                 <h1 class="au-title cg-title is-head">{{ $developer->name }}</h1>

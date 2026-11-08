@@ -89,7 +89,7 @@
                             @foreach ($heroSlides as $i => $slide)
                                 <a href="{{ data_get($slide, 'url') ?? '#' }}" class="hp-slide {{ $i === 0 ? 'is-on' : '' }}" data-hero-slide="{{ $i }}">
                                     @if (data_get($slide, 'image'))
-                                        <img src="{{ data_get($slide, 'image') }}" alt="">
+                                        <img src="{{ \Illuminate\Support\Facades\Storage::url(data_get($slide, 'image')) }}" alt="">
                                     @endif
                                 </a>
                             @endforeach
@@ -122,7 +122,7 @@
                         <a href="{{ route('catalog.game', $game->slug) }}" class="hp-game">
                             <div class="hp-game-img">
                                 @if ($game->logo_path)
-                                    <img src="{{ \Illuminate\Support\Facades\Storage::url($game->logo_path) }}" alt="{{ $game->name }}">
+                                    <img src="{{ \App\Services\Image\ImageOptimizerService::url($game->logo_path, 'thumb') }}" alt="{{ $game->name }}">
                                 @else
                                     <div class="hp-game-ph" aria-hidden="true">{{ mb_strtoupper(mb_substr($game->name, 0, 1)) }}</div>
                                 @endif
