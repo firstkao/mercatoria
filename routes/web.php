@@ -175,7 +175,7 @@ Route::middleware(['auth', 'admin'])->prefix('office')->name('office.')->group(f
     Route::post('/products/{product}/split-clone', [AdminProductController::class, 'splitClone'])->name('products.split-clone');
     Route::get('/products/{product}/preview', [AdminProductController::class, 'preview'])->name('products.preview');
 
-    // Attribute
+   // Attribute
     Route::post('/products/{product}/generate-variations', [AdminProductController::class, 'generateVariations'])
         ->name('products.generate-variations');
 
