@@ -568,12 +568,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 let generateUrl = '{{ route('office.products.generate-variations', $product) }}';
                 
                 fetch(form.action, {
-                    method: 'POST',
+                    method: 'POST', // Pastikan method untuk simpan data utama (jika diperlukan) atau langsung tembak generate
                     body: formData,
                     headers: { 'X-Requested-With': 'XMLHttpRequest' }
                 }).then(res => {
                     return fetch(generateUrl, {
-                        method: 'POST',
+                        method: 'POST', // <-- Pastikan di sini tetap 'POST'
                         body: formData,
                         headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
                     });
