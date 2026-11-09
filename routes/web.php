@@ -28,6 +28,7 @@ use App\Http\Controllers\Admin\StoreController as AdminStoreController;
 use App\Http\Controllers\Admin\TagController as AdminTagController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VoucherController as AdminVoucherController;
+use App\Http\Controllers\Admin\CartAbandonmentController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -321,6 +322,12 @@ Route::middleware(['auth', 'admin'])->prefix('office')->name('office.')->group(f
     Route::delete('/vouchers/{voucher}', [AdminVoucherController::class, 'destroy'])->name('vouchers.destroy');
     Route::post('/vouchers/{voucher}/issue', [AdminVoucherController::class, 'issue'])->name('vouchers.issue');
     Route::delete('/user-vouchers/{userVoucher}', [AdminVoucherController::class, 'revoke'])->name('user-vouchers.revoke');
+
+    // Cart abandonment (tracking keranjang ditinggalkan)
+    Route::get('/cart-abandonments', [CartAbandonmentController::class, 'index'])->name('cart-abandonments.index');
+    Route::post('/cart-abandonments/{user}/remind', [CartAbandonmentController::class, 'remind'])->name('cart-abandonments.remind');
+    Route::post('/cart-abandonments/{user}/follow-up', [CartAbandonmentController::class, 'followUp'])->name('cart-abandonments.follow-up');
+    Route::delete('/cart-abandonments/{user}', [CartAbandonmentController::class, 'expire'])->name('cart-abandonments.expire');
 
     // ── Laporan ──
     Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');

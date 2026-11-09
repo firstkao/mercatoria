@@ -160,6 +160,7 @@
                         ['office.payments.index','bi-credit-card','Verifikasi Pembayaran','office.payments'],
                         ['office.refunds.index','bi-arrow-counterclockwise','Pengembalian Dana','office.refunds'],
                         ['office.vouchers.index','bi-ticket-perforated','Voucher','office.vouchers'],
+                        ['office.cart-abandonments.index','bi-cart-x','Keranjang Ditinggalkan','office.cart-abandonments'],
                     
                         ['__SECTION__','','Pengguna'],
                         ['office.users.index','bi-people','Pengguna','office.users'],

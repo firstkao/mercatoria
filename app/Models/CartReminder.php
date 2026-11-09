@@ -12,10 +12,29 @@ class CartReminder extends Model
 
     protected $fillable = [
         'user_id',
+        'followed_up_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'followed_up_at' => 'datetime',
+        ];
+    }
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Tandai cart user sudah di-follow-up (anti dobel).
+     */
+    public static function markFollowedUp(int $userId): self
+    {
+        return static::updateOrCreate(
+            ['user_id' => $userId],
+            ['followed_up_at' => now()]
+        );
     }
 }
