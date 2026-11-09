@@ -25,7 +25,6 @@ test('cron splitbox:check-batches harian 08:30 WIB', function () {
 
 test('kloter menjadi full saat seluruh slot terisi dan terbuka lagi saat dilepas', function () {
     $fx = splitBoxFixture(stockPerSlot: 1);
-    $fx['splitBox']->update(['auto_open_batch' => false]);
 
     [, $order] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']]);
     $fx['batch']->batchSlots()->where('slot_id', $fx['normalB']->id)->update(['qty_taken' => 1]);
@@ -229,7 +228,6 @@ test('dua item dalam satu order pada slot yang sama tidak boleh melebihi stok kl
     [, $order] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']]);
     $item = $order->items()->where('split_box_slot_id', $fx['normalA']->id)->first();
     $order->items()->create($item->replicate(['id', 'split_box_batch_slot_id'])->getAttributes());
-    $fx['splitBox']->update(['auto_open_batch' => false]);
 
     expect(app(SplitBoxService::class)->lockSlotsForOrder($order->fresh()))->toBeFalse();
     expect($fx['batch']->batchSlots()->sum('qty_taken'))->toBe(0);
