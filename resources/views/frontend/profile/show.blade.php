@@ -39,6 +39,13 @@
             </div>
         @endif
 
+        @if (($userState ?? '') === 'blocked' && !empty($waUrlPrefill))
+            <div class="ac-note">
+                <span>Akun kamu sedang diblokir.</span>
+                <a href="{{ $waUrlPrefill }}" target="_blank" rel="noopener" class="ac-btn is-wa is-sm">WA Admin</a>
+            </div>
+        @endif
+
         @isset($tierProgress)
             <div class="ac-progress">
                 <div class="ac-progress-top">

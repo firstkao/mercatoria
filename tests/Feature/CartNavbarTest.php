@@ -21,7 +21,8 @@ test('navbar menampilkan badge jumlah item keranjang', function () {
 
     $html = $this->actingAs($user)->get('/cart')->assertOk()->getContent();
 
-    expect($html)->toContain('text-white">42</span>');
+    expect($html)->toContain('data-cart-count')
+        ->and($html)->toContain('>42</span>');
 });
 
 test('badge keranjang tersembunyi saat kosong', function () {

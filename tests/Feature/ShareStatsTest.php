@@ -18,8 +18,8 @@ test('halaman undang menampilkan shareStats opens dan coins', function () {
         ->and($shareStats['coins'])->toBe(10);
 
     $html = $response->getContent();
-    expect($html)->toContain('LINK DIBUKA')
-        ->toContain('KOIN DARI SHARE')
+    expect($html)->toContain('Link Dibuka')
+        ->toContain('Koin dari Share')
         ->toContain('10');
 });
 

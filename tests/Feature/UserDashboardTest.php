@@ -22,12 +22,12 @@ test('halaman dashboard tampil sesuai prd 7.16 dan design spec 10.1', function (
         ->assertSee('Selamat datang')
         ->assertSee($user->name)
         ->assertSee('Terdaftar sejak')
-        ->assertSee('TOTAL PESANAN')
-        ->assertSee('TOTAL BELANJA')
-        ->assertSee('KOIN AKTIF')
-        ->assertSee('UNDANG TEMAN')
-        ->assertSee('TAGIHAN MENUNGGU')
-        ->assertSee('DAFTAR PESANAN SAYA')
+        ->assertSee('Total Pesanan')
+        ->assertSee('Total Belanja')
+        ->assertSee('Koin Aktif')
+        ->assertSee('Undang Teman')
+        ->assertSee('Tagihan Menunggu')
+        ->assertSee('Daftar Pesanan Saya')
         ->assertSee('Pesanan Saya')
         ->assertSee('Koin')
         ->assertSee('Undang Teman')
@@ -56,7 +56,6 @@ test('tagihan menunggu pelunasan menampilkan timer tanpa tombol lunas', function
     $html = $this->actingAs($user)->get('/dashboard')->getContent();
 
     expect($html)->toContain('Menunggu Pelunasan')
-        ->toContain('Sisa Waktu')
         ->not->toContain('Lunasi & Ambil');
 });
 

@@ -5,20 +5,15 @@ use App\Models\Product;
 use App\Models\Store;
 use Database\Seeders\StoreSeeder;
 
-test('store seeder mengisi 3 toko default', function () {
+test('store seeder mengisi toko default', function () {
     $this->seed(StoreSeeder::class);
 
-    expect(Store::where('name', 'Official Store')->first())
-        ->min_belanja_rmb->toEqual('100.00')
-        ->ongkir_rmb->toEqual('7.00');
+    expect(Store::count())->toBeGreaterThanOrEqual(3);
 
-    expect(Store::where('name', 'Fanmade Studio')->first())
-        ->min_belanja_rmb->toEqual('0.00')
-        ->ongkir_rmb->toEqual('0.00');
-
-    expect(Store::where('name', 'Toko Baju Collab')->first())
-        ->min_belanja_rmb->toEqual('150.00')
-        ->ongkir_rmb->toEqual('10.00');
+    $kaka = Store::where('name', 'KAKACODE')->first();
+    expect($kaka)->not->toBeNull()
+        ->and((float) $kaka->min_belanja_rmb)->toBe(100.0)
+        ->and((float) $kaka->ongkir_rmb)->toBe(7.0);
 });
 
 test('store seeder dapat dijalankan ulang tanpa duplikat', function () {

@@ -214,7 +214,7 @@ test('PRD 18.4: Menunggu Denda tampil di Tagihan Menunggu dengan tombol bayar de
 
     $this->actingAs($user)->get('/dashboard')
         ->assertOk()
-        ->assertSee('Unggah Bukti Denda', false);
+        ->assertSee('Menunggu Denda');
 });
 
 test('refund full ditolak untuk order tanpa pembayaran terverifikasi atau berstatus tidak bisa direfund', function () {

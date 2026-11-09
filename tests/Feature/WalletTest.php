@@ -20,7 +20,7 @@ test('halaman koin menampilkan saldo dan riwayat', function () {
 
     $this->actingAs($user)->get('/profile/koin')
         ->assertOk()
-        ->assertSee('TOTAL KOIN AKTIF')
+        ->assertSee('Total Koin Aktif')
         ->assertSee('5.600')
         ->assertSee('earned_order');
 });

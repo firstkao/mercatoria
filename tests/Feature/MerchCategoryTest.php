@@ -9,7 +9,7 @@ test('merch category seeder mengisi 8 kategori prd 14', function () {
 
     expect(MerchCategory::orderBy('priority')->pluck('slug')->all())->toBe([
         'shikishi',
-        'standee',
+        'stand',
         'pendant',
         'plush',
         'keychain',
@@ -24,8 +24,8 @@ test('auto group mengikuti prioritas keyword prd 14', function () {
     $service = app(MerchCategoryService::class);
 
     expect($service->resolveSlug('Genshin Impact Shikishi Art Board'))->toBe('shikishi')
-        ->and($service->resolveSlug('Acrylic Stand Tartaglia'))->toBe('standee')
-        ->and($service->resolveSlug('Akrilik Standee Alhaitham'))->toBe('standee')
+        ->and($service->resolveSlug('Acrylic Stand Tartaglia'))->toBe('stand')
+        ->and($service->resolveSlug('Akrilik Standee Alhaitham'))->toBe('stand')
         ->and($service->resolveSlug('Acrylic Pendant Klee'))->toBe('pendant')
         ->and($service->resolveSlug('Plushie Boneka Paimon'))->toBe('plush')
         ->and($service->resolveSlug('Nuigurumi Doll Xiao'))->toBe('plush')
