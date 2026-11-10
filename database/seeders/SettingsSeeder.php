@@ -72,11 +72,9 @@ class SettingsSeeder extends Seeder
         ['key' => 'late_penalty_pay_hours', 'value' => '24', 'type' => 'int', 'group' => 'penalty', 'description' => 'Batas bayar denda setelah Buka Kunci (jam).'],
         ['key' => 'late_penalty_max_days', 'value' => '0', 'type' => 'int', 'group' => 'penalty', 'description' => 'Batas hari denda; 0 = nonaktif (Hangus Permanen manual).'],
         ['key' => 'late_penalty_pickup_days', 'value' => '7', 'type' => 'int', 'group' => 'penalty', 'description' => 'Timer CO setelah denda lunas (hari).'],
-        ['key' => 'max_auto_batches', 'value' => '3', 'type' => 'int', 'group' => 'splitbox', 'description' => 'Maks kloter otomatis per Split Box.'],
 
         // Email & notification
         ['key' => 'pause_customer_emails', 'value' => '0', 'type' => 'bool', 'group' => 'email', 'description' => 'Stop kirim semua email ke customer saat maintenance/testing (1 = Stop, 0 = Normal). OTP Admin tetap terkirim.'],
-        ['key' => 'admin_notify_payment_upload', 'value' => '1', 'type' => 'bool', 'group' => 'email', 'description' => 'Email notif admin saat bukti bayar masuk.'],
         ['key' => 'note_to_customer_max_chars', 'value' => '1000', 'type' => 'int', 'group' => 'email', 'description' => 'Maksimal karakter Note to Customer.'],
         ['key' => 'note_to_customer_send_email', 'value' => '0', 'type' => 'bool', 'group' => 'email', 'description' => 'Kirim email juga untuk Note to Customer (default hanya bell).'],
         ['key' => 'bell_enabled', 'value' => '1', 'type' => 'bool', 'group' => 'notification', 'description' => 'Bell Notifikasi User aktif.'],

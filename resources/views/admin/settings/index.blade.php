@@ -445,11 +445,11 @@
             </div>
 
             <div class="flex items-start gap-3 rounded-lg border border-rule bg-paper/30 p-4">
-                <input type="checkbox" name="settings[auto_watermark_enabled]" id="setting-auto_watermark_enabled"
-                       value="1" @checked($sv('auto_watermark_enabled') === '1')
+                <input type="checkbox" name="settings[image_watermark_enabled]" id="setting-image_watermark_enabled"
+                       value="1" @checked($sv('image_watermark_enabled') === '1')
                        class="mt-0.5 h-4 w-4 rounded border-rule">
                 <div>
-                    <label for="setting-auto_watermark_enabled" class="cursor-pointer text-sm font-medium text-ink">
+                    <label for="setting-image_watermark_enabled" class="cursor-pointer text-sm font-medium text-ink">
                         Aktifkan Server-Side Auto-Watermark
                         <span class="ml-1 text-[10px] font-normal text-ink/45">(Intervention Image v3)</span>
                     </label>
@@ -497,7 +497,7 @@
         </div>
 
         @php
-            $skipSecKeys = ['anti_download_enabled','auto_watermark_enabled','watermark_text','watermark_pattern','watermark_opacity','heavy_watermark'];
+            $skipSecKeys = ['anti_download_enabled','image_watermark_enabled','watermark_text','watermark_pattern','watermark_opacity','heavy_watermark'];
             $genericSec = collect($sections['Security'] ?? [])->filter(function ($s) use ($skipSecKeys) {
                 return !in_array($s->key, $skipSecKeys);
             });

@@ -20,7 +20,7 @@
         .cart-box, .cart-box *, .cart-box *::before, .cart-box *::after { box-sizing: border-box; }
         .cart-box {
             position: relative; left: 50%; transform: translateX(-50%);
-            width: min(1200px, calc(100vw - 48px)); margin: 28px 0 28px;
+            width: min(1300px, calc(100vw - 48px)); margin: 28px 0 28px;
             padding: 47px 58px 90px; background: #fff;
             font-family: 'Roboto', system-ui, sans-serif; font-size: 16px; line-height: 24px; color: #26222f; -webkit-font-smoothing: antialiased;
         }

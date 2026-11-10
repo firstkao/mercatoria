@@ -21,12 +21,10 @@ class SettingsController extends Controller
      * @var list<string>
      */
     private const VALID_KEYS = [
-        'admin_notify_payment_upload',
         'anti_download_enabled',
         'auto_cancel_dp_days',
         'auto_delete_crush_days',
         'auto_delete_payment_proof',
-        'auto_watermark_enabled',
         'bell_auto_delete_read',
         'bell_dropdown_limit',
         'bell_enabled',
@@ -138,7 +136,7 @@ class SettingsController extends Controller
         // [FIX] Checkbox HTML: unchecked = tidak terkirim = harus diset '0'.
         $checkboxKeys = [
             'pause_customer_emails', 'notif_admin_bukti_bayar',
-            'anti_download_enabled', 'auto_watermark_enabled', 'heavy_watermark',
+            'anti_download_enabled', 'image_watermark_enabled', 'heavy_watermark',
         ];
         foreach ($checkboxKeys as $ck) {
             if (! array_key_exists($ck, $input)) {
@@ -312,7 +310,6 @@ class SettingsController extends Controller
 
             // ── Security / Watermark (DS 15.3) ──
             ['key' => 'anti_download_enabled',       'group' => 'security', 'type' => 'bool',   'value' => '0',         'description' => 'Proteksi anti-drag anti-download foto'],
-            ['key' => 'auto_watermark_enabled',      'group' => 'security', 'type' => 'bool',   'value' => '0',         'description' => 'Auto watermark server-side'],
             ['key' => 'watermark_text',              'group' => 'security', 'type' => 'string', 'value' => 'MERCATORIA · mercatoria.id', 'description' => 'Teks watermark'],
             ['key' => 'watermark_pattern',           'group' => 'security', 'type' => 'string', 'value' => 'diagonal_tiled',             'description' => 'Pola watermark'],
             ['key' => 'watermark_opacity',           'group' => 'security', 'type' => 'string', 'value' => '25',        'description' => 'Opacity watermark persen'],
@@ -364,7 +361,7 @@ class SettingsController extends Controller
 
         $boolKeys = [
             'pause_customer_emails', 'notif_admin_bukti_bayar',
-            'anti_download_enabled', 'auto_watermark_enabled', 'heavy_watermark',
+            'anti_download_enabled', 'image_watermark_enabled', 'heavy_watermark',
         ];
 
         $emailKeys = ['email_security', 'email_notification', 'email_cs'];
@@ -417,7 +414,7 @@ class SettingsController extends Controller
     {
         if (in_array($key, [
             'pause_customer_emails', 'notif_admin_bukti_bayar',
-            'anti_download_enabled', 'auto_watermark_enabled', 'heavy_watermark',
+            'anti_download_enabled', 'image_watermark_enabled', 'heavy_watermark',
         ])) {
             return 'bool';
         }
@@ -440,7 +437,7 @@ class SettingsController extends Controller
             $key === 'pause_customer_emails' => 'email',
 
             str_starts_with($key, 'watermark_'), str_starts_with($key, 'anti_'),
-            str_starts_with($key, 'auto_watermark'), $key === 'heavy_watermark' => 'security',
+            str_starts_with($key, 'image_watermark'), $key === 'heavy_watermark' => 'security',
 
             str_starts_with($key, 'ga4_') => 'seo',
 

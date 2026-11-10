@@ -1,6 +1,6 @@
 {{-- Style bersama halaman akun (dashboard, notifikasi, koin, voucher, undang teman, edit profil, lengkapi profil).
      Simpan di: resources/views/frontend/partials/_account-style.blade.php
-     Turunan dari keranjang/checkout: box putih 1200px, judul 28px, section dengan header #fbfbfb. --}}
+     Turunan dari keranjang/checkout: box putih 1300px, judul 28px, section dengan header #fbfbfb. --}}
 @include('frontend.partials._auth-style')
 
 <style>
@@ -9,7 +9,7 @@
     .ac-box, .ac-box *, .ac-box *::before, .ac-box *::after { box-sizing: border-box; }
     .ac-box {
         position: relative; left: 50%; transform: translateX(-50%);
-        width: min(1200px, calc(100vw - 48px)); margin: 28px 0 28px;
+        width: min(1300px, calc(100vw - 48px)); margin: 28px 0 28px;
         padding: 47px 58px 80px; background: #fff;
         font-family: 'Roboto', system-ui, sans-serif; font-size: 16px; line-height: 24px; color: #26222f; -webkit-font-smoothing: antialiased;
     }

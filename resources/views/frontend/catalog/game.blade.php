@@ -8,7 +8,7 @@
     <style>
         /* Katalog game / developer / semua produk — CSS biasa (tidak bergantung build Tailwind), selaras dengan au-* & hp-*/pp-*. */
         .cg-wrap, .cg-wrap *, .cg-wrap *::before, .cg-wrap *::after { box-sizing: border-box; }
-        .cg-wrap { font-family: 'Roboto', system-ui, sans-serif; color: #333; -webkit-font-smoothing: antialiased; }
+        .cg-wrap { position: relative; left: 50%; transform: translateX(-50%); width: min(1300px, calc(100vw - 48px)); font-family: 'Roboto', system-ui, sans-serif; color: #333; -webkit-font-smoothing: antialiased; }
         .cg-wrap a { text-decoration: none; }
 
         .cg-crumb {

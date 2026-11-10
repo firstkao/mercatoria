@@ -29,14 +29,14 @@
     @include('frontend.partials._header')
 
     @if (session('status'))
-        <div class="mx-auto w-full max-w-[1200px] px-4 pt-4">
+        <div class="mx-auto w-full max-w-[1300px] px-4 pt-4">
             <div class="rounded-lg border border-rule bg-white px-4 py-3 text-sm text-ink">
                 {{ session('status') }}
             </div>
         </div>
     @endif
 
-    <main class="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8">
+    <main class="mx-auto w-full max-w-[1300px] flex-1 px-4 py-8">
         @yield('content')
     </main>
 
