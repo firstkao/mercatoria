@@ -171,3 +171,19 @@ test('produk nonaktif tidak tampil di katalog', function () {
         ->assertOk()
         ->assertDontSee('Produk Mati');
 });
+
+test('/semua-produk menampilkan semua produk aktif', function () {
+    $user = User::factory()->create();
+    $game = Game::factory()->create(['is_active' => true]);
+    Product::factory()->create(['game_id' => $game->id, 'name' => 'Produk Semua A', 'is_active' => true]);
+    Product::factory()->create(['name' => 'Produk Semua B', 'is_active' => true]);
+    Product::factory()->create(['name' => 'Produk Nonaktif', 'is_active' => false]);
+
+    $response = $this->actingAs($user)->get('/semua-produk')->assertOk();
+
+    $response->assertSee('Produk Semua A')
+        ->assertSee('Produk Semua B')
+        ->assertDontSee('Produk Nonaktif');
+
+    expect($response->viewData('products')->perPage())->toBe(30);
+});

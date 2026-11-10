@@ -45,6 +45,20 @@ class CatalogController extends Controller
         return $this->catalogView($developer->name, $products, null, null, $developer);
     }
 
+    public function allProducts(Request $request): View
+    {
+        $products = Product::query()
+            ->where('is_active', true)
+            ->with(['game.defaultStore', 'developer', 'tags', 'variants', 'store'])
+            ->orderByDesc('products.id')
+            ->tap(fn ($q) => app(CatalogFilterService::class)->apply($q, $request))
+            ->paginate((int) setting('catalog_per_page', 30))
+            ->withQueryString();
+        $this->attachPriceIdr($products);
+
+        return $this->catalogView('Semua Produk', $products);
+    }
+
     /**
      * @param  LengthAwarePaginator  $products
      */
