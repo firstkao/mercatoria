@@ -237,7 +237,7 @@
 
                     <div class="pf-pd">
                         <div class="pf-pd-tabs" role="tablist">
-                            <button type="button" class="pf-tab is-on" data-prod-tab="general" data-for="single">General</button>
+                            <button type="button" class="pf-tab is-on" data-prod-tab="general" data-for="all">General</button>
                             <button type="button" class="pf-tab" data-prod-tab="atribut" data-for="variable" hidden>Atribut</button>
                             <button type="button" class="pf-tab" data-prod-tab="varian" data-for="variable" hidden>Varian</button>
                         </div>
@@ -247,8 +247,8 @@
                             <div class="pf-panel" data-prod-panel="general">
                                 <div class="pf-grid-3">
                                     <div>
-                                        <label class="pf-label">SKU <i class="pf-req">*</i></label>
-                                        <input type="text" name="sku" value="{{ old('sku', $product->sku) }}" data-simple-only required class="pf-input">
+                                        <label class="pf-label">SKU</label>
+                                        <input type="text" name="sku" value="{{ old('sku', $product->sku) }}" class="pf-input">
                                         @error('sku')<p class="pf-err">{{ $message }}</p>@enderror
                                     </div>
                                     <div>
@@ -579,7 +579,11 @@
         var variable = typeSel.value === 'variable';
         tabs.forEach(function (t) { t.hidden = t.getAttribute('data-for') === (variable ? 'single' : 'variable'); });
         // SKU / harga / berat produk hanya untuk Simple (Variable: diisi per varian)
-        document.querySelectorAll('[data-simple-only]').forEach(function (el) { el.disabled = variable; });
+        document.querySelectorAll('[data-simple-only]').forEach(function (el) {
+            var cell = el.closest('.pf-grid-3 > div, .pf-grid-2 > div');
+            if (cell) cell.style.display = variable ? 'none' : '';
+            el.disabled = variable;
+        });
         var current = document.querySelector('[data-prod-tab].is-on');
         if (!current || current.hidden) openTab(variable ? 'atribut' : 'general');
         else openTab(current.getAttribute('data-prod-tab'));
@@ -827,7 +831,7 @@
         }
     });
 
-    /* ───────── Slug otomatis dari nama (seperti WooCommerce: berhenti setelah produk terbit / slug diubah manual) ───────── */
+    /* ───────── Slug otomatis mengikuti nama (create & edit, single & variable) ───────── */
     var nameEl = document.getElementById('field-name');
     var slugEl = document.getElementById('field-slug');
     var slugAutoEl = document.getElementById('field-slug-auto');
@@ -837,20 +841,11 @@
             .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     }
 
-    var slugManual = isPublished
-        || (slugEl.value.trim() !== ''
-            && slugEl.value.trim() !== slugify(nameEl.value)
-            && !/^draft-tanpa-judul(-\d+)?$/.test(slugEl.value.trim()));
-
     function syncSlug() {
-        slugAutoEl.value = slugManual ? '' : '1';
-        if (!slugManual) slugEl.value = slugify(nameEl.value);
+        slugAutoEl.value = '1';
+        slugEl.value = slugify(nameEl.value);
     }
-    nameEl.addEventListener('input', function () { if (!slugManual) syncSlug(); });
-    slugEl.addEventListener('input', function () {
-        slugManual = slugEl.value.trim() !== '';   // dikosongkan = kembali otomatis
-        syncSlug();
-    });
+    nameEl.addEventListener('input', syncSlug);
     syncSlug();
 
     /* ───────── Uploader gambar: pratinjau, validasi, seret & lepas ───────── */

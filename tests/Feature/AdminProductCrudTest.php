@@ -210,7 +210,7 @@ test('bulk edit harga RMB varian: hanya varian produk itu, validasi harga positi
     $this->actingAs(User::factory()->create())->postJson($url, ['price_rmb' => 5, 'ids' => [$a->id]])->assertForbidden();
 });
 
-test('varian: SKU boleh kosong dan di-generate otomatis, nama dan harga wajib', function () {
+test('varian: SKU boleh kosong (tidak auto-generate), nama dan harga wajib', function () {
     $admin = adminUser();
     $product = Product::factory()->create(['sku' => 'PRD-1']);
 
@@ -218,10 +218,16 @@ test('varian: SKU boleh kosong dan di-generate otomatis, nama dan harga wajib', 
         'name' => 'Size L', 'price_rmb' => 10, 'availability' => 'tersedia',
     ])->assertSessionHasNoErrors();
 
-    expect($product->variants()->first()->sku)->toBe('PRD-1-V1');
+    expect($product->variants()->first()->sku)->toBeNull();
 
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [
-        'sku' => 'X-1', 'price_rmb' => 10, 'availability' => 'tersedia',
+        'name' => 'Size M', 'sku' => 'X-1', 'price_rmb' => 10, 'availability' => 'tersedia',
+    ])->assertSessionHasNoErrors();
+
+    expect($product->variants()->latest('id')->first()->sku)->toBe('X-1');
+
+    $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [
+        'sku' => 'X-2', 'price_rmb' => 10, 'availability' => 'tersedia',
     ])->assertSessionHasErrors('name');
 
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [

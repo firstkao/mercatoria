@@ -258,7 +258,7 @@ class ProductController extends Controller
 
             $variant = $product->variants()->create([
                 'name' => $name,
-                'sku' => ProductVariant::generateSku($product),
+                'sku' => null,
                 'price_rmb' => (float) $product->price_rmb > 0 ? $product->price_rmb : ($this->variantPriceNullable() ? null : 0),
                 'weight_gram' => $product->weight_gram,
                 'availability' => Product::AVAIL_TERSEDIA,
@@ -565,7 +565,7 @@ class ProductController extends Controller
 
         foreach ($withVariants ? $product->variants : [] as $variant) {
             $variantCopy = $variant->replicate();
-            $variantCopy->sku = $variant->sku.'-COPY-'.Str::random(4);
+            $variantCopy->sku = $variant->sku ? $variant->sku.'-COPY-'.Str::random(4) : null;
             $variantCopy->product_id = $copy->id;
             $variantCopy->image_path = null;
 
@@ -768,8 +768,6 @@ class ProductController extends Controller
         if ($error = $this->splitBoxUniformError($product, $data)) {
             return back()->withErrors(['price_rmb' => $error])->withInput();
         }
-
-        $data['sku'] = $data['sku'] ?? ProductVariant::generateSku($product);
 
         $variant = $product->variants()->create($data);
         $this->syncSplitBox($product);

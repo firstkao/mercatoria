@@ -8,9 +8,7 @@
         </p>
     @endif
 
-    @if (! $product->splitBox)
-        <p class="mt-2 text-sm text-gray-500">Aktifkan <strong>is_split_box</strong> lalu simpan produk untuk mengelola slot.</p>
-    @else
+    @if ($product->splitBox)
 
         {{-- ═══ SLOT TABLE ═══ --}}
         <table class="mt-3 w-full text-sm">

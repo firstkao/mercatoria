@@ -25,7 +25,9 @@ class ImageWatermarkService
         $target = preg_replace('/\.[^.]+$/', '.webp', $target);
 
         $manager = ImageManager::gd();
-        $image = $manager->read($sourcePath)->scaleDown(self::MAX_DIMENSION, self::MAX_DIMENSION);
+        // Lebar maks 2000px saja — gambar "panjang" (deskripsi) tetap tinggi,
+        // tidak di-runtuhkan oleh batas tinggi.
+        $image = $manager->read($sourcePath)->scaleDown(width: self::MAX_DIMENSION);
 
         // Master privat (originals/) — resize + WebP, tanpa watermark.
         $originalDir = storage_path('app/private/originals/'.dirname($target));
