@@ -38,6 +38,7 @@ class SettingsController extends Controller
         'bot_whitelist_ai',
         'bot_whitelist_search',
         'bot_whitelist_social',
+        'cart_abandoned_hours',
         'cart_reminder_minutes',
         'catalog_per_page',
         'coin_birthday_bonus',
@@ -319,6 +320,9 @@ class SettingsController extends Controller
 
             // ── SEO ──
             ['key' => 'ga4_measurement_id',          'group' => 'seo',      'type' => 'string', 'value' => '',          'description' => 'Google Analytics 4 Measurement ID'],
+
+            // ── Cart ──
+            ['key' => 'cart_abandoned_hours',        'group' => 'user',     'type' => 'int',    'value' => '24',        'description' => 'Batas jam keranjang dianggap ditinggalkan'],
         ];
 
         foreach ($defaults as $d) {
@@ -377,6 +381,7 @@ class SettingsController extends Controller
 
                 // Pembagi / batas / jumlah baris: 0 menyebabkan DivisionByZero atau paginasi rusak.
                 $key === 'price_rounding' => ['required', 'integer', 'min:1'],
+                $key === 'cart_abandoned_hours' => ['required', 'integer', 'min:1'],
                 $key === 'catalog_per_page' => ['required', 'integer', 'min:1', 'max:100'],
                 in_array($key, ['late_penalty_pay_hours', 'late_penalty_pickup_days', 'log_retention_days', 'auto_delete_crush_days', 'login_rate_limit_per_minute', 'email_verification_hours']) => ['required', 'integer', 'min:1'],
                 in_array($key, ['best_offers_count', 'related_products_count']) => ['required', 'integer', 'min:0', 'max:50'],

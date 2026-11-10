@@ -49,6 +49,7 @@ class SettingsSeeder extends Seeder
         ['key' => 'login_rate_limit_per_minute', 'value' => '5', 'type' => 'int', 'group' => 'security', 'description' => 'Rate limit percobaan login (per menit).'],
         ['key' => 'login_lockout_minutes', 'value' => '15', 'type' => 'int', 'group' => 'security', 'description' => 'Durasi lockout setelah 5 kali gagal login (menit).'],
         ['key' => 'cart_reminder_minutes', 'value' => '30', 'type' => 'int', 'group' => 'user', 'description' => 'Interval pengingat keranjang (menit).'],
+        ['key' => 'cart_abandoned_hours', 'value' => '24', 'type' => 'int', 'group' => 'user', 'description' => 'Batas jam keranjang dianggap ditinggalkan.'],
         ['key' => 'unblock_grace_days', 'value' => '7', 'type' => 'int', 'group' => 'user', 'description' => 'Grace period setelah unblock (hari).'],
         ['key' => 'state_threshold_ex_days', 'value' => '30', 'type' => 'int', 'group' => 'user', 'description' => 'Ambang transisi ke Ex (hari sejak pesanan terakhir keputus).'],
         ['key' => 'state_threshold_ons_days', 'value' => '60', 'type' => 'int', 'group' => 'user', 'description' => 'Ambang transisi ke Blocked (hari sejak pesanan terakhir keputus).'],

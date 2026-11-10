@@ -21,9 +21,10 @@ class SendCartReminders extends Command
         $userIds = Cart::query()->distinct()->pluck('user_id');
 
         foreach ($userIds as $userId) {
-            // Interval 30 menit per user — jangan spam bila run berdekatan.
+            // Interval per user (setting cart_reminder_minutes) — jangan spam bila run berdekatan.
+            $minutes = (int) setting('cart_reminder_minutes', 30);
             $recentlySent = CartReminder::where('user_id', $userId)
-                ->where('created_at', '>', now()->subMinutes(30))
+                ->where('created_at', '>', now()->subMinutes($minutes))
                 ->exists();
             if ($recentlySent) {
                 continue;
