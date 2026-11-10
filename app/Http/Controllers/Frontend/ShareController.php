@@ -40,10 +40,12 @@ class ShareController extends Controller
             'country_code' => $country !== '' ? $country : null,
         ]);
 
-        if (! $alreadyClicked && $country === 'ID' && $request->user()) {
+        $restrictToIndonesia = (bool) setting('share_restrict_id_only', true);
+
+        if (! $alreadyClicked && $request->user() && (! $restrictToIndonesia || $country === 'ID')) {
             $coins->credit(
                 $request->user(),
-                5,
+                (int) setting('coin_share', 5),
                 null,
                 CoinTransaction::TYPE_EARNED_SHARE,
                 'Share produk '.$product->slug.' (IP unik)'

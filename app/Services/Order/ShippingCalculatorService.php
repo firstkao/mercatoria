@@ -208,10 +208,12 @@ class ShippingCalculatorService
     }
 
     /**
-     * Maksimal diskon koin = 5% dari subtotal (PRD 9.3 / 20.6), dibulatkan ke bawah.
+     * Maksimal diskon koin = persen dari subtotal (PRD 9.3 / 20.6), dibulatkan ke bawah.
      */
     public function maxCoinDiscount(float $subtotal): float
     {
-        return floor($subtotal * 0.05);
+        $percent = (float) setting('coin_max_discount_percent', 5);
+
+        return floor($subtotal * ($percent / 100));
     }
 }

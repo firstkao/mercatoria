@@ -50,7 +50,7 @@ class InjectOrderController extends Controller
             ))],
             // PRD 48.2: tanggal order historis (boleh kosong → waktu sekarang).
             'tanggal_order' => ['nullable', 'date', 'before_or_equal:now'],
-            'customer_note' => ['nullable', 'string', 'max:500'],
+            'customer_note' => ['nullable', 'string', 'max:'.setting('customer_note_max_chars', 500)],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
             'items.*.variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],

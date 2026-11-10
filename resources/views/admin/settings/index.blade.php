@@ -430,21 +430,6 @@
 
         <div class="mt-5 space-y-5">
             <div class="flex items-start gap-3 rounded-lg border border-rule bg-paper/30 p-4">
-                <input type="checkbox" name="settings[anti_download_enabled]" id="setting-anti_download_enabled"
-                       value="1" @checked($sv('anti_download_enabled') === '1')
-                       class="mt-0.5 h-4 w-4 rounded border-rule">
-                <div>
-                    <label for="setting-anti_download_enabled" class="cursor-pointer text-sm font-medium text-ink">
-                        Aktifkan Proteksi Anti-Drag & Anti-Download Foto
-                    </label>
-                    <p class="mt-1 flex items-start gap-1.5 text-xs text-ink/55">
-                        <i class="bi bi-info-circle mt-0.5" style="font-size:0.75rem;"></i>
-                        Memblokir Klik-Kanan (Save Image As), drag foto, dan long-press save di HP khusus pada elemen gambar. Pengunjung TETAP BISA copy-paste kalimat/teks seperti biasa.
-                    </p>
-                </div>
-            </div>
-
-            <div class="flex items-start gap-3 rounded-lg border border-rule bg-paper/30 p-4">
                 <input type="checkbox" name="settings[image_watermark_enabled]" id="setting-image_watermark_enabled"
                        value="1" @checked($sv('image_watermark_enabled') === '1')
                        class="mt-0.5 h-4 w-4 rounded border-rule">
@@ -478,9 +463,9 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-ink" for="setting-watermark_opacity">Opacity Watermark (%)</label>
-                    <input type="text" name="settings[watermark_opacity]" id="setting-watermark_opacity"
-                           value="{{ $sv('watermark_opacity') ?: '25' }}"
+                    <label class="block text-sm font-medium text-ink" for="setting-image_watermark_opacity">Opacity Watermark (%)</label>
+                    <input type="text" name="settings[image_watermark_opacity]" id="setting-image_watermark_opacity"
+                           value="{{ $sv('image_watermark_opacity') ?: '25' }}"
                            class="mt-1.5 w-full rounded-lg border border-rule px-3 py-2.5 text-sm text-ink">
                 </div>
                 <div class="flex items-end pb-1">
@@ -497,7 +482,7 @@
         </div>
 
         @php
-            $skipSecKeys = ['anti_download_enabled','image_watermark_enabled','watermark_text','watermark_pattern','watermark_opacity','heavy_watermark'];
+            $skipSecKeys = ['image_watermark_enabled','watermark_text','watermark_pattern','image_watermark_opacity','heavy_watermark'];
             $genericSec = collect($sections['Security'] ?? [])->filter(function ($s) use ($skipSecKeys) {
                 return !in_array($s->key, $skipSecKeys);
             });

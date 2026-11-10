@@ -24,10 +24,12 @@ class PurgeOldNotifications extends Command
 
     public function handle(): int
     {
-        $count = UserNotification::where('created_at', '<', now()->subDays(90))->delete();
-        $count += AdminNotification::where('created_at', '<', now()->subDays(90))->delete();
+        $retentionDays = (int) setting('bell_retention_days', 90);
 
-        $this->info("{$count} notifikasi dihapus (retensi 90 hari).");
+        $count = UserNotification::where('created_at', '<', now()->subDays($retentionDays))->delete();
+        $count += AdminNotification::where('created_at', '<', now()->subDays($retentionDays))->delete();
+
+        $this->info("{$count} notifikasi dihapus (retensi {$retentionDays} hari).");
 
         return self::SUCCESS;
     }

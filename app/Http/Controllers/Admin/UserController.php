@@ -167,6 +167,10 @@ class UserController extends Controller
             'confirmation' => ['required', 'string'],
         ]);
 
+        if (! (bool) setting('forever_delete_enabled', true)) {
+            return back()->withErrors(['confirmation' => 'Forever Delete sedang dinonaktifkan.']);
+        }
+
         if ($user->isSuperAdmin() || $user->is($request->user())) {
             return back()->withErrors(['confirmation' => 'Akun super_admin atau akun Anda sendiri tidak dapat dihapus.']);
         }

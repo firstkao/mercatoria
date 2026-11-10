@@ -305,7 +305,7 @@ class ProfileController extends Controller
         return view('frontend.profile.notifications', [
             'notifications' => UserNotification::where('user_id', $request->user()->id)
                 ->orderByDesc('id')
-                ->paginate(20),
+                ->paginate((int) setting('bell_per_page', 20)),
         ]);
     }
 

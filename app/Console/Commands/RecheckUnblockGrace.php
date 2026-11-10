@@ -23,7 +23,7 @@ class RecheckUnblockGrace extends Command
             ->each(function (Customer $customer) use (&$count): void {
                 // CO (Buat Pesanan) dalam masa Grace → lanjut MVP (verifikasi pembayaran manual oleh admin).
                 $hasOrder = $customer->user?->orders()
-                    ->where('created_at', '>=', $customer->unblock_grace_until->copy()->subDays(7))
+                    ->where('created_at', '>=', $customer->unblock_grace_until->copy()->subDays((int) setting('unblock_grace_days', 7)))
                     ->exists();
 
                 if ($hasOrder) {

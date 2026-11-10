@@ -42,7 +42,7 @@ class ImageWatermarkService
                 (int) ($image->height() / 2),
                 function ($font) {
                     $font->size(24);
-                    $font->color('rgba(255, 255, 255, 0.25)');
+                    $font->color('rgba(255, 255, 255, '.(float) setting('image_watermark_opacity', 25) / 100 .')');
                     $font->align('center');
                     $font->valign('middle');
                     $font->angle(-30);

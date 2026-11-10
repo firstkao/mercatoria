@@ -55,7 +55,7 @@ class OrderController extends Controller
     public function noteToCustomer(Request $request, Order $order): RedirectResponse
     {
         $data = $request->validate([
-            'note_to_customer' => ['required', 'string', 'max:1000'],
+            'note_to_customer' => ['required', 'string', 'max:'.setting('note_to_customer_max_chars', 1000)],
         ]);
 
         [$old, $new] = AdminLog::diff($order, ['note_to_customer'], $data);

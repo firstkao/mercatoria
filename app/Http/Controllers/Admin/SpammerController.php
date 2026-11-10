@@ -89,7 +89,7 @@ class SpammerController extends Controller
 
         $customer->update([
             'current_state' => 'Grace',
-            'unblock_grace_until' => now()->addDays(7),
+            'unblock_grace_until' => now()->addDays((int) setting('unblock_grace_days', 7)),
             'state_updated_at' => now(),
         ]);
 

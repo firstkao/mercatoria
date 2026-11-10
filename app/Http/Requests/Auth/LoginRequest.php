@@ -19,11 +19,6 @@ class LoginRequest extends FormRequest
      */
     private const MAX_FAILED_ATTEMPTS = 5;
 
-    /**
-     * Durasi kunci akun dalam detik (15 menit).
-     */
-    private const LOCKOUT_SECONDS = 900;
-
     public function authorize(): bool
     {
         return true;
@@ -68,7 +63,7 @@ class LoginRequest extends FormRequest
             'email' => $email,
             'password' => (string) $this->input('password'),
         ], $this->boolean('remember'))) {
-            RateLimiter::hit($lockKey, self::LOCKOUT_SECONDS);
+            RateLimiter::hit($lockKey, $this->lockoutSeconds());
 
             AuthLog::record(AuthLog::ACTION_LOGIN_FAILED, $email, null, 'kredensial salah');
 
@@ -93,12 +88,17 @@ class LoginRequest extends FormRequest
         AuthLog::record(AuthLog::ACTION_LOGIN_FAILED, $this->input('email'), null, 'akun terkunci');
 
         throw ValidationException::withMessages([
-            'email' => 'Terlalu banyak percobaan gagal. Akun terkunci selama 15 menit ('.$seconds.' detik lagi).',
+            'email' => 'Terlalu banyak percobaan gagal. Akun terkunci selama '.(int) setting('login_lockout_minutes', 15).' menit ('.$seconds.' detik lagi).',
         ]);
     }
 
     private function lockoutKey(string $email): string
     {
         return 'login-lock:'.$email;
+    }
+
+    private function lockoutSeconds(): int
+    {
+        return (int) setting('login_lockout_minutes', 15) * 60;
     }
 }

@@ -82,7 +82,7 @@
                         badge.style.display = n > 0 ? '' : 'none';
                     })
                     .catch(function () {});
-            }, 60000);
+            }, {{ (int) setting('bell_polling_seconds', 60) * 1000 }});
         })();
         @endif
     </script>

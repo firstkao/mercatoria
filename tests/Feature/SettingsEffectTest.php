@@ -1,11 +1,15 @@
 <?php
 
+use App\Models\CoinTransaction;
 use App\Models\Game;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
+use App\Models\UserNotification;
 use App\Services\Cart\CartService;
 use App\Services\Order\ShippingCalculatorService;
+use App\Services\User\CoinWalletService;
+use App\Services\User\UserStateService;
 
 function setSettingValue(string $key, string $value): void
 {
@@ -90,4 +94,51 @@ test('cart_abandoned_hours mengubah ambang cart ditinggalkan', function () {
 
     setSettingValue('cart_abandoned_hours', '24');
     $this->actingAs($admin)->get('/office/cart-abandonments')->assertDontSee($user->email);
+});
+
+test('coin_max_discount_percent mengubah batas diskon koin', function () {
+    $shipping = app(ShippingCalculatorService::class);
+
+    setSettingValue('coin_max_discount_percent', '5');
+    $p5 = $shipping->maxCoinDiscount(340000);
+
+    setSettingValue('coin_max_discount_percent', '10');
+    $p10 = $shipping->maxCoinDiscount(340000);
+
+    expect($p5)->toBe(17000.0)
+        ->and($p10)->toBe(34000.0);
+});
+
+test('view_limit mengubah kuota view produk', function () {
+    $user = User::factory()->create();
+    $service = app(UserStateService::class);
+
+    setSettingValue('view_limit', '10');
+    $q10 = $service->viewUsage($user);
+
+    setSettingValue('view_limit', '20');
+    $q20 = $service->viewUsage($user);
+
+    expect($q10['total'])->toBe(10)
+        ->and($q20['total'])->toBe(20);
+});
+
+test('coin_expiry_days mengubah masa berlaku koin', function () {
+    $user = User::factory()->create();
+
+    setSettingValue('coin_expiry_days', '30');
+    app(CoinWalletService::class)->credit($user, 100, null, CoinTransaction::TYPE_EARNED_BIRTHDAY);
+
+    $tx = CoinTransaction::where('user_id', $user->id)->where('amount', 100)->first();
+    expect($tx->expired_at->isSameDay(now()->addDays(30)))->toBeTrue();
+});
+
+test('bell_per_page mengubah notifikasi per halaman', function () {
+    $user = User::factory()->create();
+    UserNotification::factory()->count(5)->create(['user_id' => $user->id]);
+
+    setSettingValue('bell_per_page', '2');
+    $response = $this->actingAs($user)->get('/profile/notifications');
+
+    expect($response->viewData('notifications')->perPage())->toBe(2);
 });

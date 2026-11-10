@@ -6,6 +6,7 @@ use App\Models\Cart;
 use App\Models\Developer;
 use App\Models\Game;
 use App\Models\Product;
+use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\Admin\AdminNotificationService;
 use App\Services\Order\ShippingCalculatorService;
@@ -71,7 +72,7 @@ class AppServiceProvider extends ServiceProvider
             $view->with('navGames', $this->activeGames())
                 ->with('navDevelopers', $this->activeDevelopers())
                 ->with('bellNotifications', $user
-                    ? self::perRequest('nav_bell', fn () => UserNotification::where('user_id', $user->id)->orderByDesc('id')->limit(10)->get())
+                    ? self::perRequest('nav_bell', fn () => UserNotification::where('user_id', $user->id)->orderByDesc('id')->limit((int) setting('bell_dropdown_limit', 10))->get())
                     : collect())
                 ->with('bellUnreadCount', $user
                     ? self::perRequest('nav_unread', fn () => (int) UserNotification::where('user_id', $user->id)->where('is_read', false)->count())
@@ -138,7 +139,7 @@ class AppServiceProvider extends ServiceProvider
      *
      * @return array{0: int|float, 1: int}
      */
-    public static function cartSummary(\App\Models\User $user): array
+    public static function cartSummary(User $user): array
     {
         $shipping = app(ShippingCalculatorService::class);
         $total = 0;

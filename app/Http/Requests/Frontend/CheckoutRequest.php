@@ -36,14 +36,14 @@ class CheckoutRequest extends FormRequest
             'discount_type' => ['nullable', 'in:none,coin,voucher'],
             'coin_amount' => ['nullable', 'integer', 'min:0'],
             'user_voucher_id' => ['nullable', 'integer', 'exists:user_vouchers,id'],
-            'customer_note' => ['nullable', 'string', 'max:500'],
+            'customer_note' => ['nullable', 'string', 'max:'.setting('customer_note_max_chars', 500)],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'customer_note.max' => 'Catatan pembelian maksimal 500 karakter.',
+            'customer_note.max' => 'Catatan pembelian maksimal '.setting('customer_note_max_chars', 500).' karakter.',
         ];
     }
 

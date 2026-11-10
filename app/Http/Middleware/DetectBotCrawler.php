@@ -13,11 +13,11 @@ class DetectBotCrawler
      *
      * @var array<int, string>
      */
-    private const CRAWLERS = [
-        'Googlebot', 'Bingbot', 'YandexBot', 'Baiduspider', 'DuckDuckBot', 'Sogou',
-        'GPTBot', 'ChatGPT-User', 'OAI-SearchBot', 'ClaudeBot', 'anthropic-ai', 'PerplexityBot',
-        'facebookexternalhit', 'Twitterbot', 'WhatsApp', 'Pinterestbot', 'LinkedInBot',
-    ];
+    private const CRAWLERS_SEARCH = ['Googlebot', 'Bingbot', 'YandexBot', 'Baiduspider', 'DuckDuckBot', 'Sogou'];
+
+    private const CRAWLERS_AI = ['GPTBot', 'ChatGPT-User', 'OAI-SearchBot', 'ClaudeBot', 'anthropic-ai', 'PerplexityBot'];
+
+    private const CRAWLERS_SOCIAL = ['facebookexternalhit', 'Twitterbot', 'WhatsApp', 'Pinterestbot', 'LinkedInBot'];
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -32,7 +32,21 @@ class DetectBotCrawler
     {
         $agent = strtolower((string) $request->userAgent());
 
-        foreach (self::CRAWLERS as $crawler) {
+        $crawlers = [];
+
+        if ((bool) setting('bot_whitelist_search', true)) {
+            $crawlers = [...$crawlers, ...self::CRAWLERS_SEARCH];
+        }
+
+        if ((bool) setting('bot_whitelist_ai', true)) {
+            $crawlers = [...$crawlers, ...self::CRAWLERS_AI];
+        }
+
+        if ((bool) setting('bot_whitelist_social', true)) {
+            $crawlers = [...$crawlers, ...self::CRAWLERS_SOCIAL];
+        }
+
+        foreach ($crawlers as $crawler) {
             if (str_contains($agent, strtolower($crawler))) {
                 return true;
             }

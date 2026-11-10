@@ -68,7 +68,7 @@ class CoinWalletService
             'type' => $type,
             'amount' => $amount,
             'balance_after' => $coin->fresh()->balance,
-            'expired_at' => now()->addYear(),
+            'expired_at' => now()->addDays((int) setting('coin_expiry_days', 365)),
             'note' => $note,
         ]);
 

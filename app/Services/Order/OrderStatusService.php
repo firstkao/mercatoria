@@ -70,8 +70,8 @@ class OrderStatusService
             }
 
             if ($toValue === OrderStatus::MenungguPembayaran->value) {
-                // Reset batas upload bukti 1×24 jam (PRD 17.10 — setelah admin menolak).
-                $order->payment_deadline_at = now()->addHours(24);
+                // Reset batas upload bukti (PRD 17.10 — setelah admin menolak).
+                $order->payment_deadline_at = now()->addHours((int) setting('payment_deadline_days', 24));
             }
 
             $order->save();
@@ -224,7 +224,7 @@ class OrderStatusService
 
         $this->coins->credit(
             $referee,
-            1000,
+            (int) setting('coin_referral_referee', 1000),
             $order,
             CoinTransaction::TYPE_EARNED_REFERRAL_REFEREE,
             "Bonus referee — pembayaran pertama order {$order->no_order} (PRD 9.2)"
@@ -260,7 +260,7 @@ class OrderStatusService
 
         $this->coins->credit(
             $referrer,
-            3000,
+            (int) setting('coin_referral_referrer', 3000),
             $order,
             CoinTransaction::TYPE_EARNED_REFERRAL_REFERRER,
             "Bonus referral — referee {$referee->id} selesaikan order pertama (PRD 9.2)"
@@ -282,7 +282,8 @@ class OrderStatusService
             return;
         }
 
-        $amount = (int) floor((float) $order->total * 0.01);
+        $percent = (float) setting('coin_order_percent', 1);
+        $amount = (int) floor((float) $order->total * ($percent / 100));
 
         if ($amount <= 0) {
             return;
@@ -293,7 +294,7 @@ class OrderStatusService
             $amount,
             $order,
             CoinTransaction::TYPE_EARNED_ORDER,
-            "1% dari order {$order->no_order} (PRD 9.2)"
+            "Koin order selesai {$order->no_order} (PRD 9.2)"
         );
     }
 

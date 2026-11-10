@@ -13,8 +13,6 @@ use Illuminate\Database\QueryException;
  */
 class UserStateService
 {
-    public const VIEW_QUOTA = 10;
-
     /** State dengan kuota view terbatas (PRD 7.9: Crush/Ex/ONS/Grace = 10x view produk). */
     private const VIEW_LIMITED = ['crush', 'ex', 'ons', 'grace'];
 
@@ -75,7 +73,7 @@ class UserStateService
     {
         return [
             'used' => ProductView::where('user_id', $user->id)->count(),
-            'total' => self::VIEW_QUOTA,
+            'total' => (int) setting('view_limit', 10),
         ];
     }
 
@@ -84,7 +82,7 @@ class UserStateService
      */
     public function remainingViews(User $user): int
     {
-        return max(0, self::VIEW_QUOTA - $this->viewUsage($user)['used']);
+        return max(0, (int) setting('view_limit', 10) - $this->viewUsage($user)['used']);
     }
 
     /**

@@ -21,17 +21,12 @@ class SettingsController extends Controller
      * @var list<string>
      */
     private const VALID_KEYS = [
-        'anti_download_enabled',
-        'auto_cancel_dp_days',
         'auto_delete_crush_days',
         'auto_delete_payment_proof',
-        'bell_auto_delete_read',
         'bell_dropdown_limit',
-        'bell_enabled',
         'bell_per_page',
         'bell_polling_seconds',
         'bell_retention_days',
-        'bell_toast_enabled',
         'best_offers_count',
         'bot_whitelist_ai',
         'bot_whitelist_search',
@@ -48,7 +43,6 @@ class SettingsController extends Controller
         'coin_share',
         'customer_note_max_chars',
         'default_weight_gram',
-        'display_timezone',
         'dp_minimum_percent',
         'email_cs',
         'email_notification',
@@ -63,10 +57,8 @@ class SettingsController extends Controller
         'forever_delete_enabled',
         'ga4_measurement_id',
         'heavy_watermark',
-        'image_protection_enabled',
         'image_watermark_enabled',
         'image_watermark_opacity',
-        'inject_spammer_max_attempt',
         'invoice_prefix',
         'late_penalty_max_days',
         'late_penalty_pay_hours',
@@ -75,32 +67,23 @@ class SettingsController extends Controller
         'log_retention_days',
         'login_lockout_minutes',
         'login_rate_limit_per_minute',
-        'max_register_without_purchase',
         'note_to_customer_max_chars',
-        'note_to_customer_send_email',
         'notif_admin_bukti_bayar',
         'ongkir_btm_jkt_per_kg',
         'ongkir_cn_btm_per_kg',
         'pause_customer_emails',
         'payment_deadline_days',
         'price_rounding',
-        'product_bulk_delete_enabled',
-        'product_delete_confirm_enabled',
         'profit_percent',
         'qris_threshold',
         'rate_rmb_idr',
-        'recently_viewed_count',
         'related_products_count',
         'share_restrict_id_only',
-        'snapshot_image_path_prefix',
-        'snapshot_image_retention',
         'state_notify_h7_enabled',
         'state_threshold_ex_days',
         'state_threshold_ons_days',
         'tier_gold_threshold',
         'tier_platinum_threshold',
-        'tier_silver_threshold',
-        'tier_trigger_status',
         'unblock_grace_days',
         'url_facebook',
         'url_instagram',
@@ -112,7 +95,6 @@ class SettingsController extends Controller
         'view_limit',
         'voucher_birthday_min_belanja',
         'voucher_birthday_nominal',
-        'watermark_opacity',
         'watermark_pattern',
         'watermark_text',
     ];
@@ -136,7 +118,7 @@ class SettingsController extends Controller
         // [FIX] Checkbox HTML: unchecked = tidak terkirim = harus diset '0'.
         $checkboxKeys = [
             'pause_customer_emails', 'notif_admin_bukti_bayar',
-            'anti_download_enabled', 'image_watermark_enabled', 'heavy_watermark',
+            'image_watermark_enabled', 'heavy_watermark',
         ];
         foreach ($checkboxKeys as $ck) {
             if (! array_key_exists($ck, $input)) {
@@ -309,10 +291,8 @@ class SettingsController extends Controller
             ['key' => 'notif_admin_bukti_bayar',     'group' => 'email',    'type' => 'bool',   'value' => '1',         'description' => 'Notif admin bukti bayar'],
 
             // ── Security / Watermark (DS 15.3) ──
-            ['key' => 'anti_download_enabled',       'group' => 'security', 'type' => 'bool',   'value' => '0',         'description' => 'Proteksi anti-drag anti-download foto'],
             ['key' => 'watermark_text',              'group' => 'security', 'type' => 'string', 'value' => 'MERCATORIA · mercatoria.id', 'description' => 'Teks watermark'],
             ['key' => 'watermark_pattern',           'group' => 'security', 'type' => 'string', 'value' => 'diagonal_tiled',             'description' => 'Pola watermark'],
-            ['key' => 'watermark_opacity',           'group' => 'security', 'type' => 'string', 'value' => '25',        'description' => 'Opacity watermark persen'],
             ['key' => 'heavy_watermark',             'group' => 'security', 'type' => 'bool',   'value' => '0',         'description' => 'Heavy watermark jika URL dibuka langsung'],
 
             // ── SEO ──
@@ -348,7 +328,7 @@ class SettingsController extends Controller
         // [FIX] fee_shopee_dp dipindah ke sini — blade tampil '%', harus max:100.
         $percentKeys = [
             'profit_percent', 'fee_qris_percent', 'dp_minimum_percent',
-            'watermark_opacity', 'fee_shopee_dp',
+            'image_watermark_opacity', 'fee_shopee_dp',
         ];
 
         // Numeric umum (tanpa overlap dengan percentKeys).
@@ -361,7 +341,7 @@ class SettingsController extends Controller
 
         $boolKeys = [
             'pause_customer_emails', 'notif_admin_bukti_bayar',
-            'anti_download_enabled', 'image_watermark_enabled', 'heavy_watermark',
+            'image_watermark_enabled', 'heavy_watermark',
         ];
 
         $emailKeys = ['email_security', 'email_notification', 'email_cs'];
@@ -414,7 +394,7 @@ class SettingsController extends Controller
     {
         if (in_array($key, [
             'pause_customer_emails', 'notif_admin_bukti_bayar',
-            'anti_download_enabled', 'image_watermark_enabled', 'heavy_watermark',
+            'image_watermark_enabled', 'heavy_watermark',
         ])) {
             return 'bool';
         }
@@ -436,7 +416,7 @@ class SettingsController extends Controller
             str_starts_with($key, 'email_'), str_starts_with($key, 'notif_'),
             $key === 'pause_customer_emails' => 'email',
 
-            str_starts_with($key, 'watermark_'), str_starts_with($key, 'anti_'),
+            str_starts_with($key, 'watermark_'),
             str_starts_with($key, 'image_watermark'), $key === 'heavy_watermark' => 'security',
 
             str_starts_with($key, 'ga4_') => 'seo',

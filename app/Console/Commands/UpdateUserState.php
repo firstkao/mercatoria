@@ -19,11 +19,14 @@ class UpdateUserState extends Command
     public function handle(UserNotificationService $notifications): int
     {
         $changed = 0;
+        $exDays = (int) setting('state_threshold_ex_days', 30);
+        $onsDays = (int) setting('state_threshold_ons_days', 60);
+        $notifyH7 = (bool) setting('state_notify_h7_enabled', true);
 
         Customer::query()
             ->whereIn('current_state', ['MVP', 'Ex', 'ONS'])
             ->with('user')
-            ->each(function (Customer $customer) use ($notifications, &$changed): void {
+            ->each(function (Customer $customer) use ($notifications, &$changed, $exDays, $onsDays, $notifyH7): void {
                 $user = $customer->user;
 
                 if (! $user || ! $user->orders()->exists()) {
@@ -44,7 +47,7 @@ class UpdateUserState extends Command
                     }
 
                     $days = (int) Carbon::parse($lastKeputus)->diffInDays(now());
-                    $target = $days > 60 ? 'Blocked' : ($days > 30 ? 'ONS' : 'Ex');
+                    $target = $days > $onsDays ? 'Blocked' : ($days > $exDays ? 'ONS' : 'Ex');
                 }
 
                 if ($customer->current_state !== $target) {
@@ -52,13 +55,13 @@ class UpdateUserState extends Command
                     $changed++;
                 }
 
-                // PRD 7.8: notif H-7 — Ex → ONS di hari ke-23, ONS → Blocked di hari ke-53.
-                if ($target === 'Ex' && $days === 23) {
-                    $notifications->notify($user, 'state_warning', 'Kamu sudah 23 hari tidak order. Yuk order sebelum jadi ONS.', '/dashboard');
+                // PRD 7.8: notif H-7 — Ex → ONS di hari ke-(exDays-7), ONS → Blocked di hari ke-(onsDays-7).
+                if ($notifyH7 && $target === 'Ex' && $days === $exDays - 7) {
+                    $notifications->notify($user, 'state_warning', 'Kamu sudah '.($exDays - 7).' hari tidak order. Yuk order sebelum jadi ONS.', '/dashboard');
                 }
 
-                if ($target === 'ONS' && $days === 53) {
-                    $notifications->notify($user, 'state_warning', 'Kamu sudah 53 hari tidak order. Yuk order sebelum akun ke-lock!', '/dashboard');
+                if ($notifyH7 && $target === 'ONS' && $days === $onsDays - 7) {
+                    $notifications->notify($user, 'state_warning', 'Kamu sudah '.($onsDays - 7).' hari tidak order. Yuk order sebelum akun ke-lock!', '/dashboard');
                 }
             });
 
