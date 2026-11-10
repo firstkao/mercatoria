@@ -137,6 +137,7 @@
                 @php $navItems = [
                         ['__SECTION__','','Dashboard'],
                         ['office.dashboard','bi-speedometer2','Dashboard','office.dashboard'],
+                        ['office.reports.index','bi-bar-chart','Laporan','office.reports'],
                     
                         ['__SECTION__','','Log Sistem'],
                         ['office.activity-logs','bi-activity','Log Aktivitas','office.activity-logs'],
@@ -146,11 +147,9 @@
                         ['__SECTION__','','Produk'],
                         ['office.products.index','bi-box-seam','Semua Produk','office.products'],
                         ['office.merch-categories.index','bi-grid','Kategori Merch','office.merch-categories'],
-                        ['office.tags.index','bi-tags','Tag','office.tags'],
-                    
-                        ['__SECTION__','','Katalog & Game'],
                         ['office.games.index','bi-controller','Game','office.games'],
                         ['office.developers.index','bi-buildings','Developer','office.developers'],
+                        ['office.tags.index','bi-tags','Tag','office.tags'],
                     
                         ['__SECTION__','','Toko'],
                         ['office.stores.index','bi-shop','Daftar Toko','office.stores'],
@@ -159,22 +158,23 @@
                         ['office.orders.index','bi-receipt','Pesanan','office.orders'],
                         ['office.payments.index','bi-credit-card','Verifikasi Pembayaran','office.payments'],
                         ['office.refunds.index','bi-arrow-counterclockwise','Pengembalian Dana','office.refunds'],
-                        ['office.vouchers.index','bi-ticket-perforated','Voucher','office.vouchers'],
-                        ['office.cart-abandonments.index','bi-cart-x','Keranjang Ditinggalkan','office.cart-abandonments'],
+
+                        ['__SECTION__', '', 'Promosi'],
+                        ['office.vouchers.index', 'bi-ticket-perforated', 'Voucher', 'office.vouchers'],
+                        ['office.cart-abandonments.index', 'bi-cart-x', 'Keranjang Ditinggalkan', 'office.cart-abandonments'],
                     
                         ['__SECTION__','','Pengguna'],
                         ['office.users.index','bi-people','Pengguna','office.users'],
                         ['office.customers.rank','bi-trophy','Peringkat Pelanggan','office.customers'],
                         ['office.spammers.index','bi-shield-exclamation','Spammer','office.spammers'],
                     
-                        ['__SECTION__','','Konten & CMS'],
+                        ['__SECTION__','','Konten'],
+                        ['office.hero-slides.index','bi-image','Banner Slider','office.hero-slides'],
                         ['office.pages.index','bi-file-text','Halaman','office.pages'],
                         ['office.preorder.index','bi-layout-text-window-reverse','Preorder Builder','office.preorder'],
-                        ['office.hero-slides.index','bi-image','Banner Slider','office.hero-slides'],
                     
                         ['__SECTION__','','Pengaturan'],
                         ['office.email-templates.index','bi-envelope-paper','Template Email','office.email-templates'],
-                        ['office.reports.index','bi-bar-chart','Laporan','office.reports'],
                         ['office.payment-methods.index','bi-wallet2','Metode Pembayaran','office.payment-methods'],
                         ['office.settings.index','bi-gear','Pengaturan Sistem','office.settings'],
                 ]; @endphp
