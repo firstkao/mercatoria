@@ -15,13 +15,7 @@ class ProtectedImageController extends Controller
      */
     public function show(Request $request, string $filename): Response
     {
-        $refererHost = parse_url((string) $request->headers->get('referer'), PHP_URL_HOST);
-        $allowed = is_string($refererHost) && (
-            strcasecmp($refererHost, 'mercatoria.id') === 0
-            || strcasecmp($refererHost, (string) $request->getHost()) === 0
-        );
-
-        if (! $allowed) {
+        if ((bool) setting('heavy_watermark', false) && ! $this->isAllowedReferer($request)) {
             return response($this->decoyPng(), 200, [
                 'Content-Type' => 'image/png',
                 'X-Protected-Image' => '1',
@@ -49,6 +43,13 @@ class ProtectedImageController extends Controller
         abort_if(str_contains($path, '..'), 404);
         abort_unless(Str::startsWith($path, ['products/', 'games/', 'developers/', 'hero-slides/']), 404);
 
+        if ((bool) setting('heavy_watermark', false) && ! $this->isAllowedReferer(request())) {
+            return response($this->decoyPng(), 200, [
+                'Content-Type' => 'image/png',
+                'X-Protected-Image' => '1',
+            ]);
+        }
+
         $absolute = storage_path('app/private/'.$path);
         abort_unless(is_file($absolute), 404);
 
@@ -74,6 +75,19 @@ class ProtectedImageController extends Controller
             'Content-Type' => mime_content_type($absolute) ?: 'application/octet-stream',
             'Cache-Control' => 'private, max-age=300',
         ]);
+    }
+
+    /**
+     * Referer dianggap sah bila datang dari mercatoria.id atau host aplikasi sendiri.
+     */
+    private function isAllowedReferer(Request $request): bool
+    {
+        $refererHost = parse_url((string) $request->headers->get('referer'), PHP_URL_HOST);
+
+        return is_string($refererHost) && (
+            strcasecmp($refererHost, 'mercatoria.id') === 0
+            || strcasecmp($refererHost, (string) $request->getHost()) === 0
+        );
     }
 
     /**

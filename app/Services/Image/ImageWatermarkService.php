@@ -36,17 +36,11 @@ class ImageWatermarkService
 
         // Versi tayang (app/private/) — resize + WebP (+ watermark bila aktif).
         if ((bool) setting('image_watermark_enabled', true)) {
-            $image->text(
-                (string) config('mercatoria.image_protection.watermark_text', 'MERCATORIA · mercatoria.id'),
-                (int) ($image->width() / 2),
-                (int) ($image->height() / 2),
-                function ($font) {
-                    $font->size(24);
-                    $font->color('rgba(255, 255, 255, '.(float) setting('image_watermark_opacity', 25) / 100 .')');
-                    $font->align('center');
-                    $font->valign('middle');
-                    $font->angle(-30);
-                }
+            $this->applyWatermark(
+                $image,
+                (string) setting('watermark_text', 'MERCATORIA · mercatoria.id'),
+                (string) setting('watermark_pattern', 'diagonal_tiled'),
+                (float) setting('image_watermark_opacity', 25) / 100
             );
         }
 
@@ -55,6 +49,51 @@ class ImageWatermarkService
         $image->save(storage_path('app/private/'.$target), quality: self::WEBP_QUALITY);
 
         return $target;
+    }
+
+    private function applyWatermark($image, string $text, string $pattern, float $opacity): void
+    {
+        $w = $image->width();
+        $h = $image->height();
+
+        match ($pattern) {
+            'center' => $this->drawText($image, $text, (int) ($w / 2), (int) ($h / 2), $opacity, 0),
+            'bottom_right' => $this->drawText($image, $text, $w - 40, $h - 40, $opacity, 0),
+            'corner_4' => $this->drawCorners($image, $text, $w, $h, $opacity),
+            default => $this->drawDiagonalTiled($image, $text, $w, $h, $opacity),
+        };
+    }
+
+    private function drawDiagonalTiled($image, string $text, int $w, int $h, float $opacity): void
+    {
+        $step = 220;
+
+        for ($y = -$h; $y <= $h * 2; $y += $step) {
+            for ($x = -$h; $x <= $w + $h; $x += $step) {
+                $this->drawText($image, $text, $x, $y, $opacity, -30);
+            }
+        }
+    }
+
+    private function drawCorners($image, string $text, int $w, int $h, float $opacity): void
+    {
+        $m = 40;
+
+        $this->drawText($image, $text, $m, $m, $opacity, 0);
+        $this->drawText($image, $text, $w - $m, $m, $opacity, 0);
+        $this->drawText($image, $text, $m, $h - $m, $opacity, 0);
+        $this->drawText($image, $text, $w - $m, $h - $m, $opacity, 0);
+    }
+
+    private function drawText($image, string $text, int $x, int $y, float $opacity, int $angle): void
+    {
+        $image->text($text, $x, $y, function ($font) use ($opacity, $angle): void {
+            $font->size(24);
+            $font->color('rgba(255, 255, 255, '.$opacity.')');
+            $font->align('center');
+            $font->valign('middle');
+            $font->angle($angle);
+        });
     }
 
     private function ensureDir(string $dir): void

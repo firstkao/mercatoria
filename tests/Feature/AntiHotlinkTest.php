@@ -1,6 +1,10 @@
 <?php
 
+use App\Models\Setting;
+
 test('hotlinker menerima gambar decoy sedangkan referer mercatoria menerima asli', function () {
+    Setting::create(['key' => 'heavy_watermark', 'value' => '1', 'type' => 'bool', 'group' => 'security', 'description' => 'test']);
+
     // File gambar "asli" di storage privat produk.
     $dir = storage_path('app/private/products');
     if (! is_dir($dir)) {

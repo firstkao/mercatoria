@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\Cart\CartService;
+use App\Services\Image\ImageWatermarkService;
 use App\Services\Order\ShippingCalculatorService;
 use App\Services\User\CoinWalletService;
 use App\Services\User\UserStateService;
@@ -14,6 +15,17 @@ use App\Services\User\UserStateService;
 function setSettingValue(string $key, string $value): void
 {
     Setting::updateOrCreate(['key' => $key], ['value' => $value]);
+}
+
+function wmTempImage(): string
+{
+    $im = imagecreatetruecolor(120, 120);
+    imagefill($im, 0, 0, imagecolorallocate($im, 40, 40, 40));
+    $tmp = tempnam(sys_get_temp_dir(), 'wm').'.png';
+    imagepng($im, $tmp);
+    imagedestroy($im);
+
+    return $tmp;
 }
 
 test('price_rounding mengubah harga final item', function () {
@@ -141,4 +153,63 @@ test('bell_per_page mengubah notifikasi per halaman', function () {
     $response = $this->actingAs($user)->get('/profile/notifications');
 
     expect($response->viewData('notifications')->perPage())->toBe(2);
+});
+
+test('watermark_text mengubah hasil watermark', function () {
+    $src = wmTempImage();
+    $service = app(ImageWatermarkService::class);
+
+    setSettingValue('watermark_pattern', 'center');
+    setSettingValue('watermark_text', 'AAA');
+    $service->watermark($src, 'products/wm-text-a.png');
+    $a = file_get_contents(storage_path('app/private/products/wm-text-a.webp'));
+
+    setSettingValue('watermark_text', 'BBB');
+    $service->watermark($src, 'products/wm-text-b.png');
+    $b = file_get_contents(storage_path('app/private/products/wm-text-b.webp'));
+
+    expect($a)->not->toBe($b);
+
+    @unlink($src);
+});
+
+test('watermark_pattern mengubah hasil watermark', function () {
+    $src = wmTempImage();
+    $service = app(ImageWatermarkService::class);
+
+    setSettingValue('watermark_text', 'MERCATORIA');
+    setSettingValue('watermark_pattern', 'center');
+    $service->watermark($src, 'products/wm-pat-center.png');
+    $center = file_get_contents(storage_path('app/private/products/wm-pat-center.webp'));
+
+    setSettingValue('watermark_pattern', 'diagonal_tiled');
+    $service->watermark($src, 'products/wm-pat-tiled.png');
+    $tiled = file_get_contents(storage_path('app/private/products/wm-pat-tiled.webp'));
+
+    expect($center)->not->toBe($tiled);
+
+    @unlink($src);
+});
+
+test('heavy_watermark mengubah akses gambar langsung', function () {
+    $dir = storage_path('app/private/products');
+    if (! is_dir($dir)) {
+        mkdir($dir, 0755, true);
+    }
+    $im = imagecreatetruecolor(20, 20);
+    imagefill($im, 0, 0, imagecolorallocate($im, 10, 200, 10));
+    imagepng($im, $dir.'/heavy-test.png');
+    imagedestroy($im);
+    $asli = (string) file_get_contents($dir.'/heavy-test.png');
+
+    setSettingValue('heavy_watermark', '0');
+    $off = $this->get('/storage/products/heavy-test.png')->assertOk();
+    expect($off->getContent())->toBe($asli);
+
+    setSettingValue('heavy_watermark', '1');
+    $on = $this->get('/storage/products/heavy-test.png')->assertOk();
+    expect($on->getContent())->not->toBe($asli)
+        ->and($on->headers->get('X-Protected-Image'))->toBe('1');
+
+    @unlink($dir.'/heavy-test.png');
 });
