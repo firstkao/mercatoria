@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CartAbandonmentController;
 use App\Http\Controllers\Admin\CustomerRankController as AdminCustomerRankController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DeveloperController as AdminDeveloperController;
@@ -28,7 +29,6 @@ use App\Http\Controllers\Admin\StoreController as AdminStoreController;
 use App\Http\Controllers\Admin\TagController as AdminTagController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VoucherController as AdminVoucherController;
-use App\Http\Controllers\Admin\CartAbandonmentController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -176,7 +176,7 @@ Route::middleware(['auth', 'admin'])->prefix('office')->name('office.')->group(f
     Route::post('/products/{product}/split-clone', [AdminProductController::class, 'splitClone'])->name('products.split-clone');
     Route::get('/products/{product}/preview', [AdminProductController::class, 'preview'])->name('products.preview');
 
-   // Attribute
+    // Attribute
     Route::post('/products/{product}/generate-variations', [AdminProductController::class, 'generateVariations'])
         ->name('products.generate-variations');
 
@@ -286,13 +286,11 @@ Route::middleware(['auth', 'admin'])->prefix('office')->name('office.')->group(f
     Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
     Route::post('/users/{user}/forever-delete', [AdminUserController::class, 'foreverDelete'])->name('users.forever-delete');
 
-    // ── Settings & SEO ──
+    // ── Settings ──
     Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings.index');
     Route::post('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
     Route::post('/settings/test-email', [AdminSettingsController::class, 'testEmail'])
         ->name('settings.test-email');
-    Route::get('/seo', [AdminSettingsController::class, 'seo'])->name('seo.index');
-    Route::post('/seo', [AdminSettingsController::class, 'updateSeo'])->name('seo.update');
 
     // ── CMS Pages ──
     Route::get('/pages', [AdminPageController::class, 'index'])->name('pages.index');

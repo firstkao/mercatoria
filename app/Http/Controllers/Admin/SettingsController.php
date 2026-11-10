@@ -224,27 +224,6 @@ class SettingsController extends Controller
     }
 
     /**
-     * PRD 22.2/29: halaman pengaturan SEO (GA4 Measurement ID, dsb).
-     */
-    public function seo(): View
-    {
-        return view('admin.seo.index', [
-            'ga4' => (string) setting('ga4_measurement_id', ''),
-        ]);
-    }
-
-    public function updateSeo(Request $request): RedirectResponse
-    {
-        $data = $request->validate([
-            'ga4_measurement_id' => ['nullable', 'string', 'max:40'],
-        ]);
-
-        $this->saveSetting($request, 'ga4_measurement_id', (string) ($data['ga4_measurement_id'] ?? ''), 'seo');
-
-        return redirect()->route('office.seo.index')->with('status', 'Pengaturan SEO disimpan.');
-    }
-
-    /**
      * PRD 22.2/40.1: halaman pengaturan marketing.
      */
     public function marketing(): View

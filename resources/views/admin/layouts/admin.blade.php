@@ -176,7 +176,6 @@
                         ['office.email-templates.index','bi-envelope-paper','Template Email','office.email-templates'],
                         ['office.reports.index','bi-bar-chart','Laporan','office.reports'],
                         ['office.payment-methods.index','bi-wallet2','Metode Pembayaran','office.payment-methods'],
-                        ['office.seo.index','bi-globe','SEO','office.seo'],
                         ['office.settings.index','bi-gear','Pengaturan Sistem','office.settings'],
                 ]; @endphp
 
