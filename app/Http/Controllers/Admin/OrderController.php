@@ -27,7 +27,15 @@ class OrderController extends Controller
     {
         return view('admin.orders.index', [
             'orders' => Order::with('user')
+                ->withCount('items')
                 ->when($request->filled('status'), fn ($q) => $q->where('status', $request->query('status')))
+                ->when($request->filled('q'), function ($q) use ($request) {
+                    $term = $request->query('q');
+                    $q->where(function ($w) use ($term) {
+                        $w->where('no_order', 'like', "%{$term}%")
+                            ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%"));
+                    });
+                })
                 ->orderByDesc('id')
                 ->paginate(30)
                 ->withQueryString(),
