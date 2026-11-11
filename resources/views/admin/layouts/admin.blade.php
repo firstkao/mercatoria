@@ -176,6 +176,7 @@
                         ['__SECTION__','','Pengaturan'],
                         ['office.email-templates.index','bi-envelope-paper','Template Email','office.email-templates'],
                         ['office.payment-methods.index','bi-wallet2','Metode Pembayaran','office.payment-methods'],
+                        ['office.document-design.index','bi-palette','Desain Dokumen','office.document-design'],
                         ['office.settings.index','bi-gear','Pengaturan Sistem','office.settings'],
                 ]; @endphp
 

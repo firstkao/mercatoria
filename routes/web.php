@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CartAbandonmentController;
 use App\Http\Controllers\Admin\CustomerRankController as AdminCustomerRankController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DeveloperController as AdminDeveloperController;
+use App\Http\Controllers\Admin\DocumentDesignController as AdminDocumentDesignController;
 use App\Http\Controllers\Admin\EmailTemplateController as AdminEmailTemplateController;
 use App\Http\Controllers\Admin\GameController as AdminGameController;
 use App\Http\Controllers\Admin\HeroSlideController as AdminHeroSlideController;
@@ -291,6 +292,10 @@ Route::middleware(['auth', 'admin'])->prefix('office')->name('office.')->group(f
     Route::post('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
     Route::post('/settings/test-email', [AdminSettingsController::class, 'testEmail'])
         ->name('settings.test-email');
+
+    // ── Desain Dokumen (Invoice & Packing List) ──
+    Route::get('/document-design', [AdminDocumentDesignController::class, 'index'])->name('document-design.index');
+    Route::post('/document-design', [AdminDocumentDesignController::class, 'update'])->name('document-design.update');
 
     // ── CMS Pages ──
     Route::get('/pages', [AdminPageController::class, 'index'])->name('pages.index');
