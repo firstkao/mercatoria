@@ -27,7 +27,7 @@
                         <td class="px-5 py-4">{{ $payment->uploaded_at?->format('d/m/Y H:i') }}</td>
                         <td class="px-5 py-4 text-right">
                             @if ($payment->order)
-                                <a href="{{ route('office.orders.show', $payment->order->no_order) }}" class="text-sky-600 hover:underline">Detail</a>
+                                <a href="{{ route('office.orders.show', $payment->order->no_order) }}" title="Detail" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#6B7280] transition-colors hover:bg-[#EEF2FF] hover:text-[#4F46E5]"><i class="bi bi-eye" style="font-size:16px;"></i></a>
                             @endif
                         </td>
                     </tr>

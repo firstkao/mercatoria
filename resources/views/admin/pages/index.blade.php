@@ -28,7 +28,7 @@
                         @else
                             <span class="rounded-full bg-paper px-2.5 py-0.5 text-[10px] font-semibold text-ink/45">DRAFT</span>
                         @endif
-                        <a href="{{ route('office.pages.edit', $page) }}" class="text-sm font-medium text-link underline decoration-link/35 underline-offset-4">Edit</a>
+                        <a href="{{ route('office.pages.edit', $page) }}" title="Edit" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#6B7280] transition-colors hover:bg-[#EEF2FF] hover:text-[#4F46E5]"><i class="bi bi-pencil" style="font-size:16px;"></i></a>
                         <button type="button" onclick="document.getElementById('cms-del-{{ $page->id }}').showModal()"
                                 class="text-sm font-medium text-danger hover:underline">Hapus</button>
                     </div>

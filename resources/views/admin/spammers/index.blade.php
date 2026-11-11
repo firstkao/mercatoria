@@ -34,7 +34,7 @@
                         <td class="px-5 py-4 text-ink/70">{{ $spammer->reason ?? '—' }}</td>
                         <td class="px-5 py-4">
                             <span class="rounded px-2 py-0.5 text-[10px] font-semibold {{ $spammer->status === 'blocked' ? 'bg-[#E53935] text-white' : 'bg-paper text-ink/60' }}">
-                                {{ strtoupper($spammer->status ?? '-') }}
+                                {{ ucfirst($spammer->status ?? '-') }}
                             </span>
                         </td>
                         <td class="px-5 py-4 font-mono text-xs text-ink/55">{{ $spammer->banned_at?->format('d/m/Y') ?? '—' }}</td>

@@ -37,7 +37,7 @@
                         <td class="px-5 py-4 text-ink/80">{{ format_rp($refund->amount) }}</td>
                         <td class="px-5 py-4">
                             <span class="rounded px-2 py-0.5 text-[10px] font-semibold {{ $refund->status === 'completed' ? 'bg-[#43A047] text-white' : ($refund->status === 'rejected' ? 'bg-[#E53935] text-white' : 'bg-amber-100 text-amber-800') }}">
-                                {{ strtoupper($refund->status) }}
+                                {{ ucfirst($refund->status) }}
                             </span>
                         </td>
                         <td class="px-5 py-4 text-ink/60">{{ \Illuminate\Support\Str::limit($refund->reason ?? '—', 50) }}</td>
