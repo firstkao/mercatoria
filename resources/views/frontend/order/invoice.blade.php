@@ -33,7 +33,9 @@
     </style>
 </head>
 <body>
-    <div class="watermark">MERCATORIA</div>
+    @if ((bool) setting('invoice_watermark_enabled', true))
+        <div class="watermark">MERCATORIA</div>
+    @endif
 
     <div class="header">
         <div class="brand">MERCATORIA</div>

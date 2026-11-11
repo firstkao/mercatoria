@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Game;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Services\Image\ImageOptimizerService;
 use App\Services\Order\ShippingCalculatorService;
 use App\Services\User\UserStateService;
 use Illuminate\Http\Request;
@@ -55,6 +56,7 @@ class ProductController extends Controller
                     'base_price' => format_rp($p['base_price_bersih']),
                     'has_discount' => $product->hasActiveDiscount(),
                     'availability' => $v->availability,
+                    'image' => $v->image_path ? ImageOptimizerService::fullUrl($v->image_path) : null,
                 ];
             })->values()->all()
             : [];

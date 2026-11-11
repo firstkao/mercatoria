@@ -794,6 +794,16 @@
 
                             var addBtn = document.getElementById('pp-add-btn');
                             if (addBtn) addBtn.disabled = match.availability !== 'tersedia';
+
+                            if (match.image) {
+                                var mainImgEl = document.getElementById('product-main-img');
+                                if (mainImgEl) {
+                                    mainImgEl.src = match.image;
+                                    mainImgEl.dataset.full = match.image;
+                                }
+                                var lightboxImg = document.getElementById('lightbox-img');
+                                if (lightboxImg) lightboxImg.src = match.image;
+                            }
                         }
                     });
                 });

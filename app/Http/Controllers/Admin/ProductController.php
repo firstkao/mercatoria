@@ -403,6 +403,9 @@ class ProductController extends Controller
             if (filled($row['availability'] ?? null)) {
                 $changes['availability'] = $row['availability'];
             }
+            if ($request->hasFile("variants.{$id}.image")) {
+                $changes['image_path'] = $this->storeImage($request->file("variants.{$id}.image"), 'var', $variant->image_path, 'image');
+            }
 
             if ($changes !== []) {
                 $variant->update($changes);

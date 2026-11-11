@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderItemSnapshot;
 use App\Models\OrderStatus;
+use App\Models\OrderStatusLog;
 use App\Models\PaymentMethod;
 use App\Models\SplitBoxSlot;
 use App\Models\User;
@@ -113,6 +114,13 @@ class CheckoutService
                 'fee_co_marketplace' => $totals['fee_co_marketplace'] ?? null,
                 'customer_note' => $data['customer_note'] ?? null,
                 'payment_deadline_at' => now()->addHours((int) setting('payment_deadline_days', 24)),
+            ]);
+
+            OrderStatusLog::create([
+                'order_id' => $order->id,
+                'status' => OrderStatus::MenungguPembayaran->value,
+                'changed_by' => OrderStatusLog::ACTOR_SYSTEM,
+                'note' => 'Order dibuat',
             ]);
 
             foreach ($lines as $line) {

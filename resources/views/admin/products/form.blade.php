@@ -342,6 +342,7 @@
                                                     <th>Harga RMB</th>
                                                     <th>Berat (gram)</th>
                                                     <th>Stok</th>
+                                                    <th>Foto</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -368,6 +369,12 @@
                                                                 <option value="tersedia" @selected($variant->availability === 'tersedia')>Tersedia</option>
                                                                 <option value="kosong" @selected($variant->availability === 'kosong')>Kosong</option>
                                                             </select>
+                                                        </td>
+                                                        <td>
+                                                            @if ($variant->image_path)
+                                                                <img src="{{ asset('storage/'.$variant->image_path) }}" alt="" style="width:40px;height:40px;object-fit:cover;border:1px solid #e1e1e1;display:block;background:#fff">
+                                                            @endif
+                                                            <input type="file" name="variants[{{ $variant->id }}][image]" accept=".jpg,.jpeg,.png,.webp" class="pf-input" style="width:120px;margin-top:4px;font-size:11px;padding:0;border:0">
                                                         </td>
                                                     </tr>
                                                 @endforeach

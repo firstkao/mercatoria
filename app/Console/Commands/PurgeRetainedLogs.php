@@ -25,7 +25,7 @@ class PurgeRetainedLogs extends Command
 
     public function handle(): int
     {
-        $threshold = now()->subDays((int) setting('log_retention_days', 30));
+        $threshold = now()->subDays((int) setting('log_retention_days', 3));
 
         $deleted = 0;
         $deleted += ActivityLog::where('created_at', '<', $threshold)->delete();

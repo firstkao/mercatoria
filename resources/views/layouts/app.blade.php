@@ -28,6 +28,10 @@
 <body id="top" class="flex min-h-screen flex-col bg-[#F5F7FA] font-sans text-ink antialiased">
     @include('frontend.partials._header')
 
+    @if (setting('footer_position', 'bottom') === 'top')
+        @include('frontend.partials._footer')
+    @endif
+
     @if (session('status'))
         <div class="mx-auto w-full max-w-[1300px] px-4 pt-4">
             <div class="rounded-lg border border-rule bg-white px-4 py-3 text-sm text-ink">
@@ -40,7 +44,9 @@
         @yield('content')
     </main>
 
-    @include('frontend.partials._footer')
+    @if (setting('footer_position', 'bottom') !== 'top')
+        @include('frontend.partials._footer')
+    @endif
 
     {{-- Back-to-top floating (muncul saat scroll > 400px) --}}
     <button id="back-to-top" type="button"

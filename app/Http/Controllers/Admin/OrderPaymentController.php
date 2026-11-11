@@ -39,7 +39,7 @@ class OrderPaymentController extends Controller
             ['status' => Payment::STATUS_PENDING], ['status' => Payment::STATUS_VERIFIED],
             'Verifikasi bukti bayar');
 
-        return redirect()->route('orders.show', $order->no_order);
+        return redirect()->route('office.orders.show', $order->no_order);
     }
 
     public function reject(Request $request, Order $order, Payment $payment): RedirectResponse
@@ -66,7 +66,7 @@ class OrderPaymentController extends Controller
             ['status' => Payment::STATUS_PENDING], ['status' => Payment::STATUS_REJECTED],
             'Tolak bukti bayar');
 
-        return redirect()->route('orders.show', $order->no_order);
+        return redirect()->route('office.orders.show', $order->no_order);
     }
 
     private function guard(Order $order, Payment $payment): void

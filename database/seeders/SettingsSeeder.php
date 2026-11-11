@@ -84,13 +84,16 @@ class SettingsSeeder extends Seeder
         ['key' => 'auto_delete_payment_proof', 'value' => '1', 'type' => 'bool', 'group' => 'order', 'description' => 'Auto-delete file bukti transfer (Selesai/Refunded/Hangus).'],
         ['key' => 'customer_note_max_chars', 'value' => '500', 'type' => 'int', 'group' => 'order', 'description' => 'Maksimal karakter Catatan Pembelian.'],
         ['key' => 'invoice_prefix', 'value' => 'INV-MER', 'type' => 'string', 'group' => 'order', 'description' => 'Prefix nomor invoice.'],
+        ['key' => 'invoice_watermark_enabled', 'value' => '1', 'type' => 'bool', 'group' => 'order', 'description' => 'Tampilkan watermark MERCATORIA di invoice & packing list.'],
 
         // Display & SEO
         ['key' => 'catalog_per_page', 'value' => '30', 'type' => 'int', 'group' => 'display', 'description' => 'Pagination katalog per halaman.'],
+        ['key' => 'slider_rotate_seconds', 'value' => '5', 'type' => 'int', 'group' => 'display', 'description' => 'Interval auto-rotate slider hero (detik).'],
+        ['key' => 'footer_position', 'value' => 'bottom', 'type' => 'string', 'group' => 'display', 'description' => 'Posisi footer (bottom/top).'],
         ['key' => 'related_products_count', 'value' => '6', 'type' => 'int', 'group' => 'display', 'description' => 'Jumlah produk terkait.'],
         ['key' => 'best_offers_count', 'value' => '5', 'type' => 'int', 'group' => 'display', 'description' => 'Jumlah Penawaran Terbaik.'],
         ['key' => 'ga4_measurement_id', 'value' => '', 'type' => 'string', 'group' => 'seo', 'description' => 'GA4 Measurement ID (format G-XXXXXXXXXX).'],
-        ['key' => 'log_retention_days', 'value' => '30', 'type' => 'int', 'group' => 'security', 'description' => 'Retensi activity / auth / admin log (hari).'],
+        ['key' => 'log_retention_days', 'value' => '3', 'type' => 'int', 'group' => 'security', 'description' => 'Retensi activity / auth / admin log (hari).'],
 
         // URL eksternal (sosial & marketplace)
         ['key' => 'url_toco', 'value' => '#', 'type' => 'string', 'group' => 'social', 'description' => 'Link marketplace Toco.'],

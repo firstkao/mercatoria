@@ -55,11 +55,13 @@ class SettingsController extends Controller
         'fee_toco_dp',
         'fee_toco_fp',
         'forever_delete_enabled',
+        'footer_position',
         'ga4_measurement_id',
         'heavy_watermark',
         'image_watermark_enabled',
         'image_watermark_opacity',
         'invoice_prefix',
+        'invoice_watermark_enabled',
         'late_penalty_max_days',
         'late_penalty_pay_hours',
         'late_penalty_per_day',
@@ -79,6 +81,7 @@ class SettingsController extends Controller
         'rate_rmb_idr',
         'related_products_count',
         'share_restrict_id_only',
+        'slider_rotate_seconds',
         'state_notify_h7_enabled',
         'state_threshold_ex_days',
         'state_threshold_ons_days',
@@ -341,7 +344,7 @@ class SettingsController extends Controller
 
         $boolKeys = [
             'pause_customer_emails', 'notif_admin_bukti_bayar',
-            'image_watermark_enabled', 'heavy_watermark',
+            'image_watermark_enabled', 'heavy_watermark', 'invoice_watermark_enabled',
         ];
 
         $emailKeys = ['email_security', 'email_notification', 'email_cs'];
@@ -360,6 +363,8 @@ class SettingsController extends Controller
                 $key === 'price_rounding' => ['required', 'integer', 'min:1'],
                 $key === 'cart_abandoned_hours' => ['required', 'integer', 'min:1'],
                 $key === 'catalog_per_page' => ['required', 'integer', 'min:1', 'max:100'],
+                $key === 'slider_rotate_seconds' => ['required', 'integer', 'min:1', 'max:300'],
+                $key === 'footer_position' => ['required', 'in:bottom,top'],
                 in_array($key, ['late_penalty_pay_hours', 'late_penalty_pickup_days', 'log_retention_days', 'auto_delete_crush_days', 'login_rate_limit_per_minute', 'email_verification_hours']) => ['required', 'integer', 'min:1'],
                 in_array($key, ['best_offers_count', 'related_products_count']) => ['required', 'integer', 'min:0', 'max:50'],
                 in_array($key, ['late_penalty_per_day', 'late_penalty_max_days', 'coin_birthday_bonus', 'voucher_birthday_nominal', 'voucher_birthday_min_belanja', 'tier_gold_threshold', 'tier_platinum_threshold']) => ['required', 'integer', 'min:0'],

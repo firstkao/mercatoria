@@ -78,6 +78,10 @@
 <body id="top" class="flex min-h-screen flex-col font-sans text-ink antialiased" style="background:#f7f7f7;font-family:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif">
     @include('frontend.partials._header')
 
+    @if (setting('footer_position', 'bottom') === 'top')
+        @include('frontend.partials._footer')
+    @endif
+
     <main style="flex:1 1 auto">
         <div class="hp">
 
@@ -171,7 +175,9 @@
         </div>
     </main>
 
-    @include('frontend.partials._footer')
+    @if (setting('footer_position', 'bottom') !== 'top')
+        @include('frontend.partials._footer')
+    @endif
 
     <script>
         (function () {
@@ -190,7 +196,7 @@
             function next() { show(index + 1); }
             function prev() { show(index - 1); }
             function stop() { if (timer) clearInterval(timer); timer = null; }
-            function start() { stop(); timer = setInterval(next, 5000); }
+            function start() { stop(); timer = setInterval(next, {{ (int) setting('slider_rotate_seconds', 5) * 1000 }}); }
 
             var prevBtn = document.getElementById('hero-prev');
             var nextBtn = document.getElementById('hero-next');
