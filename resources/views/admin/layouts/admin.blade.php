@@ -11,6 +11,14 @@
     <script src="{{ asset('js/app-modal.js') }}" defer></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
+        /* ── DESIGN-ADMIN.md: sans penuh, tanpa serif editorial frontend ── */
+        .font-display { font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif !important; letter-spacing: -0.01em; }
+
+        /* Tabel data: row hover konsisten (PowerPixel) */
+        table tbody tr[data-row] { transition: background-color 0.12s ease; }
+        table tbody tr[data-row]:hover { background: #F2EFE8; }
+        table tbody tr[data-row]:hover td { background: transparent; }
+
         .nav-link-active {
             background: rgba(255,255,255,0.15) !important;
             color: #fff !important;
