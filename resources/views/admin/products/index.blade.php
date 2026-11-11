@@ -115,7 +115,7 @@
                             <td class="px-4 py-3 text-ink/70">{{ $product->game->name ?? '—' }}</td>
                             <td class="px-4 py-3 text-ink/70">{{ $product->developer->name ?? '—' }}</td>
                             <td class="px-4 py-3 font-mono text-ink/80">
-                                {{ $product->price_rmb !== null ? '¥'.number_format((float) $product->price_rmb, 2) : '—' }}
+                                {{ $product->price_rmb !== null ? '¥'.format_rmb($product->price_rmb) : '—' }}
                             </td>
                             <td class="px-4 py-3 font-mono text-ink/80">
                                 {{ $product->weight_gram !== null ? number_format($product->weight_gram).' g' : '—' }}

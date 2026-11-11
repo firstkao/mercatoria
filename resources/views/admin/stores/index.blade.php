@@ -159,8 +159,8 @@
 
                             {{-- Ongkir Lokal --}}
                             <td class="px-2 py-3">
-                                <input type="number" min="0" step="0.01" value="{{ $store->ongkir_rmb }}"
-                                       data-field="ongkir_rmb" data-orig="{{ $store->ongkir_rmb }}"
+                                <input type="number" min="0" step="0.01" value="{{ format_rmb($store->ongkir_rmb) }}"
+                                       data-field="ongkir_rmb" data-orig="{{ format_rmb($store->ongkir_rmb) }}"
                                        class="w-full px-2.5 py-1.5 text-sm text-ink"
                                        style="border:2px solid #f5f5f5;background:#fff;border-radius:6px;outline:none;transition:border-color .15s,box-shadow .15s;"
                                        onmouseover="this.style.borderColor='#e0e0e0'" onmouseout="this.style.borderColor='#f5f5f5'"
