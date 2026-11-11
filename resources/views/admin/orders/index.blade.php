@@ -38,15 +38,15 @@
         @csrf
         <div class="overflow-x-auto rounded-xl border border-rule bg-white">
             <table class="w-full text-sm">
-                <thead class="border-b border-rule text-left">
+                <thead class="border-b border-rule bg-[#F8F9FA] text-left">
                     <tr>
-                        <th class="w-10 px-3 py-2"></th>
-                        <th class="px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">No Order</th>
-                        <th class="px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Customer</th>
-                        <th class="px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Total</th>
-                        <th class="px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Status</th>
-                        <th class="px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Tanggal</th>
-                        <th class="px-3 py-2"></th>
+                        <th class="w-10 px-3 py-3"></th>
+                        <th class="px-3 py-3 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/50">No Order</th>
+                        <th class="px-3 py-3 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/50">Customer</th>
+                        <th class="px-3 py-3 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/50">Total</th>
+                        <th class="px-3 py-3 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/50">Status</th>
+                        <th class="px-3 py-3 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/50">Tanggal</th>
+                        <th class="px-3 py-3"></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -59,7 +59,10 @@
                             <td class="px-3 py-2"><x-order-status-badge :status="$order->status" /></td>
                             <td class="px-3 py-2 font-mono text-xs text-ink/60">{{ $order->created_at->format('d/m/Y H:i') }}</td>
                             <td class="px-3 py-2 text-right">
-                                <a href="{{ route('office.orders.show', $order->no_order) }}" class="text-sm font-medium text-link underline decoration-link/35 underline-offset-4">Detail</a>
+                                <a href="{{ route('office.orders.show', $order->no_order) }}" title="Lihat detail"
+                                   class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink/50 transition-colors hover:bg-paper hover:text-ink">
+                                    <i class="bi bi-eye" style="font-size:0.95rem;"></i>
+                                </a>
                             </td>
                         </tr>
                     @empty
