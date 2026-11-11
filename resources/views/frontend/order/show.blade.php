@@ -65,7 +65,23 @@
 
     <div class="od">
         <div class="od-head-wrap">
+            <div class="od-backbar" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:16px">
+                <a href="{{ route('orders.index') }}" class="au-btn is-ghost is-sm">&larr; Daftar Pesanan Saya</a>
+                <a href="{{ route('home') }}" class="au-btn is-ghost is-sm">Beranda</a>
+                <a href="{{ route('dashboard') }}" class="au-btn is-ghost is-sm">Profil</a>
+            </div>
             <h1 class="od-title">Detail Pesanan</h1>
+            @php
+                $statusHints = [
+                    'menunggu_pembayaran' => 'Pesananmu menunggu pembayaran. Transfer sesuai nominal, lalu unggah bukti transfer di bawah.',
+                    'menunggu_denda' => 'Ada denda yang perlu dibayar. Transfer sesuai nominal denda, lalu unggah bukti di bawah.',
+                    'ditahan' => 'Bukti pembayaranmu sedang diperiksa admin. Kamu akan diberi tahu begitu sudah diverifikasi.',
+                    'menunggu_pelunasan_pengambilan' => 'Barangmu sudah sampai di gudang Indonesia. Selesaikan pelunasan untuk bisa diambil/dikirim.',
+                ];
+            @endphp
+            @if (isset($statusHints[$order->status]))
+                <p style="margin:8px 0 0;font-size:14px;line-height:22px;color:#6f6a72">{{ $statusHints[$order->status] }}</p>
+            @endif
         </div>
 
         <div class="od-card">
@@ -88,6 +104,7 @@
             <table class="od-table">
                 <thead>
                     <tr>
+                        <th></th>
                         <th>Item</th>
                         <th>Harga</th>
                         <th>Qty</th>
@@ -96,8 +113,19 @@
                 </thead>
                 <tbody>
                     @foreach ($order->items as $item)
-                        @php $snapshot = $item->snapshot; @endphp
+                        @php
+                            $snapshot = $item->snapshot;
+                            $itemImg = $snapshot->variant_image_path ?: $snapshot->product_image_path;
+                        @endphp
                         <tr>
+                            <td style="width:60px;padding-right:8px">
+                                @if ($itemImg)
+                                    <img src="{{ \App\Services\Image\ImageOptimizerService::url($itemImg, 'thumb') }}" alt="{{ $snapshot->product_name }}"
+                                         style="width:52px;height:52px;object-fit:cover;border:1px solid #eee;background:#fff">
+                                @else
+                                    <span style="display:flex;align-items:center;justify-content:center;width:52px;height:52px;border:1px solid #eee;background:#fafafa;color:#bbb;font-size:10px">Foto</span>
+                                @endif
+                            </td>
                             <td>
                                 <p class="od-item-name">{{ $snapshot->product_name }}</p>
                                 @if ($snapshot->variant_name)
@@ -147,10 +175,13 @@
             @endif
         </div>
 
+        @php
+            $pendingProof = $order->payments->where('status', 'pending')->whereNotNull('file_path')->sortByDesc('id')->first();
+        @endphp
         @if (in_array($order->status, ['menunggu_pembayaran', 'menunggu_denda'], true))
             @php $isDenda = $order->status === 'menunggu_denda'; @endphp
             <div class="od-card">
-                <h2 class="od-h2">{{ $isDenda ? 'Bayar & Unggah Bukti Denda' : 'Bayar & Unggah Bukti' }}</h2>
+                <h2 class="od-h2">{{ $isDenda ? 'Bayar & Unggah Bukti Denda' : 'Bayar & Unggah Bukti Transfer' }}</h2>
                 <p style="margin:0 0 16px;font-size:14px;color:#555">
                     {{ $isDenda ? 'Denda' : 'Tagihan' }}: <strong>{{ format_rp($isDenda ? $order->penalty_amount : $order->tagihan_web) }}</strong>
                     @if ($isDenda && $order->penalty_deadline_at)
@@ -160,48 +191,81 @@
                     @endif
                 </p>
 
+                @if ($paymentMethod)
+                    <div style="margin:0 0 16px;padding:14px 16px;border:1px solid #eee;background:#fafafa">
+                        <p style="margin:0 0 8px;font-size:13px;font-weight:700;color:#26222f">Transfer ke {{ $paymentMethod->name }}</p>
+                        @if ($paymentMethod->type === 'bank_transfer')
+                            <p style="margin:0;font-size:14px;line-height:22px;color:#333">
+                                {{ $paymentMethod->bank_name }} — {{ $paymentMethod->account_number }}<br>
+                                a.n. {{ $paymentMethod->account_name }}
+                            </p>
+                        @else
+                            @if ($paymentMethod->qr_image_path)
+                                <img src="{{ \Illuminate\Support\Facades\Storage::url($paymentMethod->qr_image_path) }}" alt="QR" style="width:180px;height:180px;object-fit:contain;border:1px solid #eee;background:#fff">
+                            @endif
+                            @if ($paymentMethod->instructions)
+                                <p style="margin:8px 0 0;font-size:13px;line-height:20px;color:#555">{{ $paymentMethod->instructions }}</p>
+                            @endif
+                        @endif
+                    </div>
+                @endif
+
                 <form method="POST" action="{{ route('orders.payments.store', $order->no_order) }}" enctype="multipart/form-data" id="upload-proof-form">
                     @csrf
+                    <p style="margin:0 0 10px;font-size:13px;color:#6f6a72">
+                        <strong>Langkah terakhir:</strong> transfer sesuai nominal di atas, lalu unggah <em>bukti transfer</em> (screenshot / foto struk) lewat tombol di bawah.
+                    </p>
                     <input type="file" name="proof" accept=".jpg,.jpeg,.png" required class="od-file">
                     <p style="margin:6px 0 12px;font-size:12px;color:#888">Format JPG/PNG, maksimal 1 MB.</p>
                     @error('proof')<p class="au-err">{{ $message }}</p>@enderror
-                    <button type="submit" class="au-btn">UNGGAH BUKTI</button>
+                    <button type="submit" class="au-btn">UNGGAH BUKTI TRANSFER</button>
                 </form>
+
+                @if ($pendingProof)
+                    <div class="au-note" style="margin-top:16px;display:flex;align-items:center;gap:10px">
+                        <span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#e8f5e9;color:#2e7d32;font-weight:700">&#10003;</span>
+                        <span>Bukti transfer sudah terkirim — menunggu verifikasi admin.</span>
+                    </div>
+                @endif
             </div>
         @elseif ($order->status === 'ditahan')
             <div class="od-card">
                 <h2 class="od-h2">Bukti Bayar Terkirim</h2>
-                <p style="margin:0;font-size:14px;color:#555">Menunggu verifikasi admin.</p>
+                <div class="au-note" style="display:flex;align-items:center;gap:10px">
+                    <span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#e8f5e9;color:#2e7d32;font-weight:700">&#10003;</span>
+                    <span>Bukti transfer sudah terkirim — menunggu verifikasi admin.</span>
+                </div>
             </div>
-        @endif
-
-        @if ($refundPending)
-            <div class="od-card">Permintaan refund sedang diproses admin.</div>
-        @elseif ($canRequestRefund)
-            <form method="POST" action="{{ route('orders.refund-request', $order->no_order) }}" class="od-card">
-                @csrf
-                <label class="au-label">Ajukan Refund</label>
-                <textarea name="reason" rows="2" maxlength="1000" required placeholder="Alasan refund" class="au-input">{{ old('reason') }}</textarea>
-                @error('reason')<p class="au-err">{{ $message }}</p>@enderror
-                <button type="submit" class="au-btn is-ghost is-sm" style="margin-top:12px">Kirim Permintaan Refund</button>
-            </form>
         @endif
 
         <div class="od-card">
             <h2 class="od-h2">Riwayat Status</h2>
             <ol class="od-tl">
-                @foreach ($order->statusLogs as $log)
+                @if ($order->statusLogs->isEmpty())
                     <li>
-                        <span class="od-dot {{ $loop->last ? 'is-on' : '' }}"></span>
-                        <p class="od-tl-status">
-                            <x-order-status-badge :status="$log->status" />
-                        </p>
-                        <p class="od-tl-meta">
-                            {{ $log->created_at->format('d/m/Y H:i') }} · oleh {{ $log->changed_by }}
-                            @if ($log->note) — {{ $log->note }} @endif
-                        </p>
+                        <span class="od-dot"></span>
+                        <p class="od-tl-status">Order dibuat</p>
+                        <p class="od-tl-meta">{{ $order->created_at->format('d/m/Y H:i') }}</p>
                     </li>
-                @endforeach
+                    <li>
+                        <span class="od-dot is-on"></span>
+                        <p class="od-tl-status"><x-order-status-badge :status="$order->status" /></p>
+                        <p class="od-tl-meta">Status saat ini</p>
+                    </li>
+                @else
+                    @foreach ($order->statusLogs as $log)
+                        <li>
+                            <span class="od-dot {{ $loop->last ? 'is-on' : '' }}"></span>
+                            <p class="od-tl-status">
+                                <x-order-status-badge :status="$log->status" />
+                            </p>
+                            <p class="od-tl-meta">
+                                {{ $log->created_at->format('d/m/Y H:i') }} · oleh {{ $log->changed_by }}
+                                @if ($log->note) — {{ $log->note }} @endif
+                            </p>
+                        </li>
+                    @endforeach
+                @endif
             </ol>
         </div>
     </div>

@@ -118,7 +118,10 @@
         </section>
 
         <section class="ac-sec">
-            <div class="ac-sec-h"><h2>Daftar Pesanan Saya</h2></div>
+            <div class="ac-sec-h">
+                <h2>Daftar Pesanan Saya</h2>
+                <a href="{{ route('orders.index') }}" class="ac-link">Lihat Semua</a>
+            </div>
             @forelse ($orders as $order)
                 @if ($loop->first)<div class="ac-rows">@endif
                 <div class="ac-row">
