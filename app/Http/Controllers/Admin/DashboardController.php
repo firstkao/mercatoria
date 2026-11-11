@@ -19,17 +19,34 @@ class DashboardController extends Controller
     {
         $today = now()->startOfDay();
         $month = now()->startOfMonth();
+        $lastMonth = now()->subMonthNoOverflow()->startOfMonth();
         $week = now()->subWeek();
+
+        $monthOrders = Order::where('created_at', '>=', $month)->count();
+        $lastMonthOrders = Order::whereBetween('created_at', [$lastMonth, $month])->count();
+        $monthRevenue = Payment::where('status', Payment::STATUS_VERIFIED)
+            ->where('type', '!=', Payment::TYPE_REFUND)
+            ->whereHas('order', fn ($q) => $q->whereNotIn('status', ['pembayaran_gagal', 'hangus', 'hangus_permanen', 'dana_dikembalikan']))
+            ->where('created_at', '>=', $month)
+            ->sum('amount');
+        $lastMonthRevenue = Payment::where('status', Payment::STATUS_VERIFIED)
+            ->where('type', '!=', Payment::TYPE_REFUND)
+            ->whereHas('order', fn ($q) => $q->whereNotIn('status', ['pembayaran_gagal', 'hangus', 'hangus_permanen', 'dana_dikembalikan']))
+            ->whereBetween('created_at', [$lastMonth, $month])
+            ->sum('amount');
+
+        $weeklyOrders = collect(range(6, 0))->map(function (int $ago) {
+            $day = now()->subDays($ago);
+            return Order::whereDate('created_at', $day)->count();
+        })->values();
 
         return view('admin.dashboard', [
             'totalOrders' => Order::count(),
             'todayOrders' => Order::where('created_at', '>=', $today)->count(),
-            // Pendapatan bersih: tanpa pembayaran dari order hangus / refund.
-            'monthRevenue' => Payment::where('status', Payment::STATUS_VERIFIED)
-                ->where('type', '!=', Payment::TYPE_REFUND)
-                ->whereHas('order', fn ($q) => $q->whereNotIn('status', ['pembayaran_gagal', 'hangus', 'hangus_permanen', 'dana_dikembalikan']))
-                ->where('created_at', '>=', $month)
-                ->sum('amount'),
+            'monthRevenue' => $monthRevenue,
+            'orderGrowthPercent' => $lastMonthOrders > 0 ? round((($monthOrders - $lastMonthOrders) / $lastMonthOrders) * 100, 1) : null,
+            'revenueGrowthPercent' => $lastMonthRevenue > 0 ? round((($monthRevenue - $lastMonthRevenue) / $lastMonthRevenue) * 100, 1) : null,
+            'weeklyOrders' => $weeklyOrders,
             'newUsers' => User::whereNotIn('role', [User::ROLE_ADMIN, User::ROLE_SUPER_ADMIN])
                 ->where('created_at', '>=', $week)
                 ->count(),
@@ -49,6 +66,12 @@ class DashboardController extends Controller
                     ->count(),
             ],
             'notifikasiTerbaru' => AdminNotification::orderByDesc('id')->limit(5)->get(),
+            'recentOrders' => Order::with('user:id,name')->orderByDesc('id')->limit(7)->get(['id', 'no_order', 'user_id', 'status', 'total', 'created_at']),
+            // Distribusi status order untuk donut chart dashboard.
+            'orderStatusCounts' => Order::query()
+                ->selectRaw('status, COUNT(*) as total')
+                ->groupBy('status')
+                ->pluck('total', 'status'),
         ]);
     }
 }
