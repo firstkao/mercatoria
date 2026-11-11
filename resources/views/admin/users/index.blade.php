@@ -203,7 +203,7 @@
     @endif
 
     {{-- ═══ INFO ═══ --}}
-    <div class="mt-5 rounded-lg border-l-4 border-l-[#1A4D8F] bg-[#F8F9FA] p-3.5">
+    <div class="mt-5 rounded-lg border border-rule bg-[#F8F9FA] p-3.5">
         <p class="flex items-start gap-2 text-xs text-ink/65">
             <i class="bi bi-info-circle mt-0.5 text-blue-500" style="font-size:0.8rem;"></i>
             Edit nama, email, dan role langsung di tabel lalu klik Simpan Perubahan.

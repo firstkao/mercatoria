@@ -152,7 +152,7 @@
             </div>
         </div>
 
-        <div class="mt-6 rounded-r-lg border-l-4 border-l-[#1E88E5] bg-[#F8F9FA] p-4">
+        <div class="mt-6 rounded-r-lg border border-rule bg-[#F8F9FA] p-4">
             <h3 class="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink">
                 <i class="bi bi-truck text-[#1E88E5]" style="font-size:0.95rem;"></i>
                 Pengiriman
