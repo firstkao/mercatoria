@@ -20,10 +20,10 @@
         table tbody tr[data-row]:hover td { background: transparent; }
 
         .nav-link-active {
-            background: rgba(255,255,255,0.15) !important;
+            background: rgba(129,140,248,0.16) !important;
             color: #fff !important;
             font-weight: 600;
-            border-left: 3px solid #FFB300;
+            border-left: 3px solid #818CF8;
             padding-left: calc(0.75rem - 3px);
         }
 
@@ -252,6 +252,12 @@
                             title="Buka/tutup sidebar">
                         <i class="bi bi-layout-sidebar-inset" style="font-size:1.25rem;"></i>
                     </button>
+
+                    {{-- Page title / breadcrumb --}}
+                    <div class="hidden items-center gap-2 sm:flex">
+                        <span class="text-ink/30">/</span>
+                        <h1 class="text-[15px] font-semibold text-ink">@yield('title', 'Office')</h1>
+                    </div>
 
                     {{-- Search --}}
                     @if (\Illuminate\Support\Facades\Route::has('office.search'))
