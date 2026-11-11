@@ -105,14 +105,14 @@ test('UAT order: checkout customer lalu admin melihat dan mengubah status beruru
 });
 
 test('UAT order: status invalid ditolak, filter status bekerja', function () {
-    [, $order] = placeTestOrder();
+    [$user, $order] = placeTestOrder();
 
     $this->patch("/office/orders/{$order->no_order}/status", ['status' => 'ngawur'])->assertSessionHasErrors('status');
     $this->patch("/office/orders/{$order->no_order}/status", [])->assertSessionHasErrors('status');
 
-    $cell = '<td class="px-3 py-2 font-medium text-ink">'.$order->no_order.'</td>';
-    $this->get('/office/orders?status=menunggu_pembayaran')->assertOk()->assertSee($cell, false);
-    $this->get('/office/orders?status=selesai')->assertOk()->assertDontSee($cell, false);
+    // Email customer hanya muncul di tabel (bukan di bell admin).
+    $this->get('/office/orders?status=menunggu_pembayaran')->assertOk()->assertSee($user->email);
+    $this->get('/office/orders?status=selesai')->assertOk()->assertDontSee($user->email);
 });
 
 test('UAT order: customer melihat order sendiri, tidak order orang lain', function () {
