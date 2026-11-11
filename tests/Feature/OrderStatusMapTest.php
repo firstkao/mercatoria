@@ -22,9 +22,9 @@ test('label status memakai nama kanonik', function () {
 });
 
 test('warna status berbeda untuk nasib baik dan buruk', function () {
-    expect(order_status_color('selesai'))->toContain('green')
-        ->and(order_status_color('pembayaran_gagal'))->toContain('red')
-        ->and(order_status_color('menunggu_pembayaran'))->toContain('amber');
+    expect(order_status_color('selesai'))->toContain('#D1FAE5')
+        ->and(order_status_color('pembayaran_gagal'))->toContain('#FEE2E2')
+        ->and(order_status_color('menunggu_pembayaran'))->toContain('#FEF3C7');
 });
 
 test('status tak dikenal tetap punya fallback label dan warna', function () {
@@ -40,5 +40,5 @@ test('enum label dan helper satu sumber', function () {
 
 test('slot_sold punya label dan warna merah di satu sumber', function () {
     expect(order_status_label('slot_sold'))->toBe('Slot Sold')
-        ->and(order_status_color('slot_sold'))->toContain('red');
+        ->and(order_status_color('slot_sold'))->toContain('#FEE2E2');
 });
