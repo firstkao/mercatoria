@@ -51,7 +51,7 @@
                 </thead>
                 <tbody>
                     @forelse ($orders as $order)
-                        <tr class="border-b border-rule/50">
+                        <tr class="border-b border-rule/50" data-row>
                             <td class="px-3 py-2"><input type="checkbox" name="no_orders[]" value="{{ $order->no_order }}" class="rounded border-rule"></td>
                             <td class="px-3 py-2 font-medium text-ink">{{ $order->no_order }}</td>
                             <td class="px-3 py-2 text-ink/80">{{ $order->user->name ?? '-' }}</td>
