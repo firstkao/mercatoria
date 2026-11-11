@@ -32,7 +32,7 @@ class ProductFormRequest extends FormRequest
                 $slug->ignore($product);
             }
 
-            // Produk variable: SKU, harga, dan berat diisi per varian, jadi tidak wajib di level produk.
+            // Produk variable: harga & berat diisi per varian; SKU tetap wajib di level produk.
             $isVariable = $this->input('type') === Product::TYPE_VARIABLE;
 
             return [
@@ -42,7 +42,7 @@ class ProductFormRequest extends FormRequest
                 'merch_category_id' => ['nullable', 'exists:merch_categories,id'],
                 // Nama wajib hanya saat diterbitkan; draft boleh tanpa nama (seperti auto-draft WooCommerce).
                 'name' => ['nullable', Rule::requiredIf(fn () => $this->boolean('is_active')), 'string', 'max:150'],
-                'sku' => [$isVariable ? 'nullable' : 'required', 'string', 'max:64', $sku],
+                'sku' => ['required', 'string', 'max:64', $sku],
                 // Slug otomatis (dari nama) dibuat unik oleh controller; slug manual tetap dicek unik di sini.
                 'slug' => $this->boolean('slug_auto') ? ['nullable', 'string', 'max:170'] : ['nullable', 'string', 'max:170', $slug],
                 'price_rmb' => [$isVariable ? 'nullable' : 'required', 'numeric', 'min:0'],

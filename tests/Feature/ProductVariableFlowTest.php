@@ -15,6 +15,7 @@ function variableProductPayload(int $gameId, int $storeId): array
         'game_id' => $gameId,
         'store_id' => $storeId,
         'name' => 'Kaos Variable',
+        'sku' => 'VAR-'.uniqid(),
         'type' => 'variable',
         'availability' => 'tersedia',
         'is_active' => 1,
@@ -94,6 +95,7 @@ test('produk variable: create, generate variations, harga per varian, checkout',
         'game_id' => $game->id,
         'store_id' => $store->id,
         'name' => 'Kaos Variable',
+        'sku' => $product->sku,
         'type' => 'variable',
         'availability' => 'tersedia',
         'is_active' => 1,
@@ -141,4 +143,31 @@ test('produk variable: create, generate variations, harga per varian, checkout',
     expect($item->variant_id)->toBe($m->id)
         ->and((float) $item->snapshot->final_price)->toBe((float) $mPrice)
         ->and($item->snapshot->variant_name)->toBe($m->name);
+});
+
+test('SKU wajib (single & variable) dan variable abaikan harga/berat General', function () {
+    $admin = User::factory()->admin()->create();
+    $game = Game::factory()->create();
+
+    // SKU kosong → ditolak, single maupun variable.
+    $this->actingAs($admin)->post('/office/products', [
+        'game_id' => $game->id, 'name' => 'Tanpa SKU', 'type' => 'single',
+        'price_rmb' => 50, 'weight_gram' => 100, 'availability' => 'tersedia',
+    ])->assertSessionHasErrors('sku');
+
+    $this->actingAs($admin)->post('/office/products', [
+        'game_id' => $game->id, 'name' => 'Var Tanpa SKU', 'type' => 'variable',
+        'availability' => 'tersedia',
+    ])->assertSessionHasErrors('sku');
+
+    // Variable: harga/berat yang dikirim di General diabaikan (produk 0/null).
+    $this->actingAs($admin)->post('/office/products', [
+        'game_id' => $game->id, 'name' => 'Var General', 'sku' => 'VG-'.uniqid(),
+        'type' => 'variable', 'price_rmb' => 99, 'weight_gram' => 999,
+        'availability' => 'tersedia',
+    ])->assertRedirect();
+
+    $product = Product::where('name', 'Var General')->firstOrFail();
+    expect((float) $product->price_rmb)->toBe(0.0)
+        ->and($product->weight_gram)->toBeNull();
 });

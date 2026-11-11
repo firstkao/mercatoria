@@ -49,18 +49,26 @@ class ProductVariant extends Model
     }
 
     /**
-     * Harga RMB efektif: varian, fallback produk induk.
+     * Harga RMB efektif. Produk variable: harga murni dari varian (tanpa fallback ke General).
      */
     public function effectivePriceRmb(): float
     {
+        if ($this->product?->isVariable()) {
+            return (float) ($this->price_rmb ?? 0);
+        }
+
         return (float) ($this->price_rmb ?? $this->product?->price_rmb ?? 0);
     }
 
     /**
-     * Berat efektif (gram): varian, fallback produk induk.
+     * Berat efektif (gram). Produk variable: berat murni dari varian (tanpa fallback ke General).
      */
     public function effectiveWeight(): int
     {
+        if ($this->product?->isVariable()) {
+            return $this->weight_gram ?? 0;
+        }
+
         return $this->weight_gram ?? $this->product?->effectiveWeight() ?? 0;
     }
 

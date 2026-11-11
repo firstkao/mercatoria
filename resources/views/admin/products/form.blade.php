@@ -247,8 +247,8 @@
                             <div class="pf-panel" data-prod-panel="general">
                                 <div class="pf-grid-3">
                                     <div>
-                                        <label class="pf-label">SKU</label>
-                                        <input type="text" name="sku" value="{{ old('sku', $product->sku) }}" class="pf-input">
+                                        <label class="pf-label">SKU <i class="pf-req">*</i></label>
+                                        <input type="text" name="sku" value="{{ old('sku', $product->sku) }}" required class="pf-input">
                                         @error('sku')<p class="pf-err">{{ $message }}</p>@enderror
                                     </div>
                                     <div>
@@ -361,8 +361,8 @@
                                                         </td>
                                                         <td style="font-size:12px;color:#666">{{ $variant->sku }}</td>
                                                         @php
-                                                            $vPrice = $variant->price_rmb ?? $product->price_rmb;
-                                                            $vWeight = $variant->weight_gram ?? $product->weight_gram;
+                                                            $vPrice = $variant->price_rmb;
+                                                            $vWeight = $variant->weight_gram;
                                                         @endphp
                                                         <td><input type="number" step="0.01" min="0" name="variants[{{ $variant->id }}][price_rmb]" value="{{ (float) $vPrice > 0 ? $vPrice : '' }}" class="pf-input" style="width:110px" data-v-price placeholder="Wajib"></td>
                                                         <td><input type="number" min="1" name="variants[{{ $variant->id }}][weight_gram]" value="{{ (int) $vWeight > 0 ? $vWeight : '' }}" class="pf-input" style="width:100px" data-v-weight placeholder="{{ $weightRequired ? 'Wajib' : 'Default' }}"></td>

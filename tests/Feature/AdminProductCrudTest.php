@@ -49,7 +49,7 @@ test('admin dapat mengubah produk dan varian', function () {
     ])->assertRedirect();
 
     expect($product->fresh()->name)->toBe('Nama Baru')
-        ->and((float) $product->fresh()->price_rmb)->toEqual(80.0);
+        ->and((float) $product->fresh()->price_rmb)->toEqual(0.0); // variable: harga ada di varian, General diabaikan
 
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [
         'name' => 'Tartaglia',
