@@ -40,7 +40,7 @@
                 <h2 class="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink">Item (snapshot)</h2>
                 <div class="mt-2 overflow-x-auto">
                     <table class="w-full text-sm">
-                        <thead class="border-b border-rule text-left">
+                        <thead class="border-b border-rule text-left" style="background:#F9FAFB;">
                             <tr>
                                 <th class="py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Item</th>
                                 <th class="py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Qty</th>
@@ -210,7 +210,7 @@
                 <h2 class="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink">Pembayaran</h2>
                 <div class="mt-2 overflow-x-auto">
                     <table class="w-full text-sm">
-                        <thead class="border-b border-rule text-left">
+                        <thead class="border-b border-rule text-left" style="background:#F9FAFB;">
                             <tr>
                                 <th class="py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Tipe</th>
                                 <th class="py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Nominal</th>

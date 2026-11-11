@@ -59,7 +59,7 @@
         {{-- Table --}}
         <div class="overflow-x-auto rounded-b-xl border border-t-0 border-[#E5E7EB] bg-white" style="overflow:hidden;">
             <table class="w-full">
-                <thead>
+                <thead style="background:#F9FAFB;">
                     <tr style="background:#F9FAFB;border-bottom:1px solid #E5E7EB;">
                         <th style="padding:12px 20px;font-size:12px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:#6B7280;text-align:left;">No. Order</th>
                         <th style="padding:12px 20px;font-size:12px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:#6B7280;text-align:left;">Customer</th>

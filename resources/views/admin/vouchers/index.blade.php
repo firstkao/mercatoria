@@ -128,7 +128,7 @@
                         <col class="w-[90px]">
                         <col class="w-[220px]">
                     </colgroup>
-                    <thead>
+                    <thead style="background:#F9FAFB;">
                         <tr class="border-b border-[#E5E7EB] bg-[#F8F9FA] text-left">
                             <th class="px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Kode</th>
                             <th class="px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Nama</th>

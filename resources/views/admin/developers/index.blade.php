@@ -129,7 +129,7 @@
                     <col class="w-[120px]">
                     <col class="w-[50px]">
                 </colgroup>
-                <thead>
+                <thead style="background:#F9FAFB;">
                     <tr class="dev-thead bg-[#F8F9FA]">
                         <th class="px-2 py-2"></th>
                         <th class="px-1 py-2"></th>

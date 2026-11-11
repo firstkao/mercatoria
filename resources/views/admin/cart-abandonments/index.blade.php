@@ -77,7 +77,7 @@
                         <col class="w-[110px]">
                         <col class="w-[240px]">
                     </colgroup>
-                    <thead>
+                    <thead style="background:#F9FAFB;">
                         <tr class="border-b border-rule bg-[#F8F9FA] text-left">
                             <th class="px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">User</th>
                             <th class="px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Item</th>

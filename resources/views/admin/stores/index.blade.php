@@ -111,7 +111,7 @@
                     <col class="w-[140px]">
                     <col class="w-[60px]">
                 </colgroup>
-                <thead>
+                <thead style="background:#F9FAFB;">
                     <tr class="store-thead bg-[#F8F9FA]">
                         <th class="px-2 py-2"></th>
                         <th class="px-2 py-2 text-left font-mono text-[9px] uppercase tracking-[0.12em] text-ink/50">

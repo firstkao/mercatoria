@@ -70,7 +70,7 @@
 
         <div class="overflow-hidden rounded-xl border border-rule bg-white shadow-sm">
             <table class="w-full text-sm">
-                <thead class="border-b border-rule bg-[#F8F9FA]">
+                <thead class="border-b border-rule" style="background:#F9FAFB;">
                     <tr>
                         <th class="w-10 px-4 py-3">
                             <input type="checkbox" id="check-all-products" class="h-4 w-4 rounded border-rule">
