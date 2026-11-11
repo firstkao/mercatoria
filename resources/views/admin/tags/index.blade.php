@@ -17,8 +17,8 @@
     {{-- PAGE HEADER --}}
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-            <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-ink/45">Katalog</p>
-            <h1 class="mt-2 font-display text-[1.5rem] font-semibold text-ink">Tag</h1>
+            <p style="font-size:14px;color:#6B7280;">Kelola tag untuk filter produk</p>
+            <h1 class="mt-2 text-[24px] font-bold text-[#111827]">Tag</h1>
         </div>
         <div class="flex items-center gap-2">
             <span class="rounded-full bg-[#43A047] px-2.5 py-1 text-[10px] font-bold text-white">{{ $stats['total'] }} Tag</span>
@@ -26,8 +26,8 @@
     </div>
 
     {{-- ═══ FORM TAMBAH ═══ --}}
-    <div class="mt-4 rounded-xl border border-rule bg-white">
-        <div class="border-b border-rule px-5 py-2">
+    <div class="mt-4 rounded-xl border border-[#E5E7EB] bg-white">
+        <div class="border-b border-[#E5E7EB] px-5 py-2">
             <h2 class="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink/70">Tambah Tag</h2>
         </div>
 
@@ -51,16 +51,16 @@
                     <div class="w-[220px] shrink-0">
                         <label class="block text-xs font-medium text-ink/70 mb-1">Nama <span class="text-danger">*</span></label>
                         <input type="text" name="name" id="tag-name-input" required value="{{ old('name') }}" placeholder="cth: PRESALE"
-                               class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                               class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     </div>
 
                     <div class="w-[150px] shrink-0">
                         <label class="block text-xs font-medium text-ink/70 mb-1">Slug <span class="text-ink/35">auto</span></label>
                         <input type="text" name="slug" id="tag-slug-input" value="{{ old('slug') }}" placeholder="presale"
-                               class="h-11 w-full rounded-lg border border-rule bg-paper/30 px-3 font-mono text-xs text-ink">
+                               class="h-11 w-full rounded-lg border border-[#E5E7EB] bg-paper/30 px-3 font-mono text-xs text-ink">
                     </div>
 
-                    <button class="h-11 shrink-0 rounded-lg bg-black px-5 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">
+                    <button class="h-11 shrink-0 rounded-lg bg-[#4F46E5] px-5 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-[#4338CA]">
                         + Tambah
                     </button>
                 </div>
@@ -74,18 +74,18 @@
     </div>
 
     {{-- ═══ BULK ACTIONS + TABLE ═══ --}}
-    <div class="mt-4 rounded-xl border border-rule bg-white">
+    <div class="mt-4 rounded-xl border border-[#E5E7EB] bg-white">
         <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-2.5">
             <div class="flex items-center gap-3">
                 <label class="flex items-center gap-2 text-sm text-ink/70">
-                    <input type="checkbox" id="tag-select-all" class="h-4 w-4 rounded border-rule" style="accent-color:#43A047">
+                    <input type="checkbox" id="tag-select-all" class="h-4 w-4 rounded border-[#E5E7EB]" style="accent-color:#43A047">
                     Pilih Semua
                 </label>
                 <span class="text-xs text-ink/45" id="tag-selected-info">0 terpilih</span>
             </div>
             <div class="flex items-center gap-2">
                 <button type="button" id="tag-bulk-save"
-                        class="rounded-lg bg-black px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-ink disabled:opacity-40">
+                        class="rounded-lg bg-[#4F46E5] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#4338CA] disabled:opacity-40">
                     <i class="bi bi-check-lg me-1" style="font-size:0.85rem;"></i> Simpan Perubahan
                 </button>
                 <button type="button" id="tag-bulk-delete"
@@ -117,7 +117,7 @@
                     @foreach ($tags as $tag)
                         <tr class="tag-row transition-colors hover:bg-paper/15" data-tag-row>
                             <td class="px-2 py-3 text-center">
-                                <input type="checkbox" class="tag-checkbox h-4 w-4 rounded border-rule" data-id="{{ $tag->id }}" style="accent-color:#43A047">
+                                <input type="checkbox" class="tag-checkbox h-4 w-4 rounded border-[#E5E7EB]" data-id="{{ $tag->id }}" style="accent-color:#43A047">
                             </td>
 
                             <td class="px-2 py-3">
@@ -156,7 +156,7 @@
     </div>
 
     {{-- ═══ INFO ═══ --}}
-    <div class="mt-5 rounded-lg border border-rule bg-[#F8F9FA] p-3.5">
+    <div class="mt-5 rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] p-3.5">
         <p class="flex items-start gap-2 text-xs text-ink/65">
             <i class="bi bi-info-circle mt-0.5 text-blue-500" style="font-size:0.8rem;"></i>
             Tag terhubung ke <strong class="mx-0.5">product_tag</strong> pivot.

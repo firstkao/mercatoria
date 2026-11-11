@@ -17,8 +17,8 @@
     {{-- PAGE HEADER --}}
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-            <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-ink/45">Produk</p>
-            <h1 class="mt-2 font-display text-[1.5rem] font-semibold text-ink">Kategori Merch <span class="text-ink/40 text-sm font-normal">(Auto-Group)</span></h1>
+            <p style="font-size:14px;color:#6B7280;">Kelola kategori merch auto-group</p>
+            <h1 class="mt-2 text-[24px] font-bold text-[#111827]">Kategori Merch <span class="text-ink/40 text-sm font-normal">(Auto-Group)</span></h1>
         </div>
         <div class="flex items-center gap-2">
             <span class="rounded-full bg-[#43A047] px-2.5 py-1 text-[10px] font-bold text-white">{{ $stats['total'] }} Kategori</span>
@@ -26,8 +26,8 @@
     </div>
 
     {{-- ═══ FORM TAMBAH ═══ --}}
-    <div class="mt-4 rounded-xl border border-rule bg-white">
-        <div class="border-b border-rule px-5 py-2">
+    <div class="mt-4 rounded-xl border border-[#E5E7EB] bg-white">
+        <div class="border-b border-[#E5E7EB] px-5 py-2">
             <h2 class="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink/70">Tambah Kategori</h2>
         </div>
 
@@ -51,22 +51,22 @@
                     <div class="w-[220px] shrink-0">
                         <label class="block text-xs font-medium text-ink/70 mb-1">Nama <span class="text-danger">*</span></label>
                         <input type="text" name="name" required value="{{ old('name') }}" placeholder="cth: Hoodie"
-                               class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                               class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     </div>
 
                     <div class="w-[120px] shrink-0">
                         <label class="block text-xs font-medium text-ink/70 mb-1">Prioritas <span class="text-danger">*</span></label>
                         <input type="number" name="priority" required value="{{ old('priority') }}" placeholder="1"
-                               class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                               class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     </div>
 
                     <div class="flex-1 min-w-[200px]">
                         <label class="block text-xs font-medium text-ink/70 mb-1">Keywords</label>
                         <input type="text" name="keywords" value="{{ old('keywords') }}" placeholder="hoodie, sweater, jacket"
-                               class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                               class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     </div>
 
-                    <button class="h-11 shrink-0 rounded-lg bg-black px-5 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">
+                    <button class="h-11 shrink-0 rounded-lg bg-[#4F46E5] px-5 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-[#4338CA]">
                         + Tambah
                     </button>
                 </div>
@@ -80,11 +80,11 @@
     </div>
 
     {{-- ═══ BULK ACTIONS + TABLE ═══ --}}
-    <div class="mt-4 rounded-xl border border-rule bg-white">
+    <div class="mt-4 rounded-xl border border-[#E5E7EB] bg-white">
         <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-2.5">
             <div class="flex items-center gap-3">
                 <label class="flex items-center gap-2 text-sm text-ink/70">
-                    <input type="checkbox" id="mc-select-all" class="h-4 w-4 rounded border-rule" style="accent-color:#43A047">
+                    <input type="checkbox" id="mc-select-all" class="h-4 w-4 rounded border-[#E5E7EB]" style="accent-color:#43A047">
                     Pilih Semua
                 </label>
                 <span class="text-xs text-ink/45" id="mc-selected-info">0 terpilih</span>
@@ -93,12 +93,12 @@
                 <form method="POST" action="{{ route('office.merch-categories.auto-generate') }}">
                     @csrf
                     <button type="submit"
-                            class="rounded-lg border border-rule px-3.5 py-2 text-xs font-semibold text-ink/70 transition-colors hover:border-ink hover:text-ink">
+                            class="rounded-lg border border-[#E5E7EB] px-3.5 py-2 text-xs font-semibold text-ink/70 transition-colors hover:border-ink hover:text-ink">
                         <i class="bi bi-magic me-1" style="font-size:0.85rem;"></i> Auto-generate dari produk
                     </button>
                 </form>
                 <button type="button" id="mc-bulk-save"
-                        class="rounded-lg bg-black px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-ink disabled:opacity-40">
+                        class="rounded-lg bg-[#4F46E5] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#4338CA] disabled:opacity-40">
                     <i class="bi bi-check-lg me-1" style="font-size:0.85rem;"></i> Simpan Perubahan
                 </button>
                 <button type="button" id="mc-bulk-delete"
@@ -134,7 +134,7 @@
                     @foreach ($categories as $category)
                         <tr class="mc-row transition-colors hover:bg-paper/15" data-mc-row>
                             <td class="px-2 py-3 text-center">
-                                <input type="checkbox" class="mc-checkbox h-4 w-4 rounded border-rule" data-id="{{ $category->id }}" style="accent-color:#43A047">
+                                <input type="checkbox" class="mc-checkbox h-4 w-4 rounded border-[#E5E7EB]" data-id="{{ $category->id }}" style="accent-color:#43A047">
                             </td>
 
                             <td class="px-2 py-3">
@@ -181,7 +181,7 @@
     </div>
 
     {{-- ═══ INFO ═══ --}}
-    <div class="mt-5 rounded-lg border border-rule bg-[#F8F9FA] p-3.5">
+    <div class="mt-5 rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] p-3.5">
         <p class="flex items-start gap-2 text-xs text-ink/65">
             <i class="bi bi-info-circle mt-0.5 text-blue-500" style="font-size:0.8rem;"></i>
             Kategori Merch dikelompokkan otomatis berdasarkan <strong class="mx-0.5">keywords</strong> yang cocok dengan nama produk.
