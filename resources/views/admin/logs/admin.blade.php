@@ -172,10 +172,10 @@
     <form method="GET" action="{{ route($currentRoute) }}" class="flex flex-1 flex-wrap items-center gap-2">
         <input type="text" name="search" value="{{ request('search') }}"
                placeholder="Cari user / IP / aksi..."
-               class="w-64 rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink placeholder-ink/35 focus:outline-none focus:ring-2 focus:ring-accent/45">
+               class="w-64 rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink placeholder-ink/35 focus:outline-none focus:ring-2 focus:ring-accent/45">
 
         <select name="action"
-                class="rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/45">
+                class="rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/45">
             <option value="">Semua Aksi</option>
             @foreach ($actionLabels as $key => $a)
                 <option value="{{ $key }}" {{ request('action') === $key ? 'selected' : '' }}>{{ $a['label'] }}</option>
@@ -183,7 +183,7 @@
         </select>
 
         <select name="date"
-                class="rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/45">
+                class="rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/45">
             <option value="">Semua Waktu</option>
             <option value="today" {{ request('date') === 'today' ? 'selected' : '' }}>Hari Ini</option>
             <option value="week"  {{ request('date') === 'week'  ? 'selected' : '' }}>7 Hari</option>
@@ -197,7 +197,7 @@
 
         @if(request()->hasAny(['search', 'action', 'date']))
             <a href="{{ route($currentRoute) }}"
-               class="rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink/60 transition-colors hover:bg-paper hover:text-ink">
+               class="rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink/60 transition-colors hover:bg-paper hover:text-ink">
                 <i class="bi bi-x-circle me-1"></i> Reset
             </a>
         @endif
@@ -209,12 +209,12 @@
     <table class="w-full text-sm">
         <thead>
             <tr class="border-b border-rule bg-paper">
-                <th class="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Waktu (WIB)</th>
-                <th class="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Admin</th>
-                <th class="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Aksi</th>
-                <th class="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Model</th>
-                <th class="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Keterangan</th>
-                <th class="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Perubahan</th>
+                <th class="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Waktu (WIB)</th>
+                <th class="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Admin</th>
+                <th class="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Aksi</th>
+                <th class="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Model</th>
+                <th class="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Keterangan</th>
+                <th class="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Perubahan</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-rule/50">
@@ -231,7 +231,7 @@
                 @endphp
                 <tr class="transition-colors {{ $isFailed ? 'bg-red-50/50' : '' }} hover:bg-paper/60">
                     {{-- Waktu --}}
-                    <td class="whitespace-nowrap px-4 py-3">
+                    <td class="whitespace-nowrap px-5 py-4">
                         <p class="text-xs font-medium text-ink">
                             {{ $log->created_at->translatedFormat('d M Y') }}
                         </p>
@@ -241,7 +241,7 @@
                     </td>
 
                     {{-- Admin --}}
-                    <td class="px-4 py-3">
+                    <td class="px-5 py-4">
                         @if($log->admin ?? null)
                             <p class="text-sm font-medium text-ink">{{ $log->admin->name }}</p>
                             <p class="text-xs text-ink/45">{{ $log->admin->email }}</p>
@@ -251,14 +251,14 @@
                     </td>
 
                     {{-- Aksi --}}
-                    <td class="px-4 py-3">
+                    <td class="px-5 py-4">
                         <span class="inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium {{ $color }}">
                             {{ $action['label'] }}
                         </span>
                     </td>
 
                     {{-- Model --}}
-                    <td class="whitespace-nowrap px-4 py-3">
+                    <td class="whitespace-nowrap px-5 py-4">
                         <span class="text-sm text-ink">{{ $modelLabel }}</span>
                         @if($log->model_id)
                             <span class="ms-1 font-mono text-[11px] text-ink/40">#{{ $log->model_id }}</span>
@@ -266,12 +266,12 @@
                     </td>
 
                     {{-- Keterangan --}}
-                    <td class="px-4 py-3 text-sm text-ink/70">
+                    <td class="px-5 py-4 text-sm text-ink/70">
                         {{ $log->description ?? '—' }}
                     </td>
 
                     {{-- Perubahan (Old → New) --}}
-                    <td class="px-4 py-3">
+                    <td class="px-5 py-4">
                         @if ($diff['type'] === 'created')
                             <span class="inline-flex items-center gap-1 text-xs font-medium text-green-700">
                                 <i class="bi bi-plus-circle" style="font-size:0.75rem;"></i>

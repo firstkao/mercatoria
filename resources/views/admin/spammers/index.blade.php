@@ -8,9 +8,9 @@
 
     <form method="POST" action="{{ route('office.spammers.store') }}" class="mt-4 flex flex-wrap items-end gap-2 rounded-xl border border-rule bg-white p-4">
         @csrf
-        <input type="email" name="email" placeholder="Email" class="w-56 rounded-lg border border-rule px-3 py-2 text-sm text-ink">
-        <input type="text" name="no_hp" placeholder="No HP" class="w-40 rounded-lg border border-rule px-3 py-2 text-sm text-ink">
-        <input type="text" name="reason" placeholder="Alasan" class="flex-1 rounded-lg border border-rule px-3 py-2 text-sm text-ink">
+        <input type="email" name="email" placeholder="Email" class="w-56 rounded-lg border border-rule px-5 py-4 text-sm text-ink">
+        <input type="text" name="no_hp" placeholder="No HP" class="w-40 rounded-lg border border-rule px-5 py-4 text-sm text-ink">
+        <input type="text" name="reason" placeholder="Alasan" class="flex-1 rounded-lg border border-rule px-5 py-4 text-sm text-ink">
         <button class="rounded-lg bg-black px-4 py-2 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">+ Tambah</button>
     </form>
 
@@ -18,27 +18,27 @@
         <table class="w-full text-sm">
             <thead class="border-b border-rule text-left">
                 <tr>
-                    <th class="px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Email</th>
-                    <th class="px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">No HP</th>
-                    <th class="px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Alasan</th>
-                    <th class="px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Status</th>
-                    <th class="px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Diblokir</th>
-                    <th class="px-3 py-2"></th>
+                    <th class="px-5 py-4 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Email</th>
+                    <th class="px-5 py-4 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">No HP</th>
+                    <th class="px-5 py-4 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Alasan</th>
+                    <th class="px-5 py-4 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Status</th>
+                    <th class="px-5 py-4 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Diblokir</th>
+                    <th class="px-5 py-4"></th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($spammers as $spammer)
                     <tr class="border-b border-rule/50">
-                        <td class="px-3 py-2 text-ink">{{ $spammer->email ?? '—' }}</td>
-                        <td class="px-3 py-2 text-ink/80">{{ $spammer->no_hp ?? '—' }}</td>
-                        <td class="px-3 py-2 text-ink/70">{{ $spammer->reason ?? '—' }}</td>
-                        <td class="px-3 py-2">
+                        <td class="px-5 py-4 text-ink">{{ $spammer->email ?? '—' }}</td>
+                        <td class="px-5 py-4 text-ink/80">{{ $spammer->no_hp ?? '—' }}</td>
+                        <td class="px-5 py-4 text-ink/70">{{ $spammer->reason ?? '—' }}</td>
+                        <td class="px-5 py-4">
                             <span class="rounded px-2 py-0.5 text-[10px] font-semibold {{ $spammer->status === 'blocked' ? 'bg-[#E53935] text-white' : 'bg-paper text-ink/60' }}">
                                 {{ strtoupper($spammer->status ?? '-') }}
                             </span>
                         </td>
-                        <td class="px-3 py-2 font-mono text-xs text-ink/55">{{ $spammer->banned_at?->format('d/m/Y') ?? '—' }}</td>
-                        <td class="px-3 py-2 text-right">
+                        <td class="px-5 py-4 font-mono text-xs text-ink/55">{{ $spammer->banned_at?->format('d/m/Y') ?? '—' }}</td>
+                        <td class="px-5 py-4 text-right">
                             @if ($spammer->status === 'blocked')
                                 <form method="POST" action="{{ route('office.spammers.unblock', $spammer) }}" class="inline">
                                     @csrf
@@ -61,7 +61,7 @@
                                         <p class="mt-1 text-xs text-ink/60">Tidak dapat dibatalkan. Ketik email persis untuk konfirmasi.</p>
                                         <input type="text" name="confirm_email" placeholder="{{ $spammerUser->email }}" required
                                                oninput="this.form.querySelector('[type=submit]').disabled = this.value !== '{{ $spammerUser->email }}'"
-                                               class="mt-2 w-full rounded-lg border border-rule px-3 py-2 text-sm text-ink">
+                                               class="mt-2 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink">
                                         <div class="mt-3 flex justify-end gap-2">
                                             <button type="button" class="rounded-lg border border-rule px-3 py-1.5 text-xs font-semibold text-ink" onclick="document.getElementById('fdel-{{ $spammer->id }}').close()">Batal</button>
                                             <button type="submit" disabled class="rounded-lg bg-[#E53935] px-3 py-1.5 text-xs font-semibold text-white">Hapus Permanen</button>

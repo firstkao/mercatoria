@@ -10,7 +10,7 @@
         <div>
             <label for="filter-status" class="block font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink/70">Status</label>
             <select name="status" id="filter-status" onchange="this.form.submit()"
-                    class="mt-1 rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink">
+                    class="mt-1 rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink">
                 <option value="">Semua</option>
                 <option value="requested" @selected($status === 'requested')>Requested</option>
                 <option value="completed" @selected($status === 'completed')>Completed</option>
@@ -23,25 +23,25 @@
         <table class="w-full text-sm">
             <thead class="border-b border-rule text-left">
                 <tr>
-                    <th class="px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Order</th>
-                    <th class="px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Amount</th>
-                    <th class="px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Status</th>
-                    <th class="px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Reason</th>
-                    <th class="px-3 py-2"></th>
+                    <th class="px-5 py-4 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Order</th>
+                    <th class="px-5 py-4 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Amount</th>
+                    <th class="px-5 py-4 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Status</th>
+                    <th class="px-5 py-4 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Reason</th>
+                    <th class="px-5 py-4"></th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($refunds as $refund)
                     <tr class="border-b border-rule/50">
-                        <td class="px-3 py-2 font-medium text-ink">{{ $refund->order->no_order ?? '—' }}</td>
-                        <td class="px-3 py-2 text-ink/80">{{ format_rp($refund->amount) }}</td>
-                        <td class="px-3 py-2">
+                        <td class="px-5 py-4 font-medium text-ink">{{ $refund->order->no_order ?? '—' }}</td>
+                        <td class="px-5 py-4 text-ink/80">{{ format_rp($refund->amount) }}</td>
+                        <td class="px-5 py-4">
                             <span class="rounded px-2 py-0.5 text-[10px] font-semibold {{ $refund->status === 'completed' ? 'bg-[#43A047] text-white' : ($refund->status === 'rejected' ? 'bg-[#E53935] text-white' : 'bg-amber-100 text-amber-800') }}">
                                 {{ strtoupper($refund->status) }}
                             </span>
                         </td>
-                        <td class="px-3 py-2 text-ink/60">{{ \Illuminate\Support\Str::limit($refund->reason ?? '—', 50) }}</td>
-                        <td class="px-3 py-2 text-right">
+                        <td class="px-5 py-4 text-ink/60">{{ \Illuminate\Support\Str::limit($refund->reason ?? '—', 50) }}</td>
+                        <td class="px-5 py-4 text-right">
                             @if ($refund->status === 'requested')
                                 <form method="POST" action="{{ route('office.refunds.complete', $refund) }}" class="inline">
                                     @csrf

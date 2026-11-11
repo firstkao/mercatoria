@@ -18,6 +18,7 @@
         table tbody tr[data-row] { transition: background-color 0.12s ease; }
         table tbody tr[data-row]:hover { background: #F2EFE8; }
         table tbody tr[data-row]:hover td { background: transparent; }
+        table.data-table tbody tr:hover { background: #F9FAFB; }
 
         .nav-link-active {
             background: #4F46E5 !important;

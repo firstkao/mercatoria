@@ -15,7 +15,7 @@
                 <label class="block text-sm font-medium text-ink" for="user-search">User <span class="text-danger">*</span></label>
                 <div class="relative mt-1" id="user-combo">
                     <input type="text" id="user-search" placeholder="Ketik nama / email / HP untuk cari..." autocomplete="off"
-                           class="w-full rounded-lg border border-rule px-3 py-2 text-sm text-ink">
+                           class="w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink">
                     <input type="hidden" name="user_id" id="user-id" required>
                     <div id="user-results" class="absolute left-0 top-full z-20 mt-1 hidden max-h-60 w-full overflow-y-auto rounded-lg border border-rule bg-white shadow-sm"></div>
                     <p id="user-selected" class="mt-1 text-xs text-ink/45">Belum ada user terpilih.</p>
@@ -25,7 +25,7 @@
 
             <div>
                 <label class="block text-sm font-medium text-ink">Status Tujuan <span class="text-danger">*</span></label>
-                <select name="status" required class="mt-1 w-full rounded-lg border border-rule px-3 py-2 text-sm text-ink">
+                <select name="status" required class="mt-1 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink">
                     @foreach ($statuses as $status)
                         <option value="{{ $status }}">{{ ucwords(str_replace('_', ' ', $status)) }}</option>
                     @endforeach
@@ -34,13 +34,13 @@
 
             <div>
                 <label class="block text-sm font-medium text-ink">Catatan Pembelian</label>
-                <input type="text" name="customer_note" maxlength="500" class="mt-1 w-full rounded-lg border border-rule px-3 py-2 text-sm text-ink">
+                <input type="text" name="customer_note" maxlength="500" class="mt-1 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink">
             </div>
 
             <div>
                 <label class="block text-sm font-medium text-ink">Tanggal Order</label>
                 <input type="date" name="tanggal_order" max="{{ now()->format('Y-m-d') }}"
-                       class="mt-1 w-full rounded-lg border border-rule px-3 py-2 text-sm text-ink">
+                       class="mt-1 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink">
                 <p class="mt-1 text-xs text-ink/40">Opsional. Masa lalu. Kosong = pakai waktu sekarang.</p>
             </div>
         </div>
@@ -136,9 +136,9 @@
                 }).slice(0, 20);
                 var html = matches.map(function (u) {
                     var label = u.name + ' · ' + u.email + (u.no_hp ? ' · ' + u.no_hp : '');
-                    return '<button type="button" class="block w-full px-3 py-2 text-left text-sm text-ink hover:bg-paper" data-id="' + u.id + '" data-label="' + label.replace(/"/g, '&quot;') + '">' + label + '</button>';
+                    return '<button type="button" class="block w-full px-5 py-4 text-left text-sm text-ink hover:bg-paper" data-id="' + u.id + '" data-label="' + label.replace(/"/g, '&quot;') + '">' + label + '</button>';
                 }).join('');
-                results.innerHTML = html || '<p class="px-3 py-2 text-sm text-ink/45">Tidak ditemukan.</p>';
+                results.innerHTML = html || '<p class="px-5 py-4 text-sm text-ink/45">Tidak ditemukan.</p>';
                 results.classList.remove('hidden');
             });
 

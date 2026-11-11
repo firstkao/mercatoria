@@ -91,27 +91,27 @@
                         @foreach ($rows as $row)
                             @php $u = $row['user']; @endphp
                             <tr class="border-b border-rule/50 align-top">
-                                <td class="px-4 py-3">
+                                <td class="px-5 py-4">
                                     <p class="text-sm font-semibold text-ink">{{ $u->name }}</p>
                                     <p class="text-xs text-ink/55">{{ $u->email }}</p>
                                     @if ($u->no_hp)
                                         <p class="text-xs text-ink/45">{{ $u->no_hp }}</p>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 text-sm text-ink/80">{{ $row['item_count'] }}</td>
-                                <td class="px-4 py-3 text-sm font-semibold text-ink">{{ format_rp($row['total']) }}</td>
-                                <td class="px-4 py-3">
+                                <td class="px-5 py-4 text-sm text-ink/80">{{ $row['item_count'] }}</td>
+                                <td class="px-5 py-4 text-sm font-semibold text-ink">{{ format_rp($row['total']) }}</td>
+                                <td class="px-5 py-4">
                                     <p class="text-sm text-ink/80">{{ $row['last_updated']->diffForHumans() }}</p>
                                     <p class="text-xs text-ink/45">{{ $row['last_updated']->format('d M Y H:i') }}</p>
                                 </td>
-                                <td class="px-4 py-3">
+                                <td class="px-5 py-4">
                                     @if ($row['followed_up'])
                                         <span class="rounded-full bg-[#E3F2FD] px-2 py-0.5 text-[10px] font-bold text-[#1565C0]">Follow-up</span>
                                     @else
                                         <span class="rounded-full bg-[#FFF3E0] px-2 py-0.5 text-[10px] font-bold text-[#EF6C00]">Abandoned</span>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3">
+                                <td class="px-5 py-4">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <form method="POST" action="{{ route('office.cart-abandonments.remind', $u) }}">
                                             @csrf

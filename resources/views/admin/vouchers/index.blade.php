@@ -144,26 +144,26 @@
                     <tbody>
                         @foreach ($vouchers as $voucher)
                             <tr class="border-b border-[#E5E7EB]/50 align-middle">
-                                <td class="px-4 py-3">
+                                <td class="px-5 py-4">
                                     <div class="font-mono text-[13px] font-semibold text-ink">{{ $voucher->code }}</div>
                                     @if ($voucher->is_public)
                                         <span class="mt-1 inline-block rounded-full bg-[#FFF3E0] px-2 py-0.5 text-[9px] font-bold uppercase text-[#EF6C00]">Publik</span>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 text-sm text-ink/80">{{ $voucher->name ?: '—' }}</td>
-                                <td class="px-4 py-3 text-sm text-ink/70">{{ $voucher->type === 'persen' ? 'Persen' : 'Nominal' }}</td>
-                                <td class="px-4 py-3 text-sm font-semibold text-ink">{{ format_rp($voucher->nominal) }}</td>
-                                <td class="px-4 py-3 text-sm text-ink/70">{{ $voucher->min_belanja > 0 ? format_rp($voucher->min_belanja) : '—' }}</td>
-                                <td class="px-4 py-3 text-sm text-ink/70">{{ $voucher->valid_days ? $voucher->valid_days.' hari' : '—' }}</td>
-                                <td class="px-4 py-3">
+                                <td class="px-5 py-4 text-sm text-ink/80">{{ $voucher->name ?: '—' }}</td>
+                                <td class="px-5 py-4 text-sm text-ink/70">{{ $voucher->type === 'persen' ? 'Persen' : 'Nominal' }}</td>
+                                <td class="px-5 py-4 text-sm font-semibold text-ink">{{ format_rp($voucher->nominal) }}</td>
+                                <td class="px-5 py-4 text-sm text-ink/70">{{ $voucher->min_belanja > 0 ? format_rp($voucher->min_belanja) : '—' }}</td>
+                                <td class="px-5 py-4 text-sm text-ink/70">{{ $voucher->valid_days ? $voucher->valid_days.' hari' : '—' }}</td>
+                                <td class="px-5 py-4">
                                     @if ($voucher->is_active)
                                         <span class="rounded-full bg-[#E3F2FD] px-2 py-0.5 text-[10px] font-bold text-[#1565C0]">Aktif</span>
                                     @else
                                         <span class="rounded-full bg-ink/10 px-2 py-0.5 text-[10px] font-bold text-ink/50">Nonaktif</span>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 text-sm text-ink/70">{{ $voucher->user_vouchers_count }}</td>
-                                <td class="px-4 py-3">
+                                <td class="px-5 py-4 text-sm text-ink/70">{{ $voucher->user_vouchers_count }}</td>
+                                <td class="px-5 py-4">
                                     <div class="flex items-center gap-2">
                                         <button type="button"
                                                 onclick="document.getElementById('voucher-edit-{{ $voucher->id }}').showModal()"

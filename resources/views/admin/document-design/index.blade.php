@@ -18,12 +18,12 @@
                         <div>
                             <label class="text-xs text-ink/70" for="brand_name">Nama toko</label>
                             <input type="text" id="brand_name" name="brand_name" value="{{ $design['doc_brand_name'] }}" required maxlength="60"
-                                   class="mt-1 w-full rounded-lg border border-rule px-3 py-2 text-sm text-ink">
+                                   class="mt-1 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink">
                         </div>
                         <div>
                             <label class="text-xs text-ink/70">Logo (opsional)</label>
                             <input type="file" id="logo_input" name="logo" accept=".jpg,.jpeg,.png,.webp"
-                                   class="mt-1 block w-full rounded-lg border border-rule px-3 py-2 text-xs text-ink">
+                                   class="mt-1 block w-full rounded-lg border border-rule px-5 py-4 text-xs text-ink">
                             <p class="mt-1 text-[11px] text-ink/40">Kosongkan = pakai nama toko sebagai teks. JPG/PNG/WebP, maks 2 MB.</p>
                         </div>
                     </div>
@@ -48,12 +48,12 @@
                         <div>
                             <label class="text-xs text-ink/70" for="email_cs">Email CS</label>
                             <input type="text" id="email_cs" name="email_cs" value="{{ $design['doc_email_cs'] }}" maxlength="100"
-                                   class="mt-1 w-full rounded-lg border border-rule px-3 py-2 text-sm text-ink">
+                                   class="mt-1 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink">
                         </div>
                         <div>
                             <label class="text-xs text-ink/70" for="whatsapp">Nomor WhatsApp</label>
                             <input type="text" id="whatsapp" name="whatsapp" value="{{ $design['doc_whatsapp'] }}" maxlength="30" placeholder="08xxxxxxxxxx"
-                                   class="mt-1 w-full rounded-lg border border-rule px-3 py-2 text-sm text-ink">
+                                   class="mt-1 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink">
                         </div>
                     </div>
                 </div>
@@ -64,12 +64,12 @@
                         <div>
                             <label class="text-xs text-ink/70" for="invoice_tagline">Tagline header</label>
                             <input type="text" id="invoice_tagline" name="invoice_tagline" value="{{ $design['doc_invoice_tagline'] }}" maxlength="120"
-                                   class="mt-1 w-full rounded-lg border border-rule px-3 py-2 text-sm text-ink">
+                                   class="mt-1 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink">
                         </div>
                         <div>
                             <label class="text-xs text-ink/70" for="footer_text">Teks footer</label>
                             <textarea id="footer_text" name="footer_text" rows="3" maxlength="300"
-                                      class="mt-1 w-full rounded-lg border border-rule px-3 py-2 text-sm text-ink">{{ $design['doc_footer_text'] }}</textarea>
+                                      class="mt-1 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink">{{ $design['doc_footer_text'] }}</textarea>
                         </div>
                     </div>
                 </div>
@@ -81,7 +81,7 @@
                             <input type="checkbox" id="watermark_enabled" name="watermark_enabled" value="1" @checked($watermarkEnabled) class="rounded border-rule"> Tampilkan watermark
                         </label>
                         <input type="text" id="watermark_text" name="watermark_text" value="{{ $design['doc_watermark_text'] }}" maxlength="60"
-                               class="w-full rounded-lg border border-rule px-3 py-2 text-sm text-ink">
+                               class="w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink">
                     </div>
                 </div>
 

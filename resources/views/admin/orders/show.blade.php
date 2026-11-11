@@ -74,7 +74,7 @@
                                                 <span>Detail Ongkir</span>
                                                 <span class="transition-transform group-open:rotate-180">▼</span>
                                             </summary>
-                                            <div class="border-t border-rule/60 bg-[#F5F7FA] px-3 py-2">
+                                            <div class="border-t border-rule/60 bg-[#F5F7FA] px-5 py-4">
                                                 <dl class="space-y-0.5 font-mono text-[11px]">
                                                     <div class="flex justify-between"><dt class="text-ink/55">Berat</dt><dd class="text-ink">{{ number_format($item->snapshot->weight_gram ?? 0) }} gram</dd></div>
                                                     <div class="flex justify-between"><dt class="text-ink/55">Store</dt><dd class="text-ink">{{ $item->snapshot->store_name ?? '—' }}</dd></div>
@@ -123,7 +123,7 @@
             <div class="rounded-xl border border-rule bg-white p-4">
                 <h2 class="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink">Pesan dari Admin</h2>
                 @if ($order->note_to_customer)
-                    <div class="mt-2 rounded-lg border border-rule bg-paper px-3 py-2">
+                    <div class="mt-2 rounded-lg border border-rule bg-paper px-5 py-4">
                         <p class="text-sm text-ink/80">{{ $order->note_to_customer }}</p>
                         @if ($order->note_to_customer_updated_at)
                             <p class="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink/45">Diperbarui {{ $order->note_to_customer_updated_at->format('d/m/Y H:i') }}</p>
@@ -134,7 +134,7 @@
                     @csrf
                     <textarea name="note_to_customer" rows="3" maxlength="1000" required
                               placeholder="Pesan untuk customer (maks 1000 karakter)..."
-                              class="w-full rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink">{{ old('note_to_customer', $order->note_to_customer) }}</textarea>
+                              class="w-full rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink">{{ old('note_to_customer', $order->note_to_customer) }}</textarea>
                     @error('note_to_customer')<p class="mt-1 text-sm text-danger">{{ $message }}</p>@enderror
                     <button class="mt-2 rounded-lg bg-black px-4 py-2 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">Kirim Pesan</button>
                 </form>
@@ -148,7 +148,7 @@
                 @if ($refunds->isNotEmpty())
                     <div class="mt-2 space-y-2">
                         @foreach ($refunds as $refund)
-                            <div class="rounded-lg border border-rule px-3 py-2">
+                            <div class="rounded-lg border border-rule px-5 py-4">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div>
                                         <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-ink/55">{{ strtoupper($refund->status) }}</span>
@@ -185,7 +185,7 @@
                             @csrf
                             <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/70">Ajukan Refund (Full)</p>
                             <textarea name="reason" rows="2" required maxlength="1000" placeholder="Alasan refund..."
-                                      class="mt-2 w-full rounded-lg border border-rule px-3 py-2 text-sm text-ink"></textarea>
+                                      class="mt-2 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink"></textarea>
                             <button class="mt-2 rounded-lg bg-black px-4 py-1.5 text-xs font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">Ajukan</button>
                         </form>
                     @endif
@@ -196,9 +196,9 @@
                             @csrf
                             <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/70">Ajukan Refund Partial</p>
                             <input type="number" step="0.01" name="amount" min="0.01" required placeholder="Nominal"
-                                   class="mt-2 w-full rounded-lg border border-rule px-3 py-2 text-sm text-ink">
+                                   class="mt-2 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink">
                             <textarea name="reason" rows="2" required maxlength="1000" placeholder="Alasan refund..."
-                                      class="mt-2 w-full rounded-lg border border-rule px-3 py-2 text-sm text-ink"></textarea>
+                                      class="mt-2 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink"></textarea>
                             <button class="mt-2 rounded-lg bg-black px-4 py-1.5 text-xs font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">Ajukan</button>
                         </form>
                     @endif
@@ -309,13 +309,13 @@
                 <h2 class="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink">Ubah Status</h2>
                 <form method="POST" action="{{ route('office.orders.status', $order->no_order) }}" class="mt-2 space-y-2">
                     @csrf @method('PATCH')
-                    <select name="status" class="w-full rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink">
+                    <select name="status" class="w-full rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink">
                         @foreach (['menunggu_pembayaran', 'ditahan', 'pembayaran_diterima', 'sedang_diproses', 'sampai_wh_china', 'dikirim_ke_indonesia', 'bea_cukai', 'sampai_wh_indonesia', 'menunggu_pelunasan_pengambilan', 'sedang_dikemas', 'selesai', 'pembayaran_gagal', 'dana_dikembalikan', 'hangus', 'hangus_permanen', 'menunggu_denda'] as $status)
                             <option value="{{ $status }}" @selected($order->status === $status)>{{ order_status_label($status) }}</option>
                         @endforeach
                     </select>
                     <input type="text" name="note" placeholder="Alasan (opsional)" maxlength="255"
-                           class="w-full rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink">
+                           class="w-full rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink">
                     <button class="w-full rounded-lg bg-black py-2 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">Simpan</button>
                 </form>
             </div>
@@ -326,7 +326,7 @@
                 <form method="POST" action="{{ route('office.orders.settlements', $order->no_order) }}" class="mt-2 flex gap-2">
                     @csrf
                     <input type="number" step="0.01" name="amount" required placeholder="Nominal"
-                           class="flex-1 rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink">
+                           class="flex-1 rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink">
                     <button class="rounded-lg border border-rule px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink">Catat</button>
                 </form>
             </div>
@@ -338,8 +338,8 @@
                     <form method="POST" action="{{ route('office.orders.unlock-penalty', $order->no_order) }}" class="mt-2 flex gap-2">
                         @csrf
                         <input type="number" name="penalty_amount" min="0" placeholder="Nominal denda (opsional)"
-                               class="flex-1 rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink">
-                        <button class="rounded-lg bg-black px-3 py-2 text-xs font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">Buka Kunci</button>
+                               class="flex-1 rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink">
+                        <button class="rounded-lg bg-black px-5 py-4 text-xs font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">Buka Kunci</button>
                     </form>
                 @endif
                 @if (in_array($order->status, ['hangus', 'menunggu_denda'], true))

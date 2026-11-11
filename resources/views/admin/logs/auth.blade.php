@@ -93,10 +93,10 @@
     <form method="GET" action="{{ route($currentRoute) }}" class="flex flex-1 flex-wrap items-center gap-2">
         <input type="text" name="search" value="{{ request('search') }}"
                placeholder="Cari email / IP / alasan..."
-               class="w-64 rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink placeholder-ink/35 focus:outline-none focus:ring-2 focus:ring-accent/45">
+               class="w-64 rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink placeholder-ink/35 focus:outline-none focus:ring-2 focus:ring-accent/45">
 
         <select name="action"
-                class="rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/45">
+                class="rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/45">
             <option value="">Semua Aksi</option>
             @foreach ($actionLabels as $key => $a)
                 <option value="{{ $key }}" {{ request('action') === $key ? 'selected' : '' }}>{{ $a['label'] }}</option>
@@ -104,7 +104,7 @@
         </select>
 
         <select name="date"
-                class="rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/45">
+                class="rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/45">
             <option value="">Semua Waktu</option>
             <option value="today" {{ request('date') === 'today' ? 'selected' : '' }}>Hari Ini</option>
             <option value="week"  {{ request('date') === 'week'  ? 'selected' : '' }}>7 Hari</option>
@@ -118,7 +118,7 @@
 
         @if(request()->hasAny(['search', 'action', 'date']))
             <a href="{{ route($currentRoute) }}"
-               class="rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink/60 transition-colors hover:bg-paper hover:text-ink">
+               class="rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink/60 transition-colors hover:bg-paper hover:text-ink">
                 <i class="bi bi-x-circle me-1"></i> Reset
             </a>
         @endif
@@ -130,11 +130,11 @@
     <table class="w-full text-sm">
         <thead>
             <tr class="border-b border-rule bg-paper">
-                <th class="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Waktu (WIB)</th>
-                <th class="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Email</th>
-                <th class="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Aksi</th>
-                <th class="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Alasan</th>
-                <th class="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">IP</th>
+                <th class="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Waktu (WIB)</th>
+                <th class="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Email</th>
+                <th class="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Aksi</th>
+                <th class="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Alasan</th>
+                <th class="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">IP</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-rule/50">
@@ -158,7 +158,7 @@
                 @endphp
                 <tr class="transition-colors {{ $isFailed ? 'bg-red-50/50' : '' }} hover:bg-paper/60">
                     {{-- Waktu --}}
-                    <td class="whitespace-nowrap px-4 py-3">
+                    <td class="whitespace-nowrap px-5 py-4">
                         <p class="text-xs font-medium text-ink">
                             {{ $log->created_at->translatedFormat('d M Y') }}
                         </p>
@@ -168,7 +168,7 @@
                     </td>
 
                     {{-- Email --}}
-                    <td class="px-4 py-3">
+                    <td class="px-5 py-4">
                         @if($log->email_attempt)
                             <code class="rounded bg-paper px-1.5 py-0.5 font-mono text-xs text-ink/70">
                                 {{ $log->email_attempt }}
@@ -182,7 +182,7 @@
                     </td>
 
                     {{-- Aksi --}}
-                    <td class="px-4 py-3">
+                    <td class="px-5 py-4">
                         <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium {{ $color }}">
                             <i class="bi bi-{{ $action['icon'] }}" style="font-size:0.75rem;"></i>
                             {{ $action['label'] }}
@@ -190,12 +190,12 @@
                     </td>
 
                     {{-- Alasan --}}
-                    <td class="px-4 py-3 text-sm text-ink/70">
+                    <td class="px-5 py-4 text-sm text-ink/70">
                         {{ $reasonText ?? '—' }}
                     </td>
 
                     {{-- IP --}}
-                    <td class="px-4 py-3">
+                    <td class="px-5 py-4">
                         <code class="rounded bg-paper px-1.5 py-0.5 font-mono text-[11px] text-ink/55">
                             {{ $log->ip_address ?? '—' }}
                         </code>

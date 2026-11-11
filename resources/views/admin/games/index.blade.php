@@ -92,7 +92,7 @@
                 <div class="mt-3 flex flex-wrap items-end gap-4">
                     <div class="w-[180px]">
                         <label class="block text-xs font-medium text-ink/70">Default Store</label>
-                        <select name="default_store_id" class="mt-1 w-full rounded-lg border border-[#E5E7EB] px-3 py-2 text-sm text-ink">
+                        <select name="default_store_id" class="mt-1 w-full rounded-lg border border-[#E5E7EB] px-5 py-4 text-sm text-ink">
                             <option value="">&mdash; ikut game &mdash;</option>
                             @foreach ($stores as $store)
                                 <option value="{{ $store->id }}" @selected(old('default_store_id') == $store->id)>{{ $store->name }}</option>
@@ -247,7 +247,7 @@
                                     <div class="absolute left-0 top-full z-50 mt-1 w-[200px] rounded-lg bg-white py-1 shadow-xl" style="border:1px solid #f0f0f0;">
                                         <p class="px-3 pb-1.5 pt-1 font-mono text-[8px] uppercase tracking-[0.14em] text-ink/40" style="border-bottom:1px solid #f5f5f5;">Pilih Developer</p>
                                         @foreach ($developers as $dev)
-                                            <label class="flex cursor-pointer items-center gap-2 px-3 py-2 text-xs text-ink/75 transition-colors hover:bg-paper/50">
+                                            <label class="flex cursor-pointer items-center gap-2 px-5 py-4 text-xs text-ink/75 transition-colors hover:bg-paper/50">
                                                 <input type="checkbox" class="dev-check h-3.5 w-3.5 rounded border-[#E5E7EB]" style="accent-color:#43A047"
                                                        value="{{ $dev->id }}" data-dev-name="{{ $dev->name }}"
                                                        @checked($game->developers->pluck('id')->contains($dev->id))>
@@ -255,7 +255,7 @@
                                             </label>
                                         @endforeach
                                         @if ($developers->isEmpty())
-                                            <p class="px-3 py-2 text-[10px] text-ink/40">Belum ada developer.</p>
+                                            <p class="px-5 py-4 text-[10px] text-ink/40">Belum ada developer.</p>
                                         @endif
                                     </div>
                                 </details>

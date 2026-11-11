@@ -19,7 +19,7 @@
         <div>
             <label for="filter-game" class="block font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink/50">Game</label>
             <select name="game_id" id="filter-game" onchange="this.form.submit()"
-                    class="mt-1.5 rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink transition-colors focus:border-ink focus:ring-1 focus:ring-ink/10">
+                    class="mt-1.5 rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink transition-colors focus:border-ink focus:ring-1 focus:ring-ink/10">
                 <option value="">Semua Game</option>
                 @foreach (($games ?? collect()) as $g)
                     <option value="{{ $g->id }}" @selected(request('game_id') == $g->id)>{{ $g->name }}</option>
@@ -30,7 +30,7 @@
         <div>
             <label for="filter-dev" class="block font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink/50">Developer</label>
             <select name="developer_id" id="filter-dev" onchange="this.form.submit()"
-                    class="mt-1.5 rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink transition-colors focus:border-ink focus:ring-1 focus:ring-ink/10">
+                    class="mt-1.5 rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink transition-colors focus:border-ink focus:ring-1 focus:ring-ink/10">
                 <option value="">Semua Developer</option>
                 @foreach (($developers ?? collect()) as $dev)
                     <option value="{{ $dev->id }}" @selected(request('developer_id') == $dev->id)>{{ $dev->name }}</option>
@@ -41,7 +41,7 @@
         <div>
             <label for="filter-q" class="block font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink/50">Cari</label>
             <input type="text" name="q" id="filter-q" value="{{ request('q') }}" placeholder="Nama / SKU..."
-                   class="mt-1.5 w-56 rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink transition-colors focus:border-ink focus:ring-1 focus:ring-ink/10">
+                   class="mt-1.5 w-56 rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink transition-colors focus:border-ink focus:ring-1 focus:ring-ink/10">
         </div>
 
         <button type="submit"
@@ -72,26 +72,26 @@
             <table class="w-full text-sm">
                 <thead class="border-b border-rule" style="background:#F9FAFB;">
                     <tr>
-                        <th class="w-10 px-4 py-3">
+                        <th class="w-10 px-5 py-4">
                             <input type="checkbox" id="check-all-products" class="h-4 w-4 rounded border-rule">
                         </th>
-                        <th class="px-4 py-3 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">Nama</th>
-                        <th class="px-4 py-3 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">SKU</th>
-                        <th class="px-4 py-3 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">Game</th>
-                        <th class="px-4 py-3 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">Developer</th>
-                        <th class="px-4 py-3 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">Harga RMB</th>
-                        <th class="px-4 py-3 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">Berat</th>
-                        <th class="px-4 py-3 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">Status</th>
-                        <th class="px-4 py-3"></th>
+                        <th class="px-5 py-4 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">Nama</th>
+                        <th class="px-5 py-4 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">SKU</th>
+                        <th class="px-5 py-4 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">Game</th>
+                        <th class="px-5 py-4 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">Developer</th>
+                        <th class="px-5 py-4 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">Harga RMB</th>
+                        <th class="px-5 py-4 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">Berat</th>
+                        <th class="px-5 py-4 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">Status</th>
+                        <th class="px-5 py-4"></th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($products as $product)
                         <tr class="border-b border-rule/40 transition-colors last:border-b-0 hover:bg-paper/20">
-                            <td class="px-4 py-3">
+                            <td class="px-5 py-4">
                                 <input type="checkbox" name="ids[]" value="{{ $product->id }}" class="h-4 w-4 rounded border-rule">
                             </td>
-                            <td class="px-4 py-3">
+                            <td class="px-5 py-4">
                                 <div class="flex items-center gap-3">
                                     @if ($product->image_path)
                                         <img src="{{ asset('storage/' . $product->image_path) }}" alt=""
@@ -111,16 +111,16 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-4 py-3 font-mono text-xs text-ink/50">{{ $product->sku }}</td>
-                            <td class="px-4 py-3 text-ink/70">{{ $product->game->name ?? '—' }}</td>
-                            <td class="px-4 py-3 text-ink/70">{{ $product->developer->name ?? '—' }}</td>
-                            <td class="px-4 py-3 font-mono text-ink/80">
+                            <td class="px-5 py-4 font-mono text-xs text-ink/50">{{ $product->sku }}</td>
+                            <td class="px-5 py-4 text-ink/70">{{ $product->game->name ?? '—' }}</td>
+                            <td class="px-5 py-4 text-ink/70">{{ $product->developer->name ?? '—' }}</td>
+                            <td class="px-5 py-4 font-mono text-ink/80">
                                 {{ $product->price_rmb !== null ? '¥'.format_rmb($product->price_rmb) : '—' }}
                             </td>
-                            <td class="px-4 py-3 font-mono text-ink/80">
+                            <td class="px-5 py-4 font-mono text-ink/80">
                                 {{ $product->weight_gram !== null ? number_format($product->weight_gram).' g' : '—' }}
                             </td>
-                            <td class="px-4 py-3">
+                            <td class="px-5 py-4">
                                 @if ($product->is_active)
                                     <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700">
                                         <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
@@ -133,7 +133,7 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="px-4 py-3 text-right">
+                            <td class="px-5 py-4 text-right">
                                 <a href="{{ route('office.products.edit', $product) }}"
                                    class="inline-flex items-center gap-1.5 rounded-lg border border-rule px-3 py-1.5 text-xs font-medium text-ink/70 transition-colors hover:border-ink hover:bg-paper hover:text-ink">
                                     <i class="bi bi-pencil" style="font-size:0.75rem;"></i>
@@ -168,7 +168,7 @@
             </div>
             <div class="h-5 w-px bg-rule"></div>
             <select name="action"
-                    class="rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink transition-colors focus:border-ink focus:ring-1 focus:ring-ink/10">
+                    class="rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink transition-colors focus:border-ink focus:ring-1 focus:ring-ink/10">
                 <option value="aktifkan">Aktifkan</option>
                 <option value="nonaktifkan">Nonaktifkan</option>
                 <option value="hapus">Hapus Permanen</option>
