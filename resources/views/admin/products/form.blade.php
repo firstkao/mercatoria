@@ -250,7 +250,7 @@
                                     </div>
                                     <div>
                                         <label class="pf-label">Harga RMB <i class="pf-req">*</i></label>
-                                        <input type="number" step="0.01" min="0" name="price_rmb" value="{{ old('price_rmb', $product->price_rmb) }}" data-simple-only required class="pf-input">
+                                        <input type="number" step="0.01" min="0" name="price_rmb" value="{{ old('price_rmb', $product->price_rmb !== null ? format_rmb($product->price_rmb) : '') }}" data-simple-only required class="pf-input">
                                         @error('price_rmb')<p class="pf-err">{{ $message }}</p>@enderror
                                     </div>
                                     <div>
@@ -527,7 +527,7 @@
 
                     <div class="pf-side-sec">
                         <p class="pf-side-label">Diskon</p>
-                        <input type="number" step="0.01" min="0" name="discount_amount" value="{{ old('discount_amount', $product->discount_amount) }}" placeholder="Nominal RMB" class="pf-input">
+                        <input type="number" step="0.01" min="0" name="discount_amount" value="{{ old('discount_amount', $product->discount_amount !== null ? format_rmb($product->discount_amount) : '') }}" placeholder="Nominal RMB" class="pf-input">
                         <div class="pf-grid-2" style="margin-top:8px;gap:8px">
                             <input type="date" name="discount_start" value="{{ old('discount_start', $product->discount_start?->toDateString()) }}" class="pf-input" style="font-size:12px">
                             <input type="date" name="discount_end" value="{{ old('discount_end', $product->discount_end?->toDateString()) }}" class="pf-input" style="font-size:12px">

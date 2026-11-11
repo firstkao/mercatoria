@@ -219,11 +219,11 @@
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-medium text-ink/70">Nominal (Rp) <span class="text-danger">*</span></label>
-                        <input type="number" step="1" min="0" name="nominal" required value="{{ $voucher->nominal }}" class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                        <input type="number" step="1" min="0" name="nominal" required value="{{ format_rmb($voucher->nominal) }}" class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-medium text-ink/70">Min Belanja (Rp)</label>
-                        <input type="number" step="1" min="0" name="min_belanja" value="{{ $voucher->min_belanja }}" class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                        <input type="number" step="1" min="0" name="min_belanja" value="{{ format_rmb($voucher->min_belanja) }}" class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-medium text-ink/70">Masa (hari)</label>
