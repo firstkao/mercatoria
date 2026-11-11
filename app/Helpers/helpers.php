@@ -41,7 +41,7 @@ if (! function_exists('format_rp')) {
      */
     function format_rp(float|int|string $amount): string
     {
-        return 'Rp'.number_format((float) $amount, 0, ',', '.');
+        return 'Rp '.number_format((float) $amount, 0, ',', '.');
     }
 }
 

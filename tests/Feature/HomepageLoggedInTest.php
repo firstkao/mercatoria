@@ -30,7 +30,7 @@ test('homepage logged-in tampil sesuai desain', function () {
         ->assertSee('Zenless Zone Zero')
         ->assertSee('Flint Workshop Series Chibi Acrylic Keychain')
         ->assertSee('PRESALE')
-        ->assertSee('Rp510.000')
+        ->assertSee('Rp 510.000')
         ->assertSee('Blacklist')
         ->assertSee('Reseller')
         ->assertSee('2022 MERCATORIA');
