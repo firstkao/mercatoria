@@ -20,12 +20,34 @@
         table tbody tr[data-row]:hover td { background: transparent; }
 
         .nav-link-active {
-            background: rgba(129,140,248,0.16) !important;
+            background: #4F46E5 !important;
             color: #fff !important;
             font-weight: 600;
-            border-left: 3px solid #818CF8;
-            padding-left: calc(0.75rem - 3px);
         }
+
+        /* ── Sidebar spec (final) ── */
+        .nav-section-label {
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #6B7280;
+            margin: 24px 0 8px 12px;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #9CA3AF;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .nav-link:hover { background: #2D2D3F; color: #fff; }
+        .nav-link i { font-size: 18px; flex-shrink: 0; }
+
+        .sidebar-brand { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 32px; }
+        .sidebar-bottom { margin-top: auto; border-top: 1px solid #2D2D3F; padding-top: 16px; }
 
         #sidebar-nav::-webkit-scrollbar { display: none; }
         #sidebar-nav { -ms-overflow-style: none; scrollbar-width: none; }
@@ -79,7 +101,7 @@
         /* ── MOBILE ── */
         #sidebar-overlay { display: none; }
         #sidebar-overlay.active { display: block; }
-        @media (max-width: 768px) {
+        @media (max-width: 1023px) {
             #sidebar-desktop {
                 position: fixed; left: -280px; top: 0; bottom: 0; z-index: 50;
                 width: 280px !important; min-width: 280px !important;
@@ -117,16 +139,15 @@
         {{-- ═══════════════════════════════════════ --}}
         {{-- SIDEBAR                                  --}}
         {{-- ═══════════════════════════════════════ --}}
-        <aside id="sidebar-desktop" class="shrink-0 text-white" style="background-color:#1E1E2D;">
+        <aside id="sidebar-desktop" class="flex shrink-0 flex-col text-white" style="background-color:#1E1E2D;">
 
             {{-- Brand --}}
-            <div class="flex h-[60px] items-center border-b border-white/10 px-4">
-                <div class="sidebar-brand-full flex-1 min-w-0">
-                    <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-white/45">Back-Office</p>
-                    <p class="mt-0.5 truncate font-display text-lg font-semibold tracking-wide text-white">MERCATORIA</p>
+            <div class="px-4 pt-6">
+                <div class="sidebar-brand-full min-w-0">
+                    <p class="sidebar-brand">MERCATORIA</p>
                 </div>
                 <div class="sidebar-brand-mini flex-1">
-                    <p class="font-display text-xl font-bold leading-none text-white">M</p>
+                    <p class="sidebar-brand">M</p>
                 </div>
                 <button onclick="toggleSidebar()"
                         class="shrink-0 rounded-lg p-2 text-white/50 hover:bg-white/10 hover:text-white md:hidden"
@@ -136,7 +157,7 @@
             </div>
 
                         {{-- Nav --}}
-            <nav id="sidebar-nav" class="space-y-0.5 px-3 py-3 text-[13px]" style="max-height:calc(100vh - 60px); overflow-y:auto;">
+            <nav id="sidebar-nav" class="px-4 pb-4" style="max-height:calc(100vh - 120px); overflow-y:auto;">
                 @php
                     $currentRoute = request()->route()?->getName() ?? '';
                     $isActive = fn($prefix) => str_starts_with($currentRoute, $prefix) ? 'nav-link-active' : '';
@@ -190,16 +211,31 @@
 
                 @foreach ($navItems as $item)
                     @if ($item[0] === '__SECTION__')
-                        <p class="nav-section-label px-3 pt-4 pb-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-white/40">{{ $item[2] }}</p>
+                        <p class="nav-section-label">{{ $item[2] }}</p>
                     @else
                         <a href="{{ route($item[0]) }}"
-                           class="nav-link flex items-center gap-3 rounded px-3 py-2.5 transition-colors hover:bg-white/10 {{ $isActive($item[3]) ? 'nav-link-active' : 'text-white/80' }}">
-                            <i class="bi {{ $item[1] }} shrink-0" style="font-size:1.05rem;"></i>
+                           class="nav-link {{ $isActive($item[3]) }}">
+                            <i class="bi {{ $item[1] }}"></i>
                             <span class="nav-text">{{ $item[2] }}</span>
                         </a>
                     @endif
                 @endforeach
             </nav>
+
+            {{-- Bottom section: Settings + Logout --}}
+            <div class="sidebar-bottom px-4 pb-4">
+                <a href="{{ route('office.settings.index') }}" class="nav-link {{ $isActive('office.settings') }}">
+                    <i class="bi bi-gear"></i>
+                    <span class="nav-text">Settings</span>
+                </a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="nav-link w-full">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span class="nav-text">Logout</span>
+                    </button>
+                </form>
+            </div>
             <script>
                 // Navigasi = full page load: simpan & pulihkan scrollTop sidebar sebelum paint.
                 (function () {
@@ -236,13 +272,13 @@
         <div class="flex flex-1 flex-col min-w-0">
 
             {{-- ═══ TOPBAR ═══ --}}
-            <header class="flex min-h-[60px] items-center justify-between gap-3 border-b border-[#EAEAEA] bg-white px-3 lg:px-5">
+            <header class="flex h-16 items-center justify-between gap-3 border-b border-[#E5E7EB] bg-white px-4 lg:px-8">
 
                 {{-- Left --}}
                 <div class="flex items-center gap-2">
                     {{-- Mobile hamburger --}}
                     <button onclick="toggleSidebar()"
-                            class="md:hidden shrink-0 rounded-lg p-2 text-ink/70 hover:bg-paper hover:text-ink">
+                            class="lg:hidden shrink-0 rounded-lg p-2 text-ink/70 hover:bg-paper hover:text-ink">
                         <i class="bi bi-list" style="font-size:1.35rem;"></i>
                     </button>
 
@@ -253,10 +289,11 @@
                         <i class="bi bi-layout-sidebar-inset" style="font-size:1.25rem;"></i>
                     </button>
 
-                    {{-- Page title / breadcrumb --}}
-                    <div class="hidden items-center gap-2 sm:flex">
-                        <span class="text-ink/30">/</span>
-                        <h1 class="text-[15px] font-semibold text-ink">@yield('title', 'Office')</h1>
+                    {{-- Breadcrumb --}}
+                    <div class="hidden items-center gap-2 text-[13px] sm:flex">
+                        <span class="text-[#6B7280]">Dashboard</span>
+                        <span class="text-[#6B7280]">/</span>
+                        <span class="font-semibold text-[#111827]">@yield('title', 'Office')</span>
                     </div>
 
                     {{-- Search --}}
@@ -347,7 +384,7 @@
                                         {{-- User --}}
                     <div class="flex items-center gap-2.5">
                         {{-- Avatar --}}
-                        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1E1E2D]">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1E1E2D]">
                             <span class="text-xs font-bold text-white">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</span>
                         </div>
 
@@ -376,7 +413,7 @@
             </header>
 
             {{-- ═══ MAIN CONTENT ═══ --}}
-            <main class="flex-1 p-4 lg:p-6">
+            <main class="flex-1 p-8" style="min-height: calc(100vh - 64px);">
                 @if (session('status'))
                     <div class="mb-4 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
                         <i class="bi bi-check-circle" style="font-size:1rem;"></i>
