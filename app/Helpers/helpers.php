@@ -45,6 +45,21 @@ if (! function_exists('format_rp')) {
     }
 }
 
+if (! function_exists('format_rmb')) {
+    /**
+     * Format angka RMB tanpa trailing zero yang gak perlu: 45.00 → 45, 45.50 → 45.50.
+     */
+    function format_rmb(float|int|string|null $amount): string
+    {
+        $value = (float) $amount;
+        if ($value == (int) $value) {
+            return (string) (int) $value;
+        }
+
+        return number_format($value, 2, '.', '');
+    }
+}
+
 if (! function_exists('clean_html')) {
     /**
      * Sanitasi HTML konten admin (CMS/preorder/email) — hilangkan script & atribut berbahaya (XSS).
