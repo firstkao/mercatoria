@@ -80,7 +80,7 @@
                                 <div style="font-size:12px;color:#9CA3AF;">{{ $order->user->email ?? '' }}</div>
                             </td>
                             <td style="padding:16px 20px;font-size:14px;color:#374151;">{{ $order->items_count }}</td>
-                            <td style="padding:16px 20px;font-size:14px;color:#374151;font-family:'IBM Plex Mono',monospace;font-weight:600;">{{ format_rp($order->total) }}</td>
+                            <td style="padding:16px 20px;font-size:14px;color:#374151;font-weight:600;">{{ format_rp($order->total) }}</td>
                             <td style="padding:16px 20px;">
                                 <span style="display:inline-flex;padding:4px 10px;border-radius:9999px;font-size:12px;font-weight:500;background:{{ $bdg['bg'] }};color:{{ $bdg['fg'] }};">{{ order_status_label($order->status) }}</span>
                             </td>

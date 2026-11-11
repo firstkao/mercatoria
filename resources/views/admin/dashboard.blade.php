@@ -13,7 +13,7 @@
                 <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#8A8F98]">Total Pesanan</p>
                 <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF2FF] text-[#4F46E5]"><i class="bi bi-receipt" style="font-size:1rem;"></i></span>
             </div>
-            <p class="mt-2 font-mono text-[32px] font-semibold leading-none text-[#16181D]">{{ number_format($totalOrders) }}</p>
+            <p class="mt-2 font-sans text-[32px] font-semibold leading-none text-[#16181D]">{{ number_format($totalOrders) }}</p>
             <div class="mt-3 flex items-center gap-1.5 text-xs">
                 @if ($orderGrowthPercent !== null)
                     <span class="inline-flex items-center gap-1 font-semibold {{ $orderGrowthPercent >= 0 ? 'text-[#16A34A]' : 'text-[#E53935]' }}">
@@ -33,7 +33,7 @@
                 <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#8A8F98]">Pesanan Hari Ini</p>
                 <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#ECFDF5] text-[#16A34A]"><i class="bi bi-bag-check" style="font-size:1rem;"></i></span>
             </div>
-            <p class="mt-2 font-mono text-[32px] font-semibold leading-none text-[#16181D]">{{ number_format($todayOrders) }}</p>
+            <p class="mt-2 font-sans text-[32px] font-semibold leading-none text-[#16181D]">{{ number_format($todayOrders) }}</p>
             <div class="mt-3 flex h-9 items-end gap-1">
                 @foreach ($weeklyOrders as $n)
                     @php $h = max(4, min(100, ($n / max(1, $weeklyOrders->max())) * 100)); @endphp
@@ -48,7 +48,7 @@
                 <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#8A8F98]">Pendapatan Bln Ini</p>
                 <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FFF7ED] text-[#F59E0B]"><i class="bi bi-wallet2" style="font-size:1rem;"></i></span>
             </div>
-            <p class="mt-2 font-mono text-[32px] font-semibold leading-none text-[#16181D]">{{ format_rp($monthRevenue) }}</p>
+            <p class="mt-2 font-sans text-[32px] font-semibold leading-none text-[#16181D]">{{ format_rp($monthRevenue) }}</p>
             <div class="mt-3 flex items-center gap-1.5 text-xs">
                 @if ($revenueGrowthPercent !== null)
                     <span class="inline-flex items-center gap-1 font-semibold {{ $revenueGrowthPercent >= 0 ? 'text-[#16A34A]' : 'text-[#E53935]' }}">
@@ -68,7 +68,7 @@
                 <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#8A8F98]">User Baru Mgg Ini</p>
                 <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FDF2F8] text-[#DB2777]"><i class="bi bi-people" style="font-size:1rem;"></i></span>
             </div>
-            <p class="mt-2 font-mono text-[32px] font-semibold leading-none text-[#16181D]">{{ number_format($newUsers) }}</p>
+            <p class="mt-2 font-sans text-[32px] font-semibold leading-none text-[#16181D]">{{ number_format($newUsers) }}</p>
             <div class="mt-3">
                 <div class="h-1.5 w-full overflow-hidden rounded-full bg-[#E5E7EB]">
                     <div class="h-full rounded-full bg-[#4F46E5]" style="width: {{ min(100, $newUsers * 10) }}%"></div>
