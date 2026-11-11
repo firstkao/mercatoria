@@ -226,7 +226,7 @@
                                     <td class="py-1.5 text-ink/80">{{ format_rp($payment->amount) }}</td>
                                     <td class="py-1.5">
                                         @if ($payment->proof_path ?? $payment->file_path ?? null)
-                                            <a href="{{ route('office.payment-proofs.show', ['path' => basename($payment->proof_path ?? $payment->file_path)]) }}" target="_blank" class="text-link underline decoration-link/35 underline-offset-4">Lihat</a>
+                                            <a href="{{ route('office.payment-proofs.show', ['path' => basename($payment->proof_path ?? $payment->file_path)]) }}" target="_blank" title="Lihat bukti" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#6B7280] transition-colors hover:bg-[#EEF2FF] hover:text-[#4F46E5]"><i class="bi bi-eye" style="font-size:16px;"></i></a>
                                         @else
                                             <span class="text-ink/40">—</span>
                                         @endif

@@ -57,18 +57,18 @@
                     <div class="w-[110px] shrink-0">
                         <label class="block text-xs font-medium text-ink/70 mb-1">Code <span class="text-danger">*</span></label>
                         <input type="text" name="code" required value="{{ old('code') }}" placeholder="bca"
-                               class="h-11 w-full rounded-lg border border-rule px-3 font-mono text-xs text-ink">
+                               class="h-10 w-full rounded-lg border border-rule px-3 font-mono text-xs text-ink">
                     </div>
 
                     <div class="w-[180px] shrink-0">
                         <label class="block text-xs font-medium text-ink/70 mb-1">Nama <span class="text-danger">*</span></label>
                         <input type="text" name="name" required value="{{ old('name') }}" placeholder="Bank BCA"
-                               class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                               class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                     </div>
 
                     <div class="w-[150px] shrink-0">
                         <label class="block text-xs font-medium text-ink/70 mb-1">Tipe</label>
-                        <select name="type" id="pm-type-select" class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                        <select name="type" id="pm-type-select" class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                             <option value="bank_transfer" @selected(old('type') === 'bank_transfer')>Bank Transfer</option>
                             <option value="qris" @selected(old('type') === 'qris')>QR Code</option>
                         </select>
@@ -78,10 +78,10 @@
                         <label class="block text-xs font-medium text-ink/70 mb-1">Fee (Rp)</label>
                         <input type="text" name="fee" value="{{ old('fee') }}" placeholder="0"
                                inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"
-                               class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                               class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                     </div>
 
-                    <div class="flex h-11 shrink-0 items-center">
+                    <div class="flex h-10 shrink-0 items-center">
                         <label class="flex items-center gap-1.5 text-sm text-ink/70 whitespace-nowrap">
                             <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true))
                                    class="h-4 w-4 rounded border-rule" style="accent-color:#43A047">
@@ -89,7 +89,7 @@
                         </label>
                     </div>
 
-                    <button class="h-11 shrink-0 rounded-lg bg-black px-5 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">
+                    <button class="h-10 shrink-0 rounded-lg bg-black px-5 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">
                         + Tambah
                     </button>
                 </div>
@@ -99,23 +99,23 @@
                     <div class="w-[160px] shrink-0">
                         <label class="block text-xs font-medium text-ink/70 mb-1">Nama Bank</label>
                         <input type="text" name="bank_name" value="{{ old('bank_name') }}" placeholder="BCA"
-                               class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                               class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                     </div>
                     <div class="w-[200px] shrink-0">
                         <label class="block text-xs font-medium text-ink/70 mb-1">No. Rekening</label>
                         <input type="text" name="account_number" value="{{ old('account_number') }}" placeholder="1234567890"
                                inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"
-                               class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                               class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                     </div>
                     <div class="flex-1 min-w-[180px]">
                         <label class="block text-xs font-medium text-ink/70 mb-1">Nama Pemilik</label>
                         <input type="text" name="account_name" value="{{ old('account_name') }}" placeholder="PT Example Indonesia"
-                               class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                               class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                     </div>
                     <div class="flex-1 min-w-[180px]">
                         <label class="block text-xs font-medium text-ink/70 mb-1">Instruksi</label>
                         <input type="text" name="instructions" value="{{ old('instructions') }}" placeholder="Transfer sesuai nominal..."
-                               class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                               class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                     </div>
                 </div>
 
@@ -125,7 +125,7 @@
                         <div id="pm-add-qr-preview" class="h-[72px] w-[72px] shrink-0 overflow-hidden rounded-lg border-2 border-dashed border-rule bg-paper flex items-center justify-center">
                             <i class="bi bi-qr-code text-ink/25" style="font-size:1.5rem;"></i>
                         </div>
-                        <label class="flex h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-rule px-3 text-xs text-ink/60 transition-colors hover:border-ink hover:text-ink">
+                        <label class="flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-rule px-3 text-xs text-ink/60 transition-colors hover:border-ink hover:text-ink">
                             <i class="bi bi-cloud-arrow-up" style="font-size:0.85rem;"></i>
                             <span class="pm-add-qr-label">Upload QR</span>
                             <input type="file" name="qr_image_path" accept=".jpg,.jpeg,.png,.webp" class="hidden" onchange="previewPmQr(this)">
@@ -134,7 +134,7 @@
                     <div class="flex-1 min-w-[200px]">
                         <label class="block text-xs font-medium text-ink/70 mb-1">Instruksi</label>
                         <input type="text" name="instructions" value="{{ old('instructions') }}" placeholder="Scan QR di atas untuk bayar..."
-                               class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                               class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                     </div>
                 </div>
 

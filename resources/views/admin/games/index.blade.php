@@ -54,10 +54,10 @@
 
                 <div class="flex items-end gap-3">
                     <div class="flex items-center gap-2">
-                        <div id="game-add-preview" class="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-[#E5E7EB] bg-paper flex items-center justify-center">
+                        <div id="game-add-preview" class="h-10 w-11 shrink-0 overflow-hidden rounded-lg border border-[#E5E7EB] bg-paper flex items-center justify-center">
                             <i class="bi bi-controller text-ink/25" style="font-size:1rem;"></i>
                         </div>
-                        <label class="flex h-11 w-[110px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#E5E7EB] px-3 text-xs text-ink/60 transition-colors hover:border-ink hover:text-ink">
+                        <label class="flex h-10 w-[110px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#E5E7EB] px-3 text-xs text-ink/60 transition-colors hover:border-ink hover:text-ink">
                             <i class="bi bi-cloud-arrow-up" style="font-size:0.85rem;"></i>
                             <span class="game-add-file-label truncate">Logo</span>
                             <input type="file" name="logo" accept=".jpg,.jpeg,.png,.webp" class="hidden" onchange="previewGameAdd(this)">
@@ -67,16 +67,16 @@
                     <div class="w-[220px] shrink-0">
                         <label class="block text-xs font-medium text-ink/70 mb-1">Nama <span class="text-danger">*</span></label>
                         <input type="text" name="name" id="game-name-input" required value="{{ old('name') }}" placeholder="cth: Genshin Impact"
-                               class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
+                               class="h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     </div>
 
                     <div class="w-[150px] shrink-0">
                         <label class="block text-xs font-medium text-ink/70 mb-1">Slug <span class="text-ink/35">auto</span></label>
                         <input type="text" name="slug" id="game-slug-input" value="{{ old('slug') }}" placeholder="genshin-impact"
-                               class="h-11 w-full rounded-lg border border-[#E5E7EB] bg-paper/30 px-3 font-mono text-xs text-ink">
+                               class="h-10 w-full rounded-lg border border-[#E5E7EB] bg-paper/30 px-3 font-mono text-xs text-ink">
                     </div>
 
-                    <div class="flex h-11 shrink-0 items-center">
+                    <div class="flex h-10 shrink-0 items-center">
                         <label class="flex items-center gap-1.5 text-sm text-ink/70 whitespace-nowrap">
                             <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true))
                                    class="h-4 w-4 rounded border-[#E5E7EB]" style="accent-color:#43A047">
@@ -84,7 +84,7 @@
                         </label>
                     </div>
 
-                    <button class="h-11 shrink-0 rounded-lg bg-[#4F46E5] px-5 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-[#4338CA]">
+                    <button class="h-10 shrink-0 rounded-lg bg-[#4F46E5] px-5 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-[#4338CA]">
                         + Tambah
                     </button>
                 </div>

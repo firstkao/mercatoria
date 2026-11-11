@@ -51,16 +51,16 @@
                     <div class="w-[220px] shrink-0">
                         <label class="block text-xs font-medium text-ink/70 mb-1">Nama <span class="text-danger">*</span></label>
                         <input type="text" name="name" id="tag-name-input" required value="{{ old('name') }}" placeholder="cth: PRESALE"
-                               class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
+                               class="h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     </div>
 
                     <div class="w-[150px] shrink-0">
                         <label class="block text-xs font-medium text-ink/70 mb-1">Slug <span class="text-ink/35">auto</span></label>
                         <input type="text" name="slug" id="tag-slug-input" value="{{ old('slug') }}" placeholder="presale"
-                               class="h-11 w-full rounded-lg border border-[#E5E7EB] bg-paper/30 px-3 font-mono text-xs text-ink">
+                               class="h-10 w-full rounded-lg border border-[#E5E7EB] bg-paper/30 px-3 font-mono text-xs text-ink">
                     </div>
 
-                    <button class="h-11 shrink-0 rounded-lg bg-[#4F46E5] px-5 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-[#4338CA]">
+                    <button class="h-10 shrink-0 rounded-lg bg-[#4F46E5] px-5 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-[#4338CA]">
                         + Tambah
                     </button>
                 </div>

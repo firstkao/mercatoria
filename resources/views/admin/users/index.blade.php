@@ -39,13 +39,13 @@
                 <div class="flex-1 min-w-[200px]">
                     <label class="block text-xs font-medium text-ink/70 mb-1">Kata Kunci</label>
                     <input type="text" name="q" value="{{ $q }}" placeholder="Cari nama / email / HP"
-                           class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                           class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                 </div>
-                <button class="h-11 shrink-0 rounded-lg bg-black px-5 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">
+                <button class="h-10 shrink-0 rounded-lg bg-black px-5 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">
                     <i class="bi bi-search me-1" style="font-size:0.85rem;"></i> Cari
                 </button>
                 @if($q)
-                    <a href="{{ route('office.users.index') }}" class="flex h-11 shrink-0 items-center rounded-lg border border-rule px-4 text-sm text-ink/60 transition-colors hover:border-ink hover:text-ink">
+                    <a href="{{ route('office.users.index') }}" class="flex h-10 shrink-0 items-center rounded-lg border border-rule px-4 text-sm text-ink/60 transition-colors hover:border-ink hover:text-ink">
                         <i class="bi bi-x-circle me-1" style="font-size:0.85rem;"></i> Reset
                     </a>
                 @endif

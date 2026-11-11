@@ -49,18 +49,18 @@
                     <div class="w-[140px] shrink-0">
                         <label class="mb-1 block text-xs font-medium text-ink/70">Kode <span class="text-danger">*</span></label>
                         <input type="text" name="code" required value="{{ old('code') }}" placeholder="cth: MERCH10"
-                               class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
+                               class="h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     </div>
 
                     <div class="w-[180px] shrink-0">
                         <label class="mb-1 block text-xs font-medium text-ink/70">Nama</label>
                         <input type="text" name="name" value="{{ old('name') }}" placeholder="cth: Diskon Merch 10rb"
-                               class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
+                               class="h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     </div>
 
                     <div class="w-[150px] shrink-0">
                         <label class="mb-1 block text-xs font-medium text-ink/70">Tipe</label>
-                        <select name="type" class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
+                        <select name="type" class="h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                             <option value="nominal" @selected(old('type', 'nominal') === 'nominal')>Nominal (Rp)</option>
                         </select>
                     </div>
@@ -68,32 +68,32 @@
                     <div class="w-[150px] shrink-0">
                         <label class="mb-1 block text-xs font-medium text-ink/70">Nominal (Rp) <span class="text-danger">*</span></label>
                         <input type="number" step="1" min="0" name="nominal" required value="{{ old('nominal') }}" placeholder="25000"
-                               class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
+                               class="h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     </div>
 
                     <div class="w-[150px] shrink-0">
                         <label class="mb-1 block text-xs font-medium text-ink/70">Min Belanja (Rp)</label>
                         <input type="number" step="1" min="0" name="min_belanja" value="{{ old('min_belanja', 0) }}" placeholder="0"
-                               class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
+                               class="h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     </div>
 
                     <div class="w-[120px] shrink-0">
                         <label class="mb-1 block text-xs font-medium text-ink/70">Masa (hari)</label>
                         <input type="number" step="1" min="1" max="3650" name="valid_days" value="{{ old('valid_days') }}" placeholder="Kosong = tanpa batas"
-                               class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
+                               class="h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     </div>
 
-                    <label class="flex h-11 shrink-0 items-center gap-2 text-sm text-ink/70">
+                    <label class="flex h-10 shrink-0 items-center gap-2 text-sm text-ink/70">
                         <input type="checkbox" name="is_active" value="1" checked class="h-4 w-4 rounded border-[#E5E7EB]" style="accent-color:#000">
                         Aktif
                     </label>
 
-                    <label class="flex h-11 shrink-0 items-center gap-2 text-sm text-ink/70">
+                    <label class="flex h-10 shrink-0 items-center gap-2 text-sm text-ink/70">
                         <input type="checkbox" name="is_public" value="1" @checked(old('is_public')) class="h-4 w-4 rounded border-[#E5E7EB]" style="accent-color:#000">
                         Bisa diklaim user
                     </label>
 
-                    <button class="h-11 shrink-0 rounded-lg bg-[#4F46E5] px-5 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-[#4338CA]">
+                    <button class="h-10 shrink-0 rounded-lg bg-[#4F46E5] px-5 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-[#4338CA]">
                         + Tambah
                     </button>
                 </div>
@@ -205,29 +205,29 @@
                 <div class="grid grid-cols-2 gap-4 px-5 py-4">
                     <div>
                         <label class="mb-1 block text-xs font-medium text-ink/70">Kode <span class="text-danger">*</span></label>
-                        <input type="text" name="code" required value="{{ $voucher->code }}" class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
+                        <input type="text" name="code" required value="{{ $voucher->code }}" class="h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-medium text-ink/70">Nama</label>
-                        <input type="text" name="name" value="{{ $voucher->name }}" class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
+                        <input type="text" name="name" value="{{ $voucher->name }}" class="h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-medium text-ink/70">Tipe</label>
-                        <select name="type" class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
+                        <select name="type" class="h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                             <option value="nominal" @selected($voucher->type === 'nominal')>Nominal (Rp)</option>
                         </select>
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-medium text-ink/70">Nominal (Rp) <span class="text-danger">*</span></label>
-                        <input type="number" step="1" min="0" name="nominal" required value="{{ format_rmb($voucher->nominal) }}" class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
+                        <input type="number" step="1" min="0" name="nominal" required value="{{ format_rmb($voucher->nominal) }}" class="h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-medium text-ink/70">Min Belanja (Rp)</label>
-                        <input type="number" step="1" min="0" name="min_belanja" value="{{ format_rmb($voucher->min_belanja) }}" class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
+                        <input type="number" step="1" min="0" name="min_belanja" value="{{ format_rmb($voucher->min_belanja) }}" class="h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-medium text-ink/70">Masa (hari)</label>
-                        <input type="number" step="1" min="1" max="3650" name="valid_days" value="{{ $voucher->valid_days }}" class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
+                        <input type="number" step="1" min="1" max="3650" name="valid_days" value="{{ $voucher->valid_days }}" class="h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     </div>
                 </div>
 
@@ -258,7 +258,7 @@
                 <div class="px-5 py-4">
                     <label class="mb-1 block text-xs font-medium text-ink/70">User ID <span class="text-danger">*</span></label>
                     <input type="number" step="1" min="1" name="user_id" required placeholder="ID user penerima"
-                           class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
+                           class="h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     <p class="mt-2 text-[10px] text-ink/40">
                         Voucher aktif selama {{ $voucher->valid_days ? $voucher->valid_days.' hari' : 'tanpa batas' }} setelah diterbitkan.
                     </p>

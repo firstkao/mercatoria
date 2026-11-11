@@ -74,12 +74,12 @@
                 <div class="w-[220px] shrink-0">
                     <label class="block text-xs font-medium text-ink/70 mb-1">Nama <span class="text-danger">*</span></label>
                     <input type="text" name="name" value="{{ old('name', $user->name) }}" required placeholder="Nama lengkap"
-                           class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                           class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                 </div>
                 <div class="w-[250px] shrink-0">
                     <label class="block text-xs font-medium text-ink/70 mb-1">Email <span class="text-danger">*</span></label>
                     <input type="email" name="email" value="{{ old('email', $user->email) }}" required placeholder="user@email.com"
-                           class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                           class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                 </div>
                 <div class="w-[200px] shrink-0">
                     <label class="block text-xs font-medium text-ink/70 mb-1">
@@ -91,22 +91,22 @@
                         @endif
                     </label>
                     <input type="password" name="password" {{ $user->exists ? '' : 'required' }} placeholder="••••••••"
-                           class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                           class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                 </div>
                 <div class="w-[150px] shrink-0">
                     <label class="block text-xs font-medium text-ink/70 mb-1">Role</label>
                     @if (! $user->exists)
-                        <select name="role" class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                        <select name="role" class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                             <option value="customer" @selected(old('role', 'customer') === 'customer')>Customer</option>
                         </select>
                     @elseif (auth()->user()->can('changeRole', $user))
-                        <select name="role" class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                        <select name="role" class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                             @foreach (['crush' => 'Crush', 'customer' => 'Customer', 'admin' => 'Admin', 'super_admin' => 'Super Admin'] as $value => $label)
                                 <option value="{{ $value }}" @selected(old('role', $user->role) === $value)>{{ $label }}</option>
                             @endforeach
                         </select>
                     @else
-                        <span class="inline-flex h-11 items-center rounded-full bg-[#9E9E9E] px-3 text-xs font-bold text-white">{{ \Illuminate\Support\Str::headline($user->role) }}</span>
+                        <span class="inline-flex h-10 items-center rounded-full bg-[#9E9E9E] px-3 text-xs font-bold text-white">{{ \Illuminate\Support\Str::headline($user->role) }}</span>
                     @endif
                 </div>
             </div>
@@ -120,23 +120,23 @@
                         <div class="w-[160px] shrink-0">
                             <label class="block text-xs font-medium text-ink/70 mb-1">Tanggal Lahir <span class="text-danger">*</span></label>
                             <input type="date" name="tgl_lahir" value="{{ old('tgl_lahir') }}" required
-                                   class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                                   class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                         </div>
                         <div class="w-[180px] shrink-0">
                             <label class="block text-xs font-medium text-ink/70 mb-1">No HP <span class="text-danger">*</span></label>
                             <input type="text" name="no_hp" value="{{ old('no_hp') }}" required placeholder="08xxxxxxxxxx"
                                    inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"
-                                   class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                                   class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                         </div>
                         <div class="w-[170px] shrink-0">
                             <label class="block text-xs font-medium text-ink/70 mb-1">Provinsi <span class="text-danger">*</span></label>
                             <input type="text" name="provinsi" value="{{ old('provinsi') }}" required placeholder="cth: DKI Jakarta"
-                                   class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                                   class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                         </div>
                         <div class="w-[170px] shrink-0">
                             <label class="block text-xs font-medium text-ink/70 mb-1">Kota <span class="text-danger">*</span></label>
                             <input type="text" name="kota" value="{{ old('kota') }}" required placeholder="cth: Jakarta Selatan"
-                                   class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                                   class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                         </div>
                     </div>
 
@@ -144,13 +144,13 @@
                         <div class="w-[170px] shrink-0">
                             <label class="block text-xs font-medium text-ink/70 mb-1">Kecamatan <span class="text-danger">*</span></label>
                             <input type="text" name="kecamatan" value="{{ old('kecamatan') }}" required placeholder="cth: Tebet"
-                                   class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                                   class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                         </div>
                         <div class="w-[130px] shrink-0">
                             <label class="block text-xs font-medium text-ink/70 mb-1">Kode Pos <span class="text-danger">*</span></label>
                             <input type="text" name="kode_pos" value="{{ old('kode_pos') }}" required placeholder="12xxx"
                                    inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"
-                                   class="h-11 w-full rounded-lg border border-rule px-3 text-sm text-ink">
+                                   class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                         </div>
                         <div class="flex-1 min-w-[200px]">
                             <label class="block text-xs font-medium text-ink/70 mb-1">Alamat <span class="text-danger">*</span></label>
@@ -164,13 +164,13 @@
 
             <div class="mt-5 border-t border-rule pt-4">
                 <button type="submit"
-                        class="h-11 rounded-lg bg-black px-6 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">
+                        class="h-10 rounded-lg bg-black px-6 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">
                     <i class="bi bi-check-lg me-1" style="font-size:0.85rem;"></i>
                     {{ $user->exists ? 'Simpan Perubahan' : 'Simpan User' }}
                 </button>
                 @if ($user->exists)
                     <a href="{{ route('office.users.index') }}"
-                       class="ml-2 inline-flex h-11 items-center rounded-lg border border-rule px-5 text-sm font-semibold text-ink/70 transition-colors hover:border-ink hover:text-ink">
+                       class="ml-2 inline-flex h-10 items-center rounded-lg border border-rule px-5 text-sm font-semibold text-ink/70 transition-colors hover:border-ink hover:text-ink">
                         Batal
                     </a>
                 @endif

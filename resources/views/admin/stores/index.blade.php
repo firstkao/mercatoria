@@ -49,7 +49,7 @@
                     <div class="w-[220px] shrink-0">
                         <label class="block text-xs font-medium text-ink/70 mb-1">Nama <span class="text-danger">*</span></label>
                         <input type="text" name="name" required value="{{ old('name') }}" placeholder="cth: Official Store"
-                               class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
+                               class="h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     </div>
 
                     <div class="w-[180px] shrink-0">
@@ -57,16 +57,16 @@
                         <input type="text" name="min_belanja_rmb" required value="{{ old('min_belanja_rmb') }}" placeholder="100"
                                inputmode="numeric" pattern="[0-9]*"
                                oninput="this.value=this.value.replace(/[^0-9]/g,'')"
-                               class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
+                               class="h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     </div>
 
                     <div class="w-[170px] shrink-0">
                         <label class="block text-xs font-medium text-ink/70 mb-1">Ongkir Lokal (RMB) <span class="text-danger">*</span></label>
                         <input type="number" name="ongkir_rmb" required min="0" step="0.01" value="{{ old('ongkir_rmb', '0') }}" placeholder="7"
-                               class="h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
+                               class="h-10 w-full rounded-lg border border-[#E5E7EB] px-3 text-sm text-ink">
                     </div>
 
-                    <button class="h-11 shrink-0 rounded-lg bg-[#4F46E5] px-5 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-[#4338CA]">
+                    <button class="h-10 shrink-0 rounded-lg bg-[#4F46E5] px-5 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-[#4338CA]">
                         + Tambah
                     </button>
                 </div>

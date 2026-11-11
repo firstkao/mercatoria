@@ -20,6 +20,19 @@
         table tbody tr[data-row]:hover td { background: transparent; }
         table.data-table tbody tr:hover { background: #F9FAFB; }
 
+        /* ── Form style global ── */
+        input[type="checkbox"], input[type="radio"] { accent-color: #4F46E5; }
+        input[type="text"], input[type="number"], input[type="email"], input[type="password"],
+        input[type="date"], select, textarea {
+            border-color: #E5E7EB;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, input[type="email"]:focus,
+        input[type="password"]:focus, input[type="date"]:focus, select:focus, textarea:focus {
+            border-color: #4F46E5;
+            box-shadow: 0 0 0 2px rgba(79,70,229,0.15);
+            outline: none;
+        }
+
         .nav-link-active {
             background: #4F46E5 !important;
             color: #fff !important;
