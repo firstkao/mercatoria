@@ -5,12 +5,12 @@
 @section('content')
 @php
     $productTags = old('tags', $product->exists ? $product->tags->pluck('id')->all() : []);
-    $orderCount = $product->exists ? $product->ordersCount() : 0;
     $developerList = $developers ?? [];
     $currentType = old('type', $product->type ?: 'single');
     $isSplitBox = $product->exists && $product->is_split_box;
     $isPublished = $product->exists && $product->is_active;
     $attrCount = $product->exists ? $product->attributes->count() : 0;
+    $hasSplitBoxAttr = $product->exists && $product->attributes->contains(fn ($a) => in_array(strtolower(trim($a->name)), ['random', 'set']));
     $weightRequired = (int) setting('default_weight_gram', 0) <= 0;
 @endphp
 
@@ -148,9 +148,6 @@
 
 <div class="pf-wrap pf">
 
-    @if (session('status'))
-        <div class="pf-flash">{{ session('status') }}</div>
-    @endif
     @if ($errors->any())
         <div class="pf-flash is-error">
             @foreach ($errors->all() as $error)<div>{{ $error }}</div>@endforeach
@@ -432,6 +429,36 @@
                         </div>
                     </div>
 
+                    @if ($product->exists)
+                        <div class="pf-side-sec" style="background:#fafafa">
+                            <p class="pf-side-label">Aksi Lain</p>
+                            <div style="display:flex;flex-direction:column;gap:8px">
+                                <button type="submit" form="form-duplicate" class="pf-btn is-sm is-block">Duplikat Produk</button>
+                                <button type="button" onclick="if(confirm('Hapus permanen produk ini?')) document.getElementById('form-delete').submit()" class="pf-btn is-danger is-sm is-block">Hapus Permanen</button>
+                            </div>
+                        </div>
+
+                        @if ($isSplitBox || $hasSplitBoxAttr)
+                            <div class="pf-side-sec" style="background:#fafafa">
+                                <p class="pf-side-label">Split Box</p>
+                                @if ($isSplitBox)
+                                    <span class="pf-chip is-on">Aktif</span>
+                                    @if ($product->parent_id)
+                                        <a href="{{ route('office.products.edit', $product->parent_id) }}" class="pf-btn is-block" style="margin-top:8px">Lihat Produk Asli</a>
+                                    @endif
+                                @else
+                                    <button type="button" onclick="document.getElementById('form-split-box').style.display='block';this.style.display='none'" class="pf-btn is-block">Buat Split Box</button>
+                                    <form id="form-split-box" method="POST" action="{{ route('office.products.split-clone', $product) }}" style="display:none;margin-top:8px;display:flex;flex-direction:column;gap:8px">
+                                        @csrf
+                                        <input type="text" name="split_name" value="{{ $product->name }} (Split Box)" required class="pf-input" placeholder="Nama split box">
+                                        <input type="number" step="0.01" min="0" name="split_price_rmb" required class="pf-input" placeholder="Harga RMB per slot">
+                                        <button type="submit" class="pf-btn is-sm">Buat Sekarang</button>
+                                    </form>
+                                @endif
+                            </div>
+                        @endif
+                    @endif
+
                     <div class="pf-side-sec">
                         <p class="pf-side-label">Kategori</p>
                         <select name="merch_category_id" class="pf-select">
@@ -499,30 +526,6 @@
                             <input type="date" name="discount_end" value="{{ old('discount_end', $product->discount_end?->toDateString()) }}" class="pf-input" style="font-size:12px">
                         </div>
                     </div>
-                    @if ($product->exists)
-                        <div class="pf-side-sec">
-                            <p class="pf-side-label">Order</p>
-                            <p style="margin:0;font-size:24px;line-height:30px;font-weight:500;color:#26222f">{{ $orderCount }}</p>
-                        </div>
-                        <div class="pf-side-sec">
-                            <p class="pf-side-label">Split Box</p>
-                            @if (! $product->is_split_box)
-                                <a href="#split-box-manager" class="pf-btn is-block">Kelola Split Box</a>
-                            @else
-                                <span class="pf-chip is-on">Aktif</span>
-                                @if ($product->parent_id)
-                                    <a href="{{ route('office.products.edit', $product->parent_id) }}" class="pf-btn is-block" style="margin-top:8px">Lihat Produk Asli</a>
-                                @endif
-                            @endif
-                        </div>
-                        <div class="pf-side-sec" style="background:#fafafa">
-                            <p class="pf-side-label">Aksi Lain</p>
-                            <div style="display:flex;flex-direction:column;gap:8px">
-                                <button type="submit" form="form-duplicate" class="pf-btn is-sm is-block">Duplikat Produk</button>
-                                <button type="button" onclick="if(confirm('Hapus permanen produk ini?')) document.getElementById('form-delete').submit()" class="pf-btn is-danger is-sm is-block">Hapus Permanen</button>
-                            </div>
-                        </div>
-                    @endif
                 </div>
             </aside>
         </div>
@@ -533,9 +536,6 @@
         <form id="form-delete" method="POST" action="{{ route('office.products.destroy', $product) }}" style="display:none">
             @csrf @method('DELETE')
         </form>
-        <div id="split-box-manager" style="margin-top:4px">
-            <livewire:split-box-manager :product="$product" />
-        </div>
     @endif
 </div>
 
