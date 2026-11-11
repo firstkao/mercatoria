@@ -1,3 +1,25 @@
+@php
+    $accent = setting('doc_accent_color', '#141B22');
+    $brandName = setting('doc_brand_name', 'MERCATORIA');
+    $emailCs = setting('doc_email_cs', 'info@mercatoria.id');
+    $whatsapp = setting('doc_whatsapp', '');
+    $tagline = setting('doc_invoice_tagline', 'Invoice = Bukti Pembayaran');
+    $footerText = setting('doc_footer_text', 'Terima kasih telah berbelanja di Mercatoria. Dengan melanjutkan transaksi Anda menyetujui Syarat & Ketentuan yang berlaku di mercatoria.id.');
+    $watermarkText = setting('doc_watermark_text', 'MERCATORIA');
+    $logoPath = setting('doc_logo_path', '');
+    $logoData = '';
+    if ($logoPath && str_starts_with($logoPath, 'documents/') && is_file(storage_path('app/private/'.$logoPath))) {
+        $logoData = 'data:'.(mime_content_type(storage_path('app/private/'.$logoPath)) ?: 'image/png').';base64,'.base64_encode((string) file_get_contents(storage_path('app/private/'.$logoPath)));
+    }
+    $contactParts = ['mercatoria.id'];
+    if ($emailCs !== '') {
+        $contactParts[] = 'CS: '.$emailCs;
+    }
+    if ($whatsapp !== '') {
+        $contactParts[] = 'WA: '.$whatsapp;
+    }
+    $contactLine = implode(' · ', $contactParts);
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -10,15 +32,16 @@
             position: fixed; top: 45%; left: 15%; transform: rotate(-30deg);
             font-size: 64px; color: rgba(0, 0, 0, 0.06); font-weight: 700; letter-spacing: 8px;
         }
-        .header { border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 14px; }
-        .brand { font-size: 18px; font-weight: 700; letter-spacing: 2px; color: #000; }
+        .header { border-bottom: 2px solid {{ $accent }}; padding-bottom: 10px; margin-bottom: 14px; }
+        .brand { font-size: 18px; font-weight: 700; letter-spacing: 2px; color: {{ $accent }}; }
+        .brand img { max-height: 36px; }
         .meta { margin-top: 4px; color: #555; line-height: 1.5; }
-        h1 { font-size: 14px; margin: 0 0 2px; color: #000; }
+        h1 { font-size: 14px; margin: 0 0 2px; color: {{ $accent }}; }
         .no { font-size: 13px; font-weight: 700; letter-spacing: 1px; color: #000; }
         table.items { width: 100%; border-collapse: collapse; margin-top: 12px; background: #fff; }
         table.items th {
             background: #fff; text-align: left; padding: 6px 8px; border: 1px solid #e1e1e1;
-            font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #333;
+            font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: {{ $accent }};
         }
         table.items td { padding: 6px 8px; border: 1px solid #e1e1e1; color: #333; }
         .var { color: #888; }
@@ -26,7 +49,7 @@
         .totals td { padding: 3px 6px; color: #333; }
         .totals td.r { text-align: right; }
         .totals .muted, .totals .muted td { color: #555; }
-        .grand td { font-weight: 700; color: #000; border-top: 1px solid #000; }
+        .grand td { font-weight: 700; color: {{ $accent }}; border-top: 1px solid {{ $accent }}; }
         .note { margin-top: 12px; padding: 8px; background: #f7f7f7; color: #555; }
         .note strong { color: #000; }
         .footer { margin-top: 24px; padding-top: 8px; border-top: 1px solid #e1e1e1; color: #888; font-size: 9px; }
@@ -34,14 +57,20 @@
 </head>
 <body>
     @if ((bool) setting('invoice_watermark_enabled', true))
-        <div class="watermark">MERCATORIA</div>
+        <div class="watermark">{{ $watermarkText }}</div>
     @endif
 
     <div class="header">
-        <div class="brand">MERCATORIA</div>
+        <div class="brand">
+            @if ($logoData)
+                <img src="{{ $logoData }}" alt="{{ $brandName }}">
+            @else
+                {{ $brandName }}
+            @endif
+        </div>
         <div class="meta">
-            mercatoria.id · CS: info@mercatoria.id<br>
-            Invoice = Bukti Pembayaran
+            {{ $contactLine }}<br>
+            {{ $tagline }}
         </div>
     </div>
 
@@ -98,7 +127,7 @@
     @endif
 
     <div class="footer">
-        Terima kasih telah berbelanja di Mercatoria. Dengan melanjutkan transaksi Anda menyetujui Syarat &amp; Ketentuan yang berlaku di mercatoria.id.
+        {{ $footerText }}
     </div>
 </body>
 </html>
