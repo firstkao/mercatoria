@@ -11,7 +11,7 @@ class PaymentController extends Controller
     public function index(): View
     {
         return view('admin.payments.index', [
-            'payments' => Payment::with('order.user')->orderByDesc('id')->paginate(30),
+            'payments' => Payment::with('order.user', 'order.items.snapshot')->orderByDesc('id')->paginate(30),
         ]);
     }
 }
