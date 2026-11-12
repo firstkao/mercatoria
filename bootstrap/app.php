@@ -5,6 +5,7 @@ use App\Http\Middleware\DetectBotCrawler;
 use App\Http\Middleware\EnforceIpBlacklist;
 use App\Http\Middleware\EnsureCheckoutReady;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\LogUserActivity;          // ← tambah ini
 use App\Http\Middleware\ProtectImages;
 use App\Http\Middleware\RejectHoneypot;
 use App\Http\Middleware\TrackVisitor;
@@ -37,6 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
             EnforceIpBlacklist::class,
             TrackVisitor::class,
             ProtectImages::class,
+            LogUserActivity::class,               // ← tambah ini
         ]);
 
         // EnforceIpBlacklist harus jalan SEBELUM auth (guest kena blokir IP
@@ -62,6 +64,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'honeypot' => RejectHoneypot::class,
             'turnstile' => VerifyTurnstile::class,
             'checkout.ready' => EnsureCheckoutReady::class,
+            'log.activity' => LogUserActivity::class,   // ← opsional, kalau mau pakai manual
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

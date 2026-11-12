@@ -4,15 +4,12 @@
 
 @section('content')
 @php
-    // ── Tentukan tab aktif dari ROUTE NAME, bukan query param ──
     $routeName = request()->route()->getName();
     $currentTab = match(true) {
         str_contains($routeName, 'activity') => 'activity-logs',
         str_contains($routeName, 'auth')     => 'auth-logs',
         default                              => 'admin-logs',
     };
-
-    // ── Route mapping untuk navigasi + reset filter ──
     $tabRoutes = [
         'activity-logs' => 'office.activity-logs',
         'auth-logs'     => 'office.auth-logs',
@@ -20,7 +17,6 @@
     ];
     $currentRoute = $tabRoutes[$currentTab] ?? 'office.admin-logs';
 
-    // ── Mapping field → label manusia ──
     $fieldLabels = [
         'name' => 'Nama', 'email' => 'Email', 'slug' => 'Slug',
         'is_active' => 'Status', 'price' => 'Harga', 'price_rmb' => 'Harga RMB',
@@ -59,33 +55,31 @@
         'keywords' => 'Keyword', 'priority' => 'Prioritas',
     ];
 
-    // ── Mapping aksi → label + warna ──
     $actionLabels = [
-        'create'       => ['label' => 'Tambah',         'color' => 'green'],
-        'store'        => ['label' => 'Tambah',         'color' => 'green'],
-        'update'       => ['label' => 'Ubah',           'color' => 'amber'],
-        'edit'         => ['label' => 'Ubah',           'color' => 'amber'],
-        'delete'       => ['label' => 'Hapus',          'color' => 'red'],
-        'destroy'      => ['label' => 'Hapus',          'color' => 'red'],
-        'bulk_update'  => ['label' => 'Ubah Massal',    'color' => 'amber'],
-        'bulk_delete'  => ['label' => 'Hapus Massal',   'color' => 'red'],
-        'login'        => ['label' => 'Masuk',          'color' => 'green'],
-        'login_failed' => ['label' => 'Gagal Masuk',    'color' => 'red'],
-        'logout'       => ['label' => 'Keluar',         'color' => 'gray'],
+        'create' => ['label' => 'Tambah', 'color' => 'green'],
+        'store' => ['label' => 'Tambah', 'color' => 'green'],
+        'update' => ['label' => 'Ubah', 'color' => 'amber'],
+        'edit' => ['label' => 'Ubah', 'color' => 'amber'],
+        'delete' => ['label' => 'Hapus', 'color' => 'red'],
+        'destroy' => ['label' => 'Hapus', 'color' => 'red'],
+        'bulk_update' => ['label' => 'Ubah Massal', 'color' => 'amber'],
+        'bulk_delete' => ['label' => 'Hapus Massal', 'color' => 'red'],
+        'login' => ['label' => 'Masuk', 'color' => 'green'],
+        'login_failed' => ['label' => 'Gagal Masuk', 'color' => 'red'],
+        'logout' => ['label' => 'Keluar', 'color' => 'gray'],
         'force_delete' => ['label' => 'Hapus Permanen', 'color' => 'red'],
-        'issue'        => ['label' => 'Terbitkan',      'color' => 'green'],
-        'revoke'       => ['label' => 'Cabut',          'color' => 'red'],
+        'issue' => ['label' => 'Terbitkan', 'color' => 'green'],
+        'revoke' => ['label' => 'Cabut', 'color' => 'red'],
     ];
 
     $colorMap = [
-        'green' => 'bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9]',
-        'red'   => 'bg-[#FDECEA] text-[#9E2B25] border-[#F5C6C2]',
-        'amber' => 'bg-[#FFF8E1] text-[#8D6E00] border-[#F5E6A3]',
-        'blue'  => 'bg-[#E8F0FE] text-[#1A56A8] border-[#C5D9F7]',
-        'gray'  => 'bg-[#F5F2EC] text-[#57534E] border-[#D8D2C4]',
+        'green' => 'background:#E8F5E9;color:#2E7D32;border-color:#C8E6C9;',
+        'red'   => 'background:#FDECEA;color:#9E2B25;border-color:#F5C6C2;',
+        'amber' => 'background:#FFF8E1;color:#8D6E00;border-color:#F5E6A3;',
+        'blue'  => 'background:#E8F0FE;color:#1A56A8;border-color:#C5D9F7;',
+        'gray'  => 'background:#F5F2EC;color:#57534E;border-color:#D8D2C4;',
     ];
 
-        // ── Format value → teks manusia ──
     $fmtVal = function ($v) {
         if (is_bool($v)) return $v ? 'Aktif' : 'Nonaktif';
         if (is_null($v)) return '—';
@@ -93,7 +87,6 @@
         return (string) $v;
     };
 
-    // ── Format diff → perbandingan manusia ──
     $fmtDiff = function ($old, $new) use ($fieldLabels, $fmtVal) {
         if (is_null($old) && is_null($new)) return ['old' => '', 'new' => '', 'type' => 'none'];
         if (is_null($old)) return ['old' => '', 'new' => 'Data baru dibuat', 'type' => 'created'];
@@ -114,223 +107,179 @@
         ];
     };
 
-    // ── Model label → nama manusia ──
     $modelLabels = [
-        'Game'           => 'Game',          'Developer'      => 'Developer',
-        'Store'          => 'Store',         'Product'        => 'Produk',
-        'Setting'        => 'Pengaturan',    'Page'           => 'Halaman CMS',
-        'Tag'            => 'Tag',           'PaymentMethod'  => 'Metode Bayar',
-        'User'           => 'User',          'Order'          => 'Pesanan',
-        'Voucher'        => 'Voucher',       'MerchCategory'  => 'Kategori Merch',
-        'EmailTemplate'  => 'Template Email','HeroSlide'      => 'Hero Slide',
-        'Spammer'        => 'Spammer',       'Refund'         => 'Refund',
+        'Game' => 'Game', 'Developer' => 'Developer',
+        'Store' => 'Store', 'Product' => 'Produk',
+        'Setting' => 'Pengaturan', 'Page' => 'Halaman CMS',
+        'Tag' => 'Tag', 'PaymentMethod' => 'Metode Bayar',
+        'User' => 'User', 'Order' => 'Pesanan',
+        'Voucher' => 'Voucher', 'MerchCategory' => 'Kategori Merch',
+        'EmailTemplate' => 'Template Email', 'HeroSlide' => 'Hero Slide',
+        'Spammer' => 'Spammer', 'Refund' => 'Refund',
     ];
 @endphp
 
-{{-- Header --}}
-<div class="flex items-end justify-between">
-    <div>
-        <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-ink/45">Keamanan</p>
-        <h1 class="mt-2 font-display text-[1.5rem] font-semibold text-ink">Log Sistem</h1>
-        <p class="mt-1 text-sm text-ink/55">Retensi otomatis 30 hari &mdash; Cron 03:00 WIB</p>
-    </div>
-    @if(Route::has('office.logs.export'))
-        <a href="{{ route('office.logs.export', ['tab' => $currentTab]) }}"
-           class="rounded-lg border border-rule bg-white px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper">
-            <i class="bi bi-download me-1.5" style="font-size:0.85rem;"></i> Export CSV
-        </a>
-    @endif
-</div>
+<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
 
-{{-- Tab Menu: Activity / Auth / Admin --}}
-<div class="mt-5 flex gap-1 rounded-lg border border-rule bg-white p-1">
-    @if(Route::has('office.activity-logs'))
-        <a href="{{ route('office.activity-logs') }}"
-           class="flex-1 rounded-md px-4 py-2 text-center text-sm font-medium transition-colors
-                  {{ $currentTab === 'activity-logs' ? 'bg-ink text-white' : 'text-ink/65 hover:bg-paper' }}">
-            <i class="bi bi-activity me-1.5" style="font-size:0.85rem;"></i> Activity Log
-        </a>
-    @endif
-    @if(Route::has('office.auth-logs'))
-        <a href="{{ route('office.auth-logs') }}"
-           class="flex-1 rounded-md px-4 py-2 text-center text-sm font-medium transition-colors
-                  {{ $currentTab === 'auth-logs' ? 'bg-ink text-white' : 'text-ink/65 hover:bg-paper' }}">
-            <i class="bi bi-shield-lock me-1.5" style="font-size:0.85rem;"></i> Auth Log
-        </a>
-    @endif
-    @if(Route::has('office.admin-logs'))
-        <a href="{{ route('office.admin-logs') }}"
-           class="flex-1 rounded-md px-4 py-2 text-center text-sm font-medium transition-colors
-                  {{ $currentTab === 'admin-logs' ? 'bg-ink text-white' : 'text-ink/65 hover:bg-paper' }}">
-            <i class="bi bi-person-gear me-1.5" style="font-size:0.85rem;"></i> Admin Log
-        </a>
-    @endif
-</div>
-
-{{-- Filter Bar --}}
-<div class="mt-4 flex flex-wrap items-center gap-2">
-    <form method="GET" action="{{ route($currentRoute) }}" class="flex flex-1 flex-wrap items-center gap-2">
-        <input type="text" name="search" value="{{ request('search') }}"
-               placeholder="Cari user / IP / aksi..."
-               class="w-64 rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink placeholder-ink/35 focus:outline-none focus:ring-2 focus:ring-accent/45">
-
-        <select name="action"
-                class="rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/45">
-            <option value="">Semua Aksi</option>
-            @foreach ($actionLabels as $key => $a)
-                <option value="{{ $key }}" {{ request('action') === $key ? 'selected' : '' }}>{{ $a['label'] }}</option>
-            @endforeach
-        </select>
-
-        <select name="date"
-                class="rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/45">
-            <option value="">Semua Waktu</option>
-            <option value="today" {{ request('date') === 'today' ? 'selected' : '' }}>Hari Ini</option>
-            <option value="week"  {{ request('date') === 'week'  ? 'selected' : '' }}>7 Hari</option>
-            <option value="month" {{ request('date') === 'month' ? 'selected' : '' }}>30 Hari</option>
-        </select>
-
-        <button type="submit"
-                class="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-ink/85">
-            <i class="bi bi-funnel me-1" style="font-size:0.85rem;"></i> Filter
-        </button>
-
-        @if(request()->hasAny(['search', 'action', 'date']))
-            <a href="{{ route($currentRoute) }}"
-               class="rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink/60 transition-colors hover:bg-paper hover:text-ink">
-                <i class="bi bi-x-circle me-1"></i> Reset
+    {{-- Header --}}
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
+        <div>
+            <h1 style="margin:0; font-size:24px; font-weight:700; color:#111827;">Log Sistem</h1>
+            <p style="margin:4px 0 0; font-size:14px; color:#6B7280;">Retensi otomatis 30 hari — Cron 03:00 WIB</p>
+        </div>
+        @if(Route::has('office.logs.export'))
+            <a href="{{ route('office.logs.export', ['tab' => $currentTab]) }}"
+               style="display:inline-flex; align-items:center; gap:8px; background:#111827; color:#fff; padding:10px 16px; border-radius:12px; font-size:14px; font-weight:600; text-decoration:none;">
+                <i class="bi bi-download"></i> Export CSV
             </a>
         @endif
-    </form>
-</div>
-
-{{-- Tabel --}}
-<div class="mt-4 overflow-x-auto rounded-xl border border-rule bg-white">
-    <table class="w-full text-sm">
-        <thead>
-            <tr class="border-b border-rule bg-paper">
-                <th class="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Waktu (WIB)</th>
-                <th class="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Admin</th>
-                <th class="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Aksi</th>
-                <th class="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Model</th>
-                <th class="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Keterangan</th>
-                <th class="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-ink/55">Perubahan</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-rule/50">
-            @forelse ($logs as $log)
-                @php
-                    $action = $actionLabels[$log->action] ?? [
-                        'label' => ucwords(str_replace(['_', '-'], ' ', $log->action)),
-                        'color' => 'gray',
-                    ];
-                    $color      = $colorMap[$action['color']];
-                    $diff       = $fmtDiff($log->old_value, $log->new_value);
-                    $modelLabel = $modelLabels[$log->model] ?? $log->model;
-                    $isFailed   = str_contains($log->action, 'failed') || str_contains($log->description ?? '', 'gagal');
-                @endphp
-                <tr class="transition-colors {{ $isFailed ? 'bg-red-50/50' : '' }} hover:bg-paper/60">
-                    {{-- Waktu --}}
-                    <td class="whitespace-nowrap px-5 py-4">
-                        <p class="text-xs font-medium text-ink">
-                            {{ $log->created_at->translatedFormat('d M Y') }}
-                        </p>
-                        <p class="font-mono text-[11px] text-ink/45">
-                            {{ $log->created_at->format('H:i') }} WIB
-                        </p>
-                    </td>
-
-                    {{-- Admin --}}
-                    <td class="px-5 py-4">
-                        @if($log->admin ?? null)
-                            <p class="text-sm font-medium text-ink">{{ $log->admin->name }}</p>
-                            <p class="text-xs text-ink/45">{{ $log->admin->email }}</p>
-                        @else
-                            <span class="font-mono text-xs text-ink/35">&mdash;</span>
-                        @endif
-                    </td>
-
-                    {{-- Aksi --}}
-                    <td class="px-5 py-4">
-                        <span class="inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium {{ $color }}">
-                            {{ $action['label'] }}
-                        </span>
-                    </td>
-
-                    {{-- Model --}}
-                    <td class="whitespace-nowrap px-5 py-4">
-                        <span class="text-sm text-ink">{{ $modelLabel }}</span>
-                        @if($log->model_id)
-                            <span class="ms-1 font-mono text-[11px] text-ink/40">#{{ $log->model_id }}</span>
-                        @endif
-                    </td>
-
-                    {{-- Keterangan --}}
-                    <td class="px-5 py-4 text-sm text-ink/70">
-                        {{ $log->description ?? '—' }}
-                    </td>
-
-                    {{-- Perubahan (Old → New) --}}
-                    <td class="px-5 py-4">
-                        @if ($diff['type'] === 'created')
-                            <span class="inline-flex items-center gap-1 text-xs font-medium text-green-700">
-                                <i class="bi bi-plus-circle" style="font-size:0.75rem;"></i>
-                                Data baru dibuat
-                            </span>
-                        @elseif ($diff['type'] === 'deleted')
-                            <span class="inline-flex items-center gap-1 text-xs font-medium text-red-600">
-                                <i class="bi bi-trash3" style="font-size:0.75rem;"></i>
-                                Data dihapus
-                            </span>
-                        @elseif ($diff['type'] === 'changed')
-                            <div class="space-y-1">
-                                <div class="flex items-start gap-1.5">
-                                    <span class="mt-0.5 inline-block rounded border border-red-200 bg-red-50 px-1.5 py-0.5 font-mono text-[10px] text-red-600">
-                                        {{ \Illuminate\Support\Str::limit($diff['old'], 100) }}
-                                    </span>
-                                    <i class="bi bi-arrow-right mt-1 text-ink/35" style="font-size:0.75rem;"></i>
-                                    <span class="mt-0.5 inline-block rounded border border-green-200 bg-green-50 px-1.5 py-0.5 font-mono text-[10px] text-green-700">
-                                        {{ \Illuminate\Support\Str::limit($diff['new'], 100) }}
-                                    </span>
-                                </div>
-                                @if(strlen($diff['old']) > 100 || strlen($diff['new']) > 100)
-                                    <button type="button"
-                                            onclick="this.nextElementSibling.classList.toggle('hidden'); this.classList.toggle('hidden')"
-                                            class="text-[11px] text-accent hover:underline">
-                                        Lihat selengkapnya &rarr;
-                                    </button>
-                                    <div class="hidden space-y-1 rounded border border-rule bg-paper p-2">
-                                        <p class="font-mono text-[10px] text-red-600">{{ $diff['old'] }}</p>
-                                        <p class="font-mono text-[10px] text-green-700">{{ $diff['new'] }}</p>
-                                    </div>
-                                @endif
-                            </div>
-                        @else
-                            <span class="text-xs text-ink/25">&mdash;</span>
-                        @endif
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="6" class="px-4 py-12 text-center">
-                        <i class="bi bi-journal-text text-ink/20" style="font-size:2.5rem;"></i>
-                        <p class="mt-3 text-sm text-ink/45">Belum ada log tercatat.</p>
-                        @if(request()->hasAny(['search', 'action', 'date']))
-                            <a href="{{ route($currentRoute) }}" class="mt-2 inline-block text-sm text-accent hover:underline">
-                                Reset filter
-                            </a>
-                        @endif
-                    </td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
-</div>
-
-{{-- Pagination --}}
-@if($logs->hasPages())
-    <div class="mt-5">
-        {{ $logs->links() }}
     </div>
-@endif
+
+    {{-- Tabs --}}
+    <div style="display:flex; gap:4px; background:#fff; border:1px solid #F3F4F6; border-radius:12px; padding:4px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+        @if(Route::has('office.activity-logs'))
+            <a href="{{ route('office.activity-logs') }}"
+               style="flex:1; text-align:center; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:500; text-decoration:none; {{ $currentTab === 'activity-logs' ? 'background:#111827; color:#fff;' : 'color:#6B7280;' }}">
+                <i class="bi bi-activity"></i> Activity Log
+            </a>
+        @endif
+        @if(Route::has('office.auth-logs'))
+            <a href="{{ route('office.auth-logs') }}"
+               style="flex:1; text-align:center; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:500; text-decoration:none; {{ $currentTab === 'auth-logs' ? 'background:#111827; color:#fff;' : 'color:#6B7280;' }}">
+                <i class="bi bi-shield-lock"></i> Auth Log
+            </a>
+        @endif
+        @if(Route::has('office.admin-logs'))
+            <a href="{{ route('office.admin-logs') }}"
+               style="flex:1; text-align:center; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:500; text-decoration:none; {{ $currentTab === 'admin-logs' ? 'background:#111827; color:#fff;' : 'color:#6B7280;' }}">
+                <i class="bi bi-person-gear"></i> Admin Log
+            </a>
+        @endif
+    </div>
+
+    {{-- Filter --}}
+    <form method="GET" action="{{ route($currentRoute) }}" style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari admin / aksi / model..."
+                   style="border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; width:220px;">
+
+            <select name="action" style="border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
+                <option value="">Semua Aksi</option>
+                @foreach ($actionLabels as $key => $a)
+                    <option value="{{ $key }}" {{ request('action') === $key ? 'selected' : '' }}>{{ $a['label'] }}</option>
+                @endforeach
+            </select>
+
+            <select name="date" style="border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
+                <option value="">Semua Waktu</option>
+                <option value="today" {{ request('date') === 'today' ? 'selected' : '' }}>Hari Ini</option>
+                <option value="week" {{ request('date') === 'week' ? 'selected' : '' }}>7 Hari</option>
+                <option value="month" {{ request('date') === 'month' ? 'selected' : '' }}>30 Hari</option>
+            </select>
+
+            <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:600; cursor:pointer;">
+                Filter
+            </button>
+
+            @if(request()->hasAny(['search', 'action', 'date']))
+                <a href="{{ route($currentRoute) }}" style="border:1px solid #E5E7EB; background:#fff; color:#374151; border-radius:8px; padding:8px 16px; font-size:14px; text-decoration:none;">
+                    Reset
+                </a>
+            @endif
+        </div>
+    </form>
+
+    {{-- Tabel --}}
+    <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+        <div style="overflow-x:auto;">
+            <table style="width:100%; font-size:14px; border-collapse:collapse;">
+                <thead>
+                    <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Waktu</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Admin</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Aksi</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Model</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Keterangan</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Perubahan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($logs as $log)
+                        @php
+                            $action = $actionLabels[$log->action] ?? [
+                                'label' => ucwords(str_replace(['_', '-'], ' ', $log->action)),
+                                'color' => 'gray',
+                            ];
+                            $badgeStyle = $colorMap[$action['color']] ?? $colorMap['gray'];
+                            $diff = $fmtDiff($log->old_value, $log->new_value);
+                            $modelLabel = $modelLabels[$log->model] ?? $log->model;
+                            $isFailed = str_contains($log->action, 'failed') || str_contains($log->description ?? '', 'gagal');
+                        @endphp
+                        <tr style="border-bottom:1px solid #F3F4F6; {{ $isFailed ? 'background:#FEF2F2;' : '' }}">
+                            <td style="padding:12px 16px; white-space:nowrap;">
+                                <div style="font-weight:500; color:#111827;">{{ $log->created_at->translatedFormat('d M Y') }}</div>
+                                <div style="font-size:12px; color:#9CA3AF;">{{ $log->created_at->format('H:i') }} WIB</div>
+                            </td>
+                            <td style="padding:12px 16px;">
+                                @if($log->admin ?? null)
+                                    <div style="font-weight:500; color:#111827;">{{ $log->admin->name }}</div>
+                                    <div style="font-size:12px; color:#9CA3AF;">{{ $log->admin->email }}</div>
+                                @else
+                                    <span style="font-size:12px; color:#9CA3AF;">—</span>
+                                @endif
+                            </td>
+                            <td style="padding:12px 16px;">
+                                <span style="display:inline-flex; align-items:center; border:1px solid; border-radius:9999px; padding:4px 10px; font-size:12px; font-weight:500; {{ $badgeStyle }}">
+                                    {{ $action['label'] }}
+                                </span>
+                            </td>
+                            <td style="padding:12px 16px; white-space:nowrap;">
+                                <span style="color:#111827;">{{ $modelLabel }}</span>
+                                @if($log->model_id)
+                                    <span style="margin-left:4px; font-size:12px; color:#9CA3AF;">#{{ $log->model_id }}</span>
+                                @endif
+                            </td>
+                            <td style="padding:12px 16px; color:#4B5563; max-width:220px;">
+                                {{ $log->description ?? '—' }}
+                            </td>
+                            <td style="padding:12px 16px; max-width:320px;">
+                                @if ($diff['type'] === 'created')
+                                    <span style="color:#166534; font-size:12px; font-weight:500;">+ Data baru dibuat</span>
+                                @elseif ($diff['type'] === 'deleted')
+                                    <span style="color:#991B1B; font-size:12px; font-weight:500;">− Data dihapus</span>
+                                @elseif ($diff['type'] === 'changed')
+                                    <div style="font-size:11px; line-height:1.4;">
+                                        <div style="color:#991B1B; background:#FEF2F2; padding:2px 6px; border-radius:4px; display:inline-block; margin-bottom:4px; max-width:100%; overflow:hidden; text-overflow:ellipsis;">
+                                            {{ \Illuminate\Support\Str::limit($diff['old'], 80) }}
+                                        </div>
+                                        <div style="color:#166534; background:#F0FDF4; padding:2px 6px; border-radius:4px; display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis;">
+                                            {{ \Illuminate\Support\Str::limit($diff['new'], 80) }}
+                                        </div>
+                                    </div>
+                                @else
+                                    <span style="color:#D1D5DB;">—</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" style="padding:48px 16px; text-align:center; color:#9CA3AF;">
+                                <i class="bi bi-journal-text" style="font-size:40px; display:block; margin-bottom:8px;"></i>
+                                Belum ada log tercatat.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {{-- Pagination --}}
+    @if($logs->hasPages())
+        <div style="margin-top:20px;">
+            {{ $logs->links() }}
+        </div>
+    @endif
+
+</div>
 @endsection

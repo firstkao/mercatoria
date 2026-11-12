@@ -14,146 +14,16 @@
     $weightRequired = (int) setting('default_weight_gram', 0) <= 0;
 @endphp
 
-<style>
-    .pf, .pf *, .pf *::before, .pf *::after { box-sizing: border-box; }
-    .pf { font-family: 'Roboto', system-ui, sans-serif; font-size: 14px; line-height: 20px; color: #333; -webkit-font-smoothing: antialiased; }
-    .pf a { text-decoration: none; color: inherit; }
-    .pf-wrap { position: relative; left: 50%; transform: translateX(-50%); width: min(1300px, calc(100vw - 48px)); margin: 24px 0; }
-
-    /* Header */
-    .pf-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-    .pf-header h1 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 500; color: #26222f; }
-    .pf-header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    .pf-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
-    @media (max-width: 960px) { .pf-layout { grid-template-columns: 1fr; } }
-
-    /* Kartu section */
-    .pf-card { margin-bottom: 20px; border: 1px solid #ddd; background: #fff; }
-    .pf-card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 20px; border-bottom: 1px solid #ddd; background: #fbfbfb; }
-    .pf-card-h h2 { margin: 0; font-size: 16px; line-height: 47px; font-weight: 500; color: #26222f; }
-    .pf-card-b { padding: 20px; }
-
-    /* Form dasar */
-    .pf-label { display: block; margin: 0 0 6px; font-size: 13px; line-height: 18px; font-weight: 500; color: #26222f; }
-    .pf-input, .pf-select { width: 100%; height: 38px; padding: 0 12px; border: 1px solid #ddd; border-radius: 0; background: #fff; font: 400 14px/36px 'Roboto', system-ui, sans-serif; color: #26222f; }
-    .pf-input:focus, .pf-select:focus { outline: 0; border-color: #26222f; }
-    .pf-input:disabled { background: #f7f7f7; color: #999; }
-    .pf-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .pf-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
-    @media (max-width: 700px) { .pf-grid-2, .pf-grid-3 { grid-template-columns: 1fr; } }
-    .pf-err { margin: 4px 0 0; font-size: 12px; color: #c62828; }
-    .pf-note { margin: 8px 0 0; font-size: 12px; line-height: 17px; color: #888; }
-    .pf-req { color: #c62828; font-style: normal; }
-
-    /* Tombol */
-    .pf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 16px; border: 1px solid #ddd; border-radius: 2px; background: #fff; font: 500 13px/34px 'Roboto', system-ui, sans-serif; color: #26222f; cursor: pointer; transition: border-color .15s, background .15s; }
-    .pf-btn:hover { border-color: #26222f; }
-    .pf-btn.is-primary { background: #26222f; border-color: #26222f; color: #fff; }
-    .pf-btn.is-primary:hover { background: #3a3547; }
-    .pf-btn.is-danger { color: #c62828; border-color: #f3c4c4; }
-    .pf-btn.is-danger:hover { background: #fff5f5; border-color: #c62828; }
-    .pf-btn.is-sm { height: 30px; padding: 0 12px; font-size: 12px; line-height: 28px; }
-    .pf-btn.is-block { width: 100%; }
-    .pf-btn:disabled { opacity: .6; cursor: default; }
-
-    /* Chip & status */
-    .pf-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border: 1px solid #ddd; background: #fff; font-size: 12px; color: #26222f; }
-    .pf-chip.is-on { background: #43A047; border-color: #43A047; color: #fff; }
-
-    /* Pesan */
-    .pf-flash { margin: 0 0 16px; padding: 12px 16px; border: 1px solid #c8e6c9; background: #e8f5e9; font-size: 13px; color: #2e7d32; }
-    .pf-flash.is-error { border-color: #f3c4c4; background: #fff5f5; color: #c62828; }
-    .pf-flash.is-info { border-color: #ddd; background: #f7f6f7; color: #26222f; }
-    .pf-flash[hidden] { display: none; }
-
-    /* Data produk (gaya WooCommerce: tab vertikal) */
-    .pf-type { height: 34px; width: auto; min-width: 180px; }
-    .pf-pd { display: grid; grid-template-columns: 170px minmax(0, 1fr); }
-    .pf-pd-tabs { border-right: 1px solid #ddd; background: #fbfbfb; }
-    .pf-tab { display: block; width: 100%; padding: 12px 18px; border: 0; border-bottom: 1px solid #ddd; border-left: 3px solid transparent; background: none; text-align: left; font: 400 14px/20px 'Roboto', system-ui, sans-serif; color: #666; cursor: pointer; }
-    .pf-tab:hover { color: #26222f; }
-    .pf-tab.is-on { background: #fff; color: #26222f; font-weight: 500; border-left-color: #26222f; }
-    .pf-tab[hidden] { display: none; }
-    .pf-panel { padding: 20px; min-width: 0; }
-    .pf-panel[hidden] { display: none; }
-    @media (max-width: 700px) {
-        .pf-pd { grid-template-columns: 1fr; }
-        .pf-pd-tabs { display: flex; border-right: 0; border-bottom: 1px solid #ddd; }
-        .pf-tab { border-bottom: 0; border-left: 0; border-bottom: 3px solid transparent; text-align: center; }
-        .pf-tab.is-on { border-left-color: transparent; border-bottom-color: #26222f; }
-    }
-
-    /* Atribut */
-    .pf-attr { margin-bottom: 14px; border: 1px solid #ddd; background: #fff; }
-    .pf-attr-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #ddd; background: #fbfbfb; }
-    .pf-attr-top .pf-input { flex: 1 1 160px; max-width: 240px; }
-    .pf-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #555; cursor: pointer; }
-    .pf-check input { width: 15px; height: 15px; margin: 0; accent-color: #26222f; }
-    .pf-attr-b { padding: 14px; }
-    .pf-vals { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .pf-val { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 4px 0 8px; border: 1px solid #ddd; background: #f7f7f7; }
-    .pf-val input[type="text"] { height: 28px; padding: 0; border: 0; background: transparent; font: 400 13px/28px 'Roboto', system-ui, sans-serif; color: #26222f; outline: 0; }
-    .pf-val select { border: 0; background: transparent; font-size: 11px; width: 46px; }
-    .pf-val-x { width: 22px; height: 22px; padding: 0; border: 0; background: none; color: #999; font-size: 16px; line-height: 20px; cursor: pointer; }
-    .pf-val-x:hover { color: #c62828; }
-    .pf-val-add { flex: 1 1 200px; min-width: 160px; max-width: 280px; height: 30px; padding: 0 10px; border: 1px dashed #bbb; background: #fff; font: 400 13px/28px 'Roboto', system-ui, sans-serif; color: #26222f; }
-    .pf-val-add:focus { outline: 0; border-color: #26222f; border-style: solid; }
-    .pf-gen { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 18px; padding-top: 18px; border-top: 1px solid #ddd; }
-    .pf-gen-hint { font-size: 13px; color: #888; }
-
-    /* Varian */
-    .pf-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; padding: 12px; border: 1px solid #ddd; background: #fbfbfb; }
-    .pf-bulk .pf-select, .pf-bulk .pf-input { width: auto; height: 34px; }
-    .pf-bulk .pf-input { width: 120px; }
-    .pf-table-wrap { overflow-x: auto; }
-    .var-table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 13px; }
-    .var-table th { padding: 10px 8px; text-align: left; font-size: 12px; font-weight: 500; color: #888; border-bottom: 1px solid #ddd; white-space: nowrap; }
-    .var-table td { padding: 10px 8px; border-bottom: 1px solid #ddd; vertical-align: middle; }
-    .var-table tbody tr:last-child td { border-bottom: 0; }
-    .var-table .pf-input, .var-table .pf-select { height: 32px; font-size: 13px; line-height: 30px; }
-    .var-table input[type="checkbox"] { width: 15px; height: 15px; accent-color: #26222f; }
-    .var-table .is-missing { border-color: #c62828; }
-    .pf-empty { padding: 36px 20px; border: 1px dashed #ccc; text-align: center; color: #888; }
-
-    /* Sidebar */
-    .pf-side-card { margin-bottom: 20px; border: 1px solid #ddd; background: #fff; }
-    .pf-side-sec { padding: 16px 18px; border-bottom: 1px solid #ddd; }
-    .pf-side-sec:last-child { border-bottom: 0; }
-    .pf-side-label { margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #888; }
-    .pf-side-label + .pf-select, .pf-side-label + .pf-input { margin-bottom: 0; }
-    .pf-side-gap { margin-top: 14px; }
-    .pf-tag { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 13px; }
-    .pf-tag input { accent-color: #26222f; }
-    .pf-img { display: block; width: 100%; margin-top: 8px; border: 1px solid #ddd; }
-
-    /* Uploader (tombol jelas + pratinjau + seret & lepas) */
-    .pf-up-frame { position: relative; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; min-height: 140px; padding: 12px; border: 1px dashed #bbb; background: #fafafa; color: #999; font-size: 13px; text-align: center; overflow: hidden; transition: border-color .15s, background .15s; }
-    .pf-up-frame.is-drag { border-color: #26222f; background: #f1f1f1; }
-    .pf-up-frame img { display: block; max-width: 100%; max-height: 260px; object-fit: contain; }
-    .pf-up-frame.is-removed img { opacity: .25; filter: grayscale(1); }
-    .pf-up-frame.is-square { aspect-ratio: 1 / 1; min-height: 0; }
-    .pf-up-btn { position: relative; margin-top: 10px; cursor: pointer; }
-    .pf-up-btn:focus-within { outline: 2px solid #02a1ea; outline-offset: 2px; }
-    .pf-up-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); }
-    .pf-up-name { margin: 8px 0 0; font-size: 12px; line-height: 17px; color: #555; word-break: break-all; }
-    .pf-up-name b { font-weight: 500; color: #26222f; }
-    .pf-up-cancel { margin-left: 6px; padding: 0; border: 0; background: none; color: #c62828; font-size: 12px; cursor: pointer; text-decoration: underline; }
-    .pf-up-err { margin: 6px 0 0; font-size: 12px; color: #c62828; }
-    .pf-up-hint { margin: 6px 0 0; font-size: 12px; line-height: 17px; color: #999; }
-    .pf-up-remove { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; color: #c62828; cursor: pointer; }
-    .pf-up-remove input { width: 15px; height: 15px; accent-color: #c62828; margin: 0; }
-    .pf-up-name[hidden], .pf-up-err[hidden], .pf-up-cancel[hidden] { display: none; }
-</style>
-
-<div class="pf-wrap pf">
+<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
 
     @if ($errors->any())
-        <div class="pf-flash is-error">
-            @foreach ($errors->all() as $error)<div>{{ $error }}</div>@endforeach
+        <div style="background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:14px;">
+            @foreach ($errors->all() as $error)
+                <div>{{ $error }}</div>
+            @endforeach
         </div>
     @endif
-    <div class="pf-flash" id="pf-msg" hidden></div>
+    <div id="pf-msg" style="display:none; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:14px;"></div>
 
     <form method="POST" action="{{ $product->exists ? route('office.products.update', $product) : route('office.products.store') }}" enctype="multipart/form-data" id="product-form" novalidate>
         @csrf
@@ -163,55 +33,70 @@
         <input type="hidden" name="attributes_present" value="1">
         <input type="hidden" name="is_split_box" value="{{ old('is_split_box', $product->exists ? ($product->is_split_box ? 1 : 0) : 0) }}">
 
-        <div class="pf-header">
-            <h1>{{ $product->exists ? 'Edit Produk' : 'Tambah Produk' }}</h1>
-            <div class="pf-header-actions">
+        {{-- Header --}}
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
+            <div>
+                <h1 style="margin:0; font-size:24px; font-weight:700; color:#111827;">
+                    {{ $product->exists ? 'Edit Produk' : 'Tambah Produk' }}
+                </h1>
+                <p style="margin:4px 0 0; font-size:14px; color:#6B7280;">
+                    {{ $product->exists ? 'Perbarui informasi produk' : 'Isi data produk baru' }}
+                </p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 @if ($product->exists && \Illuminate\Support\Facades\Route::has('office.products.preview'))
-                    <a href="{{ route('office.products.preview', $product) }}" target="_blank" class="pf-btn">Preview</a>
+                    <a href="{{ route('office.products.preview', $product) }}" target="_blank"
+                       style="border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:500; text-decoration:none;">
+                        Preview
+                    </a>
                 @endif
-                <button type="submit" onclick="document.getElementById('input-is-active').value='0'" class="pf-btn">Simpan Draft</button>
-                <button type="submit" onclick="document.getElementById('input-is-active').value='1'" class="pf-btn is-primary">{{ $isPublished ? 'Perbarui' : 'Terbitkan' }}</button>
+                <button type="submit" onclick="document.getElementById('input-is-active').value='0'"
+                        style="border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:500; cursor:pointer;">
+                    Simpan Draft
+                </button>
+                <button type="submit" onclick="document.getElementById('input-is-active').value='1'"
+                        style="background:#4F46E5; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
+                    {{ $isPublished ? 'Perbarui' : 'Terbitkan' }}
+                </button>
             </div>
         </div>
 
-        @if (session('just_created'))
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px;padding:10px 14px;border:1px solid #c8e6c9;background:#f1f8e9">
-                <span style="font-size:13px;color:#26222f">Aksi cepat:</span>
-                <form method="POST" action="{{ route('office.products.duplicate', $product) }}" style="display:inline">@csrf<button class="pf-btn is-sm">Salin Produk Ini</button></form>
-                <form method="POST" action="{{ route('office.products.destroy', $product) }}" style="display:inline" onsubmit="return confirm('Yakin hapus produk ini?')">@csrf @method('DELETE')<button class="pf-btn is-danger is-sm">Hapus Produk Ini</button></form>
-            </div>
-        @endif
+        <div style="display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:24px; align-items:start;">
 
-        <div class="pf-layout">
-            {{-- ═════════ KIRI ═════════ --}}
+            {{-- KIRI --}}
             <div>
-                {{-- Informasi produk (selalu tampil, tanpa field wajib khusus produk simple) --}}
-                <section class="pf-card">
-                    <div class="pf-card-h"><h2>Informasi Produk</h2></div>
-                    <div class="pf-card-b">
-                        <div class="pf-grid-2">
+
+                {{-- Informasi Produk --}}
+                <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                    <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6;">
+                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#111827;">Informasi Produk</h2>
+                    </div>
+                    <div style="padding:20px;">
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
                             <div>
-                                <label class="pf-label">Nama Produk</label>
-                                <input type="text" name="name" id="field-name" value="{{ old('name', $product->name === 'Draft tanpa judul' ? '' : $product->name) }}" class="pf-input" placeholder="Nama produk">
-                                @error('name')<p class="pf-err">{{ $message }}</p>@enderror
+                                <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Nama Produk</label>
+                                <input type="text" name="name" id="field-name" value="{{ old('name', $product->name === 'Draft tanpa judul' ? '' : $product->name) }}"
+                                       style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                @error('name')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label class="pf-label">Slug</label>
-                                <input type="text" name="slug" id="field-slug" value="{{ old('slug', $product->slug) }}" class="pf-input" placeholder="otomatis dari nama produk">
+                                <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Slug</label>
+                                <input type="text" name="slug" id="field-slug" value="{{ old('slug', $product->slug) }}"
+                                       style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                 <input type="hidden" name="slug_auto" id="field-slug-auto" value="">
-                                @error('slug')<p class="pf-err">{{ $message }}</p>@enderror
+                                @error('slug')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label class="pf-label">Game <i class="pf-req">*</i></label>
-                                <select name="game_id" id="field-game" class="pf-select">
+                                <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Game <span style="color:#DC2626;">*</span></label>
+                                <select name="game_id" id="field-game" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                     @foreach ($games as $game)
                                         <option value="{{ $game->id }}" @selected(old('game_id', $product->game_id) == $game->id)>{{ $game->name }}</option>
                                     @endforeach
                                 </select>
                             </div>
                             <div>
-                                <label class="pf-label">Developer</label>
-                                <select name="developer_id" class="pf-select">
+                                <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Developer</label>
+                                <select name="developer_id" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                     <option value="">— tanpa developer —</option>
                                     @foreach ($developerList as $dev)
                                         <option value="{{ $dev->id }}" @selected(old('developer_id', $product->developer_id) == $dev->id)>{{ $dev->name }}</option>
@@ -220,255 +105,278 @@
                             </div>
                         </div>
                     </div>
-                </section>
+                </div>
 
-                {{-- Data produk (gaya WooCommerce) --}}
-                <section class="pf-card">
-                    <div class="pf-card-h">
-                        <h2>Data Produk</h2>
-                        <select name="type" id="input-type" class="pf-select pf-type" aria-label="Tipe produk">
+                {{-- Data Produk --}}
+                <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                    <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#111827;">Data Produk</h2>
+                        <select name="type" id="input-type" style="border:1px solid #E5E7EB; border-radius:8px; padding:6px 12px; font-size:14px;">
                             <option value="single" @selected($currentType === 'single')>Produk Simple</option>
                             <option value="variable" @selected($currentType === 'variable')>Produk Variable</option>
                         </select>
                     </div>
 
-                    <div class="pf-pd">
-                        <div class="pf-pd-tabs" role="tablist">
-                            <button type="button" class="pf-tab is-on" data-prod-tab="general" data-for="all">General</button>
-                            <button type="button" class="pf-tab" data-prod-tab="atribut" data-for="variable" hidden>Atribut</button>
-                            <button type="button" class="pf-tab" data-prod-tab="varian" data-for="variable" hidden>Varian</button>
-                        </div>
+                    {{-- Tabs --}}
+                    <div style="display:flex; gap:2px; padding:0 20px; border-bottom:1px solid #F3F4F6; background:#F9FAFB;">
+                        <button type="button" class="pf-tab is-on" data-prod-tab="general" data-for="all"
+                                style="padding:12px 20px; border:none; background:transparent; font-size:14px; font-weight:500; color:#6B7280; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px;">
+                            General
+                        </button>
+                        <button type="button" class="pf-tab" data-prod-tab="atribut" data-for="variable" hidden
+                                style="padding:12px 20px; border:none; background:transparent; font-size:14px; font-weight:500; color:#6B7280; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px;">
+                            Atribut
+                        </button>
+                        <button type="button" class="pf-tab" data-prod-tab="varian" data-for="variable" hidden
+                                style="padding:12px 20px; border:none; background:transparent; font-size:14px; font-weight:500; color:#6B7280; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px;">
+                            Varian
+                        </button>
+                    </div>
 
-                        <div>
-                            {{-- General: hanya Produk Simple --}}
-                            <div class="pf-panel" data-prod-panel="general">
-                                <div class="pf-grid-3">
-                                    <div>
-                                        <label class="pf-label">SKU <i class="pf-req">*</i></label>
-                                        <input type="text" name="sku" value="{{ old('sku', $product->sku) }}" required class="pf-input">
-                                        @error('sku')<p class="pf-err">{{ $message }}</p>@enderror
-                                    </div>
-                                    <div>
-                                        <label class="pf-label">Harga RMB <i class="pf-req">*</i></label>
-                                        <input type="number" step="0.01" min="0" name="price_rmb" value="{{ old('price_rmb', $product->price_rmb !== null ? format_rmb($product->price_rmb) : '') }}" data-simple-only required class="pf-input">
-                                        @error('price_rmb')<p class="pf-err">{{ $message }}</p>@enderror
-                                    </div>
-                                    <div>
-                                        <label class="pf-label">Berat (gram) <i class="pf-req">*</i></label>
-                                        <input type="number" min="1" name="weight_gram" value="{{ old('weight_gram', $product->weight_gram) }}" data-simple-only required class="pf-input">
-                                        @error('weight_gram')<p class="pf-err">{{ $message }}</p>@enderror
-                                    </div>
+                    <div style="padding:20px;">
+                        {{-- General --}}
+                        <div class="pf-panel" data-prod-panel="general">
+                            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;">
+                                <div>
+                                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">SKU <span style="color:#DC2626;">*</span></label>
+                                    <input type="text" name="sku" value="{{ old('sku', $product->sku) }}" required
+                                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                    @error('sku')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Harga RMB <span style="color:#DC2626;">*</span></label>
+                                    <input type="number" step="0.01" min="0" name="price_rmb" value="{{ old('price_rmb', $product->price_rmb !== null ? format_rmb($product->price_rmb) : '') }}" data-simple-only required
+                                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                    @error('price_rmb')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Berat (gram) <span style="color:#DC2626;">*</span></label>
+                                    <input type="number" min="1" name="weight_gram" value="{{ old('weight_gram', $product->weight_gram) }}" data-simple-only required
+                                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                    @error('weight_gram')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
                                 </div>
                             </div>
+                        </div>
 
-                            {{-- Atribut --}}
-                            <div class="pf-panel" data-prod-panel="atribut" hidden>
-                                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap">
-                                    <p style="margin:0;font-size:13px;color:#888">Tambah atribut (misal: Karakter), lalu isi nilainya (Luke, Artem, ...).</p>
-                                    <button type="button" id="btn-add-attr" class="pf-btn is-sm">+ Tambah Atribut</button>
-                                </div>
+                        {{-- Atribut --}}
+                        <div class="pf-panel" data-prod-panel="atribut" hidden>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:12px;">
+                                <p style="margin:0; font-size:13px; color:#6B7280;">Tambah atribut (misal: Karakter), lalu isi nilainya.</p>
+                                <button type="button" id="btn-add-attr"
+                                        style="border:1px solid #E5E7EB; background:#fff; padding:6px 12px; border-radius:8px; font-size:13px; cursor:pointer;">
+                                    + Tambah Atribut
+                                </button>
+                            </div>
 
-                                <div id="attributes-list" data-attr-count="{{ $attrCount }}">
-                                    @if ($product->exists)
-                                        @foreach ($product->attributes as $i => $attr)
-                                            <div class="pf-attr" data-attr="{{ $i }}" data-next="{{ $attr->values->count() }}">
-                                                <div class="pf-attr-top">
-                                                    <input type="text" name="attributes[{{ $i }}][name]" value="{{ $attr->name }}" class="pf-input" placeholder="Nama atribut">
-                                                    <input type="hidden" name="attributes[{{ $i }}][id]" value="{{ $attr->id }}">
-                                                    <button type="button" class="pf-btn is-danger is-sm" data-remove-attr style="margin-left:auto">Hapus</button>
-                                                </div>
-                                                <div class="pf-attr-b">
-                                                    <div class="pf-vals">
-                                                        @foreach ($attr->values as $j => $val)
-                                                            <span class="pf-val" data-val>
-                                                                <input type="hidden" name="attributes[{{ $i }}][values][{{ $j }}][id]" value="{{ $val->id }}">
-                                                                <input type="text" name="attributes[{{ $i }}][values][{{ $j }}][value]" value="{{ $val->value }}" size="{{ max(4, mb_strlen($val->value)) }}">
-                                                                @if ($isSplitBox)
-                                                                    <select name="attributes[{{ $i }}][values][{{ $j }}][modifier]">
-                                                                        <option value="0" @selected($val->modifier == 0)>—</option>
-                                                                        <option value="1" @selected($val->modifier == 1)>+1</option>
-                                                                        <option value="2" @selected($val->modifier == 2)>+2</option>
-                                                                    </select>
-                                                                @else
-                                                                    <input type="hidden" name="attributes[{{ $i }}][values][{{ $j }}][modifier]" value="0">
-                                                                @endif
-                                                                <button type="button" class="pf-val-x" data-remove-val aria-label="Hapus nilai">&times;</button>
-                                                            </span>
-                                                        @endforeach
-                                                        <input type="text" class="pf-val-add" data-val-add placeholder="Tambah nilai, tekan Enter" autocomplete="off">
-                                                    </div>
+                            <div id="attributes-list" data-attr-count="{{ $attrCount }}">
+                                @if ($product->exists)
+                                    @foreach ($product->attributes as $i => $attr)
+                                        <div class="pf-attr" data-attr="{{ $i }}" data-next="{{ $attr->values->count() }}"
+                                             style="border:1px solid #E5E7EB; border-radius:12px; margin-bottom:12px; background:#fff;">
+                                            <div style="display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid #F3F4F6; background:#F9FAFB;">
+                                                <input type="text" name="attributes[{{ $i }}][name]" value="{{ $attr->name }}"
+                                                       style="flex:1; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
+                                                <input type="hidden" name="attributes[{{ $i }}][id]" value="{{ $attr->id }}">
+                                                <button type="button" data-remove-attr
+                                                        style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; padding:6px 12px; border-radius:8px; font-size:12px; cursor:pointer;">
+                                                    Hapus
+                                                </button>
+                                            </div>
+                                            <div style="padding:12px 16px;">
+                                                <div class="pf-vals" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                                                    @foreach ($attr->values as $j => $val)
+                                                        <span class="pf-val" data-val style="display:inline-flex; align-items:center; gap:4px; border:1px solid #E5E7EB; border-radius:6px; padding:2px 6px; background:#F9FAFB;">
+                                                            <input type="hidden" name="attributes[{{ $i }}][values][{{ $j }}][id]" value="{{ $val->id }}">
+                                                            <input type="text" name="attributes[{{ $i }}][values][{{ $j }}][value]" value="{{ $val->value }}"
+                                                                   style="border:none; background:transparent; font-size:13px; width:{{ max(60, mb_strlen($val->value) * 8) }}px;">
+                                                            @if ($isSplitBox)
+                                                                <select name="attributes[{{ $i }}][values][{{ $j }}][modifier]" style="border:none; background:transparent; font-size:12px;">
+                                                                    <option value="0" @selected($val->modifier == 0)>—</option>
+                                                                    <option value="1" @selected($val->modifier == 1)>+1</option>
+                                                                    <option value="2" @selected($val->modifier == 2)>+2</option>
+                                                                </select>
+                                                            @else
+                                                                <input type="hidden" name="attributes[{{ $i }}][values][{{ $j }}][modifier]" value="0">
+                                                            @endif
+                                                            <button type="button" class="pf-val-x" data-remove-val style="border:none; background:none; color:#9CA3AF; cursor:pointer; font-size:16px;">&times;</button>
+                                                        </span>
+                                                    @endforeach
+                                                    <input type="text" class="pf-val-add" data-val-add placeholder="Tambah nilai, tekan Enter"
+                                                           style="border:1px dashed #D1D5DB; border-radius:6px; padding:6px 10px; font-size:13px; min-width:160px;">
                                                 </div>
                                             </div>
-                                        @endforeach
-                                    @endif
-                                </div>
-
-                                <div class="pf-gen">
-                                    <button type="button" id="btn-generate" class="pf-btn is-primary">Simpan &amp; Generate Varian</button>
-                                    <span class="pf-gen-hint" id="gen-hint"></span>
-                                </div>
+                                        </div>
+                                    @endforeach
+                                @endif
                             </div>
 
-                            {{-- Varian --}}
-                            <div class="pf-panel" data-prod-panel="varian" hidden>
-                                @if ($product->exists && $product->type === 'variable' && $product->variants->count())
-                                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap">
-                                        <p style="margin:0;font-size:15px;font-weight:500;color:#26222f">Varian ({{ $product->variants->count() }})</p>
-                                        <p style="margin:0;font-size:12px;color:#888">Harga &amp; berat diisi per varian.</p>
-                                    </div>
-
-                                    <div class="pf-bulk">
-                                        <select id="bulk-action" class="pf-select" aria-label="Aksi massal">
-                                            <option value="price">Set Harga RMB</option>
-                                            <option value="weight">Set Berat (gram)</option>
-                                            <option value="availability">Set Ketersediaan</option>
-                                        </select>
-                                        <input type="number" step="0.01" min="0" id="bulk-value" class="pf-input" placeholder="Nilai">
-                                        <select id="bulk-avail" class="pf-select" hidden>
-                                            <option value="tersedia">Tersedia</option>
-                                            <option value="kosong">Kosong</option>
-                                        </select>
-                                        <button type="button" id="btn-bulk" class="pf-btn is-sm">Terapkan</button>
-                                        <span class="pf-gen-hint">ke varian yang dicentang (atau semua bila tidak ada yang dicentang)</span>
-                                    </div>
-
-                                    <div class="pf-table-wrap">
-                                        <table class="var-table">
-                                            <thead>
-                                                <tr>
-                                                    <th style="width:28px"><input type="checkbox" id="check-all-variants" aria-label="Pilih semua varian"></th>
-                                                    <th>Varian</th>
-                                                    <th>SKU</th>
-                                                    <th>Harga RMB</th>
-                                                    <th>Berat (gram)</th>
-                                                    <th>Stok</th>
-                                                    <th>Foto</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach ($product->variants as $variant)
-                                                    <tr data-variant-row>
-                                                        <td><input type="checkbox" class="variant-check" value="{{ $variant->id }}"></td>
-                                                        <td>
-                                                            <div style="font-weight:500;color:#26222f">{{ $variant->name }}</div>
-                                                            <div style="font-size:12px;color:#888;margin-top:2px">
-                                                                @foreach ($variant->attributeValues as $av)
-                                                                    <span>{{ $av->attribute->name }}: {{ $av->value }}</span>@if (!$loop->last), @endif
-                                                                @endforeach
-                                                            </div>
-                                                        </td>
-                                                        <td style="font-size:12px;color:#666">{{ $variant->sku }}</td>
-                                                        @php
-                                                            $vPrice = $variant->price_rmb;
-                                                            $vWeight = $variant->weight_gram;
-                                                        @endphp
-                                                        <td><input type="number" step="0.01" min="0" name="variants[{{ $variant->id }}][price_rmb]" value="{{ (float) $vPrice > 0 ? $vPrice : '' }}" class="pf-input" style="width:110px" data-v-price placeholder="Wajib"></td>
-                                                        <td><input type="number" min="1" name="variants[{{ $variant->id }}][weight_gram]" value="{{ (int) $vWeight > 0 ? $vWeight : '' }}" class="pf-input" style="width:100px" data-v-weight placeholder="{{ $weightRequired ? 'Wajib' : 'Default' }}"></td>
-                                                        <td>
-                                                            <select name="variants[{{ $variant->id }}][availability]" class="pf-select" style="width:110px" data-v-avail>
-                                                                <option value="tersedia" @selected($variant->availability === 'tersedia')>Tersedia</option>
-                                                                <option value="kosong" @selected($variant->availability === 'kosong')>Kosong</option>
-                                                            </select>
-                                                        </td>
-                                                        <td>
-                                                            @if ($variant->image_path)
-                                                                <img src="{{ asset('storage/'.$variant->image_path) }}" alt="" style="width:40px;height:40px;object-fit:cover;border:1px solid #e1e1e1;display:block;background:#fff">
-                                                            @endif
-                                                            <input type="file" name="variants[{{ $variant->id }}][image]" accept=".jpg,.jpeg,.png,.webp" class="pf-input" style="width:120px;margin-top:4px;font-size:11px;padding:0;border:0">
-                                                        </td>
-                                                    </tr>
-                                                @endforeach
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                @else
-                                    <div class="pf-empty">
-                                        <p style="margin:0;color:#555">Belum ada varian.</p>
-                                        <p style="margin:6px 0 0;font-size:13px">Buka tab <b>Atribut</b>, isi atribut &amp; nilainya, lalu klik <b>Simpan &amp; Generate Varian</b>.</p>
-                                    </div>
-                                @endif
+                            <div style="margin-top:16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                                <button type="button" id="btn-generate"
+                                        style="background:#4F46E5; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
+                                    Simpan & Generate Varian
+                                </button>
+                                <span id="gen-hint" style="font-size:13px; color:#6B7280;"></span>
                             </div>
                         </div>
+
+                        {{-- Varian --}}
+                        <div class="pf-panel" data-prod-panel="varian" hidden>
+                            @if ($product->exists && $product->type === 'variable' && $product->variants->count())
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:12px;">
+                                    <p style="margin:0; font-size:15px; font-weight:600; color:#111827;">Varian ({{ $product->variants->count() }})</p>
+                                    <p style="margin:0; font-size:12px; color:#6B7280;">Harga & berat diisi per varian.</p>
+                                </div>
+
+                                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:16px; padding:12px; background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px;">
+                                    <select id="bulk-action" style="border:1px solid #E5E7EB; border-radius:8px; padding:6px 10px; font-size:13px;">
+                                        <option value="price">Set Harga RMB</option>
+                                        <option value="weight">Set Berat (gram)</option>
+                                        <option value="availability">Set Ketersediaan</option>
+                                    </select>
+                                    <input type="number" step="0.01" min="0" id="bulk-value" placeholder="Nilai"
+                                           style="border:1px solid #E5E7EB; border-radius:8px; padding:6px 10px; font-size:13px; width:120px;">
+                                    <select id="bulk-avail" hidden style="border:1px solid #E5E7EB; border-radius:8px; padding:6px 10px; font-size:13px;">
+                                        <option value="tersedia">Tersedia</option>
+                                        <option value="kosong">Kosong</option>
+                                    </select>
+                                    <button type="button" id="btn-bulk" style="border:1px solid #E5E7EB; background:#fff; padding:6px 12px; border-radius:8px; font-size:13px; cursor:pointer;">
+                                        Terapkan
+                                    </button>
+                                </div>
+
+                                <div style="overflow-x:auto;">
+                                    <table style="width:100%; font-size:13px; border-collapse:collapse;">
+                                        <thead>
+                                            <tr style="background:#F9FAFB;">
+                                                <th style="padding:10px 8px; width:32px;"><input type="checkbox" id="check-all-variants"></th>
+                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Varian</th>
+                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">SKU</th>
+                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Harga RMB</th>
+                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Berat</th>
+                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Stok</th>
+                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Foto</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach ($product->variants as $variant)
+                                                <tr data-variant-row style="border-bottom:1px solid #F3F4F6;">
+                                                    <td style="padding:10px 8px;"><input type="checkbox" class="variant-check" value="{{ $variant->id }}"></td>
+                                                    <td style="padding:10px 8px;">
+                                                        <div style="font-weight:500; color:#111827;">{{ $variant->name }}</div>
+                                                        <div style="font-size:12px; color:#6B7280; margin-top:2px;">
+                                                            @foreach ($variant->attributeValues as $av)
+                                                                {{ $av->attribute->name }}: {{ $av->value }}@if (!$loop->last), @endif
+                                                            @endforeach
+                                                        </div>
+                                                    </td>
+                                                    <td style="padding:10px 8px; font-size:12px; color:#6B7280;">{{ $variant->sku }}</td>
+                                                    @php $vPrice = $variant->price_rmb; $vWeight = $variant->weight_gram; @endphp
+                                                    <td style="padding:10px 8px;">
+                                                        <input type="number" step="0.01" min="0" name="variants[{{ $variant->id }}][price_rmb]"
+                                                               value="{{ (float) $vPrice > 0 ? $vPrice : '' }}" data-v-price
+                                                               style="width:110px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 8px; font-size:13px;">
+                                                    </td>
+                                                    <td style="padding:10px 8px;">
+                                                        <input type="number" min="1" name="variants[{{ $variant->id }}][weight_gram]"
+                                                               value="{{ (int) $vWeight > 0 ? $vWeight : '' }}" data-v-weight
+                                                               style="width:100px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 8px; font-size:13px;">
+                                                    </td>
+                                                    <td style="padding:10px 8px;">
+                                                        <select name="variants[{{ $variant->id }}][availability]" data-v-avail
+                                                                style="border:1px solid #E5E7EB; border-radius:6px; padding:6px 8px; font-size:13px;">
+                                                            <option value="tersedia" @selected($variant->availability === 'tersedia')>Tersedia</option>
+                                                            <option value="kosong" @selected($variant->availability === 'kosong')>Kosong</option>
+                                                        </select>
+                                                    </td>
+                                                    <td style="padding:10px 8px;">
+                                                        @if ($variant->image_path)
+                                                            <img src="{{ asset('storage/'.$variant->image_path) }}" alt="" style="width:40px; height:40px; object-fit:cover; border-radius:6px; border:1px solid #E5E7EB;">
+                                                        @endif
+                                                        <input type="file" name="variants[{{ $variant->id }}][image]" accept=".jpg,.jpeg,.png,.webp"
+                                                               style="width:120px; margin-top:4px; font-size:11px;">
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            @else
+                                <div style="padding:40px 20px; text-align:center; color:#6B7280; border:1px dashed #D1D5DB; border-radius:12px;">
+                                    <p style="margin:0;">Belum ada varian.</p>
+                                    <p style="margin:6px 0 0; font-size:13px;">Buka tab Atribut, isi atribut & nilainya, lalu klik Simpan & Generate Varian.</p>
+                                </div>
+                            @endif
+                        </div>
                     </div>
-                </section>
+                </div>
 
                 {{-- Deskripsi --}}
-                <section class="pf-card">
-                    <div class="pf-card-h"><h2>Deskripsi Produk (Gambar Panjang)</h2></div>
-                    <div class="pf-card-b">
-                        <div data-up data-has-image="{{ $product->description_image_path ? '1' : '0' }}" data-label-new="Pilih Gambar" data-label-change="Ganti Gambar" style="max-width:520px">
-                            <div class="pf-up-frame" data-up-frame>
+                <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                    <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6;">
+                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#111827;">Deskripsi Produk (Gambar Panjang)</h2>
+                    </div>
+                    <div style="padding:20px;">
+                        <div data-up data-has-image="{{ $product->description_image_path ? '1' : '0' }}" data-label-new="Pilih Gambar" data-label-change="Ganti Gambar" style="max-width:520px;">
+                            <div class="pf-up-frame" data-up-frame style="border:1px dashed #D1D5DB; border-radius:12px; min-height:140px; display:flex; align-items:center; justify-content:center; background:#F9FAFB; color:#6B7280; text-align:center;">
                                 @if ($product->description_image_path)
-                                    <img src="{{ asset('storage/'.$product->description_image_path) }}" alt="">
+                                    <img src="{{ asset('storage/'.$product->description_image_path) }}" alt="" style="max-width:100%; max-height:260px; object-fit:contain;">
                                 @else
-                                    <svg width="28" height="28" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/><path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z"/></svg>
-                                    <span>Belum ada gambar deskripsi<br>Seret &amp; lepas di sini</span>
+                                    <span>Belum ada gambar deskripsi<br>Seret & lepas di sini</span>
                                 @endif
                             </div>
-                            <label class="pf-btn pf-up-btn">
-                                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708z"/></svg>
+                            <label style="display:inline-flex; align-items:center; gap:6px; margin-top:10px; border:1px solid #E5E7EB; background:#fff; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">
                                 <span data-up-label>{{ $product->description_image_path ? 'Ganti Gambar' : 'Pilih Gambar' }}</span>
-                                <input type="file" name="description_image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input" data-up-input>
+                                <input type="file" name="description_image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input" data-up-input style="display:none;">
                             </label>
-                            <p class="pf-up-name" data-up-name hidden></p>
-                            <p class="pf-up-err" data-up-err hidden></p>
-                            <p class="pf-up-hint">JPG, PNG, atau WebP · maks. 6 MB</p>
+                            <p class="pf-up-name" data-up-name hidden style="margin:8px 0 0; font-size:12px; color:#4B5563;"></p>
+                            <p class="pf-up-err" data-up-err hidden style="margin:6px 0 0; font-size:12px; color:#DC2626;"></p>
+                            <p style="margin:6px 0 0; font-size:12px; color:#9CA3AF;">JPG, PNG, atau WebP · maks. 6 MB</p>
                             @if ($product->description_image_path)
-                                <label class="pf-up-remove">
+                                <label style="display:inline-flex; align-items:center; gap:6px; margin-top:10px; font-size:13px; color:#DC2626; cursor:pointer;">
                                     <input type="checkbox" name="remove_description_image" value="1" data-up-remove> Hapus gambar saat disimpan
                                 </label>
                             @endif
                         </div>
                     </div>
-                </section>
+                </div>
+
             </div>
 
-            {{-- ═════════ SIDEBAR ═════════ --}}
+            {{-- SIDEBAR --}}
             <aside>
-                <div class="pf-side-card">
-                    <div class="pf-side-sec">
-                        <p class="pf-side-label">Status</p>
-                        <div style="display:flex;align-items:center;justify-content:space-between">
-                            <span class="pf-chip {{ $isPublished ? 'is-on' : '' }}">{{ $isPublished ? 'Terbit' : 'Draft' }}</span>
+                <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+
+                    <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6;">
+                        <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Status</p>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="display:inline-block; padding:4px 10px; border-radius:9999px; font-size:12px; font-weight:600; {{ $isPublished ? 'background:#ECFDF5; color:#047857;' : 'background:#F3F4F6; color:#6B7280;' }}">
+                                {{ $isPublished ? 'Terbit' : 'Draft' }}
+                            </span>
                             @if ($product->exists)
-                                <span style="font-size:12px;color:#888">ID: {{ $product->id }}</span>
+                                <span style="font-size:12px; color:#9CA3AF;">ID: {{ $product->id }}</span>
                             @endif
                         </div>
                     </div>
 
                     @if ($product->exists)
-                        <div class="pf-side-sec" style="background:#fafafa">
-                            <p class="pf-side-label">Aksi Lain</p>
-                            <div style="display:flex;flex-direction:column;gap:8px">
-                                <button type="submit" form="form-duplicate" class="pf-btn is-sm is-block">Duplikat Produk</button>
-                                <button type="button" onclick="if(confirm('Hapus permanen produk ini?')) document.getElementById('form-delete').submit()" class="pf-btn is-danger is-sm is-block">Hapus Permanen</button>
+                        <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6; background:#F9FAFB;">
+                            <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Aksi Lain</p>
+                            <div style="display:flex; flex-direction:column; gap:8px;">
+                                <button type="submit" form="form-duplicate"
+                                        style="border:1px solid #E5E7EB; background:#fff; padding:8px; border-radius:8px; font-size:13px; cursor:pointer;">
+                                    Duplikat Produk
+                                </button>
+                                <button type="button" onclick="if(confirm('Hapus permanen produk ini?')) document.getElementById('form-delete').submit()"
+                                        style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; padding:8px; border-radius:8px; font-size:13px; cursor:pointer;">
+                                    Hapus Permanen
+                                </button>
                             </div>
                         </div>
-
-                        @if ($isSplitBox || $hasSplitBoxAttr)
-                            <div class="pf-side-sec" style="background:#fafafa">
-                                <p class="pf-side-label">Split Box</p>
-                                @if ($isSplitBox)
-                                    <span class="pf-chip is-on">Aktif</span>
-                                    @if ($product->parent_id)
-                                        <a href="{{ route('office.products.edit', $product->parent_id) }}" class="pf-btn is-block" style="margin-top:8px">Lihat Produk Asli</a>
-                                    @endif
-                                @else
-                                    <button type="button" onclick="document.getElementById('form-split-box').style.display='block';this.style.display='none'" class="pf-btn is-block">Buat Split Box</button>
-                                    <form id="form-split-box" method="POST" action="{{ route('office.products.split-clone', $product) }}" style="display:none;margin-top:8px;display:flex;flex-direction:column;gap:8px">
-                                        @csrf
-                                        <input type="text" name="split_name" value="{{ $product->name }} (Split Box)" required class="pf-input" placeholder="Nama split box">
-                                        <input type="number" step="0.01" min="0" name="split_price_rmb" required class="pf-input" placeholder="Harga RMB per slot">
-                                        <button type="submit" class="pf-btn is-sm">Buat Sekarang</button>
-                                    </form>
-                                @endif
-                            </div>
-                        @endif
                     @endif
 
-                    <div class="pf-side-sec">
-                        <p class="pf-side-label">Kategori</p>
-                        <select name="merch_category_id" class="pf-select">
+                    <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6;">
+                        <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Kategori</p>
+                        <select name="merch_category_id" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                             <option value="">— Otomatis (AI/Nama) —</option>
                             @foreach ($categories as $category)
                                 <option value="{{ $category->id }}" @selected(old('merch_category_id', $product->merch_category_id) == $category->id)>{{ $category->name }}</option>
@@ -476,33 +384,31 @@
                         </select>
                     </div>
 
-                    <div class="pf-side-sec">
-                        <p class="pf-side-label">Foto Utama <i class="pf-req">*</i></p>
+                    <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6;">
+                        <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Foto Utama <span style="color:#DC2626;">*</span></p>
                         <div data-up data-has-image="{{ $product->image_path ? '1' : '0' }}" data-label-new="Pilih Foto" data-label-change="Ganti Foto">
-                            <div class="pf-up-frame is-square" data-up-frame>
+                            <div class="pf-up-frame is-square" data-up-frame style="border:1px dashed #D1D5DB; border-radius:12px; aspect-ratio:1; display:flex; align-items:center; justify-content:center; background:#F9FAFB; color:#6B7280; text-align:center;">
                                 @if ($product->image_path)
-                                    <img src="{{ asset('storage/'.$product->image_path) }}" alt="">
+                                    <img src="{{ asset('storage/'.$product->image_path) }}" alt="" style="max-width:100%; max-height:100%; object-fit:contain;">
                                 @else
-                                    <svg width="28" height="28" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/><path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z"/></svg>
-                                    <span>Belum ada foto<br>Seret &amp; lepas di sini</span>
+                                    <span>Belum ada foto<br>Seret & lepas di sini</span>
                                 @endif
                             </div>
-                            <label class="pf-btn is-block pf-up-btn">
-                                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708z"/></svg>
+                            <label style="display:block; margin-top:10px; border:1px solid #E5E7EB; background:#fff; padding:8px; border-radius:8px; font-size:13px; text-align:center; cursor:pointer;">
                                 <span data-up-label>{{ $product->image_path ? 'Ganti Foto' : 'Pilih Foto' }}</span>
-                                <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input" data-up-input>
+                                <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input" data-up-input style="display:none;">
                             </label>
-                            <p class="pf-up-name" data-up-name hidden></p>
-                            <p class="pf-up-err" data-up-err hidden></p>
-                            <p class="pf-up-hint">JPG, PNG, atau WebP · maks. 6 MB</p>
+                            <p class="pf-up-name" data-up-name hidden style="margin:8px 0 0; font-size:12px; color:#4B5563;"></p>
+                            <p class="pf-up-err" data-up-err hidden style="margin:6px 0 0; font-size:12px; color:#DC2626;"></p>
+                            <p style="margin:6px 0 0; font-size:12px; color:#9CA3AF;">JPG, PNG, atau WebP · maks. 6 MB</p>
                         </div>
                     </div>
 
-                    <div class="pf-side-sec">
-                        <p class="pf-side-label">Tag Produk</p>
-                        <div style="max-height:160px;overflow-y:auto;padding-right:4px">
+                    <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6;">
+                        <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Tag Produk</p>
+                        <div style="max-height:160px; overflow-y:auto;">
                             @foreach ($tags as $tag)
-                                <label class="pf-tag">
+                                <label style="display:flex; align-items:center; gap:8px; margin:6px 0; font-size:13px; cursor:pointer;">
                                     <input type="checkbox" name="tags[]" value="{{ $tag->id }}" @checked(in_array($tag->id, $productTags))>
                                     {{ $tag->name }}
                                 </label>
@@ -510,14 +416,14 @@
                         </div>
                     </div>
 
-                    <div class="pf-side-sec">
-                        <p class="pf-side-label">Ketersediaan</p>
-                        <select name="availability" class="pf-select">
+                    <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6;">
+                        <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Ketersediaan</p>
+                        <select name="availability" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                             <option value="tersedia" @selected(old('availability', $product->availability ?: 'tersedia') === 'tersedia')>Tersedia</option>
                             <option value="kosong" @selected(old('availability') === 'kosong' || $product->availability === 'kosong')>Kosong</option>
                         </select>
-                        <p class="pf-side-label pf-side-gap">Store</p>
-                        <select name="store_id" class="pf-select">
+                        <p style="margin:14px 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Store</p>
+                        <select name="store_id" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                             <option value="">— default game —</option>
                             @foreach ($stores as $store)
                                 <option value="{{ $store->id }}" @selected(old('store_id', $product->store_id) == $store->id)>{{ $store->name }}</option>
@@ -525,16 +431,23 @@
                         </select>
                     </div>
 
-                    <div class="pf-side-sec">
-                        <p class="pf-side-label">Diskon</p>
-                        <input type="number" step="0.01" min="0" name="discount_amount" value="{{ old('discount_amount', $product->discount_amount !== null ? format_rmb($product->discount_amount) : '') }}" placeholder="Nominal RMB" class="pf-input">
-                        <div class="pf-grid-2" style="margin-top:8px;gap:8px">
-                            <input type="date" name="discount_start" value="{{ old('discount_start', $product->discount_start?->toDateString()) }}" class="pf-input" style="font-size:12px">
-                            <input type="date" name="discount_end" value="{{ old('discount_end', $product->discount_end?->toDateString()) }}" class="pf-input" style="font-size:12px">
+                    <div style="padding:16px 20px;">
+                        <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Diskon</p>
+                        <input type="number" step="0.01" min="0" name="discount_amount"
+                               value="{{ old('discount_amount', $product->discount_amount !== null ? format_rmb($product->discount_amount) : '') }}"
+                               placeholder="Nominal RMB"
+                               style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+                            <input type="date" name="discount_start" value="{{ old('discount_start', $product->discount_start?->toDateString()) }}"
+                                   style="border:1px solid #E5E7EB; border-radius:8px; padding:8px; font-size:12px;">
+                            <input type="date" name="discount_end" value="{{ old('discount_end', $product->discount_end?->toDateString()) }}"
+                                   style="border:1px solid #E5E7EB; border-radius:8px; padding:8px; font-size:12px;">
                         </div>
                     </div>
+
                 </div>
             </aside>
+
         </div>
     </form>
 
@@ -544,6 +457,7 @@
             @csrf @method('DELETE')
         </form>
     @endif
+
 </div>
 
 <script>
@@ -555,39 +469,46 @@
     var editUrlTemplate = '{{ route('office.products.edit', ['product' => '__ID__']) }}';
     var csrf = '{{ csrf_token() }}';
     var weightRequired = {{ $weightRequired ? 'true' : 'false' }};
-    var isPublished = {{ $isPublished ? 'true' : 'false' }};
     var typeSel = document.getElementById('input-type');
     var msg = document.getElementById('pf-msg');
     var attrList = document.getElementById('attributes-list');
     var attrIndex = parseInt(attrList.getAttribute('data-attr-count'), 10) || 0;
 
-    /* ───────── Pesan inline (pengganti alert) ───────── */
     function flash(kind, text) {
-        msg.hidden = false;
-        msg.className = 'pf-flash' + (kind === 'error' ? ' is-error' : kind === 'info' ? ' is-info' : '');
+        msg.style.display = 'block';
+        msg.style.background = kind === 'error' ? '#FEF2F2' : '#F0FDF4';
+        msg.style.border = kind === 'error' ? '1px solid #FECACA' : '1px solid #BBF7D0';
+        msg.style.color = kind === 'error' ? '#991B1B' : '#166534';
         msg.innerHTML = '';
         (Array.isArray(text) ? text : [text]).forEach(function (t) {
             var d = document.createElement('div'); d.textContent = t; msg.appendChild(d);
         });
         msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-    function clearFlash() { msg.hidden = true; }
+    function clearFlash() { msg.style.display = 'none'; }
 
-    /* ───────── Tab & tipe produk ───────── */
     var tabs = document.querySelectorAll('[data-prod-tab]');
     var panels = document.querySelectorAll('[data-prod-panel]');
 
     function openTab(name) {
-        tabs.forEach(function (t) { t.classList.toggle('is-on', t.getAttribute('data-prod-tab') === name); });
-        panels.forEach(function (p) { p.hidden = p.getAttribute('data-prod-panel') !== name; });
+        tabs.forEach(function (t) { 
+            var isActive = t.getAttribute('data-prod-tab') === name;
+            t.classList.toggle('is-on', isActive);
+            t.style.color = isActive ? '#111827' : '#6B7280';
+            t.style.fontWeight = isActive ? '600' : '500';
+            t.style.borderBottomColor = isActive ? '#4F46E5' : 'transparent';
+            t.style.background = isActive ? '#fff' : 'transparent';
+        });
+        panels.forEach(function (p) { 
+            p.hidden = p.getAttribute('data-prod-panel') !== name; 
+        });
     }
 
     function applyType() {
         var variable = typeSel.value === 'variable';
         tabs.forEach(function (t) { t.hidden = t.getAttribute('data-for') === (variable ? 'single' : 'variable'); });
-        // SKU / harga / berat produk hanya untuk Simple (Variable: diisi per varian)
         document.querySelectorAll('[data-simple-only]').forEach(function (el) {
-            var cell = el.closest('.pf-grid-3 > div, .pf-grid-2 > div');
+            var cell = el.parentElement;
             if (cell) cell.style.display = variable ? 'none' : '';
             el.disabled = variable;
         });
@@ -600,15 +521,14 @@
     tabs.forEach(function (t) { t.addEventListener('click', function () { openTab(t.getAttribute('data-prod-tab')); }); });
     typeSel.addEventListener('change', applyType);
 
-    /* ───────── Atribut & nilai ───────── */
     function valueHtml(i, j, text) {
         var mod = isSplitBox
-            ? '<select name="attributes[' + i + '][values][' + j + '][modifier]"><option value="0">—</option><option value="1">+1</option><option value="2">+2</option></select>'
+            ? '<select name="attributes[' + i + '][values][' + j + '][modifier]" style="border:none;background:transparent;font-size:12px;"><option value="0">—</option><option value="1">+1</option><option value="2">+2</option></select>'
             : '<input type="hidden" name="attributes[' + i + '][values][' + j + '][modifier]" value="0">';
-        return '<span class="pf-val" data-val>'
-            + '<input type="text" name="attributes[' + i + '][values][' + j + '][value]" size="' + Math.max(4, text.length) + '">'
+        return '<span class="pf-val" data-val style="display:inline-flex;align-items:center;gap:4px;border:1px solid #E5E7EB;border-radius:6px;padding:2px 6px;background:#F9FAFB;">'
+            + '<input type="text" name="attributes[' + i + '][values][' + j + '][value]" style="border:none;background:transparent;font-size:13px;width:' + Math.max(60, text.length * 8) + 'px;">'
             + mod
-            + '<button type="button" class="pf-val-x" data-remove-val aria-label="Hapus nilai">&times;</button></span>';
+            + '<button type="button" class="pf-val-x" data-remove-val style="border:none;background:none;color:#9CA3AF;cursor:pointer;font-size:16px;">&times;</button></span>';
     }
 
     function addValue(box, raw) {
@@ -634,16 +554,16 @@
     function addAttribute() {
         var i = attrIndex++;
         attrList.insertAdjacentHTML('beforeend',
-            '<div class="pf-attr" data-attr="' + i + '" data-next="0">'
-            + '<div class="pf-attr-top">'
-            + '<input type="text" name="attributes[' + i + '][name]" class="pf-input" placeholder="Nama atribut">'
-            + '<button type="button" class="pf-btn is-danger is-sm" data-remove-attr style="margin-left:auto">Hapus</button>'
+            '<div class="pf-attr" data-attr="' + i + '" data-next="0" style="border:1px solid #E5E7EB;border-radius:12px;margin-bottom:12px;background:#fff;">'
+            + '<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #F3F4F6;background:#F9FAFB;">'
+            + '<input type="text" name="attributes[' + i + '][name]" style="flex:1;border:1px solid #E5E7EB;border-radius:8px;padding:8px 12px;font-size:14px;" placeholder="Nama atribut">'
+            + '<button type="button" data-remove-attr style="border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;">Hapus</button>'
             + '</div>'
-            + '<div class="pf-attr-b"><div class="pf-vals">'
-            + '<input type="text" class="pf-val-add" data-val-add placeholder="Tambah nilai, tekan Enter" autocomplete="off">'
+            + '<div style="padding:12px 16px;"><div class="pf-vals" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">'
+            + '<input type="text" class="pf-val-add" data-val-add placeholder="Tambah nilai, tekan Enter" style="border:1px dashed #D1D5DB;border-radius:6px;padding:6px 10px;font-size:13px;min-width:160px;">'
             + '</div></div></div>');
         var box = attrList.lastElementChild;
-        box.querySelector('.pf-attr-top input[type="text"]').focus();
+        box.querySelector('input[type="text"]').focus();
         updateHint();
     }
 
@@ -668,14 +588,11 @@
         var adder = e.target.closest && e.target.closest('[data-val-add]');
         if (adder && adder.value.trim()) { addValue(adder.closest('.pf-attr'), adder.value); adder.value = ''; }
     }, true);
-    attrList.addEventListener('change', updateHint);
-    attrList.addEventListener('input', function (e) { if (e.target.matches('.pf-val input[type="text"]')) updateHint(); });
 
-    /* Hitung jumlah kombinasi varian */
     function variationSets() {
         var sets = [];
         attrList.querySelectorAll('.pf-attr').forEach(function (box) {
-            var nameInput = box.querySelector('.pf-attr-top input[type="text"]');
+            var nameInput = box.querySelector('input[type="text"]');
             var vals = Array.prototype.filter.call(box.querySelectorAll('.pf-val input[type="text"]'), function (i) { return i.value.trim(); });
             if (nameInput && nameInput.value.trim() && vals.length) sets.push(vals.length);
         });
@@ -689,7 +606,6 @@
         hint.textContent = total ? 'Akan membuat ' + total + ' varian' : 'Isi minimal satu atribut beserta nilainya.';
     }
 
-    /* ───────── Simpan atribut → generate varian (tanpa SKU/harga/berat) ───────── */
     function errorsFrom(data) {
         var out = [];
         if (data && data.errors) Object.keys(data.errors).forEach(function (k) { out = out.concat(data.errors[k]); });
@@ -699,7 +615,7 @@
 
     function saveDraft() {
         var fd = new FormData(form);
-        if (!productExists) fd.set('is_active', '0');   // produk baru dibuat sebagai draft
+        if (!productExists) fd.set('is_active', '0');
         return fetch(form.action, {
             method: 'POST', body: fd,
             headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
@@ -750,7 +666,6 @@
     });
 
     @if (request('generate') && $product->exists)
-    /* Produk baru baru saja disimpan sebagai draft → langsung generate */
     document.addEventListener('DOMContentLoaded', function () {
         flash('info', 'Membuat varian…');
         runGenerate(generateUrl).then(function () {
@@ -762,7 +677,6 @@
     });
     @endif
 
-    /* ───────── Varian: aksi massal ───────── */
     var bulkAction = document.getElementById('bulk-action');
     if (bulkAction) {
         var bulkValue = document.getElementById('bulk-value');
@@ -793,7 +707,6 @@
         });
     }
 
-    /* ───────── Validasi saat Terbitkan ───────── */
     form.addEventListener('submit', function (e) {
         clearFlash();
         var publish = document.getElementById('input-is-active').value === '1';
@@ -821,7 +734,7 @@
                         var el = r.querySelector(sel);
                         var needed = sel === '[data-v-price]' || weightRequired;
                         var bad = needed && (!el.value.trim() || parseFloat(el.value) <= 0);
-                        el.classList.toggle('is-missing', bad);
+                        el.style.borderColor = bad ? '#DC2626' : '';
                         if (bad) missing++;
                     });
                 });
@@ -829,16 +742,13 @@
             }
         }
 
-        // Duplikat pesan
         problems = problems.filter(function (p, i) { return problems.indexOf(p) === i; });
         if (problems.length) {
             e.preventDefault();
-            if (typeSel.value === 'variable' && document.querySelector('.is-missing')) openTab('varian');
             flash('error', problems);
         }
     });
 
-    /* ───────── Slug otomatis mengikuti nama (create & edit, single & variable) ───────── */
     var nameEl = document.getElementById('field-name');
     var slugEl = document.getElementById('field-slug');
     var slugAutoEl = document.getElementById('field-slug-auto');
@@ -855,14 +765,13 @@
     nameEl.addEventListener('input', syncSlug);
     syncSlug();
 
-    /* ───────── Uploader gambar: pratinjau, validasi, seret & lepas ───────── */
     var OK_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
     var MAX_BYTES = 6 * 1024 * 1024;
 
     document.querySelectorAll('[data-up]').forEach(function (box) {
         var input = box.querySelector('[data-up-input]');
         var frame = box.querySelector('[data-up-frame]');
-        var nameEl = box.querySelector('[data-up-name]');
+        var nameElUp = box.querySelector('[data-up-name]');
         var errEl = box.querySelector('[data-up-err]');
         var label = box.querySelector('[data-up-label]');
         var removeBox = box.querySelector('[data-up-remove]');
@@ -877,7 +786,7 @@
             input.value = '';
             if (objUrl) { URL.revokeObjectURL(objUrl); objUrl = null; }
             frame.innerHTML = original;
-            nameEl.hidden = true; errEl.hidden = true;
+            nameElUp.hidden = true; errEl.hidden = true;
             label.textContent = hadImage ? box.getAttribute('data-label-change') : box.getAttribute('data-label-new');
         }
 
@@ -889,24 +798,28 @@
             if (objUrl) URL.revokeObjectURL(objUrl);
             objUrl = URL.createObjectURL(file);
             frame.innerHTML = '';
-            var img = document.createElement('img'); img.src = objUrl; img.alt = '';
+            var img = document.createElement('img'); 
+            img.src = objUrl; 
+            img.alt = ''; 
+            img.style.maxWidth = '100%'; 
+            img.style.maxHeight = '260px'; 
+            img.style.objectFit = 'contain';
             frame.appendChild(img);
-            frame.classList.remove('is-removed');
             if (removeBox) removeBox.checked = false;
             label.textContent = box.getAttribute('data-label-change');
-            nameEl.innerHTML = '<b></b> (' + fmtSize(file.size) + ') <button type="button" class="pf-up-cancel" data-up-cancel>Batal</button>';
-            nameEl.querySelector('b').textContent = file.name;
-            nameEl.hidden = false;
-            nameEl.querySelector('[data-up-cancel]').addEventListener('click', reset);
+            nameElUp.innerHTML = '<b></b> (' + fmtSize(file.size) + ') <button type="button" data-up-cancel style="margin-left:6px;border:none;background:none;color:#DC2626;cursor:pointer;text-decoration:underline;">Batal</button>';
+            nameElUp.querySelector('b').textContent = file.name;
+            nameElUp.hidden = false;
+            nameElUp.querySelector('[data-up-cancel]').addEventListener('click', reset);
         }
 
         input.addEventListener('change', function () { choose(input.files && input.files[0]); });
 
         ['dragenter', 'dragover'].forEach(function (ev) {
-            frame.addEventListener(ev, function (e) { e.preventDefault(); frame.classList.add('is-drag'); });
+            frame.addEventListener(ev, function (e) { e.preventDefault(); frame.style.borderColor = '#4F46E5'; });
         });
         ['dragleave', 'drop'].forEach(function (ev) {
-            frame.addEventListener(ev, function (e) { e.preventDefault(); frame.classList.remove('is-drag'); });
+            frame.addEventListener(ev, function (e) { e.preventDefault(); frame.style.borderColor = ''; });
         });
         frame.addEventListener('drop', function (e) {
             if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
@@ -916,11 +829,12 @@
         });
 
         if (removeBox) {
-            removeBox.addEventListener('change', function () { frame.classList.toggle('is-removed', removeBox.checked); });
+            removeBox.addEventListener('change', function () { 
+                frame.style.opacity = removeBox.checked ? '0.4' : '1';
+            });
         }
     });
 
-    /* ───────── Init ───────── */
     applyType();
     var hash = window.location.hash.replace('#', '');
     if (typeSel.value === 'variable' && (hash === 'varian' || hash === 'atribut')) openTab(hash);

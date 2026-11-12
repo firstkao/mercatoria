@@ -3,207 +3,329 @@
 @section('title', 'Dashboard')
 
 @section('content')
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <div class="w-full min-h-screen bg-[#F8F9FA] p-4 sm:p-6 lg:p-8">
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
-    {{-- ─── 4 Stat Cards — mixed indicators ─── --}}
-    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        {{-- Total Pesanan — trend arrow --}}
-        <div class="relative overflow-hidden rounded-2xl border border-[#EAEAEA] bg-white p-5 shadow-sm">
-            <div class="flex items-start justify-between">
-                <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#8A8F98]">Total Pesanan</p>
-                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF2FF] text-[#4F46E5]"><i class="bi bi-receipt" style="font-size:1rem;"></i></span>
-            </div>
-            <p class="mt-2 font-sans text-[32px] font-semibold leading-none text-[#16181D]">{{ number_format($totalOrders) }}</p>
-            <div class="mt-3 flex items-center gap-1.5 text-xs">
-                @if ($orderGrowthPercent !== null)
-                    <span class="inline-flex items-center gap-1 font-semibold {{ $orderGrowthPercent >= 0 ? 'text-[#16A34A]' : 'text-[#E53935]' }}">
-                        <i class="bi bi-arrow-{{ $orderGrowthPercent >= 0 ? 'up' : 'down' }}-right" style="font-size:0.7rem;"></i>
-                        {{ abs($orderGrowthPercent) }}%
-                    </span>
-                    <span class="text-[#8A8F98]">vs bulan lalu</span>
-                @else
-                    <span class="text-[#8A8F98]">Total keseluruhan</span>
-                @endif
-            </div>
-        </div>
-
-        {{-- Pesanan Hari Ini — mini bar 7 hari --}}
-        <div class="relative overflow-hidden rounded-2xl border border-[#EAEAEA] bg-white p-5 shadow-sm">
-            <div class="flex items-start justify-between">
-                <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#8A8F98]">Pesanan Hari Ini</p>
-                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#ECFDF5] text-[#16A34A]"><i class="bi bi-bag-check" style="font-size:1rem;"></i></span>
-            </div>
-            <p class="mt-2 font-sans text-[32px] font-semibold leading-none text-[#16181D]">{{ number_format($todayOrders) }}</p>
-            <div class="mt-3 flex h-9 items-end gap-1">
-                @foreach ($weeklyOrders as $n)
-                    @php $h = max(4, min(100, ($n / max(1, $weeklyOrders->max())) * 100)); @endphp
-                    <div class="flex-1 rounded-sm {{ $loop->last ? 'bg-[#4F46E5]' : 'bg-[#E5E7EB]' }}" style="height: {{ $h }}%"></div>
-                @endforeach
-            </div>
-        </div>
-
-        {{-- Pendapatan — trend arrow --}}
-        <div class="relative overflow-hidden rounded-2xl border border-[#EAEAEA] bg-white p-5 shadow-sm">
-            <div class="flex items-start justify-between">
-                <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#8A8F98]">Pendapatan Bln Ini</p>
-                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FFF7ED] text-[#F59E0B]"><i class="bi bi-wallet2" style="font-size:1rem;"></i></span>
-            </div>
-            <p class="mt-2 font-sans text-[32px] font-semibold leading-none text-[#16181D]">{{ format_rp($monthRevenue) }}</p>
-            <div class="mt-3 flex items-center gap-1.5 text-xs">
-                @if ($revenueGrowthPercent !== null)
-                    <span class="inline-flex items-center gap-1 font-semibold {{ $revenueGrowthPercent >= 0 ? 'text-[#16A34A]' : 'text-[#E53935]' }}">
-                        <i class="bi bi-arrow-{{ $revenueGrowthPercent >= 0 ? 'up' : 'down' }}-right" style="font-size:0.7rem;"></i>
-                        {{ abs($revenueGrowthPercent) }}%
-                    </span>
-                    <span class="text-[#8A8F98]">vs bulan lalu</span>
-                @else
-                    <span class="text-[#8A8F98]">Belum ada pendapatan</span>
-                @endif
-            </div>
-        </div>
-
-        {{-- User Baru — progress --}}
-        <div class="relative overflow-hidden rounded-2xl border border-[#EAEAEA] bg-white p-5 shadow-sm">
-            <div class="flex items-start justify-between">
-                <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#8A8F98]">User Baru Mgg Ini</p>
-                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FDF2F8] text-[#DB2777]"><i class="bi bi-people" style="font-size:1rem;"></i></span>
-            </div>
-            <p class="mt-2 font-sans text-[32px] font-semibold leading-none text-[#16181D]">{{ number_format($newUsers) }}</p>
-            <div class="mt-3">
-                <div class="h-1.5 w-full overflow-hidden rounded-full bg-[#E5E7EB]">
-                    <div class="h-full rounded-full bg-[#4F46E5]" style="width: {{ min(100, $newUsers * 10) }}%"></div>
+        {{-- ─── BARIS 1: 4 CARD STATISTIK (4x1) ─── --}}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <!-- Total Pesanan -->
+            <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-sm font-medium text-gray-500">Total Pesanan</p>
+                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600"><i class="bi bi-receipt"></i></div>
                 </div>
-                <p class="mt-1.5 text-xs text-[#8A8F98]">Pendaftaran 7 hari terakhir</p>
+                <div class="mt-3">
+                    <h3 class="text-2xl font-bold text-gray-900">{{ number_format($totalOrders) }}</h3>
+                    <div class="mt-1 text-xs">
+                        @if ($orderGrowthPercent !== null)
+                            <span class="{{ $orderGrowthPercent >= 0 ? 'text-green-600' : 'text-red-600' }} font-semibold">
+                                {{ $orderGrowthPercent >= 0 ? '↑' : '↓' }} {{ abs($orderGrowthPercent) }}%
+                            </span>
+                            <span class="text-gray-400">vs bulan lalu</span>
+                        @else
+                            <span class="text-gray-400">Total keseluruhan</span>
+                        @endif
+                    </div>
+                </div>
+            </div>
+            <!-- Pesanan Hari Ini -->
+            <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-sm font-medium text-gray-500">Pesanan Hari Ini</p>
+                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600"><i class="bi bi-bag-check"></i></div>
+                </div>
+                <div class="mt-3 flex items-end justify-between">
+                    <h3 class="text-2xl font-bold text-gray-900">{{ number_format($todayOrders) }}</h3>
+                    <div class="flex h-6 items-end gap-1 pb-1">
+                        @foreach ($weeklyOrders as $n)
+                            @php $h = max(10, min(100, ($n / max(1, $weeklyOrders->max())) * 100)); @endphp
+                            <div class="w-1.5 rounded-t-sm {{ $loop->last ? 'bg-emerald-500' : 'bg-gray-200' }}" style="height: {{ $h }}%"></div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+            <!-- Pendapatan -->
+            <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-sm font-medium text-gray-500">Pendapatan Bln Ini</p>
+                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600"><i class="bi bi-wallet2"></i></div>
+                </div>
+                <div class="mt-3">
+                    <h3 class="text-xl font-bold text-gray-900 truncate">{{ format_rp($monthRevenue) }}</h3>
+                    <div class="mt-1 text-xs">
+                        @if ($revenueGrowthPercent !== null)
+                            <span class="{{ $revenueGrowthPercent >= 0 ? 'text-green-600' : 'text-red-600' }} font-semibold">
+                                {{ $revenueGrowthPercent >= 0 ? '↑' : '↓' }} {{ abs($revenueGrowthPercent) }}%
+                            </span>
+                            <span class="text-gray-400">vs bulan lalu</span>
+                        @else
+                            <span class="text-gray-400">Belum ada data</span>
+                        @endif
+                    </div>
+                </div>
+            </div>
+            <!-- User Baru -->
+            <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-sm font-medium text-gray-500">User Baru Mgg Ini</p>
+                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-pink-50 text-pink-600"><i class="bi bi-people"></i></div>
+                </div>
+                <div class="mt-3">
+                    <h3 class="text-2xl font-bold text-gray-900">{{ number_format($newUsers) }}</h3>
+                    <div class="mt-2">
+                        <div class="h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
+                            <div class="h-full rounded-full bg-pink-500" style="width: {{ min(100, $newUsers * 10) }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- ─── BARIS 2: LAYOUT BARU ─── --}}
+<div class="mt-8 space-y-6">
+
+    {{-- Line Chart Pendapatan 30 Hari (Full Width) --}}
+    <div class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm flex flex-col min-h-[280px]">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h2 class="text-lg font-bold text-gray-900">Pendapatan 30 Hari</h2>
+                <p class="text-xs text-gray-500">Berdasarkan order valid</p>
+            </div>
+            <span class="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-semibold text-gray-600">30 Hari</span>
+        </div>
+        <div class="w-full flex-grow relative">
+            <canvas id="revenue-chart"></canvas>
+        </div>
+    </div>
+
+    {{-- Row 1: Butuh Perhatian + Produk Terlaris --}}
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        {{-- Butuh Perhatian (termasuk Spammer Baru) --}}
+        <div class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+            <h2 class="text-base font-bold text-gray-900 mb-4">Butuh Perhatian</h2>
+            <div class="space-y-3">
+                <a href="#" class="flex items-center justify-between p-3 rounded-xl bg-orange-50 hover:bg-orange-100 transition-colors group">
+                    <div class="flex items-center gap-3">
+                        <i class="bi bi-file-earmark-check text-orange-500 text-lg group-hover:scale-110 transition-transform"></i>
+                        <span class="text-sm font-medium text-orange-900">Verifikasi Bukti</span>
+                    </div>
+                    <span class="bg-white text-orange-600 text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['verifikasi_bukti'] }}</span>
+                </a>
+                <a href="#" class="flex items-center justify-between p-3 rounded-xl bg-red-50 hover:bg-red-100 transition-colors group">
+                    <div class="flex items-center gap-3">
+                        <i class="bi bi-arrow-return-left text-red-500 text-lg group-hover:scale-110 transition-transform"></i>
+                        <span class="text-sm font-medium text-red-900">Refund Pending</span>
+                    </div>
+                    <span class="bg-white text-red-600 text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['refund_pending'] }}</span>
+                </a>
+                <a href="#" class="flex items-center justify-between p-3 rounded-xl bg-yellow-50 hover:bg-yellow-100 transition-colors group">
+                    <div class="flex items-center gap-3">
+                        <i class="bi bi-hourglass-split text-yellow-600 text-lg group-hover:scale-110 transition-transform"></i>
+                        <span class="text-sm font-medium text-yellow-900">Hampir Hangus</span>
+                    </div>
+                    <span class="bg-white text-yellow-700 text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['hampir_hangus'] }}</span>
+                </a>
+                <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-gray-100">
+                    <div class="flex items-center gap-3">
+                        <i class="bi bi-shield-exclamation text-red-500 text-lg"></i>
+                        <span class="text-sm font-medium text-gray-700">Spammer Baru</span>
+                    </div>
+                    <span class="text-lg font-bold text-red-600">{{ $pesananMenungguAksi['spammer_baru'] }}</span>
+                </div>
+            </div>
+        </div>
+
+        {{-- Produk Terlaris --}}
+        <div class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base font-bold text-gray-900">Produk Terlaris</h2>
+                <i class="bi bi-fire text-orange-500 text-lg"></i>
+            </div>
+            <div class="space-y-3">
+                @forelse($topProducts as $index => $product)
+                    <div class="flex items-center gap-3 p-2.5 rounded-xl border border-gray-50 bg-gray-50/50">
+                        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white border border-gray-100 text-xs font-bold text-gray-600 shadow-sm">
+                            #{{ $index + 1 }}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs font-medium text-gray-900 truncate" title="{{ $product->name }}">{{ $product->name }}</p>
+                            <p class="text-[10px] text-gray-500">{{ number_format($product->sold_count) }} terjual</p>
+                        </div>
+                    </div>
+                @empty
+                    <p class="text-xs text-gray-500 text-center py-4">Belum ada data.</p>
+                @endforelse
             </div>
         </div>
     </div>
 
-    {{-- ─── Charts Row ─── --}}
-    <div class="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-3">
-        {{-- Line chart revenue 30 hari --}}
-        <div class="rounded-2xl border border-[#EAEAEA] bg-white p-5 shadow-sm xl:col-span-2">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-sm font-semibold text-[#16181D]">Pendapatan 30 Hari</h2>
-                    <p class="mt-0.5 text-xs text-[#8A8F98]">Order valid (tanpa hangus/refund)</p>
-                </div>
-                <span class="rounded-full bg-[#F4F4F5] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#71717A]">30 hari</span>
+    {{-- Row 2: Tabel Pesanan Terbaru + Donut Chart --}}
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        {{-- Tabel Pesanan Terbaru --}}
+        <div class="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden flex flex-col">
+            <div class="flex items-center justify-between border-b border-gray-100 px-5 py-3">
+                <h2 class="text-base font-bold text-gray-900">Pesanan Terbaru</h2>
+                <a href="{{ route('office.orders.index') }}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Lihat Semua</a>
             </div>
-            <div class="mt-4 h-64"><canvas id="revenue-chart"></canvas></div>
-        </div>
-
-        {{-- Donut status order --}}
-        <div class="rounded-2xl border border-[#EAEAEA] bg-white p-5 shadow-sm">
-            <h2 class="text-sm font-semibold text-[#16181D]">Status Order</h2>
-            <p class="mt-0.5 text-xs text-[#8A8F98]">Distribusi seluruh pesanan</p>
-            <div class="mt-4 h-52"><canvas id="status-donut"></canvas></div>
-            <div id="donut-legend" class="mt-3 flex flex-wrap gap-x-4 gap-y-1"></div>
-        </div>
-    </div>
-
-    {{-- ─── Recent Orders Table ─── --}}
-    <div class="mt-6 rounded-2xl border border-[#EAEAEA] bg-white shadow-sm">
-        <div class="flex items-center justify-between border-b border-[#EAEAEA] px-5 py-4">
-            <h2 class="text-sm font-semibold text-[#16181D]">Pesanan Terbaru</h2>
-            <a href="{{ route('office.orders.index') }}" class="text-xs font-semibold text-[#4F46E5] hover:underline">Lihat Semua</a>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-                <thead>
-                    <tr class="border-b border-[#EAEAEA] bg-[#F8F9FA] text-left">
-                        <th class="px-5 py-3 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8A8F98]">No Order</th>
-                        <th class="px-5 py-3 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8A8F98]">Customer</th>
-                        <th class="px-5 py-3 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8A8F98]">Total</th>
-                        <th class="px-5 py-3 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8A8F98]">Status</th>
-                        <th class="px-5 py-3 text-right font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8A8F98]">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($recentOrders as $order)
-                        <tr class="border-b border-[#F1F2F4] transition-colors last:border-b-0 hover:bg-[#F8F9FA]">
-                            <td class="px-5 py-3.5 font-mono text-xs font-medium text-[#16181D]">{{ $order->no_order }}</td>
-                            <td class="px-5 py-3.5 text-[#3F3F46]">{{ $order->user->name ?? '-' }}</td>
-                            <td class="px-5 py-3.5 font-mono text-[#3F3F46]">{{ format_rp($order->total) }}</td>
-                            <td class="px-5 py-3.5"><x-order-status-badge :status="$order->status" /></td>
-                            <td class="px-5 py-3.5 text-right">
-                                <a href="{{ route('office.orders.show', $order->no_order) }}" title="Lihat" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#71717A] transition-colors hover:bg-[#EEF2FF] hover:text-[#4F46E5]"><i class="bi bi-eye" style="font-size:0.95rem;"></i></a>
-                            </td>
+            <div class="overflow-x-auto flex-grow">
+                <table class="w-full text-left text-sm whitespace-nowrap">
+                    <thead class="bg-gray-50/50 text-gray-500 border-b border-gray-100">
+                        <tr>
+                            <th class="px-5 py-2.5 font-medium">No Order</th>
+                            <th class="px-5 py-2.5 font-medium">Customer</th>
+                            <th class="px-5 py-2.5 font-medium">Total</th>
+                            <th class="px-5 py-2.5 font-medium">Status</th>
                         </tr>
-                    @empty
-                        <tr><td colspan="5" class="px-5 py-10 text-center text-sm text-[#8A8F98]">Belum ada pesanan.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        @forelse ($recentOrders as $order)
+                            <tr class="transition-colors hover:bg-gray-50/50">
+                                <td class="px-5 py-3 font-medium text-gray-900 text-xs">
+                                    <a href="{{ route('office.orders.show', $order->no_order) }}" class="hover:text-indigo-600 hover:underline">
+                                        {{ $order->no_order }}
+                                    </a>
+                                </td>
+                                <td class="px-5 py-3 text-gray-600 text-xs">{{ $order->user->name ?? '-' }}</td>
+                                <td class="px-5 py-3 font-medium text-gray-900 text-xs">{{ format_rp($order->total) }}</td>
+                                <td class="px-5 py-3"><x-order-status-badge :status="$order->status" /></td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="4" class="px-5 py-8 text-center text-gray-500 text-xs">Belum ada pesanan.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {{-- Donut Chart Status Order --}}
+        <div class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+            <h2 class="text-lg font-bold text-gray-900">Status Order</h2>
+            <p class="text-xs text-gray-500 mb-4">Distribusi seluruh pesanan</p>
+            <div class="relative flex h-[200px] items-center justify-center">
+                <canvas id="status-donut"></canvas>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                    <span class="text-3xl font-bold text-gray-900">{{ $totalOrders }}</span>
+                    <span class="text-[10px] font-semibold uppercase tracking-widest text-gray-400">Total</span>
+                </div>
+            </div>
+            <div id="donut-legend" class="mt-4 flex flex-col gap-2"></div>
         </div>
     </div>
+
+</div>
 
     <script>
     (function () {
-        var accent = '#4F46E5';
-        var grid = 'rgba(0,0,0,0.05)';
-
-        // ── Line chart: revenue 30 hari ──
+        // ── Line chart ──
         var revenueEl = document.getElementById('revenue-chart');
         if (revenueEl) {
+            var ctx = revenueEl.getContext('2d');
+            var gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(79, 70, 229, 0.15)'); 
+            gradient.addColorStop(1, 'rgba(79, 70, 229, 0)');
+
             fetch('{{ route("office.reports.sales-chart") }}', { headers: { 'Accept': 'application/json' } })
                 .then(function (r) { return r.json(); })
                 .then(function (rows) {
                     var labels = rows.map(function (d) { return d.date.slice(5); });
                     var values = rows.map(function (d) { return Number(d.revenue) || 0; });
+                    
                     new Chart(revenueEl, {
                         type: 'line',
                         data: {
                             labels: labels,
                             datasets: [{
-                                label: 'Pendapatan',
                                 data: values,
-                                borderColor: accent,
-                                backgroundColor: 'rgba(79,70,229,0.08)',
+                                borderColor: '#4F46E5',
+                                backgroundColor: gradient,
                                 fill: true,
-                                tension: 0.35,
-                                borderWidth: 2,
+                                tension: 0.4,
+                                borderWidth: 3,
                                 pointRadius: 0,
-                                pointHoverRadius: 4,
+                                pointHoverRadius: 6,
+                                pointHoverBackgroundColor: '#fff',
+                                pointHoverBorderColor: '#4F46E5',
+                                pointHoverBorderWidth: 3,
                             }]
                         },
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
-                            plugins: { legend: { display: false } },
+                            plugins: { 
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: '#111827',
+                                    padding: 10,
+                                    displayColors: false,
+                                    callbacks: {
+                                        label: function(context) {
+                                            return 'Rp ' + context.parsed.y.toLocaleString('id-ID');
+                                        }
+                                    }
+                                }
+                            },
                             scales: {
-                                x: { grid: { display: false }, ticks: { color: '#8A8F98', font: { size: 10, family: 'IBM Plex Mono' }, maxTicksLimit: 10 } },
-                                y: { border: { display: false }, grid: { color: grid }, ticks: { color: '#8A8F98', font: { size: 10, family: 'IBM Plex Mono' }, callback: function (v) { return 'Rp' + (v >= 1000000 ? (v/1000000).toFixed(1)+'jt' : v >= 1000 ? (v/1000).toFixed(0)+'k' : v); } } }
+                                x: { 
+                                    grid: { display: false }, 
+                                    ticks: { color: '#9CA3AF', font: { size: 10 }, maxTicksLimit: 8 } 
+                                },
+                                y: { 
+                                    border: { display: false }, 
+                                    grid: { color: '#F3F4F6' }, 
+                                    suggestedMax: Math.max(...values) > 0 ? Math.max(...values) * 1.2 : 1000000,
+                                    ticks: { 
+                                        color: '#9CA3AF', 
+                                        font: { size: 10 },
+                                        callback: function (v) { 
+                                            if(v === 0) return '0';
+                                            return (v/1000000).toFixed(1)+'jt'; 
+                                        } 
+                                    } 
+                                }
                             }
                         }
                     });
                 });
         }
 
-        // ── Donut: status order ──
+        // ── Donut ──
         var donutEl = document.getElementById('status-donut');
         if (donutEl) {
             var counts = @json($orderStatusCounts);
             var statusLabels = @json(collect($orderStatusCounts->keys())->mapWithKeys(fn ($s) => [$s => order_status_label($s)]));
-            var palette = { selesai: '#16A34A', menunggu_pembayaran: '#F59E0B', pembayaran_gagal: '#E53935', hangus: '#9CA3AF', hangus_permanen: '#9CA3AF', dana_dikembalikan: '#9CA3AF' };
+            var palette = { selesai: '#10B981', menunggu_pembayaran: '#F59E0B', pembayaran_gagal: '#EF4444', hangus: '#9CA3AF', hangus_permanen: '#9CA3AF', dana_dikembalikan: '#9CA3AF' };
             var labels = [], data = [], colors = [], legendHtml = '';
+            
             Object.keys(counts).forEach(function (k) {
                 labels.push(statusLabels[k] || k);
                 data.push(counts[k]);
-                var c = palette[k] || (['ditahan','pembayaran_diterima','sedang_diproses','sampai_wh_china','dikirim_ke_indonesia','bea_cukai','sampai_wh_indonesia','menunggu_pelunasan_pengambilan','sedang_dikemas','menunggu_denda'].indexOf(k) >= 0 ? '#2563EB' : '#D8D2C4');
+                var c = palette[k] || (['ditahan','pembayaran_diterima','sedang_diproses','sampai_wh_china','dikirim_ke_indonesia','bea_cukai','sampai_wh_indonesia','menunggu_pelunasan_pengambilan','sedang_dikemas','menunggu_denda'].indexOf(k) >= 0 ? '#4F46E5' : '#D1D5DB');
                 colors.push(c);
             });
+
             new Chart(donutEl, {
                 type: 'doughnut',
-                data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderWidth: 2, borderColor: '#fff' }] },
+                data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderWidth: 0, hoverOffset: 4 }] },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    cutout: '68%',
+                    cutout: '75%',
                     plugins: { legend: { display: false } }
                 }
             });
+
             labels.forEach(function (lbl, i) {
-                legendHtml += '<span class="inline-flex items-center gap-1.5 text-xs text-[#3F3F46]"><span class="h-2 w-2 rounded-full" style="background:' + colors[i] + '"></span>' + lbl + ' (' + data[i] + ')</span>';
+                legendHtml += `
+                    <div class="flex items-center justify-between text-sm text-gray-600">
+                        <div class="flex items-center gap-2">
+                            <span class="h-2.5 w-2.5 rounded-full" style="background:${colors[i]}"></span>
+                            <span class="text-[11px]">${lbl}</span>
+                        </div>
+                        <span class="font-bold text-gray-900 text-[11px]">${data[i]}</span>
+                    </div>
+                `;
             });
             document.getElementById('donut-legend').innerHTML = legendHtml;
         }

@@ -32,11 +32,6 @@ class ActivityLog extends Model
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Catat aktivitas user (PRD 39.2/39.5) — dipanggil dari controller.
-     *
-     * @param  array<string, mixed>|null  $metadata
-     */
     public static function record(string $action, ?string $description = null, ?array $metadata = null): self
     {
         return static::create([

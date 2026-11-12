@@ -59,19 +59,49 @@
         @if (in_array($order->status, ['menunggu_pembayaran', 'menunggu_denda'], true))
             @php $isDenda = $order->status === 'menunggu_denda'; @endphp
             <div class="pay-card">
-                <h2>{{ $isDenda ? 'Unggah Bukti Bayar Denda' : 'Unggah Bukti Transfer' }}</h2>
-                <p class="pay-hint" style="margin:0 0 12px;font-size:13px;color:#555;">Transfer sesuai nominal di atas, lalu unggah bukti transfer (screenshot / foto struk).</p>
-                <form method="POST" action="{{ route('orders.payments.store', $order->no_order) }}" enctype="multipart/form-data">
-                    @csrf
-                    <label class="au-btn is-ghost" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:15px;padding:12px 18px;border:1px dashed #0c6fa6;color:#0c6fa6;">
-                        <i class="bi bi-cloud-arrow-up"></i> Pilih File Bukti
-                        <input type="file" name="proof" accept=".jpg,.jpeg,.png" required class="pay-file" style="display:none;">
-                    </label>
-                    <p class="pay-hint">Format JPG/PNG, maksimal 1 MB.</p>
-                    @error('proof')<p class="au-err">{{ $message }}</p>@enderror
-                    <button type="submit" class="au-btn" style="margin-top:12px;width:100%;font-size:16px;font-weight:700;padding:14px;background:#0c6fa6;color:#fff;">UNGGAH BUKTI TRANSFER</button>
-                </form>
-            </div>
+    <h2>{{ $isDenda ? 'Unggah Bukti Bayar Denda' : 'Unggah Bukti Transfer' }}</h2>
+    <p style="margin:0 0 12px;font-size:13px;color:#555;">
+        Transfer sesuai nominal di atas, lalu unggah bukti transfer (screenshot / foto struk).
+    </p>
+
+    <form method="POST" action="{{ route('orders.payments.store', $order->no_order) }}" enctype="multipart/form-data" style="margin:0;">
+        @csrf
+
+        <label style="display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:15px;padding:11px 16px;border:1px dashed #0c6fa6;color:#0c6fa6;width:100%;margin:0 0 6px;background:#fff;border-radius:4px;" id="file-label">
+            <i class="bi bi-cloud-arrow-up"></i> 
+            <span id="file-text">Pilih File Bukti</span>
+            <input type="file" name="proof" accept=".jpg,.jpeg,.png" required style="display:none;" id="proof-input">
+        </label>
+
+        <p id="file-name" style="margin:0 0 10px;text-align:center;font-size:13px;color:#0c6fa6;font-weight:500;display:none;"></p>
+        <p style="margin:0 0 10px;text-align:center;font-size:12px;color:#888;">Format JPG/PNG, maksimal 1 MB.</p>
+        @error('proof')
+            <p class="au-err" style="margin:0 0 8px;">{{ $message }}</p>
+        @enderror
+
+        <button type="submit" style="width:100%;font-size:16px;font-weight:700;padding:12px;background:#111;color:#fff;border:none;border-radius:4px;margin:0;display:block;cursor:pointer;">
+    UNGGAH BUKTI TRANSFER
+</button>
+    </form>
+</div>
+
+<script>
+document.getElementById('proof-input').addEventListener('change', function () {
+    const fileName = this.files[0] ? this.files[0].name : '';
+    const nameEl = document.getElementById('file-name');
+    const textEl = document.getElementById('file-text');
+
+    if (fileName) {
+        nameEl.textContent = '✓ ' + fileName;
+        nameEl.style.display = 'block';
+        textEl.textContent = 'Ganti File';
+    } else {
+        nameEl.style.display = 'none';
+        textEl.textContent = 'Pilih File Bukti';
+    }
+});
+</script>
+
         @elseif ($order->status === 'ditahan')
             <div class="pay-card">
                 <h2>Bukti Bayar Terkirim</h2>

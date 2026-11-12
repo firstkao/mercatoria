@@ -76,12 +76,9 @@ class OrderStatusService
 
             $order->save();
 
-            OrderStatusLog::create([
-                'order_id' => $order->id,
-                'status' => $toValue,
-                'changed_by' => $actor,
-                'note' => $note,
-            ]);
+            // Satu-satunya tempat status + timeline ditulis: recordStatus().
+            // Actor string (backend) diteruskan apa adanya supaya changed_by tetap utuh.
+            $this->recordStatus($order, $toValue, null, $note, $actor);
 
             // PRD 43: perubahan status order → bell ke detail order.
             app(UserNotificationService::class)->notify(
@@ -100,6 +97,114 @@ class OrderStatusService
         OrderStatusChanged::dispatch($order, $from->value, $toValue);
 
         return $order;
+    }
+
+    /**
+     * Catat pembuatan order: event "Order Dibuat" + status awal, dua baris dalam SATU transaksi.
+     */
+    public function recordOrderCreated(Order $order): void
+    {
+        DB::transaction(function () use ($order): void {
+            $this->recordEvent($order, OrderStatusLog::CODE_ORDER_CREATED, null, null, OrderStatusLog::ACTOR_SYSTEM);
+            $this->recordStatus($order, $order->status, null, null, OrderStatusLog::ACTOR_SYSTEM);
+        });
+    }
+
+    /**
+     * Tulis baris EVENT. Actor di-resolve dari auth() (atau $actorType eksplisit untuk jalur backend).
+     * Idempotent: event terakhir dengan code sama → skip (cegah double-submit).
+     */
+    public function recordEvent(Order $order, string $code, ?User $actor = null, ?string $note = null, ?string $actorType = null): OrderStatusLog
+    {
+        $last = OrderStatusLog::query()
+            ->where('order_id', $order->id)
+            ->where('kind', OrderStatusLog::KIND_EVENT)
+            ->latest('id')
+            ->first();
+
+        if ($last !== null && $last->code === $code) {
+            return $last;
+        }
+
+        [$resolvedType, $actorId] = $this->resolveActor($actor, $actorType);
+
+        return OrderStatusLog::create([
+            'order_id' => $order->id,
+            'kind' => OrderStatusLog::KIND_EVENT,
+            'code' => $code,
+            'label' => $this->eventLabel($code),
+            'status' => null,
+            'actor_type' => $resolvedType,
+            'actor_id' => $actorId,
+            'changed_by' => $resolvedType,
+            'note' => $note,
+        ]);
+    }
+
+    /**
+     * Tulis baris STATUS. Actor di-resolve dari auth() (atau $actorType eksplisit untuk jalur backend).
+     */
+    public function recordStatus(Order $order, OrderStatus|string $status, ?User $actor = null, ?string $note = null, ?string $actorType = null): OrderStatusLog
+    {
+        $value = $status instanceof OrderStatus ? $status->value : $status;
+        [$resolvedType, $actorId] = $this->resolveActor($actor, $actorType);
+
+        return OrderStatusLog::create([
+            'order_id' => $order->id,
+            'kind' => OrderStatusLog::KIND_STATUS,
+            'code' => OrderStatusLog::statusCode($value),
+            'label' => $this->statusLabel($value),
+            'status' => $value,
+            'actor_type' => $resolvedType,
+            'actor_id' => $actorId,
+            'changed_by' => $resolvedType,
+            'note' => $note,
+        ]);
+    }
+
+    /**
+     * @return array{0: string, 1: ?int}
+     */
+    private function resolveActor(?User $actor, ?string $actorType): array
+    {
+        // Jalur backend yang sudah tahu aktornya (mis. changeStatus) — bukan dari request.
+        if ($actorType !== null) {
+            return [
+                $actorType,
+                $actorType === OrderStatusLog::ACTOR_SYSTEM ? null : auth()->id(),
+            ];
+        }
+
+        $actor ??= auth()->user();
+
+        if ($actor === null) {
+            return [OrderStatusLog::ACTOR_SYSTEM, null];
+        }
+
+        return [
+            $actor->isAdmin() ? OrderStatusLog::ACTOR_ADMIN : OrderStatusLog::ACTOR_USER,
+            $actor->id,
+        ];
+    }
+
+    private function statusLabel(string $status): string
+    {
+        // Label timeline "Ditahan" sengaja lebih spesifik daripada badge config.
+        if ($status === OrderStatus::Ditahan->value) {
+            return 'Menunggu Verifikasi Admin';
+        }
+
+        return order_status_label($status);
+    }
+
+    private function eventLabel(string $code): string
+    {
+        return match ($code) {
+            OrderStatusLog::CODE_ORDER_CREATED => 'Order Dibuat',
+            OrderStatusLog::CODE_PAYMENT_PROOF_UPLOADED => 'Mengunggah Bukti Bayar',
+            OrderStatusLog::CODE_DISCOUNT_FORFEITED => 'Koin/Voucher Hangus',
+            default => ucwords(str_replace('_', ' ', $code)),
+        };
     }
 
     private function applySideEffects(Order $order, string $toValue): void

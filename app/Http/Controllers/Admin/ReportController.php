@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Payment;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -13,66 +14,129 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class ReportController extends Controller
 {
     /**
-     * Kartu dasar laporan (PRD 28). "Denda Diterima" menyusul di bagian (h).
+     * Laporan penjualan + filter tanggal + chart
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $verified = fn () => Payment::where('status', Payment::STATUS_VERIFIED);
+        $from = $request->filled('from')
+            ? Carbon::parse($request->from)->startOfDay()
+            : Carbon::now()->startOfMonth();
+
+        $to = $request->filled('to')
+            ? Carbon::parse($request->to)->endOfDay()
+            : Carbon::now()->endOfDay();
+
+        $verified = fn () => Payment::where('status', Payment::STATUS_VERIFIED)
+            ->whereBetween('created_at', [$from, $to]);
 
         $totalDp = (clone $verified())->where('type', Payment::TYPE_DP)->sum('amount');
         $totalSettlement = (clone $verified())->where('type', Payment::TYPE_SETTLEMENT)->sum('amount');
-        $totalPenjualan = Order::where('status', 'selesai')->sum('total');
-        // PRD 28: Outstanding = DP belum lunas → total order dikurangi pembayaran DP/pelunasan terverifikasi.
+        $totalPenjualan = Order::where('status', 'selesai')
+            ->whereBetween('created_at', [$from, $to])
+            ->sum('total');
+
         $outstanding = Order::where('scheme', 'dp')
             ->whereNotIn('status', ['selesai', 'pembayaran_gagal', 'dana_dikembalikan', 'hangus', 'hangus_permanen'])
+            ->whereBetween('created_at', [$from, $to])
             ->withSum(['payments as paid_amount' => fn ($q) => $q
                 ->where('status', Payment::STATUS_VERIFIED)
                 ->whereIn('type', [Payment::TYPE_DP, Payment::TYPE_SETTLEMENT, Payment::TYPE_FULL])], 'amount')
             ->get()
             ->sum(fn (Order $order) => max(0, (float) $order->total - (float) $order->paid_amount));
+
         $hangus = (clone $verified())
             ->whereHas('order', fn ($q) => $q->whereIn('status', ['hangus', 'hangus_permanen']))
             ->sum('amount');
-        // PRD 51.2: pendapatan denda, terpisah dari DP/Pelunasan.
+
         $dendaDiterima = (clone $verified())->where('type', Payment::TYPE_PENALTY)->sum('amount');
 
+        // Data chart sesuai filter
+        $chartData = $this->getChartData($from, $to);
+
         return view('admin.reports.index', [
-            'totalDp' => $totalDp,
+            'totalDp'         => $totalDp,
             'totalSettlement' => $totalSettlement,
-            'totalPenjualan' => $totalPenjualan,
-            'outstanding' => $outstanding,
-            'hangus' => $hangus,
-            'dendaDiterima' => $dendaDiterima,
+            'totalPenjualan'  => $totalPenjualan,
+            'outstanding'     => $outstanding,
+            'hangus'          => $hangus,
+            'dendaDiterima'   => $dendaDiterima,
+            'from'            => $from->toDateString(),
+            'to'              => $to->toDateString(),
+            'chartData'       => $chartData,
         ]);
     }
 
     /**
-     * AMANDEMEN-v1: export laporan inline via stream CSV (tanpa maatwebsite/excel).
+     * Export CSV (support filter tanggal)
      */
-    public function export(): StreamedResponse
+    public function export(Request $request): StreamedResponse
     {
-        return response()->streamDownload(function (): void {
+        $from = $request->filled('from') ? Carbon::parse($request->from)->startOfDay() : null;
+        $to   = $request->filled('to')   ? Carbon::parse($request->to)->endOfDay()   : null;
+
+        return response()->streamDownload(function () use ($from, $to) {
             $out = fopen('php://output', 'w');
             fputcsv($out, ['no_order', 'status', 'scheme', 'total', 'tagihan_web', 'created_at']);
 
-            Order::query()->orderBy('id')->chunk(500, function ($orders) use ($out): void {
+            $query = Order::query()->orderBy('id');
+
+            if ($from && $to) {
+                $query->whereBetween('created_at', [$from, $to]);
+            }
+
+            $query->chunk(500, function ($orders) use ($out) {
                 foreach ($orders as $order) {
                     fputcsv($out, [
-                        $order->no_order, $order->status, $order->scheme,
-                        $order->total, $order->tagihan_web, $order->created_at,
+                        $order->no_order,
+                        $order->status,
+                        $order->scheme,
+                        $order->total,
+                        $order->tagihan_web,
+                        $order->created_at,
                     ]);
                 }
             });
 
             fclose($out);
-        }, 'laporan-penjualan-'.now()->format('Ymd').'.csv', ['Content-Type' => 'text/csv']);
+        }, 'laporan-penjualan-'.now()->format('Ymd').'.csv', [
+            'Content-Type' => 'text/csv',
+        ]);
     }
 
     /**
-     * PRD 22.3: data grafik penjualan 30 hari terakhir (revenue per hari).
-     * SUM(total) order per hari (created_at), hanya uang yang benar-benar diterima:
-     * kecuali pembayaran_gagal, hangus, hangus_permanen, dana_dikembalikan (refund).
-     * Zero-filled 30 elemen — visualisasi menyusul dari UI.
+     * Chart data untuk grafik pendapatan
+     */
+    private function getChartData(Carbon $from, Carbon $to): array
+    {
+        $rows = Order::query()
+            ->whereBetween('created_at', [$from, $to])
+            ->whereNotIn('status', [
+                'menunggu_pembayaran',
+                'pembayaran_gagal',
+                'hangus',
+                'hangus_permanen',
+                'dana_dikembalikan'
+            ])
+            ->groupByRaw('DATE(created_at)')
+            ->selectRaw('DATE(created_at) as date, SUM(total) as revenue')
+            ->pluck('revenue', 'date');
+
+        $days = $from->diffInDays($to) + 1;
+
+        $data = collect(range(0, $days - 1))->map(function ($i) use ($from, $rows) {
+            $date = $from->copy()->addDays($i)->toDateString();
+
+            return [
+                'date'    => $date,
+                'revenue' => (float) ($rows[$date] ?? 0),
+            ];
+        });
+
+        return $data->values()->all();
+    }
+
+    /**
+     * Endpoint chart lama (bisa tetap dipertahankan kalau masih dipakai di tempat lain)
      */
     public function salesChart(): JsonResponse
     {
@@ -90,7 +154,7 @@ class ReportController extends Controller
                 $date = Carbon::today()->subDays($ago)->toDateString();
 
                 return [
-                    'date' => $date,
+                    'date'    => $date,
                     'revenue' => (float) ($rows[$date] ?? 0),
                 ];
             })
