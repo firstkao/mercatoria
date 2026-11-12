@@ -37,19 +37,20 @@
         @endif
 
         @if ($paymentMethod)
-            <div class="pay-card">
-                <h2>Bayar ke {{ $paymentMethod->name }}</h2>
+            <div class="pay-card" style="border:1px solid #d0d0d0;background:#f4f9ff;">
+                <h2 style="font-size:15px;font-weight:700;color:#26222f;margin:0 0 10px;">Bayar ke {{ $paymentMethod->name }}</h2>
                 @if ($paymentMethod->type === 'bank_transfer')
-                    <p class="pay-meta" style="font-size:15px;line-height:22px;color:#333">
-                        {{ $paymentMethod->bank_name }} — {{ $paymentMethod->account_number }}<br>
-                        a.n. {{ $paymentMethod->account_name }}
+                    <p class="pay-meta" style="font-size:16px;line-height:26px;color:#333">
+                        Bank: <strong>{{ $paymentMethod->bank_name }}</strong><br>
+                        No. Rekening: <strong style="font-size:20px;letter-spacing:1px;color:#0c6fa6;">{{ $paymentMethod->account_number }}</strong><br>
+                        Atas nama: <strong>{{ $paymentMethod->account_name }}</strong>
                     </p>
                 @else
                     @if ($paymentMethod->qr_image_path)
-                        <img src="{{ \Illuminate\Support\Facades\Storage::url($paymentMethod->qr_image_path) }}" alt="QR" class="pay-qr">
+                        <img src="{{ \Illuminate\Support\Facades\Storage::url($paymentMethod->qr_image_path) }}" alt="QR" class="pay-qr" style="width:220px;height:220px;">
                     @endif
                     @if ($paymentMethod->instructions)
-                        <p class="pay-meta" style="font-size:13px;line-height:20px;color:#555;margin-top:8px">{{ $paymentMethod->instructions }}</p>
+                        <p class="pay-meta" style="font-size:14px;line-height:22px;color:#555;margin-top:10px">{{ $paymentMethod->instructions }}</p>
                     @endif
                 @endif
             </div>
@@ -58,13 +59,17 @@
         @if (in_array($order->status, ['menunggu_pembayaran', 'menunggu_denda'], true))
             @php $isDenda = $order->status === 'menunggu_denda'; @endphp
             <div class="pay-card">
-                <h2>{{ $isDenda ? 'Unggah Bukti Bayar Denda' : 'Unggah Bukti Bayar' }}</h2>
+                <h2>{{ $isDenda ? 'Unggah Bukti Bayar Denda' : 'Unggah Bukti Transfer' }}</h2>
+                <p class="pay-hint" style="margin:0 0 12px;font-size:13px;color:#555;">Transfer sesuai nominal di atas, lalu unggah bukti transfer (screenshot / foto struk).</p>
                 <form method="POST" action="{{ route('orders.payments.store', $order->no_order) }}" enctype="multipart/form-data">
                     @csrf
-                    <input type="file" name="proof" accept=".jpg,.jpeg,.png" required class="pay-file">
+                    <label class="au-btn is-ghost" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:15px;padding:12px 18px;border:1px dashed #0c6fa6;color:#0c6fa6;">
+                        <i class="bi bi-cloud-arrow-up"></i> Pilih File Bukti
+                        <input type="file" name="proof" accept=".jpg,.jpeg,.png" required class="pay-file" style="display:none;">
+                    </label>
                     <p class="pay-hint">Format JPG/PNG, maksimal 1 MB.</p>
                     @error('proof')<p class="au-err">{{ $message }}</p>@enderror
-                    <button type="submit" class="au-btn" style="margin-top:12px">UNGGAH BUKTI</button>
+                    <button type="submit" class="au-btn" style="margin-top:12px;width:100%;font-size:16px;font-weight:700;padding:14px;background:#0c6fa6;color:#fff;">UNGGAH BUKTI TRANSFER</button>
                 </form>
             </div>
         @elseif ($order->status === 'ditahan')

@@ -67,7 +67,6 @@
         <div class="od-head-wrap">
             <div class="od-backbar" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:16px">
                 <a href="{{ route('orders.index') }}" class="au-btn is-ghost is-sm">&larr; Daftar Pesanan Saya</a>
-                <a href="{{ route('home') }}" class="au-btn is-ghost is-sm">Beranda</a>
                 <a href="{{ route('dashboard') }}" class="au-btn is-ghost is-sm">Profil</a>
             </div>
             <h1 class="od-title">Detail Pesanan</h1>
@@ -152,7 +151,9 @@
                     </div>
                 @endif
                 <div class="od-sum-row is-main"><dt>Total Harga Barang</dt><dd>{{ format_rp($order->total) }}</dd></div>
-                <div class="od-sum-row"><dt>Fee QRIS</dt><dd>{{ format_rp($order->fee_qris) }}</dd></div>
+                @if (($paymentMethod->type ?? '') === 'qris')
+                    <div class="od-sum-row"><dt>Fee QRIS</dt><dd>{{ format_rp($order->fee_qris) }}</dd></div>
+                @endif
                 <div class="od-sum-row is-total"><dt>Bayar di Web</dt><dd>{{ format_rp($order->tagihan_web) }}</dd></div>
                 @if ($order->estimasi_co_marketplace)
                     <div class="od-sum-row"><dt>Estimasi CO Marketplace</dt><dd>{{ format_rp($order->estimasi_co_marketplace) }}</dd></div>

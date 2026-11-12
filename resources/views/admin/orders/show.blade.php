@@ -179,7 +179,7 @@
                 @endif
 
                 @if (\Illuminate\Support\Facades\Route::has('office.orders.refund'))
-                    <form method="POST" action="{{ route('office.orders.refund', $order->no_order) }}" class="mt-3 rounded-lg border border-rule p-3">
+                    <form method="POST" action="{{ route('office.orders.refund', $order->no_order) }}" class="mt-3 rounded-xl border border-[#E5E7EB] bg-white p-4" onsubmit="return confirm('Proses refund untuk order {{ $order->no_order }}?')">
                         @csrf
                         <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/70">Refund</p>
                         <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -199,7 +199,7 @@
                         <textarea name="reason" rows="2" maxlength="1000" placeholder="Alasan refund (opsional)..."
                                   class="mt-2 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink"></textarea>
                         @error('amount')<p class="mt-1 text-xs text-danger">{{ $message }}</p>@enderror
-                        <button class="mt-2 rounded-lg bg-black px-4 py-1.5 text-xs font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">Proses Refund</button>
+                        <button class="mt-2 rounded-lg bg-[#DC2626] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#B91C1C]">Proses Refund</button>
                     </form>
                 @endif
             </div>

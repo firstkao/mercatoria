@@ -43,6 +43,7 @@
 
     <div class="ol">
         <div class="ol-head">
+            <a href="{{ route('dashboard') }}" class="ol-link" style="display:inline-block;margin-bottom:12px;font-size:13px;">&larr; Profil</a>
             <h1 class="ol-title">Pesanan Saya</h1>
         </div>
 
