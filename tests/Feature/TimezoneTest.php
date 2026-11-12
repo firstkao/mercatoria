@@ -19,7 +19,7 @@ test('timestamp order ditampilkan dalam wib', function () {
     $html = $this->actingAs($user)->get('/orders/'.$order->no_order)->getContent();
     expect($html)->toContain($order->fresh()->payment_deadline_at->format('d/m/Y H:i'));
 
-    // Waktu log status dirender di timeline
+    // Waktu log status dirender di timeline (format konsisten d/m/Y H:i)
     app(OrderStatusService::class)->changeStatus($order, 'ditahan', 'user');
     $log = $order->statusLogs()->latest('id')->firstOrFail();
     $html = $this->actingAs($user)->get('/orders/'.$order->no_order)->getContent();

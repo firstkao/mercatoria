@@ -46,10 +46,12 @@ class RegisterController extends Controller
         }
 
         // PRD 7.1/7.8: user baru = Crush; naik ke Customer (MVP) setelah order pertama terverifikasi.
+        // role sengaja di luar $fillable — wajib forceFill, bukan mass-assign.
         $user = User::create($data + [
-            'role' => User::ROLE_CRUSH,
             'referred_by' => $referrer?->id,
         ]);
+
+        $user->forceFill(['role' => User::ROLE_CRUSH])->save();
 
         // PRD 9.2/43.21: referrer dapat bell info saat referee mendaftar (tanpa koin).
         if ($referrer) {

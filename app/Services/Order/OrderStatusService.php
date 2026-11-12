@@ -323,7 +323,8 @@ class OrderStatusService
             return;
         }
 
-        $user->update(['role' => User::ROLE_CUSTOMER]);
+        // role di luar $fillable — set eksplisit lewat forceFill.
+        $user->forceFill(['role' => User::ROLE_CUSTOMER])->save();
 
         Customer::firstOrCreate(
             ['user_id' => $user->id],

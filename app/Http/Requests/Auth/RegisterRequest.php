@@ -15,6 +15,17 @@ use Illuminate\Validation\Validator;
 
 class RegisterRequest extends FormRequest
 {
+    /**
+     * Error validasi yang dihitung sebagai sinyal spam (PRD 10.8).
+     *
+     * Hanya anchor identitas yang dipakai Spammer: email dan no_hp yang formatnya
+     * rusak. Kesalahan form manusia — password/password_confirmation, agree_tnc,
+     * agree_privacy, tgl_lahir, name, provinsi/kota/kecamatan, alamat, kode_pos,
+     * referral_code — sengaja TIDAK dihitung supaya user sah yang salah isi form
+     * tiga kali tidak berakhir di ban permanen.
+     */
+    private const SPAM_ERROR_KEYS = ['email', 'no_hp'];
+
     public function authorize(): bool
     {
         return true;
@@ -128,26 +139,58 @@ class RegisterRequest extends FormRequest
                 }
             }
 
-            // PRD 7.3 + 10.8: gagal daftar berulang dengan identitas sama -> auto-ban.
-            $this->recordRegistrationFailure($email, $noHp);
+            // PRD 7.3 + 10.8: auto-ban hanya dipicu error identitas (lihat SPAM_ERROR_KEYS),
+            // dan hanya anchor yang benar-benar error yang dihitung.
+            $failingIdentityKeys = array_intersect(
+                array_keys($validator->errors()->toArray()),
+                self::SPAM_ERROR_KEYS
+            );
+
+            if ($failingIdentityKeys !== []) {
+                $this->recordRegistrationFailure($failingIdentityKeys, $email, $noHp);
+            }
         });
     }
 
     /**
-     * Hitung gagal daftar per identitas (email/no_hp yang sudah dikenal sistem).
-     * Mencapai 3x -> Spammer::create (reason=auto_ban, status=blocked) permanen (PRD 10.8).
+     * Identitas lolos validasi: hitungan gagal daftar untuk email/no HP ini di-reset,
+     * supaya sisa percobaan lama tidak menumpuk jadi auto-ban di masa depan.
      */
-    private function recordRegistrationFailure(string $email, string $noHp): void
+    protected function passedValidation(): void
     {
-        $known = User::where('email', $email)->orWhere('no_hp', $noHp)->exists()
-            || Customer::where('email', $email)->orWhere('no_hp', $noHp)->exists()
-            || Spammer::where('email', $email)->orWhere('no_hp', $noHp)->exists();
+        $email = strtolower(trim((string) $this->input('email')));
 
-        if (! $known) {
+        foreach ([$email, normalize_phone((string) $this->input('no_hp'))] as $anchor) {
+            if ($anchor !== '') {
+                Cache::forget('register_fail:'.sha1($anchor));
+            }
+        }
+    }
+
+    /**
+     * Hitung gagal daftar per identitas yang belum terdaftar (PRD 10.8).
+     * Identitas yang sudah punya akun/pelanggan tidak dihitung: pemilik akun yang lupa
+     * lalu mencoba daftar ulang tidak boleh kena ban permanen.
+     * Hanya anchor yang error yang dinaikkan — salah no_hp tidak menambah counter email.
+     * Mencapai 3x -> Spammer::create (reason=auto_ban, status=blocked) permanen.
+     *
+     * @param  array<int, string>  $failingKeys  subset dari SPAM_ERROR_KEYS
+     */
+    private function recordRegistrationFailure(array $failingKeys, string $email, string $noHp): void
+    {
+        $ownsAccount = User::where('email', $email)->orWhere('no_hp', $noHp)->exists()
+            || Customer::where('email', $email)->orWhere('no_hp', $noHp)->exists();
+
+        if ($ownsAccount) {
             return;
         }
 
-        foreach (array_filter([$email, $noHp]) as $anchor) {
+        $anchors = array_filter([
+            'email' => in_array('email', $failingKeys, true) ? strtolower(trim($email)) : '',
+            'no_hp' => in_array('no_hp', $failingKeys, true) ? $noHp : '',
+        ]);
+
+        foreach ($anchors as $anchor) {
             $key = 'register_fail:'.sha1($anchor);
             Cache::add($key, 0, now()->addDays(7));
 

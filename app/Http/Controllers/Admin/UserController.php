@@ -12,6 +12,7 @@ use App\Models\Voucher;
 use App\Services\User\UserNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -77,11 +78,14 @@ class UserController extends Controller
 
         $data['no_hp'] = normalize_phone($data['no_hp']);
         $data['role'] = $data['role'] ?? User::ROLE_CUSTOMER;
+        $role = $data['role'];
         // Password kosong → hash acak tak terpakai; user set via "Lupa Password" (PRD 48.4).
         $data['password'] = Hash::make($data['password'] ?? Str::random(40));
         $data['is_migrated'] = true;
 
-        $user = User::create($data);
+        // role di luar $fillable — set eksplisit lewat forceFill.
+        $user = User::create(Arr::except($data, 'role'));
+        $user->forceFill(['role' => $role])->save();
         AdminLog::record($request->user(), 'create', 'User', $user->id, null, collect($data)->except('password')->all(), 'Tambah user (inject)');
 
         return redirect()->route('office.users.index')->with('status', 'User dibuat.');
@@ -231,7 +235,14 @@ class UserController extends Controller
             unset($data['password']);
         }
 
-        $user->update($data);
+        $role = $data['role'] ?? null;
+
+        $user->update(Arr::except($data, 'role'));
+
+        // role di luar $fillable — set eksplisit lewat forceFill.
+        if ($role !== null && $role !== $user->role) {
+            $user->forceFill(['role' => $role])->save();
+        }
         AdminLog::record($request->user(), 'update', 'User', $user->id, $old, $new, 'Ubah user');
 
         return redirect()->route('office.users.index')->with('status', 'User diperbarui.');

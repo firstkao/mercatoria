@@ -9,12 +9,11 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate(
+        $user = User::updateOrCreate(
             ['email' => 'admin@mercatoria.id'],
             [
                 'name' => 'Admin Mercatoria',
                 'password' => 'password',
-                'role' => User::ROLE_ADMIN,
                 'tgl_lahir' => '1990-01-01',
                 'no_hp' => '6281234567890',
                 'provinsi' => 'DKI Jakarta',
@@ -25,5 +24,11 @@ class AdminSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
+
+        // role di luar $fillable — set eksplisit lewat forceFill. Jangan turunkan
+        // super_admin hasil migrasi promote_first_admin_to_super_admin.
+        if (! $user->isAdmin()) {
+            $user->forceFill(['role' => User::ROLE_ADMIN])->save();
+        }
     }
 }

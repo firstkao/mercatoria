@@ -153,11 +153,42 @@ test('timeline render campuran: baris lama + event baru + status baru', function
         ->assertSee('Menunggu Verifikasi Admin')
         ->assertSee('Koin/Voucher Hangus')
         ->assertSee('oleh sistem')
+        ->assertSee('oleh user')
         ->assertDontSee('Koin/voucher hangus permanen (PRD 9.3 — tanpa undo)');
 
     // Bukti runtime: cetak blok timeline yang dirender.
     preg_match('/<ol class="od-tl">.*?<\/ol>/s', (string) $response->getContent(), $m);
     fwrite(STDOUT, "\n===TIMELINE-HTML===\n".str_replace('><', ">\n<", $m[0] ?? 'NOT FOUND')."\n===END===\n");
+});
+
+test('timeline render admin: campuran lama + event + status baru', function () {
+    [$user, $order] = placeTestOrder();
+
+    OrderStatusLog::create([
+        'order_id' => $order->id,
+        'status' => 'menunggu_pembayaran',
+        'changed_by' => 'user',
+        'note' => 'legacy note',
+    ]);
+
+    $service = app(OrderStatusService::class);
+    $service->recordEvent($order, OrderStatusLog::CODE_PAYMENT_PROOF_UPLOADED, $user);
+    $service->recordStatus($order, 'ditahan', null, null, 'system');
+    $service->recordEvent($order, OrderStatusLog::CODE_DISCOUNT_FORFEITED, null, 'Koin/voucher hangus permanen (PRD 9.3 — tanpa undo)', 'system', true);
+
+    $admin = User::factory()->admin()->create();
+    $response = $this->actingAs($admin)->get("/office/orders/{$order->no_order}")->assertOk();
+
+    $response->assertSee('Order Dibuat')
+        ->assertSee('Menunggu Pembayaran')
+        ->assertSee('Menunggu Verifikasi Admin')
+        ->assertSee('Koin/Voucher Hangus')
+        ->assertSee('oleh sistem')
+        ->assertSee('oleh user')
+        ->assertDontSee('Koin/voucher hangus permanen (PRD 9.3 — tanpa undo)');
+
+    preg_match('/<ol class="mt-3 space-y-2 border-l border-rule pl-4">.*?<\/ol>/s', (string) $response->getContent(), $m);
+    fwrite(STDOUT, "\n===ADMIN-TIMELINE-HTML===\n".str_replace('><', ">\n<", $m[0] ?? 'NOT FOUND')."\n===END===\n");
 });
 
 test('status unknown dirender "Tidak Diketahui"', function () {
