@@ -40,6 +40,18 @@ class OrderController extends Controller
         ]);
     }
 
+    public function pay(Request $request, Order $order): View
+    {
+        abort_unless($this->canAccess($request, $order), 403);
+
+        $order->load(['payments']);
+
+        return view('frontend.order.pay', [
+            'order' => $order,
+            'paymentMethod' => PaymentMethod::where('code', $order->payment_method)->first(),
+        ]);
+    }
+
     public function storePayment(UploadPaymentRequest $request, Order $order, PaymentProofService $proofs): RedirectResponse
     {
         abort_unless($order->user_id === $request->user()->id, 403);

@@ -84,6 +84,20 @@ test('order sukses menampilkan halaman konfirmasi', function () {
         ->assertSee('Menunggu Pembayaran');
 });
 
+test('setelah buat pesanan bisa buka halaman bayar', function () {
+    $user = User::factory()->create();
+    $item = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id, 'qty' => 1]);
+
+    $this->actingAs($user)->post('/checkout', checkoutPayload(['cart_item_ids' => [$item->id]]))->assertRedirect();
+
+    $order = Order::where('user_id', $user->id)->firstOrFail();
+
+    $this->actingAs($user)->get("/orders/{$order->no_order}/pay")
+        ->assertOk()
+        ->assertSee('Bayar Pesanan')
+        ->assertSee('UNGGAH BUKTI');
+});
+
 test('ringkasan checkout menghitung ulang dari server', function () {
     $user = User::factory()->create();
     $item = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id, 'qty' => 1]);

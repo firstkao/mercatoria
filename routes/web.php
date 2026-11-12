@@ -248,7 +248,8 @@ Route::middleware(['auth', 'admin'])->prefix('office')->name('office.')->group(f
     Route::delete('/payment-methods/{paymentMethod}', [AdminPaymentMethodController::class, 'destroy'])->name('payment-methods.destroy');
 
     // Refund
-    Route::post('/orders/{order:no_order}/refund', [AdminRefundController::class, 'requestFull'])->name('orders.refund.full');
+    Route::post('/orders/{order:no_order}/refund', [AdminRefundController::class, 'refund'])->name('orders.refund');
+    Route::post('/orders/{order:no_order}/refund/full', [AdminRefundController::class, 'requestFull'])->name('orders.refund.full');
     Route::post('/orders/{order:no_order}/refund/partial', [AdminRefundController::class, 'requestPartial'])->name('orders.refund.partial');
     Route::get('/refunds', [AdminRefundController::class, 'index'])->name('refunds.index');
     Route::post('/refunds/{refund}/complete', [AdminRefundController::class, 'complete'])->name('refunds.complete');
@@ -366,6 +367,7 @@ Route::middleware('auth')->group(function () {
         ->name('checkout.store');
 
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order:no_order}/pay', [OrderController::class, 'pay'])->name('orders.pay');
     Route::get('/orders/{order:no_order}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{order:no_order}/payments', [OrderController::class, 'storePayment'])
         ->middleware('checkout.ready')

@@ -217,18 +217,18 @@ test('PRD 18.4: Menunggu Denda tampil di Tagihan Menunggu dengan tombol bayar de
         ->assertSee('Menunggu Denda');
 });
 
-test('refund full ditolak untuk order tanpa pembayaran terverifikasi atau berstatus tidak bisa direfund', function () {
+test('refund ditolak untuk order tanpa pembayaran terverifikasi atau berstatus tidak bisa direfund', function () {
     [, $order] = placeTestOrder();
     $this->actingAs(User::factory()->admin()->create());
 
-    $this->post("/office/orders/{$order->no_order}/refund", ['reason' => 'x'])->assertSessionHasErrors('reason');
+    $this->post("/office/orders/{$order->no_order}/refund", ['amount' => 100000, 'method' => 'manual'])->assertSessionHasErrors('amount');
 
     $order->forceFill(['status' => 'pembayaran_diterima'])->save();
-    $this->post("/office/orders/{$order->no_order}/refund", ['reason' => 'x'])->assertSessionHasErrors('reason');
+    $this->post("/office/orders/{$order->no_order}/refund", ['amount' => 100000, 'method' => 'manual'])->assertSessionHasErrors('amount');
 
     Payment::factory()->create(['order_id' => $order->id, 'type' => Payment::TYPE_FULL, 'amount' => 100000, 'status' => Payment::STATUS_VERIFIED]);
-    $this->post("/office/orders/{$order->no_order}/refund", ['reason' => 'x'])->assertSessionHasNoErrors();
-    $this->post("/office/orders/{$order->no_order}/refund", ['reason' => 'x'])->assertSessionHasErrors('reason');
+    $this->post("/office/orders/{$order->no_order}/refund", ['amount' => 100000, 'method' => 'manual'])->assertSessionHasNoErrors();
+    $this->post("/office/orders/{$order->no_order}/refund", ['amount' => 100000, 'method' => 'manual'])->assertSessionHasErrors('amount');
 
     expect(Refund::count())->toBe(1);
 });

@@ -61,6 +61,48 @@ class RefundService
         return $this->request($order, Refund::TYPE_PARTIAL, $amount, $reason, $admin);
     }
 
+    /**
+     * Refund langsung (WooCommerce-style): nominal + metode → status completed dalam satu langkah.
+     */
+    public function directRefund(Order $order, float $amount, string $method, string $reason, User $admin): Refund
+    {
+        return DB::transaction(function () use ($order, $amount, $method, $reason, $admin) {
+            $full = $amount >= (float) $order->tagihan_web;
+
+            if ($full) {
+                $this->returnDiscounts($order);
+            }
+
+            $refund = Refund::create([
+                'order_id' => $order->id,
+                'type' => $full ? Refund::TYPE_FULL : Refund::TYPE_PARTIAL,
+                'method' => $method,
+                'amount' => $amount,
+                'reason' => $reason,
+                'status' => Refund::STATUS_COMPLETED,
+                'requested_by' => $admin->id,
+                'handled_by' => $admin->id,
+                'completed_at' => now(),
+            ]);
+
+            app(OrderStatusService::class)->changeStatus(
+                $order,
+                OrderStatus::DanaDikembalikan->value,
+                'admin',
+                $reason
+            );
+
+            $this->notifications->notify(
+                $order->user,
+                'refund_completed',
+                $this->completedMessage($order),
+                '/orders/'.$order->no_order
+            );
+
+            return $refund;
+        });
+    }
+
     public function complete(Refund $refund, User $admin): Refund
     {
         if ($refund->status !== Refund::STATUS_REQUESTED) {

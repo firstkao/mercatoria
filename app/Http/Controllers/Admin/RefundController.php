@@ -85,6 +85,40 @@ class RefundController extends Controller
         return redirect()->route('office.orders.show', $order)->with('status', 'Refund partial diminta.');
     }
 
+    /**
+     * Refund satu langkah (WooCommerce-style): nominal default full + metode + proses langsung.
+     */
+    public function refund(Request $request, Order $order): RedirectResponse
+    {
+        $data = $request->validate([
+            'amount' => ['required', 'numeric', 'min:0.01'],
+            'method' => ['required', 'in:saldo,manual'],
+            'reason' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        if ($error = $this->refundBlockedReason($order)) {
+            return back()->withErrors(['amount' => $error])->withInput();
+        }
+
+        $paid = (float) $order->payments()
+            ->where('status', Payment::STATUS_VERIFIED)
+            ->where('type', '!=', Payment::TYPE_REFUND)
+            ->sum('amount');
+        $alreadyRefunded = (float) $order->refunds()
+            ->whereIn('status', [Refund::STATUS_REQUESTED, Refund::STATUS_COMPLETED])
+            ->sum('amount');
+        $refundable = max(0, $paid - $alreadyRefunded);
+
+        if ((float) $data['amount'] > $refundable) {
+            return back()->withErrors(['amount' => 'Nominal refund melebihi sisa pembayaran terverifikasi (Rp '.number_format($refundable, 0, ',', '.').').'])->withInput();
+        }
+
+        $refund = $this->refunds->directRefund($order, (float) $data['amount'], $data['method'], $data['reason'] ?? 'Refund', $request->user());
+        $this->log($request, 'refund_direct', $order, $refund);
+
+        return redirect()->route('office.orders.show', $order)->with('status', 'Refund selesai. Status pesanan menjadi Dana Dikembalikan.');
+    }
+
     public function complete(Request $request, Refund $refund): RedirectResponse
     {
         if ($refund->status !== Refund::STATUS_REQUESTED) {

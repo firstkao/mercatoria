@@ -107,7 +107,7 @@ class CheckoutController extends Controller
 
         ActivityLog::record('order_created', 'Buat pesanan '.$order->no_order, ['no_order' => $order->no_order]);
 
-        return redirect()->route('orders.show', $order->no_order);
+        return redirect()->route('orders.pay', $order->no_order);
     }
 
     /**

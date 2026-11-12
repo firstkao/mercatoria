@@ -192,38 +192,28 @@ test('endpoint refund admin mencatat admin_logs dan non-admin ditolak 403', func
     [$user, $order] = refundReady(placeTestOrder());
     Payment::factory()->create(['order_id' => $order->id, 'amount' => 100000, 'status' => Payment::STATUS_VERIFIED]);
 
+    // Refund langsung (satu langkah): nominal + metode → status completed.
     $this->actingAs($admin)->post("/office/orders/{$order->no_order}/refund", [
+        'amount' => 100000,
+        'method' => 'manual',
         'reason' => 'Barang kosong semua',
     ])->assertRedirect();
 
     $refund = Refund::where('order_id', $order->id)->sole();
-
-    $this->actingAs($admin)->post("/office/refunds/{$refund->id}/reject", [
-        'rejection_reason' => 'Tidak memenuhi syarat',
-    ])->assertRedirect();
-
-    // request ulang lalu complete
-    $this->actingAs($admin)->post("/office/orders/{$order->no_order}/refund/partial", [
-        'amount' => 50000,
-        'reason' => 'Sebagian kosong',
-    ])->assertRedirect();
-    $partial = Refund::where('order_id', $order->id)->where('type', 'partial')->sole();
-
-    $this->actingAs($admin)->post("/office/refunds/{$partial->id}/complete")->assertRedirect();
+    expect($refund->status)->toBe('completed')
+        ->and($refund->method)->toBe('manual')
+        ->and($order->fresh()->status)->toBe('dana_dikembalikan');
 
     $logs = AdminLog::where('model', 'Refund');
-    expect($logs->count())->toBe(4)
-        ->and($logs->pluck('action')->all())->toContain('refund_full', 'refund_partial', 'refund_complete', 'refund_reject');
+    expect($logs->count())->toBe(1)
+        ->and($logs->pluck('action')->all())->toContain('refund_direct');
 
     $sample = $logs->first();
     expect($sample->new_value)->toHaveKeys(['order_id', 'refund_id', 'amount']);
 
-    // Non-admin 403 semua endpoint
+    // Non-admin 403.
     $customer = User::factory()->create();
-    $this->actingAs($customer)->post("/office/orders/{$order->no_order}/refund", ['reason' => 'x'])->assertForbidden();
-    $this->actingAs($customer)->post("/office/orders/{$order->no_order}/refund/partial", ['amount' => 1, 'reason' => 'x'])->assertForbidden();
-    $this->actingAs($customer)->post("/office/refunds/{$partial->id}/complete")->assertForbidden();
-    $this->actingAs($customer)->post("/office/refunds/{$partial->id}/reject", ['rejection_reason' => 'x'])->assertForbidden();
+    $this->actingAs($customer)->post("/office/orders/{$order->no_order}/refund", ['amount' => 1, 'method' => 'manual'])->assertForbidden();
 });
 
 test('partial refund TIDAK mengembalikan koin (PRD 9.3), full refund mengembalikan', function () {

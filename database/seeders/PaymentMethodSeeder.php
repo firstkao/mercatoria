@@ -18,7 +18,7 @@ class PaymentMethodSeeder extends Seeder
                 'bank_name' => 'BCA',
                 'account_number' => '1234567890',
                 'account_name' => 'PT Mercatoria Indonesia',
-                'instructions' => 'Transfer manual. Nomor rekening & atas nama akan tampil setelah pesanan dibuat.',
+                'instructions' => 'Transfer manual ke rekening di bawah ini.',
                 'is_active' => true,
             ],
             [
@@ -27,7 +27,7 @@ class PaymentMethodSeeder extends Seeder
                 'type' => 'qris',
                 'fee' => 0,
                 'qr_image_path' => null,
-                'instructions' => 'Scan QR. QR code tampil setelah pesanan dibuat. Fee 0,03% jika total ≥ Rp 500.000.',
+                'instructions' => 'Scan QR di bawah ini untuk bayar. Fee 0,03% jika total ≥ Rp 500.000.',
                 'is_active' => true,
             ],
             [
@@ -36,7 +36,7 @@ class PaymentMethodSeeder extends Seeder
                 'type' => 'qris',
                 'fee' => 1000,
                 'qr_image_path' => null,
-                'instructions' => 'Scan QR ShopeePay. QR code tampil setelah pesanan dibuat.',
+                'instructions' => 'Scan QR ShopeePay di bawah ini untuk bayar.',
                 'is_active' => true,
             ],
         ];

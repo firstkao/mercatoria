@@ -178,31 +178,30 @@
                     </div>
                 @endif
 
-                <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {{-- Ajukan Refund Full --}}
-                    @if (\Illuminate\Support\Facades\Route::has('office.orders.refund.full'))
-                        <form method="POST" action="{{ route('office.orders.refund.full', $order->no_order) }}" class="rounded-lg border border-rule p-3">
-                            @csrf
-                            <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/70">Ajukan Refund (Full)</p>
-                            <textarea name="reason" rows="2" required maxlength="1000" placeholder="Alasan refund..."
-                                      class="mt-2 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink"></textarea>
-                            <button class="mt-2 rounded-lg bg-black px-4 py-1.5 text-xs font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">Ajukan</button>
-                        </form>
-                    @endif
-
-                    {{-- Ajukan Refund Partial --}}
-                    @if (\Illuminate\Support\Facades\Route::has('office.orders.refund.partial'))
-                        <form method="POST" action="{{ route('office.orders.refund.partial', $order->no_order) }}" class="rounded-lg border border-rule p-3">
-                            @csrf
-                            <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/70">Ajukan Refund Partial</p>
-                            <input type="number" step="0.01" name="amount" min="0.01" required placeholder="Nominal"
-                                   class="mt-2 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink">
-                            <textarea name="reason" rows="2" required maxlength="1000" placeholder="Alasan refund..."
-                                      class="mt-2 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink"></textarea>
-                            <button class="mt-2 rounded-lg bg-black px-4 py-1.5 text-xs font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">Ajukan</button>
-                        </form>
-                    @endif
-                </div>
+                @if (\Illuminate\Support\Facades\Route::has('office.orders.refund'))
+                    <form method="POST" action="{{ route('office.orders.refund', $order->no_order) }}" class="mt-3 rounded-lg border border-rule p-3">
+                        @csrf
+                        <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/70">Refund</p>
+                        <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            <div>
+                                <label class="text-xs text-ink/70">Nominal</label>
+                                <input type="number" step="0.01" name="amount" min="0.01" required value="{{ $order->tagihan_web }}"
+                                       class="mt-1 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink">
+                            </div>
+                            <div>
+                                <label class="text-xs text-ink/70">Metode</label>
+                                <select name="method" required class="mt-1 w-full rounded-lg border border-rule px-3 py-2 text-sm text-ink">
+                                    <option value="saldo">Refund ke saldo</option>
+                                    <option value="manual">Refund manual (transfer)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <textarea name="reason" rows="2" maxlength="1000" placeholder="Alasan refund (opsional)..."
+                                  class="mt-2 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink"></textarea>
+                        @error('amount')<p class="mt-1 text-xs text-danger">{{ $message }}</p>@enderror
+                        <button class="mt-2 rounded-lg bg-black px-4 py-1.5 text-xs font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">Proses Refund</button>
+                    </form>
+                @endif
             </div>
 
             {{-- Pembayaran --}}

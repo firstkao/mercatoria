@@ -23,6 +23,7 @@ class Refund extends Model
     protected $fillable = [
         'order_id',
         'type',
+        'method',
         'amount',
         'reason',
         'status',
