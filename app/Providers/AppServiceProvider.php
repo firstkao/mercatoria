@@ -11,6 +11,7 @@ use App\Models\UserNotification;
 use App\Services\Admin\AdminNotificationService;
 use App\Services\Order\ShippingCalculatorService;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -34,6 +35,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Mass-assign ke kolom non-fillable harus teriak, bukan dibuang diam-diam.
+        // Di production tetap tidak melempar supaya request user tidak gagal.
+        Model::preventSilentlyDiscardingAttributes(! app()->isProduction());
+
         // ═══ SEO & JSON-LD default global (fallback semua halaman) ═══
         // Controller yang butuh custom tinggal override via compact('seo') / compact('jsonLd').
         View::share('seo', [
