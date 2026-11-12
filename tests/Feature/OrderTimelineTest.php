@@ -4,9 +4,11 @@ use App\Models\Order;
 use App\Models\OrderStatusLog;
 use App\Models\Payment;
 use App\Models\User;
+use App\Services\Admin\AdminNotificationService;
 use App\Services\Order\OrderStatusService;
 use App\Services\Order\PaymentProofService;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 
 test('recordOrderCreated menulis event Order Dibuat + status Menunggu Pembayaran', function () {
@@ -76,6 +78,7 @@ test('upload bukti bayar menghasilkan event user lalu status system', function (
 test('event upload di-rollback kalau changeStatus gagal', function () {
     [$user, $order] = placeTestOrder();
     Storage::fake('local');
+    Notification::fake();
 
     $real = app(OrderStatusService::class);
     $mock = Mockery::mock(OrderStatusService::class);
@@ -89,9 +92,10 @@ test('event upload di-rollback kalau changeStatus gagal', function () {
         $mock
     ))->toThrow(RuntimeException::class);
 
-    // Event upload DAN Payment tidak boleh tersisa (rollback).
+    // Event upload DAN Payment tidak boleh tersisa (rollback), tanpa notifikasi terkirim.
     expect($order->statusLogs()->where('kind', 'event')->where('code', 'payment_proof_uploaded')->count())->toBe(0)
         ->and(Payment::where('order_id', $order->id)->count())->toBe(0);
+    Notification::assertNothingSent();
 
     // User tetap bisa upload ulang (tidak terkunci PENDING yatim).
     $order->refresh();
@@ -103,6 +107,98 @@ test('event upload di-rollback kalau changeStatus gagal', function () {
     );
 
     expect(Payment::where('order_id', $order->id)->where('status', 'pending')->count())->toBe(1);
+});
+
+test('notifikasi gagal tidak menggagalkan upload', function () {
+    [$user, $order] = placeTestOrder();
+    Storage::fake('local');
+
+    $mock = Mockery::mock(AdminNotificationService::class);
+    $mock->shouldReceive('notify')->andThrow(new RuntimeException('bell down'));
+    $this->instance(AdminNotificationService::class, $mock);
+
+    $payment = app(PaymentProofService::class)->upload(
+        $order,
+        UploadedFile::fake()->image('bukti.jpg'),
+        $user,
+        app(OrderStatusService::class)
+    );
+
+    expect($payment->exists)->toBeTrue()
+        ->and($order->fresh()->status)->toBe('ditahan')
+        ->and(Payment::where('order_id', $order->id)->where('status', 'pending')->count())->toBe(1);
+});
+
+test('timeline render campuran: baris lama + event baru + status baru', function () {
+    [$user, $order] = placeTestOrder();  // event Order Dibuat + status Menunggu Pembayaran
+
+    // Baris lama (label null) → dirender sebagai badge (backward-compat).
+    OrderStatusLog::create([
+        'order_id' => $order->id,
+        'status' => 'menunggu_pembayaran',
+        'changed_by' => 'user',
+        'note' => 'legacy note',
+    ]);
+
+    $service = app(OrderStatusService::class);
+    $service->recordEvent($order, OrderStatusLog::CODE_PAYMENT_PROOF_UPLOADED, $user);
+    $service->recordStatus($order, 'ditahan', null, null, 'system');
+    // Pakai note ASLI forfeit (panjang) — harus disembunyikan di baris event.
+    $service->recordEvent($order, OrderStatusLog::CODE_DISCOUNT_FORFEITED, null, 'Koin/voucher hangus permanen (PRD 9.3 — tanpa undo)', 'system', true);
+
+    $response = $this->actingAs($user)->get("/orders/{$order->no_order}")->assertOk();
+
+    $response->assertSee('Order Dibuat')
+        ->assertSee('Menunggu Pembayaran')
+        ->assertSee('Menunggu Verifikasi Admin')
+        ->assertSee('Koin/Voucher Hangus')
+        ->assertSee('oleh sistem')
+        ->assertDontSee('Koin/voucher hangus permanen (PRD 9.3 — tanpa undo)');
+
+    // Bukti runtime: cetak blok timeline yang dirender.
+    preg_match('/<ol class="od-tl">.*?<\/ol>/s', (string) $response->getContent(), $m);
+    fwrite(STDOUT, "\n===TIMELINE-HTML===\n".str_replace('><', ">\n<", $m[0] ?? 'NOT FOUND')."\n===END===\n");
+});
+
+test('status unknown dirender "Tidak Diketahui"', function () {
+    [$user, $order] = placeTestOrder();
+
+    OrderStatusLog::create([
+        'order_id' => $order->id,
+        'kind' => 'status',
+        'status' => 'unknown',
+        'changed_by' => 'system',
+        'actor_type' => 'system',
+    ]);
+
+    $this->actingAs($user)->get("/orders/{$order->no_order}")
+        ->assertOk()
+        ->assertSee('Tidak Diketahui');
+});
+
+test('forfeit koin menulis event discount_forfeited di timeline', function () {
+    $order = Order::factory()->create(['status' => 'menunggu_pembayaran', 'coin_spent' => 500]);
+
+    app(OrderStatusService::class)->changeStatus($order, 'pembayaran_gagal', 'system', 'test');
+
+    $event = $order->statusLogs()->where('kind', 'event')->where('code', 'discount_forfeited')->first();
+
+    expect($event)->not->toBeNull()
+        ->and($event->label)->toBe('Koin/Voucher Hangus')
+        ->and($event->actor_type)->toBe('system')
+        ->and($event->status)->toBeNull();
+});
+
+test('forfeit event tidak duplikat saat hangus lalu hangus permanen', function () {
+    $order = Order::factory()->create(['status' => 'menunggu_pelunasan_pengambilan', 'coin_spent' => 500]);
+    $service = app(OrderStatusService::class);
+
+    $service->changeStatus($order, 'hangus', 'system', 'test');
+    $service->changeStatus($order, 'hangus_permanen', 'system', 'test');
+
+    expect(
+        $order->statusLogs()->where('kind', 'event')->where('code', 'discount_forfeited')->count()
+    )->toBe(1);
 });
 
 test('re-upload nyata lewat service setelah ditolak mencatat event kedua', function () {

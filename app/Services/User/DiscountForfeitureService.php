@@ -7,6 +7,7 @@ use App\Models\CoinTransaction;
 use App\Models\Order;
 use App\Models\OrderStatusLog;
 use App\Models\UserVoucher;
+use App\Services\Order\OrderStatusService;
 
 class DiscountForfeitureService
 {
@@ -40,12 +41,16 @@ class DiscountForfeitureService
         }
 
         if ($order->coin_spent > 0 || $order->user_voucher_id) {
-            OrderStatusLog::create([
-                'order_id' => $order->id,
-                'status' => $order->status,
-                'changed_by' => OrderStatusLog::ACTOR_SYSTEM,
-                'note' => 'Koin/voucher hangus permanen (PRD 9.3 — tanpa undo)',
-            ]);
+            // Timeline event (bukan status change): koin/voucher hangus oleh sistem.
+            // app() dipakai buat hindari siklus OrderStatusService <-> DiscountForfeitureService.
+            app(OrderStatusService::class)->recordEvent(
+                $order,
+                OrderStatusLog::CODE_DISCOUNT_FORFEITED,
+                null,
+                'Koin/voucher hangus permanen (PRD 9.3 — tanpa undo)',
+                OrderStatusLog::ACTOR_SYSTEM,
+                true // sekali per order (hindari duplikat hangus → hangus_permanen)
+            );
         }
     }
 

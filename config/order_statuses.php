@@ -27,4 +27,5 @@ return [
     'menunggu_denda' => ['label' => 'Menunggu Denda', 'color' => 'bg-[#FEF3C7] text-[#92400E]'],
     'hangus_permanen' => ['label' => 'Hangus Permanen', 'color' => 'bg-[#FEE2E2] text-[#991B1B]'],
     'slot_sold' => ['label' => 'Slot Sold', 'color' => 'bg-[#FEE2E2] text-[#991B1B]'],
+    'unknown' => ['label' => 'Tidak Diketahui', 'color' => 'bg-paper text-ink/70'],
 ];

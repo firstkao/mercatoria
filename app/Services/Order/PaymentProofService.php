@@ -96,21 +96,33 @@ class PaymentProofService
             return $payment;
         });
 
-        // PRD 17.11: email notif ke admin utama + cs@ saat bukti bayar masuk —
-        // SETELAH commit (tidak kirim email kalau transaksi rollback).
-        Notification::send(
-            User::admins()->get(),
-            new PaymentProofAdminNotification($order, $payment)
-        );
-        Notification::route('mail', 'cs@mercatoria.id')
-            ->notify(new PaymentProofAdminNotification($order, $payment));
+        // Notifikasi pasca-commit. Tiap channel punya try/catch sendiri: kalau SMTP
+        // gagal, bell admin (DB) tetap jalan. Error cukup di-log, upload tetap sukses.
+        try {
+            Notification::send(
+                User::admins()->get(),
+                new PaymentProofAdminNotification($order, $payment)
+            );
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
-        // PRD 41.1: bell admin — bukti bayar diupload, butuh verifikasi.
-        app(AdminNotificationService::class)->notify(
-            'bukti_bayar',
-            'Bukti bayar #'.$order->no_order.' menunggu verifikasi',
-            '/office/orders/'.$order->no_order
-        );
+        try {
+            Notification::route('mail', 'cs@mercatoria.id')
+                ->notify(new PaymentProofAdminNotification($order, $payment));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        try {
+            app(AdminNotificationService::class)->notify(
+                'bukti_bayar',
+                'Bukti bayar #'.$order->no_order.' menunggu verifikasi',
+                '/office/orders/'.$order->no_order
+            );
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return $payment;
     }
