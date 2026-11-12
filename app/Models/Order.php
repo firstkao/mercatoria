@@ -12,13 +12,14 @@ class Order extends Model
     use HasFactory;
 
     /**
-     * PRD 23: nomor invoice INV-MER-{4 digit} — sinkron sequence akhir no_order.
+     * PRD 23: nomor invoice = {prefix}-{kode random + sequence} dari no_order.
+     * Ikut kode random no_order supaya unik (tidak tabrakan antar order hari yang sama).
      */
     protected static function booted(): void
     {
         static::creating(function (Order $order): void {
             if (! $order->invoice_number && $order->no_order) {
-                $order->invoice_number = setting('invoice_prefix', 'INV-MER').'-'.substr($order->no_order, -4);
+                $order->invoice_number = setting('invoice_prefix', 'INV-MER').'-'.substr($order->no_order, 4);
             }
         });
     }
