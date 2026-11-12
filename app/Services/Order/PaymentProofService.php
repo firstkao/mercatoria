@@ -4,12 +4,14 @@ namespace App\Services\Order;
 
 use App\Models\Order;
 use App\Models\OrderStatus;
+use App\Models\OrderStatusLog;
 use App\Models\Payment;
 use App\Models\User;
 use App\Notifications\PaymentProofAdminNotification;
 use App\Services\Admin\AdminNotificationService;
 use App\Services\SplitBox\SplitBoxService;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -57,17 +59,45 @@ class PaymentProofService
         // Disk 'local' = storage/app/private — tidak publik (PRD 17.7 / keamanan file).
         $path = $file->storeAs('payment-proofs', $filename, 'local');
 
-        $payment = Payment::create([
-            'order_id' => $order->id,
-            'type' => $paymentType,
-            'method' => $order->payment_method,
-            'amount' => $isPenalty ? $order->penalty_amount : $order->tagihan_web,
-            'file_path' => $path,
-            'status' => Payment::STATUS_PENDING,
-            'uploaded_at' => now(),
-        ]);
+        // Payment + timeline dalam SATU transaksi: kalau status gagal, Payment ikut
+        // rollback — tidak ada Payment PENDING yatim yang mengunci upload berikutnya.
+        $payment = DB::transaction(function () use ($order, $paymentType, $path, $isPenalty, $statuses, $user): Payment {
+            $payment = Payment::create([
+                'order_id' => $order->id,
+                'type' => $paymentType,
+                'method' => $order->payment_method,
+                'amount' => $isPenalty ? $order->penalty_amount : $order->tagihan_web,
+                'file_path' => $path,
+                'status' => Payment::STATUS_PENDING,
+                'uploaded_at' => now(),
+            ]);
 
-        // PRD 17.11: email notif ke admin utama + cs@ saat bukti bayar masuk.
+            // Bukti denda (PRD 51.1) tidak mengunci slot Split Box — status tetap Menunggu Denda.
+            if ($isPenalty) {
+                return $payment;
+            }
+
+            // PRD 49.6–49.7: kunci slot Split Box SEBELUM status Ditahan (sinkron, atomik).
+            // Gagal → order batal otomatis slot_sold → forfeit koin/voucher (pintu (e)).
+            $locked = app(SplitBoxService::class)->lockSlotsForOrder($order);
+
+            if (! $locked) {
+                $order->update(['cancel_reason' => Order::CANCEL_SLOT_SOLD]);
+
+                $statuses->changeStatus($order, OrderStatus::PembayaranGagal, 'system', 'slot_sold');
+
+                return $payment;
+            }
+
+            // Dua baris timeline: event upload oleh user, lalu status oleh sistem.
+            $statuses->recordEvent($order, OrderStatusLog::CODE_PAYMENT_PROOF_UPLOADED, $user);
+            $statuses->changeStatus($order, OrderStatus::Ditahan, 'system', 'Bukti bayar diunggah');
+
+            return $payment;
+        });
+
+        // PRD 17.11: email notif ke admin utama + cs@ saat bukti bayar masuk —
+        // SETELAH commit (tidak kirim email kalau transaksi rollback).
         Notification::send(
             User::admins()->get(),
             new PaymentProofAdminNotification($order, $payment)
@@ -81,25 +111,6 @@ class PaymentProofService
             'Bukti bayar #'.$order->no_order.' menunggu verifikasi',
             '/office/orders/'.$order->no_order
         );
-
-        // Bukti denda (PRD 51.1) tidak mengunci slot Split Box — status tetap Menunggu Denda.
-        if ($isPenalty) {
-            return $payment;
-        }
-
-        // PRD 49.6–49.7: kunci slot Split Box SEBELUM status Ditahan (sinkron, atomik).
-        // Gagal → order batal otomatis slot_sold → forfeit koin/voucher (pintu (e)).
-        $locked = app(SplitBoxService::class)->lockSlotsForOrder($order);
-
-        if (! $locked) {
-            $order->update(['cancel_reason' => Order::CANCEL_SLOT_SOLD]);
-
-            $statuses->changeStatus($order, OrderStatus::PembayaranGagal, 'system', 'slot_sold');
-
-            return $payment;
-        }
-
-        $statuses->changeStatus($order, OrderStatus::Ditahan, 'user', 'Bukti bayar diunggah');
 
         return $payment;
     }

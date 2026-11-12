@@ -260,7 +260,13 @@
                     @foreach ($order->statusLogs as $log)
                         <li class="relative">
                             <span class="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full {{ $loop->last ? 'bg-ink' : 'bg-rule' }}"></span>
-                            <p class="text-sm {{ $loop->last ? 'font-semibold text-ink' : 'text-ink/75' }}">{{ order_status_label($log->status) }}</p>
+                            <p class="text-sm {{ $loop->last ? 'font-semibold text-ink' : 'text-ink/75' }}">
+                                @if ($log->isEvent() || $log->status === null || $log->status === 'unknown' || filled($log->label))
+                                    {{ $log->displayLabel() }}
+                                @else
+                                    {{ order_status_label($log->status) }}
+                                @endif
+                            </p>
                             <p class="font-mono text-[10px] uppercase tracking-[0.1em] text-ink/45">
                                 {{ $log->created_at->format('d/m/Y H:i') }} · oleh {{ $log->changed_by }}
                                 @if ($log->note) — {{ $log->note }} @endif

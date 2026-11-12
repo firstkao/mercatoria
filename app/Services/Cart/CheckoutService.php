@@ -8,12 +8,12 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderItemSnapshot;
 use App\Models\OrderStatus;
-use App\Models\OrderStatusLog;
 use App\Models\PaymentMethod;
 use App\Models\SplitBoxSlot;
 use App\Models\User;
 use App\Models\UserVoucher;
 use App\Services\Admin\AdminNotificationService;
+use App\Services\Order\OrderStatusService;
 use App\Services\Order\ShippingCalculatorService;
 use App\Services\Order\SnapshotImageService;
 use App\Services\SplitBox\SplitBoxService;
@@ -116,12 +116,8 @@ class CheckoutService
                 'payment_deadline_at' => now()->addHours((int) setting('payment_deadline_days', 24)),
             ]);
 
-            OrderStatusLog::create([
-                'order_id' => $order->id,
-                'status' => OrderStatus::MenungguPembayaran->value,
-                'changed_by' => OrderStatusLog::ACTOR_SYSTEM,
-                'note' => 'Order dibuat',
-            ]);
+            // Timeline order dibuat ditulis lewat satu pintu service (event + status).
+            app(OrderStatusService::class)->recordOrderCreated($order);
 
             foreach ($lines as $line) {
                 $cart = $line['cart'];

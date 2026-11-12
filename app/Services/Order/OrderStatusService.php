@@ -34,6 +34,9 @@ class OrderStatusService
      * - pembayaran_diterima → +1.000 koin referee (pembayaran pertama terverifikasi)
      * - selesai → +3.000 koin referrer (order pertama referee) + 1% koin pembeli
      *
+     * actor 'admin'/'user' hanya valid di HTTP context. Dari queue/cron gunakan
+     * 'system', atau teruskan User secara eksplisit — jangan andalkan auth()->id().
+     *
      * @param  string  $actor  user|admin|system (OrderStatusLog::ACTOR_*)
      *
      * @throws \RuntimeException bila transisi tidak sah
@@ -116,14 +119,25 @@ class OrderStatusService
      */
     public function recordEvent(Order $order, string $code, ?User $actor = null, ?string $note = null, ?string $actorType = null): OrderStatusLog
     {
-        $last = OrderStatusLog::query()
+        $lastEvent = OrderStatusLog::query()
             ->where('order_id', $order->id)
             ->where('kind', OrderStatusLog::KIND_EVENT)
             ->latest('id')
             ->first();
 
-        if ($last !== null && $last->code === $code) {
-            return $last;
+        // Skip HANYA kalau event terakhir ini juga log terakhir keseluruhan
+        // (tidak ada status row setelahnya). Kasus upload → ditolak → upload ulang:
+        // ada status row setelah event pertama, jadi event kedua TETAP dicatat.
+        $lastLog = OrderStatusLog::query()
+            ->where('order_id', $order->id)
+            ->latest('id')
+            ->first();
+
+        if ($lastEvent !== null
+            && $lastEvent->code === $code
+            && $lastLog !== null
+            && $lastLog->id === $lastEvent->id) {
+            return $lastEvent;
         }
 
         [$resolvedType, $actorId] = $this->resolveActor($actor, $actorType);
@@ -167,7 +181,10 @@ class OrderStatusService
      */
     private function resolveActor(?User $actor, ?string $actorType): array
     {
-        // Jalur backend yang sudah tahu aktornya (mis. changeStatus) — bukan dari request.
+        // Jalur $actorType (string backend yang sudah tahu aktornya, mis. changeStatus):
+        // - 'system' (cron/queue/auto) → actor_id NULL (system tidak punya user id).
+        // - 'admin'/'user' → WAJIB HTTP context (auth tersedia) supaya actor_id terisi.
+        //   Tidak pernah dipanggil dari cron/queue.
         if ($actorType !== null) {
             return [
                 $actorType,

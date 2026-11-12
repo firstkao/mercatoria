@@ -258,7 +258,11 @@
                         <li>
                             <span class="od-dot {{ $loop->last ? 'is-on' : '' }}"></span>
                             <p class="od-tl-status">
-                                <x-order-status-badge :status="$log->status" />
+                                @if ($log->isEvent() || $log->status === null || $log->status === 'unknown' || filled($log->label))
+                                    {{ $log->displayLabel() }}
+                                @else
+                                    <x-order-status-badge :status="$log->status" />
+                                @endif
                             </p>
                             <p class="od-tl-meta">
                                 {{ $log->created_at->format('d/m/Y H:i') }} · oleh {{ $log->changed_by }}
