@@ -36,7 +36,8 @@ class VariantFormRequest extends FormRequest
             'name' => ['required', 'string', 'max:150'],
             'sku' => ['nullable', 'string', 'max:64', $sku],
             'price_rmb' => ['required', 'numeric', 'min:0'],
-            'weight_gram' => ['nullable', 'integer', 'min:1'],
+            // Berat tidak fallback ke berat induk (variable): kosong = 0 gram = ongkir 0.
+            'weight_gram' => ['required', 'integer', 'min:1'],
             'availability' => ['required', 'in:tersedia,kosong'],
             'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:6144'],
         ];

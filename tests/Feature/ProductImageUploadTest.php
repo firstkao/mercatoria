@@ -69,6 +69,7 @@ test('upload gambar varian', function () {
         'name' => 'Varian Foto',
         'sku' => 'VAR-'.uniqid(),
         'price_rmb' => 50,
+        'weight_gram' => 50,
         'availability' => 'tersedia',
         'image' => UploadedFile::fake()->image('varian.jpg'),
     ])->assertRedirect();

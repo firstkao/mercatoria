@@ -3,6 +3,7 @@
 use App\Models\Game;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\Store;
 use App\Models\User;
 use App\Services\Cart\CartService;
@@ -170,4 +171,87 @@ test('SKU wajib (single & variable) dan variable abaikan harga/berat General', f
     $product = Product::where('name', 'Var General')->firstOrFail();
     expect((float) $product->price_rmb)->toBe(0.0)
         ->and($product->weight_gram)->toBeNull();
+});
+
+test('produk variable tidak bisa diterbitkan bila berat varian kosong', function () {
+    $admin = User::factory()->admin()->create();
+    $game = Game::factory()->create();
+    $store = Store::factory()->create(['min_belanja_rmb' => 100, 'ongkir_rmb' => 7]);
+
+    $product = Product::factory()->create([
+        'game_id' => $game->id,
+        'store_id' => $store->id,
+        'name' => 'Kaos Tanpa Berat',
+        'sku' => 'VAR-'.uniqid(),
+        'type' => Product::TYPE_VARIABLE,
+        'price_rmb' => 0,
+        'is_active' => false,
+    ]);
+    $variant = ProductVariant::factory()->create([
+        'product_id' => $product->id,
+        'name' => 'S',
+        'price_rmb' => 10,
+        'weight_gram' => null,
+    ]);
+
+    $payload = [
+        'game_id' => $game->id,
+        'store_id' => $store->id,
+        'name' => 'Kaos Tanpa Berat',
+        'sku' => $product->sku,
+        'type' => 'variable',
+        'availability' => 'tersedia',
+        'is_active' => 1,
+        'variants' => [
+            $variant->id => ['price_rmb' => 10, 'availability' => 'tersedia'],
+        ],
+    ];
+
+    $this->actingAs($admin)->put("/office/products/{$product->id}", $payload)
+        ->assertSessionHasErrors("variants.{$variant->id}.weight_gram");
+
+    expect($product->fresh()->is_active)->toBeFalse()
+        ->and($product->variants()->first()->weight_gram)->toBeNull();
+
+    // Setelah berat varian diisi, produk boleh terbit.
+    $payload['variants'][$variant->id]['weight_gram'] = 300;
+
+    $this->actingAs($admin)->put("/office/products/{$product->id}", $payload)
+        ->assertSessionHasNoErrors();
+
+    expect($product->fresh()->is_active)->toBeTrue();
+});
+
+test('bulk aktifkan menolak produk variable yang berat variannya kosong', function () {
+    $admin = User::factory()->admin()->create();
+    $game = Game::factory()->create();
+
+    $product = Product::factory()->create([
+        'game_id' => $game->id,
+        'name' => 'Kaos Bulk Berat',
+        'type' => Product::TYPE_VARIABLE,
+        'price_rmb' => 0,
+        'is_active' => false,
+    ]);
+    $variant = ProductVariant::factory()->create([
+        'product_id' => $product->id,
+        'price_rmb' => 10,
+        'weight_gram' => null,
+    ]);
+
+    $this->actingAs($admin)->post('/office/products/bulk', [
+        'action' => 'aktifkan',
+        'ids' => [$product->id],
+    ])->assertSessionHasErrors('publish');
+
+    expect($product->fresh()->is_active)->toBeFalse();
+
+    $variant->update(['weight_gram' => 300]);
+
+    $this->actingAs($admin)->post('/office/products/bulk', [
+        'action' => 'aktifkan',
+        'ids' => [$product->id],
+    ])->assertSessionHasNoErrors();
+
+    expect($product->fresh()->is_active)->toBeTrue();
 });

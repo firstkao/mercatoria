@@ -252,7 +252,7 @@
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Varian</th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">SKU</th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Harga RMB</th>
-                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Berat</th>
+                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Berat <span style="color:#DC2626;">*</span></th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Stok</th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Foto</th>
                                             </tr>
@@ -277,9 +277,13 @@
                                                                style="width:110px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 8px; font-size:13px;">
                                                     </td>
                                                     <td style="padding:10px 8px;">
+                                                        @php $vWeightError = $errors->first('variants.'.$variant->id.'.weight_gram'); @endphp
                                                         <input type="number" min="1" name="variants[{{ $variant->id }}][weight_gram]"
                                                                value="{{ (int) $vWeight > 0 ? $vWeight : '' }}" data-v-weight
-                                                               style="width:100px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 8px; font-size:13px;">
+                                                               style="width:100px; border:1px solid {{ $vWeightError ? '#DC2626' : '#E5E7EB' }}; border-radius:6px; padding:6px 8px; font-size:13px;">
+                                                        @if ($vWeightError)
+                                                            <p style="margin:4px 0 0; font-size:11px; color:#DC2626;">{{ $vWeightError }}</p>
+                                                        @endif
                                                     </td>
                                                     <td style="padding:10px 8px;">
                                                         <select name="variants[{{ $variant->id }}][availability]" data-v-avail
@@ -837,8 +841,13 @@
 
     applyType();
     var hash = window.location.hash.replace('#', '');
-    if (typeSel.value === 'variable' && (hash === 'varian' || hash === 'atribut')) openTab(hash);
-    else if (typeSel.value === 'variable' && document.querySelector('[data-variant-row]')) openTab('varian');
+    @if ($errors->has('variants.*'))
+        // Error berat/harga varian: buka tab Varian supaya pesannya langsung terlihat.
+        openTab('varian');
+    @else
+        if (typeSel.value === 'variable' && (hash === 'varian' || hash === 'atribut')) openTab(hash);
+        else if (typeSel.value === 'variable' && document.querySelector('[data-variant-row]')) openTab('varian');
+    @endif
 })();
 </script>
 @endsection

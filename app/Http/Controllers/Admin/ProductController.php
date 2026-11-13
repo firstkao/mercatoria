@@ -489,9 +489,9 @@ class ProductController extends Controller
             $reason = 'Produk variable belum punya varian.';
         } elseif ($variants->contains(fn ($v) => (float) ($v->price_rmb ?? 0) <= 0)) {
             $reason = 'Harga semua varian harus diisi.';
-        } elseif ((int) setting('default_weight_gram', 0) <= 0
-            && $variants->contains(fn ($v) => (int) ($v->weight_gram ?? 0) <= 0)) {
-            $reason = 'Berat semua varian harus diisi (default berat belum diset).';
+        } elseif ($variants->contains(fn ($v) => (int) ($v->weight_gram ?? 0) <= 0)) {
+            // Berat varian tidak punya fallback ke berat induk: kosong = 0 gram = ongkir 0.
+            $reason = 'Berat semua varian harus diisi.';
         }
 
         if ($reason) {
@@ -683,6 +683,8 @@ class ProductController extends Controller
     {
         $data = $request->validated();
         $products = Product::whereIn('id', $data['ids'])->get();
+        $activated = 0;
+        $blocked = [];
 
         foreach ($products as $product) {
             switch ($data['action']) {
@@ -693,7 +695,17 @@ class ProductController extends Controller
                     $this->duplicateProduct($product, $request->user());
                     break;
                 case 'aktifkan':
+                    // Aktifkan dulu supaya enforcePublishRules menilai produk ini, lalu
+                    // aturan terbit mengembalikannya ke draft kalau harga/berat belum lengkap.
                     $product->update(['is_active' => true]);
+
+                    if ($reason = $this->enforcePublishRules($product)) {
+                        $blocked[] = $product->name.' — '.$reason;
+
+                        break;
+                    }
+
+                    $activated++;
                     AdminLog::record($request->user(), 'update', 'Product', $product->id,
                         ['is_active' => false], ['is_active' => true], 'Bulk aktifkan');
                     break;
@@ -712,8 +724,18 @@ class ProductController extends Controller
             'nonaktifkan' => 'dinonaktifkan',
         };
 
-        return redirect()->route('office.products.index')
-            ->with('status', count($data['ids'])." produk {$verb}.");
+        $affected = $data['action'] === 'aktifkan' ? $activated : count($data['ids']);
+
+        $redirect = redirect()->route('office.products.index')
+            ->with('status', "{$affected} produk {$verb}.");
+
+        if ($blocked !== []) {
+            $message = 'Tidak bisa diterbitkan: '.implode(' ', $blocked);
+
+            return $redirect->with('error', $message)->withErrors(['publish' => $message]);
+        }
+
+        return $redirect;
     }
 
     public function bulkWeight(BulkWeightRequest $request, Product $product): JsonResponse|RedirectResponse

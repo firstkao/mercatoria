@@ -140,7 +140,7 @@ test('varian, bulk produk dan bulk berat divalidasi lewat form request khusus', 
     $admin = User::factory()->admin()->create();
     $product = Product::factory()->create();
 
-    $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [])->assertSessionHasErrors(['name', 'price_rmb', 'availability']);
+    $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [])->assertSessionHasErrors(['name', 'price_rmb', 'weight_gram', 'availability']);
     $this->actingAs($admin)->post('/office/products/bulk', ['action' => 'hapus'])->assertSessionHasErrors('ids');
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants/bulk-weight", ['weight_gram' => 0])->assertSessionHasErrors(['weight_gram', 'ids']);
 });
@@ -210,29 +210,34 @@ test('bulk edit harga RMB varian: hanya varian produk itu, validasi harga positi
     $this->actingAs(User::factory()->create())->postJson($url, ['price_rmb' => 5, 'ids' => [$a->id]])->assertForbidden();
 });
 
-test('varian: SKU boleh kosong (tidak auto-generate), nama dan harga wajib', function () {
+test('varian: SKU boleh kosong (tidak auto-generate), nama, harga, dan berat wajib', function () {
     $admin = adminUser();
     $product = Product::factory()->create(['sku' => 'PRD-1']);
 
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [
-        'name' => 'Size L', 'price_rmb' => 10, 'availability' => 'tersedia',
+        'name' => 'Size L', 'price_rmb' => 10, 'weight_gram' => 100, 'availability' => 'tersedia',
     ])->assertSessionHasNoErrors();
 
     expect($product->variants()->first()->sku)->toBeNull();
 
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [
-        'name' => 'Size M', 'sku' => 'X-1', 'price_rmb' => 10, 'availability' => 'tersedia',
+        'name' => 'Size M', 'sku' => 'X-1', 'price_rmb' => 10, 'weight_gram' => 100, 'availability' => 'tersedia',
     ])->assertSessionHasNoErrors();
 
     expect($product->variants()->latest('id')->first()->sku)->toBe('X-1');
 
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [
-        'sku' => 'X-2', 'price_rmb' => 10, 'availability' => 'tersedia',
+        'sku' => 'X-2', 'price_rmb' => 10, 'weight_gram' => 100, 'availability' => 'tersedia',
     ])->assertSessionHasErrors('name');
 
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [
-        'name' => 'Tanpa Harga', 'availability' => 'tersedia',
+        'name' => 'Tanpa Harga', 'weight_gram' => 100, 'availability' => 'tersedia',
     ])->assertSessionHasErrors('price_rmb');
+
+    // Berat tanpa fallback ke berat induk: kosong = 0 gram = ongkir 0.
+    $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [
+        'name' => 'Tanpa Berat', 'price_rmb' => 10, 'availability' => 'tersedia',
+    ])->assertSessionHasErrors('weight_gram');
 });
 
 test('varian tidak dibuat inline saat buat produk — via generate variations', function () {

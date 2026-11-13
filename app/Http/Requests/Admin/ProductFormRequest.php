@@ -107,6 +107,13 @@ class ProductFormRequest extends FormRequest
         );
     }
 
+    public function attributes(): array
+    {
+        return [
+            'variants.*.weight_gram' => 'Berat Varian',
+        ];
+    }
+
     public function messages(): array
     {
         $messages = [];
@@ -136,23 +143,38 @@ class ProductFormRequest extends FormRequest
 
         return [
             function (Validator $validator): void {
-                // Produk variable: berat diisi per varian.
-                if ($this->input('type') === Product::TYPE_VARIABLE) {
+                // Produk simple: berat wajib bila default berat belum diset.
+                if ($this->input('type') !== Product::TYPE_VARIABLE) {
+                    if ($validator->errors()->has('weight_gram') || $this->filled('weight_gram')) {
+                        return;
+                    }
+
+                    if ((int) setting('default_weight_gram', 0) > 0) {
+                        return;
+                    }
+
+                    $validator->errors()->add(
+                        'weight_gram',
+                        'Berat wajib diisi karena default berat belum diset'
+                    );
+
                     return;
                 }
 
-                if ($validator->errors()->has('weight_gram') || $this->filled('weight_gram')) {
+                // Produk variable: berat menempel di varian, wajib saat produk diterbitkan.
+                // Draft boleh kosong supaya varian tetap bisa di-generate dulu.
+                if (! $this->boolean('is_active')) {
                     return;
                 }
 
-                if ((int) setting('default_weight_gram', 0) > 0) {
-                    return;
+                foreach ((array) $this->input('variants', []) as $id => $row) {
+                    if ((int) ($row['weight_gram'] ?? 0) <= 0) {
+                        $validator->errors()->add(
+                            "variants.{$id}.weight_gram",
+                            'Berat varian wajib diisi.'
+                        );
+                    }
                 }
-
-                $validator->errors()->add(
-                    'weight_gram',
-                    'Berat wajib diisi karena default berat belum diset'
-                );
             },
             function (Validator $validator): void {
                 if ($validator->errors()->hasAny(['price_rmb', 'store_id', 'discount_amount'])) {
