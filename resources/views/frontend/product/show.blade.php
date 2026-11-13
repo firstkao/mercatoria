@@ -556,16 +556,6 @@
                                 </div>
                             @endforeach
                         </div>
-                    @elseif ($product->variants->isNotEmpty())
-                        <div class="pp-chips">
-                            @foreach ($product->variants as $v)
-                                <a class="pp-chip {{ ($variant?->id ?? null) === $v->id ? 'is-on' : '' }}"
-                                   href="/{{ $game->slug }}/{{ $product->slug }}?variant={{ $v->id }}">{{ $v->name }}</a>
-                            @endforeach
-                            @if ($variant)
-                                <a class="pp-chip" href="/{{ $game->slug }}/{{ $product->slug }}">Clear</a>
-                            @endif
-                        </div>
                     @endif
 
                     <hr class="pp-hr">
@@ -589,6 +579,7 @@
                             </div>
                             <button type="submit" class="pp-add" id="pp-add-btn">Tambah ke Keranjang</button>
                         </form>
+                        <p id="pp-combo-msg" class="text-red-500 text-sm mt-2" style="display:none;">Kombinasi tidak tersedia</p>
                     @endunless
 
                     <hr class="pp-hr is-2">
@@ -778,6 +769,9 @@
             
                         var hidden = document.getElementById('selected-variant-id');
                         var skuEl = document.getElementById('pp-sku');
+                        var addBtn = document.getElementById('pp-add-btn');
+                        var comboMsg = document.getElementById('pp-combo-msg');
+
                         if (match && hidden) {
                             hidden.value = match.id;
                             if (skuEl) skuEl.textContent = match.sku;
@@ -792,7 +786,7 @@
                             var modalPrice = document.getElementById('pp-modal-price');
                             if (modalPrice) modalPrice.textContent = match.final_price;
 
-                            var addBtn = document.getElementById('pp-add-btn');
+                            // Varian Kosong tetap tidak bisa dibeli (stok boolean).
                             if (addBtn) addBtn.disabled = match.availability !== 'tersedia';
 
                             if (match.image) {
@@ -804,6 +798,13 @@
                                 var lightboxImg = document.getElementById('lightbox-img');
                                 if (lightboxImg) lightboxImg.src = match.image;
                             }
+
+                            if (comboMsg) comboMsg.style.display = 'none';
+                        } else {
+                            // Kombinasi tidak ada / belum semua atribut dipilih.
+                            if (hidden) hidden.value = '';
+                            if (addBtn) addBtn.disabled = true;
+                            if (comboMsg) comboMsg.style.display = '';
                         }
                     });
                 });

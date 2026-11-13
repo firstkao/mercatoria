@@ -4,6 +4,8 @@ use App\Models\Developer;
 use App\Models\Game;
 use App\Models\MerchCategory;
 use App\Models\Product;
+use App\Models\ProductAttribute;
+use App\Models\ProductAttributeValue;
 use App\Models\ProductVariant;
 use App\Models\Store;
 use App\Models\Tag;
@@ -77,27 +79,43 @@ test('user dapat melihat detail produk dengan varian', function () {
         'game_id' => $game->id,
         'name' => 'Acrylic Stand Series',
         'slug' => 'acrylic-stand-series',
-        'type' => 'variant',
+        'type' => Product::TYPE_VARIABLE,
         'price_rmb' => 35,
         'weight_gram' => 200,
     ]);
-    ProductVariant::factory()->create([
+
+    $attribute = ProductAttribute::create([
         'product_id' => $product->id,
-        'name' => 'Tartaglia',
-        'sku' => 'AS-TART-001',
+        'name' => 'Karakter',
+        'position' => 1,
     ]);
-    ProductVariant::factory()->create([
-        'product_id' => $product->id,
-        'name' => 'Alhaitham',
-        'sku' => 'AS-ALH-001',
+    $tartaglia = ProductAttributeValue::create([
+        'product_attribute_id' => $attribute->id,
+        'value' => 'Tartaglia',
+        'position' => 1,
     ]);
+    $alhaitham = ProductAttributeValue::create([
+        'product_attribute_id' => $attribute->id,
+        'value' => 'Alhaitham',
+        'position' => 2,
+    ]);
+
+    foreach ([['AS-TART-001', $tartaglia], ['AS-ALH-001', $alhaitham]] as [$sku, $value]) {
+        $variant = ProductVariant::factory()->create([
+            'product_id' => $product->id,
+            'name' => $value->value,
+            'sku' => $sku,
+        ]);
+        $variant->attributeValues()->attach([$value->id]);
+    }
 
     $this->actingAs($user)
         ->get('/genshin-impact/acrylic-stand-series')
         ->assertOk()
         ->assertSee('Acrylic Stand Series')
         ->assertSee('Tartaglia')
-        ->assertSee('Alhaitham');
+        ->assertSee('Alhaitham')
+        ->assertDontSee('?variant=', false);
 });
 
 test('detail produk merespon parameter variant', function () {
@@ -107,19 +125,40 @@ test('detail produk merespon parameter variant', function () {
         'game_id' => $game->id,
         'name' => 'Acrylic Stand Series',
         'slug' => 'acrylic-stand-series',
-        'type' => 'variant',
+        'type' => Product::TYPE_VARIABLE,
         'price_rmb' => 35,
+        'weight_gram' => 200,
     ]);
+
+    $attribute = ProductAttribute::create([
+        'product_id' => $product->id,
+        'name' => 'Karakter',
+        'position' => 1,
+    ]);
+    $karakter = ProductAttributeValue::create([
+        'product_attribute_id' => $attribute->id,
+        'value' => 'Tartaglia',
+        'position' => 1,
+    ]);
+    ProductAttributeValue::create([
+        'product_attribute_id' => $attribute->id,
+        'value' => 'Alhaitham',
+        'position' => 2,
+    ]);
+
     $variant = ProductVariant::factory()->create([
         'product_id' => $product->id,
         'name' => 'Tartaglia',
+        'sku' => 'AS-TART-001',
         'price_rmb' => 58,
     ]);
+    $variant->attributeValues()->attach([$karakter->id]);
 
     $this->actingAs($user)
         ->get("/genshin-impact/acrylic-stand-series?variant={$variant->id}")
         ->assertOk()
-        ->assertSee('Tartaglia');
+        ->assertSee('pp-chip is-on', false)
+        ->assertSee('value="'.$variant->id.'"', false);
 });
 
 test('katalog per kategori merch tampil', function () {

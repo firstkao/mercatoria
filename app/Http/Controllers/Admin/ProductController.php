@@ -351,12 +351,36 @@ class ProductController extends Controller
                 }
             }
 
-            $attr->values()->whereNotIn('id', $existingIds)->delete();
+            // Cegah orphan varian: value yang masih terhubung ke varian TIDAK boleh dihapus.
+            $valuesToDelete = $attr->values()->whereNotIn('id', $existingIds)->get();
+
+            foreach ($valuesToDelete as $value) {
+                if ($value->variants()->exists()) {
+                    throw ValidationException::withMessages([
+                        'attributes' => "Tidak bisa menghapus nilai atribut '{$attr->name}: {$value->value}' karena sedang digunakan oleh Varian. Hapus variannya terlebih dahulu.",
+                    ]);
+                }
+            }
+
+            $valuesToDelete->each->delete();
         }
 
         // Atribut yang dihapus di form ikut dihapus (hanya bila form memang mengirim daftar atribut).
         if ($request->boolean('attributes_present')) {
-            $product->attributes()->whereNotIn('id', $keepIds)->get()->each(function ($attr): void {
+            $attributesToDelete = $product->attributes()->whereNotIn('id', $keepIds)->get();
+
+            // Cegah orphan varian: atribut yang value-nya masih dipakai varian TIDAK boleh dihapus.
+            foreach ($attributesToDelete as $attr) {
+                foreach ($attr->values as $value) {
+                    if ($value->variants()->exists()) {
+                        throw ValidationException::withMessages([
+                            'attributes' => "Tidak bisa menghapus atribut '{$attr->name}' karena sedang digunakan oleh Varian. Hapus variannya terlebih dahulu.",
+                        ]);
+                    }
+                }
+            }
+
+            $attributesToDelete->each(function ($attr): void {
                 $attr->values()->delete();
                 $attr->delete();
             });
