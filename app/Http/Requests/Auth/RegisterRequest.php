@@ -27,6 +27,12 @@ class RegisterRequest extends FormRequest
      */
     private const SPAM_ERROR_KEYS = ['email', 'no_hp'];
 
+    /**
+     * Satu pesan untuk semua kondisi identitas tidak tersedia (akun, pelanggan,
+     * diblokir, batas daftar) supaya status sebuah email tidak bisa ditebak.
+     */
+    private const IDENTITY_TAKEN_MESSAGE = 'Email atau nomor WhatsApp tidak dapat digunakan untuk mendaftar.';
+
     public function authorize(): bool
     {
         return true;
@@ -64,6 +70,8 @@ class RegisterRequest extends FormRequest
             'agree_tnc' => 'Anda harus menyetujui Syarat & Ketentuan.',
             'agree_privacy' => 'Anda harus menyetujui Kebijakan Privasi.',
             'referral_code.exists' => 'Kode undangan tidak ditemukan.',
+            // Pesan seragam: jangan bocorkan apakah email sudah jadi akun/pelanggan/diblokir.
+            'email.unique' => self::IDENTITY_TAKEN_MESSAGE,
         ];
     }
 
@@ -94,11 +102,11 @@ class RegisterRequest extends FormRequest
             }
 
             if ($blockedEmail) {
-                $validator->errors()->add('email', 'Email ini tidak dapat digunakan untuk mendaftar.');
+                $validator->errors()->add('email', self::IDENTITY_TAKEN_MESSAGE);
             }
 
             if ($blockedPhone) {
-                $validator->errors()->add('no_hp', 'Nomor HP ini tidak dapat digunakan untuk mendaftar.');
+                $validator->errors()->add('no_hp', self::IDENTITY_TAKEN_MESSAGE);
             }
 
             $isExistingCustomer = Customer::query()
@@ -107,7 +115,7 @@ class RegisterRequest extends FormRequest
                 ->exists();
 
             if ($isExistingCustomer) {
-                $validator->errors()->add('email', 'Email atau nomor WhatsApp ini sudah terdaftar sebagai pelanggan.');
+                $validator->errors()->add('email', self::IDENTITY_TAKEN_MESSAGE);
                 $this->session()->flash('buyer_protection', true);
             }
 
@@ -117,7 +125,7 @@ class RegisterRequest extends FormRequest
                 ->count();
 
             if ($registrationCount >= 3) {
-                $validator->errors()->add('no_hp', 'Email dan nomor WhatsApp yang sama maksimal 3 kali mendaftar.');
+                $validator->errors()->add('no_hp', self::IDENTITY_TAKEN_MESSAGE);
             }
 
             // Self-referral: kode undangan milik orang dengan no HP yang sama ditolak.

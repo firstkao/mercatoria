@@ -331,3 +331,29 @@ test('register dibatasi 3 kali per menit', function () {
         'no_hp' => '081234567004',
     ]))->assertStatus(429);
 });
+
+test('pesan error register tidak membedakan status email', function () {
+    $generic = 'Email atau nomor WhatsApp tidak dapat digunakan untuk mendaftar.';
+
+    User::factory()->create(['email' => 'akun@example.com']);
+    Customer::factory()->create(['email' => 'pelanggan@example.com', 'no_hp' => '6281111111111']);
+    Spammer::factory()->create(['email' => 'diblokir@example.com', 'status' => 'blocked']);
+
+    foreach (['akun@example.com', 'pelanggan@example.com', 'diblokir@example.com'] as $email) {
+        $this->from('/register')
+            ->post('/register', registerPayload(['email' => $email]))
+            ->assertSessionHasErrors(['email' => $generic]);
+    }
+});
+
+test('login tidak membedakan email tidak terdaftar dan password salah', function () {
+    $generic = 'Email atau kata sandi salah.';
+
+    User::factory()->create(['email' => 'budi@example.com', 'password' => 'password123']);
+
+    $this->post('/login', ['email' => 'tidakada@example.com', 'password' => 'password123'])
+        ->assertSessionHasErrors(['email' => $generic]);
+
+    $this->post('/login', ['email' => 'budi@example.com', 'password' => 'salahsekali'])
+        ->assertSessionHasErrors(['email' => $generic]);
+});
