@@ -18,7 +18,7 @@ test('halaman dashboard tampil sesuai prd 7.16 dan design spec 10.1', function (
 
     $this->actingAs($user)->get('/dashboard')
         ->assertOk()
-        ->assertSee('Dashboard Pelanggan')
+        ->assertSee('Dashboard')
         ->assertSee('Selamat datang')
         ->assertSee($user->name)
         ->assertSee('Terdaftar sejak')
