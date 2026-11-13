@@ -257,29 +257,7 @@
                     </li>
                 @else
                     @foreach ($order->statusLogs as $log)
-                        @php
-                            $isEvent = $log->kind === 'event';
-                            $isLegacyStatus = ! $isEvent && ! filled($log->label) && $log->status !== 'unknown';
-                            $actor = $log->actor_type ?? $log->changed_by;
-                            $actorLabel = $actor === 'system' ? 'sistem' : $actor;
-                        @endphp
-                        <li>
-                            <span class="od-dot {{ $loop->last ? 'is-on' : '' }}"></span>
-                            <p class="od-tl-status">
-                                @if ($isEvent)
-                                    <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="vertical-align:middle;margin-right:5px;opacity:.6"><circle cx="8" cy="8" r="5"/></svg>{{ $log->displayLabel() }}
-                                @elseif ($isLegacyStatus)
-                                    <x-order-status-badge :status="$log->status" />
-                                @else
-                                    {{ $log->displayLabel() }}
-                                @endif
-                            </p>
-                            <p class="od-tl-meta">
-                                {{ $log->created_at->format('d/m/Y H:i') }} · oleh {{ $actorLabel }}
-                                {{-- note hanya untuk baris status; event cukup label (hindari note panjang forfeit) --}}
-                                @if (! $isEvent && $log->note) — {{ $log->note }} @endif
-                            </p>
-                        </li>
+                        <x-order-timeline-row :log="$log" variant="frontend" :is-last="$loop->last" />
                     @endforeach
                 @endif
             </ol>

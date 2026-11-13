@@ -258,23 +258,7 @@
                 <h2 class="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink">Riwayat Status</h2>
                 <ol class="mt-3 space-y-2 border-l border-rule pl-4">
                     @foreach ($order->statusLogs as $log)
-                        <li class="relative">
-                            <span class="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full {{ $loop->last ? 'bg-ink' : 'bg-rule' }}"></span>
-                            <p class="text-sm {{ $loop->last ? 'font-semibold text-ink' : 'text-ink/75' }}">
-                                @if ($log->kind === 'event')
-                                    <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="vertical-align:middle;margin-right:4px;opacity:.5"><circle cx="8" cy="8" r="5"/></svg>{{ $log->displayLabel() }}
-                                @elseif (! filled($log->label) && $log->status !== 'unknown')
-                                    <x-order-status-badge :status="$log->status" />
-                                @else
-                                    {{ $log->displayLabel() }}
-                                @endif
-                            </p>
-                            <p class="font-mono text-[10px] uppercase tracking-[0.1em] text-ink/45">
-                                {{ $log->created_at->format('d/m/Y H:i') }} · oleh {{ ($log->actor_type ?? $log->changed_by) === 'system' ? 'sistem' : ($log->actor_type ?? $log->changed_by) }}
-                                {{-- note hanya untuk baris status; event cukup label --}}
-                                @if ($log->kind !== 'event' && $log->note) — {{ $log->note }} @endif
-                            </p>
-                        </li>
+                        <x-order-timeline-row :log="$log" variant="admin" :is-last="$loop->last" />
                     @endforeach
                 </ol>
             </div>

@@ -39,6 +39,9 @@ return [
     'turnstile' => [
         'site_key' => env('TURNSTILE_SITE_KEY'),
         'secret' => env('TURNSTILE_SECRET_KEY', env('TURNSTILE_SECRET')),
+        // Recovery path: TURNSTILE_REQUIRED=false di .env mematikan kewajiban
+        // walau secret belum diisi (config cache tetap membaca nilai ini).
+        'required' => env('TURNSTILE_REQUIRED'),
     ],
 
     // PRD 9.5 — geo-IP lookup untuk share (stevebauman/location).

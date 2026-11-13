@@ -87,6 +87,7 @@ class SettingsController extends Controller
         'state_threshold_ons_days',
         'tier_gold_threshold',
         'tier_platinum_threshold',
+        'turnstile_required',
         'unblock_grace_days',
         'url_facebook',
         'url_instagram',
@@ -297,6 +298,9 @@ class SettingsController extends Controller
             ['key' => 'watermark_text',              'group' => 'security', 'type' => 'string', 'value' => 'MERCATORIA · mercatoria.id', 'description' => 'Teks watermark'],
             ['key' => 'watermark_pattern',           'group' => 'security', 'type' => 'string', 'value' => 'diagonal_tiled',             'description' => 'Pola watermark'],
             ['key' => 'heavy_watermark',             'group' => 'security', 'type' => 'bool',   'value' => '0',         'description' => 'Heavy watermark jika URL dibuka langsung'],
+            // Verifikasi Setting::where('key','turnstile_required')->value('value') === '0' (string)
+            // SEBELUM hapus TURNSTILE_REQUIRED dari .env. Row ada dengan value='1' = belum tersimpan.
+            ['key' => 'turnstile_required',          'group' => 'security', 'type' => 'bool',   'value' => '1',         'description' => 'Wajib Turnstile di production'],
 
             // ── SEO ──
             ['key' => 'ga4_measurement_id',          'group' => 'seo',      'type' => 'string', 'value' => '',          'description' => 'Google Analytics 4 Measurement ID'],
@@ -344,7 +348,7 @@ class SettingsController extends Controller
 
         $boolKeys = [
             'pause_customer_emails', 'notif_admin_bukti_bayar',
-            'image_watermark_enabled', 'heavy_watermark', 'invoice_watermark_enabled',
+            'image_watermark_enabled', 'heavy_watermark', 'invoice_watermark_enabled', 'turnstile_required',
         ];
 
         $emailKeys = ['email_security', 'email_notification', 'email_cs'];

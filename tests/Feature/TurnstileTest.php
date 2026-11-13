@@ -1,7 +1,11 @@
 <?php
 
+use App\Models\Setting;
 use App\Models\User;
+use App\Services\Security\TurnstileService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 test('turnstile aktif menolak login tanpa token', function () {
     config(['services.turnstile.secret' => 'test-secret', 'services.turnstile.site_key' => 'test-site']);
@@ -48,7 +52,7 @@ test('turnstile menerima token valid', function () {
     $this->assertAuthenticated();
 });
 
-test('tanpa secret turnstile tidak diperiksa', function () {
+test('non-production tanpa secret fail-open', function () {
     config(['services.turnstile.secret' => null]);
     Http::fake();
 
@@ -60,6 +64,36 @@ test('tanpa secret turnstile tidak diperiksa', function () {
     ])->assertRedirect('/dashboard');
 
     Http::assertNothingSent();
+});
+
+test('production tanpa secret memblokir verifikasi', function () {
+    app()->detectEnvironment(fn () => 'production');
+    config(['services.turnstile.secret' => null, 'services.turnstile.required' => null]);
+    Log::spy();
+
+    expect(app(TurnstileService::class)->verify(''))->toBeFalse();
+
+    Log::shouldHaveReceived('critical')->once();
+});
+
+test('production tanpa secret lolos bila TURNSTILE_REQUIRED=false', function () {
+    app()->detectEnvironment(fn () => 'production');
+    config(['services.turnstile.secret' => null, 'services.turnstile.required' => 'false']);
+    Log::spy();
+
+    expect(app(TurnstileService::class)->verify(''))->toBeTrue();
+
+    Log::shouldHaveReceived('warning')->once();
+});
+
+test('production tanpa secret lolos bila setting admin mematikan kewajiban', function () {
+    app()->detectEnvironment(fn () => 'production');
+    config(['services.turnstile.secret' => null, 'services.turnstile.required' => null]);
+    Log::spy();
+
+    Setting::create(['key' => 'turnstile_required', 'value' => '0', 'type' => 'bool', 'group' => 'security', 'description' => 'Wajib Turnstile']);
+
+    expect(app(TurnstileService::class)->verify(''))->toBeTrue();
 });
 
 test('register juga dilindungi turnstile', function () {
@@ -88,4 +122,24 @@ test('reset password wajib turnstile saat aktif', function () {
         'password_confirmation' => 'password123',
         'cf-turnstile-response' => '',
     ])->assertSessionHasErrors('cf-turnstile-response');
+});
+
+test('admin matikan turnstile_required → escape hatch production berfungsi', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->post('/office/settings', ['settings' => ['turnstile_required' => '0']])
+        ->assertRedirect();
+
+    expect(Setting::where('key', 'turnstile_required')->value('value'))->toBe('0')
+        ->and(Setting::where('key', 'turnstile_required')->value('group'))->toBe('security');
+
+    app()->detectEnvironment(fn () => 'production');
+    config([
+        'services.turnstile.secret' => null,
+        'services.turnstile.required' => null,
+    ]);
+    Cache::forget('app_settings_all');
+
+    expect(app(TurnstileService::class)->verify(''))->toBeTrue();
 });

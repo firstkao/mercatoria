@@ -8,6 +8,7 @@ use App\Services\Admin\AdminNotificationService;
 use App\Services\Order\OrderStatusService;
 use App\Services\Order\PaymentProofService;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 
@@ -191,6 +192,36 @@ test('timeline render admin: campuran lama + event + status baru', function () {
     fwrite(STDOUT, "\n===ADMIN-TIMELINE-HTML===\n".str_replace('><', ">\n<", $m[0] ?? 'NOT FOUND')."\n===END===\n");
 });
 
+test('component timeline row variant admin: :is-last -> bg-ink + text-sm', function () {
+    $order = Order::factory()->create(['status' => 'menunggu_pembayaran']);
+    $log = OrderStatusLog::create([
+        'order_id' => $order->id, 'kind' => 'status', 'status' => 'ditahan',
+        'label' => 'Menunggu Verifikasi Admin', 'changed_by' => 'system', 'actor_type' => 'system',
+    ]);
+
+    $html = Blade::render('<x-order-timeline-row :log="$log" variant="admin" :is-last="true" />', ['log' => $log]);
+
+    expect($html)->toContain('bg-ink')
+        ->and($html)->toContain('text-sm')
+        ->and($html)->toContain('Menunggu Verifikasi Admin')
+        ->and($html)->not->toContain('od-dot');
+});
+
+test('component timeline row memetakan :is-last ke class dot', function () {
+    $order = Order::factory()->create(['status' => 'menunggu_pembayaran']);
+    $log = OrderStatusLog::create([
+        'order_id' => $order->id, 'kind' => 'status', 'status' => 'ditahan',
+        'label' => 'Menunggu Verifikasi Admin', 'changed_by' => 'system', 'actor_type' => 'system',
+    ]);
+
+    $html = Blade::render('<x-order-timeline-row :log="$log" variant="frontend" :is-last="true" />', ['log' => $log]);
+
+    expect($html)->toContain('od-dot is-on')
+        ->and($html)->toContain('Menunggu Verifikasi Admin')
+        ->and($html)->toContain('od-tl-status')
+        ->and($html)->toContain('od-tl-meta');
+});
+
 test('status unknown dirender "Tidak Diketahui"', function () {
     [$user, $order] = placeTestOrder();
 
@@ -256,4 +287,53 @@ test('re-upload nyata lewat service setelah ditolak mencatat event kedua', funct
     expect(
         $order->statusLogs()->where('kind', 'event')->where('code', 'payment_proof_uploaded')->count()
     )->toBe(2);
+});
+
+test('component admin non-last: bg-rule bukan bg-ink', function () {
+    $order = Order::factory()->create(['status' => 'menunggu_pembayaran']);
+    $log = OrderStatusLog::create([
+        'order_id' => $order->id, 'kind' => 'status', 'status' => 'ditahan',
+        'label' => 'Menunggu Verifikasi Admin', 'changed_by' => 'system', 'actor_type' => 'system',
+    ]);
+
+    $html = Blade::render('<x-order-timeline-row :log="$log" variant="admin" :is-last="false" />', ['log' => $log]);
+
+    expect($html)->toContain('bg-rule')->and($html)->not->toContain('bg-ink');
+});
+
+test('component frontend non-last: dot tanpa is-on', function () {
+    $order = Order::factory()->create(['status' => 'menunggu_pembayaran']);
+    $log = OrderStatusLog::create([
+        'order_id' => $order->id, 'kind' => 'status', 'status' => 'ditahan',
+        'label' => 'Menunggu Verifikasi Admin', 'changed_by' => 'system', 'actor_type' => 'system',
+    ]);
+
+    $html = Blade::render('<x-order-timeline-row :log="$log" variant="frontend" :is-last="false" />', ['log' => $log]);
+
+    expect($html)->toContain('od-dot')->and($html)->not->toContain('is-on');
+});
+
+test('component admin non-last: text-ink/75 bukan font-semibold', function () {
+    $order = Order::factory()->create(['status' => 'menunggu_pembayaran']);
+    $log = OrderStatusLog::create([
+        'order_id' => $order->id, 'kind' => 'status', 'status' => 'ditahan',
+        'label' => 'Menunggu Verifikasi Admin', 'changed_by' => 'system', 'actor_type' => 'system',
+    ]);
+
+    $html = Blade::render('<x-order-timeline-row :log="$log" variant="admin" :is-last="false" />', ['log' => $log]);
+
+    expect($html)->toContain('text-ink/75')->and($html)->not->toContain('font-semibold');
+});
+
+test('component event row: note tidak tampil', function () {
+    $order = Order::factory()->create(['status' => 'menunggu_pembayaran']);
+    $log = OrderStatusLog::create([
+        'order_id' => $order->id, 'kind' => 'event', 'code' => 'discount_forfeited',
+        'label' => 'Koin/Voucher Hangus', 'note' => 'Koin/voucher hangus permanen (PRD 9.3 — tanpa undo)',
+        'changed_by' => 'system', 'actor_type' => 'system',
+    ]);
+
+    $html = Blade::render('<x-order-timeline-row :log="$log" variant="frontend" :is-last="true" />', ['log' => $log]);
+
+    expect($html)->toContain('Koin/Voucher Hangus')->and($html)->not->toContain('Koin/voucher hangus permanen');
 });
