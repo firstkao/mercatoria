@@ -50,6 +50,7 @@ use App\Http\Controllers\Frontend\ShareController;
 use App\Http\Controllers\ProtectedImageController;
 use App\Http\Controllers\RegionController;
 use App\Http\Controllers\TwoFactorController;
+use App\Http\Middleware\AllowCrawlerOrAuth;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -399,10 +400,10 @@ Route::middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Katalog (PRD 13.8) — butuh login (Guest Barrier, PRD 7.2)
+| Katalog (PRD 13.8 + 8.8) — crawler boleh baca untuk SEO, manusia wajib login
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth')->group(function () {
+Route::middleware(AllowCrawlerOrAuth::class)->group(function () {
     // ═══ Static routes DULU ═══
     Route::get('/search', [SearchController::class, 'index'])->middleware('throttle:30,1')->name('search');
     Route::get('/semua-produk', [CatalogController::class, 'allProducts'])->name('catalog.all');

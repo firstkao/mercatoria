@@ -65,6 +65,7 @@ test('UAT UI integrity: halaman publik tidak menghasilkan 500', function (string
 test('UAT UI integrity: 404 untuk slug tidak dikenal, bukan 500', function () {
     $this->get('/slug-yang-tidak-ada')->assertRedirect('/login');
     $this->actingAs(User::factory()->create())->get('/slug-yang-tidak-ada')->assertNotFound();
+    // Route model binding gagal lebih dulu untuk produk tak dikenal → 404, bukan redirect.
     $this->get('/game-x/produk-y')->assertNotFound();
 });
 

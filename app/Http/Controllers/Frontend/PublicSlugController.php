@@ -50,7 +50,8 @@ class PublicSlugController extends Controller
             return view('coming-soon');
         }
 
-        if (! $request->user()) {
+        // Manusia wajib login; crawler tetap boleh membaca katalog untuk SEO.
+        if (! $request->user() && ! $request->attributes->get('is_bot')) {
             return redirect()->guest(route('login'));
         }
 

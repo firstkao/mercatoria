@@ -19,6 +19,7 @@ test('{slug}: halaman publish tampil, draft dan slug tak dikenal 404', function 
 
     $this->get('/halaman-a')->assertOk()->assertSee('Halaman A');
     $this->get('/halaman-b')->assertNotFound();
+    // Manusia tanpa login diarahkan ke login; slug tak dikenal 404 untuk user login.
     $this->get('/slug-tidak-ada')->assertRedirect('/login');
     $this->actingAs(User::factory()->create())->get('/slug-tidak-ada')->assertNotFound();
 });

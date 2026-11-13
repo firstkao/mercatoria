@@ -11,10 +11,53 @@ use App\Models\Store;
 use App\Models\Tag;
 use App\Models\User;
 
-test('guest diarahkan ke login saat membuka katalog', function () {
-    $game = Game::factory()->create(['slug' => 'genshin-impact', 'is_active' => true]);
+const GOOGLEBOT_UA = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
+
+test('guest manusia diarahkan ke login saat membuka katalog', function () {
+    Game::factory()->create(['slug' => 'genshin-impact', 'is_active' => true]);
 
     $this->get('/genshin-impact')->assertRedirect('/login');
+});
+
+test('guest manusia diarahkan ke login saat membuka detail produk', function () {
+    $game = Game::factory()->create(['slug' => 'genshin-impact', 'is_active' => true]);
+    Product::factory()->create([
+        'game_id' => $game->id,
+        'name' => 'Acrylic Stand Series',
+        'slug' => 'acrylic-stand-series',
+        'price_rmb' => 35,
+        'weight_gram' => 200,
+    ]);
+
+    $this->get('/genshin-impact/acrylic-stand-series')->assertRedirect('/login');
+});
+
+test('crawler dapat membuka katalog dan daftar produk', function () {
+    Game::factory()->create(['slug' => 'genshin-impact', 'is_active' => true]);
+
+    $this->withHeader('User-Agent', GOOGLEBOT_UA)->get('/genshin-impact')->assertOk();
+    $this->withHeader('User-Agent', GOOGLEBOT_UA)->get('/semua-produk')->assertOk();
+});
+
+test('crawler dapat membuka detail produk', function () {
+    $game = Game::factory()->create(['slug' => 'genshin-impact', 'is_active' => true]);
+    Product::factory()->create([
+        'game_id' => $game->id,
+        'name' => 'Acrylic Stand Series',
+        'slug' => 'acrylic-stand-series',
+        'price_rmb' => 35,
+        'weight_gram' => 200,
+    ]);
+
+    $this->withHeader('User-Agent', GOOGLEBOT_UA)
+        ->get('/genshin-impact/acrylic-stand-series')
+        ->assertOk();
+});
+
+test('guest yang menambah ke keranjang diarahkan ke login', function () {
+    $this->post('/cart', ['product_id' => 1, 'qty' => 1])->assertRedirect('/login');
+
+    $this->assertGuest();
 });
 
 test('user dapat melihat katalog game', function () {
@@ -225,4 +268,24 @@ test('/semua-produk menampilkan semua produk aktif', function () {
         ->assertDontSee('Produk Nonaktif');
 
     expect($response->viewData('products')->perPage())->toBe(30);
+});
+
+test('tombol tambah ke keranjang nonaktif saat produk single stok kosong', function () {
+    $user = User::factory()->create();
+    $game = Game::factory()->create(['slug' => 'genshin-impact', 'is_active' => true]);
+    $product = Product::factory()->create([
+        'game_id' => $game->id,
+        'name' => 'Keychain Habis',
+        'slug' => 'keychain-habis',
+        'availability' => 'kosong',
+    ]);
+
+    $html = $this->actingAs($user)->get('/genshin-impact/keychain-habis')->assertOk()->getContent();
+
+    expect(preg_match('/id="pp-add-btn"\s+disabled/', $html))->toBe(1);
+
+    $product->update(['availability' => 'tersedia']);
+    $htmlTersedia = $this->actingAs($user)->get('/genshin-impact/keychain-habis')->assertOk()->getContent();
+
+    expect(preg_match('/id="pp-add-btn"\s+disabled/', $htmlTersedia))->toBe(0);
 });
