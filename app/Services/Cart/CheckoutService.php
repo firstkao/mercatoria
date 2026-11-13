@@ -62,6 +62,17 @@ class CheckoutService
                 ]);
             }
 
+            // Stok boolean: 'kosong' bisa berubah setelah item masuk keranjang.
+            $soldOut = $carts->first(
+                fn (Cart $cart) => ($cart->variant?->availability ?? $cart->product?->availability) !== 'tersedia'
+            );
+
+            if ($soldOut) {
+                throw ValidationException::withMessages([
+                    'cart_item_ids' => 'Ada item di keranjang yang stoknya sedang kosong. Hapus dari keranjang lalu coba lagi.',
+                ]);
+            }
+
             if (PaymentMethod::where('code', $data['payment_method'])->where('is_active', false)->exists()) {
                 throw ValidationException::withMessages([
                     'payment_method' => 'Metode pembayaran tidak tersedia.',

@@ -577,7 +577,8 @@
                                 <input type="number" name="qty" id="qty" value="1" min="1" max="999">
                                 <button type="button" data-qty="1" aria-label="Tambah">+</button>
                             </div>
-                            <button type="submit" class="pp-add" id="pp-add-btn">Tambah ke Keranjang</button>
+                            <button type="submit" class="pp-add" id="pp-add-btn"
+                                    @disabled(! $product->isVariable() && $product->availability !== 'tersedia')>Tambah ke Keranjang</button>
                         </form>
                         <p id="pp-combo-msg" class="text-red-500 text-sm mt-2" style="display:none;">Kombinasi tidak tersedia</p>
                     @endunless

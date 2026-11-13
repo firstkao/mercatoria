@@ -436,11 +436,12 @@
                     </div>
 
                     <div style="padding:16px 20px;">
-                        <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Diskon</p>
+                        <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Diskon (RMB)</p>
                         <input type="number" step="0.01" min="0" name="discount_amount"
                                value="{{ old('discount_amount', $product->discount_amount !== null ? format_rmb($product->discount_amount) : '') }}"
-                               placeholder="Nominal RMB"
+                               placeholder="Nominal Diskon (RMB)"
                                style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                        <p style="margin:6px 0 0; font-size:11px; color:#9CA3AF;">Akan dikonversi otomatis ke Rupiah (Kurs saat ini: {{ format_rp(rmb_rate()) }}/RMB).</p>
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
                             <input type="date" name="discount_start" value="{{ old('discount_start', $product->discount_start?->toDateString()) }}"
                                    style="border:1px solid #E5E7EB; border-radius:8px; padding:8px; font-size:12px;">

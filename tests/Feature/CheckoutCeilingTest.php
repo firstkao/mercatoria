@@ -65,21 +65,21 @@ test('ceiling hanya sekali — jumlah checkout tidak dibulatkan ulang', function
         ->and($result['total_barang'] % 5000)->not->toBe(0.0);
 });
 
-test('diskon produk dipotong setelah ceiling', function () {
+test('diskon produk (RMB) dipotong setelah ceiling dalam rupiah', function () {
     Setting::create(['key' => 'profit_percent', 'value' => '0', 'type' => 'int', 'group' => 'pricing', 'description' => 'test']);
 
     $product = Product::factory()->create([
         'price_rmb' => 55,
         'weight_gram' => 1000,
         'store_id' => null,
-        'discount_amount' => 20000,
+        'discount_amount' => 10, // 10 RMB x rate 3.000 = Rp 30.000
         'discount_start' => now()->subDay(),
         'discount_end' => now()->addDay(),
     ]);
 
-    // base 250.000 - diskon 20.000 = 230.000 (tanpa pembulatan ulang)
+    // base 250.000 - diskon 30.000 = 220.000 (tanpa pembulatan ulang)
     $result = itemShipping($product);
 
     expect($result['base_price_bersih'])->toEqual(250000.0)
-        ->and($result['final_price_bersih'])->toEqual(230000.0);
+        ->and($result['final_price_bersih'])->toEqual(220000.0);
 });

@@ -110,7 +110,9 @@ class ShippingCalculatorService
         $rawTotal = $modalItem + $profitIdr;
 
         $basePriceBersih = (float) (ceil($rawTotal / $rounding) * $rounding);
-        $discountAmount = $product->activeDiscountAmount();
+
+        // Admin mengisi diskon dalam RMB — konversi dulu sebelum dipotong dari harga rupiah.
+        $discountAmount = $product->activeDiscountAmount() * $rate;
         $finalPriceBersih = max(0, $basePriceBersih - $discountAmount);
 
         return [

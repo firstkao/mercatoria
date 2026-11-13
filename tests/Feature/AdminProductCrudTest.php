@@ -4,6 +4,7 @@ use App\Models\AdminNotification;
 use App\Models\Game;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\Store;
 use App\Models\User;
 
 function adminUser(): User
@@ -273,4 +274,63 @@ test('Buat Split Box: nama diberi suffix (Split Box) dan slug di-regenerate dari
     $second = Product::where('is_split_box', true)->latest('id')->firstOrFail();
     expect($second->name)->toBe('Millennium T-Shirt (Split Box)')
         ->and($second->slug)->toBe('millennium-t-shirt-split-box-2');
+});
+
+test('produk single tidak bisa disimpan dengan harga 0', function () {
+    $admin = adminUser();
+    $game = Game::factory()->create();
+
+    $payload = [
+        'game_id' => $game->id,
+        'name' => 'Produk Gratis',
+        'sku' => 'ZERO-1',
+        'type' => 'single',
+        'price_rmb' => 0,
+        'weight_gram' => 100,
+        'availability' => 'tersedia',
+        'is_active' => 1,
+    ];
+
+    $this->actingAs($admin)->post('/office/products', $payload)
+        ->assertSessionHasErrors('price_rmb');
+
+    expect(Product::where('sku', 'ZERO-1')->exists())->toBeFalse();
+
+    // Harga normal tetap lolos.
+    $payload['price_rmb'] = 12;
+
+    $this->actingAs($admin)->post('/office/products', $payload)->assertSessionHasNoErrors();
+
+    expect(Product::where('sku', 'ZERO-1')->exists())->toBeTrue();
+});
+
+test('diskon dalam RMB yang melebihi harga jual ditolak', function () {
+    $admin = adminUser();
+    $game = Game::factory()->create();
+    $store = Store::factory()->create(['min_belanja_rmb' => 100, 'ongkir_rmb' => 7]);
+
+    $payload = [
+        'game_id' => $game->id,
+        'store_id' => $store->id,
+        'name' => 'Produk Diskon',
+        'sku' => 'DISC-1',
+        'type' => 'single',
+        'price_rmb' => 58,
+        'weight_gram' => 500, // base bersih Rp 215.000
+        'availability' => 'tersedia',
+        'is_active' => 1,
+        'discount_amount' => 100, // 100 RMB x rate 3.000 = Rp 300.000 > base
+    ];
+
+    $this->actingAs($admin)->post('/office/products', $payload)
+        ->assertSessionHasErrors('discount_amount');
+
+    expect(Product::where('sku', 'DISC-1')->exists())->toBeFalse();
+
+    // Diskon wajar (5 RMB = Rp 15.000) tetap lolos.
+    $payload['discount_amount'] = 5;
+
+    $this->actingAs($admin)->post('/office/products', $payload)->assertSessionHasNoErrors();
+
+    expect(Product::where('sku', 'DISC-1')->exists())->toBeTrue();
 });

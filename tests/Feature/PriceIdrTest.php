@@ -15,11 +15,11 @@ test('landing mengirim price_idr harga final per produk', function () {
 
 test('price_idr produk diskon memakai harga setelah diskon', function () {
     $product = productFinal85(); // final 85.000
-    $product->update(['discount_amount' => 10000]);
+    $product->update(['discount_amount' => 5]); // 5 RMB x rate 3.000 = Rp 15.000
 
     $products = collect($this->get('/')->assertOk()->viewData('products'));
 
-    expect((float) $products->first()->price_idr)->toBe(75000.0);
+    expect((float) $products->first()->price_idr)->toBe(70000.0);
 });
 
 test('katalog game mengirim price_idr harga final per produk', function () {
@@ -35,10 +35,10 @@ test('katalog game mengirim price_idr harga final per produk', function () {
 
 test('penawaran terbaik di landing punya price_idr', function () {
     $product = productFinal255();
-    $product->update(['discount_amount' => 5000]);
+    $product->update(['discount_amount' => 5]); // 5 RMB x rate 3.000 = Rp 15.000
 
     $bestOffers = collect($this->get('/')->assertOk()->viewData('bestOffers'));
 
     expect($bestOffers)->toHaveCount(1)
-        ->and((float) $bestOffers->first()->price_idr)->toBe(250000.0);
+        ->and((float) $bestOffers->first()->price_idr)->toBe(240000.0);
 });

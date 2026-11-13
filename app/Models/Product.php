@@ -184,6 +184,7 @@ class Product extends Model
         return true;
     }
 
+    /** Diskon aktif dalam RMB apa adanya — konversi ke rupiah dilakukan pemanggil (lihat ShippingCalculatorService). */
     public function activeDiscountAmount(): float
     {
         return $this->hasActiveDiscount() ? (float) $this->discount_amount : 0.0;

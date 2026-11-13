@@ -44,6 +44,17 @@ class AddToCartRequest extends FormRequest
             if ($product && ! $variantId && $product->type === Product::TYPE_VARIABLE) {
                 $validator->errors()->add('variant_id', 'Pilih varian untuk produk ini.');
             }
+
+            // Stok boolean: item 'kosong' tidak bisa dibeli.
+            if ($product && $variantId) {
+                $variant = $product->variants()->find($variantId);
+
+                if ($variant && $variant->availability !== 'tersedia') {
+                    $validator->errors()->add('variant_id', 'Varian ini sedang kosong.');
+                }
+            } elseif ($product && $product->availability !== 'tersedia') {
+                $validator->errors()->add('product_id', 'Stok produk ini sedang kosong.');
+            }
         });
     }
 }

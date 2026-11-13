@@ -101,10 +101,10 @@ test('harga bersih item pakai profit 11 persen dan ceiling 5000', function () {
         ->and($result['final_price_bersih'])->toEqual(215000.0);
 });
 
-test('harga bersih item memotong diskon aktif', function () {
+test('harga bersih item memotong diskon aktif (RMB dikonversi ke rupiah)', function () {
     $product = productWithStore(58, 100, 7, 50);
     $product->update([
-        'discount_amount' => 15000,
+        'discount_amount' => 5, // 5 RMB x rate 3.000 = Rp 15.000
         'discount_start' => now()->subDay(),
         'discount_end' => now()->addDay(),
     ]);
@@ -116,10 +116,28 @@ test('harga bersih item memotong diskon aktif', function () {
         ->and($result['final_price_bersih'])->toEqual(200000.0);
 });
 
+test('konversi diskon mengikuti setting rate_rmb_idr', function () {
+    Setting::create(['key' => 'rate_rmb_idr', 'value' => '4000', 'type' => 'int', 'group' => 'pricing', 'description' => 'test']);
+    Cache::forget('app_settings_all');
+
+    $product = productWithStore(58, 100, 7, 50);
+    $product->update([
+        'discount_amount' => 5, // 5 RMB x rate 4.000 = Rp 20.000
+        'discount_start' => now()->subDay(),
+        'discount_end' => now()->addDay(),
+    ]);
+
+    $result = shippingService()->calculateItemShipping($product);
+
+    // Rate baru juga menggeser base; yang diuji di sini besar potongan dalam rupiah.
+    expect($result['discount_amount'])->toEqual(20000.0)
+        ->and($result['final_price_bersih'])->toEqual($result['base_price_bersih'] - 20000.0);
+});
+
 test('diskon tidak berlaku di luar periode', function () {
     $product = productWithStore(58, 100, 7, 50);
     $product->update([
-        'discount_amount' => 15000,
+        'discount_amount' => 5,
         'discount_start' => now()->subDays(10),
         'discount_end' => now()->subDays(5),
     ]);

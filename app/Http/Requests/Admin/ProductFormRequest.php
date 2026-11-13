@@ -45,7 +45,10 @@ class ProductFormRequest extends FormRequest
                 'sku' => ['required', 'string', 'max:64', $sku],
                 // Slug otomatis (dari nama) dibuat unik oleh controller; slug manual tetap dicek unik di sini.
                 'slug' => $this->boolean('slug_auto') ? ['nullable', 'string', 'max:170'] : ['nullable', 'string', 'max:170', $slug],
-                'price_rmb' => [$isVariable ? 'nullable' : 'required', 'numeric', 'min:0'],
+                // Produk variable: harga dinamis per varian (0 di induk). Single: harga jual wajib > 0.
+                'price_rmb' => $isVariable
+                    ? ['nullable', 'numeric', 'min:0']
+                    : ['required', 'numeric', 'min:1'],
                 'weight_gram' => ['nullable', 'integer', 'min:1'],
                 'type' => ['required', 'in:single,variable'],
                 'discount_amount' => ['nullable', 'numeric', 'min:0'],
@@ -143,8 +146,18 @@ class ProductFormRequest extends FormRequest
 
         return [
             function (Validator $validator): void {
-                // Produk simple: berat wajib bila default berat belum diset.
+                // Produk simple: harga & berat menempel di induk.
                 if ($this->input('type') !== Product::TYPE_VARIABLE) {
+                    // Harga 0 membuat produk nyaris gratis (hanya ongkir + profit).
+                    if ($this->boolean('is_active')
+                        && ! $validator->errors()->has('price_rmb')
+                        && (float) $this->input('price_rmb') <= 0) {
+                        $validator->errors()->add(
+                            'price_rmb',
+                            'Harga produk wajib lebih dari 0 untuk diterbitkan.'
+                        );
+                    }
+
                     if ($validator->errors()->has('weight_gram') || $this->filled('weight_gram')) {
                         return;
                     }
@@ -197,7 +210,8 @@ class ProductFormRequest extends FormRequest
                 $basePrice = app(ShippingCalculatorService::class)
                     ->calculateItemShipping($product)['base_price_bersih'];
 
-                if ((float) $discountAmount > $basePrice) {
+                // discount_amount diisi admin dalam RMB → konversi dulu sebelum dibandingkan dengan harga rupiah.
+                if ((float) $discountAmount * rmb_rate() > $basePrice) {
                     $validator->errors()->add(
                         'discount_amount',
                         'Nominal diskon tidak boleh melebihi harga jual produk.'

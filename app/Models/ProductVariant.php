@@ -95,7 +95,8 @@ class ProductVariant extends Model
     }
 
     /**
-     * Diskon aktif dalam Rupiah (0 kalau tidak ada diskon aktif).
+     * Diskon aktif dalam RMB apa adanya (0 kalau tidak ada diskon aktif).
+     * Konversi ke rupiah dilakukan pemanggil, sama seperti diskon produk.
      */
     public function activeDiscountAmount(): float
     {
