@@ -2,6 +2,7 @@
 
 use App\Models\Spammer;
 use App\Models\User;
+use Illuminate\Support\Facades\Password;
 
 function loginPayload(array $overrides = []): array
 {
@@ -61,8 +62,8 @@ test('checkbox ingat saya menyimpan remember token', function () {
     expect($user->fresh()->remember_token)->not->toBeNull();
 });
 
-test('akun terkunci 15 menit setelah 5 kali gagal login', function () {
-    User::factory()->create([
+test('5 gagal dari IP berbeda tidak mengunci akun untuk pemiliknya', function () {
+    $user = User::factory()->create([
         'email' => 'budi@example.com',
         'password' => 'password123',
     ]);
@@ -75,15 +76,150 @@ test('akun terkunci 15 menit setelah 5 kali gagal login', function () {
             ]))->assertSessionHasErrors('email');
     }
 
-    $response = $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.99'])
+    // Korban dari IP lain harus tetap bisa login (anti lockout DoS).
+    $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.7'])
         ->post('/login', loginPayload([
             'email' => 'budi@example.com',
             'password' => 'password123',
-        ]));
+        ]))->assertRedirect('/dashboard');
 
-    $response->assertSessionHasErrors('email');
+    $this->assertAuthenticatedAs($user);
+});
+
+test('5 gagal dari satu IP mengunci pasangan IP itu saja', function () {
+    User::factory()->create([
+        'email' => 'budi@example.com',
+        'password' => 'password123',
+    ]);
+
+    foreach (range(1, 5) as $i) {
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.20'])
+            ->post('/login', loginPayload(['password' => "salah-{$i}"]))
+            ->assertSessionHasErrors('email');
+    }
+
+    // Lewati throttle 5/menit agar yang diuji lockout, bukan 429.
+    $this->travel(61)->seconds();
+
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.20'])
+        ->post('/login', loginPayload())
+        ->assertSessionHasErrors('email');
+
     expect(session('errors')->first('email'))->toContain('terkunci');
     $this->assertGuest();
+
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.21'])
+        ->post('/login', loginPayload())
+        ->assertRedirect('/dashboard');
+});
+
+test('20 gagal dari 20 IP berbeda mengunci akun secara global', function () {
+    User::factory()->create([
+        'email' => 'budi@example.com',
+        'password' => 'password123',
+    ]);
+
+    foreach (range(1, 20) as $i) {
+        $this->withServerVariables(['REMOTE_ADDR' => "198.51.100.{$i}"])
+            ->post('/login', loginPayload(['password' => "salah-{$i}"]))
+            ->assertSessionHasErrors('email');
+    }
+
+    $this->travel(61)->seconds();
+
+    $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.55'])
+        ->post('/login', loginPayload())
+        ->assertSessionHasErrors('email');
+
+    expect(session('errors')->first('email'))->toContain('terkunci');
+    $this->assertGuest();
+});
+
+test('login sukses menghapus hitungan gagal kedua key', function () {
+    User::factory()->create([
+        'email' => 'budi@example.com',
+        'password' => 'password123',
+    ]);
+
+    foreach (range(1, 4) as $i) {
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.30'])
+            ->post('/login', loginPayload(['password' => "salah-{$i}"]))
+            ->assertSessionHasErrors('email');
+    }
+
+    $this->travel(61)->seconds();
+
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.30'])
+        ->post('/login', loginPayload())
+        ->assertRedirect('/dashboard');
+
+    $this->post('/logout');
+
+    foreach (range(1, 4) as $i) {
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.30'])
+            ->post('/login', loginPayload(['password' => "salah-lagi-{$i}"]))
+            ->assertSessionHasErrors('email');
+    }
+
+    expect(session('errors')->first('email'))->not->toContain('terkunci');
+
+    // Kalau counter tidak dibersihkan, 4 + 4 = 8 sudah melewati batas per-IP.
+    $this->travel(61)->seconds();
+
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.30'])
+        ->post('/login', loginPayload())
+        ->assertRedirect('/dashboard');
+});
+
+test('reset password membuka lockout akun', function () {
+    $user = User::factory()->create([
+        'email' => 'budi@example.com',
+        'password' => 'password123',
+    ]);
+
+    foreach (range(1, 20) as $i) {
+        $this->withServerVariables(['REMOTE_ADDR' => "198.51.100.{$i}"])
+            ->post('/login', loginPayload(['password' => "salah-{$i}"]))
+            ->assertSessionHasErrors('email');
+    }
+
+    $this->travel(61)->seconds();
+
+    $token = Password::broker()->createToken($user);
+
+    $this->post('/reset-password', [
+        'token' => $token,
+        'email' => $user->email,
+        'password' => 'PasswordBaru123',
+        'password_confirmation' => 'PasswordBaru123',
+    ])->assertRedirect('/login');
+
+    $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.77'])
+        ->post('/login', loginPayload(['password' => 'PasswordBaru123']))
+        ->assertRedirect('/dashboard');
+});
+
+test('lockout satu email tidak memengaruhi email lain dari IP yang sama', function () {
+    User::factory()->create([
+        'email' => 'budi@example.com',
+        'password' => 'password123',
+    ]);
+    User::factory()->create([
+        'email' => 'siti@example.com',
+        'password' => 'password123',
+    ]);
+
+    foreach (range(1, 5) as $i) {
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.40'])
+            ->post('/login', loginPayload(['password' => "salah-{$i}"]))
+            ->assertSessionHasErrors('email');
+    }
+
+    $this->travel(61)->seconds();
+
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.40'])
+        ->post('/login', loginPayload(['email' => 'siti@example.com']))
+        ->assertRedirect('/dashboard');
 });
 
 test('login dibatasi 5 kali per menit', function () {

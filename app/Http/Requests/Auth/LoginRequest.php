@@ -15,9 +15,15 @@ use Illuminate\Validation\ValidationException;
 class LoginRequest extends FormRequest
 {
     /**
-     * Maksimal percobaan gagal sebelum akun dikunci (PRD 7.5 / 8.1).
+     * Maksimal percobaan gagal per pasangan email+IP sebelum pasangan itu dikunci (PRD 7.5 / 8.1).
      */
-    private const MAX_FAILED_ATTEMPTS = 5;
+    public const MAX_IP_ATTEMPTS = 5;
+
+    /**
+     * Maksimal percobaan gagal per akun lintas IP. Dinaikkan jauh di atas batas per-IP
+     * supaya orang lain tidak bisa mengunci akun pemiliknya (lockout DoS).
+     */
+    public const MAX_ACCOUNT_ATTEMPTS = 20;
 
     public function authorize(): bool
     {
@@ -42,9 +48,9 @@ class LoginRequest extends FormRequest
     public function authenticate(): void
     {
         $email = Str::lower((string) $this->input('email'));
-        $lockKey = $this->lockoutKey($email);
+        $ip = $this->clientIp();
 
-        $this->ensureIsNotLockedOut($lockKey);
+        $this->ensureIsNotLockedOut($email, $ip);
 
         if (Spammer::blocksIdentity($email, null)) {
             AuthLog::record(AuthLog::ACTION_LOGIN_FAILED, $email, null, 'identitas diblokir');
@@ -63,7 +69,8 @@ class LoginRequest extends FormRequest
             'email' => $email,
             'password' => (string) $this->input('password'),
         ], $this->boolean('remember'))) {
-            RateLimiter::hit($lockKey, $this->lockoutSeconds());
+            RateLimiter::hit(self::ipKey($email, $ip), $this->lockoutSeconds());
+            RateLimiter::hit(self::accountKey($email), $this->lockoutSeconds());
 
             AuthLog::record(AuthLog::ACTION_LOGIN_FAILED, $email, null, 'kredensial salah');
 
@@ -72,18 +79,25 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        RateLimiter::clear($lockKey);
+        self::clearLockout($email, $ip);
     }
 
-    private function ensureIsNotLockedOut(string $lockKey): void
+    private function ensureIsNotLockedOut(string $email, string $ip): void
     {
-        if (! RateLimiter::tooManyAttempts($lockKey, self::MAX_FAILED_ATTEMPTS)) {
+        $ipKey = self::ipKey($email, $ip);
+        $accountKey = self::accountKey($email);
+
+        $lockedKey = RateLimiter::tooManyAttempts($ipKey, self::MAX_IP_ATTEMPTS)
+            ? $ipKey
+            : (RateLimiter::tooManyAttempts($accountKey, self::MAX_ACCOUNT_ATTEMPTS) ? $accountKey : null);
+
+        if ($lockedKey === null) {
             return;
         }
 
         event(new Lockout($this));
 
-        $seconds = RateLimiter::availableIn($lockKey);
+        $seconds = RateLimiter::availableIn($lockedKey);
 
         AuthLog::record(AuthLog::ACTION_LOGIN_FAILED, $this->input('email'), null, 'akun terkunci');
 
@@ -92,9 +106,34 @@ class LoginRequest extends FormRequest
         ]);
     }
 
-    private function lockoutKey(string $email): string
+    /**
+     * Hapus hitungan gagal. Tanpa $ip hanya counter akun yang dihapus — dipakai
+     * reset password, sementara IP yang brute-force tetap terkunci.
+     */
+    public static function clearLockout(string $email, ?string $ip = null): void
     {
-        return 'login-lock:'.$email;
+        $email = Str::lower($email);
+
+        RateLimiter::clear(self::accountKey($email));
+
+        if ($ip !== null && $ip !== '') {
+            RateLimiter::clear(self::ipKey($email, $ip));
+        }
+    }
+
+    private static function ipKey(string $email, string $ip): string
+    {
+        return 'login-ip:'.$email.'|'.$ip;
+    }
+
+    private static function accountKey(string $email): string
+    {
+        return 'login-acct:'.$email;
+    }
+
+    private function clientIp(): string
+    {
+        return (string) (get_real_ip($this) ?? $this->ip());
     }
 
     private function lockoutSeconds(): int
