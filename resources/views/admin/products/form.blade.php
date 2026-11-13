@@ -74,7 +74,7 @@
                     <div style="padding:20px;">
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
                             <div>
-                                <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Nama Produk</label>
+                                <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Nama Produk <span style="color:#DC2626;">*</span></label>
                                 <input type="text" name="name" id="field-name" value="{{ old('name', $product->name === 'Draft tanpa judul' ? '' : $product->name) }}"
                                        style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                 @error('name')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
@@ -93,6 +93,7 @@
                                         <option value="{{ $game->id }}" @selected(old('game_id', $product->game_id) == $game->id)>{{ $game->name }}</option>
                                     @endforeach
                                 </select>
+                                @error('game_id')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
                             </div>
                             <div>
                                 <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Developer</label>
@@ -111,10 +112,14 @@
                 <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                         <h2 style="margin:0; font-size:16px; font-weight:600; color:#111827;">Data Produk</h2>
-                        <select name="type" id="input-type" style="border:1px solid #E5E7EB; border-radius:8px; padding:6px 12px; font-size:14px;">
-                            <option value="single" @selected($currentType === 'single')>Produk Simple</option>
-                            <option value="variable" @selected($currentType === 'variable')>Produk Variable</option>
-                        </select>
+                        <div>
+                            <label for="input-type" style="display:block; font-size:12px; font-weight:600; color:#6B7280; margin-bottom:4px; text-transform:uppercase;">Tipe Produk <span style="color:#DC2626;">*</span></label>
+                            <select name="type" id="input-type" style="border:1px solid #E5E7EB; border-radius:8px; padding:6px 12px; font-size:14px;">
+                                <option value="single" @selected($currentType === 'single')>Produk Simple</option>
+                                <option value="variable" @selected($currentType === 'variable')>Produk Variable</option>
+                            </select>
+                            @error('type')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                        </div>
                     </div>
 
                     {{-- Tabs --}}
@@ -255,6 +260,7 @@
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Berat <span style="color:#DC2626;">*</span></th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Stok</th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Foto</th>
+                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -298,6 +304,13 @@
                                                         @endif
                                                         <input type="file" name="variants[{{ $variant->id }}][image]" accept=".jpg,.jpeg,.png,.webp"
                                                                style="width:120px; margin-top:4px; font-size:11px;">
+                                                    </td>
+                                                    <td style="padding:10px 8px;">
+                                                        <button type="submit" form="form-variant-del-{{ $variant->id }}"
+                                                                onclick="return confirm('Hapus varian ini?')"
+                                                                style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; padding:6px 10px; border-radius:6px; font-size:12px; cursor:pointer;">
+                                                            Hapus
+                                                        </button>
                                                     </td>
                                                 </tr>
                                             @endforeach
@@ -405,6 +418,11 @@
                             <p class="pf-up-name" data-up-name hidden style="margin:8px 0 0; font-size:12px; color:#4B5563;"></p>
                             <p class="pf-up-err" data-up-err hidden style="margin:6px 0 0; font-size:12px; color:#DC2626;"></p>
                             <p style="margin:6px 0 0; font-size:12px; color:#9CA3AF;">JPG, PNG, atau WebP · maks. 6 MB</p>
+                            @if ($product->image_path)
+                                <label style="display:inline-flex; align-items:center; gap:6px; margin-top:10px; font-size:13px; color:#DC2626; cursor:pointer;">
+                                    <input type="checkbox" name="remove_image" value="1" data-up-remove> Hapus foto saat disimpan
+                                </label>
+                            @endif
                         </div>
                     </div>
 
@@ -421,11 +439,12 @@
                     </div>
 
                     <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6;">
-                        <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Ketersediaan</p>
+                        <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Ketersediaan <span style="color:#DC2626;">*</span></p>
                         <select name="availability" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                             <option value="tersedia" @selected(old('availability', $product->availability ?: 'tersedia') === 'tersedia')>Tersedia</option>
                             <option value="kosong" @selected(old('availability') === 'kosong' || $product->availability === 'kosong')>Kosong</option>
                         </select>
+                        @error('availability')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
                         <p style="margin:14px 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Store</p>
                         <select name="store_id" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                             <option value="">— default game —</option>
@@ -443,10 +462,16 @@
                                style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                         <p style="margin:6px 0 0; font-size:11px; color:#9CA3AF;">Akan dikonversi otomatis ke Rupiah (Kurs saat ini: {{ format_rp(rmb_rate()) }}/RMB).</p>
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
-                            <input type="date" name="discount_start" value="{{ old('discount_start', $product->discount_start?->toDateString()) }}"
-                                   style="border:1px solid #E5E7EB; border-radius:8px; padding:8px; font-size:12px;">
-                            <input type="date" name="discount_end" value="{{ old('discount_end', $product->discount_end?->toDateString()) }}"
-                                   style="border:1px solid #E5E7EB; border-radius:8px; padding:8px; font-size:12px;">
+                            <div>
+                                <label style="display:block; font-size:11px; color:#6B7280; margin-bottom:4px;">Diskon Mulai</label>
+                                <input type="date" name="discount_start" value="{{ old('discount_start', $product->discount_start?->toDateString()) }}"
+                                       style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px; font-size:12px; box-sizing:border-box;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:11px; color:#6B7280; margin-bottom:4px;">Diskon Berakhir</label>
+                                <input type="date" name="discount_end" value="{{ old('discount_end', $product->discount_end?->toDateString()) }}"
+                                       style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px; font-size:12px; box-sizing:border-box;">
+                            </div>
                         </div>
                     </div>
 
@@ -461,6 +486,14 @@
         <form id="form-delete" method="POST" action="{{ route('office.products.destroy', $product) }}" style="display:none">
             @csrf @method('DELETE')
         </form>
+
+        {{-- Form hapus varian: berada di luar form produk supaya tidak bersarang. --}}
+        @foreach ($product->variants as $variant)
+            <form id="form-variant-del-{{ $variant->id }}" method="POST"
+                  action="{{ route('office.products.variants.destroy', ['product' => $product, 'variant' => $variant]) }}" style="display:none">
+                @csrf @method('DELETE')
+            </form>
+        @endforeach
     @endif
 
 </div>

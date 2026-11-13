@@ -334,3 +334,14 @@ test('diskon dalam RMB yang melebihi harga jual ditolak', function () {
 
     expect(Product::where('sku', 'DISC-1')->exists())->toBeTrue();
 });
+
+test('admin dapat menghapus satu varian dari form produk', function () {
+    $admin = adminUser();
+    $product = Product::factory()->create(['type' => Product::TYPE_VARIABLE]);
+    $variant = ProductVariant::factory()->create(['product_id' => $product->id, 'weight_gram' => 100]);
+
+    $this->actingAs($admin)->delete("/office/products/{$product->id}/variants/{$variant->id}")
+        ->assertRedirect(route('office.products.edit', $product));
+
+    expect(ProductVariant::find($variant->id))->toBeNull();
+});

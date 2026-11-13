@@ -237,3 +237,26 @@ test('ganti foto produk: file lama terhapus dan set baru lengkap (original + com
         ->and(file_exists(storage_path('app/private/'.ImageOptimizerService::variantPath($new, 'compressed'))))->toBeTrue()
         ->and(file_exists(storage_path('app/private/'.ImageOptimizerService::variantPath($new, 'thumb'))))->toBeTrue();
 });
+
+test('hapus foto utama menyetel image_path null dan menghapus file', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->post('/office/products', productUploadPayload([
+        'sku' => 'IMG-DEL-1',
+        'image' => noisyUploadedImage('hapus.jpg', 300, 300),
+    ]))->assertRedirect();
+
+    $product = Product::where('sku', 'IMG-DEL-1')->firstOrFail();
+    $path = $product->image_path;
+
+    expect($path)->not->toBeNull()
+        ->and(file_exists(storage_path('app/private/'.$path)))->toBeTrue();
+
+    $this->actingAs($admin)->put("/office/products/{$product->id}", productUploadPayload([
+        'sku' => 'IMG-DEL-1',
+        'remove_image' => 1,
+    ]))->assertRedirect();
+
+    expect($product->fresh()->image_path)->toBeNull()
+        ->and(file_exists(storage_path('app/private/'.$path)))->toBeFalse();
+});

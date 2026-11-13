@@ -947,6 +947,13 @@ class ProductController extends Controller
     {
         if ($request->hasFile('image')) {
             $data['image_path'] = $this->storeImage($request->file('image'), 'img', $product?->image_path, 'image');
+        } elseif ($request->boolean('remove_image') && $product?->image_path) {
+            if (str_starts_with($product->image_path, 'products/')) {
+                @unlink(storage_path('app/private/'.$product->image_path));
+                @unlink(storage_path('app/private/originals/'.$product->image_path));
+                $this->optimizer->deleteVariants($product->image_path);
+            }
+            $data['image_path'] = null;
         }
 
         if ($request->hasFile('description_image')) {
@@ -962,7 +969,7 @@ class ProductController extends Controller
             $data['description_image_path'] = null;
         }
 
-        unset($data['image'], $data['description_image'], $data['remove_description_image']);
+        unset($data['image'], $data['description_image'], $data['remove_description_image'], $data['remove_image']);
 
         return $data;
     }
