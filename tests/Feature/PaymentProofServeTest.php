@@ -17,12 +17,12 @@ test('admin dapat membuka bukti bayar via route office', function () {
     @unlink(storage_path('app/private/payment-proofs/'.$name));
 });
 
-test('guest dan user non-admin ditolak 403', function () {
+test('guest dialihkan ke login dan user non-admin ditolak 403', function () {
     @mkdir(storage_path('app/private/payment-proofs'), 0755, true);
     $name = 'MER-TESTB-0001 - full - bca.jpg';
     file_put_contents(storage_path('app/private/payment-proofs/'.$name), 'PROOFDATA');
 
-    $this->get('/office/payment-proofs/'.$name)->assertForbidden();
+    $this->get('/office/payment-proofs/'.$name)->assertRedirect('/login');
 
     $user = User::factory()->create();
     $this->actingAs($user)->get('/office/payment-proofs/'.$name)->assertForbidden();

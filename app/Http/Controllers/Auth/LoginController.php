@@ -29,6 +29,8 @@ class LoginController extends Controller
         if ($user->isAdmin()) {
             Auth::logout();
             $request->session()->forget('password_hash_web');
+            // Cegah session fixation: ID sesi pra-login tidak boleh dipakai lanjut setelah 2FA.
+            $request->session()->regenerate();
             TwoFactorController::issue($user);
             $request->session()->put('admin_2fa_id', $user->id);
 

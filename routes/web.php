@@ -83,7 +83,7 @@ Route::get('/storage/{path}', [ProtectedImageController::class, 'showFile'])
 
 // Bukti bayar (PRD 17.7) — folder payment-proofs saja, khusus admin (guest/non-admin 403).
 Route::get('/office/payment-proofs/{path}', [ProtectedImageController::class, 'showPaymentProof'])
-    ->middleware('admin')
+    ->middleware(['auth', 'admin'])
     ->where('path', '.*')
     ->name('office.payment-proofs.show');
 
@@ -132,7 +132,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/reset-password/{token}', [ResetPasswordController::class, 'create'])->name('password.reset');
 
     Route::post('/reset-password', [ResetPasswordController::class, 'store'])
-        ->middleware(['turnstile', 'throttle:5,1'])
+        ->middleware(['honeypot', 'turnstile', 'throttle:5,1'])
         ->name('password.update');
 });
 

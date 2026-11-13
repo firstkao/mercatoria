@@ -18,6 +18,20 @@ test('admin harus verifikasi otp setelah password benar', function () {
     Notification::assertSentTo($admin, AdminOtpNotification::class);
 });
 
+test('login admin meregenerasi session sebelum menyimpan admin_2fa_id', function () {
+    Notification::fake();
+    $admin = User::factory()->admin()->create(['email' => 'admin@mercatoria.id', 'password' => 'password123']);
+
+    $this->withSession(['probe' => 'x']);
+    $before = session()->getId();
+
+    $this->post('/login', ['email' => 'admin@mercatoria.id', 'password' => 'password123'])
+        ->assertRedirect('/2fa/verify');
+
+    expect(session()->getId())->not->toBe($before)
+        ->and(session('admin_2fa_id'))->toBe($admin->id);
+});
+
 test('otp benar membuka akses office', function () {
     Notification::fake();
     $admin = User::factory()->admin()->create(['email' => 'admin@mercatoria.id', 'password' => 'password123']);
