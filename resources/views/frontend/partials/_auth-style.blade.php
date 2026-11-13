@@ -21,6 +21,7 @@
     .au-hr { height: 0; margin: 24px 0 0; border: 0; border-top: 1px solid #e1e1e1; }
 
     .au-form { display: flex; flex-direction: column; gap: 20px; margin-top: 24px; }
+    .au-form .cf-turnstile { align-self: center; max-width: 100%; }
     .au-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 
     .au-label { display: block; font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #333; }

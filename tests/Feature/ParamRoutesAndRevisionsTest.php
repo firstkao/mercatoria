@@ -138,5 +138,6 @@ test('widget Turnstile tampil di form login, register, lupa & reset password bil
     }
 
     config(['services.turnstile.site_key' => null]);
-    $this->get('/login')->assertDontSee('cf-turnstile', false);
+    // Cek markup widget, bukan string CSS `.au-form .cf-turnstile` di <style>.
+    $this->get('/login')->assertDontSee('class="cf-turnstile"', false);
 });

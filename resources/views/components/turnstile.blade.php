@@ -1,6 +1,6 @@
 @php($turnstileSiteKey = (string) config('services.turnstile.site_key'))
 @if ($turnstileSiteKey !== '' && (string) config('services.turnstile.secret') !== '')
-    <div class="cf-turnstile" data-sitekey="{{ $turnstileSiteKey }}"></div>
+    <div class="cf-turnstile" data-sitekey="{{ $turnstileSiteKey }}" data-size="flexible"></div>
     @error('cf-turnstile-response')
         <p class="text-xs text-danger">{{ $message }}</p>
     @enderror
