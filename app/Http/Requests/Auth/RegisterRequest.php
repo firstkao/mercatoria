@@ -11,6 +11,7 @@ use App\Services\Admin\AdminNotificationService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\Validator;
 
 class RegisterRequest extends FormRequest
@@ -49,7 +50,7 @@ class RegisterRequest extends FormRequest
             'kecamatan_id' => ['nullable', 'integer'],
             'alamat' => ['required', 'string', 'max:500'],
             'kode_pos' => ['required', 'string', 'regex:/^[0-9]{5}$/'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
             'agree_tnc' => ['accepted'],
             'agree_privacy' => ['accepted'],
             'referral_code' => ['nullable', 'string', 'exists:users,referral_code'],

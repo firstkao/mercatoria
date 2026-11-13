@@ -40,15 +40,15 @@ test('user dapat mengatur ulang password dengan token valid', function () {
     $this->post('/reset-password', [
         'token' => $token,
         'email' => 'budi@example.com',
-        'password' => 'password-baru',
-        'password_confirmation' => 'password-baru',
+        'password' => 'passwordbaru1',
+        'password_confirmation' => 'passwordbaru1',
     ])->assertRedirect('/login');
 
     $this->assertGuest();
 
     $this->post('/login', [
         'email' => 'budi@example.com',
-        'password' => 'password-baru',
+        'password' => 'passwordbaru1',
     ])->assertRedirect('/dashboard');
 
     $this->assertAuthenticatedAs($user);
@@ -60,8 +60,8 @@ test('token reset password tidak valid ditolak', function () {
     $this->post('/reset-password', [
         'token' => 'token-salah',
         'email' => 'budi@example.com',
-        'password' => 'password-baru',
-        'password_confirmation' => 'password-baru',
+        'password' => 'passwordbaru1',
+        'password_confirmation' => 'passwordbaru1',
     ])->assertSessionHasErrors('email');
 
     $this->assertGuest();

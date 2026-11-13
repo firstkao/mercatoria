@@ -11,7 +11,9 @@ use App\Models\UserNotification;
 use App\Services\Admin\AdminNotificationService;
 use App\Services\Order\ShippingCalculatorService;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -19,6 +21,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\NotPwnedVerifier;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,7 +31,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Timeout pendek: cek password bocor (HaveIBeenPwned) tidak boleh menahan form 30 detik.
+        $this->app->singleton(
+            UncompromisedVerifier::class,
+            fn ($app) => new NotPwnedVerifier($app[HttpFactory::class], 3),
+        );
     }
 
     /**
@@ -35,6 +43,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Password policy tunggal untuk register, reset, ubah password, dan panel admin.
+        // Cek kebocoran hanya di production supaya test/CI tidak butuh jaringan.
+        Password::defaults(function () {
+            $rule = Password::min(10)->letters()->numbers();
+
+            return app()->isProduction() ? $rule->uncompromised() : $rule;
+        });
+
         // Mass-assign ke kolom non-fillable harus teriak, bukan dibuang diam-diam.
         // Di production tetap tidak melempar supaya request user tidak gagal.
         Model::preventSilentlyDiscardingAttributes(! app()->isProduction());

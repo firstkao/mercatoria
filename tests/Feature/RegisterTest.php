@@ -4,7 +4,10 @@ use App\Models\Customer;
 use App\Models\Spammer;
 use App\Models\User;
 use App\Notifications\VerifyEmailNotification;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 
 test('guest dapat melihat halaman register', function () {
     $this->get('/register')->assertOk();
@@ -83,16 +86,86 @@ test('email wajib valid dan unik', function () {
         ->assertSessionHasErrors('email');
 });
 
-test('password wajib minimal 8 karakter dan konfirmasi harus cocok', function () {
+test('password kurang dari 10 karakter ditolak', function () {
     $this->post('/register', registerPayload([
         'password' => 'pendek',
         'password_confirmation' => 'pendek',
     ]))->assertSessionHasErrors('password');
 
     $this->post('/register', registerPayload([
+        'password' => 'Password1',
+        'password_confirmation' => 'Password1',
+    ]))->assertSessionHasErrors('password');
+});
+
+test('password wajib mengandung huruf dan angka', function () {
+    $this->post('/register', registerPayload([
+        'password' => 'abcdefghij',
+        'password_confirmation' => 'abcdefghij',
+    ]))->assertSessionHasErrors('password');
+
+    $this->post('/register', registerPayload([
+        'password' => '1234567890',
+        'password_confirmation' => '1234567890',
+    ]))->assertSessionHasErrors('password');
+});
+
+test('konfirmasi password harus cocok', function () {
+    $this->post('/register', registerPayload([
         'password' => 'password123',
         'password_confirmation' => 'beda',
     ]))->assertSessionHasErrors('password');
+});
+
+test('password sesuai policy diterima', function () {
+    $this->post('/register', registerPayload([
+        'password' => 'Password123',
+        'password_confirmation' => 'Password123',
+    ]))->assertRedirect(route('verification.notice'));
+});
+
+test('produksi menolak password yang pernah bocor', function () {
+    app()->detectEnvironment(fn () => 'production');
+
+    $password = 'Password123';
+    $hash = strtoupper(sha1($password));
+
+    Http::fake([
+        'api.pwnedpasswords.com/*' => Http::response(substr($hash, 5).':42'),
+    ]);
+
+    $validator = validator(
+        ['password' => $password],
+        ['password' => PasswordRule::defaults()],
+    );
+
+    expect($validator->fails())->toBeTrue()
+        ->and($validator->errors()->first('password'))->toContain('data leak');
+});
+
+test('non-production tidak memanggil api password bocor', function () {
+    Http::fake();
+
+    $validator = validator(
+        ['password' => 'Password123'],
+        ['password' => PasswordRule::defaults()],
+    );
+
+    expect($validator->fails())->toBeFalse();
+
+    Http::assertNothingSent();
+});
+
+test('ubah password di profil ikut policy baru', function () {
+    $user = User::factory()->create(['password' => 'password123']);
+
+    $this->actingAs($user)->post('/profile/password', [
+        'current_password' => 'password123',
+        'password' => 'Password1',
+        'password_confirmation' => 'Password1',
+    ])->assertSessionHasErrors('password');
+
+    expect(Hash::check('password123', $user->fresh()->password))->toBeTrue();
 });
 
 test('field alamat lengkap wajib diisi', function () {

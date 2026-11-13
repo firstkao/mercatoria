@@ -64,8 +64,8 @@ test('edit profil dan ubah password mencatat activity log dengan metadata', func
 
     $this->actingAs($user)->post('/profile/password', [
         'current_password' => 'password',
-        'password' => 'password-baru',
-        'password_confirmation' => 'password-baru',
+        'password' => 'passwordbaru1',
+        'password_confirmation' => 'passwordbaru1',
     ])->assertRedirect();
 
     expect(ActivityLog::where('action', 'change_password')->count())->toBe(1);
