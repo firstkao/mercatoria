@@ -364,6 +364,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
 
     Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
     Route::post('/checkout/summary', [CheckoutController::class, 'summary'])->name('checkout.summary');
+    Route::post('/checkout/validate-voucher', [CheckoutController::class, 'validateVoucher'])->name('checkout.validate-voucher');
     Route::post('/checkout', [CheckoutController::class, 'store'])
         ->middleware('checkout.ready')
         ->name('checkout.store');

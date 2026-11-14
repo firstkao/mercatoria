@@ -311,6 +311,7 @@
                                                class="ck-input" autocomplete="off" spellcheck="false" style="flex:1;">
                                         <button type="button" id="voucher_apply" style="flex:none; height:42px; padding:0 18px; border:1px solid #26222f; background:#26222f; color:#fff; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">Pakai</button>
                                     </div>
+                                    <p id="voucher_msg" style="display:none; margin:8px 0 0; font-size:12px; line-height:18px;"></p>
 
                                     {{-- Kartu voucher — hanya jika punya voucher --}}
                                     @if ($userVouchers->isNotEmpty())
@@ -602,10 +603,52 @@
                 });
 
                 var voucherApplyBtn = document.getElementById('voucher_apply');
+                var voucherMsg = document.getElementById('voucher_msg');
+                function showVoucherMsg(ok, text) {
+                    if (!voucherMsg) return;
+                    voucherMsg.style.display = '';
+                    voucherMsg.style.color = ok ? '#16A34A' : '#DC2626';
+                    voucherMsg.textContent = text;
+                }
                 if (voucherApplyBtn) {
                     voucherApplyBtn.addEventListener('click', function () {
-                        voucherCodeInput.blur();
-                        onAnyChange();
+                        var code = voucherCodeInput.value.toUpperCase().trim();
+                        if (!code) {
+                            showVoucherMsg(false, 'Ketik kode voucher dulu.');
+                            return;
+                        }
+                        var tokenEl = document.querySelector('input[name="_token"]');
+                        voucherApplyBtn.disabled = true;
+                        voucherApplyBtn.textContent = 'Cek...';
+                        fetch('{{ route("checkout.validate-voucher") }}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': tokenEl ? tokenEl.value : '{{ csrf_token() }}'
+                            },
+                            body: JSON.stringify({ code: code, cart_item_ids: cartItemIds })
+                        })
+                            .then(function (r) { return r.json(); })
+                            .then(function (res) {
+                                if (res.valid) {
+                                    selectedVoucherId = res.user_voucher_id;
+                                    voucherIdHidden.value = res.user_voucher_id;
+                                    showVoucherMsg(true, res.message || 'Voucher berhasil dipakai.');
+                                } else {
+                                    selectedVoucherId = 0;
+                                    voucherIdHidden.value = '';
+                                    showVoucherMsg(false, res.message || 'Voucher tidak valid.');
+                                }
+                                if (typeof refreshFromServer === 'function') { refreshFromServer(); }
+                            })
+                            .catch(function () {
+                                showVoucherMsg(false, 'Gagal memeriksa voucher. Coba lagi.');
+                            })
+                            .finally(function () {
+                                voucherApplyBtn.disabled = false;
+                                voucherApplyBtn.textContent = 'Pakai';
+                            });
                     });
                 }
 

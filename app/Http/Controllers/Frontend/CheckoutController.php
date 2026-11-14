@@ -97,6 +97,50 @@ class CheckoutController extends Controller
         return response()->json($totals);
     }
 
+    /**
+     * Validasi kode voucher manual → feedback ke user (valid/alasan gagal).
+     */
+    public function validateVoucher(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:60'],
+            'cart_item_ids' => ['nullable', 'array'],
+        ]);
+
+        $code = strtoupper(trim($data['code']));
+
+        $items = Cart::with(['product.game.defaultStore', 'product.store', 'variant'])
+            ->where('user_id', $request->user()->id)
+            ->whereIn('id', $data['cart_item_ids'] ?? [])
+            ->get();
+        $lines = $this->buildLines($items);
+        $subtotal = (float) collect($lines)->sum(fn ($line) => $line['final_price_bersih'] * $line['qty']);
+
+        $userVoucher = UserVoucher::with('voucher')
+            ->where('user_id', $request->user()->id)
+            ->whereHas('voucher', fn ($q) => $q->where('code', $code))
+            ->first();
+
+        if (! $userVoucher) {
+            return response()->json(['valid' => false, 'message' => 'Kode voucher tidak ditemukan di akun kamu.']);
+        }
+        if (! $userVoucher->isUsable()) {
+            return response()->json(['valid' => false, 'message' => 'Voucher sudah kedaluwarsa atau tidak berlaku.']);
+        }
+        if ($subtotal < (float) $userVoucher->voucher->min_belanja) {
+            return response()->json([
+                'valid' => false,
+                'message' => 'Minimal belanja '.format_rp($userVoucher->voucher->min_belanja).' belum terpenuhi.',
+            ]);
+        }
+
+        return response()->json([
+            'valid' => true,
+            'message' => 'Voucher berhasil dipakai — potong '.format_rp($userVoucher->voucher->nominal).'.',
+            'user_voucher_id' => $userVoucher->id,
+        ]);
+    }
+
     public function store(CheckoutRequest $request): RedirectResponse
     {
         $order = $this->checkout->placeOrder(
