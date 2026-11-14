@@ -1,3 +1,17 @@
+@php
+    // Slug game aktif: route product/kategori punya param `game` (model),
+    // sedangkan route katalog game memakai param `slug` (string).
+    // Param bisa berupa string mentah (route office yang binding-nya gagal), jadi wajib dicek tipenya.
+    $gameParam = request()->route('game');
+    $developerParam = request()->route('developer');
+    $routeSlug = request()->route('slug');
+
+    $activeGameSlug = $gameParam instanceof \App\Models\Game
+        ? $gameParam->slug
+        : (request()->routeIs('catalog.game') && is_string($routeSlug) ? $routeSlug : null);
+
+    $activeDeveloperSlug = $developerParam instanceof \App\Models\Developer ? $developerParam->slug : null;
+@endphp
 <div class="mx-auto flex min-h-[72px] w-full max-w-[1300px] flex-wrap items-center justify-between gap-3 px-4 lg:grid lg:grid-cols-3">
     <nav class="flex items-center gap-5" aria-label="Menu utama">
         <a href="{{ route('home') }}" class="text-[13px] font-medium {{ request()->routeIs('home') ? 'text-[#4FC3F7]' : 'text-[#333]' }}">Beranda</a>
@@ -10,7 +24,7 @@
             </summary>
             <div class="absolute left-0 top-full z-20 mt-2 max-h-80 w-56 overflow-y-auto rounded-lg border border-[#EAEAEA] bg-white py-2 shadow-sm">
                 @forelse (($navGames ?? collect()) as $g)
-                    <a href="{{ route('catalog.game', $g->slug) }}" class="block px-3.5 py-1.5 text-[12px] text-[#333] transition-colors hover:bg-[#F5F7FA] hover:text-[#4FC3F7]">{{ $g->name }}</a>
+                    <a href="{{ route('catalog.game', $g->slug) }}" class="block px-3.5 py-1.5 text-[12px] transition-colors hover:bg-[#F5F7FA] hover:text-[#4FC3F7] {{ $activeGameSlug === $g->slug ? 'font-semibold text-[#4FC3F7]' : 'text-[#333]' }}" @if ($activeGameSlug === $g->slug) aria-current="page" @endif>{{ $g->name }}</a>
                 @empty
                     <a href="{{ route('coming-soon') }}" class="block px-3.5 py-1.5 text-[12px] text-[#999]">Menyusul</a>
                 @endforelse
@@ -25,7 +39,7 @@
             </summary>
             <div class="absolute left-0 top-full z-20 mt-2 max-h-80 w-56 overflow-y-auto rounded-lg border border-[#EAEAEA] bg-white py-2 shadow-sm">
                 @forelse (($navDevelopers ?? collect()) as $dev)
-                    <a href="{{ route('catalog.developer', $dev->slug) }}" class="block px-3.5 py-1.5 text-[12px] text-[#333] transition-colors hover:bg-[#F5F7FA] hover:text-[#4FC3F7]">{{ $dev->name }}</a>
+                    <a href="{{ route('catalog.developer', $dev->slug) }}" class="block px-3.5 py-1.5 text-[12px] transition-colors hover:bg-[#F5F7FA] hover:text-[#4FC3F7] {{ $activeDeveloperSlug === $dev->slug ? 'font-semibold text-[#4FC3F7]' : 'text-[#333]' }}" @if ($activeDeveloperSlug === $dev->slug) aria-current="page" @endif>{{ $dev->name }}</a>
                 @empty
                     <a href="{{ route('coming-soon') }}" class="block px-3.5 py-1.5 text-[12px] text-[#999]">Menyusul</a>
                 @endforelse
@@ -78,14 +92,14 @@
             <div class="mt-1 border-t border-[#EAEAEA] pt-1">
                 <p class="px-4 py-1.5 font-mono text-[10px] uppercase tracking-wider text-ink/45">Game</p>
                 @foreach (($navGames ?? collect()) as $g)
-                    <a href="{{ route('catalog.game', $g->slug) }}" class="block px-4 py-2 text-[12px] text-[#333]">{{ $g->name }}</a>
+                    <a href="{{ route('catalog.game', $g->slug) }}" class="block px-4 py-2 text-[12px] {{ $activeGameSlug === $g->slug ? 'font-semibold text-[#4FC3F7]' : 'text-[#333]' }}" @if ($activeGameSlug === $g->slug) aria-current="page" @endif>{{ $g->name }}</a>
                 @endforeach
             </div>
 
             <div class="mt-1 border-t border-[#EAEAEA] pt-1">
                 <p class="px-4 py-1.5 font-mono text-[10px] uppercase tracking-wider text-ink/45">Developer</p>
                 @foreach (($navDevelopers ?? collect()) as $dev)
-                    <a href="{{ route('catalog.developer', $dev->slug) }}" class="block px-4 py-2 text-[12px] text-[#333]">{{ $dev->name }}</a>
+                    <a href="{{ route('catalog.developer', $dev->slug) }}" class="block px-4 py-2 text-[12px] {{ $activeDeveloperSlug === $dev->slug ? 'font-semibold text-[#4FC3F7]' : 'text-[#333]' }}" @if ($activeDeveloperSlug === $dev->slug) aria-current="page" @endif>{{ $dev->name }}</a>
                 @endforeach
             </div>
 
