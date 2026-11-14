@@ -109,9 +109,9 @@
     .ac-badge.is-wait { background: #FFF3E0; border-color: #FFF3E0; color: #8A6D3B; }
 
     /* Tombol */
-    .ac-box .ac-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 22px; border: 1px solid #26222f; border-radius: 2px; background: #26222f; color: #fff;
+    .ac-box .ac-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 22px; border: 1px solid #26222f; border-radius: 8px; background: #26222f; color: #fff;
                       font: 500 14px/38px 'Roboto', system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; cursor: pointer; transition: background .15s, border-color .15s; }
-    .ac-box .ac-btn:hover { background: #3a3547; border-color: #3a3547; }
+    .ac-box .ac-btn:hover { background: #3f3a4a; border-color: #3f3a4a; }
     .ac-box .ac-btn.is-ghost { background: #fff; color: #26222f; border-color: #ddd; }
     .ac-box .ac-btn.is-ghost:hover { border-color: #26222f; background: #fff; }
     .ac-box .ac-btn.is-danger { color: #e53935; border-color: rgba(229,57,53,.4); }

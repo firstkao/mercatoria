@@ -216,12 +216,12 @@
             -webkit-appearance: none; margin: 0;
         }
         .pp-add {
-            height: 30px; padding: 0 24px; border: 0; border-radius: 2px;
-            background: #908f95; color: #fff; cursor: pointer;
+            height: 30px; padding: 0 24px; border: 0; border-radius: 8px;
+            background: #26222f; color: #fff; cursor: pointer;
             font: 700 11px/30px var(--pp-font); letter-spacing: .06em;
             text-transform: uppercase;
         }
-        .pp-add:hover { background: #77767c; }
+        .pp-add:hover { background: #3f3a4a; }
 
         .pp-meta {
             margin: 14px 0 0;
@@ -563,8 +563,8 @@
                     @if ($coins > 0)
                         <p class="pp-coins">Dapatkan <b>{{ number_format($coins, 0, ',', '.') }}</b> Koin dari produk ini.</p>
                     @endif
-                    @if ($product->availability !== 'tersedia')
-                        <p class="pp-soldout">Stok kosong</p>
+                    @if (! $buyable)
+                        <p class="pp-soldout">Stok Habis</p>
                     @endif
 
                     @unless ($product->is_split_box && $product->splitBox)
@@ -578,7 +578,7 @@
                                 <button type="button" data-qty="1" aria-label="Tambah">+</button>
                             </div>
                             <button type="submit" class="pp-add" id="pp-add-btn"
-                                    @disabled(! $product->isVariable() && $product->availability !== 'tersedia')>Tambah ke Keranjang</button>
+                                    @disabled(! $buyable)>Tambah ke Keranjang</button>
                         </form>
                         <p id="pp-combo-msg" class="text-red-500 text-sm mt-2" style="display:none;">Kombinasi tidak tersedia</p>
                     @endunless

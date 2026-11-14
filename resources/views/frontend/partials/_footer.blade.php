@@ -1,5 +1,5 @@
 <footer id="footer" class="bg-[#1E1E2D] text-white">
-    <div class="mx-auto max-w-[1200px] px-8 py-14">
+    <div class="mx-auto max-w-[1300px] px-8 py-14">
         <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
             <div class="flex flex-col items-center">
                 <a href="{{ route('home') }}" class="inline-flex flex-col items-center no-underline">
@@ -96,7 +96,7 @@
     </div>
 
     <div class="border-t border-white/[0.08]">
-        <div class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-8 py-[18px] text-[11px] text-[#888]">
+        <div class="mx-auto flex max-w-[1300px] flex-wrap items-center justify-between gap-3 px-8 py-[18px] text-[11px] text-[#888]">
             <p>&copy; 2022 MERCATORIA</p>
             <p>Powered by MERCATORIA</p>
         </div>

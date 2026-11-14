@@ -65,7 +65,7 @@
         /* Form */
         .ck-field + .ck-field { margin-top: 20px; }
         .ck-label { display: block; margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: #26222f; }
-        .ck-input { display: block; width: 100%; height: 42px; padding: 0 14px; border: 1px solid #ddd; border-radius: 0; background: #fff;
+        .ck-input { display: block; width: 100%; height: 42px; padding: 0 14px; border: 1px solid #e1e1e1; border-radius: 0; background: #fff;
                     font: 400 15px/20px 'Roboto', system-ui, sans-serif; color: #26222f; outline: 0; transition: border-color .15s; }
         textarea.ck-input { height: auto; padding: 10px 14px; resize: vertical; }
         .ck-input::placeholder { color: #999; }
@@ -119,9 +119,9 @@
         .ck-sum-row.is-muted dt, .ck-sum-row.is-muted dd { font-size: 14px; color: #7a7a7a; }
         .ck-sum-row.is-total { margin-top: 6px; padding-top: 15px; border-top: 1px solid #ddd; font-size: 18px; line-height: 26px; font-weight: 700; }
         .ck-sum-row.is-total dd { color: #26222f; }
-        .ck-go { display: block; width: calc(100% - 40px); height: 60px; margin: 0 20px 20px; border: 0; border-radius: 2px; background: #26222f; color: #fff; cursor: pointer;
+        .ck-go { display: block; width: calc(100% - 40px); height: 60px; margin: 0 20px 20px; border: 0; border-radius: 8px; background: #26222f; color: #fff; cursor: pointer;
                  font: 500 17px/60px 'Roboto', system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; text-align: center; }
-        .ck-go:hover { background: #3a3547; }
+        .ck-go:hover { background: #3f3a4a; }
         .ck-go:disabled { background: #918f96; cursor: default; }
 
         @media (max-width: 960px) {

@@ -73,9 +73,9 @@
                        font: 400 15px/35px 'Roboto', system-ui, sans-serif; color: #26222f; outline: 0; }
         .cart-coupon::placeholder { color: #999; }
         .cart-coupon:focus { border-color: #26222f; }
-        .cart-btn { display: inline-block; height: 37px; padding: 0 18px; border: 0; border-radius: 2px; background: #26222f; color: #fff; cursor: pointer;
+        .cart-btn { display: inline-block; height: 37px; padding: 0 18px; border: 0; border-radius: 8px; background: #26222f; color: #fff; cursor: pointer;
                     font: 700 12px/37px 'Roboto', system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
-        .cart-btn:hover { background: #3a3547; }
+        .cart-btn:hover { background: #3f3a4a; }
 
         /* Bawah: catatan (kiri) + total (kanan) */
         .cart-lower { display: flex; justify-content: flex-end; margin-top: 33px; }
@@ -95,9 +95,9 @@
         .cart-tr.is-ship p.is-link a { color: #26222f; }
         .cart-tr.is-ship p.is-link a:hover { color: #02a1ea; }
         .cart-tr.is-all { padding: 11px 0; }
-        .cart-go { display: block; width: 100%; height: 64px; margin-top: 8px; border: 0; border-radius: 2px; background: #26222f; color: #fff; cursor: pointer;
+        .cart-go { display: block; width: 100%; height: 64px; margin-top: 8px; border: 0; border-radius: 8px; background: #26222f; color: #fff; cursor: pointer;
                    font: 500 18px/64px 'Roboto', system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; text-align: center; }
-        .cart-go:hover { background: #3a3547; }
+        .cart-go:hover { background: #3f3a4a; }
 
         @media (max-width: 900px) {
             .cart-box { padding: 28px 18px 48px; }

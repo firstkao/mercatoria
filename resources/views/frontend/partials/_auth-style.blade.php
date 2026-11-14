@@ -56,11 +56,11 @@
     .au-link:hover { text-decoration: underline; }
     .au-center { margin: 0; text-align: center; font-size: 14px; line-height: 21px; color: #555; }
 
-    .au-btn { display: block; width: 100%; height: 46px; padding: 0; border: 1px solid #000; border-radius: 0; background: #000; color: #fff; text-align: center;
+    .au-btn { display: block; width: 100%; height: 46px; padding: 0; border: 1px solid #26222f; border-radius: 8px; background: #26222f; color: #fff; text-align: center;
               font: 700 13px/44px 'Roboto', system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background .15s, border-color .15s; }
-    .au-btn:hover { background: #222; border-color: #222; }
-    .au-btn.is-ghost { background: #fff; color: #000; border-color: #e1e1e1; }
-    .au-btn.is-ghost:hover { border-color: #000; background: #fff; }
+    .au-btn:hover { background: #3f3a4a; border-color: #3f3a4a; }
+    .au-btn.is-ghost { background: #fff; color: #26222f; border-color: #e1e1e1; }
+    .au-btn.is-ghost:hover { border-color: #26222f; background: #fff; }
     .au-btn.is-sm { display: inline-block; width: auto; height: 34px; padding: 0 16px; font-size: 12px; line-height: 32px; letter-spacing: .04em; text-transform: none; }
 
     .au-note { display: flex; align-items: flex-start; gap: 10px; margin-top: 20px; padding: 14px 16px; background: #f7f7f7; font-size: 13px; line-height: 20px; color: #555; }

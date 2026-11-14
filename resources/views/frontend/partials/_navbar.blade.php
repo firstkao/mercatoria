@@ -60,7 +60,7 @@
             <a href="{{ route('dashboard') }}" class="flex items-center gap-1.5 text-[#333] transition-colors hover:text-[#4FC3F7]" aria-label="Akun"><x-icons.user width="18" height="18" /></a>
         @else
             <a href="{{ route('login') }}" class="rounded-[20px] border border-[#333] px-4 py-1.5 text-[12px] font-semibold text-[#333] transition-colors hover:border-[#4FC3F7] hover:text-[#4FC3F7]">Login</a>
-            <a href="{{ route('register') }}" class="rounded-[20px] bg-[#4FC3F7] px-4 py-1.5 text-[12px] font-semibold text-white transition-opacity hover:opacity-90">Daftar</a>
+            <a href="{{ route('register') }}" class="rounded-lg bg-[#26222f] px-4 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#3f3a4a]">Daftar</a>
         @endauth
     </div>
 </div>
@@ -115,7 +115,7 @@
             </a>
         @else
             <a href="{{ route('login') }}" class="rounded-[20px] border border-[#333] px-3 py-1.5 text-[12px] font-semibold text-[#333]">Login</a>
-            <a href="{{ route('register') }}" class="rounded-[20px] bg-[#4FC3F7] px-3 py-1.5 text-[12px] font-semibold text-white">Daftar</a>
+            <a href="{{ route('register') }}" class="rounded-lg bg-[#26222f] px-3 py-1.5 text-[12px] font-semibold text-white">Daftar</a>
         @endauth
     </div>
 </div>
