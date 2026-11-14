@@ -222,7 +222,7 @@ test('produk variable tidak bisa diterbitkan bila berat varian kosong', function
     expect($product->fresh()->is_active)->toBeTrue();
 });
 
-test('bulk aktifkan menolak produk variable yang berat variannya kosong', function () {
+test('bulk publikasikan menolak produk variable yang berat variannya kosong', function () {
     $admin = User::factory()->admin()->create();
     $game = Game::factory()->create();
 
@@ -240,7 +240,7 @@ test('bulk aktifkan menolak produk variable yang berat variannya kosong', functi
     ]);
 
     $this->actingAs($admin)->post('/office/products/bulk', [
-        'action' => 'aktifkan',
+        'action' => 'publikasikan',
         'ids' => [$product->id],
     ])->assertSessionHasErrors('publish');
 
@@ -249,7 +249,7 @@ test('bulk aktifkan menolak produk variable yang berat variannya kosong', functi
     $variant->update(['weight_gram' => 300]);
 
     $this->actingAs($admin)->post('/office/products/bulk', [
-        'action' => 'aktifkan',
+        'action' => 'publikasikan',
         'ids' => [$product->id],
     ])->assertSessionHasNoErrors();
 

@@ -13,6 +13,19 @@ use Illuminate\Validation\Validator;
 
 class ProductFormRequest extends FormRequest
 {
+    /**
+     * True bila produk akan diterbitkan: pakai `status`, fallback `is_active` untuk pemanggil lama.
+     */
+    private function wantsPublished(): bool
+    {
+        $status = (string) $this->input('status', '');
+
+        if ($status !== '') {
+            return $status === Product::STATUS_PUBLISHED;
+        }
+
+        return $this->boolean('is_active');
+    }
     public function authorize(): bool
     {
         return true;
@@ -41,7 +54,7 @@ class ProductFormRequest extends FormRequest
                 'store_id' => ['nullable', 'exists:stores,id'],
                 'merch_category_id' => ['nullable', 'exists:merch_categories,id'],
                 // Nama wajib hanya saat diterbitkan; draft boleh tanpa nama (seperti auto-draft WooCommerce).
-                'name' => ['nullable', Rule::requiredIf(fn () => $this->boolean('is_active')), 'string', 'max:150'],
+                'name' => ['nullable', Rule::requiredIf(fn () => $this->wantsPublished()), 'string', 'max:150'],
                 'sku' => ['required', 'string', 'max:64', $sku],
                 // Slug otomatis (dari nama) dibuat unik oleh controller; slug manual tetap dicek unik di sini.
                 'slug' => $this->boolean('slug_auto') ? ['nullable', 'string', 'max:170'] : ['nullable', 'string', 'max:170', $slug],
@@ -56,6 +69,7 @@ class ProductFormRequest extends FormRequest
                 'discount_end' => ['nullable', 'date', 'after_or_equal:discount_start'],
                 // Produk variable: ketersediaan ditentukan varian (induk dipaksa "tersedia" di controller).
                 'availability' => [$isVariable ? 'nullable' : 'required', 'in:tersedia,kosong'],
+                'status' => ['nullable', 'in:published,draft,hidden'],
                 'is_active' => ['nullable', 'boolean'],
                 'is_split_box' => ['nullable', 'boolean'],
                 'remove_description_image' => ['nullable', 'boolean'],
@@ -155,7 +169,7 @@ class ProductFormRequest extends FormRequest
                 // Produk simple: harga & berat menempel di induk.
                 if ($this->input('type') !== Product::TYPE_VARIABLE) {
                     // Harga 0 membuat produk nyaris gratis (hanya ongkir + profit).
-                    if ($this->boolean('is_active')
+                    if ($this->wantsPublished()
                         && ! $validator->errors()->has('price_rmb')
                         && (float) $this->input('price_rmb') <= 0) {
                         $validator->errors()->add(
@@ -182,7 +196,7 @@ class ProductFormRequest extends FormRequest
 
                 // Produk variable: harga & berat menempel di varian, wajib saat produk diterbitkan.
                 // Draft boleh kosong supaya varian tetap bisa di-generate dulu.
-                if (! $this->boolean('is_active')) {
+                if (! $this->wantsPublished()) {
                     return;
                 }
 

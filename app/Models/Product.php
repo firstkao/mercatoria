@@ -19,8 +19,13 @@ class Product extends Model
     public const TYPE_VARIABLE = 'variable';
 
     public const AVAIL_TERSEDIA = 'tersedia';
-
     public const AVAIL_KOSONG = 'kosong';
+
+    public const STATUS_PUBLISHED = 'published';
+
+    public const STATUS_DRAFT = 'draft';
+
+    public const STATUS_HIDDEN = 'hidden';
 
     protected $fillable = [
         'game_id',
@@ -40,10 +45,47 @@ class Product extends Model
         'discount_start',
         'discount_end',
         'availability',
+        'status',
         'is_active',
         'sold_count',
         'is_split_box',
     ];
+
+    /**
+     * status = sumber kebenaran UI admin; is_active tetap dipakai katalog.
+     * Keduanya disinkronkan di event saving.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (self $product): void {
+            if (! $product->exists) {
+                // Model baru: status eksplisit menang, kecuali is_active juga di-set
+                // (mis. duplikat produk mewarisi status 'published' dari aslinya).
+                if ($product->isDirty('status') && $product->status !== null && ! $product->isDirty('is_active')) {
+                    $product->is_active = $product->status === self::STATUS_PUBLISHED;
+
+                    return;
+                }
+
+                $product->status = $product->is_active === false ? self::STATUS_DRAFT : self::STATUS_PUBLISHED;
+                $product->is_active = $product->status === self::STATUS_PUBLISHED;
+
+                return;
+            }
+
+            if ($product->isDirty('status') && $product->status !== null) {
+                $product->is_active = $product->status === self::STATUS_PUBLISHED;
+
+                return;
+            }
+
+            if ($product->isDirty('is_active')) {
+                $product->status = $product->is_active
+                    ? self::STATUS_PUBLISHED
+                    : ($product->status === self::STATUS_HIDDEN ? self::STATUS_HIDDEN : self::STATUS_DRAFT);
+            }
+        });
+    }
 
     protected $attributes = [
         'sold_count' => 0,

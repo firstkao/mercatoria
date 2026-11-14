@@ -8,7 +8,8 @@
     $developerList = $developers ?? [];
     $currentType = old('type', $product->type ?: 'single');
     $isSplitBox = $product->exists && $product->is_split_box;
-    $isPublished = $product->exists && $product->is_active;
+    $currentStatus = old('status', $product->exists ? ($product->status ?: ($product->is_active ? 'published' : 'draft')) : 'draft');
+    $isPublished = $currentStatus === 'published';
     $attrCount = $product->exists ? $product->attributes->count() : 0;
     $hasSplitBoxAttr = $product->exists && $product->attributes->contains(fn ($a) => in_array(strtolower(trim($a->name)), ['random', 'set']));
     $weightRequired = (int) setting('default_weight_gram', 0) <= 0;
@@ -29,7 +30,6 @@
         @csrf
         @if ($product->exists) @method('PUT') @endif
 
-        <input type="hidden" name="is_active" id="input-is-active" value="{{ old('is_active', $product->exists ? ($product->is_active ? 1 : 0) : 1) }}">
         <input type="hidden" name="attributes_present" value="1">
         <input type="hidden" name="is_split_box" value="{{ old('is_split_box', $product->exists ? ($product->is_split_box ? 1 : 0) : 0) }}">
 
@@ -43,6 +43,15 @@
                     {{ $product->exists ? 'Perbarui informasi produk' : 'Isi data produk baru' }}
                 </p>
             </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <label for="input-status" style="font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase; letter-spacing:.04em;">Status</label>
+                <select name="status" id="input-status"
+                        style="border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; color:#111827; background:#fff;">
+                    <option value="published" @selected($currentStatus === 'published')>Published (Tayang)</option>
+                    <option value="draft" @selected($currentStatus === 'draft')>Draft (Draf)</option>
+                    <option value="hidden" @selected($currentStatus === 'hidden')>Hidden (Sembunyi)</option>
+                </select>
+            </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 @if ($product->exists && \Illuminate\Support\Facades\Route::has('office.products.preview'))
                     <a href="{{ route('office.products.preview', $product) }}" target="_blank"
@@ -50,11 +59,11 @@
                         Preview
                     </a>
                 @endif
-                <button type="submit" onclick="document.getElementById('input-is-active').value='0'"
+                <button type="submit" onclick="document.getElementById('input-status').value='draft'"
                         style="border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:500; cursor:pointer;">
                     Simpan Draft
                 </button>
-                <button type="submit" onclick="document.getElementById('input-is-active').value='1'"
+                <button type="submit" onclick="document.getElementById('input-status').value='published'"
                         style="background:#4F46E5; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
                     {{ $isPublished ? 'Perbarui' : 'Terbitkan' }}
                 </button>
@@ -922,7 +931,7 @@
 
     form.addEventListener('submit', function (e) {
         clearFlash();
-        var publish = document.getElementById('input-is-active').value === '1';
+        var publish = document.getElementById('input-status').value === 'published';
         var problems = [];
 
         if (publish && !document.getElementById('field-name').value.trim()) problems.push('Nama produk wajib diisi untuk menerbitkan.');

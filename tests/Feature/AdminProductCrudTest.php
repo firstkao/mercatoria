@@ -78,13 +78,13 @@ test('hard delete produk — order_items set null, snapshot tetap utuh', functio
         ->and($snapshot->fresh()->product_name)->toBe($namaAsli);
 });
 
-test('bulk nonaktifkan produk', function () {
+test('bulk jadikan draft produk', function () {
     $admin = adminUser();
     $a = Product::factory()->create(['is_active' => true]);
     $b = Product::factory()->create(['is_active' => true]);
 
     $this->actingAs($admin)->post('/office/products/bulk', [
-        'action' => 'nonaktifkan',
+        'action' => 'draf',
         'ids' => [$a->id, $b->id],
     ])->assertRedirect();
 

@@ -81,11 +81,9 @@
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">SKU</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Game</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Developer</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; white-space:nowrap;">Kategori</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; white-space:nowrap;">Tag</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; white-space:nowrap;">Stok</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Harga RMB</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Berat</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Harga</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Status</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; white-space:nowrap;">Tanggal</th>
                             <th style="padding:12px 16px;"></th>
@@ -120,25 +118,35 @@
                                 <td style="padding:12px 16px; font-size:12px; color:#6B7280;">{{ $product->sku }}</td>
                                 <td style="padding:12px 16px; color:#4B5563;">{{ $product->game->name ?? '—' }}</td>
                                 <td style="padding:12px 16px; color:#4B5563;">{{ $product->developer->name ?? '—' }}</td>
-                                <td style="padding:12px 16px; color:#4B5563; white-space:nowrap;">{{ $product->merchCategory->name ?? '-' }}</td>
                                 <td style="padding:12px 16px;">@forelse ($product->tags->take(3) as $tag)<span style="display:inline-block; margin:0 4px 2px 0; background:#EEF2FF; color:#4338CA; font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px; white-space:nowrap;">{{ $tag->name }}</span>@empty<span style="color:#9CA3AF;">-</span>@endforelse@if ($product->tags->count() > 3)<span style="font-size:10px; color:#6B7280;">+{{ $product->tags->count() - 3 }}</span>@endif</td>
                                 <td style="padding:12px 16px; white-space:nowrap;">@if ($product->isVariable() ? $product->hasBuyableVariant() : $product->availability === 'tersedia')<span style="display:inline-flex; align-items:center; gap:6px; background:#ECFDF5; color:#047857; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">Tersedia</span>@else<span style="display:inline-flex; align-items:center; gap:6px; background:#FEF2F2; color:#B91C1C; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">Kosong</span>@endif</td>
-                                <td style="padding:12px 16px; color:#111827;">
-                                    {{ $product->price_rmb !== null ? '¥'.format_rmb($product->price_rmb) : '—' }}
-                                </td>
-                                <td style="padding:12px 16px; color:#111827;">
-                                    {{ $product->weight_gram !== null ? number_format($product->weight_gram).' g' : '—' }}
+                                <td style="padding:12px 16px; color:#111827; white-space:nowrap;">
+                                    @php($range = $priceRanges[$product->id] ?? null)
+                                    @if ($range && $range['min'] !== null)
+                                        @if ($range['min'] != $range['max'])
+                                            {{ format_rp($range['min']).' - '.format_rp($range['max']) }}
+                                        @else
+                                            {{ format_rp($range['min']) }}
+                                        @endif
+                                    @else
+                                        -
+                                    @endif
                                 </td>
                                 <td style="padding:12px 16px;">
-                                    @if ($product->is_active)
+                                    @if ($product->status === \App\Models\Product::STATUS_PUBLISHED)
                                         <span style="display:inline-flex; align-items:center; gap:6px; background:#ECFDF5; color:#047857; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
                                             <span style="width:6px; height:6px; border-radius:50%; background:#10B981;"></span>
-                                            Aktif
+                                            Published
+                                        </span>
+                                    @elseif ($product->status === \App\Models\Product::STATUS_HIDDEN)
+                                        <span style="display:inline-flex; align-items:center; gap:6px; background:#F3F4F6; color:#4B5563; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
+                                            <span style="width:6px; height:6px; border-radius:50%; background:#9CA3AF;"></span>
+                                            Hidden
                                         </span>
                                     @else
-                                        <span style="display:inline-flex; align-items:center; gap:6px; background:#F3F4F6; color:#6B7280; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
-                                            <span style="width:6px; height:6px; border-radius:50%; background:#9CA3AF;"></span>
-                                            Nonaktif
+                                        <span style="display:inline-flex; align-items:center; gap:6px; background:#FFFBEB; color:#B45309; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
+                                            <span style="width:6px; height:6px; border-radius:50%; background:#F59E0B;"></span>
+                                            Draft
                                         </span>
                                     @endif
                                 </td>
@@ -152,7 +160,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="13" style="padding:48px 16px; text-align:center; color:#9CA3AF;">
+                                <td colspan="11" style="padding:48px 16px; text-align:center; color:#9CA3AF;">
                                     <i class="bi bi-box-seam" style="font-size:40px; display:block; margin-bottom:8px;"></i>
                                     Tidak ada produk ditemukan
                                 </td>
@@ -167,8 +175,9 @@
         <div style="margin-top:16px; background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:16px; display:flex; flex-wrap:wrap; align-items:center; gap:12px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
             <span style="font-size:13px; font-weight:600; color:#6B7280;">Aksi Massal</span>
             <select name="action" style="border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
-                <option value="aktifkan">Aktifkan</option>
-                <option value="nonaktifkan">Nonaktifkan</option>
+                <option value="publikasikan">Publikasikan</option>
+                <option value="draf">Draf</option>
+                <option value="sembunyikan">Sembunyikan</option>
                 <option value="hapus">Hapus Permanen</option>
             </select>
             <button type="submit" style="background:#111827; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:600; cursor:pointer;">

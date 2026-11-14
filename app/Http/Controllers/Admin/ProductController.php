@@ -62,8 +62,25 @@ class ProductController extends Controller
             $query->where(fn ($s) => $s->where('name', 'like', "%{$q}%")->orWhere('sku', 'like', "%{$q}%"));
         }
 
+        $products = $query->orderByDesc('id')->paginate(30)->withQueryString();
+
+        // Rentang harga final Rp per produk (variabel: min/max antar varian).
+        $priceRanges = $products->getCollection()->mapWithKeys(function (Product $product): array {
+            $prices = ($product->isVariable() ? $product->variants : collect())
+                ->map(fn ($variant): float => (float) $this->shipping->calculateItemShipping($product, $variant)['final_price_bersih'])
+                ->filter(fn (float $price): bool => $price > 0);
+
+            if ($prices->isEmpty()) {
+                $single = (float) $this->shipping->calculateItemShipping($product)['final_price_bersih'];
+                $prices = collect($single > 0 ? [$single] : []);
+            }
+
+            return [$product->id => ['min' => $prices->min(), 'max' => $prices->max()]];
+        });
+
         return view('admin.products.index', [
-            'products' => $query->orderByDesc('id')->paginate(30)->withQueryString(),
+            'products' => $products,
+            'priceRanges' => $priceRanges,
             'games' => Game::orderBy('name')->get(),
             'developers' => Developer::orderBy('name')->get(),
         ]);
@@ -101,7 +118,8 @@ class ProductController extends Controller
     {
         $data = $request->validated();
         unset($data['variants'], $data['tags'], $data['attributes']);
-        $data['is_active'] = $request->boolean('is_active');
+        $data['status'] = $this->resolveStatus($request);
+        unset($data['is_active']);
 
         // Produk variable: harga, berat, & diskon nominal ada di varian; induk hanya menyimpan SKU.
         // Tanggal diskon tetap di induk dan diwarisi semua varian.
@@ -166,7 +184,8 @@ class ProductController extends Controller
     {
         $data = $request->validated();
         unset($data['variants'], $data['tags'], $data['attributes']);
-        $data['is_active'] = $request->boolean('is_active');
+        $data['status'] = $this->resolveStatus($request);
+        unset($data['is_active']);
 
         // Draft boleh tanpa nama → pertahankan nama lama (bisa nama sementara).
         if (blank($data['name'] ?? null)) {
@@ -773,10 +792,10 @@ class ProductController extends Controller
                 case 'salin':
                     $this->duplicateProduct($product, $request->user());
                     break;
-                case 'aktifkan':
-                    // Aktifkan dulu supaya enforcePublishRules menilai produk ini, lalu
+                case 'publikasikan':
+                    // Terbitkan dulu supaya enforcePublishRules menilai produk ini, lalu
                     // aturan terbit mengembalikannya ke draft kalau harga/berat belum lengkap.
-                    $product->update(['is_active' => true]);
+                    $product->update(['status' => Product::STATUS_PUBLISHED]);
 
                     if ($reason = $this->enforcePublishRules($product)) {
                         $blocked[] = $product->name.' — '.$reason;
@@ -786,12 +805,17 @@ class ProductController extends Controller
 
                     $activated++;
                     AdminLog::record($request->user(), 'update', 'Product', $product->id,
-                        ['is_active' => false], ['is_active' => true], 'Bulk aktifkan');
+                        ['status' => 'draft'], ['status' => Product::STATUS_PUBLISHED], 'Bulk publikasikan');
                     break;
-                case 'nonaktifkan':
-                    $product->update(['is_active' => false]);
+                case 'draf':
+                    $product->update(['status' => Product::STATUS_DRAFT]);
                     AdminLog::record($request->user(), 'update', 'Product', $product->id,
-                        ['is_active' => true], ['is_active' => false], 'Bulk nonaktifkan');
+                        ['status' => $product->status], ['status' => Product::STATUS_DRAFT], 'Bulk jadikan draft');
+                    break;
+                case 'sembunyikan':
+                    $product->update(['status' => Product::STATUS_HIDDEN]);
+                    AdminLog::record($request->user(), 'update', 'Product', $product->id,
+                        ['status' => $product->status], ['status' => Product::STATUS_HIDDEN], 'Bulk sembunyikan');
                     break;
             }
         }
@@ -799,11 +823,12 @@ class ProductController extends Controller
         $verb = match ($data['action']) {
             'hapus' => 'dihapus permanen',
             'salin' => 'disalin',
-            'aktifkan' => 'diaktifkan',
-            'nonaktifkan' => 'dinonaktifkan',
+            'publikasikan' => 'dipublikasikan',
+            'draf' => 'dijadikan draft',
+            'sembunyikan' => 'disembunyikan',
         };
 
-        $affected = $data['action'] === 'aktifkan' ? $activated : count($data['ids']);
+        $affected = $data['action'] === 'publikasikan' ? $activated : count($data['ids']);
 
         $redirect = redirect()->route('office.products.index')
             ->with('status', "{$affected} produk {$verb}.");
@@ -1032,6 +1057,19 @@ class ProductController extends Controller
         return redirect()->route('office.products.edit', $product)->withErrors(['bulk' => $error]);
     }
 
+    /**
+     * Status dari form; fallback ke is_active untuk pemanggil lama.
+     */
+    private function resolveStatus(Request $request): string
+    {
+        $status = (string) $request->input('status', '');
+
+        if (in_array($status, [Product::STATUS_PUBLISHED, Product::STATUS_DRAFT, Product::STATUS_HIDDEN], true)) {
+            return $status;
+        }
+
+        return $request->boolean('is_active') ? Product::STATUS_PUBLISHED : Product::STATUS_DRAFT;
+    }
     private function deleteProductWithFiles(Product $product, $user, string $logMessage): void
     {
         $snapshotCount = OrderItem::where('product_id', $product->id)->count();
