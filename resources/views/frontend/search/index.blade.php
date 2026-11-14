@@ -151,14 +151,16 @@
             </form>
 
             <p class="sr-count">
-                @if ($results->total() > 0)
+                @if (! $hasCriteria)
+                    Masukkan kata kunci untuk mulai mencari.
+                @elseif ($results->total() > 0)
                     Menampilkan {{ $results->firstItem() }}–{{ $results->lastItem() }} dari {{ $results->total() }} hasil
                 @else
                     Tidak ada hasil ditemukan.
                 @endif
             </p>
 
-            @if ($results->total() === 0 && isset($games))
+            @if ($hasCriteria && $results->total() === 0 && isset($games))
                 <div class="sr-suggest">
                     <p class="sr-suggest-h">Coba jelajahi game</p>
                     <div class="sr-chips">
@@ -170,6 +172,7 @@
             @endif
         </div>
 
+        @if ($hasCriteria)
         <form method="GET" class="sr-filters">
             <input type="hidden" name="q" value="{{ $q }}">
 
@@ -217,6 +220,7 @@
 
             <button type="submit">Terapkan</button>
         </form>
+        @endif
 
         @if ($results->isNotEmpty())
             <div class="sr-grid">

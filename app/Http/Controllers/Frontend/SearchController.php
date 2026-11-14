@@ -56,6 +56,7 @@ class SearchController extends Controller
 
         return view('frontend.search.index', [
             'q' => $q,
+            'hasCriteria' => $hasCriteria,
             'results' => $results,
             'matchedVariants' => $matchedVariants,
             'games' => Game::where('is_active', true)->orderBy('name')->get(['id', 'name']),
