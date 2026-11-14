@@ -216,28 +216,43 @@
                             </div>
 
                             <div style="margin-top:16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                                <button type="button" id="btn-generate"
+                                <button type="submit"
                                         style="background:#4F46E5; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
-                                    Simpan & Generate Varian
+                                    Simpan Atribut
                                 </button>
-                                <span id="gen-hint" style="font-size:13px; color:#6B7280;"></span>
+                                <span style="font-size:13px; color:#6B7280;">Atribut disimpan dulu, varian dibuat di tab Variasi.</span>
                             </div>
                         </div>
 
                         {{-- Varian --}}
                         <div class="pf-panel" data-prod-panel="varian" hidden>
-                            @if ($product->exists && $product->type === 'variable' && $product->variants->count())
-                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:12px;">
-                                    <p style="margin:0; font-size:15px; font-weight:600; color:#111827;">Varian ({{ $product->variants->count() }})</p>
-                                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                                        <p style="margin:0; font-size:12px; color:#6B7280;">Harga &amp; berat diisi per varian. SKU kosong = ikut SKU induk.</p>
-                                        <button type="submit" form="form-variant-del-all"
-                                                onclick="return confirm('Hapus SEMUA varian? Atribut akan tetap ada.')"
-                                                style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; padding:6px 12px; border-radius:8px; font-size:13px; cursor:pointer;">
-                                            Hapus Semua Varian
+                            @if ($product->exists && $product->type === 'variable')
+                                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; flex-wrap:wrap; gap:12px;">
+                                    <div>
+                                        <p style="margin:0; font-size:15px; font-weight:600; color:#111827;">Variasi ({{ $product->variants->count() }})</p>
+                                        <p style="margin:4px 0 0; font-size:12px; color:#6B7280;">Harga &amp; berat diisi per varian. SKU kosong = ikut SKU induk.</p>
+                                    </div>
+                                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                        <button type="button" id="btn-generate"
+                                                style="background:#4F46E5; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">
+                                            Buat Variasi Otomatis
                                         </button>
+                                        <button type="button" id="btn-add-variant"
+                                                style="border:1px solid #E5E7EB; background:#fff; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">
+                                            Tambah Manual
+                                        </button>
+                                        @if ($product->variants->isNotEmpty())
+                                            <button type="submit" form="form-variant-del-all"
+                                                    onclick="return confirm('Hapus SEMUA varian? Atribut akan tetap ada.')"
+                                                    style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">
+                                                Hapus Semua Varian
+                                            </button>
+                                        @endif
                                     </div>
                                 </div>
+                                <p id="gen-hint" style="margin:0 0 12px; font-size:12px; color:#6B7280;"></p>
+
+                                @if ($product->variants->count())
 
                                 <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:16px; padding:12px; background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px;">
                                     <select id="bulk-action" style="border:1px solid #E5E7EB; border-radius:8px; padding:6px 10px; font-size:13px;">
@@ -255,6 +270,12 @@
                                         Terapkan
                                     </button>
                                 </div>
+                            @else
+                                <div style="padding:24px 20px; margin-bottom:12px; text-align:center; color:#6B7280; border:1px dashed #D1D5DB; border-radius:12px;">
+                                    <p style="margin:0;">Belum ada variasi.</p>
+                                    <p style="margin:6px 0 0; font-size:13px;">Simpan atribut di tab Atribut, lalu klik <b>Buat Variasi Otomatis</b> — atau tambah satu variasi manual.</p>
+                                </div>
+                            @endif
 
                                 <div style="overflow-x:auto;">
                                     <table style="width:100%; font-size:13px; border-collapse:collapse;">
@@ -314,11 +335,31 @@
                                                         </select>
                                                     </td>
                                                     <td style="padding:10px 8px;">
-                                                        @if ($variant->image_path)
-                                                            <img src="{{ asset('storage/'.$variant->image_path) }}" alt="" style="width:40px; height:40px; object-fit:cover; border-radius:6px; border:1px solid #E5E7EB;">
-                                                        @endif
-                                                        <input type="file" name="variants[{{ $variant->id }}][image]" accept=".jpg,.jpeg,.png,.webp"
-                                                               style="width:120px; margin-top:4px; font-size:11px;">
+                                                        <div data-up data-has-image="{{ $variant->image_path ? '1' : '0' }}"
+                                                             data-label-new="Pilih" data-label-change="Ganti"
+                                                             style="position:relative; width:64px;">
+                                                            <div class="pf-up-frame is-square" data-up-frame
+                                                                 style="width:64px; height:64px; border:1px dashed #D1D5DB; border-radius:10px; display:flex; align-items:center; justify-content:center; background:#F9FAFB; color:#6B7280; overflow:hidden; text-align:center;">
+                                                                @if ($variant->image_path)
+                                                                    <img src="{{ asset('storage/'.$variant->image_path) }}" alt=""
+                                                                         style="width:100%; height:100%; object-fit:cover;">
+                                                                @else
+                                                                    <span style="font-size:10px; line-height:1.2;">+ Foto</span>
+                                                                @endif
+                                                            </div>
+                                                            <label style="display:block; margin-top:4px; border:1px solid #E5E7EB; background:#fff; padding:3px 4px; border-radius:6px; font-size:10px; text-align:center; cursor:pointer;">
+                                                                <span data-up-label>{{ $variant->image_path ? 'Ganti' : 'Pilih' }}</span>
+                                                                <input type="file" name="variants[{{ $variant->id }}][image]" accept=".jpg,.jpeg,.png,.webp"
+                                                                       class="pf-up-input" data-up-input style="display:none;">
+                                                            </label>
+                                                            <p class="pf-up-name" data-up-name hidden style="margin:4px 0 0; font-size:10px; color:#4B5563; word-break:break-all;"></p>
+                                                            <p class="pf-up-err" data-up-err hidden style="margin:4px 0 0; font-size:10px; color:#DC2626;"></p>
+                                                            @if ($variant->image_path)
+                                                                <input type="checkbox" name="variants[{{ $variant->id }}][remove_image]" value="1" data-up-remove hidden>
+                                                                <button type="button" data-up-clear title="Hapus foto varian ini"
+                                                                        style="position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:9999px; border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; font-size:12px; line-height:1; cursor:pointer;">&times;</button>
+                                                            @endif
+                                                        </div>
                                                     </td>
                                                     <td style="padding:10px 8px;">
                                                         <button type="submit" form="form-variant-del-{{ $variant->id }}"
@@ -329,13 +370,49 @@
                                                     </td>
                                                 </tr>
                                             @endforeach
+                                            {{-- Baris tambah variasi manual (tersembunyi, dibuka tombol Tambah Manual). --}}
+                                            <tr id="variant-new-row" hidden style="border-bottom:1px solid #F3F4F6; background:#F9FAFB;">
+                                                <td style="padding:10px 8px;"></td>
+                                                <td style="padding:10px 8px;">
+                                                    <input type="text" name="name" form="form-variant-new" placeholder="Nama variasi" required
+                                                           style="width:130px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 8px; font-size:12px;">
+                                                </td>
+                                                <td style="padding:10px 8px;">
+                                                    <input type="text" name="sku" form="form-variant-new" placeholder="{{ $product->sku }}"
+                                                           style="width:120px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 8px; font-size:12px;">
+                                                </td>
+                                                <td style="padding:10px 8px;">
+                                                    <input type="number" step="0.01" min="0" name="price_rmb" form="form-variant-new" placeholder="Harga" required
+                                                           style="width:100px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 8px; font-size:12px;">
+                                                </td>
+                                                <td style="padding:10px 8px;">
+                                                    <input type="number" min="1" name="weight_gram" form="form-variant-new" placeholder="gram" required
+                                                           style="width:90px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 8px; font-size:12px;">
+                                                </td>
+                                                <td style="padding:10px 8px;">
+                                                    <select name="availability" form="form-variant-new"
+                                                            style="border:1px solid #E5E7EB; border-radius:6px; padding:6px 8px; font-size:12px;">
+                                                        <option value="tersedia">Tersedia</option>
+                                                        <option value="kosong">Kosong</option>
+                                                    </select>
+                                                </td>
+                                                <td style="padding:10px 8px;">
+                                                    <input type="file" name="image" form="form-variant-new" accept=".jpg,.jpeg,.png,.webp"
+                                                           style="width:110px; font-size:11px;">
+                                                </td>
+                                                <td style="padding:10px 8px; white-space:nowrap;">
+                                                    <button type="submit" form="form-variant-new"
+                                                            style="background:#4F46E5; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-size:12px; cursor:pointer;">
+                                                        Simpan
+                                                    </button>
+                                                    <button type="button" id="variant-new-cancel"
+                                                            style="border:1px solid #E5E7EB; background:#fff; padding:6px 10px; border-radius:6px; font-size:12px; cursor:pointer;">
+                                                        Batal
+                                                    </button>
+                                                </td>
+                                            </tr>
                                         </tbody>
                                     </table>
-                                </div>
-                            @else
-                                <div style="padding:40px 20px; text-align:center; color:#6B7280; border:1px dashed #D1D5DB; border-radius:12px;">
-                                    <p style="margin:0;">Belum ada varian.</p>
-                                    <p style="margin:6px 0 0; font-size:13px;">Buka tab Atribut, isi atribut & nilainya, lalu klik Simpan & Generate Varian.</p>
                                 </div>
                             @endif
                         </div>
@@ -502,6 +579,12 @@
             @csrf @method('DELETE')
         </form>
 
+        {{-- Form tambah variasi manual: di luar form produk supaya tidak bersarang (input memakai atribut form=""). --}}
+        <form id="form-variant-new" method="POST" enctype="multipart/form-data"
+              action="{{ route('office.products.variants.store', $product) }}" style="display:none">
+            @csrf
+        </form>
+
         {{-- Form hapus varian: berada di luar form produk supaya tidak bersarang. --}}
         @if ($product->variants->isNotEmpty())
             <form id="form-variant-del-all" method="POST"
@@ -524,9 +607,7 @@
 (function () {
     var form = document.getElementById('product-form');
     var isSplitBox = {{ $isSplitBox ? 'true' : 'false' }};
-    var productExists = {{ $product->exists ? 'true' : 'false' }};
     var generateUrl = '{{ $product->exists ? route('office.products.generate-variations', $product) : '' }}';
-    var editUrlTemplate = '{{ route('office.products.edit', ['product' => '__ID__']) }}';
     var csrf = '{{ csrf_token() }}';
     var weightRequired = {{ $weightRequired ? 'true' : 'false' }};
     var typeSel = document.getElementById('input-type');
@@ -663,28 +744,7 @@
         if (!hint) return;
         var sets = variationSets();
         var total = sets.length ? sets.reduce(function (a, b) { return a * b; }, 1) : 0;
-        hint.textContent = total ? 'Akan membuat ' + total + ' varian' : 'Isi minimal satu atribut beserta nilainya.';
-    }
-
-    function errorsFrom(data) {
-        var out = [];
-        if (data && data.errors) Object.keys(data.errors).forEach(function (k) { out = out.concat(data.errors[k]); });
-        else if (data && data.message) out.push(data.message);
-        return out.length ? out : ['Gagal menyimpan.'];
-    }
-
-    function saveDraft() {
-        var fd = new FormData(form);
-        if (!productExists) fd.set('is_active', '0');
-        return fetch(form.action, {
-            method: 'POST', body: fd,
-            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
-        }).then(function (res) {
-            var json = (res.headers.get('content-type') || '').indexOf('json') > -1;
-            if (res.status === 422) return res.json().then(function (d) { throw { list: errorsFrom(d) }; });
-            if (!res.ok) throw { list: ['Gagal menyimpan (HTTP ' + res.status + ').'] };
-            return json ? res.json() : {};
-        });
+        hint.textContent = total ? 'Akan membuat ' + total + ' variasi' : 'Isi minimal satu atribut beserta nilainya di tab Atribut.';
     }
 
     function runGenerate(url) {
@@ -711,49 +771,84 @@
         window.location.reload();
     }
 
+    // Jejak perubahan atribut: generate hanya boleh jalan untuk atribut yang sudah disimpan.
+    function attributesFingerprint() {
+        var parts = [];
+        form.querySelectorAll('[name^="attributes["]').forEach(function (el) {
+            if (el.type === 'file' || el.hidden) return;
+            parts.push(el.name + '=' + (el.value || ''));
+        });
+
+        return parts.join('|');
+    }
+    var attrsAtLoad = attributesFingerprint();
+
     var btnGen = document.getElementById('btn-generate');
-    btnGen.addEventListener('click', function () {
-        clearFlash();
-        var problems = [];
-        if (!document.getElementById('field-game').value) problems.push('Pilih game.');
-        if (!variationSets().length) problems.push('Tambahkan minimal satu atribut beserta nilainya.');
-        if (problems.length) { flash('error', problems); return; }
+    if (btnGen) {
+        btnGen.addEventListener('click', function () {
+            clearFlash();
 
-        var label = btnGen.textContent;
-        btnGen.disabled = true;
-        btnGen.textContent = 'Menyimpan atribut…';
-
-        saveDraft().then(function (data) {
-            if (!productExists) {
-                if (!data.product_id) throw { list: ['Produk tersimpan, tapi respons server tidak berisi product_id.'] };
-                window.location.href = editUrlTemplate.replace('__ID__', data.product_id) + '?generate=1';
-                return null;
+            if (attributesFingerprint() !== attrsAtLoad) {
+                flash('error', 'Atribut sudah diubah. Klik "Simpan Atribut" dulu sebelum membuat variasi.');
+                return;
             }
-            btnGen.textContent = 'Membuat varian…';
 
-            return runGenerate(generateUrl).then(function (data) {
+            if (!variationSets().length) {
+                flash('error', 'Belum ada atribut tersimpan. Isi atribut di tab Atribut lalu simpan.');
+                return;
+            }
+
+            var label = btnGen.textContent;
+            btnGen.disabled = true;
+            btnGen.textContent = 'Membuat variasi…';
+
+            runGenerate(generateUrl).then(function (data) {
                 goVarian(generateSummary(data));
-
                 return data;
+            }).catch(function (err) {
+                flash('error', err && err.list ? err.list : ['Gagal generate varian.']);
+                btnGen.disabled = false;
+                btnGen.textContent = label;
             });
-        }).catch(function (err) {
-            flash('error', err && err.list ? err.list : [(err && err.message) || 'Terjadi kesalahan.']);
-            btnGen.disabled = false;
-            btnGen.textContent = label;
         });
-    });
+    }
 
-    @if (request('generate') && $product->exists)
-    document.addEventListener('DOMContentLoaded', function () {
-        flash('info', 'Membuat varian…');
-        runGenerate(generateUrl).then(function (data) {
-            history.replaceState(null, '', window.location.pathname);
-            goVarian(generateSummary(data));
-        }).catch(function (err) {
-            flash('error', err && err.list ? err.list : ['Gagal generate varian.']);
+    // Tambah variasi manual: buka baris kosong di bawah tabel.
+    var newRow = document.getElementById('variant-new-row');
+    var btnAddVariant = document.getElementById('btn-add-variant');
+    var btnCancelVariant = document.getElementById('variant-new-cancel');
+
+    if (btnAddVariant && newRow) {
+        btnAddVariant.addEventListener('click', function () {
+            newRow.hidden = false;
+            var nameInput = newRow.querySelector('input[name="name"]');
+            if (nameInput) nameInput.focus();
+        });
+    }
+
+    if (btnCancelVariant && newRow) {
+        btnCancelVariant.addEventListener('click', function () {
+            newRow.querySelectorAll('input').forEach(function (el) {
+                if (el.type !== 'file') el.value = '';
+            });
+            newRow.hidden = true;
+        });
+    }
+
+    // Tombol X pada foto varian: tandai untuk dihapus saat disimpan.
+    document.querySelectorAll('[data-up-clear]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var box = btn.closest('[data-up]');
+            var checkbox = box.querySelector('[data-up-remove]');
+            var frame = box.querySelector('[data-up-frame]');
+            var label = box.querySelector('[data-up-label]');
+
+            if (checkbox) checkbox.checked = true;
+            if (frame) frame.style.opacity = '0.35';
+            if (label) label.textContent = 'Dihapus';
+            btn.hidden = true;
         });
     });
-    @endif
 
     var bulkAction = document.getElementById('bulk-action');
     if (bulkAction) {

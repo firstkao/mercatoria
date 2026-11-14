@@ -260,3 +260,46 @@ test('hapus foto utama menyetel image_path null dan menghapus file', function ()
     expect($product->fresh()->image_path)->toBeNull()
         ->and(file_exists(storage_path('app/private/'.$path)))->toBeFalse();
 });
+
+test('hapus foto varian lewat tombol X di form produk', function () {
+    $admin = User::factory()->admin()->create();
+    $game = Game::factory()->create();
+
+    $product = Product::factory()->create([
+        'game_id' => $game->id,
+        'name' => 'Kaos Foto Varian',
+        'sku' => 'VARIMG-1',
+        'type' => Product::TYPE_VARIABLE,
+        'price_rmb' => 0,
+    ]);
+
+    $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [
+        'name' => 'S',
+        'sku' => 'VARIMG-1-S',
+        'price_rmb' => 10,
+        'weight_gram' => 100,
+        'availability' => 'tersedia',
+        'image' => noisyUploadedImage('varian.jpg', 300, 300),
+    ])->assertRedirect();
+
+    $variant = $product->variants()->firstOrFail();
+    $path = $variant->image_path;
+
+    expect($path)->not->toBeNull()
+        ->and(file_exists(storage_path('app/private/'.$path)))->toBeTrue();
+
+    $this->actingAs($admin)->put("/office/products/{$product->id}", [
+        'game_id' => $game->id,
+        'name' => 'Kaos Foto Varian',
+        'sku' => 'VARIMG-1',
+        'type' => 'variable',
+        'availability' => 'tersedia',
+        'is_active' => 0,
+        'variants' => [
+            $variant->id => ['weight_gram' => 100, 'remove_image' => 1],
+        ],
+    ])->assertSessionHasNoErrors();
+
+    expect($variant->fresh()->image_path)->toBeNull()
+        ->and(file_exists(storage_path('app/private/'.$path)))->toBeFalse();
+});

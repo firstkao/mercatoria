@@ -360,7 +360,7 @@ test('admin dapat menghapus satu varian dari form produk', function () {
     expect(ProductVariant::find($variant->id))->toBeNull();
 });
 
-test('form produk menampilkan input SKU varian & tombol hapus semua varian', function () {
+test('tab atribut & variasi terpisah, tabel variasi punya SKU, foto, & hapus massal', function () {
     $admin = adminUser();
     $product = Product::factory()->create([
         'type' => Product::TYPE_VARIABLE,
@@ -370,14 +370,48 @@ test('form produk menampilkan input SKU varian & tombol hapus semua varian', fun
     $variant = ProductVariant::factory()->create([
         'product_id' => $product->id,
         'weight_gram' => 100,
+        'image_path' => 'products/varian-contoh.webp',
     ]);
 
     $html = $this->actingAs($admin)->get("/office/products/{$product->id}/edit")->assertOk()->getContent();
 
-    expect(str_contains($html, 'name="variants['.$variant->id.'][sku]"'))->toBeTrue()
-        ->and(str_contains($html, 'placeholder="PRD-SKU-9"'))->toBeTrue()
-        ->and(str_contains($html, 'id="form-variant-del-all"'))->toBeTrue()
-        ->and(str_contains($html, route('office.products.variants.destroy-all', $product)))->toBeTrue()
-        ->and(str_contains($html, 'Hapus SEMUA varian? Atribut akan tetap ada.'))->toBeTrue()
-        ->and(str_contains($html, 'varian basi dihapus'))->toBeTrue();
+    $expectations = [
+        'tombol simpan atribut' => str_contains($html, 'Simpan Atribut'),
+        'tombol gabungan lama hilang' => ! str_contains($html, 'Simpan & Generate Varian'),
+        'tombol buat variasi otomatis' => str_contains($html, 'Buat Variasi Otomatis'),
+        'tombol tambah manual' => str_contains($html, 'Tambah Manual'),
+        'tombol hapus semua varian' => str_contains($html, 'Hapus SEMUA varian? Atribut akan tetap ada.'),
+        'route hapus semua' => str_contains($html, route('office.products.variants.destroy-all', $product)),
+        'form tambah manual' => str_contains($html, 'id="form-variant-new"')
+            && str_contains($html, route('office.products.variants.store', $product)),
+        'baris tambah manual' => str_contains($html, 'id="variant-new-row"'),
+        'input sku varian' => str_contains($html, 'name="variants['.$variant->id.'][sku]"'),
+        'placeholder sku induk' => str_contains($html, 'placeholder="PRD-SKU-9"'),
+        'komponen upload foto varian' => str_contains($html, 'name="variants['.$variant->id.'][image]"')
+            && str_contains($html, 'data-up-frame'),
+        'tombol hapus foto varian' => str_contains($html, 'variants['.$variant->id.'][remove_image]')
+            && str_contains($html, 'data-up-clear'),
+        'ringkasan hasil rekonsiliasi' => str_contains($html, 'varian basi dihapus'),
+    ];
+
+    foreach ($expectations as $label => $ok) {
+        expect($ok)->toBeTrue($label);
+    }
+});
+
+test('baris tambah variasi manual tetap tersedia walau belum ada variasi', function () {
+    $admin = adminUser();
+    $product = Product::factory()->create([
+        'type' => Product::TYPE_VARIABLE,
+        'sku' => 'PRD-KOSONG-1',
+        'price_rmb' => 0,
+    ]);
+
+    $html = $this->actingAs($admin)->get("/office/products/{$product->id}/edit")->assertOk()->getContent();
+
+    expect($product->variants()->count())->toBe(0)
+        ->and(str_contains($html, 'Belum ada variasi.'))->toBeTrue()
+        ->and(str_contains($html, 'id="variant-new-row"'))->toBeTrue()
+        ->and(str_contains($html, 'Buat Variasi Otomatis'))->toBeTrue()
+        ->and(str_contains($html, 'Hapus Semua Varian'))->toBeFalse();
 });

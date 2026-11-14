@@ -486,6 +486,10 @@ class ProductController extends Controller
             }
             if ($request->hasFile("variants.{$id}.image")) {
                 $changes['image_path'] = $this->storeImage($request->file("variants.{$id}.image"), 'var', $variant->image_path, 'image');
+            } elseif (filter_var($row['remove_image'] ?? null, FILTER_VALIDATE_BOOLEAN) && $variant->image_path) {
+                // Tombol X di tabel variasi: hapus file, baris varian tetap ada.
+                $this->deleteVariantWithFiles($variant);
+                $changes['image_path'] = null;
             }
 
             if ($changes !== []) {
@@ -877,6 +881,9 @@ class ProductController extends Controller
 
         if ($request->hasFile('image')) {
             $data['image_path'] = $this->storeImage($request->file('image'), 'var', $variant->image_path, 'image');
+        } elseif ($request->boolean('remove_image') && $variant->image_path) {
+            $this->deleteVariantWithFiles($variant);
+            $data['image_path'] = null;
         }
         unset($data['image']);
 
