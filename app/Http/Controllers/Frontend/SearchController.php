@@ -52,7 +52,7 @@ class SearchController extends Controller
             'games' => Game::where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'developers' => Developer::where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'categories' => MerchCategory::navList(),
-            'tags' => Tag::navList(),
+            'tags' => Tag::whereHas('products')->orderBy('name')->get(),
             'filters' => $filters,
             'shipping' => $this->shipping,
         ]);

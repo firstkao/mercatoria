@@ -31,13 +31,13 @@ class DeveloperController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
+            'slug' => ['nullable', 'string', 'max:120', 'unique:developers,slug'],
             'is_active' => ['nullable', 'boolean'],
             'logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
-        $data['slug'] = filled($data['slug'] ?? null)
-            ? Str::slug($data['slug'])
-            : $this->uniqueSlug($data['name']);
+        // Slug manual dipakai bila diisi; kosong -> auto dari nama, tetap dijamin unik.
+        $data['slug'] = $this->uniqueSlug((string) ($data['slug'] ?? '') ?: $data['name']);
         $data['logo_path'] = null;
 
         // Simpan logo kalau ada (resize + compress + webp).

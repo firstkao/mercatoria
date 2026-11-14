@@ -20,16 +20,22 @@ class CatalogController extends Controller
 
     public function game(Request $request, Game $game): View
     {
+        abort_unless($game->is_active, 404);
+
         return $this->renderCatalog($request, $game, null);
     }
 
     public function category(Request $request, Game $game, MerchCategory $category): View
     {
+        abort_unless($game->is_active, 404);
+
         return $this->renderCatalog($request, $game, $category);
     }
 
     public function developer(Request $request, Developer $developer): View
     {
+        abort_unless($developer->is_active, 404);
+
         // Produk milik developer ini, atau produk dari game yang dikerjakan developer ini (pivot game↔developer).
         $products = Product::query()
             ->visible()
@@ -109,7 +115,8 @@ class CatalogController extends Controller
                 ->limit((int) setting('best_offers_count', 5))
                 ->with(['game.defaultStore', 'store', 'tags'])
                 ->get(),
-            'tags' => Tag::navList(),
+            // Hanya tag yang dipakai minimal 1 produk; tag kosong bikin filter terasa rusak.
+            'tags' => Tag::whereHas('products')->orderBy('name')->get(),
             'shipping' => $this->shipping,
         ]);
     }

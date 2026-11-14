@@ -26,11 +26,7 @@ class TagController extends Controller
             'slug' => ['nullable', 'string', 'max:60', 'unique:tags,slug'],
         ]);
 
-        if (empty($data['slug'])) {
-            $data['slug'] = Str::slug($data['name']);
-        } else {
-            $data['slug'] = Str::slug($data['slug']);
-        }
+        $data['slug'] = $this->uniqueSlug($data['slug'] ?? null, $data['name']);
 
         $tag = Tag::create($data);
         AdminLog::record($request->user(), 'create', 'Tag', $tag->id, null, $data, 'Tambah tag');
@@ -45,11 +41,7 @@ class TagController extends Controller
             'slug' => ['nullable', 'string', 'max:60', 'unique:tags,slug,'.$tag->id],
         ]);
 
-        if (empty($data['slug'])) {
-            $data['slug'] = Str::slug($data['name']);
-        } else {
-            $data['slug'] = Str::slug($data['slug']);
-        }
+        $data['slug'] = $this->uniqueSlug($data['slug'] ?? null, $data['name'], $tag->id);
 
         $old = $tag->only(['name', 'slug']);
         $tag->update($data);
@@ -69,5 +61,23 @@ class TagController extends Controller
         $tag->delete();
 
         return redirect()->route('office.tags.index')->with('status', 'Tag dihapus.');
+    }
+
+    /**
+     * Slug unik: slug yang dikirim admin dipakai apa adanya, slug kosong
+     * diturunkan dari nama. Suffix -2, -3, ... ditambahkan bila bentrok.
+     */
+    private function uniqueSlug(?string $requested, string $name, ?int $ignoreId = null): string
+    {
+        $slug = Str::slug((string) ($requested ?: $name));
+        $original = $slug;
+        $counter = 2;
+
+        while (Tag::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+            $slug = $original.'-'.$counter;
+            $counter++;
+        }
+
+        return $slug;
     }
 }
