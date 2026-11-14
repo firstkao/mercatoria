@@ -65,11 +65,11 @@
             <a href="{{ setting('url_whatsapp', '#') }}" class="transition-colors hover:text-[#4FC3F7]" aria-label="WhatsApp"><x-icons.whatsapp width="16" height="16" /></a>
         </div>
         @auth
-            <a href="{{ route('cart.index') }}" class="relative flex items-center gap-2 text-[#333] transition-colors hover:text-[#4FC3F7]" aria-label="Keranjang">
-                <span data-cart-total class="text-[13px] font-bold text-ink" @if (empty($cartTotal)) style="display:none" @endif>{{ format_rp($cartTotal ?? 0) }}</span>
-                <span class="relative">
+            <a href="{{ route('cart.index') }}" class="group flex items-center gap-2 text-[#333] transition-colors hover:text-[#4FC3F7]" aria-label="Keranjang">
+                <span data-cart-total class="text-[13px] font-bold" @if (empty($cartTotal)) style="display:none" @endif>{{ format_rp($cartTotal ?? 0) }}</span>
+                <span class="relative inline-flex">
                     <x-icons.shopping-cart width="18" height="18" />
-                    <span data-cart-count class="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold leading-none text-white" @if (($cartCount ?? 0) < 1) style="display:none" @endif>{{ $cartCount ?? 0 }}</span>
+                    <span data-cart-count class="absolute -top-1 -right-1 rounded-full bg-red-500 px-1.5 text-[10px] font-bold leading-tight text-white" @if (($cartCount ?? 0) < 1) style="display:none" @endif>{{ $cartCount ?? 0 }}</span>
                 </span>
             </a>
             <x-notification-bell :notifications="$bellNotifications ?? []" :unread-count="$bellUnreadCount ?? 0" />
