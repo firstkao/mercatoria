@@ -1,10 +1,10 @@
-<div class="mx-auto flex min-h-[72px] w-full flex-wrap items-center justify-between gap-3 px-6 lg:grid lg:grid-cols-3 lg:px-12">
+<div class="mx-auto flex min-h-[72px] w-full max-w-[1300px] flex-wrap items-center justify-between gap-3 px-4 lg:grid lg:grid-cols-3">
     <nav class="flex items-center gap-5" aria-label="Menu utama">
-        <a href="{{ route('home') }}" class="text-[13px] font-medium text-[#4FC3F7]">Beranda</a>
+        <a href="{{ route('home') }}" class="text-[13px] font-medium {{ request()->routeIs('home') ? 'text-[#4FC3F7]' : 'text-[#333]' }}">Beranda</a>
 
         {{-- Dropdown Game --}}
         <details class="group relative">
-            <summary class="flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium text-[#333] transition-colors hover:text-[#4FC3F7]">
+            <summary class="flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium {{ request()->routeIs('catalog.*', 'product.show', 'search') ? 'text-[#4FC3F7]' : 'text-[#333]' }} transition-colors hover:text-[#4FC3F7]">
                 Game
                 <span class="text-[10px] transition-transform group-open:rotate-180">&#9662;</span>
             </summary>
@@ -19,7 +19,7 @@
 
         {{-- Dropdown Developer --}}
         <details class="group relative">
-            <summary class="flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium text-[#333] transition-colors hover:text-[#4FC3F7]">
+            <summary class="flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium {{ request()->routeIs('catalog.developer') ? 'text-[#4FC3F7]' : 'text-[#333]' }} transition-colors hover:text-[#4FC3F7]">
                 Developer
                 <span class="text-[10px] transition-transform group-open:rotate-180">&#9662;</span>
             </summary>
@@ -32,7 +32,7 @@
             </div>
         </details>
 
-        <a href="#merch-baru" class="text-[13px] font-medium text-[#333] transition-colors hover:text-[#4FC3F7]">Pre-order Baru</a>
+        <a href="{{ route('home') }}#merch-baru" class="text-[13px] font-medium text-[#333] transition-colors hover:text-[#4FC3F7]">Pre-order Baru</a>
     </nav>
 
     <a href="{{ route('home') }}" class="flex items-center justify-center no-underline">
@@ -66,14 +66,14 @@
 </div>
 
 {{-- Mobile --}}
-<div class="mx-auto flex min-h-[64px] w-full items-center justify-between gap-3 px-6 lg:hidden">
+<div class="mx-auto flex min-h-[64px] w-full max-w-[1300px] items-center justify-between gap-3 px-4 lg:hidden">
     <details class="relative">
         <summary class="flex h-10 w-10 cursor-pointer list-none items-center justify-center text-[#333]" aria-label="Menu">
             <x-icons.list width="22" height="22" />
         </summary>
         <div class="absolute left-0 top-full z-20 mt-2 w-64 rounded-lg border border-[#EAEAEA] bg-white py-2 shadow-sm">
-            <a href="{{ route('home') }}" class="block px-4 py-2.5 text-[13px] font-medium text-[#4FC3F7]">Beranda</a>
-            <a href="#merch-baru" class="block px-4 py-2.5 text-[13px] text-[#333]">Pre-order Baru</a>
+            <a href="{{ route('home') }}" class="block px-4 py-2.5 text-[13px] font-medium {{ request()->routeIs('home') ? 'text-[#4FC3F7]' : 'text-[#333]' }}">Beranda</a>
+            <a href="{{ route('home') }}#merch-baru" class="block px-4 py-2.5 text-[13px] text-[#333]">Pre-order Baru</a>
 
             <div class="mt-1 border-t border-[#EAEAEA] pt-1">
                 <p class="px-4 py-1.5 font-mono text-[10px] uppercase tracking-wider text-ink/45">Game</p>

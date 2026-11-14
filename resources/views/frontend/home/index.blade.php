@@ -93,7 +93,7 @@
                             @foreach ($heroSlides as $i => $slide)
                                 <a href="{{ data_get($slide, 'url') ?? '#' }}" class="hp-slide {{ $i === 0 ? 'is-on' : '' }}" data-hero-slide="{{ $i }}">
                                     @if (data_get($slide, 'image'))
-                                        <img src="{{ \Illuminate\Support\Facades\Storage::url(data_get($slide, 'image')) }}" alt="">
+                                        <img src="{{ \Illuminate\Support\Facades\Storage::url(data_get($slide, 'image')) }}" alt="Promo">
                                     @endif
                                 </a>
                             @endforeach

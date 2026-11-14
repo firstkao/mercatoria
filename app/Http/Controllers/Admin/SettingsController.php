@@ -77,6 +77,10 @@ class SettingsController extends Controller
         'payment_deadline_days',
         'price_rounding',
         'profit_percent',
+        'promo_code',
+        'promo_discount',
+        'promo_min_spend',
+        'promo_text',
         'qris_threshold',
         'rate_rmb_idr',
         'related_products_count',
@@ -305,6 +309,15 @@ class SettingsController extends Controller
             // ── SEO ──
             ['key' => 'ga4_measurement_id',          'group' => 'seo',      'type' => 'string', 'value' => '',          'description' => 'Google Analytics 4 Measurement ID'],
 
+            // ── Promo bar atas (tampil di semua halaman user) ──
+            ['key' => 'promo_text',                  'group' => 'display',  'type' => 'string', 'value' => 'Gunakan kode promo', 'description' => 'Teks promo bar (kosong = bar disembunyikan)'],
+            ['key' => 'promo_code',                  'group' => 'display',  'type' => 'string', 'value' => 'NEWWEB',   'description' => 'Kode promo yang ditampilkan'],
+            ['key' => 'promo_discount',              'group' => 'display',  'type' => 'int',    'value' => '25000',    'description' => 'Nominal potongan promo (0 = tidak ditampilkan)'],
+            ['key' => 'promo_min_spend',             'group' => 'display',  'type' => 'int',    'value' => '150000',  'description' => 'Minimal belanja promo (0 = tidak ditampilkan)'],
+
+            // ── Hero slider ──
+            ['key' => 'slider_rotate_seconds',       'group' => 'display',  'type' => 'int',    'value' => '5',         'description' => 'Interval auto-rotate slider hero (detik)'],
+
             // ── Cart ──
             ['key' => 'cart_abandoned_hours',        'group' => 'user',     'type' => 'int',    'value' => '24',        'description' => 'Batas jam keranjang dianggap ditinggalkan'],
         ];
@@ -344,6 +357,8 @@ class SettingsController extends Controller
             'default_weight_gram', 'fee_toco_fp', 'fee_toco_dp',
             'fee_shopee_fp',
             'qris_threshold',
+            'promo_min_spend',
+            'promo_discount',
         ];
 
         $boolKeys = [
@@ -430,7 +445,7 @@ class SettingsController extends Controller
 
             str_starts_with($key, 'ga4_') => 'seo',
 
-            str_starts_with($key, 'promo_') => 'marketing',
+            str_starts_with($key, 'promo_') => 'display',
 
             default => 'display',
         };
