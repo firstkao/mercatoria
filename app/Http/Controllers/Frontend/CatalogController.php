@@ -32,7 +32,7 @@ class CatalogController extends Controller
     {
         // Produk milik developer ini, atau produk dari game yang dikerjakan developer ini (pivot game↔developer).
         $products = Product::query()
-            ->where('is_active', true)
+            ->visible()
             ->where(fn ($q) => $q->where('developer_id', $developer->id)
                 ->orWhereHas('game.developers', fn ($gq) => $gq->where('developers.id', $developer->id)))
             ->with(['game.defaultStore', 'developer', 'tags', 'variants', 'store'])
@@ -48,7 +48,7 @@ class CatalogController extends Controller
     public function allProducts(Request $request): View
     {
         $products = Product::query()
-            ->where('is_active', true)
+            ->visible()
             ->with(['game.defaultStore', 'developer', 'tags', 'variants', 'store'])
             ->orderByDesc('products.id')
             ->tap(fn ($q) => app(CatalogFilterService::class)->apply($q, $request))
@@ -65,7 +65,7 @@ class CatalogController extends Controller
     private function renderCatalog(Request $request, Game $game, ?MerchCategory $category): View
     {
         $products = Product::query()
-            ->where('is_active', true)
+            ->visible()
             ->where('game_id', $game->id)
             ->when($category, fn ($q) => $q->where('merch_category_id', $category->id))
             ->with(['game.defaultStore', 'developer', 'tags', 'variants', 'store'])
@@ -103,7 +103,7 @@ class CatalogController extends Controller
             'activeCategory' => $activeCategory,
             'games' => Game::where('is_active', true)->orderBy('name')->get(['id', 'name', 'slug']),
             'categories' => MerchCategory::navList(),
-            'bestOffers' => Product::where('is_active', true)
+            'bestOffers' => Product::query()->visible()
                 ->whereNotNull('discount_amount')
                 ->orderByDesc('discount_amount')
                 ->limit((int) setting('best_offers_count', 5))

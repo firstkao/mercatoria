@@ -199,6 +199,34 @@ class Product extends Model
         return $query->where('is_active', true);
     }
 
+    /**
+     * Produk yang layak tampil di katalog: aktif & benar-benar ada stoknya.
+     * Single: availability tersedia. Variable: punya minimal satu varian tersedia berharga.
+     */
+    public function scopeVisible(Builder $query): Builder
+    {
+        return $query->where('is_active', true)
+            ->where(function (Builder $q) {
+                $q->where(function (Builder $single) {
+                    $single->where('type', '!=', self::TYPE_VARIABLE)
+                        ->where('availability', self::AVAIL_TERSEDIA);
+                })->orWhere(function (Builder $variable) {
+                    $variable->where('type', self::TYPE_VARIABLE)
+                        ->whereHas('variants', fn (Builder $vq) => $vq
+                            ->where('availability', self::AVAIL_TERSEDIA)
+                            ->where('price_rmb', '>', 0));
+                });
+            });
+    }
+
+    /** Punya minimal satu varian yang benar-benar bisa dibeli (stok tersedia & harga terisi). */
+    public function hasBuyableVariant(): bool
+    {
+        return $this->variants->contains(
+            fn (ProductVariant $v) => $v->availability === self::AVAIL_TERSEDIA && (float) ($v->price_rmb ?? 0) > 0
+        );
+    }
+
     public function scopeForGame(Builder $query, int $gameId): Builder
     {
         return $query->where('game_id', $gameId);

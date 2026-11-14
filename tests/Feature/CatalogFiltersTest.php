@@ -18,7 +18,7 @@ beforeEach(function () {
     $this->game = Game::factory()->create(['is_active' => true]);
     $this->user = User::factory()->create();
     $this->cheap = Product::factory()->create(['game_id' => $this->game->id, 'name' => 'Beta Murah', 'price_rmb' => 10, 'sold_count' => 1, 'availability' => 'tersedia', 'is_active' => true]);
-    $this->mid = Product::factory()->create(['game_id' => $this->game->id, 'name' => 'Alpha Tengah', 'price_rmb' => 100, 'sold_count' => 50, 'availability' => 'kosong', 'is_active' => true]);
+    $this->mid = Product::factory()->create(['game_id' => $this->game->id, 'name' => 'Alpha Tengah', 'price_rmb' => 100, 'sold_count' => 50, 'availability' => 'tersedia', 'is_active' => true]);
     $this->pricey = Product::factory()->create(['game_id' => $this->game->id, 'name' => 'Gamma Mahal', 'price_rmb' => 500, 'sold_count' => 10, 'availability' => 'tersedia', 'is_active' => true]);
 });
 
@@ -37,7 +37,10 @@ test('filter ketersediaan dan tag pada katalog', function () {
     $this->cheap->tags()->attach($tag);
 
     $base = ['slug' => $this->game->slug];
-    expect(catalogNames($this->actingAs($this->user)->get(route('catalog.game', $base + ['availability' => 'kosong']))))->toBe(['Alpha Tengah']);
+
+    // Katalog hanya berisi produk yang ada stoknya, jadi filter "kosong" tidak menghasilkan apa pun.
+    expect(catalogNames($this->actingAs($this->user)->get(route('catalog.game', $base + ['availability' => 'kosong']))))->toBe([]);
+    expect(catalogNames($this->actingAs($this->user)->get(route('catalog.game', $base + ['availability' => 'tersedia']))))->toBe(['Gamma Mahal', 'Alpha Tengah', 'Beta Murah']);
     expect(catalogNames($this->actingAs($this->user)->get(route('catalog.game', $base + ['tag' => 'presale']))))->toBe(['Beta Murah']);
 });
 
@@ -54,7 +57,7 @@ test('filter rentang harga memakai harga final IDR', function () {
 
 test('pencarian menghormati sort dan filter ketersediaan', function () {
     $r = $this->actingAs($this->user)->get(route('search', ['q' => 'a', 'sort' => 'termahal', 'availability' => 'tersedia']));
-    expect($r->viewData('results')->pluck('name')->all())->toBe(['Gamma Mahal', 'Beta Murah']);
+    expect($r->viewData('results')->pluck('name')->all())->toBe(['Gamma Mahal', 'Alpha Tengah', 'Beta Murah']);
 });
 
 test('nilai sort/harga tidak valid diabaikan tanpa error', function () {

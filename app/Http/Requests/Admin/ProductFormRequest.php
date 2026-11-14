@@ -54,7 +54,8 @@ class ProductFormRequest extends FormRequest
                 'discount_amount' => ['nullable', 'numeric', 'min:0'],
                 'discount_start' => ['nullable', 'date'],
                 'discount_end' => ['nullable', 'date', 'after_or_equal:discount_start'],
-                'availability' => ['required', 'in:tersedia,kosong'],
+                // Produk variable: ketersediaan ditentukan varian (induk dipaksa "tersedia" di controller).
+                'availability' => [$isVariable ? 'nullable' : 'required', 'in:tersedia,kosong'],
                 'is_active' => ['nullable', 'boolean'],
                 'is_split_box' => ['nullable', 'boolean'],
                 'remove_description_image' => ['nullable', 'boolean'],

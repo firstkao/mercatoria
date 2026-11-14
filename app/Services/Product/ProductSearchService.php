@@ -15,7 +15,7 @@ class ProductSearchService
         $q = trim($keyword);
 
         $query = Product::query()
-            ->where('is_active', true)
+            ->visible()
             ->with([
                 'game.defaultStore',
                 'store',

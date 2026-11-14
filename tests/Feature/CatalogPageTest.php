@@ -269,3 +269,67 @@ test('/semua-produk menampilkan semua produk aktif', function () {
 
     expect($response->viewData('products')->perPage())->toBe(30);
 });
+
+test('katalog hanya menampilkan produk yang benar-benar ada stoknya', function () {
+    $user = User::factory()->create();
+    $game = Game::factory()->create(['slug' => 'genshin-impact', 'is_active' => true]);
+
+    Product::factory()->create(['game_id' => $game->id, 'name' => 'Single Tersedia', 'availability' => 'tersedia']);
+    Product::factory()->create(['game_id' => $game->id, 'name' => 'Single Kosong', 'availability' => 'kosong']);
+
+    $variableAda = Product::factory()->create([
+        'game_id' => $game->id,
+        'name' => 'Variable Ada Stok',
+        'type' => Product::TYPE_VARIABLE,
+        'price_rmb' => 0,
+        'availability' => 'tersedia',
+    ]);
+    ProductVariant::factory()->create([
+        'product_id' => $variableAda->id,
+        'price_rmb' => 10,
+        'weight_gram' => 100,
+        'availability' => 'kosong',
+    ]);
+    ProductVariant::factory()->create([
+        'product_id' => $variableAda->id,
+        'price_rmb' => 12,
+        'weight_gram' => 100,
+        'availability' => 'tersedia',
+    ]);
+
+    $variableKosong = Product::factory()->create([
+        'game_id' => $game->id,
+        'name' => 'Variable Semua Kosong',
+        'type' => Product::TYPE_VARIABLE,
+        'price_rmb' => 0,
+        'availability' => 'tersedia',
+    ]);
+    ProductVariant::factory()->create([
+        'product_id' => $variableKosong->id,
+        'price_rmb' => 10,
+        'weight_gram' => 100,
+        'availability' => 'kosong',
+    ]);
+
+    $variableTanpaHarga = Product::factory()->create([
+        'game_id' => $game->id,
+        'name' => 'Variable Tanpa Harga',
+        'type' => Product::TYPE_VARIABLE,
+        'price_rmb' => 0,
+        'availability' => 'tersedia',
+    ]);
+    ProductVariant::factory()->create([
+        'product_id' => $variableTanpaHarga->id,
+        'price_rmb' => null,
+        'weight_gram' => 100,
+        'availability' => 'tersedia',
+    ]);
+
+    $html = $this->actingAs($user)->get('/genshin-impact')->assertOk()->getContent();
+
+    expect(str_contains($html, 'Single Tersedia'))->toBeTrue()
+        ->and(str_contains($html, 'Variable Ada Stok'))->toBeTrue()
+        ->and(str_contains($html, 'Single Kosong'))->toBeFalse()
+        ->and(str_contains($html, 'Variable Semua Kosong'))->toBeFalse()
+        ->and(str_contains($html, 'Variable Tanpa Harga'))->toBeFalse();
+});

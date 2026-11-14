@@ -25,14 +25,14 @@ class HomeController extends Controller
     public function index(Request $request): View
     {
         $games = Game::where('is_active', true)->orderBy('name')->get();
-        $products = Product::where('is_active', true)
+        $products = Product::query()->visible()
             ->with(['game.defaultStore', 'store', 'tags', 'variants'])
             ->orderByDesc('id')
             ->limit(14)
             ->get();
 
         // PRD 40.5 Penawaran Terbaik — produk diskon.
-        $bestOffers = Product::where('is_active', true)
+        $bestOffers = Product::query()->visible()
             // SESUDAH:
             ->whereNotNull('discount_amount')
             ->orderByDesc('discount_amount')

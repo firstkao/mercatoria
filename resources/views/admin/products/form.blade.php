@@ -141,7 +141,7 @@
                     <div style="padding:20px;">
                         {{-- General --}}
                         <div class="pf-panel" data-prod-panel="general">
-                            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;">
+                            <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px;">
                                 <div>
                                     <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">SKU <span style="color:#DC2626;">*</span></label>
                                     <input type="text" name="sku" value="{{ old('sku', $product->sku) }}" required
@@ -159,6 +159,17 @@
                                     <input type="number" min="1" name="weight_gram" value="{{ old('weight_gram', $product->weight_gram) }}" data-simple-only required
                                            style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                     @error('weight_gram')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Ketersediaan <span style="color:#DC2626;">*</span></label>
+                                    <select name="availability" data-simple-only
+                                            style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                        <option value="tersedia" @selected(old('availability', $product->availability ?: 'tersedia') === 'tersedia')>Tersedia</option>
+                                        <option value="kosong" @selected(old('availability') === 'kosong' || $product->availability === 'kosong')>Kosong</option>
+                                    </select>
+                                    {{-- Variable: stok ditentukan varian, induk selalu dianggap tersedia. --}}
+                                    <input type="hidden" name="availability" value="tersedia" data-variable-only disabled>
+                                    @error('availability')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
                                 </div>
                             </div>
 
@@ -583,13 +594,7 @@
                     </div>
 
                     <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6;">
-                        <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Ketersediaan <span style="color:#DC2626;">*</span></p>
-                        <select name="availability" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
-                            <option value="tersedia" @selected(old('availability', $product->availability ?: 'tersedia') === 'tersedia')>Tersedia</option>
-                            <option value="kosong" @selected(old('availability') === 'kosong' || $product->availability === 'kosong')>Kosong</option>
-                        </select>
-                        @error('availability')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
-                        <p style="margin:14px 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Store</p>
+                        <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Store</p>
                         <select name="store_id" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                             <option value="">— default game —</option>
                             @foreach ($stores as $store)
@@ -683,6 +688,10 @@
             var cell = el.parentElement;
             if (cell) cell.style.display = variable ? 'none' : '';
             el.disabled = variable;
+        });
+        // Variable: ketersediaan induk selalu "tersedia" lewat hidden input.
+        document.querySelectorAll('[data-variable-only]').forEach(function (el) {
+            el.disabled = !variable;
         });
         var current = document.querySelector('[data-prod-tab].is-on');
         if (!current || current.hidden) openTab(variable ? 'atribut' : 'general');

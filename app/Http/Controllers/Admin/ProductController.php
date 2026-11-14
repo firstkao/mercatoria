@@ -110,6 +110,8 @@ class ProductController extends Controller
             $data['price_rmb'] = 0;
             $data['weight_gram'] = null;
             $data['discount_amount'] = null;
+            // Stok variable ditentukan varian; kolom induk tidak boleh menyimpan "kosong".
+            $data['availability'] = Product::AVAIL_TERSEDIA;
         }
 
         if (blank($data['name'] ?? null)) {
@@ -182,6 +184,8 @@ class ProductController extends Controller
             $data['price_rmb'] = 0;
             $data['weight_gram'] = null;
             $data['discount_amount'] = null;
+            // Stok variable ditentukan varian; kolom induk tidak boleh menyimpan "kosong".
+            $data['availability'] = Product::AVAIL_TERSEDIA;
         } else {
             // Single: field tidak dikirim → pertahankan nilai lama (jangan ditimpa kosong).
             foreach (['price_rmb', 'weight_gram'] as $key) {
@@ -730,6 +734,9 @@ class ProductController extends Controller
         return view('frontend.product.show', [
             'game' => $product->game,
             'product' => $product,
+            'buyable' => $product->isVariable()
+                ? $product->hasBuyableVariant()
+                : $product->availability === Product::AVAIL_TERSEDIA,
             'variant' => null,
             'pricing' => $this->shipping->calculateItemShipping($product),
             'variantOptions' => [],

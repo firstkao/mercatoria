@@ -273,7 +273,6 @@
                         <select name="availability" onchange="this.form.submit()" class="cg-sel">
                             <option value="">Ketersediaan</option>
                             <option value="tersedia" @selected(request('availability') === 'tersedia')>Tersedia</option>
-                            <option value="kosong" @selected(request('availability') === 'kosong')>Kosong</option>
                         </select>
                         <input type="number" name="min_price" min="0" value="{{ request('min_price') }}" placeholder="Harga min"
                                class="cg-sel cg-narrow">

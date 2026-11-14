@@ -50,7 +50,7 @@ class SeoMetaService
                 'url' => '/'.$product->game->slug.'/'.$product->slug,
             ];
         } else {
-            foreach (Product::where('is_active', true)->limit(5)->with('game')->get() as $p) {
+            foreach (Product::query()->visible()->limit(5)->with('game')->get() as $p) {
                 $graph[] = [
                     '@type' => 'Product',
                     'name' => $p->name,
@@ -76,7 +76,7 @@ class SeoMetaService
             $urls[] = '/'.$game->slug;
         }
 
-        foreach (Product::where('is_active', true)->with('game')->get(['slug', 'game_id']) as $product) {
+        foreach (Product::query()->visible()->with('game')->get(['slug', 'game_id']) as $product) {
             if ($product->game) {
                 $urls[] = '/'.$product->game->slug.'/'.$product->slug;
             }

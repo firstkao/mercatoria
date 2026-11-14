@@ -21,8 +21,10 @@ class CatalogFilterService
             $query->whereHas('tags', fn (Builder $tq) => $tq->where('tags.slug', (string) $request->query('tag')));
         }
 
-        if (in_array($request->query('availability'), ['tersedia', 'kosong'], true)) {
-            $query->where('products.availability', $request->query('availability'));
+        // Katalog hanya berisi produk bersetok (Product::scopeVisible()), jadi filter "kosong"
+        // memang tidak punya hasil. "tersedia" tidak perlu filter tambahan.
+        if ($request->query('availability') === 'kosong') {
+            $query->whereRaw('1 = 0');
         }
 
         $min = $this->amount($request->query('min_price'));

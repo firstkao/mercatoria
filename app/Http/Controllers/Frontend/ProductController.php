@@ -37,6 +37,11 @@ class ProductController extends Controller
             'attributes.values',
         ]);
 
+        // Halaman tetap 200 walau stok habis (tautan lama & SEO), tapi pembelian dimatikan.
+        $buyable = $product->isVariable()
+            ? $product->hasBuyableVariant()
+            : $product->availability === Product::AVAIL_TERSEDIA;
+
         $variant = null;
         if ($request->filled('variant')) {
             $variant = $product->variants->firstWhere('id', (int) $request->query('variant'));
@@ -68,7 +73,7 @@ class ProductController extends Controller
 
         $relatedLimit = (int) setting('related_products_count', 6);
         $related = $relatedLimit > 0
-            ? Product::where('is_active', true)
+            ? Product::query()->visible()
                 ->where('game_id', $game->id)
                 ->where('id', '!=', $product->id)
                 ->inRandomOrder()
@@ -80,6 +85,7 @@ class ProductController extends Controller
         return view('frontend.product.show', [
             'game' => $game,
             'product' => $product,
+            'buyable' => $buyable,
             'variant' => $variant,
             'pricing' => $pricing,
             'variantOptions' => $variantOptions,

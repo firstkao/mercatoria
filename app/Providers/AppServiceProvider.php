@@ -107,7 +107,7 @@ class AppServiceProvider extends ServiceProvider
             $view->with('footerTopProducts', self::perRequest('footer_top_products', function (): Collection {
                 $shipping = app(ShippingCalculatorService::class);
 
-                return Product::where('is_active', true)
+                return Product::query()->visible()
                     ->with(['game.defaultStore', 'store'])
                     ->orderByDesc('sold_count')
                     ->orderByDesc('id')
