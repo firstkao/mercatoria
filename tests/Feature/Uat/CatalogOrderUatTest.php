@@ -120,6 +120,7 @@ test('UAT order: customer melihat order sendiri, tidak order orang lain', functi
     $other = User::factory()->create();
 
     $this->actingAs($owner)->get('/orders')->assertOk()->assertSee($order->no_order);
+    $this->flushSession();
     $this->actingAs($other)->get("/orders/{$order->no_order}")->assertForbidden();
 })->skip(fn () => ! app('router')->has('orders.show'), 'orders.show tidak ada');
 

@@ -274,12 +274,14 @@ test('re-upload nyata lewat service setelah ditolak mencatat event kedua', funct
 
     // Admin tolak.
     $payment = Payment::where('order_id', $order->id)->firstOrFail();
+    $this->flushSession();
     $this->actingAs(User::factory()->admin()->create())
         ->post("/office/orders/{$order->no_order}/payments/{$payment->id}/reject", [
             'reason' => 'Bukti tidak jelas',
         ])->assertRedirect();
 
     // Re-upload (harus boleh + event kedua tercatat).
+    $this->flushSession();
     $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti2.jpg'),
     ])->assertRedirect();

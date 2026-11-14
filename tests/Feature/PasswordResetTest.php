@@ -109,4 +109,4 @@ test('reset password memutus session di device lain', function () {
     // Login dengan password baru tetap berjalan.
     $this->post('/login', ['email' => 'budi@example.com', 'password' => 'PasswordBaru123'])
         ->assertRedirect('/dashboard');
-})->skip('G1 tertunda: butuh middleware auth.session aktif + flushSession di 31 test yang berganti identitas');
+});

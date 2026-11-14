@@ -17,6 +17,7 @@ test('waUrlPrefill memuat pesan sesuai state crush dan blocked', function () {
 
     $blocked = User::factory()->create();
     Customer::factory()->create(['user_id' => $blocked->id, 'current_state' => 'blocked']);
+    $this->flushSession();
     $this->actingAs($blocked)->get('/dashboard')->assertOk()
         ->assertViewHas('waUrlPrefill', fn ($url) => is_string($url)
             && str_contains($url, 'https://wa.me/6281234567890?text=')

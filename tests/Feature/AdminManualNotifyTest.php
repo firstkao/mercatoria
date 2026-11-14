@@ -32,6 +32,7 @@ test('notifikasi manual wajib judul dan pesan, non-admin ditolak', function () {
         ->assertSessionHasErrors(['title', 'message']);
 
     $customer = User::factory()->create();
+    $this->flushSession();
     $this->actingAs($customer)->post("/office/users/{$user->id}/notify", [
         'title' => 'X',
         'message' => 'Y',

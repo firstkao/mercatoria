@@ -26,6 +26,7 @@ test('tutup kloter dan refund semua mengembalikan status order', function () {
 
     $admin = User::factory()->admin()->create();
 
+    $this->flushSession();
     $this->actingAs($admin)->post("/office/split-box-batches/{$fx['batch']->id}/close-refund");
 
     // PRD 49.11: tutup kloter membuat PERMINTAAN refund (transfer manual admin).

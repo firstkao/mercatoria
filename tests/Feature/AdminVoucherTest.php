@@ -28,9 +28,11 @@ test('admin buat voucher, issue ke user, dipakai di checkout', function () {
         ->and($voucher->is_active)->toBeTrue();
 
     // Halaman list menampilkan voucher
+    $this->flushSession();
     $this->actingAs($admin)->get('/office/vouchers')->assertOk()->assertSee('MERCH25');
 
     // Issue ke user
+    $this->flushSession();
     $this->actingAs($admin)->post("/office/vouchers/{$voucher->id}/issue", ['user_id' => $user->id])->assertRedirect();
 
     $userVoucher = UserVoucher::where('user_id', $user->id)->where('voucher_id', $voucher->id)->firstOrFail();
@@ -41,6 +43,7 @@ test('admin buat voucher, issue ke user, dipakai di checkout', function () {
     // Checkout memakai voucher — diskon nominal terpotong
     $item = app(CartService::class)->add($user, productFinal255(), null, 1);
 
+    $this->flushSession();
     $this->actingAs($user)->post('/checkout', checkoutPayload([
         'cart_item_ids' => [$item->id],
         'discount_type' => 'voucher',

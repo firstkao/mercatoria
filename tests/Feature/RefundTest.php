@@ -213,6 +213,7 @@ test('endpoint refund admin mencatat admin_logs dan non-admin ditolak 403', func
 
     // Non-admin 403.
     $customer = User::factory()->create();
+    $this->flushSession();
     $this->actingAs($customer)->post("/office/orders/{$order->no_order}/refund", ['amount' => 1, 'method' => 'manual'])->assertForbidden();
 });
 

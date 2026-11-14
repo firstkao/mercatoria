@@ -8,12 +8,14 @@ test('product view tercatat unik per produk untuk user crush', function () {
     $product = productFinal255();
 
     $this->actingAs($user)->get('/'.$product->game->slug.'/'.$product->slug)->assertOk();
+    $this->flushSession();
     $this->actingAs($user)->get('/'.$product->game->slug.'/'.$product->slug)->assertOk();
 
     expect(ProductView::where('user_id', $user->id)->where('product_id', $product->id)->count())->toBe(1);
 
     // MVP unlimited: view tidak dicatat.
     $mvp = User::factory()->create();
+    $this->flushSession();
     $this->actingAs($mvp)->get('/'.$product->game->slug.'/'.$product->slug)->assertOk();
 
     expect(ProductView::where('user_id', $mvp->id)->exists())->toBeFalse();
@@ -25,7 +27,9 @@ test('kuota view berkurang per produk unik dan tampil di dashboard', function ()
     $kedua = productFinal255();
 
     $this->actingAs($user)->get('/'.$pertama->game->slug.'/'.$pertama->slug)->assertOk();
+    $this->flushSession();
     $this->actingAs($user)->get('/'.$kedua->game->slug.'/'.$kedua->slug)->assertOk();
+    $this->flushSession();
     $this->actingAs($user)->get('/'.$pertama->game->slug.'/'.$pertama->slug)->assertOk();
 
     $dashboard = $this->actingAs($user)->get('/dashboard')->assertOk();
@@ -36,6 +40,7 @@ test('kuota view berkurang per produk unik dan tampil di dashboard', function ()
 
     // MVP: blok kuota/countdown disembunyikan.
     $mvp = User::factory()->create();
+    $this->flushSession();
     $dashboardMvp = $this->actingAs($mvp)->get('/dashboard')->assertOk();
 
     expect($dashboardMvp->viewData('userState'))->toBe('mvp')
@@ -56,6 +61,7 @@ test('countdown state format sisa waktu hari jam', function () {
 
     // Belum verifikasi: countdown tidak dihitung (PRD 7.10 dihitung sejak verifikasi).
     $belum = User::factory()->unverified()->create(['role' => User::ROLE_CRUSH]);
+    $this->flushSession();
     $dashboardBelum = $this->actingAs($belum)->get('/dashboard')->assertOk();
 
     expect($dashboardBelum->viewData('countdownState'))->toBe('Belum verifikasi');

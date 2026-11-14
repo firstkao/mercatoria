@@ -26,6 +26,7 @@ test('PRD 43: notifikasi hanya bisa ditandai dibaca oleh pemiliknya', function (
         ->post("/profile/notifications/{$notification->id}/read")->assertForbidden();
     expect($notification->fresh()->is_read)->toBeFalse();
 
+    $this->flushSession();
     $this->actingAs($owner)->post("/profile/notifications/{$notification->id}/read")->assertRedirect();
     expect($notification->fresh()->is_read)->toBeTrue();
 });
@@ -137,6 +138,7 @@ test('PRD 7.3/48: tanggal lahir 1x set seumur hidup; no HP diblokir bila ada di 
     expect($user->fresh()->tgl_lahir->toDateString())->toBe('1990-01-01');
 
     Spammer::factory()->create(['email' => 'lain@example.com', 'no_hp' => normalize_phone('081299998888'), 'status' => Spammer::STATUS_BLOCKED]);
+    $this->flushSession();
     $this->actingAs($user)->put('/profile/edit', array_merge(
         ['name' => 'Budi', 'email' => $user->email, 'provinsi' => 'DKI Jakarta', 'kota' => 'Jakarta', 'kecamatan' => 'X', 'alamat' => 'Jl. A', 'kode_pos' => '12345'],
         ['no_hp' => '081299998888'],
@@ -153,6 +155,7 @@ test('Inject user hanya boleh role customer, bukan admin', function () {
     $this->actingAs($admin)->post('/office/users', $payload + ['role' => 'admin'])->assertSessionHasErrors('role');
     $this->assertDatabaseMissing('users', ['email' => 'inject@example.com']);
 
+    $this->flushSession();
     $this->actingAs($admin)->post('/office/users', $payload)->assertSessionHasNoErrors();
     expect(User::where('email', 'inject@example.com')->value('role'))->toBe('customer');
 });

@@ -22,12 +22,14 @@ test('tombol wa: blocked selalu tampil, crush saat kuota habis, memakai prefill'
         ProductView::create(['user_id' => $crush->id, 'product_id' => $product->id, 'viewed_at' => now()]);
     }
 
+    $this->flushSession();
     $this->actingAs($crush)->get('/dashboard')->assertOk()
         ->assertSee(rawurlencode('Halo Admin, saya mau minta reset view produk.'), false);
 
     // Crush kuota masih ada: tombol WA belum tampil.
     $crushBaru = User::factory()->create(['role' => User::ROLE_CRUSH]);
 
+    $this->flushSession();
     $this->actingAs($crushBaru)->get('/dashboard')->assertOk()
         ->assertDontSee(rawurlencode('Halo Admin, saya mau minta reset view produk.'), false);
 });

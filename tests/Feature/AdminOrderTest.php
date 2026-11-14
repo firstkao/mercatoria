@@ -39,15 +39,18 @@ test('admin verifikasi dan menolak bukti bayar', function () {
 
     $payment = Payment::where('order_id', $order->id)->firstOrFail();
 
+    $this->flushSession();
     $this->actingAs($admin)->post("/office/orders/{$order->no_order}/payments/{$payment->id}/verify");
     expect($order->fresh()->status)->toBe('pembayaran_diterima');
 
     [$userB, $orderB] = placeTestOrder();
+    $this->flushSession();
     $this->actingAs($userB)->post("/orders/{$orderB->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti2.jpg'),
     ]);
     $paymentB = Payment::where('order_id', $orderB->id)->firstOrFail();
 
+    $this->flushSession();
     $this->actingAs($admin)->post("/office/orders/{$orderB->no_order}/payments/{$paymentB->id}/reject", ['reason' => 'blur']);
     expect($orderB->fresh()->status)->toBe('menunggu_pembayaran')
         ->and($paymentB->fresh()->status)->toBe('rejected');
@@ -61,6 +64,7 @@ test('admin dapat melihat daftar pembayaran yang menunggu verifikasi', function 
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 
+    $this->flushSession();
     $this->actingAs($admin)->get('/office/payments')
         ->assertOk()
         ->assertSee($order->no_order);

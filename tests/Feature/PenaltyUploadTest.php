@@ -31,6 +31,7 @@ test('verifikasi bukti denda mengembalikan order ke menunggu pelunasan', functio
 
     $payment = Payment::where('order_id', $order->id)->where('type', 'penalty')->firstOrFail();
 
+    $this->flushSession();
     $this->actingAs($admin)->post("/office/orders/{$order->no_order}/payments/{$payment->id}/verify");
 
     $order->refresh();

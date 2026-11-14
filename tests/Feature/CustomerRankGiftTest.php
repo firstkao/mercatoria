@@ -30,9 +30,11 @@ test('rank hanya menampilkan customer, urut total belanja, bisa filter & export'
     $this->actingAs($admin)->get(route('office.customers.rank'))
         ->assertOk()->assertSeeInOrder(['Budi Besar', 'Kecil Kia'])->assertDontSee('Crush Dewi');
 
+    $this->flushSession();
     $this->actingAs($admin)->get(route('office.customers.rank', ['q' => 'Kecil']))
         ->assertSee('Kecil Kia')->assertDontSee('Budi Besar');
 
+    $this->flushSession();
     $this->actingAs($admin)->get(route('office.customers.rank.export'))
         ->assertOk()->assertDownload();
 });
@@ -65,6 +67,7 @@ test('gift voucher menerbitkan user voucher; gift box hanya dicatat', function (
     $this->actingAs($admin)->post(route('office.users.gift', $target), ['type' => 'voucher', 'voucher_id' => $voucher->id])->assertSessionHas('status');
     expect(UserVoucher::where('user_id', $target->id)->where('voucher_id', $voucher->id)->count())->toBe(1);
 
+    $this->flushSession();
     $this->actingAs($admin)->post(route('office.users.gift', $target), ['type' => 'gift_box'])->assertSessionHas('status');
     $this->assertDatabaseHas('user_gifts', ['user_id' => $target->id, 'type' => UserGift::TYPE_GIFT_BOX]);
 });
@@ -74,10 +77,13 @@ test('gift validasi: nominal wajib, bukan untuk crush, bukan oleh non-admin', fu
     $target = rankCustomer();
 
     $this->actingAs($admin)->post(route('office.users.gift', $target), ['type' => 'koin'])->assertSessionHasErrors('coin_amount');
+    $this->flushSession();
     $this->actingAs($admin)->post(route('office.users.gift', $target), ['type' => 'koin', 'coin_amount' => 0])->assertSessionHasErrors('coin_amount');
 
     $crush = User::factory()->create(['role' => User::ROLE_CRUSH]);
+    $this->flushSession();
     $this->actingAs($admin)->post(route('office.users.gift', $crush), ['type' => 'gift_box'])->assertNotFound();
 
+    $this->flushSession();
     $this->actingAs($target)->post(route('office.users.gift', $target), ['type' => 'gift_box'])->assertForbidden();
 });

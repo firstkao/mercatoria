@@ -77,6 +77,7 @@ test('admin menolak bukti â†’ kembali menunggu pembayaran dan deadline dire
 
     $this->travel(2)->hours();
 
+    $this->flushSession();
     $this->actingAs($admin)->post("/office/orders/{$order->no_order}/payments/{$payment->id}/reject", ['reason' => 'Bukti tidak jelas'])
         ->assertRedirect();
 
@@ -96,6 +97,7 @@ test('admin verifikasi bukti â†’ pembayaran diterima', function () {
 
     $payment = Payment::where('order_id', $order->id)->firstOrFail();
 
+    $this->flushSession();
     $this->actingAs($admin)->post("/office/orders/{$order->no_order}/payments/{$payment->id}/verify")
         ->assertRedirect();
 

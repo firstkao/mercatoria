@@ -25,11 +25,13 @@ test('user klaim voucher publik lalu pakai di checkout', function () {
     expect($voucher->is_public)->toBeTrue();
 
     // User lihat voucher di "Klaim Voucher"
+    $this->flushSession();
     $this->actingAs($user)->get('/profile/wallet')->assertOk()
         ->assertSee('HEMAT10K')
         ->assertSee('Klaim');
 
     // Klaim
+    $this->flushSession();
     $this->actingAs($user)->post("/profile/vouchers/{$voucher->id}/claim")->assertRedirect();
 
     $userVoucher = UserVoucher::where('user_id', $user->id)->where('voucher_id', $voucher->id)->firstOrFail();
@@ -37,11 +39,13 @@ test('user klaim voucher publik lalu pakai di checkout', function () {
         ->and($userVoucher->expires_at->isFuture())->toBeTrue();
 
     // Sudah diklaim → tombol Klaim hilang
+    $this->flushSession();
     $this->actingAs($user)->get('/profile/wallet')->assertSee('Sudah Diklaim');
 
     // Checkout pakai voucher hasil klaim
     $item = app(CartService::class)->add($user, productFinal255(), null, 1);
 
+    $this->flushSession();
     $this->actingAs($user)->post('/checkout', checkoutPayload([
         'cart_item_ids' => [$item->id],
         'discount_type' => 'voucher',
@@ -72,11 +76,13 @@ test('voucher private dan nonaktif tidak bisa diklaim dan tidak muncul', functio
 
     $this->actingAs($user)->post("/profile/vouchers/{$private->id}/claim")
         ->assertRedirect()->assertSessionHas('error');
+    $this->flushSession();
     $this->actingAs($user)->post("/profile/vouchers/{$inactive->id}/claim")
         ->assertRedirect()->assertSessionHas('error');
 
     expect(UserVoucher::where('user_id', $user->id)->count())->toBe(0);
 
+    $this->flushSession();
     $this->actingAs($user)->get('/profile/wallet')
         ->assertDontSee('PRIV-1')
         ->assertDontSee('NONAKTIF-1');

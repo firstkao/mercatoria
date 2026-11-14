@@ -40,6 +40,7 @@ test('perjalanan penuh — lock, kredit koin, tier, selesai', function () {
 
     // 2) Verifikasi → referee dapat 1.000 (pembayaran pertama terverifikasi)
     $payment = Payment::where('order_id', $order->id)->firstOrFail();
+    $this->flushSession();
     $this->actingAs(User::factory()->admin()->create())
         ->post("/office/orders/{$order->no_order}/payments/{$payment->id}/verify")->assertRedirect();
 
@@ -78,6 +79,7 @@ test('slot_sold nyata — order lain batal, koin dan voucher dikembalikan', func
     ]);
 
     // Upload B → lock gagal → slot_sold + forfeit
+    $this->flushSession();
     $this->actingAs($userB)->post("/orders/{$orderB->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti-b.jpg'),
     ]);
@@ -102,10 +104,12 @@ test('reject melepas slot nyata — upload ulang mengunci lagi', function () {
     expect((int) SplitBoxBatchSlot::where('slot_id', $fx['hot']->id)->value('qty_taken'))->toBe(1);
 
     $payment = Payment::where('order_id', $order->id)->firstOrFail();
+    $this->flushSession();
     $this->actingAs($admin)->post("/office/orders/{$order->no_order}/payments/{$payment->id}/reject", ['reason' => 'Bukti tidak jelas']);
 
     expect((int) SplitBoxBatchSlot::where('slot_id', $fx['hot']->id)->value('qty_taken'))->toBe(0);
 
+    $this->flushSession();
     $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti-2.jpg'),
     ]);

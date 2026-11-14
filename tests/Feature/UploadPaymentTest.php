@@ -77,6 +77,7 @@ test('form upload terkunci setelah submit satu kali', function () {
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ])->assertRedirect();
 
+    $this->flushSession();
     $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti-lagi.jpg'),
     ])->assertSessionHasErrors('proof');
@@ -95,8 +96,10 @@ test('setelah ditolak boleh upload ulang', function () {
     ]);
 
     $payment = Payment::where('order_id', $order->id)->firstOrFail();
+    $this->flushSession();
     $this->actingAs($admin)->post("/office/orders/{$order->no_order}/payments/{$payment->id}/reject", ['reason' => 'Bukti tidak jelas']);
 
+    $this->flushSession();
     $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti-2.jpg'),
     ])->assertRedirect();

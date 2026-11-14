@@ -52,6 +52,7 @@ test('admin dapat mengubah produk dan varian', function () {
     expect($product->fresh()->name)->toBe('Nama Baru')
         ->and((float) $product->fresh()->price_rmb)->toEqual(0.0); // variable: harga ada di varian, General diabaikan
 
+    $this->flushSession();
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [
         'name' => 'Tartaglia',
         'sku' => 'VAR-TART-1',
@@ -142,7 +143,9 @@ test('varian, bulk produk dan bulk berat divalidasi lewat form request khusus', 
     $product = Product::factory()->create();
 
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [])->assertSessionHasErrors(['name', 'price_rmb', 'weight_gram', 'availability']);
+    $this->flushSession();
     $this->actingAs($admin)->post('/office/products/bulk', ['action' => 'hapus'])->assertSessionHasErrors('ids');
+    $this->flushSession();
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants/bulk-weight", ['weight_gram' => 0])->assertSessionHasErrors(['weight_gram', 'ids']);
 });
 
@@ -163,6 +166,7 @@ test('admin tidak dapat menghapus atau menurunkan role akunnya sendiri', functio
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin)->delete("/office/users/{$admin->id}")->assertSessionHasErrors('delete');
+    $this->flushSession();
     $this->actingAs($admin)->put("/office/users/{$admin->id}", [
         'name' => $admin->name, 'email' => $admin->email, 'role' => 'customer',
     ])->assertForbidden();
@@ -187,6 +191,7 @@ test('admin dapat mengunduh packing list PDF tanpa alamat; customer tidak bisa',
 
     $this->actingAs($buyer)->get("/office/orders/{$order->no_order}/packing-list")->assertForbidden();
 
+    $this->flushSession();
     $response = $this->actingAs(User::factory()->admin()->create())->get("/office/orders/{$order->no_order}/packing-list");
     $response->assertOk()->assertHeader('Content-Type', 'application/pdf');
     expect(substr($response->getContent(), 0, 4))->toBe('%PDF');
@@ -207,7 +212,9 @@ test('bulk edit harga RMB varian: hanya varian produk itu, validasi harga positi
         ->assertOk()->assertJson(['updated' => 1]);
     expect((float) $a->fresh()->price_rmb)->toBe(55.5)->and((float) $other->fresh()->price_rmb)->toBe(10.0);
 
+    $this->flushSession();
     $this->actingAs($admin)->postJson($url, ['price_rmb' => 0, 'ids' => [$a->id]])->assertJsonValidationErrors('price_rmb');
+    $this->flushSession();
     $this->actingAs(User::factory()->create())->postJson($url, ['price_rmb' => 5, 'ids' => [$a->id]])->assertForbidden();
 });
 
@@ -221,21 +228,25 @@ test('varian: SKU boleh kosong (tidak auto-generate), nama, harga, dan berat waj
 
     expect($product->variants()->first()->sku)->toBeNull();
 
+    $this->flushSession();
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [
         'name' => 'Size M', 'sku' => 'X-1', 'price_rmb' => 10, 'weight_gram' => 100, 'availability' => 'tersedia',
     ])->assertSessionHasNoErrors();
 
     expect($product->variants()->latest('id')->first()->sku)->toBe('X-1');
 
+    $this->flushSession();
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [
         'sku' => 'X-2', 'price_rmb' => 10, 'weight_gram' => 100, 'availability' => 'tersedia',
     ])->assertSessionHasErrors('name');
 
+    $this->flushSession();
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [
         'name' => 'Tanpa Harga', 'weight_gram' => 100, 'availability' => 'tersedia',
     ])->assertSessionHasErrors('price_rmb');
 
     // Berat tanpa fallback ke berat induk: kosong = 0 gram = ongkir 0.
+    $this->flushSession();
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [
         'name' => 'Tanpa Berat', 'price_rmb' => 10, 'availability' => 'tersedia',
     ])->assertSessionHasErrors('weight_gram');
@@ -267,6 +278,7 @@ test('Buat Split Box: nama diberi suffix (Split Box) dan slug di-regenerate dari
         ->and($copy->slug)->toBe('millennium-t-shirt-split-box');
 
     // Nama diedit manual (suffix dihapus / diganti kapitalisasi) tetap dinormalisasi; slug dijamin unik.
+    $this->flushSession();
     $this->actingAs($admin)->post(route('office.products.split-clone', $product), [
         'split_name' => 'Millennium T-Shirt (split box)', 'split_price_rmb' => 10,
     ])->assertRedirect();
@@ -299,6 +311,7 @@ test('produk single tidak bisa disimpan dengan harga 0', function () {
     // Harga normal tetap lolos.
     $payload['price_rmb'] = 12;
 
+    $this->flushSession();
     $this->actingAs($admin)->post('/office/products', $payload)->assertSessionHasNoErrors();
 
     expect(Product::where('sku', 'ZERO-1')->exists())->toBeTrue();
@@ -330,6 +343,7 @@ test('diskon dalam RMB yang melebihi harga jual ditolak', function () {
     // Diskon wajar (5 RMB = Rp 15.000) tetap lolos.
     $payload['discount_amount'] = 5;
 
+    $this->flushSession();
     $this->actingAs($admin)->post('/office/products', $payload)->assertSessionHasNoErrors();
 
     expect(Product::where('sku', 'DISC-1')->exists())->toBeTrue();

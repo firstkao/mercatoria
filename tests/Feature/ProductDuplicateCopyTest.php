@@ -27,6 +27,7 @@ test('duplicate produk variable menyalin atribut, varian, harga, dan relasi atri
     ])->assertRedirect();
 
     $product = Product::where('name', 'Kaos Variable')->firstOrFail();
+    $this->flushSession();
     $this->actingAs($admin)->post("/office/products/{$product->id}/generate-variations")
         ->assertJson(['success' => true, 'created' => 2]);
 
@@ -34,6 +35,7 @@ test('duplicate produk variable menyalin atribut, varian, harga, dan relasi atri
     [$s, $m] = [$variants[0], $variants[1]];
 
     // Isi harga + berat per varian supaya ikut ke-salin.
+    $this->flushSession();
     $this->actingAs($admin)->put("/office/products/{$product->id}", [
         'game_id' => $game->id,
         'store_id' => $store->id,
@@ -54,6 +56,7 @@ test('duplicate produk variable menyalin atribut, varian, harga, dan relasi atri
     ])->assertRedirect();
 
     // Duplicate
+    $this->flushSession();
     $this->actingAs($admin)->post("/office/products/{$product->id}/duplicate")->assertRedirect();
 
     $copy = Product::where('name', 'Kaos Variable (Salinan)')->latest('id')->firstOrFail();
@@ -101,6 +104,7 @@ test('duplicate produk single TIDAK menyalin gambar', function () {
     $product = Product::where('name', 'Kaos Gambar')->latest('id')->firstOrFail();
     expect($product->image_path)->not->toBeNull();
 
+    $this->flushSession();
     $this->actingAs($admin)->post("/office/products/{$product->id}/duplicate")->assertRedirect();
 
     $copy = Product::where('name', 'Kaos Gambar (Salinan)')->latest('id')->firstOrFail();
@@ -117,6 +121,7 @@ test('upload gambar baru ke produk salinan berjalan normal', function () {
     $copy = Product::where('name', $product->name.' (Salinan)')->latest('id')->firstOrFail();
     expect($copy->image_path)->toBeNull();
 
+    $this->flushSession();
     $this->actingAs($admin)->put("/office/products/{$copy->id}", [
         'game_id' => $copy->game_id,
         'store_id' => $copy->store_id,
@@ -145,10 +150,12 @@ test('order & invoice tetap tampil setelah produk dihapus', function () {
 
     expect(Product::where('id', $product->id)->exists())->toBeFalse();
 
+    $this->flushSession();
     $this->actingAs($user)->get("/orders/{$order->no_order}")->assertOk()
         ->assertSee($snapshot->product_name);
 
     // Invoice PDF tetap ter-render dari snapshot (tidak crash walau produk hilang).
+    $this->flushSession();
     $this->actingAs($user)->get("/orders/{$order->no_order}/invoice")
         ->assertOk()
         ->assertHeader('Content-Type', 'application/pdf');
@@ -165,11 +172,13 @@ test('hapus produk permanen hilang dari daftar dan frontend', function () {
     $this->actingAs(User::factory()->create())
         ->get("/{$product->game->slug}/{$product->slug}")->assertOk();
 
+    $this->flushSession();
     $this->actingAs($admin)->delete("/office/products/{$product->id}")->assertRedirect();
 
     expect(Product::where('id', $product->id)->exists())->toBeFalse()
         ->and($product->variants()->count())->toBe(0);
 
+    $this->flushSession();
     $this->actingAs(User::factory()->create())
         ->get("/{$product->game->slug}/{$product->slug}")->assertNotFound();
 });

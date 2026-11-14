@@ -23,6 +23,7 @@ test('admin dapat kelola email template', function () {
         ->and($tpl->is_active)->toBeTrue()
         ->and(AdminLog::where('model', 'EmailTemplate')->where('action', 'create')->exists())->toBeTrue();
 
+    $this->flushSession();
     $this->actingAs($admin)->put("/office/email-templates/{$tpl->id}", [
         'code' => 'cart_reminder',
         'subject' => 'Baru',
@@ -33,6 +34,7 @@ test('admin dapat kelola email template', function () {
     expect($tpl->fresh()->subject)->toBe('Baru')
         ->and($tpl->fresh()->is_active)->toBeFalse();
 
+    $this->flushSession();
     $this->actingAs($admin)->delete("/office/email-templates/{$tpl->id}")->assertRedirect();
 
     expect(EmailTemplate::whereKey($tpl->id)->exists())->toBeFalse()
@@ -103,8 +105,10 @@ test('admin dapat preview template (data contoh, ter-escape) dan test send ke em
         ->assertOk()->assertSee('Halo Nama Customer')->assertSee('MER-XXXX-0001')
         ->assertDontSee('<script>alert(1)</script>', false);
 
+    $this->flushSession();
     $this->actingAs($admin)->post(route('office.email-templates.test-send', $template))->assertSessionHas('status');
     $this->assertDatabaseHas('admin_logs', ['action' => 'test_send']);
 
+    $this->flushSession();
     $this->actingAs(User::factory()->create())->get(route('office.email-templates.preview', $template))->assertForbidden();
 });

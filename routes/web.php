@@ -142,7 +142,7 @@ Route::middleware('guest')->group(function () {
 | Email verification
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::get('/email/verify', [VerifyEmailController::class, 'notice'])->name('verification.notice');
 
     Route::post('/email/resend', [VerifyEmailController::class, 'resend'])
@@ -163,7 +163,7 @@ Route::post('/logout', [LoginController::class, 'destroy'])
 | Admin Panel (PRD 8/13/22) — auth + admin
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'admin'])->prefix('office')->name('office.')->group(function () {
+Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('office.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     // ── Produk (PRD 22.6) ──
@@ -356,7 +356,7 @@ Route::middleware(['auth', 'admin'])->prefix('office')->name('office.')->group(f
 | Cart, Checkout, Orders (PRD 16) — butuh login
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
     Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
     Route::patch('/cart/{cart}', [CartController::class, 'update'])->name('cart.update');
