@@ -525,7 +525,7 @@
                     <h1 class="pp-title">{{ $product->name }}</h1>
 
                     <p class="pp-price" id="pp-price">
-                        @if ($product->hasActiveDiscount())
+                        @if (($variant?->hasActiveDiscount() ?? false) || $product->hasActiveDiscount())
                             <s>{{ format_rp($pricing['base_price_bersih']) }}</s>
                         @endif
                         {{ format_rp($pricing['final_price_bersih']) }}

@@ -67,6 +67,7 @@ class ProductFormRequest extends FormRequest
                 'variants.*.sku' => ['nullable', 'string', 'max:64'],
                 'variants.*.price_rmb' => ['nullable', 'numeric', 'min:0'],
                 'variants.*.weight_gram' => ['nullable', 'integer', 'min:1'],
+                'variants.*.discount_amount' => ['nullable', 'numeric', 'min:0'],
                 'variants.*.availability' => ['nullable', 'in:tersedia,kosong'],
                 'variants.*.image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:6144'],
             ];
@@ -115,6 +116,7 @@ class ProductFormRequest extends FormRequest
     {
         return [
             'variants.*.sku' => 'SKU Varian',
+            'variants.*.discount_amount' => 'Diskon Varian',
             'variants.*.weight_gram' => 'Berat Varian',
         ];
     }
@@ -218,6 +220,20 @@ class ProductFormRequest extends FormRequest
                         'discount_amount',
                         'Nominal diskon tidak boleh melebihi harga jual produk.'
                     );
+                }
+            },
+            function (Validator $validator): void {
+                // Diskon nominal per varian tidak boleh melebihi harga varian itu sendiri (keduanya RMB).
+                foreach ((array) $this->input('variants', []) as $id => $row) {
+                    $price = (float) ($row['price_rmb'] ?? 0);
+                    $discount = (float) ($row['discount_amount'] ?? 0);
+
+                    if ($discount > 0 && $discount > $price) {
+                        $validator->errors()->add(
+                            "variants.{$id}.discount_amount",
+                            'Diskon varian tidak boleh melebihi harga varian.'
+                        );
+                    }
                 }
             },
         ];

@@ -486,3 +486,79 @@ test('snapshot pesanan memakai sku induk bila sku varian kosong', function () {
     expect($snapshot->variant_sku)->toBe($product->sku)
         ->and($snapshot->product_sku)->toBe($product->sku);
 });
+
+test('produk variable membuang diskon induk dan menyimpan diskon per varian', function () {
+    $admin = User::factory()->admin()->create();
+    $game = Game::factory()->create();
+    $store = Store::factory()->create(['min_belanja_rmb' => 100, 'ongkir_rmb' => 7]);
+
+    $this->actingAs($admin)->post('/office/products', variableProductPayload($game->id, $store->id))->assertRedirect();
+    $product = Product::where('name', 'Kaos Variable')->firstOrFail();
+    $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations");
+
+    [$s, $m] = $product->variants()->orderBy('id')->get()->all();
+    $ukuran = $product->attributes()->first();
+
+    $this->actingAs($admin)->put("/office/products/{$product->id}", [
+        'game_id' => $game->id,
+        'store_id' => $store->id,
+        'name' => 'Kaos Variable',
+        'sku' => $product->sku,
+        'type' => 'variable',
+        'availability' => 'tersedia',
+        'is_active' => 0,
+        'discount_amount' => 5, // nominal induk harus dibuang
+        'discount_start' => now()->subDay()->toDateString(),
+        'discount_end' => now()->addDay()->toDateString(),
+        'attributes_present' => 1,
+        'attributes' => [
+            ['id' => $ukuran->id, 'name' => 'Ukuran', 'values' => $ukuran->values->map(fn ($v) => ['id' => $v->id, 'value' => $v->value, 'modifier' => 0])->all()],
+        ],
+        'variants' => [
+            $s->id => ['price_rmb' => 10, 'weight_gram' => 100, 'discount_amount' => 2],
+            $m->id => ['price_rmb' => 20, 'weight_gram' => 100, 'discount_amount' => ''],
+        ],
+    ])->assertSessionHasNoErrors();
+
+    $product->refresh();
+
+    expect($product->discount_amount)->toBeNull()
+        ->and((float) $s->fresh()->discount_amount)->toBe(2.0)
+        ->and($m->fresh()->discount_amount)->toBeNull()
+        ->and($product->discount_start)->not->toBeNull();
+
+    // Tanggal dari General membatasi diskon varian.
+    expect($s->fresh()->hasActiveDiscount())->toBeTrue();
+});
+
+test('diskon varian yang melebihi harga varian ditolak', function () {
+    $admin = User::factory()->admin()->create();
+    $game = Game::factory()->create();
+    $store = Store::factory()->create(['min_belanja_rmb' => 100, 'ongkir_rmb' => 7]);
+
+    $this->actingAs($admin)->post('/office/products', variableProductPayload($game->id, $store->id))->assertRedirect();
+    $product = Product::where('name', 'Kaos Variable')->firstOrFail();
+    $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations");
+
+    [$s] = $product->variants()->orderBy('id')->get()->all();
+    $ukuran = $product->attributes()->first();
+
+    $this->actingAs($admin)->put("/office/products/{$product->id}", [
+        'game_id' => $game->id,
+        'store_id' => $store->id,
+        'name' => 'Kaos Variable',
+        'sku' => $product->sku,
+        'type' => 'variable',
+        'availability' => 'tersedia',
+        'is_active' => 0,
+        'attributes_present' => 1,
+        'attributes' => [
+            ['id' => $ukuran->id, 'name' => 'Ukuran', 'values' => $ukuran->values->map(fn ($v) => ['id' => $v->id, 'value' => $v->value, 'modifier' => 0])->all()],
+        ],
+        'variants' => [
+            $s->id => ['price_rmb' => 10, 'weight_gram' => 100, 'discount_amount' => 11],
+        ],
+    ])->assertSessionHasErrors("variants.{$s->id}.discount_amount");
+
+    expect($s->fresh()->discount_amount)->toBeNull();
+});

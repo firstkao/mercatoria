@@ -196,3 +196,73 @@ test('checkout menggunakan setting dp dan fee qris yang aktif', function () {
         ->and($result['tagihan_web'])->toEqual(120036.0)
         ->and($result['estimasi_co_marketplace'])->toEqual(100000.0);
 });
+
+test('diskon varian menimpa diskon produk', function () {
+    $product = productWithStore(58, 100, 7, 50);
+    $product->update([
+        'discount_amount' => 5, // produk: 5 RMB = Rp 15.000
+        'discount_start' => now()->subDay(),
+        'discount_end' => now()->addDay(),
+    ]);
+
+    $variant = ProductVariant::factory()->create([
+        'product_id' => $product->id,
+        'price_rmb' => 58,
+        'weight_gram' => 50,
+        'discount_amount' => 2, // varian: 2 RMB = Rp 6.000 (menimpa produk)
+    ]);
+
+    $withVariant = shippingService()->calculateItemShipping($product, $variant);
+    $withoutVariant = shippingService()->calculateItemShipping($product);
+
+    expect($withVariant['discount_amount'])->toEqual(6000.0)
+        ->and($withoutVariant['discount_amount'])->toEqual(15000.0);
+});
+
+test('varian tanpa nominal diskon memakai diskon produk', function () {
+    $product = productWithStore(58, 100, 7, 50);
+    $product->update([
+        'discount_amount' => 5,
+        'discount_start' => now()->subDay(),
+        'discount_end' => now()->addDay(),
+    ]);
+
+    $variant = ProductVariant::factory()->create([
+        'product_id' => $product->id,
+        'price_rmb' => 58,
+        'weight_gram' => 50,
+        'discount_amount' => null,
+    ]);
+
+    $result = shippingService()->calculateItemShipping($product, $variant);
+
+    expect($result['discount_amount'])->toEqual(15000.0);
+});
+
+test('tanggal diskon produk membatasi diskon varian (warisan)', function () {
+    $product = productWithStore(58, 100, 7, 50);
+    $product->update([
+        'discount_amount' => null,
+        'discount_start' => now()->subDays(10),
+        'discount_end' => now()->subDays(5), // periode sudah lewat
+    ]);
+
+    $variant = ProductVariant::factory()->create([
+        'product_id' => $product->id,
+        'price_rmb' => 58,
+        'weight_gram' => 50,
+        'discount_amount' => 2,
+    ]);
+
+    expect($variant->hasActiveDiscount())->toBeFalse()
+        ->and(shippingService()->calculateItemShipping($product, $variant)['discount_amount'])->toEqual(0.0);
+
+    // Periode dibuka → diskon varian kembali aktif, tanpa mengubah baris varian.
+    $product->update([
+        'discount_start' => now()->subDay(),
+        'discount_end' => now()->addDay(),
+    ]);
+
+    expect($variant->fresh()->hasActiveDiscount())->toBeTrue()
+        ->and(shippingService()->calculateItemShipping($product->fresh(), $variant->fresh())['discount_amount'])->toEqual(6000.0);
+});

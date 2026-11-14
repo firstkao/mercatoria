@@ -161,6 +161,39 @@
                                     @error('weight_gram')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
                                 </div>
                             </div>
+
+                            {{-- Diskon: nominal (single) + periode (berlaku juga untuk semua varian) --}}
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; padding-top:16px; border-top:1px solid #F3F4F6;">
+                                <div>
+                                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Diskon (RMB)</label>
+                                    <input type="number" step="0.01" min="0" name="discount_amount" data-simple-only
+                                           value="{{ old('discount_amount', $product->discount_amount !== null ? format_rmb($product->discount_amount) : '') }}"
+                                           placeholder="Nominal Diskon (RMB)"
+                                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                    @error('discount_amount')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                                    <p style="margin:6px 0 0; font-size:11px; color:#9CA3AF;">Produk variable: isi nominal di tabel Variasi. Dikonversi ke Rupiah ({{ format_rp(rmb_rate()) }}/RMB).</p>
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Periode Diskon</label>
+                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                                        <div>
+                                            <label style="display:block; font-size:11px; color:#6B7280; margin-bottom:4px;">Mulai</label>
+                                            <input type="date" name="discount_start" value="{{ old('discount_start', $product->discount_start?->toDateString()) }}"
+                                                   data-discount-date
+                                                   style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px; font-size:12px; box-sizing:border-box;">
+                                        </div>
+                                        <div>
+                                            <label style="display:block; font-size:11px; color:#6B7280; margin-bottom:4px;">Berakhir</label>
+                                            <input type="date" name="discount_end" value="{{ old('discount_end', $product->discount_end?->toDateString()) }}"
+                                                   data-discount-date
+                                                   style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px; font-size:12px; box-sizing:border-box;">
+                                        </div>
+                                    </div>
+                                    @error('discount_start')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                                    @error('discount_end')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                                    <p style="margin:6px 0 0; font-size:11px; color:#9CA3AF;">Berlaku untuk produk ini dan semua variasinya.</p>
+                                </div>
+                            </div>
                         </div>
 
                         {{-- Atribut --}}
@@ -285,6 +318,7 @@
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Varian</th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">SKU</th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Harga RMB</th>
+                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Diskon (RMB)</th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Berat <span style="color:#DC2626;">*</span></th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Stok</th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Foto</th>
@@ -317,6 +351,16 @@
                                                         <input type="number" step="0.01" min="0" name="variants[{{ $variant->id }}][price_rmb]"
                                                                value="{{ (float) $vPrice > 0 ? $vPrice : '' }}" data-v-price
                                                                style="width:110px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 8px; font-size:13px;">
+                                                    </td>
+                                                    <td style="padding:10px 8px;">
+                                                        @php $vDiscountError = $errors->first('variants.'.$variant->id.'.discount_amount'); @endphp
+                                                        <input type="number" step="0.01" min="0" name="variants[{{ $variant->id }}][discount_amount]"
+                                                               value="{{ $variant->discount_amount !== null ? format_rmb($variant->discount_amount) : '' }}" data-v-discount
+                                                               placeholder="0"
+                                                               style="width:100px; border:1px solid {{ $vDiscountError ? '#DC2626' : '#E5E7EB' }}; border-radius:6px; padding:6px 8px; font-size:13px;">
+                                                        @if ($vDiscountError)
+                                                            <p style="margin:4px 0 0; font-size:11px; color:#DC2626;">{{ $vDiscountError }}</p>
+                                                        @endif
                                                     </td>
                                                     <td style="padding:10px 8px;">
                                                         @php $vWeightError = $errors->first('variants.'.$variant->id.'.weight_gram'); @endphp
@@ -384,6 +428,10 @@
                                                 <td style="padding:10px 8px;">
                                                     <input type="number" step="0.01" min="0" name="price_rmb" form="form-variant-new" placeholder="Harga" required
                                                            style="width:100px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 8px; font-size:12px;">
+                                                </td>
+                                                <td style="padding:10px 8px;">
+                                                    <input type="number" step="0.01" min="0" name="discount_amount" form="form-variant-new" placeholder="0"
+                                                           style="width:90px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 8px; font-size:12px;">
                                                 </td>
                                                 <td style="padding:10px 8px;">
                                                     <input type="number" min="1" name="weight_gram" form="form-variant-new" placeholder="gram" required
@@ -544,27 +592,6 @@
                                 <option value="{{ $store->id }}" @selected(old('store_id', $product->store_id) == $store->id)>{{ $store->name }}</option>
                             @endforeach
                         </select>
-                    </div>
-
-                    <div style="padding:16px 20px;">
-                        <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Diskon (RMB)</p>
-                        <input type="number" step="0.01" min="0" name="discount_amount"
-                               value="{{ old('discount_amount', $product->discount_amount !== null ? format_rmb($product->discount_amount) : '') }}"
-                               placeholder="Nominal Diskon (RMB)"
-                               style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
-                        <p style="margin:6px 0 0; font-size:11px; color:#9CA3AF;">Akan dikonversi otomatis ke Rupiah (Kurs saat ini: {{ format_rp(rmb_rate()) }}/RMB).</p>
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
-                            <div>
-                                <label style="display:block; font-size:11px; color:#6B7280; margin-bottom:4px;">Diskon Mulai</label>
-                                <input type="date" name="discount_start" value="{{ old('discount_start', $product->discount_start?->toDateString()) }}"
-                                       style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px; font-size:12px; box-sizing:border-box;">
-                            </div>
-                            <div>
-                                <label style="display:block; font-size:11px; color:#6B7280; margin-bottom:4px;">Diskon Berakhir</label>
-                                <input type="date" name="discount_end" value="{{ old('discount_end', $product->discount_end?->toDateString()) }}"
-                                       style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px; font-size:12px; box-sizing:border-box;">
-                            </div>
-                        </div>
                     </div>
 
                 </div>

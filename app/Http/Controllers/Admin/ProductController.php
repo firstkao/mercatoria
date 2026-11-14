@@ -103,11 +103,13 @@ class ProductController extends Controller
         unset($data['variants'], $data['tags'], $data['attributes']);
         $data['is_active'] = $request->boolean('is_active');
 
-        // Produk variable: harga & berat ada di varian; produk induk hanya menyimpan SKU.
+        // Produk variable: harga, berat, & diskon nominal ada di varian; induk hanya menyimpan SKU.
+        // Tanggal diskon tetap di induk dan diwarisi semua varian.
         if (($data['type'] ?? null) === Product::TYPE_VARIABLE) {
             // 0 = belum diisi; harga sebenarnya ada di tiap varian.
             $data['price_rmb'] = 0;
             $data['weight_gram'] = null;
+            $data['discount_amount'] = null;
         }
 
         if (blank($data['name'] ?? null)) {
@@ -174,10 +176,12 @@ class ProductController extends Controller
             $data['slug'] = $this->uniqueSlug(($data['slug'] ?? null) ?: ($data['name'] ?? $product->name), $product);
         }
 
-        // Produk variable: harga & berat ada di varian → produk induk tidak menyimpan General.
+        // Produk variable: harga, berat, & diskon nominal ada di varian → induk tidak menyimpan General.
+        // Tanggal diskon tetap di induk dan diwarisi semua varian.
         if (($data['type'] ?? $product->type) === Product::TYPE_VARIABLE) {
             $data['price_rmb'] = 0;
             $data['weight_gram'] = null;
+            $data['discount_amount'] = null;
         } else {
             // Single: field tidak dikirim → pertahankan nilai lama (jangan ditimpa kosong).
             foreach (['price_rmb', 'weight_gram'] as $key) {
@@ -438,11 +442,13 @@ class ProductController extends Controller
             'variants.*.sku' => ['nullable', 'string', 'max:64'],
             'variants.*.price_rmb' => ['nullable', 'numeric', 'min:0'],
             'variants.*.weight_gram' => ['nullable', 'integer', 'min:1'],
+            'variants.*.discount_amount' => ['nullable', 'numeric', 'min:0'],
             'variants.*.availability' => ['nullable', Rule::in(['tersedia', 'kosong'])],
         ], [], [
             'variants.*.sku' => 'SKU varian',
             'variants.*.price_rmb' => 'harga varian',
             'variants.*.weight_gram' => 'berat varian',
+            'variants.*.discount_amount' => 'diskon varian',
             'variants.*.availability' => 'ketersediaan varian',
         ])->validate();
 
@@ -477,6 +483,11 @@ class ProductController extends Controller
 
             if (filled($row['price_rmb'] ?? null)) {
                 $changes['price_rmb'] = $row['price_rmb'];
+            }
+            // Diskon nominal varian (RMB): kosong = null, supaya bisa dihapus dan tidak ada fallback tersembunyi.
+            if (array_key_exists('discount_amount', $row)) {
+                $nominal = trim((string) ($row['discount_amount'] ?? ''));
+                $changes['discount_amount'] = $nominal === '' ? null : (float) $nominal;
             }
             if (filled($row['weight_gram'] ?? null)) {
                 $changes['weight_gram'] = (int) $row['weight_gram'];

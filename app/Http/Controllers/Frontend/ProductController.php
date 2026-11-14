@@ -54,7 +54,7 @@ class ProductController extends Controller
                     'values' => $v->attributeValues->pluck('id')->map(fn ($id) => (int) $id)->all(),
                     'final_price' => format_rp($p['final_price_bersih']),
                     'base_price' => format_rp($p['base_price_bersih']),
-                    'has_discount' => $product->hasActiveDiscount(),
+                    'has_discount' => $v->hasActiveDiscount() || $product->hasActiveDiscount(),
                     'availability' => $v->availability,
                     'image' => $v->image_path ? ImageOptimizerService::fullUrl($v->image_path) : null,
                 ];

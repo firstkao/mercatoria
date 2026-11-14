@@ -36,6 +36,8 @@ class VariantFormRequest extends FormRequest
             'name' => ['required', 'string', 'max:150'],
             'sku' => ['nullable', 'string', 'max:64', $sku],
             'price_rmb' => ['required', 'numeric', 'min:0'],
+            // Nominal diskon varian dalam RMB; tanggalnya mengikuti produk induk.
+            'discount_amount' => ['nullable', 'numeric', 'min:0'],
             // Berat tidak fallback ke berat induk (variable): kosong = 0 gram = ongkir 0.
             'weight_gram' => ['required', 'integer', 'min:1'],
             'availability' => ['required', 'in:tersedia,kosong'],

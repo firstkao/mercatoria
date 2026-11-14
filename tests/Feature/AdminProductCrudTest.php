@@ -386,6 +386,11 @@ test('tab atribut & variasi terpisah, tabel variasi punya SKU, foto, & hapus mas
             && str_contains($html, route('office.products.variants.store', $product)),
         'baris tambah manual' => str_contains($html, 'id="variant-new-row"'),
         'input sku varian' => str_contains($html, 'name="variants['.$variant->id.'][sku]"'),
+        'input diskon varian' => str_contains($html, 'name="variants['.$variant->id.'][discount_amount]"'),
+        'periode diskon di general' => str_contains($html, 'Periode Diskon')
+            && str_contains($html, 'name="discount_start"')
+            && str_contains($html, 'name="discount_end"'),
+        'nominal diskon produk (single)' => str_contains($html, 'name="discount_amount" data-simple-only'),
         'placeholder sku induk' => str_contains($html, 'placeholder="PRD-SKU-9"'),
         'komponen upload foto varian' => str_contains($html, 'name="variants['.$variant->id.'][image]"')
             && str_contains($html, 'data-up-frame'),

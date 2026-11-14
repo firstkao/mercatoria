@@ -82,6 +82,9 @@ class ProductVariant extends Model
 
     /**
      * Apakah ada diskon yang sedang aktif di varian ini.
+     *
+     * Nominal selalu milik varian; jendela waktu memakai tanggal varian kalau ada,
+     * selain itu ikut tanggal diskon produk induk (tanggal diisi sekali di tab General).
      */
     public function hasActiveDiscount(): bool
     {
@@ -90,12 +93,14 @@ class ProductVariant extends Model
         }
 
         $now = now();
+        $start = $this->discount_start ?? $this->product?->discount_start;
+        $end = $this->discount_end ?? $this->product?->discount_end;
 
-        if ($this->discount_start && $now->lt($this->discount_start)) {
+        if ($start && $now->lt($start)) {
             return false;
         }
 
-        if ($this->discount_end && $now->gt($this->discount_end->endOfDay())) {
+        if ($end && $now->gt($end->endOfDay())) {
             return false;
         }
 

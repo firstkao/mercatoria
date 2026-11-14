@@ -111,8 +111,13 @@ class ShippingCalculatorService
 
         $basePriceBersih = (float) (ceil($rawTotal / $rounding) * $rounding);
 
-        // Admin mengisi diskon dalam RMB — konversi dulu sebelum dipotong dari harga rupiah.
-        $discountAmount = $product->activeDiscountAmount() * $rate;
+        // Diskon nominal dalam RMB → konversi dulu sebelum dipotong dari harga rupiah.
+        // Diskon varian menimpa diskon produk; produk dipakai kalau varian tidak punya diskon aktif.
+        $discountRmb = $variant && $variant->hasActiveDiscount()
+            ? $variant->activeDiscountAmount()
+            : $product->activeDiscountAmount();
+
+        $discountAmount = $discountRmb * $rate;
         $finalPriceBersih = max(0, $basePriceBersih - $discountAmount);
 
         return [
