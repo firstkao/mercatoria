@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ResetPasswordController extends Controller
@@ -32,6 +33,12 @@ class ResetPasswordController extends Controller
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function (User $user, string $password): void {
+                if (Hash::check($password, $user->getAuthPassword())) {
+                    throw ValidationException::withMessages([
+                        'password' => 'Password baru tidak boleh sama dengan password lama.',
+                    ]);
+                }
+
                 $user->forceFill([
                     'password' => Hash::make($password),
                     'remember_token' => Str::random(10),

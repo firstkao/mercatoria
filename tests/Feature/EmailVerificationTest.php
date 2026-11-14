@@ -40,7 +40,11 @@ test('link verifikasi kedaluwarsa 24 jam sejak dikirim, link baru tetap berlaku 
     $hash = sha1($user->email);
 
     $expired = URL::temporarySignedRoute('verification.verify', now()->subMinute(), ['id' => $user->id, 'hash' => $hash]);
-    $this->get($expired)->assertForbidden();
+    // Guest: diarahkan login dengan pesan jelas, bukan 403 generik.
+    $this->get($expired)->assertRedirect('/login')->assertSessionHasErrors('email');
+    // User login: diarahkan ke halaman notice verifikasi untuk minta link baru.
+    $this->actingAs($user)->get($expired)->assertRedirect(route('verification.notice'))->assertSessionHasErrors('email');
+    $this->post('/logout');
 
     $fresh = URL::temporarySignedRoute('verification.verify', now()->addHours(24), ['id' => $user->id, 'hash' => $hash]);
     $this->get($fresh)->assertRedirect();

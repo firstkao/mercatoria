@@ -23,6 +23,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
@@ -79,5 +80,21 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             return back()->withErrors(['status' => $e->getMessage()]);
+        });
+
+        // Link verifikasi email kedaluwarsa/tidak valid → arahkan minta link baru,
+        // bukan halaman 403 generik yang tidak memberi jalan keluar.
+        $exceptions->render(function (InvalidSignatureException $e, Request $request) {
+            if (! $request->is('email/verify/*')) {
+                return null;
+            }
+
+            return $request->user()
+                ? redirect()->route('verification.notice')->withErrors([
+                    'email' => 'Link verifikasi sudah kedaluwarsa atau tidak valid. Silakan minta link baru.',
+                ])
+                : redirect()->route('login')->withErrors([
+                    'email' => 'Link verifikasi sudah kedaluwarsa atau tidak valid. Silakan login lalu minta link baru.',
+                ]);
         });
     })->create();
