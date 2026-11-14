@@ -49,7 +49,7 @@ class ProductController extends Controller
 
     public function index(): View
     {
-        $query = Product::with(['game', 'developer', 'store', 'merchCategory']);
+        $query = Product::with(['game', 'developer', 'store', 'merchCategory', 'tags', 'variants']);
 
         if (request()->filled('game_id')) {
             $query->where('game_id', request('game_id'));
