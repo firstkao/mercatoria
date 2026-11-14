@@ -306,8 +306,11 @@
                                 <div id="voucher-box" hidden style="margin-top:12px;">
                                     {{-- INPUT MANUAL — selalu ada, user bisa ketik kode sendiri --}}
                                     <label for="voucher_code" class="ck-label">Kode Voucher</label>
-                                    <input type="text" id="voucher_code" placeholder="Ketik kode voucher kamu di sini..."
-                                           class="ck-input" autocomplete="off" spellcheck="false">
+                                    <div style="display:flex; gap:8px; align-items:stretch;">
+                                        <input type="text" id="voucher_code" placeholder="Ketik kode voucher kamu di sini..."
+                                               class="ck-input" autocomplete="off" spellcheck="false" style="flex:1;">
+                                        <button type="button" id="voucher_apply" style="flex:none; height:42px; padding:0 18px; border:1px solid #26222f; background:#26222f; color:#fff; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">Pakai</button>
+                                    </div>
 
                                     {{-- Kartu voucher — hanya jika punya voucher --}}
                                     @if ($userVouchers->isNotEmpty())
@@ -589,6 +592,22 @@
                         onAnyChange();
                     }
                 });
+
+                // Cegah Enter di input teks/angka men-trigger implicit form submit (apply voucher/koin, bukan buat pesanan).
+                form.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' && e.target.matches('input[type="text"], input[type="number"]')) {
+                        e.preventDefault();
+                        e.target.blur();
+                    }
+                });
+
+                var voucherApplyBtn = document.getElementById('voucher_apply');
+                if (voucherApplyBtn) {
+                    voucherApplyBtn.addEventListener('click', function () {
+                        voucherCodeInput.blur();
+                        onAnyChange();
+                    });
+                }
 
                 // Init
                 onAnyChange();
