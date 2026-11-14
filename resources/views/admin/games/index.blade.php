@@ -264,7 +264,7 @@
         </div>
         <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:8px;">
             <button id="game-modal-cancel" style="display:none; padding:8px 16px; border-radius:8px; border:1px solid #E5E7EB; background:#fff; font-size:13px; font-weight:500; color:#374151; cursor:pointer;">Batal</button>
-            <button id="game-modal-ok" style="padding:8px 20px; border-radius:8px; border:none; background:#111827; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">Mengerti</button>
+            <button id="game-modal-ok" style="padding:8px 20px; border-radius:8px; border:none; background:#4F46E5; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">Mengerti</button>
         </div>
     </div>
 </div>
@@ -437,7 +437,7 @@
         } else {
             modalCancel.style.display = 'none';
             modalOk.textContent = 'Mengerti';
-            modalOk.style.background = '#111827';
+            modalOk.style.background = '#4F46E5';
         }
 
         modalOk.onclick = function () { closeGameModal(); if (onOk) onOk(); };

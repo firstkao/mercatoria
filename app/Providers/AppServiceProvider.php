@@ -124,7 +124,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Footer "Game" & "Developer" (pola $navGames) untuk layout yang memakai footer.
-        View::composer(['layouts.app', 'layouts.guest', 'frontend.home.index', 'frontend.home.bot', 'frontend.partials._footer'], function ($view): void {
+        View::composer(['layouts.app', 'layouts.guest', 'frontend.home.index', 'frontend.home.bot', 'frontend.catalog.game', 'frontend.partials._footer'], function ($view): void {
             $view->with('footerGames', $this->activeGames())
                 ->with('footerDevelopers', $this->activeDevelopers());
         });

@@ -92,6 +92,12 @@
             .cg-side { width: 100%; }
         }
         @media (max-width: 767px) { .cg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 480px) {
+            .cg-filters { gap: 8px; }
+            .cg-filters .cg-sel { flex: 1 1 calc(50% - 4px); width: auto; min-width: 0; }
+            .cg-narrow { flex: 1 1 calc(50% - 4px); width: auto; }
+            .cg-sort-label { flex: 1 1 100%; }
+        }
     </style>
 
     <div class="cg-wrap">

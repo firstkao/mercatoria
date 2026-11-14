@@ -49,8 +49,8 @@
             background: rgba(0, 0, 0, .6);
         }
 
-        .pc-body { display: flex; flex: 1; flex-direction: column; gap: 4px; padding: 12px; }
-        .pc-meta { display: flex; align-items: center; gap: 6px; }
+        .pc-body { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 12px; }
+        .pc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; }
         .pc-game {
             margin: 0; font-size: 11px; line-height: 16px; font-weight: 500;
             letter-spacing: .12em; text-transform: uppercase; color: #888;
