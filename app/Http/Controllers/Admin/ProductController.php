@@ -120,21 +120,27 @@ class ProductController extends Controller
             : $data['slug'];
         $data = $this->processUploads($request, $data, null);
 
-        $product = Product::create($data + ['sold_count' => 0]);
+        // Satu transaksi: produk + kategori otomatis + tag + atribut/nilai + varian + split box.
+        // Tanpa ini, kegagalan di tengah (mis. guard orphan) meninggalkan atribut setengah jadi.
+        [$product, $blocked] = DB::transaction(function () use ($request, $data): array {
+            $product = Product::create($data + ['sold_count' => 0]);
 
-        if (! $product->merch_category_id) {
-            $product->update([
-                'merch_category_id' => MerchCategory::matchFor($product->name, $product->slug)?->id,
-            ]);
-        }
+            if (! $product->merch_category_id) {
+                $product->update([
+                    'merch_category_id' => MerchCategory::matchFor($product->name, $product->slug)?->id,
+                ]);
+            }
 
-        if ($request->filled('tags')) {
-            $product->tags()->sync($request->input('tags'));
-        }
+            if ($request->filled('tags')) {
+                $product->tags()->sync($request->input('tags'));
+            }
 
-        $this->syncAttributes($request, $product);
-        $this->syncSplitBox($product);
-        $blocked = $this->enforcePublishRules($product);
+            $this->syncAttributes($request, $product);
+            $this->syncVariants($request, $product);
+            $this->syncSplitBox($product);
+
+            return [$product, $this->enforcePublishRules($product)];
+        });
 
         AdminLog::record($request->user(), 'create', 'Product', $product->id, null, $product->only(array_keys($data)), 'Tambah produk');
 
@@ -242,43 +248,72 @@ class ProductController extends Controller
             return response()->json(['success' => false, 'message' => "Terlalu banyak kombinasi ({$total}). Maksimal 500 varian sekali generate."], 422);
         }
 
-        $combinations = $this->generateCombinations($attributes);
-        $created = 0;
-
-        foreach ($combinations as $combo) {
+        // Kombinasi yang seharusnya ada, di-key oleh daftar id nilai yang terurut.
+        $expected = [];
+        foreach ($this->generateCombinations($attributes) as $combo) {
             $valueIds = collect($combo)->pluck('id')->sort()->values()->all();
-            $name = collect($combo)->pluck('value')->join(' / ');
-
-            $existing = $product->variants()
-                ->whereHas('attributeValues', function ($q) use ($valueIds) {
-                    $q->whereIn('product_attribute_values.id', $valueIds);
-                }, '=', count($valueIds))
-                ->first();
-
-            if ($existing) {
-                continue;
-            }
-
-            $variant = $product->variants()->create([
-                'name' => $name,
-                'sku' => null,
-                'price_rmb' => null,
-                'weight_gram' => null,
-                'availability' => Product::AVAIL_TERSEDIA,
-            ]);
-
-            $variant->attributeValues()->sync($valueIds);
-            $created++;
+            $expected[implode('-', $valueIds)] = [
+                'value_ids' => $valueIds,
+                'name' => collect($combo)->pluck('value')->join(' / '),
+            ];
         }
 
+        // Rekonsiliasi: pertahankan yang cocok, buat yang belum ada, hapus yang sudah basi.
+        [$created, $kept, $deleted] = DB::transaction(function () use ($product, $expected): array {
+            $created = 0;
+            $kept = 0;
+            $deleted = 0;
+            $seen = [];
+
+            foreach ($product->variants()->with('attributeValues')->get() as $variant) {
+                $valueIds = $variant->attributeValues->pluck('id')->sort()->values()->all();
+                $key = implode('-', $valueIds);
+
+                // Cocok: biarkan apa adanya supaya SKU/harga/berat/gambar tidak hilang.
+                if (isset($expected[$key]) && ! isset($seen[$key])) {
+                    $seen[$key] = true;
+                    $kept++;
+
+                    continue;
+                }
+
+                $this->deleteVariantWithFiles($variant);
+                $variant->delete();
+                $deleted++;
+            }
+
+            foreach ($expected as $key => $row) {
+                if (isset($seen[$key])) {
+                    continue;
+                }
+
+                $variant = $product->variants()->create([
+                    'name' => $row['name'],
+                    'sku' => null,
+                    'price_rmb' => null,
+                    'weight_gram' => null,
+                    'availability' => Product::AVAIL_TERSEDIA,
+                ]);
+
+                $variant->attributeValues()->sync($row['value_ids']);
+                $created++;
+            }
+
+            return [$created, $kept, $deleted];
+        });
+
         AdminLog::record($request->user(), 'create', 'Product', $product->id, null, [
-            'variations_created' => $created,
-        ], "Generate {$created} varian");
+            'created' => $created,
+            'kept' => $kept,
+            'deleted' => $deleted,
+        ], "Rekonsiliasi varian: {$created} baru, {$kept} dipertahankan, {$deleted} dihapus");
 
         return response()->json([
             'success' => true,
-            'message' => "{$created} varian berhasil dibuat",
+            'message' => "{$created} varian baru, {$kept} dipertahankan, {$deleted} dihapus.",
             'created' => $created,
+            'kept' => $kept,
+            'deleted' => $deleted,
         ]);
     }
 
@@ -388,7 +423,7 @@ class ProductController extends Controller
     }
 
     /**
-     * Simpan harga/berat/ketersediaan per varian yang dikirim tabel Varian di form produk.
+     * Simpan SKU/harga/berat/ketersediaan per varian yang dikirim tabel Varian di form produk.
      * Hanya kolom yang diisi yang diubah; Split Box tetap wajib seragam.
      */
     private function syncVariants(Request $request, Product $product): void
@@ -400,10 +435,12 @@ class ProductController extends Controller
         }
 
         Validator::make(['variants' => $rows], [
+            'variants.*.sku' => ['nullable', 'string', 'max:64'],
             'variants.*.price_rmb' => ['nullable', 'numeric', 'min:0'],
             'variants.*.weight_gram' => ['nullable', 'integer', 'min:1'],
             'variants.*.availability' => ['nullable', Rule::in(['tersedia', 'kosong'])],
         ], [], [
+            'variants.*.sku' => 'SKU varian',
             'variants.*.price_rmb' => 'harga varian',
             'variants.*.weight_gram' => 'berat varian',
             'variants.*.availability' => 'ketersediaan varian',
@@ -418,6 +455,26 @@ class ProductController extends Controller
             }
 
             $changes = [];
+
+            // SKU varian: kosong = null (pemakaian jatuh ke SKU induk lewat effectiveSku()).
+            if (array_key_exists('sku', $row)) {
+                $sku = trim((string) ($row['sku'] ?? ''));
+
+                if ($sku === '') {
+                    $changes['sku'] = null;
+                } else {
+                    $taken = ProductVariant::where('sku', $sku)->whereKeyNot($variant->id)->exists();
+
+                    if ($taken) {
+                        throw ValidationException::withMessages([
+                            "variants.{$id}.sku" => "SKU varian '{$sku}' sudah dipakai varian lain.",
+                        ]);
+                    }
+
+                    $changes['sku'] = $sku;
+                }
+            }
+
             if (filled($row['price_rmb'] ?? null)) {
                 $changes['price_rmb'] = $row['price_rmb'];
             }
@@ -841,15 +898,48 @@ class ProductController extends Controller
 
         AdminLog::record($request->user(), 'delete', 'ProductVariant', $variant->id, $variant->only(['name', 'sku']), null, 'Hapus varian');
 
+        $this->deleteVariantWithFiles($variant);
+        $variant->delete();
+
+        return redirect()->route('office.products.edit', $product)->with('status', 'Varian dihapus.');
+    }
+
+    /**
+     * Hapus seluruh varian produk (atribut & nilainya TIDAK dihapus).
+     * Dipakai admin untuk membersihkan kombinasi salah sebelum mengubah atribut.
+     */
+    public function destroyAllVariants(Request $request, Product $product): RedirectResponse
+    {
+        $variants = $product->variants()->get();
+
+        if ($variants->isEmpty()) {
+            return redirect()->route('office.products.edit', $product)
+                ->with('status', 'Tidak ada varian untuk dihapus.');
+        }
+
+        DB::transaction(function () use ($variants): void {
+            foreach ($variants as $variant) {
+                $this->deleteVariantWithFiles($variant);
+                $variant->delete();
+            }
+        });
+
+        AdminLog::record($request->user(), 'delete', 'ProductVariant', $product->id, [
+            'variants' => $variants->pluck('name')->all(),
+        ], null, "Hapus semua varian ({$variants->count()})");
+
+        return redirect()->route('office.products.edit', $product)
+            ->with('status', $variants->count().' varian dihapus. Atribut & nilainya tetap ada, silakan ubah lalu generate ulang.');
+    }
+
+    /** Hapus file gambar varian (master, hasil optimasi, dan turunannya) tanpa menyentuh baris DB. */
+    private function deleteVariantWithFiles(ProductVariant $variant): void
+    {
         if ($variant->image_path && str_starts_with($variant->image_path, 'products/')) {
             @unlink(storage_path('app/private/'.$variant->image_path));
             @unlink(storage_path('app/private/originals/'.$variant->image_path));
             $this->optimizer->deleteVariants($variant->image_path);
         }
-
-        $variant->delete();
-
-        return redirect()->route('office.products.edit', $product)->with('status', 'Varian dihapus.');
     }
 
     // ──────────────────────────────────────

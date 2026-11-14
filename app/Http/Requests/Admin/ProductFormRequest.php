@@ -64,6 +64,7 @@ class ProductFormRequest extends FormRequest
                 'tags' => ['nullable', 'array'],
                 'tags.*' => ['integer', 'exists:tags,id'],
                 'variants' => ['nullable', 'array'],
+                'variants.*.sku' => ['nullable', 'string', 'max:64'],
                 'variants.*.price_rmb' => ['nullable', 'numeric', 'min:0'],
                 'variants.*.weight_gram' => ['nullable', 'integer', 'min:1'],
                 'variants.*.availability' => ['nullable', 'in:tersedia,kosong'],
@@ -113,6 +114,7 @@ class ProductFormRequest extends FormRequest
     public function attributes(): array
     {
         return [
+            'variants.*.sku' => 'SKU Varian',
             'variants.*.weight_gram' => 'Berat Varian',
         ];
     }

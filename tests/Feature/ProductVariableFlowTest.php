@@ -255,3 +255,234 @@ test('bulk aktifkan menolak produk variable yang berat variannya kosong', functi
 
     expect($product->fresh()->is_active)->toBeTrue();
 });
+
+test('generate varian 4 x 2 menghasilkan 8 kombinasi', function () {
+    $admin = User::factory()->admin()->create();
+    $game = Game::factory()->create();
+
+    $this->actingAs($admin)->post('/office/products', [
+        'game_id' => $game->id,
+        'name' => 'Badge Series',
+        'sku' => 'VAR8-'.uniqid(),
+        'type' => 'variable',
+        'availability' => 'tersedia',
+        'attributes_present' => 1,
+        'attributes' => [
+            ['name' => 'Karakter', 'values' => [
+                ['value' => 'Phainon'], ['value' => 'Mydei'], ['value' => 'Anaxa'], ['value' => 'Screwllum'],
+            ]],
+            ['name' => 'Ukuran', 'values' => [['value' => 'S'], ['value' => 'M']]],
+        ],
+    ])->assertRedirect();
+
+    $product = Product::where('name', 'Badge Series')->firstOrFail();
+
+    $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations")
+        ->assertOk()
+        ->assertJson(['success' => true, 'created' => 8, 'kept' => 0, 'deleted' => 0]);
+
+    $variants = $product->variants()->withCount('attributeValues')->get();
+
+    expect($variants)->toHaveCount(8)
+        ->and($variants->every(fn ($v) => $v->attribute_values_count === 2))->toBeTrue()
+        ->and($variants->pluck('name')->sort()->values()->all())
+        ->toBe(collect(['Phainon / S', 'Phainon / M', 'Mydei / S', 'Mydei / M', 'Anaxa / S', 'Anaxa / M', 'Screwllum / S', 'Screwllum / M'])->sort()->values()->all());
+});
+
+test('generate ulang tidak menduplikasi dan mempertahankan sku/harga/berat varian', function () {
+    $admin = User::factory()->admin()->create();
+    $game = Game::factory()->create();
+    $store = Store::factory()->create(['min_belanja_rmb' => 100, 'ongkir_rmb' => 7]);
+
+    $this->actingAs($admin)->post('/office/products', variableProductPayload($game->id, $store->id))->assertRedirect();
+    $product = Product::where('name', 'Kaos Variable')->firstOrFail();
+
+    $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations")
+        ->assertJson(['created' => 2]);
+
+    $variant = $product->variants()->orderBy('id')->first();
+    $variant->update(['sku' => 'VAR-KEEP-1', 'price_rmb' => 12, 'weight_gram' => 200]);
+
+    $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations")
+        ->assertOk()
+        ->assertJson(['created' => 0, 'kept' => 2, 'deleted' => 0]);
+
+    $variant->refresh();
+
+    expect($product->variants()->count())->toBe(2)
+        ->and($variant->sku)->toBe('VAR-KEEP-1')
+        ->and((float) $variant->price_rmb)->toBe(12.0)
+        ->and($variant->weight_gram)->toBe(200);
+});
+
+test('menambah atribut lalu generate menghapus varian yang sudah basi', function () {
+    $admin = User::factory()->admin()->create();
+    $game = Game::factory()->create();
+    $store = Store::factory()->create(['min_belanja_rmb' => 100, 'ongkir_rmb' => 7]);
+
+    $this->actingAs($admin)->post('/office/products', variableProductPayload($game->id, $store->id))->assertRedirect();
+    $product = Product::where('name', 'Kaos Variable')->firstOrFail();
+
+    $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations");
+    expect($product->variants()->count())->toBe(2);
+
+    $ukuran = $product->attributes()->first();
+
+    $this->actingAs($admin)->put("/office/products/{$product->id}", [
+        'game_id' => $game->id,
+        'store_id' => $store->id,
+        'name' => 'Kaos Variable',
+        'sku' => $product->sku,
+        'type' => 'variable',
+        'availability' => 'tersedia',
+        'is_active' => 0,
+        'attributes_present' => 1,
+        'attributes' => [
+            ['id' => $ukuran->id, 'name' => 'Ukuran', 'values' => $ukuran->values->map(fn ($v) => ['id' => $v->id, 'value' => $v->value, 'modifier' => 0])->all()],
+            ['name' => 'Karakter', 'values' => [['value' => 'Phainon'], ['value' => 'Mydei']]],
+        ],
+    ])->assertSessionHasNoErrors();
+
+    $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations")
+        ->assertOk()
+        ->assertJson(['created' => 4, 'kept' => 0, 'deleted' => 2]);
+
+    expect($product->variants()->count())->toBe(4);
+});
+
+test('sku varian bisa diisi dari form, kosong jatuh ke sku induk', function () {
+    $admin = User::factory()->admin()->create();
+    $game = Game::factory()->create();
+    $store = Store::factory()->create(['min_belanja_rmb' => 100, 'ongkir_rmb' => 7]);
+
+    $this->actingAs($admin)->post('/office/products', variableProductPayload($game->id, $store->id))->assertRedirect();
+    $product = Product::where('name', 'Kaos Variable')->firstOrFail();
+    $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations");
+
+    [$s, $m] = $product->variants()->orderBy('id')->get()->all();
+    $ukuran = $product->attributes()->first();
+
+    $this->actingAs($admin)->put("/office/products/{$product->id}", [
+        'game_id' => $game->id,
+        'store_id' => $store->id,
+        'name' => 'Kaos Variable',
+        'sku' => $product->sku,
+        'type' => 'variable',
+        'availability' => 'tersedia',
+        'is_active' => 0,
+        'attributes_present' => 1,
+        'attributes' => [
+            ['id' => $ukuran->id, 'name' => 'Ukuran', 'values' => $ukuran->values->map(fn ($v) => ['id' => $v->id, 'value' => $v->value, 'modifier' => 0])->all()],
+        ],
+        'variants' => [
+            $s->id => ['sku' => 'VAR-S-1', 'price_rmb' => 10, 'weight_gram' => 100],
+            $m->id => ['sku' => '', 'price_rmb' => 20, 'weight_gram' => 100],
+        ],
+    ])->assertSessionHasNoErrors();
+
+    expect($s->fresh()->sku)->toBe('VAR-S-1')
+        ->and($m->fresh()->sku)->toBeNull()
+        ->and($m->fresh()->effectiveSku())->toBe($product->sku)
+        ->and($s->fresh()->effectiveSku())->toBe('VAR-S-1');
+});
+
+test('sku varian duplikat ditolak', function () {
+    $admin = User::factory()->admin()->create();
+    $game = Game::factory()->create();
+    $store = Store::factory()->create(['min_belanja_rmb' => 100, 'ongkir_rmb' => 7]);
+
+    $this->actingAs($admin)->post('/office/products', variableProductPayload($game->id, $store->id))->assertRedirect();
+    $product = Product::where('name', 'Kaos Variable')->firstOrFail();
+    $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations");
+
+    [$s, $m] = $product->variants()->orderBy('id')->get()->all();
+
+    $this->actingAs($admin)->put("/office/products/{$product->id}", [
+        'game_id' => $game->id,
+        'store_id' => $store->id,
+        'name' => 'Kaos Variable',
+        'sku' => $product->sku,
+        'type' => 'variable',
+        'availability' => 'tersedia',
+        'is_active' => 0,
+        'attributes_present' => 1,
+        'variants' => [
+            $s->id => ['sku' => 'VAR-DUP-1', 'price_rmb' => 10, 'weight_gram' => 100],
+            $m->id => ['sku' => 'VAR-DUP-1', 'price_rmb' => 20, 'weight_gram' => 100],
+        ],
+    ])->assertSessionHasErrors();
+
+    expect($s->fresh()->sku)->toBeNull()
+        ->and($m->fresh()->sku)->toBeNull();
+});
+
+test('hapus semua varian membuka jalan untuk mengubah atribut', function () {
+    $admin = User::factory()->admin()->create();
+    $game = Game::factory()->create();
+    $store = Store::factory()->create(['min_belanja_rmb' => 100, 'ongkir_rmb' => 7]);
+
+    $this->actingAs($admin)->post('/office/products', variableProductPayload($game->id, $store->id))->assertRedirect();
+    $product = Product::where('name', 'Kaos Variable')->firstOrFail();
+    $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations");
+
+    $ukuran = $product->attributes()->first();
+    $hanyaS = $ukuran->values->firstWhere('value', 'S');
+
+    $payload = fn () => [
+        'game_id' => $game->id,
+        'store_id' => $store->id,
+        'name' => 'Kaos Variable',
+        'sku' => $product->sku,
+        'type' => 'variable',
+        'availability' => 'tersedia',
+        'is_active' => 0,
+        'attributes_present' => 1,
+        'attributes' => [
+            ['id' => $ukuran->id, 'name' => 'Ukuran', 'values' => [['id' => $hanyaS->id, 'value' => 'S', 'modifier' => 0]]],
+        ],
+    ];
+
+    // Guard masih memblokir selama varian yang memakai nilai itu masih ada.
+    $this->actingAs($admin)->put("/office/products/{$product->id}", $payload())
+        ->assertSessionHasErrors('attributes');
+
+    // Admin menekan "Hapus Semua Varian".
+    $this->actingAs($admin)->delete("/office/products/{$product->id}/variants")->assertRedirect();
+
+    expect($product->variants()->count())->toBe(0)
+        ->and($product->attributes()->count())->toBe(1)
+        ->and($ukuran->values()->count())->toBe(2);
+
+    // Setelah bersih, atribut boleh diubah.
+    $this->actingAs($admin)->put("/office/products/{$product->id}", $payload())
+        ->assertSessionHasNoErrors();
+
+    expect($ukuran->values()->count())->toBe(1);
+});
+
+test('snapshot pesanan memakai sku induk bila sku varian kosong', function () {
+    $admin = User::factory()->admin()->create();
+    $game = Game::factory()->create();
+    $store = Store::factory()->create(['min_belanja_rmb' => 100, 'ongkir_rmb' => 7]);
+
+    $this->actingAs($admin)->post('/office/products', variableProductPayload($game->id, $store->id))->assertRedirect();
+    $product = Product::where('name', 'Kaos Variable')->firstOrFail();
+    $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations");
+
+    [$s, $m] = $product->variants()->orderBy('id')->get()->all();
+    $s->update(['price_rmb' => 10, 'weight_gram' => 100]);
+    $product->update(['is_active' => true]);
+
+    $user = User::factory()->create();
+    $cart = app(CartService::class)->add($user, $product, $s, 1);
+
+    $order = app(CheckoutService::class)->placeOrder($user, [$cart->id], [
+        'platform' => 'toco', 'scheme' => 'fp', 'payment_method' => 'bca',
+        'discount_type' => 'none', 'customer_note' => null,
+    ]);
+
+    $snapshot = $order->items()->first()->snapshot;
+
+    expect($snapshot->variant_sku)->toBe($product->sku)
+        ->and($snapshot->product_sku)->toBe($product->sku);
+});

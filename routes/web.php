@@ -184,6 +184,7 @@ Route::middleware(['auth', 'admin'])->prefix('office')->name('office.')->group(f
 
     // Varian
     Route::post('/products/{product}/variants', [AdminProductController::class, 'storeVariant'])->name('products.variants.store');
+    Route::delete('/products/{product}/variants', [AdminProductController::class, 'destroyAllVariants'])->name('products.variants.destroy-all');
     Route::put('/products/{product}/variants/{variant}', [AdminProductController::class, 'updateVariant'])->name('products.variants.update');
     Route::delete('/products/{product}/variants/{variant}', [AdminProductController::class, 'destroyVariant'])->name('products.variants.destroy');
     Route::post('/products/{product}/variants/bulk-price', [AdminProductController::class, 'bulkPrice'])->name('products.variants.bulk-price');

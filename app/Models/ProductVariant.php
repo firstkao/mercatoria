@@ -73,6 +73,14 @@ class ProductVariant extends Model
     }
 
     /**
+     * SKU efektif: SKU varian kalau diisi, selain itu pakai SKU induk.
+     */
+    public function effectiveSku(): string
+    {
+        return $this->sku ?: ($this->product?->sku ?? '');
+    }
+
+    /**
      * Apakah ada diskon yang sedang aktif di varian ini.
      */
     public function hasActiveDiscount(): bool

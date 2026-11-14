@@ -152,7 +152,7 @@ class CheckoutService
                     'product_name' => $cart->product->name,
                     'product_sku' => $cart->product->sku,
                     'variant_name' => $cart->variant?->name,
-                    'variant_sku' => $cart->variant?->sku,
+                    'variant_sku' => $cart->variant?->effectiveSku() ?: $cart->product->sku,
                     'base_price' => $line['pricing']['base_price_bersih'],
                     'discount_amount' => $line['pricing']['discount_amount'],
                     'final_price' => $line['pricing']['final_price_bersih'],
