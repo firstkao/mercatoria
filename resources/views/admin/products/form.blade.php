@@ -229,7 +229,14 @@
                             @if ($product->exists && $product->type === 'variable' && $product->variants->count())
                                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:12px;">
                                     <p style="margin:0; font-size:15px; font-weight:600; color:#111827;">Varian ({{ $product->variants->count() }})</p>
-                                    <p style="margin:0; font-size:12px; color:#6B7280;">Harga & berat diisi per varian.</p>
+                                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                        <p style="margin:0; font-size:12px; color:#6B7280;">Harga &amp; berat diisi per varian. SKU kosong = ikut SKU induk.</p>
+                                        <button type="submit" form="form-variant-del-all"
+                                                onclick="return confirm('Hapus SEMUA varian? Atribut akan tetap ada.')"
+                                                style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; padding:6px 12px; border-radius:8px; font-size:13px; cursor:pointer;">
+                                            Hapus Semua Varian
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:16px; padding:12px; background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px;">
@@ -275,7 +282,15 @@
                                                             @endforeach
                                                         </div>
                                                     </td>
-                                                    <td style="padding:10px 8px; font-size:12px; color:#6B7280;">{{ $variant->sku }}</td>
+                                                    <td style="padding:10px 8px;">
+                                                        @php $vSkuError = $errors->first('variants.'.$variant->id.'.sku'); @endphp
+                                                        <input type="text" name="variants[{{ $variant->id }}][sku]" value="{{ $variant->sku }}"
+                                                               placeholder="{{ $product->sku }}" data-v-sku
+                                                               style="width:130px; border:1px solid {{ $vSkuError ? '#DC2626' : '#E5E7EB' }}; border-radius:6px; padding:6px 8px; font-size:12px;">
+                                                        @if ($vSkuError)
+                                                            <p style="margin:4px 0 0; font-size:11px; color:#DC2626;">{{ $vSkuError }}</p>
+                                                        @endif
+                                                    </td>
                                                     @php $vPrice = $variant->price_rmb; $vWeight = $variant->weight_gram; @endphp
                                                     <td style="padding:10px 8px;">
                                                         <input type="number" step="0.01" min="0" name="variants[{{ $variant->id }}][price_rmb]"
@@ -488,6 +503,13 @@
         </form>
 
         {{-- Form hapus varian: berada di luar form produk supaya tidak bersarang. --}}
+        @if ($product->variants->isNotEmpty())
+            <form id="form-variant-del-all" method="POST"
+                  action="{{ route('office.products.variants.destroy-all', $product) }}" style="display:none">
+                @csrf @method('DELETE')
+            </form>
+        @endif
+
         @foreach ($product->variants as $variant)
             <form id="form-variant-del-{{ $variant->id }}" method="POST"
                   action="{{ route('office.products.variants.destroy', ['product' => $product, 'variant' => $variant]) }}" style="display:none">
@@ -674,7 +696,20 @@
             });
     }
 
-    function goVarian() { window.location.hash = 'varian'; window.location.reload(); }
+    /** Pesan hasil rekonsiliasi: {created, kept, deleted}. */
+    function generateSummary(data) {
+        return 'Berhasil! ' + (data.created || 0) + ' varian baru dibuat, '
+            + (data.kept || 0) + ' dipertahankan, '
+            + (data.deleted || 0) + ' varian basi dihapus.';
+    }
+
+    function goVarian(message) {
+        if (message) {
+            try { sessionStorage.setItem('pf-gen-msg', message); } catch (e) {}
+        }
+        window.location.hash = 'varian';
+        window.location.reload();
+    }
 
     var btnGen = document.getElementById('btn-generate');
     btnGen.addEventListener('click', function () {
@@ -695,7 +730,12 @@
                 return null;
             }
             btnGen.textContent = 'Membuat varian…';
-            return runGenerate(generateUrl).then(goVarian);
+
+            return runGenerate(generateUrl).then(function (data) {
+                goVarian(generateSummary(data));
+
+                return data;
+            });
         }).catch(function (err) {
             flash('error', err && err.list ? err.list : [(err && err.message) || 'Terjadi kesalahan.']);
             btnGen.disabled = false;
@@ -706,9 +746,9 @@
     @if (request('generate') && $product->exists)
     document.addEventListener('DOMContentLoaded', function () {
         flash('info', 'Membuat varian…');
-        runGenerate(generateUrl).then(function () {
+        runGenerate(generateUrl).then(function (data) {
             history.replaceState(null, '', window.location.pathname);
-            goVarian();
+            goVarian(generateSummary(data));
         }).catch(function (err) {
             flash('error', err && err.list ? err.list : ['Gagal generate varian.']);
         });
@@ -874,6 +914,16 @@
     });
 
     applyType();
+
+    // Pesan hasil generate dititipkan lewat sessionStorage karena halaman di-reload setelah generate.
+    try {
+        var genMsg = sessionStorage.getItem('pf-gen-msg');
+        if (genMsg) {
+            sessionStorage.removeItem('pf-gen-msg');
+            flash('success', genMsg);
+        }
+    } catch (e) {}
+
     var hash = window.location.hash.replace('#', '');
     @if ($errors->has('variants.*'))
         // Error berat/harga varian: buka tab Varian supaya pesannya langsung terlihat.

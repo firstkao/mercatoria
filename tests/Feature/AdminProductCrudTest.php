@@ -345,3 +345,25 @@ test('admin dapat menghapus satu varian dari form produk', function () {
 
     expect(ProductVariant::find($variant->id))->toBeNull();
 });
+
+test('form produk menampilkan input SKU varian & tombol hapus semua varian', function () {
+    $admin = adminUser();
+    $product = Product::factory()->create([
+        'type' => Product::TYPE_VARIABLE,
+        'sku' => 'PRD-SKU-9',
+        'price_rmb' => 0,
+    ]);
+    $variant = ProductVariant::factory()->create([
+        'product_id' => $product->id,
+        'weight_gram' => 100,
+    ]);
+
+    $html = $this->actingAs($admin)->get("/office/products/{$product->id}/edit")->assertOk()->getContent();
+
+    expect(str_contains($html, 'name="variants['.$variant->id.'][sku]"'))->toBeTrue()
+        ->and(str_contains($html, 'placeholder="PRD-SKU-9"'))->toBeTrue()
+        ->and(str_contains($html, 'id="form-variant-del-all"'))->toBeTrue()
+        ->and(str_contains($html, route('office.products.variants.destroy-all', $product)))->toBeTrue()
+        ->and(str_contains($html, 'Hapus SEMUA varian? Atribut akan tetap ada.'))->toBeTrue()
+        ->and(str_contains($html, 'varian basi dihapus'))->toBeTrue();
+});
