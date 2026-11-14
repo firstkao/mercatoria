@@ -345,7 +345,7 @@
                         <h2>Ringkasan Pembayaran</h2>
                         <dl class="ck-sum">
                             <div class="ck-sum-row"><dt>Subtotal</dt><dd id="sum-subtotal">{{ format_rp($initialSubtotal) }}</dd></div>
-                            <div class="ck-sum-row is-minus"><dt>Diskon</dt><dd id="sum-discount">- Rp0</dd></div>
+                            <div class="ck-sum-row is-minus" id="row-discount" style="display:none;"><dt>Diskon</dt><dd id="sum-discount">- Rp0</dd></div>
                             <div class="ck-sum-row is-main"><dt>Total Harga Barang</dt><dd id="sum-total">{{ format_rp($initialSubtotal) }}</dd></div>
                             <div class="ck-sum-row is-muted" id="row-fee-qris" style="display:none;"><dt>Fee QRIS</dt><dd id="sum-fee-qris">Rp0</dd></div>
                             <div class="ck-sum-row is-total"><dt>Bayar di Web</dt><dd id="sum-tagihan">{{ format_rp($initialSubtotal) }}</dd></div>
@@ -400,6 +400,7 @@
                 const rowFeeQris = document.getElementById('row-fee-qris');
                 const rowEstimasi = document.getElementById('row-estimasi');
                 const rowFeeCo = document.getElementById('row-fee-co');
+                const rowDiscount = document.getElementById('row-discount');
 
                 let selectedVoucherId = 0;
 
@@ -524,6 +525,7 @@
                     rowFeeQris.style.display = feeQris > 0 ? '' : 'none';
                     rowEstimasi.style.display = scheme === 'dp' ? '' : 'none';
                     rowFeeCo.style.display = scheme === 'dp' ? 'none' : '';
+                    rowDiscount.style.display = discount > 0 ? '' : 'none';
                 }
 
                 // ═══ AJAX → presisi dari server ═══
@@ -563,6 +565,7 @@
                         rowFeeQris.style.display = s.fee_qris > 0 ? '' : 'none';
                         rowEstimasi.style.display = form.scheme.value === 'dp' ? '' : 'none';
                         rowFeeCo.style.display = form.scheme.value === 'dp' ? 'none' : '';
+                        rowDiscount.style.display = s.discount > 0 ? '' : 'none';
                     } catch (e) {
                         // Biarkan nilai instant
                     }
