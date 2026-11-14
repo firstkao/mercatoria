@@ -35,6 +35,37 @@ class ProductVariant extends Model
         ];
     }
 
+    /**
+     * Stok varian habis saat produk published -> produk disembunyikan otomatis.
+     */
+    protected static function booted(): void
+    {
+        $syncPublishState = function (self $variant): void {
+            // Hanya perubahan stok oleh admin, bukan pembuatan varian awal
+            // (produk baru boleh punya varian kosong dan tetap tampil "Stok Habis").
+            if ($variant->wasRecentlyCreated) {
+                return;
+            }
+
+            $product = $variant->product;
+
+            if (! $product || ! $product->isVariable() || $product->status !== Product::STATUS_PUBLISHED) {
+                return;
+            }
+
+            $masihAdaStok = $product->variants()
+                ->where('availability', Product::AVAIL_TERSEDIA)
+                ->where('price_rmb', '>', 0)
+                ->exists();
+
+            if (! $masihAdaStok) {
+                $product->update(['status' => Product::STATUS_HIDDEN]);
+            }
+        };
+
+        static::saved($syncPublishState);
+        static::deleted($syncPublishState);
+    }
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);

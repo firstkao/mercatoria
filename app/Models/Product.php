@@ -73,6 +73,13 @@ class Product extends Model
                 return;
             }
 
+            // Stok jadi kosong saat published (produk single) -> sembunyikan otomatis.
+            if ($product->isDirty('availability')
+                && $product->availability === self::AVAIL_KOSONG
+                && $product->status === self::STATUS_PUBLISHED
+                && ! $product->isVariable()) {
+                $product->status = self::STATUS_HIDDEN;
+            }
             if ($product->isDirty('status') && $product->status !== null) {
                 $product->is_active = $product->status === self::STATUS_PUBLISHED;
 

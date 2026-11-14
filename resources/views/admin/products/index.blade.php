@@ -143,6 +143,9 @@
                                             <span style="width:6px; height:6px; border-radius:50%; background:#9CA3AF;"></span>
                                             Hidden
                                         </span>
+                                        @if ($product->isVariable() ? ! $product->hasBuyableVariant() : $product->availability === \App\Models\Product::AVAIL_KOSONG)
+                                            <div style="margin-top:4px; font-size:10px; color:#9CA3AF;">Otomatis: stok kosong</div>
+                                        @endif
                                     @else
                                         <span style="display:inline-flex; align-items:center; gap:6px; background:#FFFBEB; color:#B45309; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
                                             <span style="width:6px; height:6px; border-radius:50%; background:#F59E0B;"></span>

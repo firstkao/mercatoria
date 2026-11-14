@@ -178,6 +178,14 @@ class ProductFormRequest extends FormRequest
                         );
                     }
 
+                    // Published wajib stok tersedia.
+                    if ($this->wantsPublished() && $this->input('availability') === Product::AVAIL_KOSONG) {
+                        $validator->errors()->add(
+                            'availability',
+                            'Produk tidak bisa di-Publish jika stok Kosong. Ubah stok jadi Tersedia atau simpan sebagai Draft/Hidden.'
+                        );
+                    }
+
                     if ($validator->errors()->has('weight_gram') || $this->filled('weight_gram')) {
                         return;
                     }
@@ -197,6 +205,29 @@ class ProductFormRequest extends FormRequest
                 // Produk variable: harga & berat menempel di varian, wajib saat produk diterbitkan.
                 // Draft boleh kosong supaya varian tetap bisa di-generate dulu.
                 if (! $this->wantsPublished()) {
+                    return;
+                }
+
+                // Published wajib ada stok: minimal satu varian tersedia & berharga.
+                // Kalau payload tidak mengirim varian sama sekali (produk baru sebelum
+                // generate variasi), stok belum bisa dinilai di sini.
+                $variantRows = (array) $this->input('variants', []);
+
+                if ($variantRows === []) {
+                    return;
+                }
+
+                $adaStok = collect($variantRows)->contains(
+                    fn ($row): bool => ($row['availability'] ?? Product::AVAIL_TERSEDIA) === Product::AVAIL_TERSEDIA
+                        && (float) ($row['price_rmb'] ?? 0) > 0
+                );
+
+                if (! $adaStok) {
+                    $validator->errors()->add(
+                        'status',
+                        'Produk tidak bisa di-Publish jika stok Kosong. Ubah stok jadi Tersedia atau simpan sebagai Draft/Hidden.'
+                    );
+
                     return;
                 }
 
