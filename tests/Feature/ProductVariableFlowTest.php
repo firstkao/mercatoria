@@ -562,3 +562,95 @@ test('diskon varian yang melebihi harga varian ditolak', function () {
 
     expect($s->fresh()->discount_amount)->toBeNull();
 });
+
+test('penerbitan ditolak bila ada varian tanpa harga', function () {
+    $admin = User::factory()->admin()->create();
+    $game = Game::factory()->create();
+    $store = Store::factory()->create(['min_belanja_rmb' => 100, 'ongkir_rmb' => 7]);
+
+    $this->actingAs($admin)->post('/office/products', variableProductPayload($game->id, $store->id))->assertRedirect();
+    $product = Product::where('name', 'Kaos Variable')->firstOrFail();
+    $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations");
+
+    [$s, $m] = $product->variants()->orderBy('id')->get()->all();
+    $ukuran = $product->attributes()->first();
+
+    $payload = fn (bool $lengkapi) => [
+        'game_id' => $game->id,
+        'store_id' => $store->id,
+        'name' => 'Kaos Variable',
+        'sku' => $product->sku,
+        'type' => 'variable',
+        'availability' => 'tersedia',
+        'is_active' => 1,
+        'attributes_present' => 1,
+        'attributes' => [
+            ['id' => $ukuran->id, 'name' => 'Ukuran', 'values' => $ukuran->values->map(fn ($v) => ['id' => $v->id, 'value' => $v->value, 'modifier' => 0])->all()],
+        ],
+        'variants' => [
+            $s->id => ['price_rmb' => 10, 'weight_gram' => 100],
+            $m->id => $lengkapi
+                ? ['price_rmb' => 20, 'weight_gram' => 100]
+                : ['weight_gram' => 100],
+        ],
+    ];
+
+    $this->actingAs($admin)->put("/office/products/{$product->id}", $payload(false))
+        ->assertSessionHasErrors("variants.{$m->id}.price_rmb");
+
+    expect($product->fresh()->is_active)->toBeFalse();
+
+    // Setelah semua harga terisi, produk boleh terbit.
+    $this->actingAs($admin)->put("/office/products/{$product->id}", $payload(true))
+        ->assertSessionHasNoErrors();
+
+    expect($product->fresh()->is_active)->toBeTrue();
+});
+
+test('harga varian 0 ditolak walau masih draft', function () {
+    $admin = User::factory()->admin()->create();
+    $game = Game::factory()->create();
+    $store = Store::factory()->create(['min_belanja_rmb' => 100, 'ongkir_rmb' => 7]);
+
+    $this->actingAs($admin)->post('/office/products', variableProductPayload($game->id, $store->id))->assertRedirect();
+    $product = Product::where('name', 'Kaos Variable')->firstOrFail();
+    $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations");
+
+    [$s] = $product->variants()->orderBy('id')->get()->all();
+    $ukuran = $product->attributes()->first();
+
+    $this->actingAs($admin)->put("/office/products/{$product->id}", [
+        'game_id' => $game->id,
+        'store_id' => $store->id,
+        'name' => 'Kaos Variable',
+        'sku' => $product->sku,
+        'type' => 'variable',
+        'availability' => 'tersedia',
+        'is_active' => 0,
+        'attributes_present' => 1,
+        'attributes' => [
+            ['id' => $ukuran->id, 'name' => 'Ukuran', 'values' => $ukuran->values->map(fn ($v) => ['id' => $v->id, 'value' => $v->value, 'modifier' => 0])->all()],
+        ],
+        'variants' => [
+            $s->id => ['price_rmb' => 0, 'weight_gram' => 100],
+        ],
+    ])->assertSessionHasErrors("variants.{$s->id}.price_rmb");
+
+    // Draft tanpa harga (kosong) tetap boleh disimpan.
+    $this->actingAs($admin)->put("/office/products/{$product->id}", [
+        'game_id' => $game->id,
+        'store_id' => $store->id,
+        'name' => 'Kaos Variable',
+        'sku' => $product->sku,
+        'type' => 'variable',
+        'availability' => 'tersedia',
+        'is_active' => 0,
+        'attributes_present' => 1,
+        'attributes' => [
+            ['id' => $ukuran->id, 'name' => 'Ukuran', 'values' => $ukuran->values->map(fn ($v) => ['id' => $v->id, 'value' => $v->value, 'modifier' => 0])->all()],
+        ],
+        'variants' => [
+            $s->id => ['price_rmb' => '', 'weight_gram' => 100],
+        ],
+    ])->assertSessionHasNoErrors();
+});

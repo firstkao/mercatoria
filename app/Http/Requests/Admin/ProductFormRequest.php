@@ -65,7 +65,8 @@ class ProductFormRequest extends FormRequest
                 'tags.*' => ['integer', 'exists:tags,id'],
                 'variants' => ['nullable', 'array'],
                 'variants.*.sku' => ['nullable', 'string', 'max:64'],
-                'variants.*.price_rmb' => ['nullable', 'numeric', 'min:0'],
+                // Harga varian: boleh kosong saat draft (hasil generate), tapi 0 tidak pernah valid.
+                'variants.*.price_rmb' => ['nullable', 'numeric', 'gt:0'],
                 'variants.*.weight_gram' => ['nullable', 'integer', 'min:1'],
                 'variants.*.discount_amount' => ['nullable', 'numeric', 'min:0'],
                 'variants.*.availability' => ['nullable', 'in:tersedia,kosong'],
@@ -178,13 +179,21 @@ class ProductFormRequest extends FormRequest
                     return;
                 }
 
-                // Produk variable: berat menempel di varian, wajib saat produk diterbitkan.
+                // Produk variable: harga & berat menempel di varian, wajib saat produk diterbitkan.
                 // Draft boleh kosong supaya varian tetap bisa di-generate dulu.
                 if (! $this->boolean('is_active')) {
                     return;
                 }
 
                 foreach ((array) $this->input('variants', []) as $id => $row) {
+                    if (! $validator->errors()->has("variants.{$id}.price_rmb")
+                        && (float) ($row['price_rmb'] ?? 0) <= 0) {
+                        $validator->errors()->add(
+                            "variants.{$id}.price_rmb",
+                            'Harga varian wajib diisi sebelum diterbitkan.'
+                        );
+                    }
+
                     if ((int) ($row['weight_gram'] ?? 0) <= 0) {
                         $validator->errors()->add(
                             "variants.{$id}.weight_gram",

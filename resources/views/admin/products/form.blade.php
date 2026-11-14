@@ -317,7 +317,7 @@
                                                 <th style="padding:10px 8px; width:32px;"><input type="checkbox" id="check-all-variants"></th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Varian</th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">SKU</th>
-                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Harga RMB</th>
+                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Harga RMB <span style="color:#DC2626;">*</span></th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Diskon (RMB)</th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Berat <span style="color:#DC2626;">*</span></th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#6B7280;">Stok</th>
@@ -348,9 +348,13 @@
                                                     </td>
                                                     @php $vPrice = $variant->price_rmb; $vWeight = $variant->weight_gram; @endphp
                                                     <td style="padding:10px 8px;">
+                                                        @php $vPriceError = $errors->first('variants.'.$variant->id.'.price_rmb'); @endphp
                                                         <input type="number" step="0.01" min="0" name="variants[{{ $variant->id }}][price_rmb]"
                                                                value="{{ (float) $vPrice > 0 ? $vPrice : '' }}" data-v-price
-                                                               style="width:110px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 8px; font-size:13px;">
+                                                               style="width:110px; border:1px solid {{ $vPriceError ? '#DC2626' : '#E5E7EB' }}; border-radius:6px; padding:6px 8px; font-size:13px;">
+                                                        @if ($vPriceError)
+                                                            <p style="margin:4px 0 0; font-size:11px; color:#DC2626;">{{ $vPriceError }}</p>
+                                                        @endif
                                                     </td>
                                                     <td style="padding:10px 8px;">
                                                         @php $vDiscountError = $errors->first('variants.'.$variant->id.'.discount_amount'); @endphp

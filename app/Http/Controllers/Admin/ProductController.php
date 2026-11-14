@@ -440,7 +440,7 @@ class ProductController extends Controller
 
         Validator::make(['variants' => $rows], [
             'variants.*.sku' => ['nullable', 'string', 'max:64'],
-            'variants.*.price_rmb' => ['nullable', 'numeric', 'min:0'],
+            'variants.*.price_rmb' => ['nullable', 'numeric', 'gt:0'],
             'variants.*.weight_gram' => ['nullable', 'integer', 'min:1'],
             'variants.*.discount_amount' => ['nullable', 'numeric', 'min:0'],
             'variants.*.availability' => ['nullable', Rule::in(['tersedia', 'kosong'])],
