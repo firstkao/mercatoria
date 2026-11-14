@@ -48,14 +48,14 @@
             height: 44px;
             padding: 0 28px;
             border: 0;
-            background: #26222f;
+            background: #4F46E5;
             color: #fff;
             font: 700 14px/44px 'Roboto', system-ui, sans-serif;
             letter-spacing: .02em;
             text-transform: uppercase;
             cursor: pointer;
         }
-        .sr-search button:hover { background: #3a3547; }
+        .sr-search button:hover { background: #4338CA; }
 
         .sr-count {
             margin: 16px 0 0;
@@ -110,14 +110,14 @@
             height: 38px;
             padding: 0 20px;
             border: 0;
-            background: #26222f;
+            background: #4F46E5;
             color: #fff;
             font: 700 13px/38px 'Roboto', system-ui, sans-serif;
             letter-spacing: .02em;
             text-transform: uppercase;
             cursor: pointer;
         }
-        .sr-filters button:hover { background: #3a3547; }
+        .sr-filters button:hover { background: #4338CA; }
 
         .sr-grid {
             display: grid;

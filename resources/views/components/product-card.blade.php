@@ -87,7 +87,7 @@
             <div class="pc-noimg">Tanpa Foto</div>
         @endif
 
-        @if ($tags->isNotEmpty())
+        @if (! $simple && $tags->isNotEmpty())
             <div class="pc-tags">
                 @foreach ($tags->take(2) as $tag)
                     <span class="{{ $tag->slug === 'presale' ? 'pc-flag is-presale' : ($tag->slug === 'limited' ? 'pc-flag is-limited' : ($tag->slug === 'new' ? 'pc-flag is-new' : 'pc-flag')) }}">

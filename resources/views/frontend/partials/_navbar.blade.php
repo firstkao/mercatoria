@@ -18,7 +18,7 @@
 
         {{-- Dropdown Game --}}
         <details class="group relative">
-            <summary class="flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium {{ request()->routeIs('catalog.game', 'catalog.category', 'catalog.all', 'product.show', 'search') ? 'text-[#4FC3F7]' : 'text-[#333]' }} transition-colors hover:text-[#4FC3F7]">
+            <summary class="flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium {{ request()->routeIs('catalog.game', 'catalog.category', 'catalog.all', 'product.show') ? 'text-[#4FC3F7]' : 'text-[#333]' }} transition-colors hover:text-[#4FC3F7]">
                 Game
                 <span class="text-[10px] transition-transform group-open:rotate-180">&#9662;</span>
             </summary>

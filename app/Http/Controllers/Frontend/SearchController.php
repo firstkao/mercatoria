@@ -11,6 +11,7 @@ use App\Models\Tag;
 use App\Services\Order\ShippingCalculatorService;
 use App\Services\Product\ProductSearchService;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 
 class SearchController extends Controller
@@ -30,7 +31,15 @@ class SearchController extends Controller
             'tag' => $request->query('tag'),
         ];
 
-        $results = $this->search->search($q, array_filter($filters), (int) setting('catalog_per_page', 30), $request);
+        $activeFilters = array_filter($filters);
+        $perPage = (int) setting('catalog_per_page', 30);
+
+        // Tanpa keyword & tanpa filter: jangan tampilkan semua produk.
+        $hasCriteria = trim($q) !== '' || $activeFilters !== [];
+
+        $results = $hasCriteria
+            ? $this->search->search($q, $activeFilters, $perPage, $request)
+            : new LengthAwarePaginator([], 0, $perPage, 1, ['path' => $request->url()]);
 
         $matchedVariants = collect($results->items())
             ->mapWithKeys(function (Product $product) use ($q) {
