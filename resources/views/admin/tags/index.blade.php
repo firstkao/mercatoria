@@ -43,16 +43,16 @@
                 <div>
                     <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Nama <span style="color:#DC2626;">*</span></label>
                     <input type="text" name="name" id="tag-name-input" required value="{{ old('name') }}" placeholder="cth: PRESALE"
-                           style="width:220px; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
+                           style="width:220px; height:40px; border:1px solid #E5E7EB; border-radius:8px; padding:0 12px; font-size:14px;">
                 </div>
 
                 <div>
                     <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Slug</label>
                     <input type="text" name="slug" id="tag-slug-input" value="{{ old('slug') }}" placeholder="presale"
-                           style="width:160px; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:13px; font-family:monospace;">
+                           style="width:180px; height:40px; border:1px solid #E5E7EB; border-radius:8px; padding:0 12px; font-size:13px; font-family:monospace;">
                 </div>
 
-                <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                <button type="submit" style="height:40px; padding:0 20px; display:inline-flex; align-items:center; background:#4F46E5; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
                     + Tambah
                 </button>
             </div>
@@ -91,8 +91,8 @@
                     <thead>
                         <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
                             <th style="padding:12px 16px; width:40px;"></th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Nama</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:200px;">Slug</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:30%;">Nama</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:28%;">Slug</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -103,11 +103,11 @@
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $tag->name }}" data-field="name" data-orig="{{ $tag->name }}"
-                                           style="width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                           style="width:100%; max-width:400px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $tag->slug }}" data-field="slug" data-orig="{{ $tag->slug }}" placeholder="slug"
-                                           style="width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
+                                           style="width:100%; max-width:300px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
                                 </td>
                             </tr>
                         @endforeach
