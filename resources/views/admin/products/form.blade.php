@@ -43,15 +43,7 @@
                     {{ $product->exists ? 'Perbarui informasi produk' : 'Isi data produk baru' }}
                 </p>
             </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-                <label for="input-status" style="font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase; letter-spacing:.04em;">Status</label>
-                <select name="status" id="input-status"
-                        style="border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; color:#111827; background:#fff;">
-                    <option value="published" @selected($currentStatus === 'published')>Published (Tayang)</option>
-                    <option value="draft" @selected($currentStatus === 'draft')>Draft (Draf)</option>
-                    <option value="hidden" @selected($currentStatus === 'hidden')>Hidden (Sembunyi)</option>
-                </select>
-            </div>
+            <input type="hidden" name="status" id="input-status" value="{{ $currentStatus }}">
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 @if ($product->exists && \Illuminate\Support\Facades\Route::has('office.products.preview'))
                     <a href="{{ route('office.products.preview', $product) }}" target="_blank"
@@ -67,6 +59,17 @@
                         style="background:#4F46E5; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
                     {{ $isPublished ? 'Perbarui' : 'Terbitkan' }}
                 </button>
+                @if ($product->exists)
+                    <button type="submit" form="form-duplicate" title="Salin produk ini"
+                            style="display:inline-flex; align-items:center; gap:6px; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 14px; border-radius:8px; font-size:14px; font-weight:500; cursor:pointer;">
+                        <i class="bi bi-files"></i> Salin
+                    </button>
+                    <button type="button" title="Hapus produk ini"
+                            onclick="if(confirm('Hapus permanen produk ini?')) document.getElementById('form-delete').submit()"
+                            style="display:inline-flex; align-items:center; gap:6px; border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; padding:8px 14px; border-radius:8px; font-size:14px; font-weight:500; cursor:pointer;">
+                        <i class="bi bi-trash"></i> Hapus
+                    </button>
+                @endif
             </div>
         </div>
 
@@ -527,33 +530,8 @@
             <aside>
                 <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
 
-                    <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6;">
-                        <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Status</p>
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <span style="display:inline-block; padding:4px 10px; border-radius:9999px; font-size:12px; font-weight:600; {{ $isPublished ? 'background:#ECFDF5; color:#047857;' : 'background:#F3F4F6; color:#6B7280;' }}">
-                                {{ $isPublished ? 'Terbit' : 'Draft' }}
-                            </span>
-                            @if ($product->exists)
-                                <span style="font-size:12px; color:#9CA3AF;">ID: {{ $product->id }}</span>
-                            @endif
-                        </div>
-                    </div>
 
-                    @if ($product->exists)
-                        <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6; background:#F9FAFB;">
-                            <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Aksi Lain</p>
-                            <div style="display:flex; flex-direction:column; gap:8px;">
-                                <button type="submit" form="form-duplicate"
-                                        style="border:1px solid #E5E7EB; background:#fff; padding:8px; border-radius:8px; font-size:13px; cursor:pointer;">
-                                    Duplikat Produk
-                                </button>
-                                <button type="button" onclick="if(confirm('Hapus permanen produk ini?')) document.getElementById('form-delete').submit()"
-                                        style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; padding:8px; border-radius:8px; font-size:13px; cursor:pointer;">
-                                    Hapus Permanen
-                                </button>
-                            </div>
-                        </div>
-                    @endif
+
 
                     <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6;">
                         <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Kategori</p>
