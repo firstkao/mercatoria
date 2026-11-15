@@ -41,9 +41,11 @@
             </div>
 
             <div>
-                <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Catatan Pembelian</label>
-                <input type="text" name="customer_note" maxlength="500"
-                       style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Catatan Pembeli</label>
+                <input type="text" name="customer_note" maxlength="500" readonly value="{{ old('customer_note') }}"
+                       placeholder="Catatan dari pembeli (hanya baca)"
+                       style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box; background:#F9FAFB; color:#6B7280; cursor:not-allowed;">
+                <p style="margin:6px 0 0; font-size:11px; color:#9CA3AF;">Catatan dari pembeli — tidak diedit admin.</p>
             </div>
 
             <div>
@@ -74,15 +76,15 @@
                 </thead>
                 <tbody id="inject-tbody">
                     @for ($i = 0; $i < 3; $i++)
-                        <tr style="border-bottom:1px solid #F3F4F6;">
+                        <tr data-inject-row style="border-bottom:1px solid #F3F4F6;">
                             <td style="padding:12px 16px;">
                                 <div style="display:flex; align-items:center; gap:8px;">
                                     <img src="" alt="" data-thumb="product-{{ $i }}" style="width:40px; height:40px; border-radius:6px; border:1px solid #E5E7EB; object-fit:cover; display:none;">
-                                    <select name="items[{{ $i }}][product_id]" data-select="product-{{ $i }}"
+                                    <select name="items[{{ $i }}][product_id]" data-select="product-{{ $i }}" data-role="product"
                                             style="flex:1; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px;">
-                                        <option value="">—</option>
+                                        <option value="">— pilih produk —</option>
                                         @foreach ($products as $product)
-                                            <option value="{{ $product->id }}" data-image="{{ $product->image_path ? \Illuminate\Support\Facades\Storage::url($product->image_path) : '' }}">{{ $product->name }}</option>
+                                            <option value="{{ $product->id }}" data-price="{{ $productPrices[$product->id] ?? 0 }}" data-image="{{ $product->image_path ? \Illuminate\Support\Facades\Storage::url($product->image_path) : '' }}">{{ $product->name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -90,14 +92,14 @@
                             <td style="padding:12px 16px;">
                                 <div style="display:flex; align-items:center; gap:8px;">
                                     <img src="" alt="" data-thumb="variant-{{ $i }}" style="width:40px; height:40px; border-radius:6px; border:1px solid #E5E7EB; object-fit:cover; display:none;">
-                                    <select name="items[{{ $i }}][variant_id]" data-select="variant-{{ $i }}"
+                                    <select name="items[{{ $i }}][variant_id]" data-select="variant-{{ $i }}" data-role="variant"
                                             style="flex:1; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px;">
                                         <option value="">— tanpa varian —</option>
                                         @foreach ($products as $product)
                                             @if ($product->variants->isNotEmpty())
                                                 <optgroup label="{{ $product->name }}">
                                                     @foreach ($product->variants as $variant)
-                                                        <option value="{{ $variant->id }}" data-image="{{ $variant->image_path ? \Illuminate\Support\Facades\Storage::url($variant->image_path) : ($product->image_path ? \Illuminate\Support\Facades\Storage::url($product->image_path) : '') }}">{{ $variant->name }}</option>
+                                                        <option value="{{ $variant->id }}" data-product="{{ $product->id }}" data-price="{{ $variantPrices[$variant->id] ?? 0 }}" data-image="{{ $variant->image_path ? \Illuminate\Support\Facades\Storage::url($variant->image_path) : ($product->image_path ? \Illuminate\Support\Facades\Storage::url($product->image_path) : '') }}">{{ $variant->name }}</option>
                                                     @endforeach
                                                 </optgroup>
                                             @endif
@@ -110,7 +112,7 @@
                                        style="width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; box-sizing:border-box;">
                             </td>
                             <td style="padding:12px 16px;">
-                                <input type="number" step="0.01" name="items[{{ $i }}][price]" min="0" placeholder="manual" data-price
+                                <input type="number" step="0.01" name="items[{{ $i }}][price]" min="0" placeholder="manual" data-price-input
                                        style="width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; box-sizing:border-box;">
                             </td>
                             <td style="padding:12px 16px; text-align:right;">
@@ -122,14 +124,39 @@
                         </tr>
                     @endfor
                 </tbody>
-                <tfoot>
-                    <tr style="background:#F9FAFB; border-top:2px solid #E5E7EB;">
-                        <td colspan="3" style="padding:12px 16px; text-align:right; font-size:13px; font-weight:600; color:#374151;">Total</td>
-                        <td style="padding:12px 16px; font-size:15px; font-weight:700; color:#111827;" id="inject-total">Rp 0</td>
-                        <td></td>
-                    </tr>
-                </tfoot>
             </table>
+        </div>
+
+        {{-- Catatan Admin --}}
+        <div style="margin-bottom:20px;">
+            <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Catatan Admin</label>
+            <textarea name="admin_note" rows="2" maxlength="2000" placeholder="Catatan internal admin (tidak dikirim ke pembeli)..."
+                      style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;"></textarea>
+        </div>
+
+        {{-- Ringkasan Biaya --}}
+        <div style="display:flex; justify-content:flex-end; margin-bottom:20px;">
+            <div style="width:380px; border:1px solid #E5E7EB; border-radius:12px; padding:16px; background:#F9FAFB;">
+                <div style="display:flex; justify-content:space-between; padding:6px 0; font-size:14px; color:#374151;">
+                    <span>Subtotal</span>
+                    <span id="inject-subtotal">Rp 0</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; font-size:14px; color:#374151;">
+                    <label for="inject-discount">Diskon (Rp)</label>
+                    <input type="number" name="discount_amount" id="inject-discount" min="0" value="0"
+                           style="width:140px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; text-align:right;">
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:10px 0; margin-top:4px; border-top:1px solid #E5E7EB; font-size:16px; font-weight:700; color:#111827;">
+                    <span>Total</span>
+                    <span id="inject-total">Rp 0</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; font-size:14px; color:#374151;">
+                    <label for="inject-refund">Dana Dikembalikan (Refund)</label>
+                    <input type="number" name="refund_amount" id="inject-refund" min="0" value="0"
+                           style="width:140px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; text-align:right;">
+                </div>
+                <p style="margin:2px 0 0; font-size:11px; color:#9CA3AF; text-align:right;">Isi hanya jika ada kelebihan bayar.</p>
+            </div>
         </div>
 
         <p style="margin:0 0 20px; font-size:12px; color:#9CA3AF;">Baris tanpa produk diabaikan. Harga yang diketik menjadi harga snapshot final (bisa diedit).</p>
@@ -185,52 +212,155 @@
         if (!e.target.closest('#user-combo')) results.style.display = 'none';
     });
 
-    document.querySelectorAll('select[data-select]').forEach(function (sel) {
-        var key = sel.getAttribute('data-select');
-        var img = document.querySelector('img[data-thumb="' + key + '"]');
+    function syncThumb(sel) {
+        var img = document.querySelector('img[data-thumb="' + sel.getAttribute('data-select') + '"]');
         if (!img) return;
-        function sync() {
-            var opt = sel.options[sel.selectedIndex];
-            var src = opt ? (opt.getAttribute('data-image') || '') : '';
-            if (src) { img.src = src; img.style.display = 'block'; }
-            else { img.removeAttribute('src'); img.style.display = 'none'; }
-        }
-        sel.addEventListener('change', sync);
-        sync();
+        var opt = sel.options[sel.selectedIndex];
+        var src = opt ? (opt.getAttribute('data-image') || '') : '';
+        if (src) { img.src = src; img.style.display = 'block'; }
+        else { img.removeAttribute('src'); img.style.display = 'none'; }
+    }
+
+    document.querySelectorAll('select[data-select]').forEach(function (sel) {
+        sel.addEventListener('change', function () { syncThumb(sel); });
+        syncThumb(sel);
     });
 
-    // Hapus baris + total real-time
+    // ── Dynamic item flow ──
     var tbody = document.getElementById('inject-tbody');
+    var subtotalEl = document.getElementById('inject-subtotal');
     var totalEl = document.getElementById('inject-total');
+    var discountEl = document.getElementById('inject-discount');
 
-    function injectRecalc() {
-        var total = 0;
-        tbody.querySelectorAll('tr').forEach(function (row) {
-            var qtyEl = row.querySelector('[data-qty]');
-            var priceEl = row.querySelector('[data-price]');
-            var qty = qtyEl ? (parseFloat(qtyEl.value) || 0) : 0;
-            var price = priceEl ? (parseFloat(priceEl.value) || 0) : 0;
-            total += qty * price;
+    function rowParts(row) {
+        return {
+            product: row.querySelector('[data-role="product"]'),
+            variant: row.querySelector('[data-role="variant"]'),
+            qty: row.querySelector('[data-qty]'),
+            price: row.querySelector('[data-price-input]')
+        };
+    }
+
+    // Varian hanya masuk akal untuk produk yang sedang dipilih → daftar opsi
+    // disaring ulang tiap ganti produk (produk lain = varian salah).
+    function variantTemplate(sel) {
+        if (!sel) return [];
+        return Array.prototype.map.call(sel.querySelectorAll('option[data-product]'), function (opt) {
+            return {
+                value: opt.value,
+                label: opt.textContent,
+                product: opt.getAttribute('data-product'),
+                price: opt.getAttribute('data-price') || '',
+                image: opt.getAttribute('data-image') || ''
+            };
         });
+    }
+
+    function rebuildVariants(row, tpl) {
+        var sel = rowParts(row).variant;
+        if (!sel) return;
+        var productId = rowParts(row).product.value;
+
+        sel.innerHTML = '';
+        var placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '— tanpa varian —';
+        sel.appendChild(placeholder);
+
+        tpl.forEach(function (o) {
+            if (!productId || o.product !== productId) return;
+            var opt = document.createElement('option');
+            opt.value = o.value;
+            opt.textContent = o.label;
+            if (o.price) opt.setAttribute('data-price', o.price);
+            if (o.image) opt.setAttribute('data-image', o.image);
+            sel.appendChild(opt);
+        });
+
+        syncThumb(sel);
+    }
+
+    function setDisabledStyle(el, disabled) {
+        if (!el) return;
+        el.style.background = disabled ? '#F9FAFB' : '#fff';
+        el.style.color = disabled ? '#9CA3AF' : '#111827';
+    }
+
+    function syncRow(row) {
+        var p = rowParts(row);
+        var hasProduct = p.product.value !== '';
+        [p.variant, p.qty, p.price].forEach(function (el) {
+            if (!el) return;
+            el.disabled = !hasProduct;
+            setDisabledStyle(el, !hasProduct);
+        });
+        row.style.opacity = hasProduct ? '1' : '0.55';
+        if (!hasProduct) {
+            if (p.variant) p.variant.value = '';
+            if (p.qty) p.qty.value = 1;
+            if (p.price) p.price.value = '';
+        }
+    }
+
+    function recalc() {
+        var subtotal = 0;
+        tbody.querySelectorAll('[data-inject-row]').forEach(function (row) {
+            var p = rowParts(row);
+            if (!p.product.value) return;
+            var qty = parseFloat(p.qty.value) || 0;
+            var price = parseFloat(p.price.value) || 0;
+            subtotal += qty * price;
+        });
+        var discount = parseFloat(discountEl.value) || 0;
+        if (discount > subtotal) discount = subtotal;
+        var total = subtotal - discount;
+        if (subtotalEl) subtotalEl.textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
         if (totalEl) totalEl.textContent = 'Rp ' + total.toLocaleString('id-ID');
     }
+
+    tbody.querySelectorAll('[data-inject-row]').forEach(function (row) {
+        var p = rowParts(row);
+        var tpl = variantTemplate(p.variant);
+
+        if (p.product) {
+            p.product.addEventListener('change', function () {
+                rebuildVariants(row, tpl);
+                if (this.value) {
+                    var opt = this.options[this.selectedIndex];
+                    if (p.qty) p.qty.value = 1;
+                    if (p.price) p.price.value = opt.getAttribute('data-price') || '';
+                }
+                syncRow(row);
+                recalc();
+            });
+        }
+        if (p.variant) {
+            p.variant.addEventListener('change', function () {
+                var opt = this.options[this.selectedIndex];
+                var dp = opt ? (opt.getAttribute('data-price') || '') : '';
+                if (dp && p.price) p.price.value = dp;
+                recalc();
+            });
+        }
+        if (p.qty) p.qty.addEventListener('input', recalc);
+        if (p.price) p.price.addEventListener('input', recalc);
+        syncRow(row);
+    });
+
+    if (discountEl) discountEl.addEventListener('input', recalc);
 
     tbody.addEventListener('click', function (e) {
         var btn = e.target.closest('.inject-del');
         if (!btn) return;
-        if (tbody.querySelectorAll('tr').length <= 1) {
+        if (tbody.querySelectorAll('[data-inject-row]').length <= 1) {
             alert('Minimal harus ada 1 baris item.');
             return;
         }
-        btn.closest('tr').remove();
-        injectRecalc();
+        btn.closest('[data-inject-row]').remove();
+        recalc();
     });
 
-    tbody.addEventListener('input', function (e) {
-        if (e.target.matches('[data-qty], [data-price]')) injectRecalc();
-    });
-
-    injectRecalc();
+    recalc();
 })();
 </script>
 @endsection

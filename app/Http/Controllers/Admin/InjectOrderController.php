@@ -9,7 +9,9 @@ use App\Models\OrderItem;
 use App\Models\OrderItemSnapshot;
 use App\Models\OrderStatus;
 use App\Models\Product;
+use App\Models\Refund;
 use App\Models\User;
+use App\Services\Order\ShippingCalculatorService;
 use App\Services\Order\SnapshotImageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,9 +27,26 @@ class InjectOrderController extends Controller
      */
     public function index(): View
     {
+        $products = Product::with('variants')->where('is_active', true)->orderBy('name')->get();
+
+        // Harga tayang final (Rp) untuk AUTO-FILL kolom harga — price_rmb bukan rupiah.
+        $shipping = app(ShippingCalculatorService::class);
+        $productPrices = [];
+        $variantPrices = [];
+
+        foreach ($products as $product) {
+            $productPrices[$product->id] = (float) $shipping->calculateItemShipping($product)['final_price_bersih'];
+
+            foreach ($product->variants as $variant) {
+                $variantPrices[$variant->id] = (float) $shipping->calculateItemShipping($product, $variant)['final_price_bersih'];
+            }
+        }
+
         return view('admin.orders.inject', [
             'users' => User::orderBy('name')->get(['id', 'name', 'email', 'no_hp']),
-            'products' => Product::with('variants')->where('is_active', true)->orderBy('name')->get(),
+            'products' => $products,
+            'productPrices' => $productPrices,
+            'variantPrices' => $variantPrices,
             'statuses' => array_keys(OrderStatus::transitions()),
         ]);
     }
@@ -51,6 +70,9 @@ class InjectOrderController extends Controller
             // PRD 48.2: tanggal order historis (boleh kosong → waktu sekarang).
             'tanggal_order' => ['nullable', 'date', 'before_or_equal:now'],
             'customer_note' => ['nullable', 'string', 'max:'.setting('customer_note_max_chars', 500)],
+            'admin_note' => ['nullable', 'string', 'max:2000'],
+            'discount_amount' => ['nullable', 'numeric', 'min:0'],
+            'refund_amount' => ['nullable', 'numeric', 'min:0'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
             'items.*.variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
@@ -59,13 +81,17 @@ class InjectOrderController extends Controller
         ]);
 
         $user = User::findOrFail($data['user_id']);
+        $adminId = $request->user()->id;
 
-        $order = DB::transaction(function () use ($data, $user) {
+        $order = DB::transaction(function () use ($data, $user, $adminId) {
             $subtotal = 0.0;
 
             foreach ($data['items'] as $item) {
                 $subtotal += (float) $item['price'] * (int) $item['qty'];
             }
+
+            $discount = min((float) ($data['discount_amount'] ?? 0), $subtotal);
+            $total = max(0, $subtotal - $discount);
 
             // Status ditulis LANGSUNG tanpa OrderStatusService —
             // GUARD: order inject = catatan historis, tanpa efek samping
@@ -78,11 +104,12 @@ class InjectOrderController extends Controller
                 'platform' => 'toco',
                 'payment_method' => 'bca',
                 'subtotal' => $subtotal,
-                'discount_amount' => 0,
-                'total' => $subtotal,
+                'discount_amount' => $discount,
+                'total' => $total,
                 'fee_qris' => 0,
-                'tagihan_web' => $subtotal,
+                'tagihan_web' => $total,
                 'customer_note' => $data['customer_note'] ?? null,
+                'admin_note' => $data['admin_note'] ?? null,
             ]);
 
             // PRD 48.2: tanggal order historis ditulis langsung ke timestamps.
@@ -131,6 +158,21 @@ class InjectOrderController extends Controller
                     'ongkir_btm_jkt_idr' => 0,
                     'ongkir_total_idr' => 0,
                     'snapshot_at' => now(),
+                ]);
+            }
+
+            $refundAmount = (float) ($data['refund_amount'] ?? 0);
+            if ($refundAmount > 0) {
+                Refund::create([
+                    'order_id' => $order->id,
+                    'type' => $refundAmount >= $total ? Refund::TYPE_FULL : Refund::TYPE_PARTIAL,
+                    'method' => 'manual',
+                    'amount' => $refundAmount,
+                    'reason' => 'Kelebihan bayar (inject order lama)',
+                    'status' => Refund::STATUS_COMPLETED,
+                    'requested_by' => $adminId,
+                    'handled_by' => $adminId,
+                    'completed_at' => now(),
                 ]);
             }
 
