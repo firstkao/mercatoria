@@ -1,31 +1,39 @@
 @extends('admin.layouts.admin')
 
-@section('title', 'Input Order Lama')
+@section('title', 'Input Order')
 
 @section('content')
-    <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-ink/45">Transaksi</p>
-    <h1 class="mt-2 font-display text-[1.5rem] font-semibold text-ink">Input Order Lama (Inject)</h1>
-    <p class="mt-1 text-sm text-ink/55">PRD 22.7 — harga snapshot bisa diedit manual, status bebas, tanpa bukti bayar.</p>
+<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
 
-    <form method="POST" action="{{ route('office.orders.inject.store') }}" class="mt-4 space-y-4 rounded-xl border border-rule bg-white p-6">
+    {{-- Header --}}
+    <div style="margin-bottom:24px;">
+        <h1 style="margin:0; font-size:24px; font-weight:700; color:#111827;">Input Order</h1>
+        <p style="margin:4px 0 0; font-size:14px; color:#6B7280;">Harga snapshot bisa diedit manual, status bebas, tanpa bukti bayar.</p>
+    </div>
+
+    <form method="POST" action="{{ route('office.orders.inject.store') }}"
+          style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         @csrf
 
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-bottom:24px;">
             <div>
-                <label class="block text-sm font-medium text-ink" for="user-search">User <span class="text-danger">*</span></label>
-                <div class="relative mt-1" id="user-combo">
+                <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">User <span style="color:#DC2626;">*</span></label>
+                <div style="position:relative;" id="user-combo">
                     <input type="text" id="user-search" placeholder="Ketik nama / email / HP untuk cari..." autocomplete="off"
-                           class="w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink">
+                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                     <input type="hidden" name="user_id" id="user-id" required>
-                    <div id="user-results" class="absolute left-0 top-full z-20 mt-1 hidden max-h-60 w-full overflow-y-auto rounded-lg border border-rule bg-white shadow-sm"></div>
-                    <p id="user-selected" class="mt-1 text-xs text-ink/45">Belum ada user terpilih.</p>
+                    <div id="user-results" style="position:absolute; left:0; top:100%; z-index:20; margin-top:4px; display:none; max-height:240px; width:100%; overflow-y:auto; background:#fff; border:1px solid #E5E7EB; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.1);"></div>
+                    <p id="user-selected" style="margin:6px 0 0; font-size:12px; color:#6B7280;">Belum ada user terpilih.</p>
                 </div>
-                <a href="{{ route('office.users.create') }}" class="mt-1 inline-block text-xs text-link underline decoration-link/35 underline-offset-4">+ User Baru</a>
+                <a href="{{ route('office.users.create') }}" 
+                   style="display:inline-flex; align-items:center; gap:4px; margin-top:8px; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:500; text-decoration:none;">
+                    + User Baru
+                </a>
             </div>
 
             <div>
-                <label class="block text-sm font-medium text-ink">Status Tujuan <span class="text-danger">*</span></label>
-                <select name="status" required class="mt-1 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink">
+                <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Status Tujuan <span style="color:#DC2626;">*</span></label>
+                <select name="status" required style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff; box-sizing:border-box;">
                     @foreach ($statuses as $status)
                         <option value="{{ $status }}">{{ ucwords(str_replace('_', ' ', $status)) }}</option>
                     @endforeach
@@ -33,39 +41,45 @@
             </div>
 
             <div>
-                <label class="block text-sm font-medium text-ink">Catatan Pembelian</label>
-                <input type="text" name="customer_note" maxlength="500" class="mt-1 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink">
+                <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Catatan Pembelian</label>
+                <input type="text" name="customer_note" maxlength="500"
+                       style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
             </div>
 
             <div>
-                <label class="block text-sm font-medium text-ink">Tanggal Order</label>
+                <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Tanggal Order</label>
                 <input type="date" name="tanggal_order" max="{{ now()->format('Y-m-d') }}"
-                       class="mt-1 w-full rounded-lg border border-rule px-5 py-4 text-sm text-ink">
-                <p class="mt-1 text-xs text-ink/40">Opsional. Masa lalu. Kosong = pakai waktu sekarang.</p>
+                       style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
             </div>
         </div>
 
-        <div class="flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-ink">Item Pesanan</h2>
-            <a href="{{ route('office.products.create') }}" class="text-xs text-link underline decoration-link/35 underline-offset-4">+ Produk Baru</a>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h2 style="margin:0; font-size:16px; font-weight:600; color:#111827;">Item Pesanan</h2>
+            <a href="{{ route('office.products.create') }}" 
+               style="display:inline-flex; align-items:center; gap:4px; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:500; text-decoration:none;">
+                + Produk Baru
+            </a>
         </div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-                <thead class="border-b border-rule text-left font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">
-                    <tr>
-                        <th class="px-2 py-2" style="width:38%">Produk</th>
-                        <th class="px-2 py-2" style="width:26%">Varian</th>
-                        <th class="px-2 py-2" style="width:12%">Qty</th>
-                        <th class="px-2 py-2" style="width:24%">Harga Snapshot (Rp)</th>
+
+        <div style="overflow-x:auto; margin-bottom:16px;">
+            <table style="width:100%; font-size:14px; border-collapse:collapse;">
+                <thead>
+                    <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:34%;">Produk</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:24%;">Varian</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:10%;">Qty</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:22%;">Harga Snapshot (Rp)</th>
+                        <th style="padding:12px 16px; width:48px;"></th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="inject-tbody">
                     @for ($i = 0; $i < 3; $i++)
-                        <tr class="border-b border-rule/50">
-                            <td class="px-2 py-2">
-                                <div class="flex items-center gap-2">
-                                    <img src="" alt="" data-thumb="product-{{ $i }}" class="h-10 w-10 shrink-0 rounded border border-rule object-cover" style="display:none">
-                                    <select name="items[{{ $i }}][product_id]" data-select="product-{{ $i }}" class="w-full rounded-lg border border-rule px-2 py-1.5 text-sm text-ink">
+                        <tr style="border-bottom:1px solid #F3F4F6;">
+                            <td style="padding:12px 16px;">
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <img src="" alt="" data-thumb="product-{{ $i }}" style="width:40px; height:40px; border-radius:6px; border:1px solid #E5E7EB; object-fit:cover; display:none;">
+                                    <select name="items[{{ $i }}][product_id]" data-select="product-{{ $i }}"
+                                            style="flex:1; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px;">
                                         <option value="">—</option>
                                         @foreach ($products as $product)
                                             <option value="{{ $product->id }}" data-image="{{ $product->image_path ? \Illuminate\Support\Facades\Storage::url($product->image_path) : '' }}">{{ $product->name }}</option>
@@ -73,10 +87,11 @@
                                     </select>
                                 </div>
                             </td>
-                            <td class="px-2 py-2">
-                                <div class="flex items-center gap-2">
-                                    <img src="" alt="" data-thumb="variant-{{ $i }}" class="h-10 w-10 shrink-0 rounded border border-rule object-cover" style="display:none">
-                                    <select name="items[{{ $i }}][variant_id]" data-select="variant-{{ $i }}" class="w-full rounded-lg border border-rule px-2 py-1.5 text-sm text-ink">
+                            <td style="padding:12px 16px;">
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <img src="" alt="" data-thumb="variant-{{ $i }}" style="width:40px; height:40px; border-radius:6px; border:1px solid #E5E7EB; object-fit:cover; display:none;">
+                                    <select name="items[{{ $i }}][variant_id]" data-select="variant-{{ $i }}"
+                                            style="flex:1; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px;">
                                         <option value="">— tanpa varian —</option>
                                         @foreach ($products as $product)
                                             @if ($product->variants->isNotEmpty())
@@ -90,86 +105,132 @@
                                     </select>
                                 </div>
                             </td>
-                            <td class="px-2 py-2">
-                                <input type="number" name="items[{{ $i }}][qty]" min="1" value="1"
-                                       class="w-full rounded-lg border border-rule px-2 py-1.5 text-sm text-ink">
+                            <td style="padding:12px 16px;">
+                                <input type="number" name="items[{{ $i }}][qty]" min="1" value="1" data-qty
+                                       style="width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; box-sizing:border-box;">
                             </td>
-                            <td class="px-2 py-2">
-                                <input type="number" step="0.01" name="items[{{ $i }}][price]" min="0" placeholder="manual"
-                                       class="w-full rounded-lg border border-rule px-2 py-1.5 text-sm text-ink">
+                            <td style="padding:12px 16px;">
+                                <input type="number" step="0.01" name="items[{{ $i }}][price]" min="0" placeholder="manual" data-price
+                                       style="width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; box-sizing:border-box;">
+                            </td>
+                            <td style="padding:12px 16px; text-align:right;">
+                                <button type="button" class="inject-del" title="Hapus baris"
+                                        style="display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border:1px solid #FEE2E2; background:#fff; border-radius:8px; color:#DC2626; cursor:pointer;">
+                                    <i class="bi bi-trash"></i>
+                                </button>
                             </td>
                         </tr>
                     @endfor
                 </tbody>
+                <tfoot>
+                    <tr style="background:#F9FAFB; border-top:2px solid #E5E7EB;">
+                        <td colspan="3" style="padding:12px 16px; text-align:right; font-size:13px; font-weight:600; color:#374151;">Total</td>
+                        <td style="padding:12px 16px; font-size:15px; font-weight:700; color:#111827;" id="inject-total">Rp 0</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
             </table>
         </div>
 
-        <p class="text-xs text-ink/40">Baris tanpa produk diabaikan. Harga yang diketik menjadi harga snapshot final (bisa diedit).</p>
+        <p style="margin:0 0 20px; font-size:12px; color:#9CA3AF;">Baris tanpa produk diabaikan. Harga yang diketik menjadi harga snapshot final (bisa diedit).</p>
 
-        <button type="submit" class="rounded-lg bg-black px-6 py-2.5 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">
-            SIMPAN ORDER LAMA
+        <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:10px 24px; font-size:14px; font-weight:600; cursor:pointer;">
+            Simpan Order Lama
         </button>
     </form>
 
-    @php
-        $userList = [];
-        foreach ($users as $u) {
-            $userList[] = ['id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'no_hp' => $u->no_hp];
+</div>
+
+@php
+    $userList = [];
+    foreach ($users as $u) {
+        $userList[] = ['id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'no_hp' => $u->no_hp];
+    }
+@endphp
+<script>
+(function () {
+    var users = {!! json_encode($userList) !!};
+    var search = document.getElementById('user-search');
+    var results = document.getElementById('user-results');
+    var hidden = document.getElementById('user-id');
+    var picked = document.getElementById('user-selected');
+
+    search.addEventListener('input', function () {
+        var q = this.value.trim().toLowerCase();
+        if (q.length < 1) { results.style.display = 'none'; return; }
+        var matches = users.filter(function (u) {
+            return (u.name && u.name.toLowerCase().indexOf(q) !== -1)
+                || (u.email && u.email.toLowerCase().indexOf(q) !== -1)
+                || (u.no_hp && u.no_hp.indexOf(q) !== -1);
+        }).slice(0, 20);
+        var html = matches.map(function (u) {
+            var label = u.name + ' · ' + u.email + (u.no_hp ? ' · ' + u.no_hp : '');
+            return '<button type="button" style="display:block; width:100%; padding:8px 12px; text-align:left; font-size:13px; background:none; border:none; cursor:pointer;" data-id="' + u.id + '" data-label="' + label.replace(/"/g, '&quot;') + '" onmouseover="this.style.background=\'#F9FAFB\'" onmouseout="this.style.background=\'none\'">' + label + '</button>';
+        }).join('');
+        results.innerHTML = html || '<p style="padding:8px 12px; font-size:13px; color:#6B7280;">Tidak ditemukan.</p>';
+        results.style.display = 'block';
+    });
+
+    results.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-id]');
+        if (!btn) return;
+        hidden.value = btn.getAttribute('data-id');
+        search.value = btn.getAttribute('data-label');
+        picked.textContent = 'Terpilih: ' + btn.getAttribute('data-label');
+        picked.style.color = '#047857';
+        results.style.display = 'none';
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('#user-combo')) results.style.display = 'none';
+    });
+
+    document.querySelectorAll('select[data-select]').forEach(function (sel) {
+        var key = sel.getAttribute('data-select');
+        var img = document.querySelector('img[data-thumb="' + key + '"]');
+        if (!img) return;
+        function sync() {
+            var opt = sel.options[sel.selectedIndex];
+            var src = opt ? (opt.getAttribute('data-image') || '') : '';
+            if (src) { img.src = src; img.style.display = 'block'; }
+            else { img.removeAttribute('src'); img.style.display = 'none'; }
         }
-    @endphp
-    <script>
-        (function () {
-            // Searchable user dropdown
-            var users = {!! json_encode($userList) !!};
-            var search = document.getElementById('user-search');
-            var results = document.getElementById('user-results');
-            var hidden = document.getElementById('user-id');
-            var picked = document.getElementById('user-selected');
+        sel.addEventListener('change', sync);
+        sync();
+    });
 
-            search.addEventListener('input', function () {
-                var q = this.value.trim().toLowerCase();
-                if (q.length < 1) { results.classList.add('hidden'); return; }
-                var matches = users.filter(function (u) {
-                    return (u.name && u.name.toLowerCase().indexOf(q) !== -1)
-                        || (u.email && u.email.toLowerCase().indexOf(q) !== -1)
-                        || (u.no_hp && u.no_hp.indexOf(q) !== -1);
-                }).slice(0, 20);
-                var html = matches.map(function (u) {
-                    var label = u.name + ' · ' + u.email + (u.no_hp ? ' · ' + u.no_hp : '');
-                    return '<button type="button" class="block w-full px-5 py-4 text-left text-sm text-ink hover:bg-paper" data-id="' + u.id + '" data-label="' + label.replace(/"/g, '&quot;') + '">' + label + '</button>';
-                }).join('');
-                results.innerHTML = html || '<p class="px-5 py-4 text-sm text-ink/45">Tidak ditemukan.</p>';
-                results.classList.remove('hidden');
-            });
+    // Hapus baris + total real-time
+    var tbody = document.getElementById('inject-tbody');
+    var totalEl = document.getElementById('inject-total');
 
-            results.addEventListener('click', function (e) {
-                var btn = e.target.closest('[data-id]');
-                if (!btn) return;
-                hidden.value = btn.getAttribute('data-id');
-                search.value = btn.getAttribute('data-label');
-                picked.textContent = 'Terpilih: ' + btn.getAttribute('data-label');
-                picked.className = 'mt-1 text-xs text-[#43A047]';
-                results.classList.add('hidden');
-            });
+    function injectRecalc() {
+        var total = 0;
+        tbody.querySelectorAll('tr').forEach(function (row) {
+            var qtyEl = row.querySelector('[data-qty]');
+            var priceEl = row.querySelector('[data-price]');
+            var qty = qtyEl ? (parseFloat(qtyEl.value) || 0) : 0;
+            var price = priceEl ? (parseFloat(priceEl.value) || 0) : 0;
+            total += qty * price;
+        });
+        if (totalEl) totalEl.textContent = 'Rp ' + total.toLocaleString('id-ID');
+    }
 
-            document.addEventListener('click', function (e) {
-                if (!e.target.closest('#user-combo')) results.classList.add('hidden');
-            });
+    tbody.addEventListener('click', function (e) {
+        var btn = e.target.closest('.inject-del');
+        if (!btn) return;
+        if (tbody.querySelectorAll('tr').length <= 1) {
+            alert('Minimal harus ada 1 baris item.');
+            return;
+        }
+        btn.closest('tr').remove();
+        injectRecalc();
+    });
 
-            // Thumbnail preview for product/variant selects
-            document.querySelectorAll('select[data-select]').forEach(function (sel) {
-                var key = sel.getAttribute('data-select');
-                var img = document.querySelector('img[data-thumb="' + key + '"]');
-                if (!img) return;
-                function sync() {
-                    var opt = sel.options[sel.selectedIndex];
-                    var src = opt ? (opt.getAttribute('data-image') || '') : '';
-                    if (src) { img.src = src; img.style.display = ''; }
-                    else { img.removeAttribute('src'); img.style.display = 'none'; }
-                }
-                sel.addEventListener('change', sync);
-                sync();
-            });
-        })();
-    </script>
+    tbody.addEventListener('input', function (e) {
+        if (e.target.matches('[data-qty], [data-price]')) injectRecalc();
+    });
+
+    injectRecalc();
+})();
+</script>
 @endsection
