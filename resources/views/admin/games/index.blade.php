@@ -3,6 +3,16 @@
 @section('title', 'Game')
 
 @section('content')
+    <style>
+        .gm-switch { position:relative; display:inline-flex; width:40px; height:22px; vertical-align:middle; }
+        .gm-switch input { position:absolute; opacity:0; width:0; height:0; }
+        .gm-slider { position:absolute; inset:0; background:#E5E7EB; border-radius:9999px; transition:background .2s; cursor:pointer; }
+        .gm-slider::before { content:''; position:absolute; height:18px; width:18px; left:2px; top:2px; background:#fff; border-radius:50%;
+                             box-shadow:0 1px 2px rgba(0,0,0,.2); transition:transform .2s; }
+        .gm-switch input:checked + .gm-slider { background:#4F46E5; }
+        .gm-switch input:checked + .gm-slider::before { transform:translateX(18px); }
+        .gm-switch input:focus-visible + .gm-slider { outline:2px solid #4338CA; outline-offset:2px; }
+    </style>
 @php
     $stats = [
         'total' => $games->count(),
@@ -172,15 +182,15 @@
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $game->name }}" data-field="name" data-orig="{{ $game->name }}"
-                                           style="width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                           style="width:100%; min-width:150px; max-width:240px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $game->slug }}" data-field="slug" data-orig="{{ $game->slug }}"
-                                           style="width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
+                                           style="width:100%; min-width:130px; max-width:200px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <select data-field="default_store_id" data-orig="{{ $game->default_store_id }}"
-                                            style="width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px;">
+                                            style="width:100%; min-width:170px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px;">
                                         <option value="">—</option>
                                         @foreach ($stores as $store)
                                             <option value="{{ $store->id }}" @selected($game->default_store_id == $store->id)>{{ $store->name }}</option>
@@ -189,7 +199,7 @@
                                 </td>
                                 <td style="padding:12px 16px; position:relative;">
                                     <details class="dev-dropdown" data-orig-devs="{{ $game->developers->pluck('id')->implode(',') }}">
-                                        <summary style="cursor:pointer; list-style:none; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; display:flex; justify-content:space-between; align-items:center;">
+                                        <summary style="cursor:pointer; list-style:none; min-width:190px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
                                             <span class="dev-badges" style="display:flex; gap:4px; flex-wrap:wrap;">
                                                 @forelse ($game->developers as $dev)
                                                     <span style="background:#F3F4F6; color:#374151; font-size:11px; padding:2px 8px; border-radius:9999px;">{{ $dev->name }}</span>
@@ -212,8 +222,12 @@
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <div style="display:flex; align-items:center; gap:8px;">
-                                        <div class="game-row-preview" style="width:28px; height:28px; border-radius:6px; overflow:hidden; border:1px solid #E5E7EB; background:#F9FAFB; display:flex; align-items:center; justify-content:center;">
-                                            <i class="bi bi-image" style="color:#9CA3AF; font-size:12px;"></i>
+                                        <div class="game-row-preview" style="width:32px; height:32px; border-radius:8px; overflow:hidden; border:1px solid #E5E7EB; background:#F9FAFB; display:flex; align-items:center; justify-content:center;">
+                                            @if ($game->logo_path)
+                                                <img src="{{ \Illuminate\Support\Facades\Storage::url($game->logo_path) }}" alt="" style="width:100%; height:100%; object-fit:cover;">
+                                            @else
+                                                <i class="bi bi-image" style="color:#9CA3AF; font-size:12px;"></i>
+                                            @endif
                                         </div>
                                         <label style="display:inline-flex; align-items:center; gap:4px; border:1px solid #E5E7EB; background:#fff; padding:4px 8px; border-radius:6px; font-size:11px; color:#6B7280; cursor:pointer;">
                                             <i class="bi bi-cloud-arrow-up"></i>
@@ -223,8 +237,10 @@
                                     </div>
                                 </td>
                                 <td style="padding:12px 16px; text-align:center;">
-                                    <input type="checkbox" data-field="is_active" data-orig="{{ $game->is_active ? '1' : '0' }}"
-                                           @checked($game->is_active) style="accent-color:#4F46E5; width:16px; height:16px;">
+                                    <label class="gm-switch" title="Aktif / Nonaktif">
+                                        <input type="checkbox" data-field="is_active" data-orig="{{ $game->is_active ? '1' : '0' }}" @checked($game->is_active)>
+                                        <span class="gm-slider"></span>
+                                    </label>
                                 </td>
                             </tr>
                         @endforeach
