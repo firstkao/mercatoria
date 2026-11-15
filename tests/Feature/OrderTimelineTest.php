@@ -192,7 +192,7 @@ test('timeline render admin: campuran lama + event + status baru', function () {
     fwrite(STDOUT, "\n===ADMIN-TIMELINE-HTML===\n".str_replace('><', ">\n<", $m[0] ?? 'NOT FOUND')."\n===END===\n");
 });
 
-test('component timeline row variant admin: :is-last -> bg-ink + text-sm', function () {
+test('component timeline row variant admin: :is-last -> bg-ink + text-[15px]', function () {
     $order = Order::factory()->create(['status' => 'menunggu_pembayaran']);
     $log = OrderStatusLog::create([
         'order_id' => $order->id, 'kind' => 'status', 'status' => 'ditahan',
@@ -202,7 +202,7 @@ test('component timeline row variant admin: :is-last -> bg-ink + text-sm', funct
     $html = Blade::render('<x-order-timeline-row :log="$log" variant="admin" :is-last="true" />', ['log' => $log]);
 
     expect($html)->toContain('bg-ink')
-        ->and($html)->toContain('text-sm')
+        ->and($html)->toContain('text-[15px]')
         ->and($html)->toContain('Menunggu Verifikasi Admin')
         ->and($html)->not->toContain('od-dot');
 });
@@ -315,7 +315,7 @@ test('component frontend non-last: dot tanpa is-on', function () {
     expect($html)->toContain('od-dot')->and($html)->not->toContain('is-on');
 });
 
-test('component admin non-last: text-ink/75 bukan font-semibold', function () {
+test('component admin non-last: text-gray-700 bukan font-semibold', function () {
     $order = Order::factory()->create(['status' => 'menunggu_pembayaran']);
     $log = OrderStatusLog::create([
         'order_id' => $order->id, 'kind' => 'status', 'status' => 'ditahan',
@@ -324,7 +324,7 @@ test('component admin non-last: text-ink/75 bukan font-semibold', function () {
 
     $html = Blade::render('<x-order-timeline-row :log="$log" variant="admin" :is-last="false" />', ['log' => $log]);
 
-    expect($html)->toContain('text-ink/75')->and($html)->not->toContain('font-semibold');
+    expect($html)->toContain('text-gray-700')->and($html)->not->toContain('font-semibold');
 });
 
 test('component event row: note tidak tampil', function () {

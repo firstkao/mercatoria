@@ -17,7 +17,9 @@
             </p>
             <div class="mt-2 flex flex-wrap items-center gap-2">
                 <x-order-status-badge :status="$order->status" size="lg" />
-                <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-ink/50">{{ strtoupper($order->scheme) }} · {{ strtoupper($order->payment_method) }} · {{ ucfirst($order->platform) }}</span>
+                <span class="rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-gray-600">{{ strtoupper($order->scheme) }}</span>
+                <span class="rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-gray-600">{{ strtoupper($order->payment_method) }}</span>
+                <span class="rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-gray-600">{{ ucfirst($order->platform) }}</span>
             </div>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -136,19 +138,19 @@
                               placeholder="Pesan untuk customer (maks 1000 karakter)..."
                               class="w-full rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink">{{ old('note_to_customer', $order->note_to_customer) }}</textarea>
                     @error('note_to_customer')<p class="mt-1 text-sm text-danger">{{ $message }}</p>@enderror
-                    <button class="mt-2 rounded-lg bg-black px-4 py-2 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">Kirim Pesan</button>
+                    <button class="mt-2 rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-[#4338CA]">Kirim Pesan</button>
                 </form>
             </div>
 
             {{-- Refund --}}
-            <div class="rounded-xl border border-rule bg-white p-4">
+            <div class="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-sm">
                 <h2 class="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink">Refund</h2>
 
                 @php($refunds = \App\Models\Refund::where('order_id', $order->id)->latest()->get())
                 @if ($refunds->isNotEmpty())
                     <div class="mt-2 space-y-2">
                         @foreach ($refunds as $refund)
-                            <div class="rounded-lg border border-rule px-5 py-4">
+                            <div class="rounded-lg border border-[#E5E7EB] px-3 py-2">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div>
                                         <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-ink/55">{{ strtoupper($refund->status) }}</span>
@@ -179,7 +181,7 @@
                 @endif
 
                 @if (\Illuminate\Support\Facades\Route::has('office.orders.refund'))
-                    <form method="POST" action="{{ route('office.orders.refund', $order->no_order) }}" class="mt-3 rounded-xl border border-[#E5E7EB] bg-white p-4" onsubmit="return confirm('Proses refund untuk order {{ $order->no_order }}?')">
+                    <form method="POST" action="{{ route('office.orders.refund', $order->no_order) }}" class="mt-3 border-t border-[#E5E7EB] pt-3" onsubmit="return confirm('Proses refund untuk order {{ $order->no_order }}?')">
                         @csrf
                         <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/70">Refund</p>
                         <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -233,14 +235,14 @@
                                     <td class="py-1.5"><x-order-status-badge :status="$payment->status === 'verified' ? 'selesai' : ($payment->status === 'rejected' ? 'pembayaran_gagal' : 'menunggu_pembayaran')" /></td>
                                     <td class="py-1.5">
                                         @if ($payment->status === 'pending')
-                                            <form method="POST" action="{{ route('office.payments.verify', [$order->no_order, $payment->id]) }}" class="inline">
+                                            <form method="POST" action="{{ route('office.payments.verify', [$order->no_order, $payment->id]) }}" class="inline" onsubmit="return confirm('Verifikasi pembayaran ini?')">
                                                 @csrf
-                                                <button class="text-[#43A047] hover:underline">Verifikasi</button>
+                                                <button class="rounded-lg border border-[#16A34A]/40 px-3 py-1 text-xs font-semibold text-[#16A34A] transition-colors hover:border-[#16A34A] hover:bg-[#16A34A]/5">Verifikasi</button>
                                             </form>
-                                            <form method="POST" action="{{ route('office.payments.reject', [$order->no_order, $payment->id]) }}" class="ml-2 inline">
+                                            <form method="POST" action="{{ route('office.payments.reject', [$order->no_order, $payment->id]) }}" class="ml-2 inline-flex items-center gap-1" onsubmit="return confirm('Yakin ingin menolak pembayaran ini?')">
                                                 @csrf
-                                                <input type="text" name="reason" placeholder="Alasan tolak" required maxlength="500" class="h-7 rounded border border-rule px-2 text-xs">
-                                                <button class="text-danger hover:underline">Tolak</button>
+                                                <input type="text" name="reason" placeholder="Alasan tolak" required maxlength="500" class="h-8 rounded-lg border border-[#E5E7EB] px-2 text-xs">
+                                                <button class="rounded-lg border border-danger/40 px-3 py-1 text-xs font-semibold text-danger transition-colors hover:border-danger hover:bg-danger/5">Tolak</button>
                                             </form>
                                         @endif
                                     </td>
@@ -308,7 +310,7 @@
                     </select>
                     <input type="text" name="note" placeholder="Alasan (opsional)" maxlength="255"
                            class="w-full rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink">
-                    <button class="w-full rounded-lg bg-black py-2 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">Simpan</button>
+                    <button class="w-full rounded-lg bg-[#4F46E5] py-2 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-[#4338CA]">Simpan</button>
                 </form>
             </div>
 
@@ -324,14 +326,15 @@
             </div>
 
             {{-- Denda & Hangus --}}
-            <div class="rounded-xl border border-rule bg-white p-4">
+            @if (in_array($order->status, ['hangus', 'menunggu_denda'], true))
+            <div class="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-sm">
                 <h2 class="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink">Denda &amp; Hangus</h2>
                 @if ($order->status === 'hangus')
                     <form method="POST" action="{{ route('office.orders.unlock-penalty', $order->no_order) }}" class="mt-2 flex gap-2">
                         @csrf
                         <input type="number" name="penalty_amount" min="0" placeholder="Nominal denda (opsional)"
                                class="flex-1 rounded-lg border border-rule bg-white px-5 py-4 text-sm text-ink">
-                        <button class="rounded-lg bg-black px-5 py-4 text-xs font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">Buka Kunci</button>
+                        <button class="rounded-lg bg-[#4F46E5] px-5 py-4 text-xs font-semibold tracking-[0.12em] text-white transition-colors hover:bg-[#4338CA]">Buka Kunci</button>
                     </form>
                 @endif
                 @if (in_array($order->status, ['hangus', 'menunggu_denda'], true))
@@ -344,6 +347,7 @@
                     </form>
                 @endif
             </div>
+            @endif
         </div>
     </div>
 @endsection
