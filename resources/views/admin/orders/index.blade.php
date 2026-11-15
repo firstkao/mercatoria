@@ -28,7 +28,19 @@
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
 
     {{-- Header --}}
-    <div style="margin-bottom:24px;">
+        <style>
+        .or-page { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border:1px solid #E5E7EB;
+                   border-radius:8px; background:#fff; color:#374151; text-decoration:none; }
+        .or-page:hover { background:#F9FAFB; border-color:#9CA3AF; }
+        .or-page.is-disabled { color:#D1D5DB; pointer-events:none; }
+        .or-page.is-active { background:#4F46E5; border-color:#4F46E5; color:#fff; font-weight:600; }
+        .or-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:38px; padding:0 18px;
+                  border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; cursor:pointer; }
+        .or-btn-primary { background:#4F46E5; color:#fff; border:1px solid #4F46E5; }
+        .or-btn-primary:hover { background:#4338CA; border-color:#4338CA; }
+        .or-input { height:38px; border:1px solid #E5E7EB; border-radius:8px; padding:0 12px; font-size:14px; box-sizing:border-box; }
+    </style>
+<div style="margin-bottom:24px;">
         <h1 style="margin:0; font-size:24px; font-weight:700; color:#111827;">Daftar Pesanan</h1>
         <p style="margin:4px 0 0; font-size:14px; color:#6B7280;">Kelola semua pesanan customer</p>
     </div>
@@ -39,19 +51,22 @@
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
                 <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari pesanan..."
                        style="width:260px; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
-                <select name="status" onchange="this.form.submit()"
+                <select name="status"
                         style="border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
                     <option value="">Semua Status</option>
                     @foreach (['menunggu_pembayaran', 'ditahan', 'pembayaran_diterima', 'sedang_diproses', 'sampai_wh_china', 'dikirim_ke_indonesia', 'bea_cukai', 'sampai_wh_indonesia', 'menunggu_pelunasan_pengambilan', 'sedang_dikemas', 'selesai', 'pembayaran_gagal', 'dana_dikembalikan', 'hangus', 'hangus_permanen', 'menunggu_denda'] as $s)
                         <option value="{{ $s }}" @selected(request('status') === $s)>{{ order_status_label($s) }}</option>
                     @endforeach
                 </select>
+                <button type="submit" class="or-btn or-btn-primary">
+                    <i class="bi bi-search"></i> Cari
+                </button>
                 @if (request()->has('status') || request()->has('q'))
                     <a href="{{ route('office.orders.index') }}" style="font-size:14px; color:#6B7280; text-decoration:underline;">Reset</a>
                 @endif
             </div>
             <a href="{{ route('office.reports.export') }}"
-               style="display:inline-flex; align-items:center; gap:6px; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 16px; border-radius:8px; font-size:14px; text-decoration:none;">
+               class="or-btn or-btn-primary">
                 <i class="bi bi-download"></i>
                 Export
             </a>
@@ -117,23 +132,23 @@
             </p>
             <div style="display:flex; align-items:center; gap:4px;">
                 @if ($orders->onFirstPage())
-                    <span style="width:36px; height:36px; border-radius:8px; border:1px solid #E5E7EB; display:inline-flex; align-items:center; justify-content:center; color:#9CA3AF;">←</span>
+                    <span class="or-page is-disabled"><i class="bi bi-chevron-left"></i></span>
                 @else
-                    <a href="{{ $orders->previousPageUrl() }}" style="width:36px; height:36px; border-radius:8px; border:1px solid #E5E7EB; display:inline-flex; align-items:center; justify-content:center; color:#374151; text-decoration:none;">←</a>
+                    <a href="{{ $orders->previousPageUrl() }}" class="or-page"><i class="bi bi-chevron-left"></i></a>
                 @endif
 
                 @foreach ($orders->getUrlRange(max(1, $orders->currentPage() - 2), min($orders->lastPage(), $orders->currentPage() + 2)) as $page => $url)
                     @if ($page == $orders->currentPage())
-                        <span style="width:36px; height:36px; border-radius:8px; background:#4F46E5; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-weight:600;">{{ $page }}</span>
+                        <span class="or-page is-active">{{ $page }}</span>
                     @else
-                        <a href="{{ $url }}" style="width:36px; height:36px; border-radius:8px; border:1px solid #E5E7EB; display:inline-flex; align-items:center; justify-content:center; color:#374151; text-decoration:none;">{{ $page }}</a>
+                        <a href="{{ $url }}" class="or-page">{{ $page }}</a>
                     @endif
                 @endforeach
 
                 @if ($orders->hasMorePages())
-                    <a href="{{ $orders->nextPageUrl() }}" style="width:36px; height:36px; border-radius:8px; border:1px solid #E5E7EB; display:inline-flex; align-items:center; justify-content:center; color:#374151; text-decoration:none;">→</a>
+                    <a href="{{ $orders->nextPageUrl() }}" class="or-page"><i class="bi bi-chevron-right"></i></a>
                 @else
-                    <span style="width:36px; height:36px; border-radius:8px; border:1px solid #E5E7EB; display:inline-flex; align-items:center; justify-content:center; color:#9CA3AF;">→</span>
+                    <span class="or-page is-disabled"><i class="bi bi-chevron-right"></i></span>
                 @endif
             </div>
         </div>
