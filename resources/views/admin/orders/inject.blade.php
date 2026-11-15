@@ -15,10 +15,17 @@
     .inj-inp:disabled { background:#F9FAFB; color:#9CA3AF; cursor:not-allowed; }
 
     .inj-search-wrap { position:relative; }
-    .inj-results { position:absolute; left:0; top:100%; z-index:30; margin-top:4px; width:100%; max-height:240px; overflow-y:auto; background:#fff; border:1px solid #E5E7EB; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); display:none; }
+    .inj-search { padding-left:32px; }
+    .inj-search-icon { position:absolute; left:11px; top:50%; transform:translateY(-50%); font-size:12px; color:#9CA3AF; pointer-events:none; }
+    .inj-results { position:absolute; left:0; top:100%; z-index:1000; margin-top:4px; width:100%; max-height:240px; overflow-y:auto; background:#fff; border:1px solid #E5E7EB; border-radius:8px; box-shadow:0 12px 32px rgba(0,0,0,0.16); display:none; scrollbar-width:thin; }
     .inj-opt { display:flex; align-items:center; gap:8px; width:100%; padding:8px 10px; background:none; border:none; text-align:left; font-size:13px; color:#111827; cursor:pointer; }
     .inj-opt:hover { background:#F9FAFB; }
     .inj-opt img { width:24px; height:24px; border-radius:4px; object-fit:cover; border:1px solid #E5E7EB; }
+
+    .inj-num { text-align:center; padding:7px 6px; }
+    .inj-num::-webkit-outer-spin-button,
+    .inj-num::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+    .inj-num { -moz-appearance:textfield; appearance:textfield; }
 
     .inj-pill { border:1px solid #E5E7EB; background:#fff; color:#374151; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:500; cursor:pointer; }
     .inj-pill:hover { border-color:#C7D2FE; }
@@ -82,27 +89,21 @@
             <div class="inj-card">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap;">
                     <h2 style="margin:0; font-size:16px; font-weight:600; color:#111827;">Item Pesanan</h2>
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <a href="{{ route('office.products.create') }}"
-                           style="display:inline-flex; align-items:center; gap:4px; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:7px 12px; border-radius:8px; font-size:12px; font-weight:500; text-decoration:none;">
-                            + Produk Baru
-                        </a>
-                        <button type="button" id="inject-add"
-                                style="display:inline-flex; align-items:center; gap:4px; border:none; background:#4F46E5; color:#fff; padding:8px 14px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer;">
-                            <i class="bi bi-plus-lg"></i> Tambah Barang
-                        </button>
-                    </div>
+                    <button type="button" id="inject-add"
+                            style="display:inline-flex; align-items:center; gap:4px; border:none; background:#4F46E5; color:#fff; padding:8px 14px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer;">
+                        <i class="bi bi-plus-lg"></i> Tambah Barang
+                    </button>
                 </div>
 
                 <div style="overflow-x:auto;">
-                    <table style="width:100%; border-collapse:collapse; font-size:13px;">
+                    <table style="width:100%; min-width:640px; border-collapse:collapse; table-layout:fixed; font-size:13px;">
                         <thead>
                             <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
-                                <th class="inj-th" style="width:40%;">Produk</th>
-                                <th class="inj-th" style="width:18%;">Harga</th>
-                                <th class="inj-th" style="width:12%;">Qty</th>
-                                <th class="inj-th" style="width:20%; text-align:right;">Total</th>
-                                <th class="inj-th" style="width:48px;"></th>
+                                <th class="inj-th" style="width:50%;">Produk</th>
+                                <th class="inj-th" style="width:16.6667%;">Harga</th>
+                                <th class="inj-th" style="width:8.3333%; padding:10px 6px;">Qty</th>
+                                <th class="inj-th" style="width:16.6667%;">Total</th>
+                                <th class="inj-th" style="width:8.3333%; text-align:center; padding:10px 4px;">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="inject-rows"></tbody>
@@ -177,7 +178,8 @@
                                 style="margin-top:6px; background:none; border:none; padding:0; font-size:11px; color:#4F46E5; cursor:pointer;">Ganti produk</button>
                     </div>
                     <div class="inj-search-wrap" data-row-search-wrap>
-                        <input type="text" data-row-search placeholder="Cari produk..." autocomplete="off" class="inj-inp">
+                        <i class="bi bi-search inj-search-icon"></i>
+                        <input type="text" data-row-search placeholder="Cari produk..." autocomplete="off" class="inj-inp inj-search">
                         <div class="inj-results" data-row-results></div>
                     </div>
                     <input type="hidden" data-row-product>
@@ -186,15 +188,15 @@
             </div>
         </td>
         <td class="inj-td">
-            <input type="number" min="0" step="0.01" value="" placeholder="0" data-row-price class="inj-inp" disabled>
+            <input type="number" min="0" step="0.01" value="" placeholder="0" data-row-price class="inj-inp inj-num" style="max-width:120px;" disabled>
+        </td>
+        <td class="inj-td" style="padding:10px 6px;">
+            <input type="number" min="1" step="1" value="1" data-row-qty class="inj-inp inj-num" style="max-width:120px;" disabled>
         </td>
         <td class="inj-td">
-            <input type="number" min="1" step="1" value="1" data-row-qty class="inj-inp" disabled>
-        </td>
-        <td class="inj-td" style="text-align:right;">
             <span data-row-total style="font-size:13px; font-weight:600; color:#111827;">Rp 0</span>
         </td>
-        <td class="inj-td" style="text-align:right;">
+        <td class="inj-td" style="text-align:center; padding:10px 4px;">
             <button type="button" data-row-del title="Hapus baris"
                     style="display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border:1px solid #FEE2E2; background:#fff; border-radius:8px; color:#DC2626; cursor:pointer;">
                 <i class="bi bi-trash"></i>

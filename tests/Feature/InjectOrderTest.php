@@ -134,13 +134,13 @@ test('inject ditolak untuk non-admin', function () {
     expect(Order::count())->toBe(0);
 });
 
-test('form inject menampilkan shortcut tambah user dan produk', function () {
+test('form inject menampilkan shortcut tambah user dan tombol tambah barang', function () {
     $admin = User::factory()->admin()->create();
 
     $html = $this->actingAs($admin)->get('/office/orders/inject')->getContent();
 
     expect($html)->toContain(route('office.users.create'))
-        ->toContain(route('office.products.create'));
+        ->toContain('id="inject-add"');
 });
 
 test('validasi inject menolak data tidak sah', function () {
