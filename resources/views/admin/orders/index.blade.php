@@ -38,6 +38,8 @@
                   border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; cursor:pointer; }
         .or-btn-primary { background:#4F46E5; color:#fff; border:1px solid #4F46E5; }
         .or-btn-primary:hover { background:#4338CA; border-color:#4338CA; }
+        .or-btn-secondary { background:#fff; color:#374151; border:1px solid #E5E7EB; }
+        .or-btn-secondary:hover { border-color:#4F46E5; color:#4F46E5; }
         .or-input { height:38px; border:1px solid #E5E7EB; border-radius:8px; padding:0 12px; font-size:14px; box-sizing:border-box; }
     </style>
 <div style="margin-bottom:24px;">
@@ -65,11 +67,16 @@
                     <a href="{{ route('office.orders.index') }}" style="font-size:14px; color:#6B7280; text-decoration:underline;">Reset</a>
                 @endif
             </div>
-            <a href="{{ route('office.reports.export') }}"
-               class="or-btn or-btn-primary">
-                <i class="bi bi-download"></i>
-                Export
-            </a>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <a href="{{ route('office.orders.inject') }}" class="or-btn or-btn-primary">
+                    <i class="bi bi-plus-lg"></i>
+                    Tambah Order
+                </a>
+                <a href="{{ route('office.reports.export') }}" class="or-btn or-btn-secondary">
+                    <i class="bi bi-download"></i>
+                    Export
+                </a>
+            </div>
         </div>
     </form>
 
