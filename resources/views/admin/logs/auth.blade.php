@@ -3,6 +3,15 @@
 @section('title', 'Log Sistem')
 
 @section('content')
+    <style>
+        .lg-export { display:inline-flex; align-items:center; gap:8px; height:38px; padding:0 16px; background:#4F46E5; color:#fff;
+                     border:1px solid #4F46E5; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; }
+        .lg-export:hover { background:#4338CA; border-color:#4338CA; }
+        .lg-page { display:inline-flex; align-items:center; height:36px; padding:0 16px; border:1px solid #E5E7EB; border-radius:8px;
+                   background:#fff; color:#374151; font-size:13px; font-weight:500; text-decoration:none; }
+        .lg-page:hover { background:#F9FAFB; border-color:#9CA3AF; }
+        .lg-page.is-disabled { color:#D1D5DB; background:#fff; pointer-events:none; }
+    </style>
 @php
     $routeName = request()->route()->getName();
     $currentTab = match(true) {
@@ -18,6 +27,7 @@
     $currentRoute = $tabRoutes[$currentTab] ?? 'office.auth-logs';
 
     $actionLabels = [
+        'login_success' => ['label' => 'Berhasil Masuk', 'icon' => 'box-arrow-in-right', 'color' => 'green'],
         'login' => ['label' => 'Berhasil Masuk', 'icon' => 'box-arrow-in-right', 'color' => 'green'],
         'login_failed' => ['label' => 'Gagal Masuk', 'icon' => 'exclamation-triangle', 'color' => 'red'],
         'logout' => ['label' => 'Keluar', 'icon' => 'box-arrow-right', 'color' => 'gray'],
@@ -58,7 +68,7 @@
         </div>
         @if(Route::has('office.logs.export'))
             <a href="{{ route('office.logs.export', ['tab' => $currentTab]) }}"
-               style="display:inline-flex; align-items:center; gap:8px; background:#111827; color:#fff; padding:10px 16px; border-radius:12px; font-size:14px; font-weight:600; text-decoration:none;">
+               class="lg-export">
                 <i class="bi bi-download"></i> Export CSV
             </a>
         @endif
@@ -193,7 +203,25 @@
     {{-- Pagination --}}
     @if($logs->hasPages())
         <div style="margin-top:20px;">
-            {{ $logs->links() }}
+                        @if ($logs->hasPages())
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:16px; flex-wrap:wrap;">
+                    <span style="font-size:13px; color:#6B7280;">
+                        {{ $logs->firstItem() }}&ndash;{{ $logs->lastItem() }} dari {{ $logs->total() }} baris
+                    </span>
+                    <div style="display:flex; gap:8px;">
+                        @if ($logs->onFirstPage())
+                            <span class="lg-page is-disabled">Previous</span>
+                        @else
+                            <a href="{{ $logs->previousPageUrl() }}" class="lg-page">Previous</a>
+                        @endif
+                        @if ($logs->hasMorePages())
+                            <a href="{{ $logs->nextPageUrl() }}" class="lg-page">Next</a>
+                        @else
+                            <span class="lg-page is-disabled">Next</span>
+                        @endif
+                    </div>
+                </div>
+            @endif
         </div>
     @endif
 

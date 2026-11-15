@@ -3,6 +3,15 @@
 @section('title', 'Log Sistem')
 
 @section('content')
+    <style>
+        .lg-export { display:inline-flex; align-items:center; gap:8px; height:38px; padding:0 16px; background:#4F46E5; color:#fff;
+                     border:1px solid #4F46E5; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; }
+        .lg-export:hover { background:#4338CA; border-color:#4338CA; }
+        .lg-page { display:inline-flex; align-items:center; height:36px; padding:0 16px; border:1px solid #E5E7EB; border-radius:8px;
+                   background:#fff; color:#374151; font-size:13px; font-weight:500; text-decoration:none; }
+        .lg-page:hover { background:#F9FAFB; border-color:#9CA3AF; }
+        .lg-page.is-disabled { color:#D1D5DB; background:#fff; pointer-events:none; }
+    </style>
 @php
     $routeName = request()->route()->getName();
     $currentTab = match(true) {
@@ -18,11 +27,11 @@
     $currentRoute = $tabRoutes[$currentTab] ?? 'office.admin-logs';
 
     $actionLabels = [
-        'view_home' => ['label' => 'Lihat Beranda', 'icon' => 'house', 'color' => 'gray'],
-        'view_catalog' => ['label' => 'Lihat Katalog', 'icon' => 'grid', 'color' => 'gray'],
-        'view_product' => ['label' => 'Lihat Produk', 'icon' => 'eye', 'color' => 'gray'],
-        'search' => ['label' => 'Pencarian', 'icon' => 'search', 'color' => 'gray'],
-        'filter' => ['label' => 'Filter Produk', 'icon' => 'funnel', 'color' => 'gray'],
+        'view_home' => ['label' => 'Lihat Beranda', 'icon' => 'house', 'color' => 'blue'],
+        'view_catalog' => ['label' => 'Lihat Katalog', 'icon' => 'grid', 'color' => 'blue'],
+        'view_product' => ['label' => 'Lihat Produk', 'icon' => 'eye', 'color' => 'blue'],
+        'search' => ['label' => 'Pencarian', 'icon' => 'search', 'color' => 'green'],
+        'filter' => ['label' => 'Filter Produk', 'icon' => 'funnel', 'color' => 'green'],
         'add_to_cart' => ['label' => 'Tambah ke Keranjang', 'icon' => 'cart-plus', 'color' => 'blue'],
         'remove_from_cart' => ['label' => 'Hapus dari Keranjang', 'icon' => 'cart-dash', 'color' => 'gray'],
         'begin_checkout' => ['label' => 'Mulai Checkout', 'icon' => 'wallet2', 'color' => 'blue'],
@@ -32,9 +41,9 @@
         'use_voucher' => ['label' => 'Pakai Voucher', 'icon' => 'ticket-perforated', 'color' => 'amber'],
         'share_product' => ['label' => 'Bagikan Produk', 'icon' => 'share', 'color' => 'blue'],
         'click_referral' => ['label' => 'Klik Link Referral', 'icon' => 'link-45deg', 'color' => 'blue'],
-        'view_wallet' => ['label' => 'Lihat Dompet', 'icon' => 'wallet', 'color' => 'gray'],
-        'view_koin' => ['label' => 'Lihat Koin', 'icon' => 'coin', 'color' => 'gray'],
-        'view_undang' => ['label' => 'Lihat Undang Teman', 'icon' => 'person-plus', 'color' => 'gray'],
+        'view_wallet' => ['label' => 'Lihat Dompet', 'icon' => 'wallet', 'color' => 'blue'],
+        'view_koin' => ['label' => 'Lihat Koin', 'icon' => 'coin', 'color' => 'blue'],
+        'view_undang' => ['label' => 'Lihat Undang Teman', 'icon' => 'person-plus', 'color' => 'blue'],
         'edit_profile' => ['label' => 'Ubah Profil', 'icon' => 'person-gear', 'color' => 'blue'],
         'change_password' => ['label' => 'Ganti Kata Sandi', 'icon' => 'key', 'color' => 'blue'],
         'upload_payment_proof' => ['label' => 'Unggah Bukti Bayar', 'icon' => 'upload', 'color' => 'blue'],
@@ -67,7 +76,7 @@
         </div>
         @if(Route::has('office.logs.export'))
             <a href="{{ route('office.logs.export', ['tab' => $currentTab]) }}"
-               style="display:inline-flex; align-items:center; gap:8px; background:#111827; color:#fff; padding:10px 16px; border-radius:12px; font-size:14px; font-weight:600; text-decoration:none;">
+               class="lg-export">
                 <i class="bi bi-download"></i> Export CSV
             </a>
         @endif
@@ -179,7 +188,7 @@
                             </td>
                             <td style="padding:12px 16px;">
                                 @if($log->url)
-                                    <code style="background:#F3F4F6; padding:2px 6px; border-radius:4px; font-size:12px; color:#4B5563;">{{ \Illuminate\Support\Str::limit($log->url, 40) }}</code>
+                                    <code title="{{ $log->url }}" style="background:#F3F4F6; padding:2px 6px; border-radius:4px; font-size:12px; color:#4B5563;">{{ \Illuminate\Support\Str::limit($log->url, 40) }}</code>
                                 @else
                                     <span style="color:#D1D5DB;">—</span>
                                 @endif
@@ -201,7 +210,25 @@
     {{-- Pagination --}}
     @if($logs->hasPages())
         <div style="margin-top:20px;">
-            {{ $logs->links() }}
+                        @if ($logs->hasPages())
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:16px; flex-wrap:wrap;">
+                    <span style="font-size:13px; color:#6B7280;">
+                        {{ $logs->firstItem() }}&ndash;{{ $logs->lastItem() }} dari {{ $logs->total() }} baris
+                    </span>
+                    <div style="display:flex; gap:8px;">
+                        @if ($logs->onFirstPage())
+                            <span class="lg-page is-disabled">Previous</span>
+                        @else
+                            <a href="{{ $logs->previousPageUrl() }}" class="lg-page">Previous</a>
+                        @endif
+                        @if ($logs->hasMorePages())
+                            <a href="{{ $logs->nextPageUrl() }}" class="lg-page">Next</a>
+                        @else
+                            <span class="lg-page is-disabled">Next</span>
+                        @endif
+                    </div>
+                </div>
+            @endif
         </div>
     @endif
 
