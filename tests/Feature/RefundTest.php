@@ -1,6 +1,7 @@
-<?php
+﻿<?php
 
 use App\Models\AdminLog;
+use App\Models\Cart;
 use App\Models\Coin;
 use App\Models\CoinTransaction;
 use App\Models\Payment;
@@ -9,6 +10,7 @@ use App\Models\SplitBoxBatchSlot;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Models\UserVoucher;
+use App\Services\Cart\CheckoutService;
 use App\Services\Payment\RefundService;
 use App\Services\SplitBox\SplitBoxService;
 use App\Services\User\UserNotificationService;
@@ -233,4 +235,62 @@ test('partial refund TIDAK mengembalikan koin (PRD 9.3), full refund mengembalik
     app(RefundService::class)->complete($full, $admin);
 
     expect(CoinTransaction::where('order_id', $fullOrder->id)->where('type', CoinTransaction::TYPE_REFUND_RETURNED)->exists())->toBeTrue();
+});
+
+test('refund per item menambah refunded_qty dan menghitung ulang total', function () {
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->create();
+
+    $cart = Cart::factory()->create([
+        'user_id' => $user->id,
+        'product_id' => productFinal255()->id,
+        'qty' => 2,
+    ]);
+
+    $order = app(CheckoutService::class)->placeOrder($user, [$cart->id], [
+        'platform' => 'toco',
+        'scheme' => 'fp',
+        'payment_method' => 'bca',
+        'discount_type' => 'none',
+        'customer_note' => null,
+    ]);
+
+    $item = $order->items()->firstOrFail();
+    $unit = (float) $item->snapshot->final_price;
+    $oldTotal = (float) $order->total;
+
+    $refund = app(RefundService::class)->refundItems($order, [$item->id => 1], 'Rusak 1 unit', $admin);
+
+    $item->refresh();
+    $order->refresh();
+
+    expect($item->refunded_qty)->toBe(1)
+        ->and($item->qty)->toBe(2)
+        ->and($order->items()->count())->toBe(1)
+        ->and((float) $refund->amount)->toBe($unit)
+        ->and($refund->type)->toBe(Refund::TYPE_PARTIAL)
+        ->and($refund->items()->count())->toBe(1)
+        ->and((float) $order->subtotal)->toBe($unit)
+        ->and((float) $order->total)->toBeLessThan($oldTotal)
+        ->and((float) $order->tagihan_web)->toBeLessThanOrEqual((float) $order->total);
+
+    // Refund sisa 1 unit → full refund, baris tetap ada.
+    $refund2 = app(RefundService::class)->refundItems($order->fresh(), [$item->id => 1], 'Sisa direfund', $admin);
+
+    expect($item->fresh()->refunded_qty)->toBe(2)
+        ->and($order->fresh()->items()->count())->toBe(1)
+        ->and($refund2->type)->toBe(Refund::TYPE_FULL)
+        ->and((float) $order->fresh()->total)->toBe(0.0);
+});
+
+test('refund per item menolak qty melebihi sisa', function () {
+    $admin = User::factory()->admin()->create();
+    [$user, $order] = placeTestOrder();
+    $item = $order->items()->firstOrFail();
+
+    expect(fn () => app(RefundService::class)->refundItems($order, [$item->id => 99], 'Kebanyakan', $admin))
+        ->toThrow(\Illuminate\Validation\ValidationException::class);
+
+    expect($item->fresh()->refunded_qty)->toBe(0)
+        ->and($order->refunds()->count())->toBe(0);
 });

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdminLog;
+use App\Models\Coin;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderItemSnapshot;
@@ -11,12 +12,15 @@ use App\Models\OrderStatus;
 use App\Models\Product;
 use App\Models\Refund;
 use App\Models\User;
+use App\Models\UserVoucher;
 use App\Services\Order\ShippingCalculatorService;
 use App\Services\Order\SnapshotImageService;
+use App\Services\User\CoinWalletService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class InjectOrderController extends Controller
@@ -48,6 +52,16 @@ class InjectOrderController extends Controller
             'productPrices' => $productPrices,
             'variantPrices' => $variantPrices,
             'statuses' => array_keys(OrderStatus::transitions()),
+            'coinBalances' => Coin::pluck('balance', 'user_id'),
+            'userVouchers' => UserVoucher::with('voucher')
+                ->where('status', UserVoucher::STATUS_ACTIVE)
+                ->get()
+                ->groupBy('user_id')
+                ->map(fn ($rows) => $rows->map(fn (UserVoucher $uv) => [
+                    'id' => $uv->id,
+                    'label' => ($uv->voucher?->name ?? 'Voucher').' — Rp '.number_format((float) ($uv->voucher?->nominal ?? 0), 0, ',', '.'),
+                    'nominal' => (float) ($uv->voucher?->nominal ?? 0),
+                ])->values()->all()),
         ]);
     }
 
@@ -72,6 +86,8 @@ class InjectOrderController extends Controller
             'customer_note' => ['nullable', 'string', 'max:'.setting('customer_note_max_chars', 500)],
             'admin_note' => ['nullable', 'string', 'max:2000'],
             'discount_amount' => ['nullable', 'numeric', 'min:0'],
+            'coin_amount' => ['nullable', 'integer', 'min:0'],
+            'user_voucher_id' => ['nullable', 'integer', 'exists:user_vouchers,id'],
             'refund_amount' => ['nullable', 'numeric', 'min:0'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
@@ -90,8 +106,42 @@ class InjectOrderController extends Controller
                 $subtotal += (float) $item['price'] * (int) $item['qty'];
             }
 
-            $discount = min((float) ($data['discount_amount'] ?? 0), $subtotal);
+            $manualDiscount = min((float) ($data['discount_amount'] ?? 0), $subtotal);
+
+            // Guard "tanpa efek samping" dicabut atas keputusan Tech Lead:
+            // inject order ikut memotong saldo koin & memakai voucher user secara nyata.
+            $coinAmount = (int) min((int) ($data['coin_amount'] ?? 0), (int) floor($subtotal));
+            $userVoucher = null;
+            $voucherAmount = 0.0;
+
+            if (! empty($data['user_voucher_id'])) {
+                $userVoucher = UserVoucher::query()
+                    ->where('user_id', $user->id)
+                    ->where('id', $data['user_voucher_id'])
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $userVoucher || ! $userVoucher->isUsable()) {
+                    throw ValidationException::withMessages([
+                        'user_voucher_id' => 'Voucher tidak dapat digunakan untuk user ini.',
+                    ]);
+                }
+
+                $voucherAmount = (float) ($userVoucher->voucher?->nominal ?? 0);
+
+                if ($voucherAmount > 0 && $subtotal < (float) ($userVoucher->voucher->min_belanja ?? 0)) {
+                    throw ValidationException::withMessages([
+                        'user_voucher_id' => 'Subtotal belum memenuhi minimum belanja voucher.',
+                    ]);
+                }
+            }
+
+            $discount = min($manualDiscount + $coinAmount + $voucherAmount, $subtotal);
             $total = max(0, $subtotal - $discount);
+
+            $discountType = $coinAmount > 0
+                ? Order::DISCOUNT_COIN
+                : ($userVoucher ? Order::DISCOUNT_VOUCHER : ($discount > 0 ? 'manual' : null));
 
             // Status ditulis LANGSUNG tanpa OrderStatusService —
             // GUARD: order inject = catatan historis, tanpa efek samping
@@ -104,13 +154,24 @@ class InjectOrderController extends Controller
                 'platform' => 'toco',
                 'payment_method' => 'bca',
                 'subtotal' => $subtotal,
+                'discount_type' => $discountType,
                 'discount_amount' => $discount,
+                'coin_spent' => $coinAmount,
+                'user_voucher_id' => $userVoucher?->id,
                 'total' => $total,
                 'fee_qris' => 0,
                 'tagihan_web' => $total,
                 'customer_note' => $data['customer_note'] ?? null,
                 'admin_note' => $data['admin_note'] ?? null,
             ]);
+
+            if ($coinAmount > 0) {
+                app(CoinWalletService::class)->debitForOrder($user, $coinAmount, $order);
+            }
+
+            if ($userVoucher) {
+                $this->markVoucherUsed($userVoucher, $order);
+            }
 
             // PRD 48.2: tanggal order historis ditulis langsung ke timestamps.
             if (! empty($data['tanggal_order'])) {
@@ -124,7 +185,7 @@ class InjectOrderController extends Controller
 
             foreach ($data['items'] as $item) {
                 $product = Product::with('variants')->findOrFail($item['product_id']);
-                $variant = $item['variant_id']
+                $variant = ! empty($item['variant_id'])
                     ? $product->variants->firstWhere('id', $item['variant_id'])
                     : null;
                 $orderItem = OrderItem::create([
@@ -187,5 +248,27 @@ class InjectOrderController extends Controller
         ], 'Inject order lama '.$order->no_order);
 
         return redirect()->route('office.orders.show', $order)->with('status', 'Order lama diinjeksi.');
+    }
+
+    /**
+     * Tandai voucher terpakai dengan guard status=active (pola sama dengan CheckoutService).
+     */
+    private function markVoucherUsed(UserVoucher $userVoucher, Order $order): void
+    {
+        $updated = UserVoucher::query()
+            ->where('id', $userVoucher->id)
+            ->where('status', UserVoucher::STATUS_ACTIVE)
+            ->lockForUpdate()
+            ->update([
+                'status' => UserVoucher::STATUS_USED_AT_CHECKOUT,
+                'order_id' => $order->id,
+                'used_at' => now(),
+            ]);
+
+        if ($updated === 0) {
+            throw ValidationException::withMessages([
+                'user_voucher_id' => 'Voucher sudah dipakai.',
+            ]);
+        }
     }
 }

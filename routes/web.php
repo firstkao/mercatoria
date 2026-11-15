@@ -253,6 +253,7 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
     Route::post('/orders/{order:no_order}/refund', [AdminRefundController::class, 'refund'])->name('orders.refund');
     Route::post('/orders/{order:no_order}/refund/full', [AdminRefundController::class, 'requestFull'])->name('orders.refund.full');
     Route::post('/orders/{order:no_order}/refund/partial', [AdminRefundController::class, 'requestPartial'])->name('orders.refund.partial');
+    Route::post('/orders/{order:no_order}/refund/items', [AdminRefundController::class, 'refundItems'])->name('orders.refund.items');
     Route::get('/refunds', [AdminRefundController::class, 'index'])->name('refunds.index');
     Route::post('/refunds/{refund}/complete', [AdminRefundController::class, 'complete'])->name('refunds.complete');
     Route::post('/refunds/{refund}/reject', [AdminRefundController::class, 'reject'])->name('refunds.reject');

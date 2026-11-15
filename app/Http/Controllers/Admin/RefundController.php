@@ -156,6 +156,30 @@ class RefundController extends Controller
         return $this->refunds->blockedReason($order);
     }
 
+    /**
+     * Refund per baris item (potong qty). Baris order_items tetap ada, hanya refunded_qty bertambah.
+     */
+    public function refundItems(Request $request, Order $order): RedirectResponse
+    {
+        $data = $request->validate([
+            'items' => ['required', 'array', 'min:1'],
+            'items.*' => ['integer', 'min:1'],
+            'reason' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $refund = $this->refunds->refundItems(
+            $order,
+            $data['items'],
+            $data['reason'] ?? 'Refund per item',
+            $request->user()
+        );
+
+        $this->log($request, 'refund_items', $order, $refund);
+
+        return redirect()->route('office.orders.show', $order)
+            ->with('status', 'Refund item dicatat.');
+    }
+
     private function log(Request $request, string $action, Order $order, Refund $refund): void
     {
         AdminLog::record($request->user(), $action, 'Refund', $refund->id, null, [

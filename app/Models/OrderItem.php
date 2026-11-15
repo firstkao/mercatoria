@@ -16,6 +16,7 @@ class OrderItem extends Model
         'product_id',
         'variant_id',
         'qty',
+        'refunded_qty',
         'bundle_group_id',
         'split_box_slot_id',
         'split_box_batch_slot_id',
@@ -25,7 +26,14 @@ class OrderItem extends Model
     {
         return [
             'qty' => 'integer',
+            'refunded_qty' => 'integer',
         ];
+    }
+
+    /** Sisa unit yang masih bisa direfund. */
+    public function refundableQty(): int
+    {
+        return max(0, (int) $this->qty - (int) $this->refunded_qty);
     }
 
     public function order(): BelongsTo

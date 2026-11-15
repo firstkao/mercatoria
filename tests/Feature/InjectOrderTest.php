@@ -221,3 +221,76 @@ test('form inject membawa image_path produk dan varian', function () {
         ->assertSee('products/img-produk.jpg')
         ->assertSee('products/img-varian.jpg');
 });
+
+test('inject order memotong saldo koin user secara nyata', function () {
+    $admin = User::factory()->admin()->create();
+    $customer = User::factory()->create();
+    $coin = Coin::factory()->create(['user_id' => $customer->id, 'balance' => 50000]);
+    [$product] = injectFixture();
+
+    $this->actingAs($admin)->post('/office/orders/inject', [
+        'user_id' => $customer->id,
+        'status' => 'selesai',
+        'coin_amount' => 10000,
+        'items' => [
+            ['product_id' => $product->id, 'qty' => 1, 'price' => 100000],
+        ],
+    ])->assertRedirect();
+
+    $order = Order::where('user_id', $customer->id)->firstOrFail();
+
+    expect($order->coin_spent)->toBe(10000)
+        ->and((float) $order->total)->toBe(90000.0)
+        ->and($order->discount_type)->toBe(Order::DISCOUNT_COIN)
+        ->and($coin->fresh()->balance)->toBe(40000)
+        ->and(CoinTransaction::where('order_id', $order->id)->exists())->toBeTrue();
+});
+
+test('inject order memakai voucher user dan menandainya terpakai', function () {
+    $admin = User::factory()->admin()->create();
+    $customer = User::factory()->create();
+    $voucher = \App\Models\Voucher::factory()->create(['nominal' => 25000, 'min_belanja' => 100000, 'is_active' => true]);
+    $userVoucher = \App\Models\UserVoucher::factory()->create([
+        'user_id' => $customer->id,
+        'voucher_id' => $voucher->id,
+        'status' => \App\Models\UserVoucher::STATUS_ACTIVE,
+    ]);
+    [$product] = injectFixture();
+
+    $this->actingAs($admin)->post('/office/orders/inject', [
+        'user_id' => $customer->id,
+        'status' => 'selesai',
+        'user_voucher_id' => $userVoucher->id,
+        'items' => [
+            ['product_id' => $product->id, 'qty' => 1, 'price' => 150000],
+        ],
+    ])->assertRedirect();
+
+    $order = Order::where('user_id', $customer->id)->firstOrFail();
+
+    expect((float) $order->total)->toBe(125000.0)
+        ->and($order->user_voucher_id)->toBe($userVoucher->id)
+        ->and($order->discount_type)->toBe(Order::DISCOUNT_VOUCHER)
+        ->and($userVoucher->fresh()->status)->toBe(\App\Models\UserVoucher::STATUS_USED_AT_CHECKOUT)
+        ->and($userVoucher->fresh()->order_id)->toBe($order->id);
+});
+
+test('inject order tanpa koin atau voucher tidak crash', function () {
+    $admin = User::factory()->admin()->create();
+    $customer = User::factory()->create();
+    [$product] = injectFixture();
+
+    $this->actingAs($admin)->post('/office/orders/inject', [
+        'user_id' => $customer->id,
+        'status' => 'selesai',
+        'items' => [
+            ['product_id' => $product->id, 'qty' => 1, 'price' => 50000],
+        ],
+    ])->assertRedirect();
+
+    $order = Order::where('user_id', $customer->id)->firstOrFail();
+
+    expect($order->coin_spent)->toBe(0)
+        ->and($order->user_voucher_id)->toBeNull()
+        ->and((float) $order->total)->toBe(50000.0);
+});

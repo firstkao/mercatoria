@@ -4,9 +4,11 @@ namespace App\Services\Payment;
 
 use App\Models\CoinTransaction;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\OrderStatus;
 use App\Models\Payment;
 use App\Models\Refund;
+use App\Models\RefundItem;
 use App\Models\User;
 use App\Models\UserVoucher;
 use App\Services\Admin\AdminNotificationService;
@@ -14,6 +16,7 @@ use App\Services\Order\OrderStatusService;
 use App\Services\User\CoinWalletService;
 use App\Services\User\UserNotificationService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class RefundService
 {
@@ -59,6 +62,101 @@ class RefundService
     public function requestPartial(Order $order, float $amount, string $reason, User $admin): Refund
     {
         return $this->request($order, Refund::TYPE_PARTIAL, $amount, $reason, $admin);
+    }
+
+    /**
+     * Refund berbasis qty per baris item (WooCommerce-style).
+     *
+     * Baris order_items TIDAK dihapus & qty asli tidak diubah — hanya `refunded_qty`
+     * yang bertambah. Nominal memakai harga snapshot saat order dibuat.
+     *
+     * @param  array<int, int>  $items  [order_item_id => qty yang direfund]
+     */
+    public function refundItems(Order $order, array $items, string $reason, User $admin): Refund
+    {
+        return DB::transaction(function () use ($order, $items, $reason, $admin) {
+            $locked = $order->items()->with('snapshot')->lockForUpdate()->get()->keyBy('id');
+
+            $rows = [];
+            $amountTotal = 0.0;
+
+            foreach ($items as $itemId => $qty) {
+                $qty = (int) $qty;
+                if ($qty <= 0) {
+                    continue;
+                }
+
+                $item = $locked->get((int) $itemId);
+
+                if (! $item) {
+                    throw ValidationException::withMessages(['items' => 'Baris pesanan tidak ditemukan.']);
+                }
+
+                if ($qty > $item->refundableQty()) {
+                    throw ValidationException::withMessages([
+                        'items' => "Jumlah refund melebihi sisa untuk {$item->snapshot?->product_name}.",
+                    ]);
+                }
+
+                $unitPrice = (float) ($item->snapshot?->final_price ?? 0);
+                $amount = $unitPrice * $qty;
+
+                $rows[] = ['item' => $item, 'qty' => $qty, 'amount' => $amount];
+                $amountTotal += $amount;
+            }
+
+            if ($rows === []) {
+                throw ValidationException::withMessages(['items' => 'Pilih minimal satu item untuk direfund.']);
+            }
+
+            foreach ($rows as $row) {
+                $row['item']->increment('refunded_qty', $row['qty']);
+            }
+
+            $itemsAfter = $order->items()->with('snapshot')->get();
+            $subtotal = $itemsAfter->sum(
+                fn (OrderItem $item): float => (float) ($item->snapshot?->final_price ?? 0) * $item->refundableQty()
+            );
+
+            $oldTotal = (float) $order->total;
+            $total = max(0, $subtotal - (float) $order->discount_amount);
+            $tagihan = $oldTotal > 0 ? round((float) $order->tagihan_web * ($total / $oldTotal), 2) : 0.0;
+
+            $order->update([
+                'subtotal' => $subtotal,
+                'total' => $total,
+                'tagihan_web' => min($tagihan, $total),
+            ]);
+
+            $fullyRefunded = $itemsAfter->every(fn (OrderItem $item): bool => $item->refundableQty() === 0);
+
+            if ($fullyRefunded) {
+                $this->returnDiscounts($order);
+            }
+
+            $refund = Refund::create([
+                'order_id' => $order->id,
+                'type' => $fullyRefunded ? Refund::TYPE_FULL : Refund::TYPE_PARTIAL,
+                'method' => 'manual',
+                'amount' => $amountTotal,
+                'reason' => $reason,
+                'status' => Refund::STATUS_COMPLETED,
+                'requested_by' => $admin->id,
+                'handled_by' => $admin->id,
+                'completed_at' => now(),
+            ]);
+
+            foreach ($rows as $row) {
+                RefundItem::create([
+                    'refund_id' => $refund->id,
+                    'order_item_id' => $row['item']->id,
+                    'qty' => $row['qty'],
+                    'amount' => $row['amount'],
+                ]);
+            }
+
+            return $refund;
+        });
     }
 
     /**

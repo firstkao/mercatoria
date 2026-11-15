@@ -127,7 +127,22 @@
                 </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; font-size:14px; color:#374151;">
-                    <label for="inject-discount">Diskon (Rp)</label>
+                    <label for="inject-coin">Pakai Koin</label>
+                    <input type="number" name="coin_amount" id="inject-coin" min="0" step="1" value="0" disabled
+                           style="width:130px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; text-align:right;">
+                </div>
+                <p id="inject-coin-hint" style="margin:0 0 4px; font-size:11px; color:#9CA3AF; text-align:right;">Pilih user dulu untuk melihat saldo koin.</p>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; font-size:14px; color:#374151;">
+                    <label for="inject-voucher">Pakai Voucher</label>
+                    <select name="user_voucher_id" id="inject-voucher" disabled
+                            style="width:200px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px;">
+                        <option value="">— tanpa voucher —</option>
+                    </select>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; font-size:14px; color:#374151;">
+                    <label for="inject-discount">Diskon Manual (Rp)</label>
                     <input type="number" name="discount_amount" id="inject-discount" min="0" value="0"
                            style="width:130px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; text-align:right;">
                 </div>
@@ -259,7 +274,11 @@
         picked.textContent = 'Terpilih: ' + btn.getAttribute('data-label');
         picked.style.color = '#047857';
         results.style.display = 'none';
+        syncUserBenefits();
     });
+
+    coinEl.addEventListener('input', recalc);
+    voucherEl.addEventListener('change', recalc);
 
     document.addEventListener('click', function (e) {
         if (!e.target.closest('#user-combo')) results.style.display = 'none';
@@ -273,7 +292,38 @@
     var subtotalEl = document.getElementById('inject-subtotal');
     var totalEl = document.getElementById('inject-total');
     var discountEl = document.getElementById('inject-discount');
+    var coinEl = document.getElementById('inject-coin');
+    var coinHint = document.getElementById('inject-coin-hint');
+    var voucherEl = document.getElementById('inject-voucher');
+    var coinBalances = {!! json_encode($coinBalances ?? []) !!};
+    var userVouchers = {!! json_encode($userVouchers ?? []) !!};
     var nextIdx = 0;
+
+    // Saldo koin & voucher mengikuti user terpilih (null-safe: user tanpa data → 0 / kosong).
+    function syncUserBenefits() {
+        var uid = hidden.value;
+        var balance = uid ? (coinBalances[uid] || 0) : 0;
+
+        coinEl.max = balance;
+        coinEl.disabled = balance <= 0;
+        coinEl.value = balance > 0 ? (parseInt(coinEl.value, 10) || 0) : 0;
+        coinHint.textContent = uid
+            ? (balance > 0 ? 'Saldo koin: ' + money(balance) : 'User ini belum punya koin.')
+            : 'Pilih user dulu untuk melihat saldo koin.';
+
+        var list = (uid && userVouchers[uid]) ? userVouchers[uid] : [];
+        voucherEl.innerHTML = '<option value="">— tanpa voucher —</option>' + list.map(function (v) {
+            return '<option value="' + v.id + '" data-nominal="' + v.nominal + '">' + v.label + '</option>';
+        }).join('');
+        voucherEl.disabled = list.length === 0;
+
+        recalc();
+    }
+
+    function voucherAmount() {
+        var opt = voucherEl.options[voucherEl.selectedIndex];
+        return opt ? (parseFloat(opt.getAttribute('data-nominal')) || 0) : 0;
+    }
 
     function money(n) {
         return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID');
@@ -312,7 +362,17 @@
             if (!p.product.value) { rowTotal(row); return; }
             subtotal += rowTotal(row);
         });
-        var discount = parseFloat(discountEl.value) || 0;
+        var manual = parseFloat(discountEl.value) || 0;
+
+        var coin = coinEl.disabled ? 0 : (parseInt(coinEl.value, 10) || 0);
+        var balance = parseInt(coinEl.max, 10) || 0;
+        if (coin > balance) { coin = balance; }
+        if (coin > subtotal) { coin = subtotal; }
+        if (!coinEl.disabled && String(coinEl.value) !== String(coin)) coinEl.value = coin;
+
+        var voucher = voucherEl.disabled ? 0 : voucherAmount();
+
+        var discount = manual + coin + voucher;
         if (discount > subtotal) discount = subtotal;
         subtotalEl.textContent = money(subtotal);
         totalEl.textContent = money(subtotal - discount);

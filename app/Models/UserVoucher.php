@@ -53,7 +53,7 @@ class UserVoucher extends Model
     public function isUsable(): bool
     {
         return $this->status === self::STATUS_ACTIVE
-            && $this->voucher->is_active
+            && $this->voucher?->is_active === true
             && ($this->expires_at === null || $this->expires_at->isFuture());
     }
 }
