@@ -41,23 +41,23 @@
                 <div>
                     <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Nama <span style="color:#DC2626;">*</span></label>
                     <input type="text" name="name" required value="{{ old('name') }}" placeholder="cth: Official Store"
-                           style="width:220px; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
+                           style="width:220px; height:38px; border:1px solid #E5E7EB; border-radius:8px; padding:0 12px; font-size:14px; box-sizing:border-box;">
                 </div>
 
                 <div>
                     <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Min Belanja (RMB) <span style="color:#DC2626;">*</span></label>
                     <input type="text" name="min_belanja_rmb" required value="{{ old('min_belanja_rmb') }}" placeholder="100"
                            inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"
-                           style="width:160px; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
+                           style="width:160px; height:38px; border:1px solid #E5E7EB; border-radius:8px; padding:0 12px; font-size:14px; box-sizing:border-box;">
                 </div>
 
                 <div>
                     <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Ongkir Lokal (RMB) <span style="color:#DC2626;">*</span></label>
                     <input type="number" name="ongkir_rmb" required min="0" step="0.01" value="{{ old('ongkir_rmb', '0') }}" placeholder="7"
-                           style="width:160px; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
+                           style="width:160px; height:38px; border:1px solid #E5E7EB; border-radius:8px; padding:0 12px; font-size:14px; box-sizing:border-box;">
                 </div>
 
-                <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                <button type="submit" style="display:inline-flex; align-items:center; justify-content:center; height:38px; padding:0 20px; background:#4F46E5; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
                     + Tambah
                 </button>
             </div>
@@ -97,9 +97,9 @@
                         <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
                             <th style="padding:12px 16px; width:40px;"></th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Nama</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Min Belanja (RMB)</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Ongkir Lokal</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Info</th>
+                            <th style="padding:12px 16px; text-align:left; width:160px; white-space:nowrap; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Min Belanja (RMB)</th>
+                            <th style="padding:12px 16px; text-align:left; width:160px; white-space:nowrap; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Ongkir Lokal</th>
+                            <th style="padding:12px 16px; text-align:right; white-space:nowrap; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Info</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -110,18 +110,18 @@
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $store->name }}" data-field="name" data-orig="{{ $store->name }}"
-                                           style="width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                           style="width:100%; max-width:320px; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ (int) $store->min_belanja_rmb }}" data-field="min_belanja_rmb" data-orig="{{ (int) $store->min_belanja_rmb }}"
                                            inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"
-                                           style="width:120px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                           style="width:150px; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="number" min="0" step="0.01" value="{{ format_rmb($store->ongkir_rmb) }}" data-field="ongkir_rmb" data-orig="{{ format_rmb($store->ongkir_rmb) }}"
-                                           style="width:120px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                           style="width:150px; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
                                 </td>
-                                <td style="padding:12px 16px; font-size:13px; color:#6B7280;">
+                                <td style="padding:12px 16px; font-size:13px; color:#6B7280; text-align:right; white-space:nowrap;">
                                     {{ $store->products_count }} produk · {{ $store->games_count }} game
                                 </td>
                             </tr>
