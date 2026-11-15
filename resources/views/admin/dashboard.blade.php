@@ -14,7 +14,7 @@
                     <p class="text-sm font-medium text-gray-500">Total Pesanan</p>
                     <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600"><i class="bi bi-receipt"></i></div>
                 </div>
-                <div class="mt-3">
+                <div class="mt-4">
                     <h3 class="text-2xl font-bold text-gray-900">{{ number_format($totalOrders) }}</h3>
                     <div class="mt-1 text-xs">
                         @if ($orderGrowthPercent !== null)
@@ -34,9 +34,9 @@
                     <p class="text-sm font-medium text-gray-500">Pesanan Hari Ini</p>
                     <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600"><i class="bi bi-bag-check"></i></div>
                 </div>
-                <div class="mt-3 flex items-end justify-between">
+                <div class="mt-4">
                     <h3 class="text-2xl font-bold text-gray-900">{{ number_format($todayOrders) }}</h3>
-                    <div class="flex h-6 items-end gap-1 pb-1">
+                    <div class="mt-1 flex h-6 items-end gap-1">
                         @foreach ($weeklyOrders as $n)
                             @php $h = max(10, min(100, ($n / max(1, $weeklyOrders->max())) * 100)); @endphp
                             <div class="w-1.5 rounded-t-sm {{ $loop->last ? 'bg-emerald-500' : 'bg-gray-200' }}" style="height: {{ $h }}%"></div>
@@ -50,7 +50,7 @@
                     <p class="text-sm font-medium text-gray-500">Pendapatan Bln Ini</p>
                     <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600"><i class="bi bi-wallet2"></i></div>
                 </div>
-                <div class="mt-3">
+                <div class="mt-4">
                     <h3 class="text-xl font-bold text-gray-900 truncate">{{ format_rp($monthRevenue) }}</h3>
                     <div class="mt-1 text-xs">
                         @if ($revenueGrowthPercent !== null)
@@ -70,9 +70,9 @@
                     <p class="text-sm font-medium text-gray-500">User Baru Mgg Ini</p>
                     <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-pink-50 text-pink-600"><i class="bi bi-people"></i></div>
                 </div>
-                <div class="mt-3">
+                <div class="mt-4">
                     <h3 class="text-2xl font-bold text-gray-900">{{ number_format($newUsers) }}</h3>
-                    <div class="mt-2">
+                    <div class="mt-1">
                         <div class="h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
                             <div class="h-full rounded-full bg-pink-500" style="width: {{ min(100, $newUsers * 10) }}%"></div>
                         </div>
@@ -150,7 +150,11 @@
                         </div>
                         <div class="flex-1 min-w-0">
                             <p class="text-xs font-medium text-gray-900 truncate" title="{{ $product->name }}">{{ $product->name }}</p>
-                            <p class="text-[10px] text-gray-500">{{ number_format($product->sold_count) }} terjual</p>
+                            @if ((int) $product->sold_count === 0)
+                                <span class="mt-0.5 inline-block rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-[#6B7280]">Belum ada penjualan</span>
+                            @else
+                                <p class="text-[10px] text-gray-500">{{ number_format($product->sold_count) }} terjual</p>
+                            @endif
                         </div>
                     </div>
                 @empty
@@ -231,7 +235,15 @@
                 .then(function (rows) {
                     var labels = rows.map(function (d) { return d.date.slice(5); });
                     var values = rows.map(function (d) { return Number(d.revenue) || 0; });
-                    
+
+                    if (!values.length || Math.max.apply(null, values) <= 0) {
+                        var wrap = revenueEl.parentNode;
+                        var ov = document.createElement('div');
+                        ov.className = 'absolute inset-0 flex items-center justify-center pointer-events-none';
+                        ov.innerHTML = '<p class="text-sm font-medium text-gray-400">Belum ada data pendapatan</p>';
+                        wrap.appendChild(ov);
+                    }
+
                     new Chart(revenueEl, {
                         type: 'line',
                         data: {
@@ -279,8 +291,10 @@
                                         color: '#9CA3AF', 
                                         font: { size: 10 },
                                         callback: function (v) { 
-                                            if(v === 0) return '0';
-                                            return (v/1000000).toFixed(1)+'jt'; 
+                                            if (v === 0) return '0';
+                                            if (v >= 1000000) return (v / 1000000).toFixed(1).replace('.0', '') + 'jt';
+                                            if (v >= 1000) return Math.round(v / 1000) + 'rb';
+                                            return String(v);
                                         } 
                                     } 
                                 }
