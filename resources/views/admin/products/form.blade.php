@@ -59,17 +59,19 @@
                         style="background:#4F46E5; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
                     {{ $isPublished ? 'Perbarui' : 'Terbitkan' }}
                 </button>
-                @if ($product->exists)
-                    <button type="submit" form="form-duplicate" title="Salin produk ini"
-                            style="display:inline-flex; align-items:center; gap:6px; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 14px; border-radius:8px; font-size:14px; font-weight:500; cursor:pointer;">
-                        <i class="bi bi-files"></i> Salin
-                    </button>
-                    <button type="button" title="Hapus produk ini"
-                            onclick="if(confirm('Hapus permanen produk ini?')) document.getElementById('form-delete').submit()"
-                            style="display:inline-flex; align-items:center; gap:6px; border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; padding:8px 14px; border-radius:8px; font-size:14px; font-weight:500; cursor:pointer;">
-                        <i class="bi bi-trash"></i> Hapus
-                    </button>
-                @endif
+                <button type="submit" form="form-duplicate"
+                        title="{{ $product->exists ? 'Salin produk ini' : 'Simpan produk terlebih dahulu' }}"
+                        @disabled(! $product->exists)
+                        style="display:inline-flex; align-items:center; gap:6px; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 14px; border-radius:8px; font-size:14px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
+                    <i class="bi bi-files"></i> Salin
+                </button>
+                <button type="button"
+                        title="{{ $product->exists ? 'Hapus produk ini' : 'Simpan produk terlebih dahulu' }}"
+                        @disabled(! $product->exists)
+                        onclick="if(confirm('Hapus permanen produk ini?')) document.getElementById('form-delete').submit()"
+                        style="display:inline-flex; align-items:center; gap:6px; border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; padding:8px 14px; border-radius:8px; font-size:14px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
+                    <i class="bi bi-trash"></i> Hapus
+                </button>
             </div>
         </div>
 
