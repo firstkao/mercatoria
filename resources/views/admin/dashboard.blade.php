@@ -204,7 +204,7 @@
             <div class="relative flex h-[200px] items-center justify-center">
                 <canvas id="status-donut"></canvas>
                 <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                    <span class="text-3xl font-bold text-gray-900">{{ $totalOrders }}</span>
+                    <span class="text-3xl font-bold text-gray-900">{{ number_format($totalOrders) }}</span>
                     <span class="text-[10px] font-semibold uppercase tracking-widest text-gray-400">Total</span>
                 </div>
             </div>
@@ -305,7 +305,7 @@
             
             Object.keys(counts).forEach(function (k) {
                 labels.push(statusLabels[k] || k);
-                data.push(counts[k]);
+                data.push(Math.round(Number(counts[k]) || 0));
                 var c = palette[k] || (['ditahan','pembayaran_diterima','sedang_diproses','sampai_wh_china','dikirim_ke_indonesia','bea_cukai','sampai_wh_indonesia','menunggu_pelunasan_pengambilan','sedang_dikemas','menunggu_denda'].indexOf(k) >= 0 ? '#4F46E5' : '#D1D5DB');
                 colors.push(c);
             });
@@ -317,7 +317,19 @@
                     responsive: true,
                     maintainAspectRatio: false,
                     cutout: '75%',
-                    plugins: { legend: { display: false } }
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#111827',
+                            padding: 10,
+                            displayColors: false,
+                            callbacks: {
+                                label: function (ctx) {
+                                    return ctx.label + ': ' + Math.round(ctx.parsed) + ' order';
+                                }
+                            }
+                        }
+                    }
                 }
             });
 
@@ -328,7 +340,7 @@
                             <span class="h-2.5 w-2.5 rounded-full" style="background:${colors[i]}"></span>
                             <span class="text-[11px]">${lbl}</span>
                         </div>
-                        <span class="font-bold text-gray-900 text-[11px]">${data[i]}</span>
+                        <span class="font-bold text-gray-900 text-[11px]">${Math.round(data[i])}</span>
                     </div>
                 `;
             });
