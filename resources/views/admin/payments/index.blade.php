@@ -10,25 +10,41 @@
 
     <div class="mt-6 space-y-5">
         @forelse ($payments as $payment)
-            @php $order = $payment->order; @endphp
-            <div class="rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
-                {{-- Card 1: Ringkasan Pesanan --}}
-                <div class="border-b border-[#E5E7EB] p-6">
-                    <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                            <h2 class="text-base font-semibold text-[#111827]">Ringkasan Pesanan</h2>
-                            <p class="mt-1 font-mono text-sm text-[#111827]">{{ $order->no_order ?? '-' }}</p>
-                            <p class="text-sm text-[#6B7280]">{{ $order->user->name ?? '-' }}</p>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-xs text-[#6B7280]">Total Pembayaran</p>
-                            <p class="text-xl font-bold text-[#111827]">{{ format_rp($payment->amount) }}</p>
-                        </div>
-                    </div>
+            @php
+                $order = $payment->order;
+                $statusMeta = match ($payment->status) {
+                    'pending' => ['label' => 'Menunggu Verifikasi', 'bg' => '#FEF3C7', 'fg' => '#92400E', 'border' => '#FDE68A'],
+                    'verified' => ['label' => 'Terverifikasi', 'bg' => '#D1FAE5', 'fg' => '#065F46', 'border' => '#A7F3D0'],
+                    default => ['label' => 'Ditolak', 'bg' => '#FEE2E2', 'fg' => '#991B1B', 'border' => '#FECACA'],
+                };
+                $proof = $payment->proof_path ?? $payment->file_path ?? null;
+            @endphp
 
-                    <table class="mt-4 w-full text-sm">
+            <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                {{-- Header: ID pesanan + customer + badge status --}}
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-gray-200 p-6">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <p class="font-mono text-lg font-bold text-[#111827]">{{ $order->no_order ?? '-' }}</p>
+                            <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold"
+                                  style="background:{{ $statusMeta['bg'] }};color:{{ $statusMeta['fg'] }};border:1px solid {{ $statusMeta['border'] }};">
+                                {{ $statusMeta['label'] }}
+                            </span>
+                        </div>
+                        <p class="mt-1 text-sm font-semibold text-[#374151]">{{ $order->user->name ?? '-' }}</p>
+                        <p class="text-xs text-[#6B7280]">{{ $order->user->email ?? '' }}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-mono text-[10px] uppercase tracking-[0.05em] text-[#6B7280]">Total Pembayaran</p>
+                        <p class="text-2xl font-bold text-[#111827]">{{ format_rp($payment->amount) }}</p>
+                    </div>
+                </div>
+
+                {{-- Item pesanan --}}
+                <div class="border-b border-gray-200 p-6">
+                    <table class="w-full text-sm">
                         <thead>
-                            <tr class="border-b border-[#E5E7EB] bg-[#F9FAFB] text-left">
+                            <tr class="border-b border-gray-200 bg-[#F9FAFB] text-left">
                                 <th class="px-4 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.05em] text-[#6B7280]">Produk</th>
                                 <th class="px-4 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.05em] text-[#6B7280]">Varian</th>
                                 <th class="px-4 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.05em] text-[#6B7280]">Qty</th>
@@ -52,49 +68,74 @@
                     </table>
                 </div>
 
-                {{-- Card 2: Bukti Pembayaran --}}
-                <div class="border-b border-[#E5E7EB] p-6">
-                    <h2 class="text-base font-semibold text-[#111827]">Bukti Pembayaran</h2>
-                    <div class="mt-3 flex flex-wrap items-start gap-4">
-                        @if ($payment->proof_path ?? $payment->file_path ?? null)
-                            <a href="{{ route('office.payment-proofs.show', ['path' => basename($payment->proof_path ?? $payment->file_path)]) }}" target="_blank" title="Klik untuk buka full">
-                                <img src="{{ route('office.payment-proofs.show', ['path' => basename($payment->proof_path ?? $payment->file_path)]) }}" alt="Bukti transfer"
-                                     style="max-width:320px;max-height:220px;object-fit:contain;border:1px solid #E5E7EB;border-radius:8px;background:#fff;cursor:zoom-in;">
+                {{-- Bukti pembayaran --}}
+                <div class="border-b border-gray-200 p-6">
+                    <div class="flex flex-wrap items-start gap-6">
+                        @if ($proof)
+                            <a href="{{ route('office.payment-proofs.show', ['path' => basename($proof)]) }}" target="_blank" rel="noopener"
+                               class="block cursor-pointer" title="Klik untuk buka ukuran penuh di tab baru">
+                                <img src="{{ route('office.payment-proofs.show', ['path' => basename($proof)]) }}" alt="Bukti transfer"
+                                     class="cursor-pointer rounded-lg border border-gray-200 bg-white object-contain transition-shadow hover:shadow-md"
+                                     style="width:400px;max-width:100%;height:320px;">
                             </a>
                         @else
-                            <div style="width:320px;height:120px;border:1px dashed #E5E7EB;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#9CA3AF;font-size:13px;">Belum ada bukti</div>
+                            <div class="flex h-[200px] w-[400px] max-w-full items-center justify-center rounded-lg border border-dashed border-gray-300 text-sm text-[#9CA3AF]">
+                                Belum ada bukti transfer
+                            </div>
                         @endif
-                        <div class="text-sm text-[#374151]">
-                            <p class="text-[#6B7280]">Tanggal upload: <span class="text-[#374151]">{{ $payment->uploaded_at?->format('d/m/Y H:i') ?? '-' }}</span></p>
-                            <p class="text-[#6B7280]">Metode: <span class="text-[#374151]">{{ strtoupper($payment->order->payment_method ?? '-') }}</span></p>
-                            <p class="text-[#6B7280]">Tipe: <span class="text-[#374151]">{{ ucfirst($payment->type) }}</span></p>
+
+                        <div class="space-y-1.5 text-sm text-[#374151]">
+                            <p class="font-mono text-[10px] uppercase tracking-[0.05em] text-[#6B7280]">Detail Pembayaran</p>
+                            <p><span class="text-[#6B7280]">Tanggal upload:</span> {{ $payment->uploaded_at?->format('d/m/Y H:i') ?? '-' }}</p>
+                            <p><span class="text-[#6B7280]">Metode:</span> {{ strtoupper($payment->method ?? $payment->order->payment_method ?? '-') }}</p>
+                            <p><span class="text-[#6B7280]">Tipe:</span> {{ ucfirst($payment->type) }}</p>
+                            <p><span class="text-[#6B7280]">Status pembayaran:</span> {{ $statusMeta['label'] }}</p>
                         </div>
                     </div>
                 </div>
 
-                {{-- Card 3: Aksi --}}
+                {{-- Aksi --}}
                 <div class="p-6">
-                    <h2 class="text-base font-semibold text-[#111827]">Aksi</h2>
                     @if ($payment->status === 'pending')
-                        <div class="mt-3 flex flex-wrap items-center gap-3">
-                            <form method="POST" action="{{ route('office.payments.verify', [$order->no_order, $payment->id]) }}" onsubmit="return confirm('Verifikasi pembayaran ini?')">
+                        <div class="flex flex-wrap items-end gap-4">
+                            <form method="POST" action="{{ route('office.payments.verify', [$order->no_order, $payment->id]) }}"
+                                  onsubmit="return confirm('Terima pembayaran ini?')">
                                 @csrf
-                                <button class="rounded-lg bg-[#16A34A] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#15803D]">VERIFIKASI</button>
+                                <button class="inline-flex h-10 items-center justify-center rounded-lg bg-[#16A34A] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#15803D]">
+                                    <i class="bi bi-check2-circle me-2"></i> Terima Pembayaran
+                                </button>
                             </form>
-                            <form method="POST" action="{{ route('office.payments.reject', [$order->no_order, $payment->id]) }}" class="flex items-center gap-2" onsubmit="return confirm('Tolak pembayaran ini?')">
+
+                            <form method="POST" action="{{ route('office.payments.reject', [$order->no_order, $payment->id]) }}"
+                                  class="flex flex-wrap items-end gap-3" onsubmit="return confirm('Tolak pembayaran ini?')">
                                 @csrf
-                                <input type="text" name="reason" placeholder="Alasan tolak" required maxlength="500"
-                                       style="height:40px;border:1px solid #E5E7EB;border-radius:8px;padding:0 12px;font-size:14px;">
-                                <button class="rounded-lg bg-[#DC2626] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#B91C1C]">TOLAK</button>
+                                <div>
+                                    <label for="reason-{{ $payment->id }}" class="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.05em] text-[#6B7280]">Alasan tolak</label>
+                                    <input type="text" name="reason" id="reason-{{ $payment->id }}" required maxlength="500"
+                                           placeholder="cth: nominal tidak sesuai"
+                                           class="h-10 w-64 rounded-lg border border-gray-300 px-3 text-sm text-[#374151] focus:border-[#DC2626] focus:outline-none">
+                                </div>
+                                <button class="inline-flex h-10 items-center justify-center rounded-lg bg-[#DC2626] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#B91C1C]">
+                                    <i class="bi bi-x-circle me-2"></i> Tolak
+                                </button>
                             </form>
                         </div>
                     @else
-                        <span class="mt-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-medium {{ $payment->status === 'verified' ? 'background:#D1FAE5;color:#065F46;' : 'background:#FEE2E2;color:#991B1B;' }}">{{ $payment->status === 'verified' ? 'Terverifikasi' : 'Ditolak' }}</span>
+                        <p class="text-sm text-[#6B7280]">
+                            Pembayaran ini sudah diproses
+                            @if ($payment->reject_reason)
+                                — alasan tolak: <span class="font-medium text-[#991B1B]">{{ $payment->reject_reason }}</span>
+                            @endif
+                        </p>
+                        <a href="{{ route('office.orders.show', $order->no_order) }}"
+                           class="mt-3 inline-flex h-10 items-center justify-center rounded-lg border border-gray-300 bg-white px-5 text-sm font-semibold text-[#374151] hover:border-[#9CA3AF]">
+                            Lihat Pesanan
+                        </a>
                     @endif
                 </div>
             </div>
         @empty
-            <div class="rounded-2xl border border-[#E5E7EB] bg-white p-12 text-center text-[#6B7280]">Tidak ada pembayaran.</div>
+            <div class="rounded-lg border border-gray-200 bg-white p-12 text-center text-[#6B7280] shadow-sm">Tidak ada pembayaran.</div>
         @endforelse
     </div>
 
