@@ -3,6 +3,18 @@
 @section('title', 'Laporan Penjualan')
 
 @section('content')
+<style>
+    .rp-cards { display:grid; gap:16px; margin-bottom:24px; grid-template-columns:repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 1024px) { .rp-cards { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px)  { .rp-cards { grid-template-columns:1fr; } }
+    .rp-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:38px; padding:0 20px;
+              border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; cursor:pointer; }
+    .rp-btn-primary { background:#4F46E5; color:#fff; border:1px solid #4F46E5; }
+    .rp-btn-primary:hover { background:#4338CA; border-color:#4338CA; }
+    .rp-btn-ghost { background:#fff; color:#374151; border:1px solid #E5E7EB; font-weight:500; }
+    .rp-btn-ghost:hover { border-color:#9CA3AF; }
+</style>
+
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
 
     {{-- Header --}}
@@ -11,8 +23,7 @@
             <h1 style="margin:0; font-size:24px; font-weight:700; color:#111827;">Laporan Penjualan</h1>
             <p style="margin:4px 0 0; font-size:14px; color:#6B7280;">Ringkasan pendapatan & status keuangan</p>
         </div>
-        <a href="{{ route('office.reports.export', request()->only(['from','to'])) }}"
-           style="display:inline-flex; align-items:center; gap:8px; background:#111827; color:#fff; padding:10px 16px; border-radius:12px; font-size:14px; font-weight:600; text-decoration:none;">
+        <a href="{{ route('office.reports.export', request()->only(['from','to'])) }}" class="rp-btn rp-btn-primary">
             <i class="bi bi-download"></i> Export CSV
         </a>
     </div>
@@ -29,10 +40,10 @@
                 <input type="date" name="to" value="{{ $to }}" style="border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; width:160px;">
             </div>
             <div style="display:flex; gap:8px;">
-                <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:8px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                <button type="submit" class="rp-btn rp-btn-primary">
                     Filter
                 </button>
-                <a href="{{ route('office.reports.index') }}" style="border:1px solid #E5E7EB; background:#fff; color:#374151; border-radius:8px; padding:8px 20px; font-size:14px; font-weight:500; text-decoration:none; display:inline-block;">
+                <a href="{{ route('office.reports.index') }}" class="rp-btn rp-btn-ghost">
                     Reset
                 </a>
             </div>
@@ -40,7 +51,7 @@
     </form>
 
     {{-- Cards --}}
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-bottom:24px;">
+    <div class="rp-cards">
         @php
             $cards = [
                 ['label' => 'Total DP Diterima', 'value' => format_rp($totalDp), 'icon' => 'bi-cash-coin', 'bg' => '#EFF6FF', 'color' => '#2563EB'],
@@ -137,7 +148,10 @@ document.addEventListener('DOMContentLoaded', function () {
                         font: { size: 10 },
                         callback: function(v) {
                             if (v === 0) return '0';
-                            return (v / 1000000).toFixed(1) + 'jt';
+                            if (Math.abs(v) >= 1000000000) return String(+(v / 1000000000).toFixed(1)).replace('.', ',') + 'M';
+                            if (Math.abs(v) >= 1000000) return String(+(v / 1000000).toFixed(1)).replace('.', ',') + 'jt';
+                            if (Math.abs(v) >= 1000) return String(+(v / 1000).toFixed(0)) + 'rb';
+                            return String(v);
                         }
                     }
                 }
