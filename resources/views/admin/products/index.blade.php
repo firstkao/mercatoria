@@ -119,7 +119,7 @@
                                 <td style="padding:12px 16px; color:#4B5563;">{{ $product->game->name ?? '—' }}</td>
                                 <td style="padding:12px 16px; color:#4B5563;">{{ $product->developer->name ?? '—' }}</td>
                                 <td style="padding:12px 16px;">@forelse ($product->tags->take(3) as $tag)<span style="display:inline-block; margin:0 4px 2px 0; background:#EEF2FF; color:#4338CA; font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px; white-space:nowrap;">{{ $tag->name }}</span>@empty<span style="color:#9CA3AF;">-</span>@endforelse@if ($product->tags->count() > 3)<span style="font-size:10px; color:#6B7280;">+{{ $product->tags->count() - 3 }}</span>@endif</td>
-                                <td style="padding:12px 16px; white-space:nowrap;">@if ($product->isVariable() ? $product->hasBuyableVariant() : $product->availability === 'tersedia')<span style="display:inline-flex; align-items:center; gap:6px; background:#ECFDF5; color:#047857; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">Tersedia</span>@else<span style="display:inline-flex; align-items:center; gap:6px; background:#FEF2F2; color:#B91C1C; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">Kosong</span>@endif</td>
+                                <td style="padding:12px 16px; white-space:nowrap;">@if ($product->isVariable() ? $product->hasBuyableVariant() : $product->availability === 'tersedia')<span style="display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #A7F3D0; color:#047857; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">Tersedia</span>@else<span style="display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #FECACA; color:#B91C1C; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">Kosong</span>@endif</td>
                                 <td style="padding:12px 16px; color:#111827; white-space:nowrap;">
                                     @php($range = $priceRanges[$product->id] ?? null)
                                     @if ($range && $range['min'] !== null)
@@ -154,11 +154,16 @@
                                     @endif
                                 </td>
                                 <td style="padding:12px 16px; color:#6B7280; font-size:12px; white-space:nowrap;">{{ $product->created_at?->format('d/m/Y') ?? '-' }}</td>
-                                <td style="padding:12px 16px; text-align:right;">
+                                <td style="padding:12px 16px; text-align:right; white-space:nowrap;">
                                     <a href="{{ route('office.products.edit', $product) }}"
                                        style="display:inline-flex; align-items:center; gap:6px; border:1px solid #E5E7EB; padding:6px 12px; border-radius:8px; font-size:12px; color:#374151; text-decoration:none;">
                                         <i class="bi bi-pencil"></i> Edit
                                     </a>
+                                    <button type="submit" form="product-del-{{ $product->id }}"
+                                            onclick="return confirm('Hapus produk {{ $product->name }}? Tindakan ini tidak bisa dibatalkan.')"
+                                            style="display:inline-flex; align-items:center; gap:6px; border:1px solid #FEE2E2; padding:6px 12px; border-radius:8px; font-size:12px; color:#DC2626; background:#fff; cursor:pointer; margin-left:6px;">
+                                        <i class="bi bi-trash"></i> Hapus
+                                    </button>
                                 </td>
                             </tr>
                         @empty
@@ -183,11 +188,19 @@
                 <option value="sembunyikan">Sembunyikan</option>
                 <option value="hapus">Hapus Permanen</option>
             </select>
-            <button type="submit" style="background:#111827; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:600; cursor:pointer;">
+            <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:600; cursor:pointer;">
                 Terapkan
             </button>
         </div>
     </form>
+
+    {{-- Hidden delete forms (di luar bulk form: hindari nested form) --}}
+    @foreach ($products as $product)
+        <form id="product-del-{{ $product->id }}" method="POST" action="{{ route('office.products.destroy', $product) }}" style="display:none;">
+            @csrf
+            @method('DELETE')
+        </form>
+    @endforeach
 
     <div style="margin-top:20px;">
         {{ $products->withQueryString()->links() }}
