@@ -9,7 +9,7 @@
         {{-- ─── BARIS 1: 4 CARD STATISTIK (4x1) ─── --}}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             <!-- Total Pesanan -->
-            <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+            <div class="flex flex-col rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
                 <div class="flex items-center justify-between">
                     <p class="text-sm font-medium text-gray-500">Total Pesanan</p>
                     <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600"><i class="bi bi-receipt"></i></div>
@@ -29,23 +29,18 @@
                 </div>
             </div>
             <!-- Pesanan Hari Ini -->
-            <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+            <div class="flex flex-col rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
                 <div class="flex items-center justify-between">
                     <p class="text-sm font-medium text-gray-500">Pesanan Hari Ini</p>
                     <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600"><i class="bi bi-bag-check"></i></div>
                 </div>
                 <div class="mt-4">
                     <h3 class="text-2xl font-bold text-gray-900">{{ number_format($todayOrders) }}</h3>
-                    <div class="mt-1 flex h-6 items-end gap-1">
-                        @foreach ($weeklyOrders as $n)
-                            @php $h = max(10, min(100, ($n / max(1, $weeklyOrders->max())) * 100)); @endphp
-                            <div class="w-1.5 rounded-t-sm {{ $loop->last ? 'bg-emerald-500' : 'bg-gray-200' }}" style="height: {{ $h }}%"></div>
-                        @endforeach
-                    </div>
+                    <p class="mt-1 text-xs text-gray-400">{{ number_format($weeklyOrders->sum()) }} dalam 7 hari terakhir</p>
                 </div>
             </div>
             <!-- Pendapatan -->
-            <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+            <div class="flex flex-col rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
                 <div class="flex items-center justify-between">
                     <p class="text-sm font-medium text-gray-500">Pendapatan Bln Ini</p>
                     <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600"><i class="bi bi-wallet2"></i></div>
@@ -65,18 +60,14 @@
                 </div>
             </div>
             <!-- User Baru -->
-            <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+            <div class="flex flex-col rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
                 <div class="flex items-center justify-between">
                     <p class="text-sm font-medium text-gray-500">User Baru Mgg Ini</p>
                     <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-pink-50 text-pink-600"><i class="bi bi-people"></i></div>
                 </div>
                 <div class="mt-4">
                     <h3 class="text-2xl font-bold text-gray-900">{{ number_format($newUsers) }}</h3>
-                    <div class="mt-1">
-                        <div class="h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
-                            <div class="h-full rounded-full bg-pink-500" style="width: {{ min(100, $newUsers * 10) }}%"></div>
-                        </div>
-                    </div>
+                    <p class="mt-1 text-xs text-gray-400">Pendaftaran 7 hari terakhir</p>
                 </div>
             </div>
         </div>
@@ -95,6 +86,9 @@
         </div>
         <div class="w-full flex-grow relative">
             <canvas id="revenue-chart"></canvas>
+            <div id="chart-empty" class="absolute inset-0 z-10 hidden items-center justify-center">
+                <p class="text-sm font-medium text-gray-400">Belum ada data pendapatan</p>
+            </div>
         </div>
     </div>
 
@@ -237,11 +231,8 @@
                     var values = rows.map(function (d) { return Number(d.revenue) || 0; });
 
                     if (!values.length || Math.max.apply(null, values) <= 0) {
-                        var wrap = revenueEl.parentNode;
-                        var ov = document.createElement('div');
-                        ov.className = 'absolute inset-0 flex items-center justify-center pointer-events-none';
-                        ov.innerHTML = '<p class="text-sm font-medium text-gray-400">Belum ada data pendapatan</p>';
-                        wrap.appendChild(ov);
+                        var ov = document.getElementById('chart-empty');
+                        if (ov) { ov.classList.remove('hidden'); ov.classList.add('flex'); }
                     }
 
                     new Chart(revenueEl, {
