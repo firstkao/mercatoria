@@ -17,7 +17,7 @@
     .inj-search-wrap { position:relative; }
     .inj-search { padding-left:32px; }
     .inj-search-icon { position:absolute; left:11px; top:50%; transform:translateY(-50%); font-size:12px; color:#9CA3AF; pointer-events:none; }
-    .inj-results { position:absolute; left:0; top:100%; z-index:1000; margin-top:4px; width:100%; max-height:240px; overflow-y:auto; background:#fff; border:1px solid #E5E7EB; border-radius:8px; box-shadow:0 12px 32px rgba(0,0,0,0.16); display:none; scrollbar-width:thin; }
+    .inj-results { position:absolute; left:0; top:100%; z-index:999; margin-top:4px; width:max-content; min-width:100%; max-width:380px; max-height:240px; overflow-y:auto; background:#fff; border:1px solid #E5E7EB; border-radius:8px; box-shadow:0 12px 32px rgba(0,0,0,0.16); display:none; scrollbar-width:thin; }
     .inj-opt { display:flex; align-items:center; gap:8px; width:100%; padding:8px 10px; background:none; border:none; text-align:left; font-size:13px; color:#111827; cursor:pointer; }
     .inj-opt:hover { background:#F9FAFB; }
     .inj-opt img { width:24px; height:24px; border-radius:4px; object-fit:cover; border:1px solid #E5E7EB; }
@@ -95,20 +95,18 @@
                     </button>
                 </div>
 
-                <div style="overflow-x:auto;">
-                    <table style="width:100%; min-width:640px; border-collapse:collapse; table-layout:fixed; font-size:13px;">
-                        <thead>
-                            <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
-                                <th class="inj-th" style="width:50%;">Produk</th>
-                                <th class="inj-th" style="width:16.6667%;">Harga</th>
-                                <th class="inj-th" style="width:8.3333%; padding:10px 6px;">Qty</th>
-                                <th class="inj-th" style="width:16.6667%;">Total</th>
-                                <th class="inj-th" style="width:8.3333%; text-align:center; padding:10px 4px;">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="inject-rows"></tbody>
-                    </table>
-                </div>
+                <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px;">
+                    <thead>
+                        <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
+                            <th class="inj-th" style="width:50%;">Produk</th>
+                            <th class="inj-th" style="width:16.6667%;">Harga</th>
+                            <th class="inj-th" style="width:8.3333%; padding:10px 6px;">Qty</th>
+                            <th class="inj-th" style="width:16.6667%;">Total</th>
+                            <th class="inj-th" style="width:8.3333%; text-align:center; padding:10px 4px;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inject-rows"></tbody>
+                </table>
 
                 <p style="margin:14px 0 0; font-size:12px; color:#9CA3AF;">Cari produk lewat kolom Produk. Baris tanpa produk diabaikan. Harga yang diketik menjadi harga snapshot final.</p>
             </div>
@@ -493,7 +491,11 @@
         });
     });
 
-    addRow();
+    // Baris pertama langsung siap pakai; tombol "+ Tambah Barang" hanya menambah baris berikutnya.
+    if (!rowsEl.querySelector('[data-inject-row]')) {
+        addRow();
+    }
+
     recalc();
 })();
 </script>
