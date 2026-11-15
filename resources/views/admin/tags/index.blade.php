@@ -87,27 +87,27 @@
 
         @if ($tags->isNotEmpty())
             <div style="overflow-x:auto;">
-                <table style="width:100%; font-size:14px; border-collapse:collapse;">
+                <table style="width:100%; table-layout:fixed; font-size:14px; border-collapse:collapse;">
                     <thead>
                         <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
-                            <th style="padding:12px 16px; width:40px;"></th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:30%;">Nama</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:28%;">Slug</th>
+                            <th style="width:56px; padding:12px 16px;"></th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Nama</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Slug</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($tags as $tag)
                             <tr data-tag-row style="border-bottom:1px solid #F3F4F6;">
-                                <td style="padding:12px 16px; text-align:center;">
+                                <td style="width:56px; padding:12px 16px; text-align:left;">
                                     <input type="checkbox" class="tag-checkbox" data-id="{{ $tag->id }}" style="accent-color:#4F46E5; width:16px; height:16px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $tag->name }}" data-field="name" data-orig="{{ $tag->name }}"
-                                           style="width:100%; max-width:400px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                           style="width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $tag->slug }}" data-field="slug" data-orig="{{ $tag->slug }}" placeholder="slug"
-                                           style="width:100%; max-width:300px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
+                                           style="width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
                                 </td>
                             </tr>
                         @endforeach
