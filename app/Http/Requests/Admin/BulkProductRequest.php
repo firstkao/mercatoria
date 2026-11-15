@@ -23,9 +23,11 @@ class BulkProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'action' => ['required', 'in:publikasikan,draf,sembunyikan,hapus,salin'],
+            'action' => ['required', 'in:publikasikan,draf,sembunyikan,hapus,salin,ubah_tag'],
             'ids' => ['required', 'array', 'min:1'],
             'ids.*' => ['integer', 'exists:products,id'],
+            'tag_ids' => ['required_if:action,ubah_tag', 'array'],
+            'tag_ids.*' => ['integer', 'exists:tags,id'],
         ];
     }
 }

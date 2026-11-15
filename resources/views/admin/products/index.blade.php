@@ -182,12 +182,20 @@
         {{-- Bulk Action --}}
         <div style="margin-top:16px; background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:16px; display:flex; flex-wrap:wrap; align-items:center; gap:12px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
             <span style="font-size:13px; font-weight:600; color:#6B7280;">Aksi Massal</span>
-            <select name="action" style="border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
+            <select name="action" id="bulk-action-select" style="border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
                 <option value="publikasikan">Publikasikan</option>
                 <option value="draf">Draf</option>
                 <option value="sembunyikan">Sembunyikan</option>
+                <option value="ubah_tag">Ubah Tag</option>
                 <option value="hapus">Hapus Permanen</option>
             </select>
+            <select name="tag_ids[]" id="bulk-tag-select" multiple hidden
+                    style="border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; min-width:200px; max-height:110px;">
+                @foreach (($tags ?? collect()) as $tag)
+                    <option value="{{ $tag->id }}">{{ $tag->name }}</option>
+                @endforeach
+            </select>
+            <span id="bulk-tag-hint" hidden style="font-size:12px; color:#6B7280;">Pilih tag (boleh lebih dari satu). Tag lama akan diganti.</span>
             <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:600; cursor:pointer;">
                 Terapkan
             </button>
@@ -215,6 +223,16 @@ document.getElementById('check-all-products')?.addEventListener('change', functi
     });
 });
 
+const bulkActionSelect = document.getElementById('bulk-action-select');
+const bulkTagSelect = document.getElementById('bulk-tag-select');
+const bulkTagHint = document.getElementById('bulk-tag-hint');
+
+bulkActionSelect?.addEventListener('change', function () {
+    const isTag = this.value === 'ubah_tag';
+    bulkTagSelect.hidden = !isTag;
+    bulkTagHint.hidden = !isTag;
+});
+
 function confirmBulkAction(form) {
     const action = form.querySelector('select[name="action"]').value;
     const count = form.querySelectorAll('input[name="ids[]"]:checked').length;
@@ -224,9 +242,16 @@ function confirmBulkAction(form) {
         return false;
     }
 
+    if (action === 'ubah_tag' && bulkTagSelect && bulkTagSelect.selectedOptions.length === 0) {
+        alert('Pilih minimal 1 tag untuk diterapkan.');
+        return false;
+    }
+
     const msg = action === 'hapus'
         ? `Hapus PERMANEN ${count} produk? Tidak bisa dibatalkan!`
-        : `Terapkan "${action}" ke ${count} produk?`;
+        : action === 'ubah_tag'
+            ? `Ganti tag ${count} produk dengan ${bulkTagSelect.selectedOptions.length} tag terpilih?`
+            : `Terapkan "${action}" ke ${count} produk?`;
 
     return confirm(msg);
 }

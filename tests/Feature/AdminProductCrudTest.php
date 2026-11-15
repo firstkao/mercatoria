@@ -5,6 +5,7 @@ use App\Models\Game;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Store;
+use App\Models\Tag;
 use App\Models\User;
 
 function adminUser(): User
@@ -419,4 +420,45 @@ test('baris tambah variasi manual tetap tersedia walau belum ada variasi', funct
         ->and(str_contains($html, 'id="variant-new-row"'))->toBeTrue()
         ->and(str_contains($html, 'Buat Variasi Otomatis'))->toBeTrue()
         ->and(str_contains($html, 'Hapus Semua Varian'))->toBeFalse();
+});
+
+test('bulk hapus menghapus banyak produk sekaligus', function () {
+    $admin = adminUser();
+    $products = Product::factory()->count(3)->create();
+
+    $this->actingAs($admin)->post('/office/products/bulk', [
+        'action' => 'hapus',
+        'ids' => $products->pluck('id')->all(),
+    ])->assertRedirect();
+
+    expect(Product::whereIn('id', $products->pluck('id'))->count())->toBe(0);
+});
+
+test('bulk ubah tag mengganti tag semua produk terpilih', function () {
+    $admin = adminUser();
+    $tagA = Tag::factory()->create(['name' => 'Presale']);
+    $tagB = Tag::factory()->create(['name' => 'Lama']);
+
+    $products = Product::factory()->count(3)->create();
+    $products->first()->tags()->attach($tagB);
+
+    $this->actingAs($admin)->post('/office/products/bulk', [
+        'action' => 'ubah_tag',
+        'ids' => $products->pluck('id')->all(),
+        'tag_ids' => [$tagA->id],
+    ])->assertRedirect();
+
+    foreach ($products as $product) {
+        expect($product->fresh()->tags()->pluck('tags.id')->all())->toBe([$tagA->id]);
+    }
+});
+
+test('bulk ubah tag tanpa pilihan tag ditolak', function () {
+    $admin = adminUser();
+    $product = Product::factory()->create();
+
+    $this->actingAs($admin)->post('/office/products/bulk', [
+        'action' => 'ubah_tag',
+        'ids' => [$product->id],
+    ])->assertSessionHasErrors('tag_ids');
 });

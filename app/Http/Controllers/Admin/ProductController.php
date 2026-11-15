@@ -83,6 +83,7 @@ class ProductController extends Controller
             'priceRanges' => $priceRanges,
             'games' => Game::orderBy('name')->get(),
             'developers' => Developer::orderBy('name')->get(),
+            'tags' => Tag::orderBy('name')->get(),
         ]);
     }
 
@@ -812,6 +813,11 @@ class ProductController extends Controller
                     AdminLog::record($request->user(), 'update', 'Product', $product->id,
                         ['status' => $product->status], ['status' => Product::STATUS_DRAFT], 'Bulk jadikan draft');
                     break;
+                case 'ubah_tag':
+                    $product->tags()->sync($data['tag_ids'] ?? []);
+                    AdminLog::record($request->user(), 'update', 'Product', $product->id,
+                        null, ['tags' => $data['tag_ids'] ?? []], 'Bulk ubah tag');
+                    break;
                 case 'sembunyikan':
                     $product->update(['status' => Product::STATUS_HIDDEN]);
                     AdminLog::record($request->user(), 'update', 'Product', $product->id,
@@ -826,6 +832,7 @@ class ProductController extends Controller
             'publikasikan' => 'dipublikasikan',
             'draf' => 'dijadikan draft',
             'sembunyikan' => 'disembunyikan',
+            'ubah_tag' => 'tag-nya diperbarui',
         };
 
         $affected = $data['action'] === 'publikasikan' ? $activated : count($data['ids']);
