@@ -9,6 +9,10 @@
     ];
 @endphp
 
+<style>
+    .mc-input:focus { border-color:#4F46E5 !important; box-shadow:0 0 0 2px rgba(79,70,229,0.15) !important; outline:none !important; }
+</style>
+
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
 
     {{-- Header --}}
@@ -58,7 +62,7 @@
                            style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
                 </div>
 
-                <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                <button type="submit" style="align-self:flex-end; height:38px; padding:0 20px; display:inline-flex; align-items:center; background:#4F46E5; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
                     + Tambah
                 </button>
             </div>
@@ -79,8 +83,8 @@
                 </label>
                 <span id="mc-selected-info" style="font-size:13px; color:#6B7280;">0 terpilih</span>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <form method="POST" action="{{ route('office.merch-categories.auto-generate') }}">
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                <form method="POST" action="{{ route('office.merch-categories.auto-generate') }}" style="margin-right:6px;">
                     @csrf
                     <button type="submit" style="border:1px solid #E5E7EB; background:#fff; color:#374151; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">
                         Auto-generate dari produk
@@ -103,8 +107,8 @@
                     <thead>
                         <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
                             <th style="padding:12px 16px; width:40px;"></th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Nama</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:120px;">Prioritas</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:28%;">Nama</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:90px;">Prioritas</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Keywords</th>
                         </tr>
                     </thead>
@@ -115,15 +119,15 @@
                                     <input type="checkbox" class="mc-checkbox" data-id="{{ $category->id }}" style="accent-color:#4F46E5; width:16px; height:16px;">
                                 </td>
                                 <td style="padding:12px 16px;">
-                                    <input type="text" value="{{ $category->name }}" data-field="name" data-orig="{{ $category->name }}"
+                                    <input type="text" value="{{ $category->name }}" data-field="name" data-orig="{{ $category->name }}" class="mc-input"
                                            style="width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:14px;">
                                 </td>
-                                <td style="padding:12px 16px;">
-                                    <input type="number" value="{{ $category->priority }}" data-field="priority" data-orig="{{ $category->priority }}"
-                                           style="width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                <td style="padding:12px 16px; width:90px;">
+                                    <input type="number" value="{{ $category->priority }}" data-field="priority" data-orig="{{ $category->priority }}" class="mc-input"
+                                           style="width:64px; max-width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px;">
-                                    <input type="text" value="{{ implode(', ', $category->keywords ?? []) }}" data-field="keywords" data-orig="{{ implode(', ', $category->keywords ?? []) }}" placeholder="keyword1, keyword2"
+                                    <input type="text" value="{{ implode(', ', $category->keywords ?? []) }}" data-field="keywords" data-orig="{{ implode(', ', $category->keywords ?? []) }}" placeholder="keyword1, keyword2" class="mc-input"
                                            style="width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:14px;">
                                 </td>
                             </tr>
