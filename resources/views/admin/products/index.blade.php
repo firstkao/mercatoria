@@ -60,14 +60,40 @@
         </div>
     </form>
 
-    <p style="margin:0 0 16px; font-size:13px; color:#6B7280;">
-        Menampilkan <strong style="color:#111827;">{{ $products->count() }}</strong> dari
-        <strong style="color:#111827;">{{ $products->total() }}</strong> produk
-    </p>
-
     {{-- Bulk Form + Table --}}
     <form method="POST" action="{{ route('office.products.bulk') }}" onsubmit="return confirmBulkAction(this)">
         @csrf
+
+        {{-- Bulk Action (di atas tabel) --}}
+        <div style="margin-bottom:16px; background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+                <span style="font-size:13px; font-weight:600; color:#6B7280;">Aksi Massal</span>
+                <select name="action" id="bulk-action-select" style="border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; color:#374151; background:#fff; cursor:pointer;">
+                    <option value="publikasikan">Publikasikan</option>
+                    <option value="draf">Draf</option>
+                    <option value="sembunyikan">Sembunyikan</option>
+                    <option value="ubah_tag">Ubah Tag</option>
+                    <option value="hapus">Hapus Permanen</option>
+                </select>
+                <button type="submit" style="margin-left:auto; background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:600; cursor:pointer;">
+                    Terapkan
+                </button>
+            </div>
+
+            <div id="bulk-tag-wrap" hidden style="margin-top:12px; padding-top:12px; border-top:1px solid #F3F4F6;">
+                <p style="margin:0 0 8px; font-size:12px; color:#6B7280;">Pilih tag (boleh lebih dari satu). Tag lama akan diganti.</p>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    @forelse (($tags ?? collect()) as $tag)
+                        <label style="display:inline-flex; align-items:center; gap:6px; border:1px solid #E5E7EB; border-radius:9999px; padding:6px 12px; font-size:13px; color:#374151; cursor:pointer; background:#fff;">
+                            <input type="checkbox" name="tag_ids[]" value="{{ $tag->id }}" style="accent-color:#4F46E5;">
+                            {{ $tag->name }}
+                        </label>
+                    @empty
+                        <span style="font-size:13px; color:#9CA3AF;">Belum ada tag.</span>
+                    @endforelse
+                </div>
+            </div>
+        </div>
 
         <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
             <div style="overflow-x:auto;">
@@ -178,37 +204,6 @@
                 </table>
             </div>
         </div>
-
-        {{-- Bulk Action --}}
-        <div style="margin-top:16px; background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
-                <span style="font-size:13px; font-weight:600; color:#6B7280;">Aksi Massal</span>
-                <select name="action" id="bulk-action-select" style="border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; color:#374151; background:#fff; cursor:pointer;">
-                    <option value="publikasikan">Publikasikan</option>
-                    <option value="draf">Draf</option>
-                    <option value="sembunyikan">Sembunyikan</option>
-                    <option value="ubah_tag">Ubah Tag</option>
-                    <option value="hapus">Hapus Permanen</option>
-                </select>
-                <button type="submit" style="margin-left:auto; background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:600; cursor:pointer;">
-                    Terapkan
-                </button>
-            </div>
-
-            <div id="bulk-tag-wrap" hidden style="margin-top:12px; padding-top:12px; border-top:1px solid #F3F4F6;">
-                <p style="margin:0 0 8px; font-size:12px; color:#6B7280;">Pilih tag (boleh lebih dari satu). Tag lama akan diganti.</p>
-                <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                    @forelse (($tags ?? collect()) as $tag)
-                        <label style="display:inline-flex; align-items:center; gap:6px; border:1px solid #E5E7EB; border-radius:9999px; padding:6px 12px; font-size:13px; color:#374151; cursor:pointer; background:#fff;">
-                            <input type="checkbox" name="tag_ids[]" value="{{ $tag->id }}" style="accent-color:#4F46E5;">
-                            {{ $tag->name }}
-                        </label>
-                    @empty
-                        <span style="font-size:13px; color:#9CA3AF;">Belum ada tag.</span>
-                    @endforelse
-                </div>
-            </div>
-        </div>
     </form>
 
     {{-- Hidden delete forms (di luar bulk form: hindari nested form) --}}
@@ -219,8 +214,12 @@
         </form>
     @endforeach
 
-    <div style="margin-top:20px;">
-        {{ $products->withQueryString()->links() }}
+    <div style="margin-top:20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+        <p style="margin:0; font-size:13px; color:#6B7280;">
+            Menampilkan <strong style="color:#111827;">{{ $products->count() }}</strong> dari
+            <strong style="color:#111827;">{{ $products->total() }}</strong> produk
+        </p>
+        <div>{{ $products->withQueryString()->links() }}</div>
     </div>
 
 </div>
