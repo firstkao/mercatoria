@@ -11,6 +11,15 @@
     ];
 @endphp
 
+<style>
+    .dev-toggle { position:relative; display:inline-flex; align-items:center; cursor:pointer; }
+    .dev-toggle input { position:absolute; opacity:0; width:0; height:0; }
+    .dev-toggle-track { width:40px; height:22px; border-radius:9999px; background:#D1D5DB; transition:background .15s; display:inline-block; }
+    .dev-toggle input:checked + .dev-toggle-track { background:#4F46E5; }
+    .dev-toggle-knob { position:absolute; left:3px; top:3px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,0.2); transition:transform .15s; }
+    .dev-toggle input:checked ~ .dev-toggle-knob { transform:translateX(18px); }
+</style>
+
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
 
     {{-- Header --}}
@@ -79,7 +88,7 @@
                     </label>
                 </div>
 
-                <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                <button type="submit" style="align-self:flex-end; height:40px; padding:0 20px; display:inline-flex; align-items:center; background:#4F46E5; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
                     + Tambah
                 </button>
             </div>
@@ -119,10 +128,10 @@
                         <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
                             <th style="padding:12px 16px; width:40px;"></th>
                             <th style="padding:12px 16px; width:50px;"></th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Nama</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Slug</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Logo</th>
-                            <th style="padding:12px 16px; text-align:center; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Aktif</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:26%;">Nama</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:22%;">Slug</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:160px;">Logo</th>
+                            <th style="padding:12px 16px; text-align:center; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:90px;">Aktif</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -142,16 +151,20 @@
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $developer->name }}" data-field="name" data-orig="{{ $developer->name }}"
-                                           style="width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                           style="width:100%; max-width:320px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $developer->slug }}" data-field="slug" data-orig="{{ $developer->slug }}"
-                                           style="width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
+                                           style="width:100%; max-width:240px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <div style="display:flex; align-items:center; gap:8px;">
                                         <div class="dev-row-preview" style="width:28px; height:28px; border-radius:6px; overflow:hidden; border:1px solid #E5E7EB; background:#F9FAFB; display:flex; align-items:center; justify-content:center;">
-                                            <i class="bi bi-image" style="color:#9CA3AF; font-size:12px;"></i>
+                                            @if ($developer->logo_path)
+                                                <img src="{{ \Illuminate\Support\Facades\Storage::url($developer->logo_path) }}" alt="" style="width:100%; height:100%; object-fit:cover;">
+                                            @else
+                                                <i class="bi bi-image" style="color:#9CA3AF; font-size:12px;"></i>
+                                            @endif
                                         </div>
                                         <label style="display:inline-flex; align-items:center; gap:4px; border:1px solid #E5E7EB; background:#fff; padding:4px 8px; border-radius:6px; font-size:11px; color:#6B7280; cursor:pointer;">
                                             <i class="bi bi-cloud-arrow-up"></i>
@@ -161,8 +174,11 @@
                                     </div>
                                 </td>
                                 <td style="padding:12px 16px; text-align:center;">
-                                    <input type="checkbox" data-field="is_active" data-orig="{{ $developer->is_active ? '1' : '0' }}"
-                                           @checked($developer->is_active) style="accent-color:#4F46E5; width:16px; height:16px;">
+                                    <label class="dev-toggle">
+                                        <input type="checkbox" data-field="is_active" data-orig="{{ $developer->is_active ? '1' : '0' }}" @checked($developer->is_active)>
+                                        <span class="dev-toggle-track"></span>
+                                        <span class="dev-toggle-knob"></span>
+                                    </label>
                                 </td>
                             </tr>
                         @endforeach
