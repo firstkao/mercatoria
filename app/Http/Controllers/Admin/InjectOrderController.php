@@ -52,6 +52,9 @@ class InjectOrderController extends Controller
             'productPrices' => $productPrices,
             'variantPrices' => $variantPrices,
             'statuses' => array_keys(OrderStatus::transitions()),
+            // Status per item pakai SEMUA case (termasuk selesai/gagal/refund/hangus),
+            // sama persis dengan Rule::in di validasi items.*.status.
+            'itemStatuses' => array_map(fn ($status) => $status->value, OrderStatus::cases()),
             'coinBalances' => Coin::pluck('balance', 'user_id'),
             'userVouchers' => UserVoucher::with('voucher')
                 ->where('status', UserVoucher::STATUS_ACTIVE)

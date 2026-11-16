@@ -4,32 +4,149 @@
 
 @section('content')
 <style>
-    .inj-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:24px; align-items:start; }
-    @media (max-width: 1100px) { .inj-grid { grid-template-columns:minmax(0,1fr); } }
+    /* ── Layout Grid Ala WooCommerce Admin ── */
+    .inj-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 24px;
+        align-items: start;
+    }
+    @media (max-width: 1100px) {
+        .inj-layout { grid-template-columns: minmax(0, 1fr); }
+    }
 
-    .inj-card { background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05); }
-    .inj-th { padding:10px 12px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; letter-spacing:.02em; }
-    .inj-td { padding:10px 12px; vertical-align:top; border-bottom:1px solid #F3F4F6; }
-    .inj-inp { width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:7px 10px; font-size:13px; box-sizing:border-box; color:#111827; background:#fff; }
-    .inj-inp:focus { outline:none; border-color:#4F46E5; box-shadow:0 0 0 3px rgba(79,70,229,0.12); }
-    .inj-inp:disabled { background:#F9FAFB; color:#9CA3AF; cursor:not-allowed; }
+    /* 3 Kolom Detail Order (General | Catatan Pembeli | Pengiriman) */
+    .inj-order-cols {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+    }
+    @media (max-width: 1100px) {
+        .inj-order-cols { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    }
 
-    .inj-search-wrap { position:relative; }
-    .inj-search { padding-left:32px; }
-    .inj-search-icon { position:absolute; left:11px; top:50%; transform:translateY(-50%); font-size:12px; color:#9CA3AF; pointer-events:none; }
-    .inj-results { position:absolute; left:0; top:100%; z-index:999; margin-top:4px; width:max-content; min-width:100%; max-width:380px; max-height:240px; overflow-y:auto; background:#fff; border:1px solid #E5E7EB; border-radius:8px; box-shadow:0 12px 32px rgba(0,0,0,0.16); display:none; scrollbar-width:thin; }
-    .inj-opt { display:flex; align-items:center; gap:8px; width:100%; padding:8px 10px; background:none; border:none; text-align:left; font-size:13px; color:#111827; cursor:pointer; }
-    .inj-opt:hover { background:#F9FAFB; }
-    .inj-opt img { width:24px; height:24px; border-radius:4px; object-fit:cover; border:1px solid #E5E7EB; }
+    /* ── Desain & Warna Asli Website ── */
+    .inj-card {
+        background: #fff;
+        border: 1px solid #F3F4F6;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        margin-bottom: 24px;
+    }
+    .inj-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 14px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid #F3F4F6;
+    }
+    .inj-card-header h2 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        color: #111827;
+    }
 
-    .inj-num { text-align:center; padding:7px 6px; }
+    .inj-col-title {
+        margin: 0 0 14px;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+        color: #4F46E5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .inj-field { margin-bottom: 14px; }
+    .inj-field:last-child { margin-bottom: 0; }
+    .inj-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        color: #374151;
+        margin-bottom: 6px;
+    }
+
+    .inj-th { padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: .02em; }
+    .inj-td { padding: 10px 12px; vertical-align: top; border-bottom: 1px solid #F3F4F6; position: relative; }
+
+    .inj-inp { width: 100%; border: 1px solid #E5E7EB; border-radius: 8px; padding: 8px 10px; font-size: 13px; box-sizing: border-box; color: #111827; background: #fff; }
+    .inj-inp:focus { outline: none; border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+    .inj-inp:disabled { background: #F9FAFB; color: #9CA3AF; cursor: not-allowed; }
+
+    .inj-search-wrap { position: relative; z-index: 10; }
+    .inj-search { padding-left: 32px; }
+    .inj-search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #9CA3AF; pointer-events: none; }
+    
+    .inj-results { 
+        position: absolute; 
+        left: 0; 
+        top: 100%; 
+        z-index: 9999; 
+        margin-top: 4px; 
+        width: 100%; 
+        min-width: 260px; 
+        max-height: 240px; 
+        overflow-y: auto; 
+        background: #fff; 
+        border: 1px solid #E5E7EB; 
+        border-radius: 8px; 
+        box-shadow: 0 12px 32px rgba(0,0,0,0.16); 
+        display: none; 
+        scrollbar-width: thin; 
+    }
+    .inj-opt { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; background: none; border: none; text-align: left; font-size: 13px; color: #111827; cursor: pointer; }
+    .inj-opt:hover { background: #F9FAFB; }
+    .inj-opt img { width: 24px; height: 24px; border-radius: 4px; object-fit: cover; border: 1px solid #E5E7EB; }
+
+    .inj-num { text-align: right; padding: 7px 8px; }
     .inj-num::-webkit-outer-spin-button,
-    .inj-num::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
-    .inj-num { -moz-appearance:textfield; appearance:textfield; }
+    .inj-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .inj-num { -moz-appearance: textfield; appearance: textfield; }
 
-    .inj-pill { border:1px solid #E5E7EB; background:#fff; color:#374151; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:500; cursor:pointer; }
-    .inj-pill:hover { border-color:#C7D2FE; }
-    .inj-pill.is-active { border-color:#4F46E5; background:#EEF2FF; color:#4F46E5; font-weight:600; }
+    .inj-pill { border: 1px solid #E5E7EB; background: #fff; color: #374151; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 500; cursor: pointer; }
+    .inj-pill:hover { border-color: #C7D2FE; }
+    .inj-pill.is-active { border-color: #4F46E5; background: #EEF2FF; color: #4F46E5; font-weight: 600; }
+
+    .inj-items-footer {
+        background: #F9FAFB;
+        border: 1px solid #F3F4F6;
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-top: 16px;
+        display: flex;
+        justify-content: flex-end;
+    }
+    .inj-totals-table {
+        width: 100%;
+        max-width: 380px;
+        border-collapse: collapse;
+    }
+    .inj-totals-table td {
+        padding: 6px 4px;
+        font-size: 13.5px;
+        color: #374151;
+    }
+    .inj-totals-table td.label {
+        text-align: right;
+        padding-right: 16px;
+    }
+    .inj-totals-table td.val {
+        text-align: right;
+        font-weight: 600;
+        color: #111827;
+        width: 160px;
+    }
+    .inj-totals-table tr.grand-total td {
+        border-top: 1px solid #E5E7EB;
+        padding-top: 12px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+    }
 </style>
 
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
@@ -44,177 +161,228 @@
         @csrf
 
         @if ($errors->any())
-            <div style="background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:14px;">
+            <div style="background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; padding:12px 16px; border-radius:12px; margin-bottom:20px; font-size:14px;">
                 @foreach ($errors->all() as $error)
                     <div>{{ $error }}</div>
                 @endforeach
             </div>
         @endif
 
-        {{-- Info order --}}
-        <div class="inj-card" style="margin-bottom:24px;">
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px;">
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">User <span style="color:#DC2626;">*</span></label>
-                    <div style="position:relative;" id="user-combo">
-                        <input type="text" id="user-search" placeholder="Ketik nama / email / HP untuk cari..." autocomplete="off" class="inj-inp">
-                        <input type="hidden" name="user_id" id="user-id" required>
-                        <div id="user-results" style="position:absolute; left:0; top:100%; z-index:20; margin-top:4px; display:none; max-height:240px; width:100%; overflow-y:auto; background:#fff; border:1px solid #E5E7EB; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.1);"></div>
-                        <p id="user-selected" style="margin:6px 0 0; font-size:12px; color:#6B7280;">Belum ada user terpilih.</p>
+        <div class="inj-layout">
+
+            {{-- ══════════════════════════════════════════════════════════
+                 KOLOM KIRI UTAMA (Detail Order + Item & Ringkasan Biaya)
+                 ══════════════════════════════════════════════════════════ --}}
+            <div>
+
+                {{-- METABOX 1: Detail Order --}}
+                <div class="inj-card">
+                    <div class="inj-card-header">
+                        <h2>Detail Order</h2>
                     </div>
-                    <a href="{{ route('office.users.create') }}"
-                       style="display:inline-flex; align-items:center; gap:4px; margin-top:8px; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:500; text-decoration:none;">
-                        + User Baru
-                    </a>
-                </div>
 
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Status Tujuan <span style="color:#DC2626;">*</span></label>
-                    <select name="status" required class="inj-inp">
-                        @foreach ($statuses as $status)
-                            <option value="{{ $status }}">{{ ucwords(str_replace('_', ' ', $status)) }}</option>
-                        @endforeach
-                    </select>
-                </div>
+                    <div class="inj-order-cols">
+                        {{-- Kolom 1: Umum --}}
+                        <div>
+                            <h3 class="inj-col-title">Umum</h3>
 
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Catatan Pembeli</label>
-                    <div style="display:flex; align-items:flex-start; gap:8px;">
-                        <textarea name="customer_note" id="inject-customer-note" rows="2" maxlength="500" readonly
-                                  class="inj-inp" style="flex:1; background:#F9FAFB; color:#6B7280; cursor:not-allowed; resize:vertical;">{{ old('customer_note') }}</textarea>
-                        <button type="button" id="inject-customer-note-edit" title="Edit catatan pembeli"
-                                style="border:1px solid #E5E7EB; background:#fff; color:#374151; padding:7px 10px; border-radius:8px; cursor:pointer;">
-                            <i class="bi bi-pencil"></i>
-                        </button>
+                            <div class="inj-field">
+                                <label class="inj-label">Tanggal Order</label>
+                                <input type="date" name="tanggal_order" max="{{ now()->format('Y-m-d') }}" class="inj-inp">
+                            </div>
+
+                            <div class="inj-field">
+                                <label class="inj-label">Status Tujuan <span style="color:#DC2626;">*</span></label>
+                                <select name="status" required class="inj-inp">
+                                    @foreach ($statuses as $status)
+                                        <option value="{{ $status }}">{{ ucwords(str_replace('_', ' ', $status)) }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="inj-field">
+                                <label class="inj-label">User <span style="color:#DC2626;">*</span></label>
+                                <div style="position:relative;" id="user-combo">
+                                    <input type="text" id="user-search" placeholder="Ketik nama / email / HP..." autocomplete="off" class="inj-inp">
+                                    <input type="hidden" name="user_id" id="user-id" required>
+                                    <div id="user-results" style="position:absolute; left:0; top:100%; z-index:20; margin-top:4px; display:none; max-height:240px; width:100%; overflow-y:auto; background:#fff; border:1px solid #E5E7EB; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.1);"></div>
+                                </div>
+                                <a href="{{ route('office.users.create') }}"
+                                   style="display:inline-flex; align-items:center; gap:4px; margin-top:8px; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:500; text-decoration:none;">
+                                    + User Baru
+                                </a>
+                            </div>
+                        </div>
+
+                        {{-- Kolom 2: Catatan Pembeli --}}
+                        <div>
+                            <h3 class="inj-col-title">
+                                <span>Catatan Pembeli</span>
+                                <button type="button" id="inject-customer-note-edit" title="Edit catatan pembeli"
+                                        style="border:1px solid #E5E7EB; background:#fff; color:#374151; padding:3px 8px; border-radius:6px; font-size:11px; font-weight:500; cursor:pointer; text-transform:none; letter-spacing:0;">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </button>
+                            </h3>
+
+                            <div class="inj-field">
+                                <textarea name="customer_note" id="inject-customer-note" rows="6" maxlength="500" readonly
+                                          class="inj-inp" placeholder="Tidak ada catatan pembeli..."
+                                          style="background:#F9FAFB; color:#6B7280; cursor:not-allowed; resize:vertical;">{{ old('customer_note') }}</textarea>
+                            </div>
+                        </div>
+
+                        {{-- Kolom 3: Alamat Pengiriman --}}
+                        <div>
+                            <h3 class="inj-col-title">Pengiriman</h3>
+
+                            <div class="inj-field">
+                                <label for="inject-shipping-address" class="inj-label">Alamat</label>
+                                <textarea name="shipping_address" id="inject-shipping-address" rows="4" maxlength="500" readonly
+                                          class="inj-inp" placeholder="Terisi otomatis dari data user"
+                                          style="background:#F9FAFB; color:#6B7280; cursor:not-allowed; resize:none;">{{ old('shipping_address') }}</textarea>
+                            </div>
+
+                            <div class="inj-field">
+                                <label for="inject-shipping-phone" class="inj-label">No HP</label>
+                                <input type="text" name="shipping_phone" id="inject-shipping-phone" maxlength="30" readonly
+                                       class="inj-inp" value="{{ old('shipping_phone') }}" placeholder="Terisi otomatis"
+                                       style="background:#F9FAFB; color:#6B7280; cursor:not-allowed;">
+                            </div>
+
+                            <input type="hidden" name="shipping_province" id="inject-shipping-province">
+                            <input type="hidden" name="shipping_city" id="inject-shipping-city">
+                            <input type="hidden" name="shipping_district" id="inject-shipping-district">
+                            <input type="hidden" name="shipping_postal_code" id="inject-shipping-postal-code">
+                        </div>
                     </div>
-                    <p style="margin:6px 0 0; font-size:11px; color:#9CA3AF;">Hanya baca — klik ikon pensil untuk mengubah.</p>
                 </div>
 
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Tanggal Order</label>
-                    <input type="date" name="tanggal_order" max="{{ now()->format('Y-m-d') }}" class="inj-inp">
+                {{-- METABOX 2: Item Pesanan (Dilengkapi Status Per Item) --}}
+                <div class="inj-card" style="margin-bottom:0;">
+                    <div class="inj-card-header">
+                        <h2>Item Pesanan</h2>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" id="inject-add"
+                                    style="display:inline-flex; align-items:center; gap:5px; border:none; background:#4F46E5; color:#fff; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">
+                                <i class="bi bi-plus-lg"></i> Tambah Barang
+                            </button>
+                            <button type="button" id="inject-recalc" title="Hitung ulang total"
+                                    style="display:inline-flex; align-items:center; gap:5px; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">
+                                <i class="bi bi-arrow-clockwise"></i> Hitung Ulang
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="overflow: visible;">
+                        <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px;">
+                            <thead>
+                                <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
+                                    <th class="inj-th" style="width:38%;">Produk</th>
+                                    <th class="inj-th" style="width:20%;">Status Item</th>
+                                    <th class="inj-th" style="width:14%; text-align:right;">Harga</th>
+                                    <th class="inj-th" style="width:8%; text-align:right; padding:10px 6px;">Qty</th>
+                                    <th class="inj-th" style="width:14%; text-align:right;">Total</th>
+                                    <th class="inj-th" style="width:6%; text-align:center; padding:10px 4px;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inject-rows"></tbody>
+                        </table>
+                    </div>
+
+                    {{-- Ringkasan Biaya di Bagian Bawah Tabel --}}
+                    <div class="inj-items-footer">
+                        <table class="inj-totals-table">
+                            <tr>
+                                <td class="label">Subtotal</td>
+                                <td class="val" id="inject-subtotal">Rp 0</td>
+                            </tr>
+                            <tr>
+                                <td class="label"><label for="inject-coin">Pakai Koin</label></td>
+                                <td class="val">
+                                    <input type="number" name="coin_amount" id="inject-coin" min="0" step="1" value="0" disabled
+                                           class="inj-inp inj-num" style="width:140px;">
+                                    <div id="inject-coin-hint" style="font-size:11px; font-weight:400; color:#9CA3AF; margin-top:2px;"></div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="label"><label for="inject-voucher">Pakai Voucher</label></td>
+                                <td class="val">
+                                    <select name="user_voucher_id" id="inject-voucher" disabled
+                                            class="inj-inp" style="width:190px; font-size:12.5px;">
+                                        <option value="">— tanpa voucher —</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="label"><label for="inject-discount">Diskon Manual (Rp)</label></td>
+                                <td class="val">
+                                    <input type="number" name="discount_amount" id="inject-discount" min="0" value="0"
+                                           class="inj-inp inj-num" style="width:140px;">
+                                </td>
+                            </tr>
+                            <tr class="grand-total">
+                                <td class="label">Total</td>
+                                <td class="val" id="inject-total">Rp 0</td>
+                            </tr>
+                            <tr>
+                                <td class="label" style="padding-top:10px;"><label for="inject-refund">Dana Dikembalikan (Refund)</label></td>
+                                <td class="val" style="padding-top:10px;">
+                                    <input type="number" name="refund_amount" id="inject-refund" min="0" value="0"
+                                           class="inj-inp inj-num" style="width:140px;">
+                                    <div style="font-size:11px; font-weight:400; color:#9CA3AF; margin-top:2px;">Isi hanya jika ada kelebihan bayar.</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
                 </div>
+
             </div>
-        </div>
 
-        {{-- Alamat pengiriman (terisi otomatis dari user terpilih, tetap bisa diedit) --}}
-        <div class="inj-card" style="margin-bottom:24px;">
-            <h2 style="margin:0 0 12px; font-size:16px; font-weight:600; color:#111827;">Alamat Pengiriman</h2>
-            <div style="display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:16px;">
-                <div>
-                    <label for="inject-shipping-address" style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Alamat</label>
-                    <textarea name="shipping_address" id="inject-shipping-address" rows="3" maxlength="500" readonly
-                              class="inj-inp" placeholder="Terisi otomatis dari data user"
-                              style="background:#F9FAFB; color:#6B7280; cursor:not-allowed; resize:none;">{{ old('shipping_address') }}</textarea>
-                </div>
-                <div>
-                    <label for="inject-shipping-phone" style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">No HP</label>
-                    <input type="text" name="shipping_phone" id="inject-shipping-phone" maxlength="30" readonly
-                           class="inj-inp" value="{{ old('shipping_phone') }}" placeholder="Terisi otomatis"
-                           style="background:#F9FAFB; color:#6B7280; cursor:not-allowed;">
-                </div>
-            </div>
-            <p style="margin:8px 0 0; font-size:11px; color:#9CA3AF;">Terkunci &amp; terisi otomatis dari data user. Ubah lewat menu User bila datanya salah.</p>
-            <input type="hidden" name="shipping_province" id="inject-shipping-province">
-            <input type="hidden" name="shipping_city" id="inject-shipping-city">
-            <input type="hidden" name="shipping_district" id="inject-shipping-district">
-            <input type="hidden" name="shipping_postal_code" id="inject-shipping-postal-code">
-        </div>
+            {{-- ══════════════════════════════════════════════════════════
+                 SIDEBAR KANAN (Aksi Order + Catatan Admin)
+                 ══════════════════════════════════════════════════════════ --}}
+            <div>
 
-        <div class="inj-grid">
-
-            {{-- ══ KIRI: item pesanan ══ --}}
-            <div class="inj-card">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap;">
-                    <h2 style="margin:0; font-size:16px; font-weight:600; color:#111827;">Item Pesanan</h2>
-                    <button type="button" id="inject-add"
-                            style="display:inline-flex; align-items:center; gap:4px; border:none; background:#4F46E5; color:#fff; padding:8px 14px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer;">
-                        <i class="bi bi-plus-lg"></i> Tambah Barang
+                {{-- SIDEBAR BOX 1: Aksi Order --}}
+                <div class="inj-card">
+                    <div class="inj-card-header">
+                        <h2>Aksi Order</h2>
+                    </div>
+                    <p style="margin:0 0 16px; font-size:12.5px; color:#6B7280; line-height:1.5;">
+                        Pastikan user, status tujuan, dan item pesanan sudah benar sebelum menyimpan.
+                    </p>
+                    <button type="submit"
+                            style="width:100%; background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:11px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                        Simpan Order Lama
                     </button>
                 </div>
 
-                <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px;">
-                    <thead>
-                        <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
-                            <th class="inj-th" style="width:50%;">Produk</th>
-                            <th class="inj-th" style="width:16.6667%;">Harga</th>
-                            <th class="inj-th" style="width:8.3333%; padding:10px 6px;">Qty</th>
-                            <th class="inj-th" style="width:16.6667%;">Total</th>
-                            <th class="inj-th" style="width:8.3333%; text-align:center; padding:10px 4px;">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="inject-rows"></tbody>
-                </table>
+                {{-- SIDEBAR BOX 2: Catatan Admin --}}
+                <div class="inj-card" style="margin-bottom:0;">
+                    <div class="inj-card-header">
+                        <h2>Catatan Admin</h2>
+                    </div>
 
-                <p style="margin:14px 0 0; font-size:12px; color:#9CA3AF;">Klik <b>+ Tambah Barang</b> untuk mulai mencari produk. Baris tanpa produk diabaikan. Harga yang diketik menjadi harga snapshot final.</p>
+                    <div style="background:#F9FAFB; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; margin-bottom:14px;">
+                        <p style="margin:0; font-size:12px; color:#6B7280;">
+                            Catatan internal khusus admin (tidak dikirim ke pembeli).
+                        </p>
+                    </div>
+
+                    <label for="inject-admin-note" class="inj-label">Tambah Catatan</label>
+                    <textarea name="admin_note" id="inject-admin-note" rows="4" maxlength="2000"
+                              placeholder="Catatan internal admin..."
+                              class="inj-inp" style="resize:vertical;"></textarea>
+                </div>
+
             </div>
 
-            {{-- ══ KANAN: ringkasan + catatan + simpan ══ --}}
-            <div class="inj-card">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
-                    <h2 style="margin:0; font-size:16px; font-weight:600; color:#111827;">Ringkasan Biaya</h2>
-                    <button type="button" id="inject-recalc" title="Hitung ulang total"
-                            style="display:inline-flex; align-items:center; gap:4px; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:5px 10px; border-radius:6px; font-size:11px; font-weight:600; cursor:pointer;">
-                        <i class="bi bi-arrow-clockwise"></i> Hitung Ulang
-                    </button>
-                </div>
-
-                <div style="display:flex; justify-content:space-between; padding:6px 0; font-size:14px; color:#374151;">
-                    <span>Subtotal</span>
-                    <span id="inject-subtotal">Rp 0</span>
-                </div>
-
-                <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; font-size:14px; color:#374151;">
-                    <label for="inject-coin">Pakai Koin</label>
-                    <input type="number" name="coin_amount" id="inject-coin" min="0" step="1" value="0" disabled
-                           style="width:130px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; text-align:right;">
-                </div>
-                <p id="inject-coin-hint" style="margin:0 0 4px; font-size:11px; color:#9CA3AF; text-align:right;">Pilih user dulu untuk melihat saldo koin.</p>
-
-                <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; font-size:14px; color:#374151;">
-                    <label for="inject-voucher">Pakai Voucher</label>
-                    <select name="user_voucher_id" id="inject-voucher" disabled
-                            style="width:200px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px;">
-                        <option value="">— tanpa voucher —</option>
-                    </select>
-                </div>
-
-                <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; font-size:14px; color:#374151;">
-                    <label for="inject-discount">Diskon Manual (Rp)</label>
-                    <input type="number" name="discount_amount" id="inject-discount" min="0" value="0"
-                           style="width:130px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; text-align:right;">
-                </div>
-
-                <div style="display:flex; justify-content:space-between; padding:10px 0; margin-top:4px; border-top:1px solid #E5E7EB; font-size:16px; font-weight:700; color:#111827;">
-                    <span>Total</span>
-                    <span id="inject-total">Rp 0</span>
-                </div>
-
-                <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; font-size:14px; color:#374151;">
-                    <label for="inject-refund">Dana Dikembalikan (Refund)</label>
-                    <input type="number" name="refund_amount" id="inject-refund" min="0" value="0"
-                           style="width:130px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; text-align:right;">
-                </div>
-                <p style="margin:2px 0 0; font-size:11px; color:#9CA3AF; text-align:right;">Isi hanya jika ada kelebihan bayar.</p>
-
-                <div style="margin-top:18px; padding-top:16px; border-top:1px solid #F3F4F6;">
-                    <label for="inject-admin-note" style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Catatan Admin</label>
-                    <textarea name="admin_note" id="inject-admin-note" rows="3" maxlength="2000"
-                              placeholder="Catatan internal admin (tidak dikirim ke pembeli)..."
-                              style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:13px; box-sizing:border-box; resize:vertical; color:#111827;"></textarea>
-                </div>
-
-                <button type="submit"
-                        style="width:100%; margin-top:16px; background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:11px 24px; font-size:14px; font-weight:600; cursor:pointer;">
-                    Simpan Order Lama
-                </button>
-            </div>
         </div>
     </form>
 
 </div>
 
-{{-- Template 1 baris item (diisi oleh JS) --}}
+{{-- Template 1 baris item (Dilengkapi Dropdown Status Item) --}}
 <template id="inject-row-tpl">
     <tr data-inject-row>
         <td class="inj-td">
@@ -239,15 +407,22 @@
             </div>
         </td>
         <td class="inj-td">
-            <input type="number" min="0" step="0.01" value="" placeholder="0" data-row-price class="inj-inp inj-num" style="max-width:120px;" disabled>
+            <select data-row-status class="inj-inp" disabled style="font-size:12px;">
+                @foreach ($itemStatuses as $status)
+                    <option value="{{ $status }}">{{ ucwords(str_replace('_', ' ', $status)) }}</option>
+                @endforeach
+            </select>
         </td>
-        <td class="inj-td" style="padding:10px 6px;">
-            <input type="number" min="1" step="1" value="1" data-row-qty class="inj-inp inj-num" style="max-width:120px;" disabled>
+        <td class="inj-td" style="text-align:right;">
+            <input type="number" min="0" step="0.01" value="" placeholder="0" data-row-price class="inj-inp inj-num" style="max-width:110px;" disabled>
         </td>
-        <td class="inj-td">
+        <td class="inj-td" style="text-align:right; padding:10px 6px;">
+            <input type="number" min="1" step="1" value="1" data-row-qty class="inj-inp inj-num" style="max-width:65px;" disabled>
+        </td>
+        <td class="inj-td" style="text-align:right; vertical-align:middle;">
             <span data-row-total style="font-size:13px; font-weight:600; color:#111827;">Rp 0</span>
         </td>
-        <td class="inj-td" style="text-align:center; padding:10px 4px;">
+        <td class="inj-td" style="text-align:center; padding:10px 4px; vertical-align:middle;">
             <button type="button" data-row-del title="Hapus baris"
                     style="display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border:1px solid #FEE2E2; background:#fff; border-radius:8px; color:#DC2626; cursor:pointer;">
                 <i class="bi bi-trash"></i>
@@ -296,7 +471,6 @@
     var search = document.getElementById('user-search');
     var results = document.getElementById('user-results');
     var hidden = document.getElementById('user-id');
-    var picked = document.getElementById('user-selected');
 
     search.addEventListener('input', function () {
         var q = this.value.trim().toLowerCase();
@@ -319,15 +493,11 @@
         if (!btn) return;
         hidden.value = btn.getAttribute('data-id');
         search.value = btn.getAttribute('data-label');
-        picked.textContent = 'Terpilih: ' + btn.getAttribute('data-label');
-        picked.style.color = '#047857';
         results.style.display = 'none';
         syncUserBenefits();
         syncUserAddress();
     });
 
-    // Alamat & No HP terkunci: selalu ditimpa dari data user terpilih.
-    // Alamat digabung jadi satu blok lengkap (jalan + kecamatan/kota/provinsi/kodepos).
     function syncUserAddress() {
         var u = users.filter(function (x) { return String(x.id) === String(hidden.value); })[0];
         if (!u) return;
@@ -373,17 +543,14 @@
     var totalEl = document.getElementById('inject-total');
     var discountEl = document.getElementById('inject-discount');
     var coinEl = document.getElementById('inject-coin');
-    var coinHint = document.getElementById('inject-coin-hint');
     var voucherEl = document.getElementById('inject-voucher');
     var coinBalances = {!! json_encode($coinBalances ?? []) !!};
     var userVouchers = {!! json_encode($userVouchers ?? []) !!};
     var nextIdx = 0;
 
-    // Listener koin/voucher dipasang SETELAH elemennya dideklarasikan (bug lama: dipasang lebih awal → TypeError → form mati).
     coinEl.addEventListener('input', recalc);
     voucherEl.addEventListener('change', recalc);
 
-    // Saldo koin & voucher mengikuti user terpilih (null-safe: user tanpa data → 0 / kosong).
     function syncUserBenefits() {
         var uid = hidden.value;
         var balance = uid ? (coinBalances[uid] || 0) : 0;
@@ -391,9 +558,6 @@
         coinEl.max = balance;
         coinEl.disabled = balance <= 0;
         coinEl.value = balance > 0 ? (parseInt(coinEl.value, 10) || 0) : 0;
-        coinHint.textContent = uid
-            ? (balance > 0 ? 'Saldo koin: ' + money(balance) : 'User ini belum punya koin.')
-            : 'Pilih user dulu untuk melihat saldo koin.';
 
         var list = (uid && userVouchers[uid]) ? userVouchers[uid] : [];
         voucherEl.innerHTML = '<option value="">— tanpa voucher —</option>' + list.map(function (v) {
@@ -425,6 +589,7 @@
             results: row.querySelector('[data-row-results]'),
             product: row.querySelector('[data-row-product]'),
             variant: row.querySelector('[data-row-variant]'),
+            status: row.querySelector('[data-row-status]'),
             price: row.querySelector('[data-row-price]'),
             qty: row.querySelector('[data-row-qty]'),
             total: row.querySelector('[data-row-total]')
@@ -462,8 +627,9 @@
         totalEl.textContent = money(subtotal - discount);
     }
 
-    function setPriceEnabled(row, on) {
+    function setItemFieldsEnabled(row, on) {
         var p = parts(row);
+        p.status.disabled = !on;
         p.price.disabled = !on;
         p.qty.disabled = !on;
     }
@@ -520,7 +686,7 @@
         renderVariants(row, product);
         p.qty.value = 1;
         p.price.value = product.price > 0 ? product.price : '';
-        setPriceEnabled(row, true);
+        setItemFieldsEnabled(row, true);
         recalc();
     }
 
@@ -539,7 +705,7 @@
         p.thumb.style.display = 'none';
         p.price.value = '';
         p.qty.value = 1;
-        setPriceEnabled(row, false);
+        setItemFieldsEnabled(row, false);
         p.search.focus();
         recalc();
     }
@@ -610,6 +776,7 @@
 
         node.querySelector('[data-row-product]').name = 'items[' + idx + '][product_id]';
         node.querySelector('[data-row-variant]').name = 'items[' + idx + '][variant_id]';
+        node.querySelector('[data-row-status]').name = 'items[' + idx + '][status]';
         node.querySelector('[data-row-price]').name = 'items[' + idx + '][price]';
         node.querySelector('[data-row-qty]').name = 'items[' + idx + '][qty]';
 
@@ -649,7 +816,7 @@
         });
     });
 
-    // Baris pencarian TIDAK dirender otomatis; admin klik "+ Tambah Barang" dulu.
+    // Layout Klien: tabel mulai kosong, baris dibuat lewat "+ Tambah Barang".
     recalc();
 })();
 </script>
