@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use App\Models\User;
 
@@ -16,7 +16,7 @@ test('user dapat melihat dan mengubah profil', function () {
         'provinsi' => 'DKI Jakarta',
         'kota' => 'Jakarta Selatan',
         'kecamatan' => 'Kebayoran Baru',
-        'alamat' => 'Jalan Baru 1',
+        'alamat' => 'Jalan Baru No. 1, RT 02/RW 05',
         'kode_pos' => '12120',
     ])->assertRedirect('/profile/edit');
 
@@ -37,7 +37,7 @@ test('tanggal lahir dan kode undangan terkunci', function () {
         'provinsi' => 'Bali',
         'kota' => 'Denpasar',
         'kecamatan' => 'Denpasar',
-        'alamat' => 'Jalan',
+        'alamat' => 'Jalan Melati No. 5, Denpasar',
         'kode_pos' => '80000',
     ])->assertRedirect('/profile/edit');
 
@@ -82,4 +82,30 @@ test('form lengkapi profil untuk tgl lahir kosong', function () {
     ])->assertRedirect('/dashboard');
 
     expect($user->fresh()->tgl_lahir->toDateString())->toBe('1995-05-05');
+});
+
+test('alamat profil minimal 15 karakter', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->put('/profile/edit', [
+        'name' => $user->name,
+        'email' => $user->email,
+        'no_hp' => $user->no_hp,
+        'provinsi' => 'DKI Jakarta',
+        'kota' => 'Jakarta Selatan',
+        'kecamatan' => 'Kebayoran Baru',
+        'alamat' => 'Kantor A',
+        'kode_pos' => '12120',
+    ])->assertSessionHasErrors('alamat');
+
+    $this->actingAs($user)->put('/profile/edit', [
+        'name' => $user->name,
+        'email' => $user->email,
+        'no_hp' => $user->no_hp,
+        'provinsi' => 'DKI Jakarta',
+        'kota' => 'Jakarta Selatan',
+        'kecamatan' => 'Kebayoran Baru',
+        'alamat' => 'Jl. Kebayoran Baru No. 12, RT 03/RW 04',
+        'kode_pos' => '12120',
+    ])->assertSessionHasNoErrors();
 });

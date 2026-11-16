@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use App\Models\IndonesiaRegion;
 use App\Models\User;
@@ -84,7 +84,7 @@ test('rantai alamat tidak valid ditolak saat register dan edit profil', function
         'provinsi' => 'Sumatera Utara',
         'kota' => 'Kota Medan',
         'kecamatan' => 'Medan Kota',
-        'alamat' => 'Jl. A',
+        'alamat' => 'Jl. Anggrek No. 1, Jakarta',
         'kode_pos' => '20111',
         'provinsi_id' => $jakarta->id,
         'kota_id' => $medan->id,
@@ -106,7 +106,7 @@ test('edit profil dengan rantai valid memperbarui id dan nama alamat', function 
         'provinsi' => 'Sumatera Utara',
         'kota' => 'Kota Medan',
         'kecamatan' => 'Medan Kota',
-        'alamat' => 'Jl. Baru 1',
+        'alamat' => 'Jl. Baru No. 1, Jakarta',
         'kode_pos' => '20111',
         'provinsi_id' => $prov->id,
         'kota_id' => $kota->id,

@@ -368,3 +368,36 @@ test('inject order menolak koin melebihi saldo', function () {
     expect(Order::where('user_id', $customer->id)->exists())->toBeFalse()
         ->and($coin->fresh()->balance)->toBe(5000);
 });
+
+test('inject order menyimpan snapshot alamat terstruktur dari user', function () {
+    $admin = User::factory()->admin()->create();
+    $customer = User::factory()->create([
+        'provinsi' => 'DKI Jakarta',
+        'kota' => 'Jakarta Selatan',
+        'kecamatan' => 'Kebayoran Baru',
+        'kode_pos' => '12120',
+    ]);
+    [$product] = injectFixture();
+
+    $this->actingAs($admin)->post('/office/orders/inject', [
+        'user_id' => $customer->id,
+        'status' => 'selesai',
+        'shipping_address' => "Jl. Kebayoran Baru No. 12\nKec. Kebayoran Baru, Jakarta Selatan, DKI Jakarta\nKode Pos: 12120",
+        'shipping_phone' => '081234567890',
+        'shipping_province' => 'DKI Jakarta',
+        'shipping_city' => 'Jakarta Selatan',
+        'shipping_district' => 'Kebayoran Baru',
+        'shipping_postal_code' => '12120',
+        'items' => [
+            ['product_id' => $product->id, 'qty' => 1, 'price' => 50000],
+        ],
+    ])->assertRedirect();
+
+    $order = Order::where('user_id', $customer->id)->firstOrFail();
+
+    expect($order->shipping_province)->toBe('DKI Jakarta')
+        ->and($order->shipping_city)->toBe('Jakarta Selatan')
+        ->and($order->shipping_district)->toBe('Kebayoran Baru')
+        ->and($order->shipping_postal_code)->toBe('12120')
+        ->and($order->shipping_address)->toContain('Kode Pos: 12120');
+});

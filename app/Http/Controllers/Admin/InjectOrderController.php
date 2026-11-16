@@ -47,7 +47,7 @@ class InjectOrderController extends Controller
         }
 
         return view('admin.orders.inject', [
-            'users' => User::orderBy('name')->get(['id', 'name', 'email', 'no_hp', 'alamat']),
+            'users' => User::orderBy('name')->get(['id', 'name', 'email', 'no_hp', 'alamat', 'provinsi', 'kota', 'kecamatan', 'kode_pos']),
             'products' => $products,
             'productPrices' => $productPrices,
             'variantPrices' => $variantPrices,
@@ -87,6 +87,10 @@ class InjectOrderController extends Controller
             'admin_note' => ['nullable', 'string', 'max:2000'],
             'shipping_address' => ['nullable', 'string', 'max:500'],
             'shipping_phone' => ['nullable', 'string', 'max:30'],
+            'shipping_province' => ['nullable', 'string', 'max:100'],
+            'shipping_city' => ['nullable', 'string', 'max:100'],
+            'shipping_district' => ['nullable', 'string', 'max:100'],
+            'shipping_postal_code' => ['nullable', 'string', 'max:10'],
             'discount_amount' => ['nullable', 'numeric', 'min:0'],
             'coin_amount' => ['nullable', 'integer', 'min:0'],
             'user_voucher_id' => ['nullable', 'integer', 'exists:user_vouchers,id'],
@@ -167,6 +171,10 @@ class InjectOrderController extends Controller
                 'admin_note' => $data['admin_note'] ?? null,
                 'shipping_address' => $data['shipping_address'] ?? null,
                 'shipping_phone' => $data['shipping_phone'] ?? null,
+                'shipping_province' => $data['shipping_province'] ?? null,
+                'shipping_city' => $data['shipping_city'] ?? null,
+                'shipping_district' => $data['shipping_district'] ?? null,
+                'shipping_postal_code' => $data['shipping_postal_code'] ?? null,
             ]);
 
             if ($coinAmount > 0) {

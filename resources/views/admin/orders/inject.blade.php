@@ -115,6 +115,10 @@
                 </div>
             </div>
             <p style="margin:8px 0 0; font-size:11px; color:#9CA3AF;">Terkunci &amp; terisi otomatis dari data user. Ubah lewat menu User bila datanya salah.</p>
+            <input type="hidden" name="shipping_province" id="inject-shipping-province">
+            <input type="hidden" name="shipping_city" id="inject-shipping-city">
+            <input type="hidden" name="shipping_district" id="inject-shipping-district">
+            <input type="hidden" name="shipping_postal_code" id="inject-shipping-postal-code">
         </div>
 
         <div class="inj-grid">
@@ -278,6 +282,10 @@
             'email' => $u->email,
             'no_hp' => $u->no_hp,
             'alamat' => $u->alamat,
+            'provinsi' => $u->provinsi,
+            'kota' => $u->kota,
+            'kecamatan' => $u->kecamatan,
+            'kode_pos' => $u->kode_pos,
         ];
     }
 @endphp
@@ -319,15 +327,37 @@
     });
 
     // Alamat & No HP terkunci: selalu ditimpa dari data user terpilih.
+    // Alamat digabung jadi satu blok lengkap (jalan + kecamatan/kota/provinsi/kodepos).
     function syncUserAddress() {
         var u = users.filter(function (x) { return String(x.id) === String(hidden.value); })[0];
         if (!u) return;
 
         var phoneEl = document.getElementById('inject-shipping-phone');
         var addrEl = document.getElementById('inject-shipping-address');
+        var provEl = document.getElementById('inject-shipping-province');
+        var cityEl = document.getElementById('inject-shipping-city');
+        var distEl = document.getElementById('inject-shipping-district');
+        var posEl = document.getElementById('inject-shipping-postal-code');
+
+        if (provEl) provEl.value = u.provinsi || '';
+        if (cityEl) cityEl.value = u.kota || '';
+        if (distEl) distEl.value = u.kecamatan || '';
+        if (posEl) posEl.value = u.kode_pos || '';
 
         if (phoneEl) phoneEl.value = u.no_hp || '';
-        if (addrEl) addrEl.value = u.alamat || '';
+        if (addrEl) {
+            var wilayah = [];
+            if (u.kecamatan) wilayah.push('Kec. ' + u.kecamatan);
+            if (u.kota) wilayah.push(u.kota);
+            if (u.provinsi) wilayah.push(u.provinsi);
+
+            var lines = [];
+            if (u.alamat) lines.push(u.alamat);
+            if (wilayah.length) lines.push(wilayah.join(', '));
+            if (u.kode_pos) lines.push('Kode Pos: ' + u.kode_pos);
+
+            addrEl.value = lines.join('\n');
+        }
     }
 
     document.addEventListener('click', function (e) {

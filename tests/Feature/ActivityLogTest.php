@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use App\Models\ActivityLog;
 use App\Models\Cart;
@@ -54,7 +54,7 @@ test('edit profil dan ubah password mencatat activity log dengan metadata', func
         'provinsi' => 'Bali',
         'kota' => 'Denpasar',
         'kecamatan' => 'Denpasar',
-        'alamat' => 'Jl. Log 1',
+        'alamat' => 'Jl. Log No. 1, RT 02/RW 03',
         'kode_pos' => '80111',
     ])->assertRedirect();
 

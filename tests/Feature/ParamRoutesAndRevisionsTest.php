@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use App\Models\Developer;
 use App\Models\Game;
@@ -84,7 +84,7 @@ test('ganti email mereset verifikasi dan mengirim link verifikasi ke email baru'
     $user = User::factory()->create(['email_verified_at' => now()]);
     $payload = [
         'name' => $user->name, 'email' => 'baru@example.com', 'no_hp' => $user->no_hp,
-        'provinsi' => 'Jawa Barat', 'kota' => 'Bandung', 'kecamatan' => 'Coblong', 'alamat' => 'Jl. Contoh 1', 'kode_pos' => '40132',
+        'provinsi' => 'Jawa Barat', 'kota' => 'Bandung', 'kecamatan' => 'Coblong', 'alamat' => 'Jl. Contoh No. 1, Bandung', 'kode_pos' => '40132',
     ];
 
     $this->actingAs($user)->put('/profile/edit', $payload)->assertRedirect();
@@ -100,7 +100,7 @@ test('update profil tanpa ganti email tidak mereset verifikasi', function () {
 
     $this->actingAs($user)->put('/profile/edit', [
         'name' => 'Nama Baru', 'email' => $user->email, 'no_hp' => $user->no_hp,
-        'provinsi' => 'Jawa Barat', 'kota' => 'Bandung', 'kecamatan' => 'Coblong', 'alamat' => 'Jl. Contoh 1', 'kode_pos' => '40132',
+        'provinsi' => 'Jawa Barat', 'kota' => 'Bandung', 'kecamatan' => 'Coblong', 'alamat' => 'Jl. Contoh No. 1, Bandung', 'kode_pos' => '40132',
     ])->assertRedirect();
 
     expect($user->fresh()->email_verified_at)->not->toBeNull();

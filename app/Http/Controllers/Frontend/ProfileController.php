@@ -104,8 +104,10 @@ class ProfileController extends Controller
             'kota_id' => ['nullable', 'integer'],
             'kecamatan' => ['required', 'string', 'max:100'],
             'kecamatan_id' => ['nullable', 'integer'],
-            'alamat' => ['required', 'string', 'max:500'],
+            'alamat' => ['required', 'string', 'min:15', 'max:500'],
             'kode_pos' => ['required', 'string', 'regex:/^[0-9]{5}$/'],
+        ], [
+            'alamat.min' => 'Alamat terlalu singkat, mohon isi nama jalan dan detail lainnya.',
         ]);
 
         // PRD 7.3: No HP boleh diubah dengan cek tabel spammer.

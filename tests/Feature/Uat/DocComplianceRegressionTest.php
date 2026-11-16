@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use App\Models\Customer;
 use App\Models\OrderStatusLog;
@@ -140,7 +140,7 @@ test('PRD 7.3/48: tanggal lahir 1x set seumur hidup; no HP diblokir bila ada di 
     Spammer::factory()->create(['email' => 'lain@example.com', 'no_hp' => normalize_phone('081299998888'), 'status' => Spammer::STATUS_BLOCKED]);
     $this->flushSession();
     $this->actingAs($user)->put('/profile/edit', array_merge(
-        ['name' => 'Budi', 'email' => $user->email, 'provinsi' => 'DKI Jakarta', 'kota' => 'Jakarta', 'kecamatan' => 'X', 'alamat' => 'Jl. A', 'kode_pos' => '12345'],
+        ['name' => 'Budi', 'email' => $user->email, 'provinsi' => 'DKI Jakarta', 'kota' => 'Jakarta', 'kecamatan' => 'X', 'alamat' => 'Jl. Anggrek No. 1, Jakarta', 'kode_pos' => '12345'],
         ['no_hp' => '081299998888'],
     ))->assertSessionHasErrors('no_hp');
 });
@@ -149,7 +149,7 @@ test('Inject user hanya boleh role customer, bukan admin', function () {
     $admin = User::factory()->admin()->create();
     $payload = [
         'name' => 'Budi Inject', 'email' => 'inject@example.com', 'no_hp' => '081234567890',
-        'provinsi' => 'DKI Jakarta', 'kota' => 'Jakarta', 'kecamatan' => 'X', 'alamat' => 'Jl. A', 'kode_pos' => '12345',
+        'provinsi' => 'DKI Jakarta', 'kota' => 'Jakarta', 'kecamatan' => 'X', 'alamat' => 'Jl. Anggrek No. 1, Jakarta', 'kode_pos' => '12345',
     ];
 
     $this->actingAs($admin)->post('/office/users', $payload + ['role' => 'admin'])->assertSessionHasErrors('role');
