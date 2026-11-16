@@ -277,9 +277,6 @@
         syncUserBenefits();
     });
 
-    coinEl.addEventListener('input', recalc);
-    voucherEl.addEventListener('change', recalc);
-
     document.addEventListener('click', function (e) {
         if (!e.target.closest('#user-combo')) results.style.display = 'none';
     });
@@ -298,6 +295,10 @@
     var coinBalances = {!! json_encode($coinBalances ?? []) !!};
     var userVouchers = {!! json_encode($userVouchers ?? []) !!};
     var nextIdx = 0;
+
+    // Listener koin/voucher dipasang SETELAH elemennya dideklarasikan (bug lama: dipasang lebih awal → TypeError → form mati).
+    coinEl.addEventListener('input', recalc);
+    voucherEl.addEventListener('change', recalc);
 
     // Saldo koin & voucher mengikuti user terpilih (null-safe: user tanpa data → 0 / kosong).
     function syncUserBenefits() {

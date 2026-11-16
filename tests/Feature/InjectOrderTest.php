@@ -294,3 +294,21 @@ test('inject order tanpa koin atau voucher tidak crash', function () {
         ->and($order->user_voucher_id)->toBeNull()
         ->and((float) $order->total)->toBe(50000.0);
 });
+
+test('halaman inject memuat elemen koin/voucher dengan listener terpasang setelah deklarasi', function () {
+    $admin = User::factory()->admin()->create();
+
+    $html = $this->actingAs($admin)->get('/office/orders/inject')->assertOk()->getContent();
+
+    expect(str_contains($html, 'id="inject-coin"'))->toBeTrue()
+        ->and(str_contains($html, 'id="inject-voucher"'))->toBeTrue()
+        ->and(str_contains($html, 'id="inject-add"'))->toBeTrue();
+
+    $decl = strpos($html, "var coinEl = document.getElementById('inject-coin')");
+    $listener = strpos($html, "coinEl.addEventListener('input', recalc)");
+
+    // Regresi: listener pernah dipasang sebelum deklarasi → TypeError → seluruh JS form mati.
+    expect($decl)->not->toBeFalse()
+        ->and($listener)->not->toBeFalse()
+        ->and($listener)->toBeGreaterThan($decl);
+});
