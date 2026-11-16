@@ -100,7 +100,15 @@ class InjectOrderController extends Controller
             'items.*.variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
             'items.*.qty' => ['required', 'integer', 'min:1', 'max:999'],
             'items.*.price' => ['required', 'numeric', 'min:0'],
+            'items.*.status' => ['nullable', 'string', Rule::in(array_map(fn ($s) => $s->value, OrderStatus::cases()))],
         ]);
+
+        // PRD 18: status global mengikuti status item yang paling awal.
+        $itemStatuses = array_map(fn (array $item) => $item['status'] ?? null, $data['items']);
+
+        if (array_filter($itemStatuses) !== []) {
+            $data['status'] = OrderStatus::lowestOf($itemStatuses);
+        }
 
         $user = User::findOrFail($data['user_id']);
         $adminId = $request->user()->id;
@@ -214,6 +222,7 @@ class InjectOrderController extends Controller
                     'product_id' => $product->id,
                     'variant_id' => $variant?->id,
                     'qty' => $item['qty'],
+                    'status' => $item['status'] ?? $data['status'],
                 ]);
 
                 // PRD 22.7: snapshot manual — data terkini dari produk, harga hasil edit admin.

@@ -17,6 +17,7 @@ class OrderItem extends Model
         'variant_id',
         'qty',
         'refunded_qty',
+        'status',
         'bundle_group_id',
         'split_box_slot_id',
         'split_box_batch_slot_id',

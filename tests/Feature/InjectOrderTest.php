@@ -401,3 +401,79 @@ test('inject order menyimpan snapshot alamat terstruktur dari user', function ()
         ->and($order->shipping_postal_code)->toBe('12120')
         ->and($order->shipping_address)->toContain('Kode Pos: 12120');
 });
+
+test('status global menjadi status terendah dari item yang diinput', function () {
+    $admin = User::factory()->admin()->create();
+    $customer = User::factory()->create();
+    [$product, $variant] = injectFixture();
+    $product2 = Product::factory()->create(['game_id' => $product->game_id, 'name' => 'Produk Kedua']);
+    $product3 = Product::factory()->create(['game_id' => $product->game_id, 'name' => 'Produk Ketiga']);
+
+    $this->actingAs($admin)->post('/office/orders/inject', [
+        'user_id' => $customer->id,
+        'status' => 'selesai', // sengaja salah: harus ditimpa kalkulasi item
+        'items' => [
+            ['product_id' => $product->id, 'variant_id' => $variant->id, 'qty' => 1, 'price' => 10000, 'status' => 'dikirim_ke_indonesia'],
+            ['product_id' => $product2->id, 'qty' => 1, 'price' => 10000, 'status' => 'dikirim_ke_indonesia'],
+            ['product_id' => $product3->id, 'qty' => 1, 'price' => 10000, 'status' => 'sedang_diproses'],
+        ],
+    ])->assertRedirect();
+
+    $order = Order::where('user_id', $customer->id)->firstOrFail();
+
+    expect($order->status)->toBe('sedang_diproses')
+        ->and($order->items()->pluck('status')->sort()->values()->all())
+        ->toBe(collect(['dikirim_ke_indonesia', 'dikirim_ke_indonesia', 'sedang_diproses'])->sort()->values()->all());
+});
+
+test('item terminal diabaikan saat menghitung status global', function () {
+    $admin = User::factory()->admin()->create();
+    $customer = User::factory()->create();
+    [$product] = injectFixture();
+    $product2 = Product::factory()->create(['game_id' => $product->game_id, 'name' => 'Produk Refund']);
+
+    $this->actingAs($admin)->post('/office/orders/inject', [
+        'user_id' => $customer->id,
+        'status' => 'selesai',
+        'items' => [
+            ['product_id' => $product->id, 'qty' => 1, 'price' => 10000, 'status' => 'sedang_diproses'],
+            ['product_id' => $product2->id, 'qty' => 1, 'price' => 10000, 'status' => 'dana_dikembalikan'],
+        ],
+    ])->assertRedirect();
+
+    expect(Order::where('user_id', $customer->id)->firstOrFail()->status)->toBe('sedang_diproses');
+});
+
+test('semua item terminal menjadikan status global terminal', function () {
+    $admin = User::factory()->admin()->create();
+    $customer = User::factory()->create();
+    [$product] = injectFixture();
+    $product2 = Product::factory()->create(['game_id' => $product->game_id, 'name' => 'Produk Batal']);
+
+    $this->actingAs($admin)->post('/office/orders/inject', [
+        'user_id' => $customer->id,
+        'status' => 'selesai',
+        'items' => [
+            ['product_id' => $product->id, 'qty' => 1, 'price' => 10000, 'status' => 'dana_dikembalikan'],
+            ['product_id' => $product2->id, 'qty' => 1, 'price' => 10000, 'status' => 'pembayaran_gagal'],
+        ],
+    ])->assertRedirect();
+
+    expect(Order::where('user_id', $customer->id)->firstOrFail()->status)->toBeIn(['dana_dikembalikan', 'pembayaran_gagal']);
+});
+
+test('status item yang tidak dikenal ditolak', function () {
+    $admin = User::factory()->admin()->create();
+    $customer = User::factory()->create();
+    [$product] = injectFixture();
+
+    $this->actingAs($admin)->post('/office/orders/inject', [
+        'user_id' => $customer->id,
+        'status' => 'selesai',
+        'items' => [
+            ['product_id' => $product->id, 'qty' => 1, 'price' => 10000, 'status' => 'status_ngawur'],
+        ],
+    ])->assertSessionHasErrors('items.0.status');
+
+    expect(Order::where('user_id', $customer->id)->exists())->toBeFalse();
+});

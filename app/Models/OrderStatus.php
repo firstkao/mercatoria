@@ -41,6 +41,71 @@ enum OrderStatus: string
     case HangusPermanen = 'hangus_permanen';
 
     /**
+     * Urutan proses normal, dari paling awal sampai selesai (PRD 18).
+     * Dipakai untuk menentukan status global = status terendah antar item.
+     */
+    public const LIFECYCLE = [
+        'menunggu_pembayaran',
+        'ditahan',
+        'pembayaran_diterima',
+        'sedang_diproses',
+        'sampai_wh_china',
+        'dikirim_ke_indonesia',
+        'bea_cukai',
+        'sampai_wh_indonesia',
+        'menunggu_pelunasan_pengambilan',
+        'sedang_dikemas',
+        'selesai',
+    ];
+
+    /** Status yang menghentikan proses — diabaikan saat menghitung status global. */
+    public const TERMINAL = [
+        'pembayaran_gagal',
+        'dana_dikembalikan',
+        'hangus',
+        'menunggu_denda',
+        'hangus_permanen',
+    ];
+
+    /** Posisi status dalam alur proses (terminal = paling akhir). */
+    public function rank(): int
+    {
+        $index = array_search($this->value, self::LIFECYCLE, true);
+
+        return $index === false ? PHP_INT_MAX : $index;
+    }
+
+    public function isTerminal(): bool
+    {
+        return in_array($this->value, self::TERMINAL, true);
+    }
+
+    /**
+     * Status global = status proses paling awal di antara item.
+     * Item terminal (gagal/refund/hangus) diabaikan, kecuali SEMUA item terminal.
+     *
+     * @param  array<int, string|null>  $statuses
+     */
+    public static function lowestOf(array $statuses): string
+    {
+        $values = array_values(array_filter(
+            array_map(fn ($s) => is_string($s) ? $s : null, $statuses),
+            fn (?string $s) => $s !== null && self::tryFrom($s) !== null
+        ));
+
+        if ($values === []) {
+            return self::MenungguPembayaran->value;
+        }
+
+        $aktif = array_values(array_filter($values, fn (string $s) => ! self::from($s)->isTerminal()));
+        $pool = $aktif !== [] ? $aktif : $values;
+
+        usort($pool, fn (string $a, string $b) => self::from($a)->rank() <=> self::from($b)->rank());
+
+        return $pool[0];
+    }
+
+    /**
      * Transisi yang diizinkan (dari → daftar tujuan).
      *
      * Transisi denda (Hangus → Menunggu Denda → …) diaktifkan di bagian (h).
