@@ -103,16 +103,18 @@
             <div style="display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:16px;">
                 <div>
                     <label for="inject-shipping-address" style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Alamat</label>
-                    <textarea name="shipping_address" id="inject-shipping-address" rows="3" maxlength="500"
-                              class="inj-inp" placeholder="Alamat pengiriman">{{ old('shipping_address') }}</textarea>
+                    <textarea name="shipping_address" id="inject-shipping-address" rows="3" maxlength="500" readonly
+                              class="inj-inp" placeholder="Terisi otomatis dari data user"
+                              style="background:#F9FAFB; color:#6B7280; cursor:not-allowed; resize:none;">{{ old('shipping_address') }}</textarea>
                 </div>
                 <div>
                     <label for="inject-shipping-phone" style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">No HP</label>
-                    <input type="text" name="shipping_phone" id="inject-shipping-phone" maxlength="30"
-                           class="inj-inp" value="{{ old('shipping_phone') }}" placeholder="08xxxxxxxxxx">
+                    <input type="text" name="shipping_phone" id="inject-shipping-phone" maxlength="30" readonly
+                           class="inj-inp" value="{{ old('shipping_phone') }}" placeholder="Terisi otomatis"
+                           style="background:#F9FAFB; color:#6B7280; cursor:not-allowed;">
                 </div>
             </div>
-            <p style="margin:8px 0 0; font-size:11px; color:#9CA3AF;">Terisi otomatis dari data user saat user dipilih; boleh diubah manual.</p>
+            <p style="margin:8px 0 0; font-size:11px; color:#9CA3AF;">Terkunci &amp; terisi otomatis dari data user. Ubah lewat menu User bila datanya salah.</p>
         </div>
 
         <div class="inj-grid">
@@ -297,7 +299,7 @@
                 || (u.no_hp && u.no_hp.indexOf(q) !== -1);
         }).slice(0, 20);
         var html = matches.map(function (u) {
-            var label = u.name + ' · ' + u.email + (u.no_hp ? ' · ' + u.no_hp : '');
+            var label = u.name + ' - ' + u.email;
             return '<button type="button" style="display:block; width:100%; padding:8px 12px; text-align:left; font-size:13px; background:none; border:none; cursor:pointer;" data-id="' + u.id + '" data-label="' + label.replace(/"/g, '&quot;') + '" onmouseover="this.style.background=\'#F9FAFB\'" onmouseout="this.style.background=\'none\'">' + label + '</button>';
         }).join('');
         results.innerHTML = html || '<p style="padding:8px 12px; font-size:13px; color:#6B7280;">Tidak ditemukan.</p>';
@@ -316,7 +318,7 @@
         syncUserAddress();
     });
 
-    // Isi otomatis alamat & no HP dari user terpilih (kalau field belum diisi admin).
+    // Alamat & No HP terkunci: selalu ditimpa dari data user terpilih.
     function syncUserAddress() {
         var u = users.filter(function (x) { return String(x.id) === String(hidden.value); })[0];
         if (!u) return;
@@ -324,8 +326,8 @@
         var phoneEl = document.getElementById('inject-shipping-phone');
         var addrEl = document.getElementById('inject-shipping-address');
 
-        if (phoneEl && !phoneEl.value.trim()) phoneEl.value = u.no_hp || '';
-        if (addrEl && !addrEl.value.trim()) addrEl.value = u.alamat || '';
+        if (phoneEl) phoneEl.value = u.no_hp || '';
+        if (addrEl) addrEl.value = u.alamat || '';
     }
 
     document.addEventListener('click', function (e) {
