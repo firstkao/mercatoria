@@ -43,6 +43,14 @@
     <form method="POST" action="{{ route('office.orders.inject.store') }}">
         @csrf
 
+        @if ($errors->any())
+            <div style="background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:14px;">
+                @foreach ($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        @endif
+
         {{-- Info order --}}
         <div class="inj-card" style="margin-bottom:24px;">
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px;">
@@ -71,9 +79,15 @@
 
                 <div>
                     <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Catatan Pembeli</label>
-                    <input type="text" name="customer_note" maxlength="500" readonly value="{{ old('customer_note') }}"
-                           placeholder="Catatan dari pembeli (hanya baca)" class="inj-inp" style="background:#F9FAFB; color:#6B7280; cursor:not-allowed;">
-                    <p style="margin:6px 0 0; font-size:11px; color:#9CA3AF;">Catatan dari pembeli — tidak diedit admin.</p>
+                    <div style="display:flex; align-items:flex-start; gap:8px;">
+                        <textarea name="customer_note" id="inject-customer-note" rows="2" maxlength="500" readonly
+                                  class="inj-inp" style="flex:1; background:#F9FAFB; color:#6B7280; cursor:not-allowed; resize:vertical;">{{ old('customer_note') }}</textarea>
+                        <button type="button" id="inject-customer-note-edit" title="Edit catatan pembeli"
+                                style="border:1px solid #E5E7EB; background:#fff; color:#374151; padding:7px 10px; border-radius:8px; cursor:pointer;">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                    </div>
+                    <p style="margin:6px 0 0; font-size:11px; color:#9CA3AF;">Hanya baca — klik ikon pensil untuk mengubah.</p>
                 </div>
 
                 <div>
@@ -81,6 +95,24 @@
                     <input type="date" name="tanggal_order" max="{{ now()->format('Y-m-d') }}" class="inj-inp">
                 </div>
             </div>
+        </div>
+
+        {{-- Alamat pengiriman (terisi otomatis dari user terpilih, tetap bisa diedit) --}}
+        <div class="inj-card" style="margin-bottom:24px;">
+            <h2 style="margin:0 0 12px; font-size:16px; font-weight:600; color:#111827;">Alamat Pengiriman</h2>
+            <div style="display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:16px;">
+                <div>
+                    <label for="inject-shipping-address" style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Alamat</label>
+                    <textarea name="shipping_address" id="inject-shipping-address" rows="3" maxlength="500"
+                              class="inj-inp" placeholder="Alamat pengiriman">{{ old('shipping_address') }}</textarea>
+                </div>
+                <div>
+                    <label for="inject-shipping-phone" style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">No HP</label>
+                    <input type="text" name="shipping_phone" id="inject-shipping-phone" maxlength="30"
+                           class="inj-inp" value="{{ old('shipping_phone') }}" placeholder="08xxxxxxxxxx">
+                </div>
+            </div>
+            <p style="margin:8px 0 0; font-size:11px; color:#9CA3AF;">Terisi otomatis dari data user saat user dipilih; boleh diubah manual.</p>
         </div>
 
         <div class="inj-grid">
@@ -108,7 +140,7 @@
                     <tbody id="inject-rows"></tbody>
                 </table>
 
-                <p style="margin:14px 0 0; font-size:12px; color:#9CA3AF;">Cari produk lewat kolom Produk. Baris tanpa produk diabaikan. Harga yang diketik menjadi harga snapshot final.</p>
+                <p style="margin:14px 0 0; font-size:12px; color:#9CA3AF;">Klik <b>+ Tambah Barang</b> untuk mulai mencari produk. Baris tanpa produk diabaikan. Harga yang diketik menjadi harga snapshot final.</p>
             </div>
 
             {{-- ══ KANAN: ringkasan + catatan + simpan ══ --}}
@@ -238,7 +270,13 @@
 
     $userList = [];
     foreach ($users as $u) {
-        $userList[] = ['id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'no_hp' => $u->no_hp];
+        $userList[] = [
+            'id' => $u->id,
+            'name' => $u->name,
+            'email' => $u->email,
+            'no_hp' => $u->no_hp,
+            'alamat' => $u->alamat,
+        ];
     }
 @endphp
 <script>
@@ -275,7 +313,20 @@
         picked.style.color = '#047857';
         results.style.display = 'none';
         syncUserBenefits();
+        syncUserAddress();
     });
+
+    // Isi otomatis alamat & no HP dari user terpilih (kalau field belum diisi admin).
+    function syncUserAddress() {
+        var u = users.filter(function (x) { return String(x.id) === String(hidden.value); })[0];
+        if (!u) return;
+
+        var phoneEl = document.getElementById('inject-shipping-phone');
+        var addrEl = document.getElementById('inject-shipping-address');
+
+        if (phoneEl && !phoneEl.value.trim()) phoneEl.value = u.no_hp || '';
+        if (addrEl && !addrEl.value.trim()) addrEl.value = u.alamat || '';
+    }
 
     document.addEventListener('click', function (e) {
         if (!e.target.closest('#user-combo')) results.style.display = 'none';
@@ -545,6 +596,20 @@
     document.getElementById('inject-recalc').addEventListener('click', recalc);
     discountEl.addEventListener('input', recalc);
 
+    // Catatan pembeli: read-only sampai ikon pensil diklik.
+    var noteEl = document.getElementById('inject-customer-note');
+    var noteEdit = document.getElementById('inject-customer-note-edit');
+
+    if (noteEdit && noteEl) {
+        noteEdit.addEventListener('click', function () {
+            noteEl.readOnly = !noteEl.readOnly;
+            noteEl.style.background = noteEl.readOnly ? '#F9FAFB' : '#fff';
+            noteEl.style.color = noteEl.readOnly ? '#6B7280' : '#111827';
+            noteEl.style.cursor = noteEl.readOnly ? 'not-allowed' : 'text';
+            if (!noteEl.readOnly) noteEl.focus();
+        });
+    }
+
     document.addEventListener('click', function (e) {
         if (e.target.closest('[data-row-search-wrap]')) return;
         rowsEl.querySelectorAll('[data-row-results]').forEach(function (box) {
@@ -552,11 +617,7 @@
         });
     });
 
-    // Baris pertama langsung siap pakai; tombol "+ Tambah Barang" hanya menambah baris berikutnya.
-    if (!rowsEl.querySelector('[data-inject-row]')) {
-        addRow();
-    }
-
+    // Baris pencarian TIDAK dirender otomatis; admin klik "+ Tambah Barang" dulu.
     recalc();
 })();
 </script>

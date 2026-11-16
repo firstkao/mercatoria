@@ -312,3 +312,59 @@ test('halaman inject memuat elemen koin/voucher dengan listener terpasang setela
         ->and($listener)->not->toBeFalse()
         ->and($listener)->toBeGreaterThan($decl);
 });
+
+test('inject order menyimpan alamat pengiriman dan no hp', function () {
+    $admin = User::factory()->admin()->create();
+    $customer = User::factory()->create();
+    [$product] = injectFixture();
+
+    $this->actingAs($admin)->post('/office/orders/inject', [
+        'user_id' => $customer->id,
+        'status' => 'selesai',
+        'shipping_address' => 'Jl. Merdeka No. 1, Jakarta',
+        'shipping_phone' => '081234567890',
+        'items' => [
+            ['product_id' => $product->id, 'qty' => 1, 'price' => 25000],
+        ],
+    ])->assertRedirect();
+
+    $order = Order::where('user_id', $customer->id)->firstOrFail();
+
+    expect($order->shipping_address)->toBe('Jl. Merdeka No. 1, Jakarta')
+        ->and($order->shipping_phone)->toBe('081234567890');
+});
+
+test('form inject: baris cari tidak auto-render & catatan pembeli read-only dengan tombol pensil', function () {
+    $admin = User::factory()->admin()->create();
+
+    $html = $this->actingAs($admin)->get('/office/orders/inject')->assertOk()->getContent();
+
+    expect(str_contains($html, 'id="inject-shipping-address"'))->toBeTrue()
+        ->and(str_contains($html, 'name="shipping_phone"'))->toBeTrue()
+        ->and(str_contains($html, 'id="inject-customer-note-edit"'))->toBeTrue()
+        ->and(str_contains($html, 'id="inject-customer-note"'))->toBeTrue()
+        // read-only default untuk catatan pembeli
+        ->and(preg_match('/id="inject-customer-note"[^>]*readonly/', $html))->toBe(1)
+        // regresi: baris produk tidak boleh dirender otomatis saat load
+        ->and(str_contains($html, "if (!rowsEl.querySelector('[data-inject-row]'))"))->toBeFalse()
+        ->and(str_contains($html, 'id="inject-rows"'))->toBeTrue();
+});
+
+test('inject order menolak koin melebihi saldo', function () {
+    $admin = User::factory()->admin()->create();
+    $customer = User::factory()->create();
+    $coin = Coin::factory()->create(['user_id' => $customer->id, 'balance' => 5000]);
+    [$product] = injectFixture();
+
+    $this->actingAs($admin)->post('/office/orders/inject', [
+        'user_id' => $customer->id,
+        'status' => 'selesai',
+        'coin_amount' => 20000,
+        'items' => [
+            ['product_id' => $product->id, 'qty' => 1, 'price' => 100000],
+        ],
+    ])->assertSessionHasErrors('coin_amount');
+
+    expect(Order::where('user_id', $customer->id)->exists())->toBeFalse()
+        ->and($coin->fresh()->balance)->toBe(5000);
+});

@@ -60,6 +60,8 @@ class Order extends Model
         'note_to_customer',
         'note_to_customer_updated_at',
         'admin_note',
+        'shipping_address',
+        'shipping_phone',
         'cancel_reason',
         'tier_counted_at',
         'tier_counted_amount',

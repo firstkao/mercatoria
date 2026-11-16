@@ -47,7 +47,7 @@ class InjectOrderController extends Controller
         }
 
         return view('admin.orders.inject', [
-            'users' => User::orderBy('name')->get(['id', 'name', 'email', 'no_hp']),
+            'users' => User::orderBy('name')->get(['id', 'name', 'email', 'no_hp', 'alamat']),
             'products' => $products,
             'productPrices' => $productPrices,
             'variantPrices' => $variantPrices,
@@ -85,6 +85,8 @@ class InjectOrderController extends Controller
             'tanggal_order' => ['nullable', 'date', 'before_or_equal:now'],
             'customer_note' => ['nullable', 'string', 'max:'.setting('customer_note_max_chars', 500)],
             'admin_note' => ['nullable', 'string', 'max:2000'],
+            'shipping_address' => ['nullable', 'string', 'max:500'],
+            'shipping_phone' => ['nullable', 'string', 'max:30'],
             'discount_amount' => ['nullable', 'numeric', 'min:0'],
             'coin_amount' => ['nullable', 'integer', 'min:0'],
             'user_voucher_id' => ['nullable', 'integer', 'exists:user_vouchers,id'],
@@ -163,9 +165,20 @@ class InjectOrderController extends Controller
                 'tagihan_web' => $total,
                 'customer_note' => $data['customer_note'] ?? null,
                 'admin_note' => $data['admin_note'] ?? null,
+                'shipping_address' => $data['shipping_address'] ?? null,
+                'shipping_phone' => $data['shipping_phone'] ?? null,
             ]);
 
             if ($coinAmount > 0) {
+                // Validasi saldo eksplisit supaya pesan errornya jelas di form.
+                $saldo = (int) (Coin::where('user_id', $user->id)->value('balance') ?? 0);
+
+                if ($coinAmount > $saldo) {
+                    throw ValidationException::withMessages([
+                        'coin_amount' => 'Saldo koin tidak cukup (saldo: '.number_format($saldo, 0, ',', '.').' koin).',
+                    ]);
+                }
+
                 app(CoinWalletService::class)->debitForOrder($user, $coinAmount, $order);
             }
 
