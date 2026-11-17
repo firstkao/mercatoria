@@ -60,9 +60,28 @@
         .nav-link:hover { background: #2D2D3F; color: #fff; }
         .nav-link i { font-size: 18px; flex-shrink: 0; }
 
-        .sidebar-brand { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 32px; }
+        /* ── BRAND (Logo Text) ── */
+        .sidebar-brand { 
+            font-family: 'Schibsted Grotesk', sans-serif;
+            font-size: 22px; 
+            font-weight: 800; 
+            color: #fff; 
+            letter-spacing: 0.05em;
+            line-height: 1;
+            margin: 0;
+        }
+        .sidebar-brand-mini { 
+            font-family: 'Schibsted Grotesk', sans-serif;
+            font-size: 22px; 
+            font-weight: 800; 
+            color: #fff; 
+            line-height: 1;
+            margin: 0;
+        }
+        
         .sidebar-bottom { margin-top: auto; border-top: 1px solid #2D2D3F; padding-top: 16px; }
 
+        /* Sembunyikan scrollbar bawaan di sidebar tapi tetap bisa di-scroll */
         #sidebar-nav::-webkit-scrollbar { display: none; }
         #sidebar-nav { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -120,6 +139,7 @@
                 position: fixed; left: -280px; top: 0; bottom: 0; z-index: 50;
                 width: 280px !important; min-width: 280px !important;
                 transition: left 0.25s ease;
+                height: 100vh !important;
             }
             #sidebar-desktop.open { left: 0; }
             #sidebar-overlay.active {
@@ -145,33 +165,33 @@
         }
     </style>
 </head>
-<body class="min-h-screen bg-[#F8F9FA] font-sans text-ink antialiased">
-    <div class="flex min-h-screen">
+<body class="min-h-screen bg-[#F8F9FA] font-sans text-gray-900 antialiased">
+    <div class="flex min-h-screen w-full">
 
         <div id="sidebar-overlay" onclick="toggleSidebar()"></div>
 
         {{-- ═══════════════════════════════════════ --}}
         {{-- SIDEBAR                                  --}}
         {{-- ═══════════════════════════════════════ --}}
-        <aside id="sidebar-desktop" class="flex shrink-0 flex-col text-white" style="background-color:#1E1E2D;">
+        <aside id="sidebar-desktop" class="flex h-screen sticky top-0 shrink-0 flex-col text-white" style="background-color:#1E1E2D;">
 
             {{-- Brand --}}
-            <div class="px-4 pt-6">
+            <div class="px-5 flex items-center justify-between shrink-0 h-[72px] border-b border-[#2D2D3F]/50">
                 <div class="sidebar-brand-full min-w-0">
                     <p class="sidebar-brand">MERCATORIA</p>
                 </div>
-                <div class="sidebar-brand-mini flex-1">
-                    <p class="sidebar-brand">M</p>
+                <div class="sidebar-brand-mini flex-1 text-center">
+                    <p class="sidebar-brand-mini">M</p>
                 </div>
                 <button onclick="toggleSidebar()"
-                        class="shrink-0 rounded-lg p-2 text-white/50 hover:bg-white/10 hover:text-white md:hidden"
+                        class="shrink-0 rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white lg:hidden"
                         title="Tutup">
                     <i class="bi bi-chevron-left" style="font-size:1.15rem;"></i>
                 </button>
             </div>
 
-                        {{-- Nav --}}
-            <nav id="sidebar-nav" class="px-4 pb-4" style="max-height:calc(100vh - 120px); overflow-y:auto;">
+            {{-- Nav --}}
+            <nav id="sidebar-nav" class="flex-1 overflow-y-auto px-4 pb-4 mt-4">
                 @php
                     $currentRoute = request()->route()?->getName() ?? '';
                     $isActive = fn($prefix) => str_starts_with($currentRoute, $prefix) ? 'nav-link-active' : '';
@@ -220,7 +240,6 @@
                         ['office.email-templates.index','bi-envelope-paper','Template Email','office.email-templates'],
                         ['office.payment-methods.index','bi-wallet2','Metode Pembayaran','office.payment-methods'],
                         ['office.document-design.index','bi-palette','Desain Dokumen','office.document-design'],
-                        ['office.settings.index','bi-gear','Pengaturan Sistem','office.settings'],
                 ]; @endphp
 
                 @foreach ($navItems as $item)
@@ -236,11 +255,11 @@
                 @endforeach
             </nav>
 
-            {{-- Bottom section: Settings + Logout --}}
-            <div class="sidebar-bottom px-4 pb-4">
+            {{-- Bottom section --}}
+            <div class="sidebar-bottom px-4 pb-4 shrink-0">
                 <a href="{{ route('office.settings.index') }}" class="nav-link {{ $isActive('office.settings') }}">
                     <i class="bi bi-gear"></i>
-                    <span class="nav-text">Settings</span>
+                    <span class="nav-text">Pengaturan Sistem</span>
                 </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
@@ -251,7 +270,7 @@
                 </form>
             </div>
             <script>
-                // Navigasi = full page load: simpan & pulihkan scrollTop sidebar sebelum paint.
+                // Simpan & pulihkan scrollTop sidebar sebelum paint.
                 (function () {
                     var nav = document.getElementById('sidebar-nav');
                     if (!nav) return;
@@ -285,40 +304,40 @@
         {{-- ═══════════════════════════════════════ --}}
         <div class="flex flex-1 flex-col min-w-0">
 
-            {{-- ═══ TOPBAR ═══ --}}
-            <header class="flex h-16 items-center justify-between gap-3 border-b border-[#E5E7EB] bg-white px-4 lg:px-8">
+            {{-- ═══ TOPBAR (Sticky) ═══ --}}
+            <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 lg:px-8">
 
                 {{-- Left --}}
                 <div class="flex items-center gap-2">
                     {{-- Mobile hamburger --}}
                     <button onclick="toggleSidebar()"
-                            class="lg:hidden shrink-0 rounded-lg p-2 text-ink/70 hover:bg-paper hover:text-ink">
+                            class="lg:hidden shrink-0 rounded-lg p-2 text-gray-600 hover:bg-gray-100 hover:text-gray-900">
                         <i class="bi bi-list" style="font-size:1.35rem;"></i>
                     </button>
 
-                    {{-- ★ Desktop collapse toggle — SELALU terlihat di topbar --}}
+                    {{-- Desktop collapse toggle --}}
                     <button onclick="toggleSidebarDesktop()"
-                            class="hidden shrink-0 rounded-lg p-2 text-ink/50 transition-colors hover:bg-paper hover:text-ink md:flex"
+                            class="hidden shrink-0 rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 lg:flex"
                             title="Buka/tutup sidebar">
                         <i class="bi bi-layout-sidebar-inset" style="font-size:1.25rem;"></i>
                     </button>
 
                     {{-- Breadcrumb --}}
                     <div class="hidden items-center gap-2 text-[13px] sm:flex">
-                        <span class="text-[#6B7280]">Dashboard</span>
-                        <span class="text-[#6B7280]">/</span>
-                        <span class="font-semibold text-[#111827]">@yield('title', 'Office')</span>
+                        <span class="text-gray-500">Dashboard</span>
+                        <span class="text-gray-400">/</span>
+                        <span class="font-semibold text-gray-900">@yield('title', 'Office')</span>
                     </div>
 
                     {{-- Search --}}
                     @if (\Illuminate\Support\Facades\Route::has('office.search'))
-                        <div class="relative" id="admin-search">
+                        <div class="relative ml-2" id="admin-search">
                             <div class="relative">
-                                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-ink/35" style="font-size:0.85rem;"></i>
+                                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" style="font-size:0.85rem;"></i>
                                 <input type="text" id="admin-search-input" placeholder="Cari Produk/Order/User..."
-                                       class="w-44 rounded-lg border border-rule bg-white py-2 pl-9 pr-3 text-sm text-ink placeholder:text-ink/35 focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/45 sm:w-52 lg:w-64">
+                                       class="w-44 rounded-lg border border-gray-200 bg-gray-50/70 py-2 pl-9 pr-3 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/15 sm:w-52 lg:w-64">
                             </div>
-                            <div id="admin-search-results" class="absolute left-0 top-full z-30 mt-1 hidden w-72 rounded-lg border border-rule bg-white shadow-md"></div>
+                            <div id="admin-search-results" class="absolute left-0 top-full z-30 mt-1.5 hidden w-72 rounded-xl border border-gray-200 bg-white shadow-lg"></div>
                         </div>
                     @endif
                 </div>
@@ -353,7 +372,7 @@
                     {{-- Bell --}}
                     @if (\Illuminate\Support\Facades\Route::has('office.notifications.read-all'))
                         <details class="relative shrink-0" id="admin-bell">
-                            <summary class="flex cursor-pointer list-none items-center rounded-lg p-2 text-ink/70 transition-colors hover:bg-paper hover:text-ink" aria-label="Notifikasi">
+                            <summary class="flex cursor-pointer list-none items-center rounded-lg p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900" aria-label="Notifikasi">
                                 <i class="bi bi-bell" style="font-size:1.15rem;"></i>
                                 @if (!empty($adminBellUnreadCount) && $adminBellUnreadCount > 0)
                                     <span class="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#E53935] px-1 text-[9px] font-semibold text-white">
@@ -361,26 +380,26 @@
                                     </span>
                                 @endif
                             </summary>
-                            <div class="absolute right-0 top-full z-30 mt-1 w-80 rounded-xl border border-rule bg-white shadow-lg">
-                                <div class="flex items-center justify-between border-b border-rule px-4 py-2.5">
-                                    <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Notifikasi</p>
+                            <div class="absolute right-0 top-full z-30 mt-1.5 w-80 rounded-xl border border-gray-200 bg-white shadow-lg">
+                                <div class="flex items-center justify-between border-b border-gray-100 px-4 py-2.5">
+                                    <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-gray-500">Notifikasi</p>
                                     <form method="POST" action="{{ route('office.notifications.read-all') }}">
                                         @csrf
-                                        <button class="text-xs text-accent hover:underline">Tandai semua dibaca</button>
+                                        <button class="text-xs font-medium text-indigo-600 hover:underline">Tandai semua dibaca</button>
                                     </form>
                                 </div>
                                 <ul class="max-h-72 overflow-y-auto">
                                     @forelse ($adminBellNotifications ?? [] as $notif)
-                                        <li class="border-b border-rule/50 px-4 py-2.5 text-sm transition-colors hover:bg-paper/40 {{ ($notif->is_read ?? false) ? 'opacity-60' : '' }}">
-                                            <p class="{{ ($notif->is_read ?? false) ? '' : 'font-semibold' }} text-ink">
+                                        <li class="border-b border-gray-100 px-4 py-2.5 text-sm transition-colors hover:bg-gray-50 {{ ($notif->is_read ?? false) ? 'opacity-60' : '' }}">
+                                            <p class="{{ ($notif->is_read ?? false) ? '' : 'font-semibold' }} text-gray-900">
                                                 {{ $notif->title ?? $notif->message ?? '-' }}
                                             </p>
-                                            <p class="mt-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink/45">
+                                            <p class="mt-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-gray-400">
                                                 {{ isset($notif->created_at) ? $notif->created_at->diffForHumans() : '' }}
                                             </p>
                                         </li>
                                     @empty
-                                        <li class="px-4 py-6 text-center text-sm text-ink/45">Belum ada notifikasi.</li>
+                                        <li class="px-4 py-6 text-center text-sm text-gray-400">Belum ada notifikasi.</li>
                                     @endforelse
                                 </ul>
                             </div>
@@ -388,36 +407,30 @@
                     @endif
 
                     {{-- Frontend --}}
-                    <a href="/" class="shrink-0 rounded-lg p-2 text-ink/70 transition-colors hover:bg-paper hover:text-ink" title="Lihat Frontend">
+                    <a href="/" class="shrink-0 rounded-lg p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900" title="Lihat Frontend">
                         <i class="bi bi-globe2" style="font-size:1.15rem;"></i>
                     </a>
 
                     {{-- Divider --}}
-                    <div class="mx-1 h-6 w-px bg-rule"></div>
+                    <div class="mx-1 h-6 w-px bg-gray-200"></div>
 
-                                        {{-- User --}}
+                    {{-- User --}}
                     <div class="flex items-center gap-2.5">
-                        {{-- Avatar --}}
                         <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1E1E2D]">
                             <span class="text-xs font-bold text-white">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</span>
                         </div>
 
-                        {{-- NAMA — SELALU tampil, warna inline --}}
                         <div class="leading-tight">
-                            <p class="max-w-[130px] truncate text-[13px] font-semibold" style="color:#1E1E2D;">
+                            <p class="max-w-[130px] truncate text-[13px] font-semibold text-gray-900">
                                 {{ auth()->user()->name ?? 'Admin' }}
                             </p>
-                            <p class="text-[10px]" style="color:#999;">Admin</p>
+                            <p class="text-[10px] text-gray-400">Admin</p>
                         </div>
 
-                        {{-- Logout --}}
-                        <form method="POST" action="{{ route('logout') }}" class="shrink-0">
+                        <form method="POST" action="{{ route('logout') }}" class="shrink-0 ml-1">
                             @csrf
                             <button type="submit"
-                                    class="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-red-50"
-                                    style="color:#999;"
-                                    onmouseover="this.style.color='#E53935'"
-                                    onmouseout="this.style.color='#999'"
+                                    class="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600"
                                     title="Keluar">
                                 <i class="bi bi-box-arrow-right" style="font-size:1.15rem;"></i>
                             </button>
@@ -427,18 +440,22 @@
             </header>
 
             {{-- ═══ MAIN CONTENT ═══ --}}
-            <main class="flex-1 p-8" style="min-height: calc(100vh - 64px);">
-                @if (session('status'))
-                    <div class="mb-4 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
-                        <i class="bi bi-check-circle" style="font-size:1rem;"></i>
-                        {{ session('status') }}
-                    </div>
-                @endif
+            <main class="flex-1">
+                @if (session('status') || session('error'))
+                    <div class="px-4 pt-4 sm:px-6 lg:px-8">
+                        @if (session('status'))
+                            <div class="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+                                <i class="bi bi-check-circle" style="font-size:1rem;"></i>
+                                {{ session('status') }}
+                            </div>
+                        @endif
 
-                @if (session('error'))
-                    <div class="mb-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-                        <i class="bi bi-exclamation-circle" style="font-size:1rem;"></i>
-                        {{ session('error') }}
+                        @if (session('error'))
+                            <div class="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                                <i class="bi bi-exclamation-circle" style="font-size:1rem;"></i>
+                                {{ session('error') }}
+                            </div>
+                        @endif
                     </div>
                 @endif
 
@@ -455,7 +472,7 @@
             document.getElementById('sidebar-overlay').classList.toggle('active');
         }
 
-        // ★ Desktop collapse — fungsi BARU yang terpisah
+        // Desktop collapse
         function toggleSidebarDesktop() {
             var el = document.getElementById('sidebar-desktop');
             if (!el) return;
@@ -492,19 +509,19 @@
                             var html = '';
                             function sec(label, items, render) {
                                 if (!items || !items.length) return;
-                                html += '<p class="px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">' + label + '</p>';
+                                html += '<p class="px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-gray-400">' + label + '</p>';
                                 items.forEach(function (x) { html += render(x); });
                             }
                             sec('Produk', d.products, function (x) {
-                                return '<a href="/office/products/' + x.id + '/edit" class="block px-3 py-1.5 text-sm text-ink hover:bg-paper">' + (x.name || '') + '</a>';
+                                return '<a href="/office/products/' + x.id + '/edit" class="block px-3 py-1.5 text-sm text-gray-900 hover:bg-gray-50">' + (x.name || '') + '</a>';
                             });
                             sec('Orders', d.orders, function (x) {
-                                return '<a href="/office/orders/' + (x.no_order || x.id) + '" class="block px-3 py-1.5 text-sm text-ink hover:bg-paper">' + (x.no_order || '') + '</a>';
+                                return '<a href="/office/orders/' + (x.no_order || x.id) + '" class="block px-3 py-1.5 text-sm text-gray-900 hover:bg-gray-50">' + (x.no_order || '') + '</a>';
                             });
                             sec('Users', d.users, function (x) {
-                                return '<a href="/office/users/' + x.id + '/edit" class="block px-3 py-1.5 text-sm text-ink hover:bg-paper">' + (x.name || x.email || '') + '</a>';
+                                return '<a href="/office/users/' + x.id + '/edit" class="block px-3 py-1.5 text-sm text-gray-900 hover:bg-gray-50">' + (x.name || x.email || '') + '</a>';
                             });
-                            if (!html) html = '<p class="px-3 py-4 text-center text-sm text-ink/45">Tidak ada hasil.</p>';
+                            if (!html) html = '<p class="px-3 py-4 text-center text-sm text-gray-400">Tidak ada hasil.</p>';
                             box.innerHTML = html;
                             box.classList.remove('hidden');
                         })
