@@ -216,22 +216,19 @@
         .pp-add {
             flex: 1 1 auto; min-width: 0;
             height: 44px; padding: 0 20px; border: 0; border-radius: 8px;
-            background: #4F46E5; color: #fff; cursor: pointer;
+            background: #26222F; color: #fff; cursor: pointer;
             font: 700 13px/44px var(--pp-font); letter-spacing: .02em;
         }
-        .pp-add:hover { background: #4338CA; }
+        .pp-add:hover { background: #3F3A4A; }
 
+        /* Info S&K (tanpa checkbox) */
         .pp-tnc {
             display: flex; align-items: flex-start; gap: 8px;
             margin: 10px 0 0; font-size: 11.5px; line-height: 17px;
-            color: #6B7280; cursor: pointer; text-align: left;
+            color: #6B7280; text-align: left;
             background: none; border: 0;
         }
-        .pp-tnc input[type="checkbox"] {
-            -webkit-appearance: checkbox; appearance: auto;
-            width: 16px; height: 16px; margin: 1px 0 0; padding: 0;
-            accent-color: #4F46E5; cursor: pointer; flex: 0 0 auto;
-        }
+        .pp-tnc i { font-size: 13px; line-height: 16px; color: #4F46E5; flex: 0 0 auto; }
         .pp-tnc a { color: #4F46E5; text-decoration: underline; }
         .pp-tnc a:hover { color: #4338CA; }
 
@@ -249,6 +246,17 @@
         .pp-trust-item span {
             font-size: 11px; line-height: 15px; font-weight: 600; color: #444;
         }
+
+        /* Badge tag di meta produk (PRESALE / LIMITED / lainnya) */
+        .pp-tag-list { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
+        .pp-tag-badge {
+            display: inline-block; padding: 1px 7px; border-radius: 999px;
+            border: 1px solid #E5E7EB; background: #F3F4F6; color: #555;
+            font-size: 10px; line-height: 15px; font-weight: 700;
+            letter-spacing: .04em; text-transform: uppercase;
+        }
+        .pp-tag-badge.is-presale { background: #E8F1FA; border-color: #BFD9EC; color: #2E6D9E; }
+        .pp-tag-badge.is-limited { background: #FDECEC; border-color: #F5C2C2; color: #C0342B; }
 
         .pp-meta {
             margin: 10px 0 0;
@@ -478,6 +486,11 @@
             .pp-pay-logo img { height: 22px; }
             .pp-modal { padding: 24px 20px; }
             .pp-share-btns { flex-wrap: wrap; }
+            .pp-trust { gap: 6px; }
+            .pp-trust-item { padding: 8px 6px; gap: 5px; }
+            .pp-trust-item span { font-size: 10px; line-height: 13px; }
+            .pp-buy-row { gap: 8px; }
+            .pp-add { padding: 0 12px; font-size: 12px; }
         }
     </style>
 
@@ -571,7 +584,12 @@
                         </div>
                         @if ($product->tags->isNotEmpty())
                             <div class="pp-meta-item">
-                                <span class="pp-meta-label">Tag:</span> {{ $product->tags->pluck('name')->join(', ') }}
+                                <span class="pp-meta-label">Tag:</span>
+                                <span class="pp-tag-list">
+                                    @foreach ($product->tags as $tag)
+                                        <span class="pp-tag-badge {{ $tag->slug === 'presale' ? 'is-presale' : ($tag->slug === 'limited' ? 'is-limited' : '') }}">{{ $tag->name }}</span>
+                                    @endforeach
+                                </span>
                             </div>
                         @endif
                         @if ($product->developer)
@@ -628,28 +646,12 @@
                                 </div>
                                 <button type="submit" class="pp-add" id="pp-add-btn">Tambah ke Keranjang</button>
                             </div>
-                            <label for="tnc-check" class="pp-tnc">
-                                <input type="checkbox" id="tnc-check" name="tnc" value="1">
-                                <span>Bacalah <a href="{{ url('/tnc') }}" target="_blank">Syarat dan Ketentuan Pembelian</a> sebelum memesan.</span>
-                            </label>
+                            <div class="pp-tnc">
+                                <i class="bi bi-info-circle-fill"></i>
+                                <span>Bacalah <a href="{{ url('/faq') }}" target="_blank">Syarat dan Ketentuan Pembelian</a> sebelum memesan.</span>
+                            </div>
                         </form>
                         <p id="pp-combo-msg" class="text-red-500 text-sm mt-2" style="display:none;">Kombinasi tidak tersedia</p>
-
-                        {{-- Trust badges — kotak sejajar, border tipis seperti Jaminan Pembayaran --}}
-                        <div class="pp-trust">
-                            <span class="pp-trust-item">
-                                <i class="bi bi-check-circle-fill" style="color:#16A34A;"></i>
-                                <span>Berlisensi Resmi</span>
-                            </span>
-                            <span class="pp-trust-item">
-                                <i class="bi bi-truck" style="color:#2563EB;"></i>
-                                <span>Tracking Transparan</span>
-                            </span>
-                            <span class="pp-trust-item">
-                                <i class="bi bi-lock-fill" style="color:#4F46E5;"></i>
-                                <span>Privasi Terlindungi</span>
-                            </span>
-                        </div>
                     @endunless
 
                     <hr class="pp-hr is-2">
@@ -701,6 +703,22 @@
                             <img src="https://shopeepay.com/static/media/shopeePayLogo.e0c80b4be312ff7fc6bd1220fd56142d.svg"
                                  alt="ShopeePay" loading="lazy">
                         </div>
+                    </div>
+
+                    {{-- Trust badges — kotak sejajar, border tipis seperti Jaminan Pembayaran --}}
+                    <div class="pp-trust">
+                        <span class="pp-trust-item">
+                            <i class="bi bi-check-circle-fill" style="color:#16A34A;"></i>
+                            <span>Berlisensi Resmi</span>
+                        </span>
+                        <span class="pp-trust-item">
+                            <i class="bi bi-truck" style="color:#2563EB;"></i>
+                            <span>Tracking Transparan</span>
+                        </span>
+                        <span class="pp-trust-item">
+                            <i class="bi bi-lock-fill" style="color:#26222F;"></i>
+                            <span>Privasi Terlindungi</span>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -863,9 +881,8 @@
                 });
             }
 
-            // CTA selalu aktif (indigo solid). Stok & S&K divalidasi saat submit lewat alert.
+            // CTA selalu aktif. Stok divalidasi saat submit lewat alert (S&K kini hanya info).
             var tncForm = document.getElementById('pp-cart-form');
-            var tncCheck = document.getElementById('tnc-check');
             var addBtn = document.getElementById('pp-add-btn');
 
             window.ppSyncAddBtn = function () {
@@ -880,8 +897,6 @@
                         pesan = 'Stok produk ini sedang habis.';
                     } else if (tncForm.dataset.stock !== '1') {
                         pesan = 'Kombinasi varian tidak tersedia.';
-                    } else if (tncCheck && !tncCheck.checked) {
-                        pesan = 'Harap setujui S&K';
                     }
 
                     if (!pesan) return;

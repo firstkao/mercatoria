@@ -17,10 +17,10 @@ test('tombol tambah ke keranjang selalu bisa diklik, stok ditandai data-stock', 
 
     $html = $this->actingAs($user)->get('/genshin-impact/keychain-habis')->assertOk()->getContent();
 
-    // CTA tidak pernah disabled; validasi stok & S&K dilakukan JS lewat alert saat submit.
+    // CTA tidak pernah disabled; validasi stok dilakukan JS lewat alert saat submit.
     expect(preg_match('/id="pp-add-btn"\s+disabled/', $html))->toBe(0)
         ->and(str_contains($html, 'data-stock="0"'))->toBeTrue()
-        ->and(str_contains($html, 'id="tnc-check"'))->toBeTrue();
+        ->and(str_contains($html, 'class="pp-tnc"'))->toBeTrue();
 
     $product->update(['availability' => 'tersedia']);
 
