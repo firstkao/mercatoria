@@ -157,8 +157,8 @@
         }
 
         .pp-price {
-            margin: 10px 0 0; font-size: 22px; line-height: 26px;
-            font-weight: 600; color: var(--pp-blue);
+            margin: 10px 0 0; font-size: 28px; line-height: 34px;
+            font-weight: 700; color: var(--pp-ink);
         }
         .pp-price s {
             display: block; font-size: 13px; line-height: 16px;
@@ -196,44 +196,69 @@
 
         .pp-soldout { margin: 8px 0 0; font-size: 12px; font-weight: 600; color: #9e9e9e; }
 
-        .pp-buy {
-            display: flex; align-items: stretch; gap: 10px;
-            margin: 12px 0 0; height: 30px;
-        }
-        .pp-qty { display: flex; height: 30px; }
+        .pp-buy { display: block; margin: 18px 0 0; }
+        .pp-buy-row { display: flex; align-items: stretch; gap: 10px; }
+        .pp-qty { display: flex; height: 44px; flex: 0 0 auto; }
         .pp-qty > * {
-            width: 30px; height: 30px; border: 1px solid var(--pp-line);
-            background: #fff; font: 400 13px/28px var(--pp-font);
-            color: #666; text-align: center; padding: 0;
+            width: 34px; height: 44px; border: 1px solid var(--pp-line);
+            background: #fff; font: 400 14px/42px var(--pp-font);
+            color: #555; text-align: center; padding: 0;
         }
         .pp-qty > * + * { border-left: 0; }
         .pp-qty button { cursor: pointer; }
         .pp-qty input {
-            width: 44px; -moz-appearance: textfield; outline: 0;
+            width: 48px; -moz-appearance: textfield; outline: 0;
         }
         .pp-qty input::-webkit-outer-spin-button,
         .pp-qty input::-webkit-inner-spin-button {
             -webkit-appearance: none; margin: 0;
         }
         .pp-add {
-            height: 30px; padding: 0 24px; border: 0; border-radius: 8px;
-            background: #26222f; color: #fff; cursor: pointer;
-            font: 700 11px/30px var(--pp-font); letter-spacing: .06em;
-            text-transform: uppercase;
+            flex: 1 1 auto; min-width: 0;
+            height: 44px; padding: 0 20px; border: 0; border-radius: 8px;
+            background: #4F46E5; color: #fff; cursor: pointer;
+            font: 700 13px/44px var(--pp-font); letter-spacing: .02em;
         }
-        .pp-add:hover { background: #3f3a4a; }
+        .pp-add:hover:not(:disabled) { background: #4338CA; }
+        .pp-add:disabled { background: #C7D2FE; cursor: not-allowed; }
+
+        .pp-tnc {
+            display: flex; align-items: flex-start; gap: 8px;
+            margin: 12px 0 0; font-size: 12.5px; line-height: 19px;
+            color: #4B5563; cursor: pointer; text-align: left;
+        }
+        .pp-tnc a { color: #4F46E5; text-decoration: underline; }
+        .pp-tnc a:hover { color: #4338CA; }
+
+        .pp-ship-notes { margin: 12px 0 0; }
+        .pp-ship-notes p { margin: 0; font-size: 12px; line-height: 19px; color: #6B7280; }
+
+        .pp-trust {
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px; margin-top: 16px;
+        }
+        .pp-trust-item {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 6px; padding: 12px 8px; text-align: center;
+            background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 8px;
+        }
+        .pp-trust-item i { font-size: 16px; line-height: 1; }
+        .pp-trust-item span {
+            font-size: 11px; font-weight: 600; letter-spacing: .04em;
+            text-transform: uppercase; color: #374151;
+        }
 
         .pp-meta {
-            margin: 14px 0 0;
+            margin: 10px 0 0;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 4px 24px;
+            gap: 2px 24px;
         }
         .pp-meta-item {
-            font-size: 12px; line-height: 22px; color: #555;
+            font-size: 12px; line-height: 20px; color: #6B7280;
         }
         .pp-meta-item .pp-meta-label {
-            color: #888; margin-right: 4px; font-weight: 600;
+            color: #9CA3AF; margin-right: 4px; font-weight: 600;
         }
         .pp-meta-item a {
             color: #333;
@@ -531,10 +556,35 @@
                         {{ format_rp($pricing['final_price_bersih']) }}
                     </p>
 
+                    @if ($coins > 0)
+                        <p class="pp-coins">Dapatkan <b>{{ number_format($coins, 0, ',', '.') }}</b> Koin dari produk ini.</p>
+                    @endif
+
+                    <div class="pp-meta">
+                        <div class="pp-meta-item">
+                            <span class="pp-meta-label">SKU:</span> <span id="pp-sku">{{ $variant?->sku ?? $product->sku }}</span>
+                        </div>
+                        <div class="pp-meta-item">
+                            <span class="pp-meta-label">Game:</span> <a href="/{{ $game->slug }}">{{ $game->name }}</a>
+                        </div>
+                        @if ($product->tags->isNotEmpty())
+                            <div class="pp-meta-item">
+                                <span class="pp-meta-label">Tag:</span> {{ $product->tags->pluck('name')->join(', ') }}
+                            </div>
+                        @endif
+                        @if ($product->developer)
+                            <div class="pp-meta-item">
+                                <span class="pp-meta-label">Developer:</span> <a href="{{ route('catalog.developer', $product->developer) }}">{{ $product->developer->name }}</a>
+                            </div>
+                        @endif
+                    </div>
+
+                    <hr class="pp-hr">
+
                     @if ($product->is_split_box && $product->splitBox)
-                        <div style="margin-top:10px"><livewire:split-box-picker :product="$product" /></div>
+                        <div style="margin-top:4px"><livewire:split-box-picker :product="$product" /></div>
                     @elseif ($product->isVariable() && $product->attributes->isNotEmpty())
-                        <div class="pp-attrs">
+                        <div class="pp-attrs" style="margin-top:16px;">
                             @foreach ($product->attributes as $attr)
                                 <div class="pp-attr">
                                     <p class="pp-attr-label">{{ $attr->name }}</p>
@@ -558,11 +608,6 @@
                         </div>
                     @endif
 
-                    <hr class="pp-hr">
-
-                    @if ($coins > 0)
-                        <p class="pp-coins">Dapatkan <b>{{ number_format($coins, 0, ',', '.') }}</b> Koin dari produk ini.</p>
-                    @endif
                     @if (! $buyable)
                         <p class="pp-soldout">Stok Habis</p>
                     @endif
@@ -573,50 +618,46 @@
                             @csrf
                             <input type="hidden" name="product_id" value="{{ $product->id }}">
                             <input type="hidden" name="variant_id" id="selected-variant-id" value="{{ $variant?->id }}">
-                            <div class="pp-qty">
-                                <button type="button" data-qty="-1" aria-label="Kurangi">-</button>
-                                <input type="number" name="qty" id="qty" value="1" min="1" max="999">
-                                <button type="button" data-qty="1" aria-label="Tambah">+</button>
+                            <div class="pp-buy-row">
+                                <div class="pp-qty">
+                                    <button type="button" data-qty="-1" aria-label="Kurangi">-</button>
+                                    <input type="number" name="qty" id="qty" value="1" min="1" max="999">
+                                    <button type="button" data-qty="1" aria-label="Tambah">+</button>
+                                </div>
+                                <button type="submit" class="pp-add" id="pp-add-btn" disabled>Tambah ke Keranjang</button>
                             </div>
-                            <label for="tnc-check" style="display:flex; align-items:flex-start; gap:8px; margin:0 0 10px; font-size:12px; line-height:18px; color:#6B7280; cursor:pointer; text-align:left;">
+                            <label for="tnc-check" class="pp-tnc">
                                 <input type="checkbox" id="tnc-check" name="tnc" value="1"
-                                       style="margin-top:2px; width:15px; height:15px; accent-color:#111; cursor:pointer; flex:0 0 auto;">
-                                <span>Bacalah <a href="{{ url('/tnc') }}" target="_blank" style="color:#111; text-decoration:underline;">Syarat dan Ketentuan Pembelian</a> sebelum memesan.</span>
+                                       style="margin-top:3px; width:15px; height:15px; accent-color:#4F46E5; cursor:pointer; flex:0 0 auto;">
+                                <span>Bacalah <a href="{{ url('/tnc') }}" target="_blank">Syarat dan Ketentuan Pembelian</a> sebelum memesan.</span>
                             </label>
-                            <button type="submit" class="pp-add" id="pp-add-btn" disabled>Tambah ke Keranjang</button>
                         </form>
                         <p id="pp-tnc-error" style="display:none; margin:6px 0 0; font-size:12px; color:#DC2626;">Centang Syarat &amp; Ketentuan dulu untuk membeli.</p>
 
-                        <div style="display:flex; flex-wrap:wrap; gap:16px; margin-top:14px; font-size:12px; color:#6B7280;">
-                            <span style="display:inline-flex; align-items:center; gap:6px;"><i class="bi bi-patch-check-fill" style="color:#16A34A;"></i> Berlisensi Resmi</span>
-                            <span style="display:inline-flex; align-items:center; gap:6px;"><i class="bi bi-shield-check" style="color:#2563EB;"></i> Pembayaran Aman</span>
-                            <span style="display:inline-flex; align-items:center; gap:6px;"><i class="bi bi-lock-fill" style="color:#4F46E5;"></i> Privasi Terlindungi</span>
+                        <div class="pp-ship-notes">
+                            <p>Estimasi pengiriman 2-3 hari kerja</p>
+                            <p>Garansi uang kembali jika barang rusak</p>
                         </div>
-                        <p style="margin:10px 0 0; font-size:12px; line-height:18px; color:#6B7280;">Estimasi pengiriman 2-3 hari kerja</p>
-                        <p style="margin:2px 0 0; font-size:12px; line-height:18px; color:#6B7280;">Garansi uang kembali jika barang rusak</p>
                         <p id="pp-combo-msg" class="text-red-500 text-sm mt-2" style="display:none;">Kombinasi tidak tersedia</p>
+
+                        {{-- Trust badges — kotak sejajar, paling bawah --}}
+                        <div class="pp-trust">
+                            <div class="pp-trust-item">
+                                <i class="bi bi-check-circle-fill" style="color:#16A34A;"></i>
+                                <span>Resmi</span>
+                            </div>
+                            <div class="pp-trust-item">
+                                <i class="bi bi-shield-fill-check" style="color:#2563EB;"></i>
+                                <span>Aman</span>
+                            </div>
+                            <div class="pp-trust-item">
+                                <i class="bi bi-lock-fill" style="color:#4F46E5;"></i>
+                                <span>Privasi</span>
+                            </div>
+                        </div>
                     @endunless
 
                     <hr class="pp-hr is-2">
-
-                    <div class="pp-meta">
-                        <div class="pp-meta-item">
-                            <span class="pp-meta-label">SKU:</span> <span id="pp-sku">{{ $variant?->sku ?? $product->sku }}</span>
-                        </div>
-                        <div class="pp-meta-item">
-                            <span class="pp-meta-label">Game:</span> <a href="/{{ $game->slug }}">{{ $game->name }}</a>
-                        </div>
-                        @if ($product->tags->isNotEmpty())
-                            <div class="pp-meta-item">
-                                <span class="pp-meta-label">Tag:</span> {{ $product->tags->pluck('name')->join(', ') }}
-                            </div>
-                        @endif
-                        @if ($product->developer)
-                            <div class="pp-meta-item">
-                                <span class="pp-meta-label">Developer:</span> <a href="{{ route('catalog.developer', $product->developer) }}">{{ $product->developer->name }}</a>
-                            </div>
-                        @endif
-                    </div>
 
                     <div class="pp-share">
                         <p class="pp-share-title">Bagikan Produk Ini</p>
