@@ -87,7 +87,8 @@
             <div class="pc-noimg">Tanpa Foto</div>
         @endif
 
-        @if (! $simple && $tags->isNotEmpty())
+        {{-- Tag selalu tampil, termasuk di kartu ringkas (produk terkait). --}}
+        @if ($tags->isNotEmpty())
             <div class="pc-tags">
                 @foreach ($tags->take(2) as $tag)
                     <span class="{{ $tag->slug === 'presale' ? 'pc-flag is-presale' : ($tag->slug === 'limited' ? 'pc-flag is-limited' : ($tag->slug === 'new' ? 'pc-flag is-new' : 'pc-flag')) }}">

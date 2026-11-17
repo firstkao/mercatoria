@@ -695,11 +695,11 @@
                     {{-- Trust badges — kotak sejajar, border tipis seperti Jaminan Pembayaran --}}
                     <div class="pp-trust">
                         <span class="pp-trust-item">
-                            <i class="bi bi-check-circle-fill" style="color:#16A34A;"></i>
+                            <i class="bi bi-patch-check-fill" style="color:#26222F;"></i>
                             <span>Berlisensi Resmi</span>
                         </span>
                         <span class="pp-trust-item">
-                            <i class="bi bi-truck" style="color:#2563EB;"></i>
+                            <i class="bi bi-truck" style="color:#26222F;"></i>
                             <span>Tracking Transparan</span>
                         </span>
                         <span class="pp-trust-item">
