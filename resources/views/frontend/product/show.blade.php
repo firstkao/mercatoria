@@ -224,8 +224,9 @@
 
         .pp-tnc {
             display: flex; align-items: flex-start; gap: 8px;
-            margin: 12px 0 0; font-size: 12.5px; line-height: 19px;
-            color: #4B5563; cursor: pointer; text-align: left;
+            margin: 10px 0 0; font-size: 11.5px; line-height: 17px;
+            color: #6B7280; cursor: pointer; text-align: left;
+            background: none; border: 0;
         }
         .pp-tnc a { color: #4F46E5; text-decoration: underline; }
         .pp-tnc a:hover { color: #4338CA; }
@@ -234,19 +235,18 @@
         .pp-ship-notes p { margin: 0; font-size: 12px; line-height: 19px; color: #6B7280; }
 
         .pp-trust {
-            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 10px; margin-top: 16px;
+            display: flex; flex-wrap: wrap; align-items: center;
+            gap: 8px 0; margin-top: 14px;
         }
         .pp-trust-item {
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            gap: 6px; padding: 12px 8px; text-align: center;
-            background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 8px;
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 11.5px; line-height: 16px; color: #6B7280;
         }
-        .pp-trust-item i { font-size: 16px; line-height: 1; }
-        .pp-trust-item span {
-            font-size: 11px; font-weight: 600; letter-spacing: .04em;
-            text-transform: uppercase; color: #374151;
+        .pp-trust-item + .pp-trust-item {
+            padding-left: 18px; margin-left: 18px;
+            border-left: 1px solid #E5E7EB;
         }
+        .pp-trust-item i { font-size: 13px; line-height: 1; }
 
         .pp-meta {
             margin: 10px 0 0;
@@ -633,27 +633,24 @@
                             </label>
                         </form>
                         <p id="pp-tnc-error" style="display:none; margin:6px 0 0; font-size:12px; color:#DC2626;">Centang Syarat &amp; Ketentuan dulu untuk membeli.</p>
+                        <p id="pp-combo-msg" class="text-red-500 text-sm mt-2" style="display:none;">Kombinasi tidak tersedia</p>
+
+                        {{-- Trust badges — teks kecil sejajar, tepat di bawah CTA & S&K --}}
+                        <div class="pp-trust">
+                            <span class="pp-trust-item">
+                                <i class="bi bi-patch-check-fill" style="color:#16A34A;"></i> Berlisensi Resmi
+                            </span>
+                            <span class="pp-trust-item">
+                                <i class="bi bi-truck" style="color:#2563EB;"></i> Tracking Transparan
+                            </span>
+                            <span class="pp-trust-item">
+                                <i class="bi bi-lock-fill" style="color:#4F46E5;"></i> Privasi Terlindungi
+                            </span>
+                        </div>
 
                         <div class="pp-ship-notes">
                             <p>Estimasi pengiriman 2-3 hari kerja</p>
                             <p>Garansi uang kembali jika barang rusak</p>
-                        </div>
-                        <p id="pp-combo-msg" class="text-red-500 text-sm mt-2" style="display:none;">Kombinasi tidak tersedia</p>
-
-                        {{-- Trust badges — kotak sejajar, paling bawah --}}
-                        <div class="pp-trust">
-                            <div class="pp-trust-item">
-                                <i class="bi bi-check-circle-fill" style="color:#16A34A;"></i>
-                                <span>Resmi</span>
-                            </div>
-                            <div class="pp-trust-item">
-                                <i class="bi bi-shield-fill-check" style="color:#2563EB;"></i>
-                                <span>Aman</span>
-                            </div>
-                            <div class="pp-trust-item">
-                                <i class="bi bi-lock-fill" style="color:#4F46E5;"></i>
-                                <span>Privasi</span>
-                            </div>
                         </div>
                     @endunless
 
