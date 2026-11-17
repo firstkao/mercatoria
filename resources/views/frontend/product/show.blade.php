@@ -247,17 +247,6 @@
             font-size: 11px; line-height: 15px; font-weight: 600; color: #444;
         }
 
-        /* Badge tag di meta produk (PRESALE / LIMITED / lainnya) */
-        .pp-tag-list { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
-        .pp-tag-badge {
-            display: inline-block; padding: 1px 7px; border-radius: 999px;
-            border: 1px solid #E5E7EB; background: #F3F4F6; color: #555;
-            font-size: 10px; line-height: 15px; font-weight: 700;
-            letter-spacing: .04em; text-transform: uppercase;
-        }
-        .pp-tag-badge.is-presale { background: #E8F1FA; border-color: #BFD9EC; color: #2E6D9E; }
-        .pp-tag-badge.is-limited { background: #FDECEC; border-color: #F5C2C2; color: #C0342B; }
-
         .pp-meta {
             margin: 10px 0 0;
             display: grid;
@@ -585,11 +574,9 @@
                         @if ($product->tags->isNotEmpty())
                             <div class="pp-meta-item">
                                 <span class="pp-meta-label">Tag:</span>
-                                <span class="pp-tag-list">
-                                    @foreach ($product->tags as $tag)
-                                        <span class="pp-tag-badge {{ $tag->slug === 'presale' ? 'is-presale' : ($tag->slug === 'limited' ? 'is-limited' : '') }}">{{ $tag->name }}</span>
-                                    @endforeach
-                                </span>
+                                @foreach ($product->tags as $tag)
+                                    <a href="{{ route('catalog.all', ['tag' => $tag->slug]) }}">{{ $tag->name }}</a>{{ $loop->last ? '' : ', ' }}
+                                @endforeach
                             </div>
                         @endif
                         @if ($product->developer)
@@ -934,8 +921,15 @@
                     })
                     .then(function (res) {
                         if (res.status === 401) { window.location.href = '{{ route('login') }}'; return null; }
-                        if (!res.ok) { cartForm.submit(); return null; }
-                        return res.json();
+                        if (res.ok) return res.json();
+
+                        // 422 validasi (mis. varian belum dipilih): tampilkan alasannya,
+                        // jangan reload halaman tanpa pesan.
+                        return res.json().then(function (err) {
+                            var first = err && err.errors ? Object.values(err.errors)[0] : null;
+                            alert((first && first[0]) || (err && err.message) || 'Gagal menambahkan ke keranjang.');
+                            return null;
+                        });
                     })
                     .then(function (data) {
                         if (!data) return;
