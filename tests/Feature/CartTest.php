@@ -19,6 +19,7 @@ test('user dapat menambah produk ke keranjang', function () {
     $this->actingAs($user)->post('/cart', [
         'product_id' => $product->id,
         'qty' => 2,
+        'tnc' => '1',
     ])->assertRedirect('/cart');
 
     expect(Cart::where('user_id', $user->id)->first())
@@ -30,8 +31,8 @@ test('item sama diakumulasi bukan duplikat', function () {
     $user = User::factory()->create();
     $product = Product::factory()->create();
 
-    $this->actingAs($user)->post('/cart', ['product_id' => $product->id, 'qty' => 1]);
-    $this->actingAs($user)->post('/cart', ['product_id' => $product->id, 'qty' => 3]);
+    $this->actingAs($user)->post('/cart', ['product_id' => $product->id, 'qty' => 1, 'tnc' => '1']);
+    $this->actingAs($user)->post('/cart', ['product_id' => $product->id, 'qty' => 3, 'tnc' => '1']);
 
     expect(Cart::where('user_id', $user->id)->count())->toBe(1)
         ->and(Cart::where('user_id', $user->id)->first()->qty)->toBe(4);
@@ -43,8 +44,8 @@ test('varian berbeda jadi baris terpisah', function () {
     $variantA = ProductVariant::factory()->create(['product_id' => $product->id]);
     $variantB = ProductVariant::factory()->create(['product_id' => $product->id]);
 
-    $this->actingAs($user)->post('/cart', ['product_id' => $product->id, 'variant_id' => $variantA->id, 'qty' => 1]);
-    $this->actingAs($user)->post('/cart', ['product_id' => $product->id, 'variant_id' => $variantB->id, 'qty' => 1]);
+    $this->actingAs($user)->post('/cart', ['product_id' => $product->id, 'variant_id' => $variantA->id, 'qty' => 1, 'tnc' => '1']);
+    $this->actingAs($user)->post('/cart', ['product_id' => $product->id, 'variant_id' => $variantB->id, 'qty' => 1, 'tnc' => '1']);
 
     expect(Cart::where('user_id', $user->id)->count())->toBe(2);
 });
@@ -73,7 +74,7 @@ test('produk single stok kosong tidak bisa ditambahkan ke keranjang', function (
     $user = User::factory()->create();
     $product = Product::factory()->create(['availability' => 'kosong']);
 
-    $this->actingAs($user)->post('/cart', ['product_id' => $product->id, 'qty' => 1])
+    $this->actingAs($user)->post('/cart', ['product_id' => $product->id, 'qty' => 1, 'tnc' => '1'])
         ->assertSessionHasErrors('product_id');
 
     expect(Cart::where('user_id', $user->id)->count())->toBe(0);
@@ -91,6 +92,7 @@ test('varian stok kosong tidak bisa ditambahkan ke keranjang', function () {
         'product_id' => $product->id,
         'variant_id' => $variant->id,
         'qty' => 1,
+        'tnc' => '1',
     ])->assertSessionHasErrors('variant_id');
 
     expect(Cart::where('user_id', $user->id)->count())->toBe(0);

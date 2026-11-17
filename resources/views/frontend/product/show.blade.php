@@ -568,7 +568,8 @@
                     @endif
 
                     @unless ($product->is_split_box && $product->splitBox)
-                        <form method="POST" action="{{ route('cart.store') }}" class="pp-buy" id="pp-cart-form">
+                        <form method="POST" action="{{ route('cart.store') }}" class="pp-buy" id="pp-cart-form"
+                              data-buyable="{{ $buyable ? '1' : '0' }}" data-stock="{{ $buyable ? '1' : '0' }}">
                             @csrf
                             <input type="hidden" name="product_id" value="{{ $product->id }}">
                             <input type="hidden" name="variant_id" id="selected-variant-id" value="{{ $variant?->id }}">
@@ -577,9 +578,22 @@
                                 <input type="number" name="qty" id="qty" value="1" min="1" max="999">
                                 <button type="button" data-qty="1" aria-label="Tambah">+</button>
                             </div>
-                            <button type="submit" class="pp-add" id="pp-add-btn"
-                                    @disabled(! $buyable)>Tambah ke Keranjang</button>
+                            <label for="tnc-check" style="display:flex; align-items:flex-start; gap:8px; margin:0 0 10px; font-size:12px; line-height:18px; color:#6B7280; cursor:pointer; text-align:left;">
+                                <input type="checkbox" id="tnc-check" name="tnc" value="1"
+                                       style="margin-top:2px; width:15px; height:15px; accent-color:#111; cursor:pointer; flex:0 0 auto;">
+                                <span>Bacalah <a href="{{ url('/tnc') }}" target="_blank" style="color:#111; text-decoration:underline;">Syarat dan Ketentuan Pembelian</a> sebelum memesan.</span>
+                            </label>
+                            <button type="submit" class="pp-add" id="pp-add-btn" disabled>Tambah ke Keranjang</button>
                         </form>
+                        <p id="pp-tnc-error" style="display:none; margin:6px 0 0; font-size:12px; color:#DC2626;">Centang Syarat &amp; Ketentuan dulu untuk membeli.</p>
+
+                        <div style="display:flex; flex-wrap:wrap; gap:16px; margin-top:14px; font-size:12px; color:#6B7280;">
+                            <span style="display:inline-flex; align-items:center; gap:6px;"><i class="bi bi-patch-check-fill" style="color:#16A34A;"></i> Berlisensi Resmi</span>
+                            <span style="display:inline-flex; align-items:center; gap:6px;"><i class="bi bi-shield-check" style="color:#2563EB;"></i> Pembayaran Aman</span>
+                            <span style="display:inline-flex; align-items:center; gap:6px;"><i class="bi bi-lock-fill" style="color:#4F46E5;"></i> Privasi Terlindungi</span>
+                        </div>
+                        <p style="margin:10px 0 0; font-size:12px; line-height:18px; color:#6B7280;">Estimasi pengiriman 2-3 hari kerja</p>
+                        <p style="margin:2px 0 0; font-size:12px; line-height:18px; color:#6B7280;">Garansi uang kembali jika barang rusak</p>
                         <p id="pp-combo-msg" class="text-red-500 text-sm mt-2" style="display:none;">Kombinasi tidak tersedia</p>
                     @endunless
 
@@ -788,7 +802,8 @@
                             if (modalPrice) modalPrice.textContent = match.final_price;
 
                             // Varian Kosong tetap tidak bisa dibeli (stok boolean).
-                            if (addBtn) addBtn.disabled = match.availability !== 'tersedia';
+                            if (tncForm) tncForm.dataset.stock = match.availability === 'tersedia' ? '1' : '0';
+                            if (window.ppSyncAddBtn) window.ppSyncAddBtn();
 
                             if (match.image) {
                                 var mainImgEl = document.getElementById('product-main-img');
@@ -804,13 +819,48 @@
                         } else {
                             // Kombinasi tidak ada / belum semua atribut dipilih.
                             if (hidden) hidden.value = '';
-                            if (addBtn) addBtn.disabled = true;
+                            if (tncForm) tncForm.dataset.stock = '0';
+                            if (window.ppSyncAddBtn) window.ppSyncAddBtn();
                             if (comboMsg) comboMsg.style.display = '';
                         }
                     });
                 });
             }
 
+            // S&K: tombol aktif hanya jika stok tersedia DAN checkbox dicentang.
+            var tncForm = document.getElementById('pp-cart-form');
+            var tncCheck = document.getElementById('tnc-check');
+            var tncError = document.getElementById('pp-tnc-error');
+
+            window.ppSyncAddBtn = function () {
+                var btn = document.getElementById('pp-add-btn');
+                if (!btn || !tncForm) return;
+
+                var siap = tncForm.dataset.buyable === '1'
+                    && tncForm.dataset.stock === '1'
+                    && !!tncCheck && tncCheck.checked;
+
+                btn.disabled = !siap;
+            };
+
+            if (tncCheck) {
+                tncCheck.addEventListener('change', function () {
+                    window.ppSyncAddBtn();
+                    if (this.checked && tncError) tncError.style.display = 'none';
+                });
+            }
+
+            if (tncForm) {
+                tncForm.addEventListener('submit', function (e) {
+                    if (tncCheck && !tncCheck.checked) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        if (tncError) tncError.style.display = '';
+                    }
+                }, true);
+            }
+
+            window.ppSyncAddBtn();
             var cartForm = document.getElementById('pp-cart-form');
             var modal = document.getElementById('pp-cart-modal');
             var modalClose = document.getElementById('pp-modal-close');

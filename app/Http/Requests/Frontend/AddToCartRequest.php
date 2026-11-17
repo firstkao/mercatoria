@@ -23,6 +23,17 @@ class AddToCartRequest extends FormRequest
             'product_id' => ['required', 'integer', 'exists:products,id'],
             'variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
             'qty' => ['required', 'integer', 'min:1', 'max:999'],
+            'tnc' => ['accepted'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'tnc.accepted' => 'Anda harus menyetujui Syarat & Ketentuan.',
         ];
     }
 

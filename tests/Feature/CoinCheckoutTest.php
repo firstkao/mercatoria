@@ -133,7 +133,7 @@ test('qty keranjang tidak melebihi 999 saat produk ditambah berulang', function 
     $product = productFinal85();
 
     foreach ([600, 600] as $qty) {
-        $this->actingAs($user)->post('/cart', ['product_id' => $product->id, 'qty' => $qty]);
+        $this->actingAs($user)->post('/cart', ['product_id' => $product->id, 'qty' => $qty, 'tnc' => '1']);
     }
 
     expect(Cart::where('user_id', $user->id)->value('qty'))->toBe(999);

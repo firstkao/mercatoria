@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use App\Models\Game;
 use App\Models\Product;
@@ -17,13 +17,17 @@ test('tombol tambah ke keranjang nonaktif saat produk single stok kosong', funct
 
     $html = $this->actingAs($user)->get('/genshin-impact/keychain-habis')->assertOk()->getContent();
 
-    expect(preg_match('/id="pp-add-btn"\s+disabled/', $html))->toBe(1);
+    // Tombol selalu disabled dari server; JS yang mengaktifkan saat stok ada + S&K dicentang.
+    expect(preg_match('/id="pp-add-btn"\s+disabled/', $html))->toBe(1)
+        ->and(str_contains($html, 'data-stock="0"'))->toBeTrue()
+        ->and(str_contains($html, 'id="tnc-check"'))->toBeTrue();
 
     $product->update(['availability' => 'tersedia']);
 
     $htmlTersedia = $this->actingAs($user)->get('/genshin-impact/keychain-habis')->assertOk()->getContent();
 
-    expect(preg_match('/id="pp-add-btn"\s+disabled/', $htmlTersedia))->toBe(0);
+    expect(preg_match('/id="pp-add-btn"\s+disabled/', $htmlTersedia))->toBe(1)
+        ->and(str_contains($htmlTersedia, 'data-stock="1"'))->toBeTrue();
 });
 
 test('produk variable yang semua variannya kosong tetap bisa dibuka tapi tidak bisa dibeli', function () {
