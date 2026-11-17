@@ -219,8 +219,7 @@
             background: #4F46E5; color: #fff; cursor: pointer;
             font: 700 13px/44px var(--pp-font); letter-spacing: .02em;
         }
-        .pp-add:hover:not(:disabled) { background: #4338CA; }
-        .pp-add:disabled { background: #C7D2FE; cursor: not-allowed; }
+        .pp-add:hover { background: #4338CA; }
 
         .pp-tnc {
             display: flex; align-items: flex-start; gap: 8px;
@@ -632,16 +631,15 @@
                                 <span>Bacalah <a href="{{ url('/tnc') }}" target="_blank">Syarat dan Ketentuan Pembelian</a> sebelum memesan.</span>
                             </label>
                         </form>
-                        <p id="pp-tnc-error" style="display:none; margin:6px 0 0; font-size:12px; color:#DC2626;">Centang Syarat &amp; Ketentuan dulu untuk membeli.</p>
                         <p id="pp-combo-msg" class="text-red-500 text-sm mt-2" style="display:none;">Kombinasi tidak tersedia</p>
 
-                        {{-- Trust badges — teks kecil sejajar, tepat di bawah CTA & S&K --}}
+                        {{-- Trust badges — ikon + teks kecil abu-abu, sejajar, tanpa kotak --}}
                         <div class="pp-trust">
                             <span class="pp-trust-item">
-                                <i class="bi bi-patch-check-fill" style="color:#16A34A;"></i> Berlisensi Resmi
+                                <i class="bi bi-check-circle-fill text-green-500"></i> Berlisensi Resmi
                             </span>
                             <span class="pp-trust-item">
-                                <i class="bi bi-truck" style="color:#2563EB;"></i> Tracking Transparan
+                                <i class="bi bi-truck text-blue-500"></i> Tracking Transparan
                             </span>
                             <span class="pp-trust-item">
                                 <i class="bi bi-lock-fill" style="color:#4F46E5;"></i> Privasi Terlindungi
@@ -865,36 +863,32 @@
                 });
             }
 
-            // S&K: tombol aktif hanya jika stok tersedia DAN checkbox dicentang.
+            // CTA selalu aktif (indigo solid). Stok & S&K divalidasi saat submit lewat alert.
             var tncForm = document.getElementById('pp-cart-form');
             var tncCheck = document.getElementById('tnc-check');
-            var tncError = document.getElementById('pp-tnc-error');
+            var addBtn = document.getElementById('pp-add-btn');
 
             window.ppSyncAddBtn = function () {
-                var btn = document.getElementById('pp-add-btn');
-                if (!btn || !tncForm) return;
-
-                var siap = tncForm.dataset.buyable === '1'
-                    && tncForm.dataset.stock === '1'
-                    && !!tncCheck && tncCheck.checked;
-
-                btn.disabled = !siap;
+                if (addBtn) addBtn.disabled = false;
             };
-
-            if (tncCheck) {
-                tncCheck.addEventListener('change', function () {
-                    window.ppSyncAddBtn();
-                    if (this.checked && tncError) tncError.style.display = 'none';
-                });
-            }
 
             if (tncForm) {
                 tncForm.addEventListener('submit', function (e) {
-                    if (tncCheck && !tncCheck.checked) {
-                        e.preventDefault();
-                        e.stopImmediatePropagation();
-                        if (tncError) tncError.style.display = '';
+                    var pesan = null;
+
+                    if (tncForm.dataset.buyable !== '1') {
+                        pesan = 'Stok produk ini sedang habis.';
+                    } else if (tncForm.dataset.stock !== '1') {
+                        pesan = 'Kombinasi varian tidak tersedia.';
+                    } else if (tncCheck && !tncCheck.checked) {
+                        pesan = 'Harap setujui S&K';
                     }
+
+                    if (!pesan) return;
+
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    alert(pesan);
                 }, true);
             }
 
