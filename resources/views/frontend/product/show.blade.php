@@ -227,25 +227,28 @@
             color: #6B7280; cursor: pointer; text-align: left;
             background: none; border: 0;
         }
+        .pp-tnc input[type="checkbox"] {
+            -webkit-appearance: checkbox; appearance: auto;
+            width: 16px; height: 16px; margin: 1px 0 0; padding: 0;
+            accent-color: #4F46E5; cursor: pointer; flex: 0 0 auto;
+        }
         .pp-tnc a { color: #4F46E5; text-decoration: underline; }
         .pp-tnc a:hover { color: #4338CA; }
 
-        .pp-ship-notes { margin: 12px 0 0; }
-        .pp-ship-notes p { margin: 0; font-size: 12px; line-height: 19px; color: #6B7280; }
-
+        /* Kotak sejajar, border tipis & background putih — sama seperti Jaminan Pembayaran */
         .pp-trust {
-            display: flex; flex-wrap: wrap; align-items: center;
-            gap: 8px 0; margin-top: 14px;
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px; margin-top: 16px;
         }
         .pp-trust-item {
-            display: inline-flex; align-items: center; gap: 6px;
-            font-size: 11.5px; line-height: 16px; color: #6B7280;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 6px; padding: 10px 8px; text-align: center;
+            border: 1px solid var(--pp-line); border-radius: 3px; background: #fff;
         }
-        .pp-trust-item + .pp-trust-item {
-            padding-left: 18px; margin-left: 18px;
-            border-left: 1px solid #E5E7EB;
+        .pp-trust-item i { font-size: 16px; line-height: 1; }
+        .pp-trust-item span {
+            font-size: 11px; line-height: 15px; font-weight: 600; color: #444;
         }
-        .pp-trust-item i { font-size: 13px; line-height: 1; }
 
         .pp-meta {
             margin: 10px 0 0;
@@ -623,32 +626,29 @@
                                     <input type="number" name="qty" id="qty" value="1" min="1" max="999">
                                     <button type="button" data-qty="1" aria-label="Tambah">+</button>
                                 </div>
-                                <button type="submit" class="pp-add" id="pp-add-btn" disabled>Tambah ke Keranjang</button>
+                                <button type="submit" class="pp-add" id="pp-add-btn">Tambah ke Keranjang</button>
                             </div>
                             <label for="tnc-check" class="pp-tnc">
-                                <input type="checkbox" id="tnc-check" name="tnc" value="1"
-                                       style="margin-top:3px; width:15px; height:15px; accent-color:#4F46E5; cursor:pointer; flex:0 0 auto;">
+                                <input type="checkbox" id="tnc-check" name="tnc" value="1">
                                 <span>Bacalah <a href="{{ url('/tnc') }}" target="_blank">Syarat dan Ketentuan Pembelian</a> sebelum memesan.</span>
                             </label>
                         </form>
                         <p id="pp-combo-msg" class="text-red-500 text-sm mt-2" style="display:none;">Kombinasi tidak tersedia</p>
 
-                        {{-- Trust badges — ikon + teks kecil abu-abu, sejajar, tanpa kotak --}}
+                        {{-- Trust badges — kotak sejajar, border tipis seperti Jaminan Pembayaran --}}
                         <div class="pp-trust">
                             <span class="pp-trust-item">
-                                <i class="bi bi-check-circle-fill text-green-500"></i> Berlisensi Resmi
+                                <i class="bi bi-check-circle-fill" style="color:#16A34A;"></i>
+                                <span>Berlisensi Resmi</span>
                             </span>
                             <span class="pp-trust-item">
-                                <i class="bi bi-truck text-blue-500"></i> Tracking Transparan
+                                <i class="bi bi-truck" style="color:#2563EB;"></i>
+                                <span>Tracking Transparan</span>
                             </span>
                             <span class="pp-trust-item">
-                                <i class="bi bi-lock-fill" style="color:#4F46E5;"></i> Privasi Terlindungi
+                                <i class="bi bi-lock-fill" style="color:#4F46E5;"></i>
+                                <span>Privasi Terlindungi</span>
                             </span>
-                        </div>
-
-                        <div class="pp-ship-notes">
-                            <p>Estimasi pengiriman 2-3 hari kerja</p>
-                            <p>Garansi uang kembali jika barang rusak</p>
                         </div>
                     @endunless
 

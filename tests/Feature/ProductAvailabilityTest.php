@@ -5,7 +5,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
 
-test('tombol tambah ke keranjang nonaktif saat produk single stok kosong', function () {
+test('tombol tambah ke keranjang selalu bisa diklik, stok ditandai data-stock', function () {
     $user = User::factory()->create();
     $game = Game::factory()->create(['slug' => 'genshin-impact', 'is_active' => true]);
     $product = Product::factory()->create([
@@ -17,8 +17,8 @@ test('tombol tambah ke keranjang nonaktif saat produk single stok kosong', funct
 
     $html = $this->actingAs($user)->get('/genshin-impact/keychain-habis')->assertOk()->getContent();
 
-    // Tombol selalu disabled dari server; JS yang mengaktifkan saat stok ada + S&K dicentang.
-    expect(preg_match('/id="pp-add-btn"\s+disabled/', $html))->toBe(1)
+    // CTA tidak pernah disabled; validasi stok & S&K dilakukan JS lewat alert saat submit.
+    expect(preg_match('/id="pp-add-btn"\s+disabled/', $html))->toBe(0)
         ->and(str_contains($html, 'data-stock="0"'))->toBeTrue()
         ->and(str_contains($html, 'id="tnc-check"'))->toBeTrue();
 
@@ -26,7 +26,7 @@ test('tombol tambah ke keranjang nonaktif saat produk single stok kosong', funct
 
     $htmlTersedia = $this->actingAs($user)->get('/genshin-impact/keychain-habis')->assertOk()->getContent();
 
-    expect(preg_match('/id="pp-add-btn"\s+disabled/', $htmlTersedia))->toBe(1)
+    expect(preg_match('/id="pp-add-btn"\s+disabled/', $htmlTersedia))->toBe(0)
         ->and(str_contains($htmlTersedia, 'data-stock="1"'))->toBeTrue();
 });
 
@@ -51,7 +51,8 @@ test('produk variable yang semua variannya kosong tetap bisa dibuka tapi tidak b
     $html = $this->actingAs($user)->get('/genshin-impact/varian-habis')->assertOk()->getContent();
 
     expect(str_contains($html, 'Stok Habis'))->toBeTrue()
-        ->and(preg_match('/id="pp-add-btn"\s+disabled/', $html))->toBe(1);
+        ->and(preg_match('/id="pp-add-btn"\s+disabled/', $html))->toBe(0)
+        ->and(str_contains($html, 'data-stock="0"'))->toBeTrue();
 });
 
 test('produk yang stoknya habis tidak muncul di daftar produk terkait', function () {
