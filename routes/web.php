@@ -236,6 +236,8 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
     Route::get('/orders/{order:no_order}/packing-list', [AdminOrderController::class, 'packingList'])->name('orders.packing-list');
     Route::patch('/orders/{order:no_order}/status', [OrderStatusController::class, 'update'])->name('orders.status');
     Route::post('/orders/{order:no_order}/note-to-customer', [AdminOrderController::class, 'noteToCustomer'])->name('orders.note-to-customer');
+    Route::post('/orders/{order:no_order}/admin-note', [AdminOrderController::class, 'adminNote'])->name('orders.admin-note');
+    Route::delete('/orders/{order:no_order}', [AdminOrderController::class, 'destroy'])->name('orders.destroy');
     Route::post('/orders/{order:no_order}/settlements', [AdminOrderController::class, 'storeSettlement'])->name('orders.settlements');
     Route::post('/orders/{order:no_order}/unlock-penalty', [AdminOrderController::class, 'unlockPenalty'])->name('orders.unlock-penalty');
     Route::post('/orders/{order:no_order}/hangus-permanent', [AdminOrderController::class, 'hangusPermanent'])->name('orders.hangus-permanent');

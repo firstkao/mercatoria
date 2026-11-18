@@ -272,7 +272,6 @@
                                 <th class="ord-th">Nominal</th>
                                 <th class="ord-th">Bukti</th>
                                 <th class="ord-th">Status</th>
-                                <th class="ord-th">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -288,24 +287,9 @@
                                         @endif
                                     </td>
                                     <td class="ord-td"><x-order-status-badge :status="$payment->status === 'verified' ? 'selesai' : ($payment->status === 'rejected' ? 'pembayaran_gagal' : 'menunggu_pembayaran')" /></td>
-                                    <td class="ord-td">
-                                        @if ($payment->status === 'pending')
-                                            <div style="display:flex; gap:6px; align-items:center;">
-                                                <form method="POST" action="{{ route('office.payments.verify', [$order->no_order, $payment->id]) }}" onsubmit="return confirm('Verifikasi pembayaran ini?')">
-                                                    @csrf
-                                                    <button type="submit" style="border-radius:6px; border:1px solid #16A34A; background:#ECFDF5; padding:4px 8px; font-size:11px; font-weight:600; color:#16A34A; cursor:pointer;">Terima</button>
-                                                </form>
-                                                <form method="POST" action="{{ route('office.payments.reject', [$order->no_order, $payment->id]) }}" onsubmit="return confirm('Tolak pembayaran ini?')">
-                                                    @csrf
-                                                    <input type="hidden" name="reason" value="Ditolak admin">
-                                                    <button type="submit" style="border-radius:6px; border:1px solid #DC2626; background:#FEF2F2; padding:4px 8px; font-size:11px; font-weight:600; color:#DC2626; cursor:pointer;">Tolak</button>
-                                                </form>
-                                            </div>
-                                        @endif
-                                    </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="5" style="padding:20px; text-align:center; color:#9CA3AF;">Belum ada pembayaran.</td></tr>
+                                <tr><td colspan="4" style="padding:20px; text-align:center; color:#9CA3AF;">Belum ada pembayaran.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -364,9 +348,67 @@
                     <input type="text" name="note" placeholder="Alasan perubahan (opsional)" maxlength="255" class="ord-inp" style="height:40px;">
                     <button type="submit" style="width:100%; border-radius:8px; background:#4F46E5; padding:10px 16px; font-size:13px; font-weight:600; color:#FFFFFF; border:none; cursor:pointer;">Simpan Status</button>
                 </form>
+
+                <form method="POST" action="{{ route('office.orders.destroy', $order->no_order) }}"
+                      onsubmit="return confirm('Hapus pesanan {{ $order->no_order }} permanen? Tindakan ini tidak bisa dibatalkan.')"
+                      style="margin-top:14px; padding-top:14px; border-top:1px solid #F3F4F6;">
+                    @csrf @method('DELETE')
+                    <button type="submit" style="width:100%; border-radius:8px; border:1px solid #FCA5A5; background:#FEF2F2; padding:9px 16px; font-size:13px; font-weight:600; color:#DC2626; cursor:pointer;">
+                        Hapus Pesanan
+                    </button>
+                </form>
             </div>
 
-            {{-- B. Informasi Customer --}}
+            {{-- B. Catatan Admin (internal) --}}
+            <div class="ord-card">
+                <div class="ord-card-header">
+                    <h2>Catatan Admin</h2>
+                </div>
+                <form method="POST" action="{{ route('office.orders.admin-note', $order->no_order) }}">
+                    @csrf
+                    <textarea name="admin_note" rows="4" maxlength="2000" class="ord-inp"
+                              placeholder="Catatan internal admin (tidak dikirim ke pembeli)..."
+                              style="resize:vertical;">{{ old('admin_note', $order->admin_note) }}</textarea>
+                    <button type="submit" style="margin-top:10px; width:100%; border-radius:8px; background:#4F46E5; padding:9px 16px; font-size:13px; font-weight:600; color:#FFFFFF; border:none; cursor:pointer;">
+                        Simpan Catatan
+                    </button>
+                </form>
+            </div>
+
+            {{-- C. Bukti Pembayaran --}}
+            @php
+                $proofPayment = $order->payments->sortByDesc('id')->first(fn ($p) => filled($p->file_path));
+            @endphp
+            @if ($proofPayment)
+                @php $proofUrl = route('office.payment-proofs.show', ['path' => basename($proofPayment->file_path)]); @endphp
+                <div class="ord-card">
+                    <div class="ord-card-header">
+                        <h2>Bukti Pembayaran</h2>
+                    </div>
+                    <a href="{{ $proofUrl }}" target="_blank" style="display:block; border:1px solid #E5E7EB; border-radius:10px; overflow:hidden; background:#F9FAFB;">
+                        <img src="{{ $proofUrl }}" alt="Bukti pembayaran {{ $order->no_order }}"
+                             style="display:block; width:100%; max-height:260px; object-fit:contain;">
+                    </a>
+                    <p style="margin:8px 0 0; font-size:12px; color:#6B7280;">
+                        {{ format_rp($proofPayment->amount ?? 0) }} · {{ ucfirst($proofPayment->status) }}
+                    </p>
+                    @if ($proofPayment->status === 'pending')
+                        <div style="display:flex; gap:8px; margin-top:12px;">
+                            <form method="POST" action="{{ route('office.payments.verify', [$order->no_order, $proofPayment->id]) }}" style="flex:1;" onsubmit="return confirm('Verifikasi pembayaran ini?')">
+                                @csrf
+                                <button type="submit" style="width:100%; border-radius:8px; background:#16A34A; border:none; padding:9px 12px; font-size:13px; font-weight:600; color:#FFFFFF; cursor:pointer;">Verifikasi</button>
+                            </form>
+                            <form method="POST" action="{{ route('office.payments.reject', [$order->no_order, $proofPayment->id]) }}" style="flex:1;" onsubmit="return confirm('Tolak pembayaran ini?')">
+                                @csrf
+                                <input type="hidden" name="reason" value="Ditolak admin">
+                                <button type="submit" style="width:100%; border-radius:8px; border:1px solid #FCA5A5; background:#FEF2F2; padding:9px 12px; font-size:13px; font-weight:600; color:#DC2626; cursor:pointer;">Tolak</button>
+                            </form>
+                        </div>
+                    @endif
+                </div>
+            @endif
+
+            {{-- D. Informasi Customer --}}
             <div class="ord-card">
                 <div class="ord-card-header">
                     <h2>Informasi Customer</h2>
