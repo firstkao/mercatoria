@@ -389,7 +389,6 @@
                     preview.innerHTML = '<img src="' + e.target.result + '" class="h-full w-full object-cover" alt="">';
                 };
                 reader.readAsDataURL(input.files[0]);
-                if (label) label.textContent = input.files[0].name.substring(0, 10) + '..';
             } else {
                 preview.innerHTML = '<i class="bi bi-qr-code text-ink/25" style="font-size:1.5rem;"></i>';
                 if (label) label.textContent = 'Upload QR';

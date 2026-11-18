@@ -973,8 +973,8 @@
             frame.appendChild(img);
             if (removeBox) removeBox.checked = false;
             label.textContent = box.getAttribute('data-label-change');
-            nameElUp.innerHTML = '<b></b> (' + fmtSize(file.size) + ') <button type="button" data-up-cancel style="margin-left:6px;border:none;background:none;color:#DC2626;cursor:pointer;text-decoration:underline;">Batal</button>';
-            nameElUp.querySelector('b').textContent = file.name;
+            // Nama file tidak ditampilkan — cukup preview gambar + tombol Batal.
+            nameElUp.innerHTML = '<button type="button" data-up-cancel style="border:none;background:none;padding:0;color:#DC2626;cursor:pointer;text-decoration:underline;font-size:11px;">Batal</button>';
             nameElUp.hidden = false;
             nameElUp.querySelector('[data-up-cancel]').addEventListener('click', reset);
         }

@@ -32,7 +32,6 @@
                     <span style="font-size:12px; color:#9CA3AF;">JPG, PNG, atau WebP · maks 5 MB</span>
                 </label>
                 <input type="file" name="image" id="hero-image-new" accept=".jpg,.jpeg,.png,.webp" required data-up-input style="display:none;">
-                <p data-up-name hidden style="margin-top:8px; font-size:12px; color:#6B7280;"></p>
                 @error('image')<p style="margin-top:4px; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
             </div>
 
@@ -81,7 +80,6 @@
                             <span style="font-size:11px; font-weight:500;" data-up-label>Ganti</span>
                         </label>
                         <input type="file" name="image" id="hero-image-{{ $slide->id }}" accept=".jpg,.jpeg,.png,.webp" data-up-input style="display:none;">
-                        <p data-up-name hidden style="margin-top:6px; font-size:11px; color:#6B7280;"></p>
                     </div>
 
                     {{-- Pengaturan --}}
@@ -138,7 +136,6 @@
         var frame = box.querySelector('[data-up-frame]');
         var preview = box.querySelector('[data-up-preview]');
         var label = box.querySelector('[data-up-label]');
-        var name = box.querySelector('[data-up-name]');
         if (!input || !preview) return;
 
         var objUrl = null;
@@ -152,7 +149,6 @@
 
             preview.src = objUrl;
             preview.hidden = false;
-            if (name) { name.textContent = file.name; name.hidden = false; }
             if (label) label.textContent = 'Ganti';
         });
 

@@ -310,7 +310,6 @@
             var reader = new FileReader();
             reader.onload = function (e) { preview.innerHTML = '<img src="' + e.target.result + '" style="width:100%;height:100%;object-fit:cover;">'; };
             reader.readAsDataURL(input.files[0]);
-            if (label) label.textContent = input.files[0].name.substring(0, 10) + '..';
         } else {
             preview.innerHTML = '<i class="bi bi-controller" style="color:#9CA3AF;"></i>';
             if (label) label.textContent = 'Logo';
@@ -399,7 +398,6 @@
                 preview.innerHTML = '<img src="' + e.target.result + '" style="width:100%;height:100%;object-fit:cover;">';
             };
             reader.readAsDataURL(file);
-            if (label) label.textContent = file.name.substring(0, 8) + '..';
 
             var fd = new FormData();
             fd.append('_method', 'PUT');
