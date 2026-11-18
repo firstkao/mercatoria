@@ -909,46 +909,10 @@
         });
     }
 
-    form.addEventListener('submit', function (e) {
+    form.addEventListener('submit', function () {
+        // Validasi diserahkan ke backend. Kesiapan publish (foto/stok/harga/berat)
+        // ditangani publishBlockedReason() -> status diturunkan ke draft + flash warning.
         clearFlash();
-        var publish = document.getElementById('input-status').value === 'published';
-        var problems = [];
-
-        if (publish && !document.getElementById('field-name').value.trim()) problems.push('Nama produk wajib diisi untuk menerbitkan.');
-        var photoInput = form.querySelector('input[name="image"]');
-        var hasPhoto = {{ $product->image_path ? 'true' : 'false' }} || (photoInput && photoInput.files && photoInput.files.length > 0);
-        if (publish && !hasPhoto) problems.push('Foto utama wajib untuk menerbitkan.');
-
-        if (typeSel.value === 'single') {
-            if (publish) {
-                form.querySelectorAll('[data-simple-only]').forEach(function (el) {
-                    if (!el.value.trim()) problems.push('Lengkapi SKU, harga, dan berat produk.');
-                });
-            }
-        } else if (publish) {
-            var rows = document.querySelectorAll('[data-variant-row]');
-            if (!rows.length) {
-                problems.push('Produk variable belum punya varian. Generate varian dulu atau simpan sebagai draft.');
-            } else {
-                var missing = 0;
-                rows.forEach(function (r) {
-                    ['[data-v-price]', '[data-v-weight]'].forEach(function (sel) {
-                        var el = r.querySelector(sel);
-                        var needed = sel === '[data-v-price]' || weightRequired;
-                        var bad = needed && (!el.value.trim() || parseFloat(el.value) <= 0);
-                        el.style.borderColor = bad ? '#DC2626' : '';
-                        if (bad) missing++;
-                    });
-                });
-                if (missing) problems.push('Lengkapi harga' + (weightRequired ? ' dan berat' : '') + ' di semua varian (' + missing + ' kolom masih kosong).');
-            }
-        }
-
-        problems = problems.filter(function (p, i) { return problems.indexOf(p) === i; });
-        if (problems.length) {
-            e.preventDefault();
-            flash('error', problems);
-        }
     });
 
     var nameEl = document.getElementById('field-name');
