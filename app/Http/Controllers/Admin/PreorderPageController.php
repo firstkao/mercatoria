@@ -32,7 +32,7 @@ class PreorderPageController extends Controller
     {
         $data = $request->validated();
         if (isset($data['content'])) {
-            $data['content'] = clean_html($data['content']);
+            $data['content'] = clean_html($data['content'], 'preorder');
         }
 
         $page = PreorderPage::create($data);
@@ -45,7 +45,7 @@ class PreorderPageController extends Controller
     {
         $data = $request->validated();
         if (isset($data['content'])) {
-            $data['content'] = clean_html($data['content']);
+            $data['content'] = clean_html($data['content'], 'preorder');
         }
 
         [$old, $new] = AdminLog::diff($preorderPage, ['title', 'slug', 'content', 'meta_description', 'status'], $data);

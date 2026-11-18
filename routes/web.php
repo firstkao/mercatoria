@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use App\Http\Controllers\Admin\CartAbandonmentController;
 use App\Http\Controllers\Admin\CustomerRankController as AdminCustomerRankController;
@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\OrderStatusController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PaymentMethodController as AdminPaymentMethodController;
+use App\Http\Controllers\Admin\PreorderAssetController as AdminPreorderAssetController;
 use App\Http\Controllers\Admin\PreorderPageController as AdminPreorderPageController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\RefundController as AdminRefundController;
@@ -312,6 +313,7 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
     // ── Preorder Builder ──
     Route::get('/preorder', [AdminPreorderPageController::class, 'index'])->name('preorder.index');
     Route::get('/preorder/create', [AdminPreorderPageController::class, 'create'])->name('preorder.create');
+    Route::post('/preorder/assets', [AdminPreorderAssetController::class, 'upload'])->name('preorder.assets');
     Route::post('/preorder', [AdminPreorderPageController::class, 'store'])->name('preorder.store');
     Route::get('/preorder/{preorderPage}/edit', [AdminPreorderPageController::class, 'edit'])->name('preorder.edit');
     Route::put('/preorder/{preorderPage}', [AdminPreorderPageController::class, 'update'])->name('preorder.update');

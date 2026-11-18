@@ -63,10 +63,39 @@ if (! function_exists('format_rmb')) {
 if (! function_exists('clean_html')) {
     /**
      * Sanitasi HTML konten admin (CMS/preorder/email) — hilangkan script & atribut berbahaya (XSS).
+     *
+     * Profile 'preorder' (Page Builder) mempertahankan <style> karena CSS grid blok
+     * di-generate editor. Tag style diekstrak, dibersihkan manual, lalu ditempel balik —
+     * HTMLPurifier sendiri selalu membuang <style>.
      */
-    function clean_html(?string $html): string
+    function clean_html(?string $html, string $profile = 'default'): string
     {
-        return (string) Purifier::clean((string) $html);
+        $html = preg_replace('~<script\b[^>]*>.*?</script>~is', '', (string) $html);
+
+        if ($profile === 'default') {
+            return (string) Purifier::clean($html);
+        }
+
+        preg_match_all('~<style\b[^>]*>(.*?)</style>~is', $html, $matches);
+        $css = sanitize_css(implode("\n", $matches[1] ?? []));
+
+        $body = (string) Purifier::clean(preg_replace('~<style\b[^>]*>.*?</style>~is', '', $html), $profile);
+
+        return $css === '' ? $body : $body.'<style data-cms-editor-style>'.$css.'</style>';
+    }
+}
+
+if (! function_exists('sanitize_css')) {
+    /** Bersihkan CSS dari vektor berbahaya sebelum disimpan bersama konten. */
+    function sanitize_css(string $css): string
+    {
+        $css = preg_replace('~@import[^;]*;~i', '', $css);
+        $css = preg_replace('~expression\s*\(~i', '', $css);
+        $css = preg_replace('~javascript\s*:~i', '', $css);
+        $css = preg_replace('~behavior\s*:~i', '', $css);
+        $css = str_replace(['</style', '<script'], '', $css);
+
+        return trim((string) $css);
     }
 }
 

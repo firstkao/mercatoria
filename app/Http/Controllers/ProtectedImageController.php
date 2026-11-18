@@ -41,7 +41,7 @@ class ProtectedImageController extends Controller
     {
         $path = str_replace('\\', '/', $path);
         abort_if(str_contains($path, '..'), 404);
-        abort_unless(Str::startsWith($path, ['products/', 'games/', 'developers/', 'hero-slides/']), 404);
+        abort_unless(Str::startsWith($path, ['products/', 'games/', 'developers/', 'hero-slides/', 'preorder/']), 404);
 
         if ((bool) setting('heavy_watermark', false) && ! $this->isAllowedReferer(request())) {
             return response($this->decoyPng(), 200, [

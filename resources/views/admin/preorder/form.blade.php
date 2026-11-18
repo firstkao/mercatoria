@@ -41,12 +41,16 @@
                 <label class="mb-2 block font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink/70">Builder</label>
                 <div class="grid gap-4 lg:grid-cols-[220px_1fr]">
                     <div id="gjs-blocks" class="max-h-[650px] overflow-y-auto rounded-lg border border-rule bg-paper p-2"></div>
-                    <div id="gjs" class="min-h-[650px] rounded-lg border border-rule"></div>
+                    <div id="gjs" class="min-h-[650px] rounded-lg border border-rule"
+                         data-upload-url="{{ route('office.preorder.assets') }}"
+                         data-csrf="{{ csrf_token() }}"></div>
                 </div>
                 <input type="hidden" name="content" id="content-field" value="{{ old('content', $preorderPage->content ?? '') }}">
+                <p class="mt-2 text-xs text-ink/55">Blok <b>Banner PO</b>, <b>Galeri 3/4 Foto</b>, dan <b>Teks</b> tersedia di panel kiri. Gambar yang di-upload tersimpan di storage privat.</p>
             </div>
             <div class="flex flex-wrap items-center gap-3 pt-2">
                 <button type="submit" class="rounded-lg bg-black px-8 py-3 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">SIMPAN HALAMAN</button>
+                <button type="button" onclick="openPreorderAssets()" class="rounded-lg border border-rule px-6 py-3 text-sm font-semibold text-ink transition-colors hover:border-ink">Gambar / Media</button>
                 <button type="button" onclick="previewContent()" class="rounded-lg border border-rule px-8 py-3 text-sm font-semibold text-ink transition-colors hover:border-ink">Preview</button>
                 <a href="{{ route('office.preorder.index') }}" class="text-sm text-link underline decoration-link/35 underline-offset-4">Kembali ke daftar</a>
             </div>

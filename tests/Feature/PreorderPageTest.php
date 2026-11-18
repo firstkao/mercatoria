@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use App\Models\PreorderPage;
 use App\Models\User;
@@ -18,7 +18,7 @@ test('admin dapat membuat dan mengubah halaman preorder', function () {
     $page = PreorderPage::where('slug', 'preorder-baru')->firstOrFail();
 
     // Konten disimpan sebagai hasil sanitasi (XSS) — tag berbahaya hilang, format dipertahankan.
-    expect($page->content)->toBe(clean_html($content))
+    expect($page->content)->toBe(clean_html($content, 'preorder'))
         ->and($page->status)->toBe('draft');
 
     $this->actingAs($admin)->put("/office/preorder/{$page->id}", [
