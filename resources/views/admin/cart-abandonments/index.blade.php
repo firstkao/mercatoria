@@ -1,144 +1,163 @@
+Berikut adalah kode `cart-abandonments/index.blade.php` yang telah disesuaikan dengan standar desain Mercatoria (menggunakan background abu-abu `#F8F9FA`, sudut membulat `rounded-2xl`, border tipis `#F3F4F6`, bayangan halus `shadow-sm`, serta tombol dan tabel yang bersih rapi tanpa kelas warna lama yang rusak):
+
+```blade
 @extends('admin.layouts.admin')
 
 @section('title', 'Keranjang Ditinggalkan')
 
 @section('content')
+<div style="background:#F8F9FA; min-height:calc(100vh - 64px); padding:28px 32px;">
     @php
         $filters = $filters ?? [];
     @endphp
 
-    <div class="flex flex-wrap items-end justify-between gap-3">
+    {{-- PAGE HEADER --}}
+    <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:24px;">
         <div>
-            <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-ink/45">Transaksi</p>
-            <h1 class="mt-2 font-display text-[1.5rem] font-semibold text-ink">Keranjang Ditinggalkan</h1>
-            <p class="mt-1 text-sm text-ink/60">Cart punya isi tapi gak checkout &gt; {{ $hours }} jam.</p>
+            <p style="margin:0 0 4px; font-family:monospace; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#6B7280;">Transaksi</p>
+            <h1 style="margin:0; font-size:24px; font-weight:700; color:#111827; line-height:1.2;">Keranjang Ditinggalkan</h1>
+            <p style="margin:6px 0 0; font-size:14px; color:#6B7280;">Cart punya isi tapi gak checkout &gt; {{ $hours }} jam.</p>
         </div>
-        <div class="flex items-center gap-2">
-            <span class="rounded-full bg-[#43A047] px-2.5 py-1 text-[10px] font-bold text-white">{{ $summary['week'] }} minggu ini</span>
-            <span class="rounded-full bg-ink px-2.5 py-1 text-[10px] font-bold text-white">{{ $summary['total'] }} Total</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+            <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #A7F3D0; background:#ECFDF5; padding:4px 12px; font-size:12px; font-weight:600; color:#047857;">
+                {{ $summary['week'] }} minggu ini
+            </span>
+            <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #E5E7EB; background:#FFFFFF; padding:4px 12px; font-size:12px; font-weight:600; color:#374151; box-shadow:0 1px 2px rgba(0,0,0,0.04);">
+                {{ $summary['total'] }} Total
+            </span>
         </div>
     </div>
 
-    <div class="mt-4 grid grid-cols-3 gap-4">
-        <div class="rounded-xl border border-rule bg-white px-5 py-4">
-            <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/50">Potensi Omzet Hilang</p>
-            <p class="mt-1 font-display text-xl font-semibold text-ink">{{ format_rp($summary['value']) }}</p>
+    {{-- STATS CARDS --}}
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-bottom:24px;">
+        <div style="background:#FFFFFF; border:1px solid #E5E7EB; border-radius:16px; padding:20px 24px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <p style="margin:0; font-family:monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#6B7280;">Potensi Omzet Hilang</p>
+            <p style="margin:8px 0 0; font-size:22px; font-weight:700; color:#111827;">{{ format_rp($summary['value']) }}</p>
         </div>
-        <div class="rounded-xl border border-rule bg-white px-5 py-4">
-            <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/50">Cart Abandoned (Minggu Ini)</p>
-            <p class="mt-1 font-display text-xl font-semibold text-ink">{{ $summary['week'] }}</p>
+        <div style="background:#FFFFFF; border:1px solid #E5E7EB; border-radius:16px; padding:20px 24px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <p style="margin:0; font-family:monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#6B7280;">Cart Abandoned (Minggu Ini)</p>
+            <p style="margin:8px 0 0; font-size:22px; font-weight:700; color:#111827;">{{ $summary['week'] }}</p>
         </div>
-        <div class="rounded-xl border border-rule bg-white px-5 py-4">
-            <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/50">Cart Abandoned (Semua)</p>
-            <p class="mt-1 font-display text-xl font-semibold text-ink">{{ $summary['total'] }}</p>
+        <div style="background:#FFFFFF; border:1px solid #E5E7EB; border-radius:16px; padding:20px 24px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <p style="margin:0; font-family:monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#6B7280;">Cart Abandoned (Semua)</p>
+            <p style="margin:8px 0 0; font-size:22px; font-weight:700; color:#111827;">{{ $summary['total'] }}</p>
         </div>
     </div>
 
-    <form method="GET" action="{{ route('office.cart-abandonments.index') }}" class="mt-4 flex flex-wrap items-end gap-3">
-        <div>
-            <label class="mb-1 block text-xs font-medium text-ink/70">Periode</label>
-            <select name="period" class="h-10 rounded-lg border border-rule bg-white px-3 text-sm text-ink">
-                @foreach ([['all', 'Semua'], ['1', 'Hari ini'], ['3', '3 hari terakhir'], ['7', '7 hari terakhir']] as [$val, $label])
-                    <option value="{{ $val }}" @selected(($filters['period'] ?? 'all') === $val)>{{ $label }}</option>
-                @endforeach
-            </select>
+    {{-- FILTER FORM --}}
+    <form method="GET" action="{{ route('office.cart-abandonments.index') }}" style="background:#FFFFFF; border:1px solid #E5E7EB; border-radius:16px; padding:16px 24px; margin-bottom:24px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+        <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:16px;">
+            <div>
+                <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#374151;">Periode</label>
+                <select name="period" style="height:40px; border-radius:8px; border:1px solid #D1D5DB; background:#FFFFFF; padding:0 12px; font-size:13px; color:#111827;">
+                    @foreach ([['all', 'Semua'], ['1', 'Hari ini'], ['3', '3 hari terakhir'], ['7', '7 hari terakhir']] as [$val, $label])
+                        <option value="{{ $val }}" @selected(($filters['period'] ?? 'all') === $val)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#374151;">Status</label>
+                <select name="status" style="height:40px; border-radius:8px; border:1px solid #D1D5DB; background:#FFFFFF; padding:0 12px; font-size:13px; color:#111827;">
+                    @foreach ([['all', 'Semua'], ['abandoned', 'Abandoned'], ['followed_up', 'Follow-up']] as [$val, $label])
+                        <option value="{{ $val }}" @selected(($filters['status'] ?? 'all') === $val)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div style="flex:1; min-width:200px;">
+                <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#374151;">Cari</label>
+                <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Nama / email user"
+                       style="height:40px; width:100%; border-radius:8px; border:1px solid #D1D5DB; padding:0 12px; font-size:13px; color:#111827; box-sizing:border-box;">
+            </div>
+            <button type="submit" style="display:inline-flex; height:40px; align-items:center; justify-content:center; border-radius:8px; background:#111827; padding:0 20px; font-size:13px; font-weight:600; color:#FFFFFF; border:none; cursor:pointer;"
+                    onmouseover="this.style.background='#1F2937'" onmouseout="this.style.background='#111827'">
+                Filter
+            </button>
         </div>
-        <div>
-            <label class="mb-1 block text-xs font-medium text-ink/70">Status</label>
-            <select name="status" class="h-10 rounded-lg border border-rule bg-white px-3 text-sm text-ink">
-                @foreach ([['all', 'Semua'], ['abandoned', 'Abandoned'], ['followed_up', 'Follow-up']] as [$val, $label])
-                    <option value="{{ $val }}" @selected(($filters['status'] ?? 'all') === $val)>{{ $label }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="flex-1">
-            <label class="mb-1 block text-xs font-medium text-ink/70">Cari</label>
-            <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Nama / email user"
-                   class="h-10 w-full max-w-xs rounded-lg border border-rule px-3 text-sm text-ink">
-        </div>
-        <button class="h-10 rounded-lg bg-black px-5 text-sm font-semibold text-white transition-colors hover:bg-ink">Filter</button>
     </form>
 
-    <div class="mt-4 rounded-xl border border-rule bg-white">
-        <div class="border-b border-rule px-5 py-2.5">
-            <h2 class="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink/70">Daftar Cart</h2>
+    {{-- TABEL DAFTAR CART --}}
+    <div style="background:#FFFFFF; border:1px solid #E5E7EB; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,0.04); overflow:hidden;">
+        <div style="border-bottom:1px solid #F3F4F6; background:#F9FAFB; padding:14px 24px;">
+            <h2 style="margin:0; font-family:monospace; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#4B5563;">Daftar Cart</h2>
         </div>
 
         @if ($rows->isEmpty())
-            <div class="p-10 text-center text-sm text-ink/45">Tidak ada keranjang yang ditinggalkan.</div>
+            <div style="padding:56px 24px; text-align:center;">
+                <div style="display:inline-flex; align-items:center; justify-content:center; width:48px; height:48px; border-radius:12px; background:#F3F4F6; color:#9CA3AF; margin-bottom:12px;">
+                    <i class="bi bi-cart-x" style="font-size:22px;"></i>
+                </div>
+                <p style="margin:0; font-size:14px; font-weight:600; color:#374151;">Tidak ada keranjang yang ditinggalkan</p>
+                <p style="margin:4px 0 0; font-size:13px; color:#9CA3AF;">Semua keranjang user aman atau sudah diproses.</p>
+            </div>
         @else
-            <div class="overflow-x-auto">
-                <table class="w-full table-fixed">
-                    <colgroup>
-                        <col class="w-[220px]">
-                        <col class="w-[80px]">
-                        <col class="w-[130px]">
-                        <col class="w-[150px]">
-                        <col class="w-[110px]">
-                        <col class="w-[240px]">
-                    </colgroup>
-                    <thead style="background:#F9FAFB;">
-                        <tr class="border-b border-rule bg-[#F8F9FA] text-left">
-                            <th class="px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">User</th>
-                            <th class="px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Item</th>
-                            <th class="px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Total</th>
-                            <th class="px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Terakhir</th>
-                            <th class="px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Status</th>
-                            <th class="px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Aksi</th>
+            <div style="overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse; text-align:left; font-size:13px;">
+                    <thead>
+                        <tr style="border-bottom:1px solid #E5E7EB; background:#F9FAFB;">
+                            <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#6B7280; width:220px;">User</th>
+                            <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#6B7280; width:80px;">Item</th>
+                            <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#6B7280; width:130px;">Total</th>
+                            <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#6B7280; width:150px;">Terakhir</th>
+                            <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#6B7280; width:110px;">Status</th>
+                            <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#6B7280;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($rows as $row)
                             @php $u = $row['user']; @endphp
-                            <tr class="border-b border-rule/50 align-top">
-                                <td class="px-5 py-4">
-                                    <p class="text-sm font-semibold text-ink">{{ $u->name }}</p>
-                                    <p class="text-xs text-ink/55">{{ $u->email }}</p>
+                            <tr style="border-bottom:1px solid #F3F4F6;" onmouseover="this.style.background='#F9FAFB'" onmouseout="this.style.background='transparent'">
+                                <td style="padding:16px 20px; vertical-align:top;">
+                                    <p style="margin:0 0 2px; font-size:13px; font-weight:600; color:#111827;">{{ $u->name }}</p>
+                                    <p style="margin:0 0 2px; font-size:12px; color:#6B7280;">{{ $u->email }}</p>
                                     @if ($u->no_hp)
-                                        <p class="text-xs text-ink/45">{{ $u->no_hp }}</p>
+                                        <p style="margin:0; font-size:12px; color:#9CA3AF;">{{ $u->no_hp }}</p>
                                     @endif
                                 </td>
-                                <td class="px-5 py-4 text-sm text-ink/80">{{ $row['item_count'] }}</td>
-                                <td class="px-5 py-4 text-sm font-semibold text-ink">{{ format_rp($row['total']) }}</td>
-                                <td class="px-5 py-4">
-                                    <p class="text-sm text-ink/80">{{ $row['last_updated']->diffForHumans() }}</p>
-                                    <p class="text-xs text-ink/45">{{ $row['last_updated']->format('d M Y H:i') }}</p>
+                                <td style="padding:16px 20px; vertical-align:top; color:#374151; font-weight:500;">{{ $row['item_count'] }}</td>
+                                <td style="padding:16px 20px; vertical-align:top; font-weight:600; color:#111827;">{{ format_rp($row['total']) }}</td>
+                                <td style="padding:16px 20px; vertical-align:top;">
+                                    <p style="margin:0 0 2px; color:#374151;">{{ $row['last_updated']->diffForHumans() }}</p>
+                                    <p style="margin:0; font-size:11px; color:#9CA3AF;">{{ $row['last_updated']->format('d M Y H:i') }}</p>
                                 </td>
-                                <td class="px-5 py-4">
+                                <td style="padding:16px 20px; vertical-align:top;">
                                     @if ($row['followed_up'])
-                                        <span class="rounded-full bg-[#E3F2FD] px-2 py-0.5 text-[10px] font-bold text-[#1565C0]">Follow-up</span>
+                                        <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #BFDBFE; background:#EFF6FF; padding:2px 10px; font-size:11px; font-weight:600; color:#1D4ED8;">Follow-up</span>
                                     @else
-                                        <span class="rounded-full bg-[#FFF3E0] px-2 py-0.5 text-[10px] font-bold text-[#EF6C00]">Abandoned</span>
+                                        <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #FDE68A; background:#FEF3C7; padding:2px 10px; font-size:11px; font-weight:600; color:#92400E;">Abandoned</span>
                                     @endif
                                 </td>
-                                <td class="px-5 py-4">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <form method="POST" action="{{ route('office.cart-abandonments.remind', $u) }}">
+                                <td style="padding:16px 20px; vertical-align:top;">
+                                    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                                        <form method="POST" action="{{ route('office.cart-abandonments.remind', $u) }}" style="display:inline;">
                                             @csrf
-                                            <button class="rounded-lg border border-rule px-3 py-1.5 text-xs font-semibold text-ink/70 transition-colors hover:border-ink hover:text-ink">Reminder</button>
+                                            <button type="submit" style="border-radius:8px; border:1px solid #D1D5DB; background:#FFFFFF; padding:6px 12px; font-size:12px; font-weight:600; color:#374151; cursor:pointer;"
+                                                    onmouseover="this.style.background='#F9FAFB'" onmouseout="this.style.background='#FFFFFF'">Reminder</button>
                                         </form>
                                         @if (! $row['followed_up'])
-                                            <form method="POST" action="{{ route('office.cart-abandonments.follow-up', $u) }}">
+                                            <form method="POST" action="{{ route('office.cart-abandonments.follow-up', $u) }}" style="display:inline;">
                                                 @csrf
-                                                <button class="rounded-lg border border-[#43A047]/30 px-3 py-1.5 text-xs font-semibold text-[#43A047] transition-colors hover:bg-green-50">Follow-up</button>
+                                                <button type="submit" style="border-radius:8px; border:1px solid #A7F3D0; background:#ECFDF5; padding:6px 12px; font-size:12px; font-weight:600; color:#047857; cursor:pointer;"
+                                                        onmouseover="this.style.background='#D1FAE5'" onmouseout="this.style.background='#ECFDF5'">Follow-up</button>
                                             </form>
                                         @endif
-                                        <form method="POST" action="{{ route('office.cart-abandonments.expire', $u) }}"
+                                        <form method="POST" action="{{ route('office.cart-abandonments.expire', $u) }}" style="display:inline;"
                                               onsubmit="return confirm('Hapus keranjang {{ $u->name }}?')">
                                             @csrf @method('DELETE')
-                                            <button class="rounded-lg border border-danger/30 px-3 py-1.5 text-xs font-semibold text-danger transition-colors hover:bg-red-50">Hapus</button>
+                                            <button type="submit" style="border-radius:8px; border:1px solid #FECACA; background:#FEF2F2; padding:6px 12px; font-size:12px; font-weight:600; color:#DC2626; cursor:pointer;"
+                                                    onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">Hapus</button>
                                         </form>
                                     </div>
 
-                                    <details class="mt-2">
-                                        <summary class="cursor-pointer text-xs font-semibold text-link">Lihat isi cart</summary>
-                                        <div class="mt-2 rounded-lg border border-rule/60 bg-[#F8F9FA] p-3">
+                                    {{-- Detail Isi Cart --}}
+                                    <details style="margin-top:10px;">
+                                        <summary style="cursor:pointer; font-size:12px; font-weight:600; color:#4F46E5;">Lihat isi cart</summary>
+                                        <div style="margin-top:8px; border-radius:8px; border:1px solid #E5E7EB; background:#F9FAFB; padding:10px 12px;">
                                             @foreach ($row['lines'] as $line)
-                                                <div class="flex items-center justify-between gap-2 border-b border-rule/40 py-1 text-xs last:border-0">
-                                                    <span class="text-ink/80">{{ $line->product->name }}@if ($line->variant) <span class="text-ink/50">· {{ $line->variant->name }}</span>@endif</span>
-                                                    <span class="whitespace-nowrap text-ink/70">
+                                                <div style="display:flex; align-items:center; justify-content:between; gap:12px; border-bottom:1px solid #E5E7EB; padding:4px 0; font-size:12px;">
+                                                    <span style="color:#374151;">{{ $line->product->name }}@if ($line->variant) <span style="color:#9CA3AF;">· {{ $line->variant->name }}</span>@endif</span>
+                                                    <span style="white-space:nowrap; color:#6B7280;">
                                                         {{ $line->qty }} × {{ format_rp($line->final_price) }}
-                                                        <span class="text-ink/40">(sejak {{ $line->created_at->format('d/m H:i') }})</span>
+                                                        <span style="color:#9CA3AF;">(sejak {{ $line->created_at->format('d/m H:i') }})</span>
                                                     </span>
                                                 </div>
                                             @endforeach
@@ -152,4 +171,5 @@
             </div>
         @endif
     </div>
+</div>
 @endsection
