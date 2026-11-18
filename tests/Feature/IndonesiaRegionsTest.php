@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use App\Models\IndonesiaRegion;
 use App\Models\User;

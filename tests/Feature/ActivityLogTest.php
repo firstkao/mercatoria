@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use App\Models\ActivityLog;
 use App\Models\Cart;

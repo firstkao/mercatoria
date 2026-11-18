@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use App\Models\PreorderPage;
 use App\Models\User;

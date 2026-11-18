@@ -41,7 +41,7 @@ class ProtectedImageController extends Controller
     {
         $path = str_replace('\\', '/', $path);
         abort_if(str_contains($path, '..'), 404);
-        abort_unless(Str::startsWith($path, ['products/', 'games/', 'developers/', 'hero-slides/', 'preorder/']), 404);
+        abort_unless(Str::startsWith($path, ['products/', 'games/', 'developers/', 'hero-slides/', 'preorder/', 'payment-methods/', 'order-snapshots/']), 404);
 
         if ((bool) setting('heavy_watermark', false) && ! $this->isAllowedReferer(request())) {
             return response($this->decoyPng(), 200, [
@@ -51,6 +51,9 @@ class ProtectedImageController extends Controller
         }
 
         $absolute = storage_path('app/private/'.$path);
+        if (! is_file($absolute)) {
+            $absolute = storage_path('app/public/'.$path);
+        }
         abort_unless(is_file($absolute), 404);
 
         return response((string) file_get_contents($absolute), 200, [
