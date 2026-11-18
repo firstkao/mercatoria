@@ -1,4 +1,4 @@
-import grapesjs from 'grapesjs';
+﻿import grapesjs from 'grapesjs';
 import presetWebpage from 'grapesjs-preset-webpage';
 import 'grapesjs/dist/css/grapes.min.css';
 
@@ -91,14 +91,26 @@ if (container) {
         }
     `;
 
+    // Layout 3 kolom ala Elementor: panel bawaan dimatikan, blok kiri, style kanan.
     const editor = grapesjs.init({
         container,
-        height: '650px',
+        height: '100%',
         storageManager: false,
         noticeOnUnload: false,
+        panels: { defaults: [] },
         plugins: [presetWebpage],
         pluginsOpts: {
             [presetWebpage]: { blocks: [] },
+        },
+        deviceManager: {
+            devices: [
+                { id: 'desktop', name: 'Desktop', width: '' },
+                { id: 'tablet', name: 'Tablet', width: '768px', widthMedia: '992px' },
+                { id: 'mobile', name: 'Mobile', width: '375px', widthMedia: '480px' },
+            ],
+        },
+        canvas: {
+            frameBorder: 0,
         },
         assetManager: {
             uploadName: 'files[]',
@@ -133,10 +145,98 @@ if (container) {
             appendTo: '#gjs-blocks',
             blocks,
         },
+        styleManager: {
+            appendTo: '#gjs-styles',
+            sectors: [
+                {
+                    name: 'Ukuran',
+                    open: true,
+                    buildProps: ['width', 'min-height', 'padding', 'margin'],
+                },
+                {
+                    name: 'Tipografi',
+                    open: false,
+                    buildProps: ['font-size', 'font-weight', 'line-height', 'letter-spacing', 'color', 'text-align'],
+                },
+                {
+                    name: 'Dekorasi',
+                    open: false,
+                    buildProps: ['background-color', 'background', 'border-radius', 'opacity'],
+                },
+            ],
+        },
+        traitManager: {
+            // Trait Manager tidak dipakai di UI (hanya properti style).
+            appendTo: null,
+        },
     });
 
     editor.setComponents(template.innerHTML);
     editor.setStyle(initialStyles || defaultStyles);
+
+    // ── Top bar custom (menggantikan panel bawaan GrapesJS) ──
+    const deviceButtons = () => Array.from(document.querySelectorAll('[data-device]'));
+    let currentDevice = 'desktop';
+
+    const syncDeviceButtons = () => {
+        const active = currentDevice;
+
+        deviceButtons().forEach((btn) => {
+            const on = btn.dataset.device === active;
+            btn.classList.toggle('is-on', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+    };
+
+    const syncUndoButtons = () => {
+        const undo = document.querySelector('[data-action="undo"]');
+        const redo = document.querySelector('[data-action="redo"]');
+
+        if (undo) undo.disabled = !editor.UndoManager.hasUndo();
+        if (redo) redo.disabled = !editor.UndoManager.hasRedo();
+    };
+
+    window.openPreorderAssets = () => editor.runCommand('open-assets');
+
+    document.querySelectorAll('[data-action]').forEach((btn) => {
+        btn.addEventListener('click', (event) => {
+            event.preventDefault();
+
+            switch (btn.dataset.action) {
+                case 'undo':
+                    editor.UndoManager.undo();
+                    break;
+                case 'redo':
+                    editor.UndoManager.redo();
+                    break;
+                case 'preview':
+                    window.previewContent();
+                    break;
+                case 'media':
+                    window.openPreorderAssets();
+                    break;
+                case 'save':
+                    form.requestSubmit();
+                    break;
+            }
+
+            syncUndoButtons();
+        });
+    });
+
+    deviceButtons().forEach((btn) => {
+        btn.addEventListener('click', () => {
+            currentDevice = btn.dataset.device;
+            editor.setDevice(currentDevice);
+            syncDeviceButtons();
+        });
+    });
+
+    editor.on('undo redo update', syncUndoButtons);
+    editor.on('load', () => {
+        syncUndoButtons();
+        syncDeviceButtons();
+    });
 
     form.addEventListener('submit', () => {
         contentField.value = `${editor.getHtml()}<style data-cms-editor-style>${editor.getCss()}</style>`;
@@ -147,5 +247,6 @@ if (container) {
         previewDialog.showModal();
     };
 
-    window.openPreorderAssets = () => editor.runCommand('open-assets');
+    syncDeviceButtons();
+    syncUndoButtons();
 }

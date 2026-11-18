@@ -72,3 +72,27 @@ test('upload gambar preorder menolak file bukan gambar', function () {
         'files' => [Illuminate\Http\UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf')],
     ])->assertUnprocessable();
 });
+
+test('form builder memakai layout 3 kolom & tombol media berbasis data-action', function () {
+    $admin = User::factory()->admin()->create();
+    $page = PreorderPage::create([
+        'title' => 'Pre-order Baru',
+        'slug' => 'preorder-baru',
+        'content' => null,
+        'status' => 'draft',
+    ]);
+
+    $html = $this->actingAs($admin)->get("/office/preorder/{$page->id}/edit")->assertOk()->getContent();
+
+    expect(str_contains($html, 'id="gjs-blocks"'))->toBeTrue()
+        ->and(str_contains($html, 'id="gjs"'))->toBeTrue()
+        ->and(str_contains($html, 'id="gjs-styles"'))->toBeTrue()
+        ->and(str_contains($html, 'data-action="media"'))->toBeTrue()
+        ->and(str_contains($html, 'data-action="save"'))->toBeTrue()
+        ->and(str_contains($html, 'data-device="mobile"'))->toBeTrue()
+        // Tombol media tidak lagi memakai onclick global (sumber bug tombol mati).
+        ->and(str_contains($html, 'onclick="openPreorderAssets'))->toBeFalse()
+        ->and(str_contains($html, 'data-upload-url="'))->toBeTrue()
+        ->and(str_contains($html, 'name="title"'))->toBeFalse()
+        ->and(str_contains($html, 'name="slug"'))->toBeFalse();
+});

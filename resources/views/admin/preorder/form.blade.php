@@ -1,4 +1,4 @@
-@extends('admin.layouts.admin')
+﻿@extends('admin.layouts.admin')
 
 @php($isEditing = isset($preorderPage))
 
@@ -10,41 +10,76 @@
         <h1 class="mt-2 font-display text-[1.75rem] font-semibold text-ink">Pre-order Builder</h1>
         <p class="mt-1 text-sm text-ink/55">Satu halaman tetap: <span class="font-mono text-ink/70">/preorder-baru</span></p>
 
-        <form method="POST" action="{{ $isEditing ? route('office.preorder.update', $preorderPage) : route('office.preorder.store') }}" id="preorder-form" class="mt-8 space-y-6 rounded-xl border border-rule bg-white p-8">
+        <form method="POST" action="{{ $isEditing ? route('office.preorder.update', $preorderPage) : route('office.preorder.store') }}" id="preorder-form" class="mt-6" novalidate>
             @csrf
             @if ($isEditing)
                 @method('PUT')
             @endif
-            <div class="grid gap-5 md:grid-cols-[1fr_auto] md:items-end">
-                <div>
-                    <label class="block font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink/70">Meta Deskripsi</label>
-                    <textarea name="meta_description" rows="2" maxlength="300" class="mt-2 w-full rounded-lg border border-rule px-4 py-3 text-sm text-ink">{{ old('meta_description', $preorderPage->meta_description ?? '') }}</textarea>
-                </div>
-                <div>
-                    <label class="block font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink/70">Status</label>
-                    <select name="status" required class="mt-2 rounded-lg border border-rule px-3 py-3 text-sm text-ink">
-                        <option value="draft" @selected(old('status', $preorderPage->status ?? 'draft') === 'draft')>Draft</option>
-                        <option value="publish" @selected(old('status', $preorderPage->status ?? 'draft') === 'publish')>Publish</option>
-                    </select>
+
+            {{-- Top bar ala Elementor --}}
+            <div class="flex flex-wrap items-center gap-2 rounded-t-xl border border-rule bg-white px-3 py-2">
+                <span class="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink/60">Builder</span>
+
+                <div class="ml-auto flex flex-wrap items-center gap-1.5">
+                    <button type="button" data-action="undo" title="Undo"
+                            class="rounded-md border border-rule px-2.5 py-1.5 text-xs font-semibold text-ink disabled:opacity-40">↶</button>
+                    <button type="button" data-action="redo" title="Redo"
+                            class="rounded-md border border-rule px-2.5 py-1.5 text-xs font-semibold text-ink disabled:opacity-40">↷</button>
+
+                    <span class="mx-1 h-5 w-px bg-rule"></span>
+
+                    <button type="button" data-device="desktop" aria-pressed="true" title="Desktop"
+                            class="rounded-md border border-rule px-2.5 py-1.5 text-xs font-semibold text-ink is-on">Desktop</button>
+                    <button type="button" data-device="tablet" aria-pressed="false" title="Tablet"
+                            class="rounded-md border border-rule px-2.5 py-1.5 text-xs font-semibold text-ink">Tablet</button>
+                    <button type="button" data-device="mobile" aria-pressed="false" title="Mobile"
+                            class="rounded-md border border-rule px-2.5 py-1.5 text-xs font-semibold text-ink">Mobile</button>
+
+                    <span class="mx-1 h-5 w-px bg-rule"></span>
+
+                    <button type="button" data-action="media"
+                            class="rounded-md border border-rule px-3 py-1.5 text-xs font-semibold text-ink">Gambar / Media</button>
+                    <button type="button" data-action="preview"
+                            class="rounded-md border border-rule px-3 py-1.5 text-xs font-semibold text-ink">Preview</button>
+                    <button type="button" data-action="save"
+                            class="rounded-md bg-black px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-white">Simpan</button>
                 </div>
             </div>
-            <div>
-                <label class="mb-2 block font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink/70">Builder</label>
-                <div class="grid gap-4 lg:grid-cols-[220px_1fr]">
-                    <div id="gjs-blocks" class="max-h-[650px] overflow-y-auto rounded-lg border border-rule bg-paper p-2"></div>
-                    <div id="gjs" class="min-h-[650px] rounded-lg border border-rule"
+
+            {{-- Grid 3 kolom: Blocks | Kanvas | Styles --}}
+            <div class="grid border border-t-0 border-rule bg-white lg:grid-cols-[220px_minmax(0,1fr)_280px]">
+                <aside class="border-b border-rule bg-paper p-2 lg:border-b-0 lg:border-r">
+                    <p class="mb-2 px-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink/60">Blocks</p>
+                    <div id="gjs-blocks" class="max-h-[720px] overflow-y-auto"></div>
+                </aside>
+
+                <main class="min-w-0">
+                    <div id="gjs" style="height:720px"
                          data-upload-url="{{ route('office.preorder.assets') }}"
                          data-csrf="{{ csrf_token() }}"></div>
-                </div>
-                <input type="hidden" name="content" id="content-field" value="{{ old('content', $preorderPage->content ?? '') }}">
-                <p class="mt-2 text-xs text-ink/55">Blok <b>Banner PO</b>, <b>Galeri 3/4 Foto</b>, dan <b>Teks</b> tersedia di panel kiri. Gambar yang di-upload tersimpan di storage privat.</p>
+                </main>
+
+                <aside class="border-t border-rule p-3 lg:border-t-0 lg:border-l">
+                    <p class="mb-2 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink/60">Pengaturan Blok</p>
+                    <div id="gjs-styles" class="min-h-[200px]"></div>
+
+                    <div class="mt-4 space-y-3 border-t border-rule pt-4">
+                        <div>
+                            <label class="block font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink/70">Meta Deskripsi</label>
+                            <textarea name="meta_description" rows="2" maxlength="300" class="mt-1.5 w-full rounded-lg border border-rule px-3 py-2 text-sm text-ink">{{ old('meta_description', $preorderPage->meta_description ?? '') }}</textarea>
+                        </div>
+                        <div>
+                            <label class="block font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink/70">Status</label>
+                            <select name="status" required class="mt-1.5 w-full rounded-lg border border-rule px-3 py-2 text-sm text-ink">
+                                <option value="draft" @selected(old('status', $preorderPage->status ?? 'draft') === 'draft')>Draft</option>
+                                <option value="publish" @selected(old('status', $preorderPage->status ?? 'publish') === 'publish')>Publish</option>
+                            </select>
+                        </div>
+                    </div>
+                </aside>
             </div>
-            <div class="flex flex-wrap items-center gap-3 pt-2">
-                <button type="submit" class="rounded-lg bg-black px-8 py-3 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">SIMPAN HALAMAN</button>
-                <button type="button" onclick="openPreorderAssets()" class="rounded-lg border border-rule px-6 py-3 text-sm font-semibold text-ink transition-colors hover:border-ink">Gambar / Media</button>
-                <button type="button" onclick="previewContent()" class="rounded-lg border border-rule px-8 py-3 text-sm font-semibold text-ink transition-colors hover:border-ink">Preview</button>
-                <a href="{{ route('office.preorder.index') }}" class="text-sm text-link underline decoration-link/35 underline-offset-4">Kembali ke daftar</a>
-            </div>
+
+            <input type="hidden" name="content" id="content-field" value="{{ old('content', $preorderPage->content ?? '') }}">
         </form>
     </div>
 
