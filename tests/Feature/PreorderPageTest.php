@@ -61,3 +61,25 @@ test('halaman preorder draft tidak dapat diakses publik', function () {
 test('guest tidak dapat mengelola halaman preorder', function () {
     $this->get('/office/preorder')->assertRedirect('/login');
 });
+
+test('konten preorder dengan css grid tidak memicu error 500', function () {
+    $admin = User::factory()->admin()->create();
+
+    $content = '<style>.grid-hero{display:grid;grid-template-columns:1fr 1fr;gap:20px}</style>'
+        .'<section class="grid-hero" style="display:grid;grid-template-columns:repeat(2,1fr)">'
+        .'<div class="col"><h2>Kiri</h2></div><div class="col"><p>Kanan</p></div></section>';
+
+    $this->actingAs($admin)->post('/office/preorder', [
+        'title' => 'Preorder Grid',
+        'slug' => 'preorder-grid',
+        'content' => $content,
+        'meta_description' => 'Konten dengan CSS grid.',
+        'status' => 'draft',
+    ])->assertRedirect(route('office.preorder.index'));
+
+    $page = PreorderPage::where('slug', 'preorder-grid')->firstOrFail();
+
+    // CSS grid tetap tersimpan di blok <style>, atribut style inline dibuang.
+    expect($page->content)->toContain('grid-template-columns')
+        ->and($page->content)->not->toContain('style="display:grid');
+});

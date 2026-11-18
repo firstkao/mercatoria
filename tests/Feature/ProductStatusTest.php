@@ -20,18 +20,21 @@ function productPayload(Game $game, array $overrides = []): array
     ], $overrides);
 }
 
-test('publish produk single dengan stok kosong ditolak', function () {
+test('publish produk single dengan stok kosong otomatis disimpan sebagai draft', function () {
     $admin = User::factory()->admin()->create();
     $game = Game::factory()->create();
 
-    $this->actingAs($admin)
-        ->post('/office/products', productPayload($game))
-        ->assertSessionHasErrors('availability');
+    $res = $this->actingAs($admin)->post('/office/products', productPayload($game));
+    $res->assertSessionHasNoErrors();
 
-    expect(Product::where('sku', 'ST-001')->exists())->toBeFalse();
+    $product = Product::where('sku', 'ST-001')->firstOrFail();
+
+    expect($product->status)->toBe(Product::STATUS_DRAFT)
+        ->and($product->is_active)->toBeFalse()
+        ->and((string) $res->getSession()->get('warning'))->toContain('Draft');
 });
 
-test('publish produk variable tanpa varian tersedia ditolak', function () {
+test('publish produk variable tanpa varian tersedia otomatis jadi draft', function () {
     $admin = User::factory()->admin()->create();
     $game = Game::factory()->create();
 
@@ -46,11 +49,14 @@ test('publish produk variable tanpa varian tersedia ditolak', function () {
         ],
     ]);
 
-    $this->actingAs($admin)
-        ->post('/office/products', $payload)
-        ->assertSessionHasErrors('status');
+    $res = $this->actingAs($admin)->post('/office/products', $payload);
+    $res->assertSessionHasNoErrors();
 
-    expect(Product::where('sku', 'ST-002')->exists())->toBeFalse();
+    $product = Product::where('sku', 'ST-002')->firstOrFail();
+
+    expect($product->status)->toBe(Product::STATUS_DRAFT)
+        ->and($product->is_active)->toBeFalse()
+        ->and((string) $res->getSession()->get('warning'))->toContain('Draft');
 });
 
 test('draft dengan stok kosong tetap boleh disimpan', function () {

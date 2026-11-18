@@ -14,6 +14,45 @@ use Illuminate\Validation\Validator;
 class ProductFormRequest extends FormRequest
 {
     /**
+     * Alasan produk belum layak terbit (stok/harga/berat). Null = siap terbit.
+     * Dipakai controller untuk menurunkan status ke draft, bukan menolak simpan.
+     */
+    public function publishBlockedReason(): ?string
+    {
+        if ($this->input('type') === Product::TYPE_VARIABLE) {
+            $variantRows = (array) $this->input('variants', []);
+
+            if ($variantRows === []) {
+                return 'produk variable belum punya varian';
+            }
+
+            // Semua varian wajib punya harga & berat (selaras enforcePublishRules).
+            $kurangLengkap = collect($variantRows)->contains(
+                fn ($row): bool => (float) ($row['price_rmb'] ?? 0) <= 0 || (int) ($row['weight_gram'] ?? 0) <= 0
+            );
+
+            if ($kurangLengkap) {
+                return 'harga atau berat varian belum lengkap';
+            }
+
+            $adaStok = collect($variantRows)->contains(
+                fn ($row): bool => ($row['availability'] ?? Product::AVAIL_TERSEDIA) === Product::AVAIL_TERSEDIA
+            );
+
+            return $adaStok ? null : 'stok semua varian kosong';
+        }
+
+        if ($this->input('availability') === Product::AVAIL_KOSONG) {
+            return 'stok masih kosong';
+        }
+
+        if ((int) $this->input('weight_gram') <= 0 && (int) setting('default_weight_gram', 0) <= 0) {
+            return 'berat produk belum diisi';
+        }
+
+        return null;
+    }
+    /**
      * True bila produk akan diterbitkan: pakai `status`, fallback `is_active` untuk pemanggil lama.
      */
     private function wantsPublished(): bool
@@ -166,87 +205,8 @@ class ProductFormRequest extends FormRequest
 
         return [
             function (Validator $validator): void {
-                // Produk simple: harga & berat menempel di induk.
-                if ($this->input('type') !== Product::TYPE_VARIABLE) {
-                    // Harga 0 membuat produk nyaris gratis (hanya ongkir + profit).
-                    if ($this->wantsPublished()
-                        && ! $validator->errors()->has('price_rmb')
-                        && (float) $this->input('price_rmb') <= 0) {
-                        $validator->errors()->add(
-                            'price_rmb',
-                            'Harga produk wajib lebih dari 0 untuk diterbitkan.'
-                        );
-                    }
-
-                    // Published wajib stok tersedia.
-                    if ($this->wantsPublished() && $this->input('availability') === Product::AVAIL_KOSONG) {
-                        $validator->errors()->add(
-                            'availability',
-                            'Produk tidak bisa di-Publish jika stok Kosong. Ubah stok jadi Tersedia atau simpan sebagai Draft/Hidden.'
-                        );
-                    }
-
-                    if ($validator->errors()->has('weight_gram') || $this->filled('weight_gram')) {
-                        return;
-                    }
-
-                    if ((int) setting('default_weight_gram', 0) > 0) {
-                        return;
-                    }
-
-                    $validator->errors()->add(
-                        'weight_gram',
-                        'Berat wajib diisi karena default berat belum diset'
-                    );
-
-                    return;
-                }
-
-                // Produk variable: harga & berat menempel di varian, wajib saat produk diterbitkan.
-                // Draft boleh kosong supaya varian tetap bisa di-generate dulu.
-                if (! $this->wantsPublished()) {
-                    return;
-                }
-
-                // Published wajib ada stok: minimal satu varian tersedia & berharga.
-                // Kalau payload tidak mengirim varian sama sekali (produk baru sebelum
-                // generate variasi), stok belum bisa dinilai di sini.
-                $variantRows = (array) $this->input('variants', []);
-
-                if ($variantRows === []) {
-                    return;
-                }
-
-                $adaStok = collect($variantRows)->contains(
-                    fn ($row): bool => ($row['availability'] ?? Product::AVAIL_TERSEDIA) === Product::AVAIL_TERSEDIA
-                        && (float) ($row['price_rmb'] ?? 0) > 0
-                );
-
-                if (! $adaStok) {
-                    $validator->errors()->add(
-                        'status',
-                        'Produk tidak bisa di-Publish jika stok Kosong. Ubah stok jadi Tersedia atau simpan sebagai Draft/Hidden.'
-                    );
-
-                    return;
-                }
-
-                foreach ((array) $this->input('variants', []) as $id => $row) {
-                    if (! $validator->errors()->has("variants.{$id}.price_rmb")
-                        && (float) ($row['price_rmb'] ?? 0) <= 0) {
-                        $validator->errors()->add(
-                            "variants.{$id}.price_rmb",
-                            'Harga varian wajib diisi sebelum diterbitkan.'
-                        );
-                    }
-
-                    if ((int) ($row['weight_gram'] ?? 0) <= 0) {
-                        $validator->errors()->add(
-                            "variants.{$id}.weight_gram",
-                            'Berat varian wajib diisi.'
-                        );
-                    }
-                }
+                // Kesiapan publish (stok/harga/berat) tidak lagi memblokir simpan.
+                // Controller menurunkan status ke draft + flash warning (lihat publishBlockedReason()).
             },
             function (Validator $validator): void {
                 if ($validator->errors()->hasAny(['price_rmb', 'store_id', 'discount_amount'])) {

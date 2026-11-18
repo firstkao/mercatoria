@@ -207,11 +207,14 @@ test('produk variable tidak bisa diterbitkan bila berat varian kosong', function
         ],
     ];
 
-    $this->actingAs($admin)->put("/office/products/{$product->id}", $payload)
-        ->assertSessionHasErrors("variants.{$variant->id}.weight_gram");
+    $res = $this->actingAs($admin)->put("/office/products/{$product->id}", $payload);
+    $res->assertSessionHasNoErrors();
 
+    // Berat varian kosong -> otomatis disimpan sebagai draft, bukan ditolak.
     expect($product->fresh()->is_active)->toBeFalse()
-        ->and($product->variants()->first()->weight_gram)->toBeNull();
+        ->and($product->fresh()->status)->toBe(Product::STATUS_DRAFT)
+        ->and($product->variants()->first()->weight_gram)->toBeNull()
+        ->and((string) $res->getSession()->get('warning'))->toContain('Draft');
 
     // Setelah berat varian diisi, produk boleh terbit.
     $payload['variants'][$variant->id]['weight_gram'] = 300;
@@ -219,7 +222,8 @@ test('produk variable tidak bisa diterbitkan bila berat varian kosong', function
     $this->actingAs($admin)->put("/office/products/{$product->id}", $payload)
         ->assertSessionHasNoErrors();
 
-    expect($product->fresh()->is_active)->toBeTrue();
+    expect($product->fresh()->is_active)->toBeTrue()
+        ->and($product->fresh()->status)->toBe(Product::STATUS_PUBLISHED);
 });
 
 test('bulk publikasikan menolak produk variable yang berat variannya kosong', function () {
@@ -595,16 +599,20 @@ test('penerbitan ditolak bila ada varian tanpa harga', function () {
         ],
     ];
 
-    $this->actingAs($admin)->put("/office/products/{$product->id}", $payload(false))
-        ->assertSessionHasErrors("variants.{$m->id}.price_rmb");
+    $res = $this->actingAs($admin)->put("/office/products/{$product->id}", $payload(false));
+    $res->assertSessionHasNoErrors();
 
-    expect($product->fresh()->is_active)->toBeFalse();
+    // Harga varian belum lengkap -> otomatis draft + warning.
+    expect($product->fresh()->is_active)->toBeFalse()
+        ->and($product->fresh()->status)->toBe(Product::STATUS_DRAFT)
+        ->and((string) $res->getSession()->get('warning'))->toContain('Draft');
 
     // Setelah semua harga terisi, produk boleh terbit.
     $this->actingAs($admin)->put("/office/products/{$product->id}", $payload(true))
         ->assertSessionHasNoErrors();
 
-    expect($product->fresh()->is_active)->toBeTrue();
+    expect($product->fresh()->is_active)->toBeTrue()
+        ->and($product->fresh()->status)->toBe(Product::STATUS_PUBLISHED);
 });
 
 test('harga varian 0 ditolak walau masih draft', function () {

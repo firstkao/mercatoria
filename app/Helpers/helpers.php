@@ -73,13 +73,33 @@ if (! function_exists('clean_html')) {
         $html = preg_replace('~<script\b[^>]*>.*?</script>~is', '', (string) $html);
 
         if ($profile === 'default') {
-            return (string) Purifier::clean($html);
+            try {
+                return (string) Purifier::clean($html);
+            } catch (\Throwable $e) {
+                report($e);
+
+                return e($html);
+            }
         }
 
+        // <style> diekstrak dulu; HTMLPurifier selalu membuang tag style.
         preg_match_all('~<style\b[^>]*>(.*?)</style>~is', $html, $matches);
         $css = sanitize_css(implode("\n", $matches[1] ?? []));
 
-        $body = (string) Purifier::clean(preg_replace('~<style\b[^>]*>.*?</style>~is', '', $html), $profile);
+        $body = preg_replace('~<style\b[^>]*>.*?</style>~is', '', $html);
+
+        // HTMLPurifier tidak mengenal CSS modern (grid/flex) dan melempar warning
+        // yang berubah jadi ErrorException. Atribut style inline dibuang; CSS
+        // Page Builder tetap utuh karena disimpan di blok <style> di atas.
+        $body = preg_replace('~\sstyle\s*=\s*"[^"]*"~i', '', (string) $body);
+        $body = preg_replace("~\sstyle\s*=\s*'[^']*'~i", '', (string) $body);
+
+        try {
+            $body = (string) Purifier::clean((string) $body, $profile);
+        } catch (\Throwable $e) {
+            report($e);
+            $body = e((string) $body);
+        }
 
         return $css === '' ? $body : $body.'<style data-cms-editor-style>'.$css.'</style>';
     }

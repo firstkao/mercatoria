@@ -120,6 +120,15 @@ class ProductController extends Controller
         $data = $request->validated();
         unset($data['variants'], $data['tags'], $data['attributes']);
         $data['status'] = $this->resolveStatus($request);
+        $publishBlock = null;
+
+        // Terbitkan tapi belum layak (stok/harga/berat) -> simpan sebagai draft + pesan kuning.
+        if ($data['status'] === Product::STATUS_PUBLISHED
+            && ($reason = $request->publishBlockedReason()) !== null) {
+            $data['status'] = Product::STATUS_DRAFT;
+            $publishBlock = 'Produk disimpan sebagai Draft karena '.$reason.'.';
+        }
+
         unset($data['is_active']);
 
         // Produk variable: harga, berat, & diskon nominal ada di varian; induk hanya menyimpan SKU.
@@ -178,7 +187,11 @@ class ProductController extends Controller
             ->with('status', 'Produk berhasil dibuat.')
             ->with('just_created', true);
 
-        return $blocked ? $redirect->withErrors(['publish' => $blocked]) : $redirect;
+        if ($publishBlock) {
+            $redirect->with('warning', $publishBlock);
+        }
+
+        return $blocked ? $redirect->with('warning', $blocked) : $redirect;
     }
 
     public function update(ProductFormRequest $request, Product $product): RedirectResponse
@@ -186,6 +199,15 @@ class ProductController extends Controller
         $data = $request->validated();
         unset($data['variants'], $data['tags'], $data['attributes']);
         $data['status'] = $this->resolveStatus($request);
+        $publishBlock = null;
+
+        // Terbitkan tapi belum layak (stok/harga/berat) -> simpan sebagai draft + pesan kuning.
+        if ($data['status'] === Product::STATUS_PUBLISHED
+            && ($reason = $request->publishBlockedReason()) !== null) {
+            $data['status'] = Product::STATUS_DRAFT;
+            $publishBlock = 'Produk disimpan sebagai Draft karena '.$reason.'.';
+        }
+
         unset($data['is_active']);
 
         // Draft boleh tanpa nama → pertahankan nama lama (bisa nama sementara).
@@ -242,7 +264,11 @@ class ProductController extends Controller
 
         $redirect = redirect()->route('office.products.edit', $product)->with('status', 'Produk diperbarui.');
 
-        return $blocked ? $redirect->withErrors(['publish' => $blocked]) : $redirect;
+        if ($publishBlock) {
+            $redirect->with('warning', $publishBlock);
+        }
+
+        return $blocked ? $redirect->with('warning', $blocked) : $redirect;
     }
 
     public function destroy(Request $request, Product $product): RedirectResponse
