@@ -12,13 +12,28 @@
 
     $activeDeveloperSlug = $developerParam instanceof \App\Models\Developer ? $developerParam->slug : null;
 @endphp
+{{-- Tombol auth: style lokal, tidak bergantung utility arbitrary-value yang belum ada di build CSS. --}}
+<style>
+    .nav-auth-login {
+        display: inline-block; border: 1px solid #333; border-radius: 20px;
+        padding: 6px 16px; font-size: 12px; font-weight: 600; color: #333;
+        transition: border-color .15s, color .15s;
+    }
+    .nav-auth-login:hover { border-color: #4FC3F7; color: #4FC3F7; }
+    .nav-auth-register {
+        display: inline-block; border-radius: 8px; padding: 6px 16px;
+        font-size: 12px; font-weight: 600; color: #fff; background: #26222f;
+        transition: background .15s;
+    }
+    .nav-auth-register:hover { background: #3f3a4a; }
+</style>
 <div class="mx-auto flex min-h-[72px] w-full max-w-[1300px] flex-wrap items-center justify-between gap-3 px-4 lg:grid lg:grid-cols-3">
     <nav class="flex items-center gap-5" aria-label="Menu utama">
         <a href="{{ route('home') }}" class="text-[13px] font-medium {{ request()->routeIs('home') ? 'text-[#4FC3F7]' : 'text-[#333]' }}">Beranda</a>
 
         {{-- Dropdown Game --}}
         <details class="group relative">
-            <summary class="flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium {{ request()->routeIs('catalog.game', 'catalog.category', 'catalog.all', 'product.show') ? 'text-[#4FC3F7]' : 'text-[#333]' }} transition-colors hover:text-[#4FC3F7]">
+            <summary class="flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium {{ request()->routeIs('catalog.game', 'catalog.category', 'catalog.all') ? 'text-[#4FC3F7]' : 'text-[#333]' }} transition-colors hover:text-[#4FC3F7]">
                 Game
                 <span class="text-[10px] transition-transform group-open:rotate-180">&#9662;</span>
             </summary>
@@ -75,8 +90,8 @@
             <x-notification-bell :notifications="$bellNotifications ?? []" :unread-count="$bellUnreadCount ?? 0" />
             <a href="{{ route('dashboard') }}" class="flex items-center gap-1.5 text-[#333] transition-colors hover:text-[#4FC3F7]" aria-label="Akun"><x-icons.user width="18" height="18" /></a>
         @else
-            <a href="{{ route('login') }}" class="rounded-[20px] border border-[#333] px-4 py-1.5 text-[12px] font-semibold text-[#333] transition-colors hover:border-[#4FC3F7] hover:text-[#4FC3F7]">Login</a>
-            <a href="{{ route('register') }}" class="rounded-lg bg-[#26222f] px-4 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#3f3a4a]">Daftar</a>
+            <a href="{{ route('login') }}" class="nav-auth-login">Login</a>
+            <a href="{{ route('register') }}" class="nav-auth-register">Daftar</a>
         @endauth
     </div>
 </div>
@@ -130,8 +145,8 @@
                 <x-icons.user width="20" height="20" />
             </a>
         @else
-            <a href="{{ route('login') }}" class="rounded-[20px] border border-[#333] px-3 py-1.5 text-[12px] font-semibold text-[#333]">Login</a>
-            <a href="{{ route('register') }}" class="rounded-lg bg-[#26222f] px-3 py-1.5 text-[12px] font-semibold text-white">Daftar</a>
+            <a href="{{ route('login') }}" class="nav-auth-login" style="padding:6px 12px;">Login</a>
+            <a href="{{ route('register') }}" class="nav-auth-register" style="padding:6px 12px;">Daftar</a>
         @endauth
     </div>
 </div>
