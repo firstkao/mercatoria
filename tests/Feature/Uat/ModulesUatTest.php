@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use App\Models\Developer;
 use App\Models\Game;
@@ -71,21 +71,25 @@ test('UAT developer dan game: create, validasi, update, delete (tanpa upload)', 
 });
 
 test('UAT preorder page: validasi, draft lalu publish tampil publik', function () {
-    $this->post('/office/preorder', [])->assertSessionHasErrors(['title', 'slug']);
+    // Single-page builder: title & slug tidak lagi dari form.
+    $this->post('/office/preorder', [])->assertSessionHasErrors(['status']);
     $this->get('/office/preorder/create')->assertOk();
 
-    $this->post('/office/preorder', ['title' => 'PO UAT', 'slug' => 'po-uat', 'content' => '<p>Halo PO</p>', 'status' => 'draft'])
+    $this->post('/office/preorder', ['content' => '<p>Halo PO</p>', 'status' => 'draft'])
         ->assertSessionHasNoErrors();
-    $page = PreorderPage::where('slug', 'po-uat')->firstOrFail();
+
+    $page = PreorderPage::firstOrFail();
+    expect($page->slug)->toBe('preorder-baru');
+
     $this->get("/office/preorder/{$page->id}/edit")->assertOk();
 
     auth()->logout();
-    $this->get('/po-uat')->assertNotFound();
+    $this->get('/preorder-baru')->assertNotFound();
 
-    $this->actingAs($this->admin)->put("/office/preorder/{$page->id}", ['title' => 'PO UAT', 'slug' => 'po-uat', 'content' => '<p>Halo PO</p>', 'status' => 'publish'])
+    $this->actingAs($this->admin)->put("/office/preorder/{$page->id}", ['content' => '<p>Halo PO</p>', 'status' => 'publish'])
         ->assertSessionHasNoErrors();
     auth()->logout();
-    $this->get('/po-uat')->assertOk()->assertSee('Halo PO', false);
+    $this->get('/preorder-baru')->assertOk()->assertSee('Halo PO', false);
 });
 
 test('UAT laporan: export CSV berisi header dan order', function () {

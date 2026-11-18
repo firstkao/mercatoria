@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use App\Models\PreorderPage;
 use App\Models\User;
@@ -32,13 +32,11 @@ test('simpan halaman preorder memakai purifier profile preorder', function () {
         .'<style>.preorder-banner{padding:40px;background-size:cover}</style>';
 
     $this->actingAs($admin)->post('/office/preorder', [
-        'title' => 'PO Spesial',
-        'slug' => 'po-spesial',
         'status' => 'draft',
         'content' => $content,
     ])->assertRedirect();
 
-    $page = PreorderPage::where('slug', 'po-spesial')->firstOrFail();
+    $page = PreorderPage::firstOrFail();
 
     expect($page->content)->toContain('preorder-banner')
         ->and($page->content)->toContain('<style data-cms-editor-style>')

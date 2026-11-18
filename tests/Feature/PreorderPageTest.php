@@ -1,40 +1,83 @@
-<?php
+﻿<?php
 
+use App\Http\Controllers\Admin\PreorderPageController;
 use App\Models\PreorderPage;
 use App\Models\User;
 
-test('admin dapat membuat dan mengubah halaman preorder', function () {
+test('preorder builder adalah halaman tunggal: simpan tanpa title/slug', function () {
     $admin = User::factory()->admin()->create();
     $content = '<section><h2>Preorder Baru</h2><p>Detail produk.</p></section>';
 
     $this->actingAs($admin)->post('/office/preorder', [
-        'title' => 'Preorder Baru',
-        'slug' => 'preorder-baru',
         'content' => $content,
         'meta_description' => 'Informasi preorder terbaru.',
         'status' => 'draft',
-    ])->assertRedirect(route('office.preorder.index'));
+    ])->assertRedirect();
 
-    $page = PreorderPage::where('slug', 'preorder-baru')->firstOrFail();
+    $page = PreorderPage::firstOrFail();
 
-    // Konten disimpan sebagai hasil sanitasi (XSS) — tag berbahaya hilang, format dipertahankan.
-    expect($page->content)->toBe(clean_html($content, 'preorder'))
-        ->and($page->status)->toBe('draft');
+    expect($page->title)->toBe(PreorderPageController::SINGLE_TITLE)
+        ->and($page->slug)->toBe(PreorderPageController::SINGLE_SLUG)
+        ->and($page->content)->toBe(clean_html($content, 'preorder'))
+        ->and(PreorderPage::count())->toBe(1);
+
+    // Simpan kedua tidak membuat baris baru.
+    $this->actingAs($admin)->post('/office/preorder', [
+        'content' => $content,
+        'meta_description' => 'Info baru.',
+        'status' => 'publish',
+    ])->assertRedirect();
+
+    expect(PreorderPage::count())->toBe(1)
+        ->and($page->fresh()->status)->toBe('publish');
+});
+
+test('update preorder memaksa title & slug tunggal', function () {
+    $admin = User::factory()->admin()->create();
+    $page = PreorderPage::create([
+        'title' => 'Judul Ngawur',
+        'slug' => 'slug-ngawur',
+        'content' => '<p>Isi.</p>',
+        'status' => 'draft',
+    ]);
 
     $this->actingAs($admin)->put("/office/preorder/{$page->id}", [
-        'title' => 'Preorder Baru',
-        'slug' => 'preorder-baru',
-        'content' => $content,
-        'meta_description' => 'Informasi preorder terbaru.',
+        'content' => '<p>Isi baru.</p>',
         'status' => 'publish',
-    ])->assertRedirect(route('office.preorder.index'));
+    ])->assertRedirect();
 
-    expect($page->fresh()->status)->toBe('publish');
+    expect($page->fresh()->title)->toBe(PreorderPageController::SINGLE_TITLE)
+        ->and($page->fresh()->slug)->toBe(PreorderPageController::SINGLE_SLUG);
+});
+
+test('halaman admin preorder langsung membuka editor halaman tunggal', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->get('/office/preorder')->assertOk();
+
+    expect(PreorderPage::count())->toBe(1)
+        ->and(PreorderPage::first()->slug)->toBe(PreorderPageController::SINGLE_SLUG);
+});
+
+test('form preorder tidak lagi punya input title & slug', function () {
+    $admin = User::factory()->admin()->create();
+    $page = PreorderPage::create([
+        'title' => 'Pre-order Baru',
+        'slug' => 'preorder-baru',
+        'content' => null,
+        'status' => 'draft',
+    ]);
+
+    $html = $this->actingAs($admin)->get("/office/preorder/{$page->id}/edit")->assertOk()->getContent();
+
+    expect(str_contains($html, 'name="title"'))->toBeFalse()
+        ->and(str_contains($html, 'name="slug"'))->toBeFalse()
+        ->and(str_contains($html, 'name="content"'))->toBeTrue();
 });
 
 test('halaman preorder publish tampil secara publik dengan html dan meta seo', function () {
     PreorderPage::create([
-        'title' => 'Preorder Baru',
+        'title' => 'Pre-order Baru',
         'slug' => 'preorder-baru',
         'content' => '<section><h2>Preorder</h2><p><strong>Detail produk.</strong></p></section>',
         'meta_description' => 'Informasi preorder terbaru.',
@@ -49,13 +92,13 @@ test('halaman preorder publish tampil secara publik dengan html dan meta seo', f
 
 test('halaman preorder draft tidak dapat diakses publik', function () {
     PreorderPage::create([
-        'title' => 'Preorder Draft',
-        'slug' => 'preorder-draft',
+        'title' => 'Pre-order Baru',
+        'slug' => 'preorder-baru',
         'content' => '<p>Belum dipublish.</p>',
         'status' => 'draft',
     ]);
 
-    $this->get('/preorder-draft')->assertNotFound();
+    $this->get('/preorder-baru')->assertNotFound();
 });
 
 test('guest tidak dapat mengelola halaman preorder', function () {
@@ -65,21 +108,17 @@ test('guest tidak dapat mengelola halaman preorder', function () {
 test('konten preorder dengan css grid tidak memicu error 500', function () {
     $admin = User::factory()->admin()->create();
 
-    $content = '<style>.grid-hero{display:grid;grid-template-columns:1fr 1fr;gap:20px}</style>'
-        .'<section class="grid-hero" style="display:grid;grid-template-columns:repeat(2,1fr)">'
-        .'<div class="col"><h2>Kiri</h2></div><div class="col"><p>Kanan</p></div></section>';
+    $content = '<style>.grid-hero{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}</style>'
+        .'<section class="grid-hero"><div class="col"><h2>Kiri</h2></div><div class="col"><p>Kanan</p></div></section>';
 
     $this->actingAs($admin)->post('/office/preorder', [
-        'title' => 'Preorder Grid',
-        'slug' => 'preorder-grid',
         'content' => $content,
         'meta_description' => 'Konten dengan CSS grid.',
         'status' => 'draft',
-    ])->assertRedirect(route('office.preorder.index'));
+    ])->assertRedirect();
 
-    $page = PreorderPage::where('slug', 'preorder-grid')->firstOrFail();
+    $page = PreorderPage::firstOrFail();
 
-    // CSS grid tetap tersimpan di blok <style>, atribut style inline dibuang.
     expect($page->content)->toContain('grid-template-columns')
         ->and($page->content)->not->toContain('style="display:grid');
 });

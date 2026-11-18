@@ -7,23 +7,14 @@
 @section('content')
     <div class="mx-auto max-w-6xl">
         <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-ink/45">Konten</p>
-        <h1 class="mt-2 font-display text-[1.75rem] font-semibold text-ink">{{ $isEditing ? 'Edit: '.$preorderPage->title : 'Buat Halaman Preorder' }}</h1>
+        <h1 class="mt-2 font-display text-[1.75rem] font-semibold text-ink">Pre-order Builder</h1>
+        <p class="mt-1 text-sm text-ink/55">Satu halaman tetap: <span class="font-mono text-ink/70">/preorder-baru</span></p>
 
         <form method="POST" action="{{ $isEditing ? route('office.preorder.update', $preorderPage) : route('office.preorder.store') }}" id="preorder-form" class="mt-8 space-y-6 rounded-xl border border-rule bg-white p-8">
             @csrf
             @if ($isEditing)
                 @method('PUT')
             @endif
-            <div class="grid gap-5 md:grid-cols-2">
-                <div>
-                    <label class="block font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink/70">Judul Halaman <span class="text-danger">*</span></label>
-                    <input type="text" name="title" required maxlength="150" value="{{ old('title', $preorderPage->title ?? '') }}" class="mt-2 w-full rounded-lg border border-rule px-4 py-3 text-sm text-ink">
-                </div>
-                <div>
-                    <label class="block font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink/70">Slug <span class="text-danger">*</span></label>
-                    <input type="text" name="slug" required maxlength="170" value="{{ old('slug', $preorderPage->slug ?? 'preorder-baru') }}" class="mt-2 w-full rounded-lg border border-rule px-4 py-3 text-sm text-ink">
-                </div>
-            </div>
             <div class="grid gap-5 md:grid-cols-[1fr_auto] md:items-end">
                 <div>
                     <label class="block font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink/70">Meta Deskripsi</label>
