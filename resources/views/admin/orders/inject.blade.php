@@ -124,13 +124,14 @@
                         <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px;">
                             <thead>
                                 <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
-                                    <th class="ord-th" style="width:32%;">Produk</th>
-                                    <th class="ord-th" style="width:16%;">Status Item</th>
-                                    <th class="ord-th" style="width:13%; text-align:right;">Harga Jual (Rp)</th>
+                                    <th class="ord-th" style="width:64px;">Gambar</th>
+                                    <th class="ord-th" style="width:26%;">Produk</th>
+                                    <th class="ord-th" style="width:15%;">Status Item</th>
+                                    <th class="ord-th" style="width:12%; text-align:right;">Harga Jual (Rp)</th>
                                     <th class="ord-th" style="width:7%; text-align:right; padding:10px 6px;">Qty</th>
-                                    <th class="ord-th" style="width:10%; text-align:right; padding:10px 6px;">Refund Qty</th>
-                                    <th class="ord-th" style="width:13%; text-align:right;">Total</th>
-                                    <th class="ord-th" style="width:9%; text-align:center; padding:10px 4px;">Aksi</th>
+                                    <th class="ord-th" style="width:9%; text-align:right; padding:10px 6px;">Refund Qty</th>
+                                    <th class="ord-th" style="width:12%; text-align:right;">Total</th>
+                                    <th class="ord-th" style="width:8%; text-align:center; padding:10px 4px;">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="inject-rows"></tbody>
@@ -169,7 +170,7 @@
                                 </td>
                             </tr>
                             <tr class="grand-total">
-                                <td class="label">Total</td>
+                                <td class="label">Total Pesanan</td>
                                 <td class="val" id="inject-total">Rp 0</td>
                             </tr>
                             <tr id="inject-refund-hint-row" style="display:none;">
@@ -177,14 +178,28 @@
                                 <td class="val" style="color:#B45309;" id="inject-total-after-refund">Rp 0</td>
                             </tr>
                             <tr>
-                                <td class="label" style="padding-top:10px;"><label for="inject-refund">Dana Dikembalikan (Refund)</label></td>
-                                <td class="val" style="padding-top:10px;">
+                                <td class="label"><label for="inject-refund">Dana Dikembalikan</label></td>
+                                <td class="val">
                                     <input type="number" name="refund_amount" id="inject-refund" min="0" value="0"
                                            class="ord-inp ord-num" style="width:140px;">
                                     <div style="font-size:11px; font-weight:400; color:#9CA3AF; margin-top:2px;">Isi hanya jika ada kelebihan bayar.</div>
                                 </td>
                             </tr>
+                            <tr>
+                                <td class="label" style="font-weight:700;">Pembayaran Bersih</td>
+                                <td class="val" id="inject-net-paid" style="font-weight:700;">Rp 0</td>
+                            </tr>
                         </table>
+
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px; flex-wrap:wrap;">
+                            <p style="margin:0; font-size:11.5px; color:#9CA3AF;">
+                                Refund Qty per baris dicatat otomatis ke modul Refund saat order disimpan.
+                            </p>
+                            <a href="{{ route('office.refunds.index') }}"
+                               style="display:inline-flex; align-items:center; gap:6px; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:600; text-decoration:none;">
+                                <i class="bi bi-arrow-counterclockwise"></i> Pengembalian Dana
+                            </a>
+                        </div>
                     </div>
                 </x-admin.card>
             </x-slot:left>
@@ -227,25 +242,29 @@
 {{-- Template 1 baris item (Dilengkapi Dropdown Status Item) --}}
 <template id="inject-row-tpl">
     <tr data-inject-row>
+        <td class="ord-td" style="vertical-align:middle;">
+            <img alt="" data-row-thumb style="width:50px; height:50px; border-radius:6px; border:1px solid #E5E7EB; object-fit:cover; display:none;">
+            <div data-row-thumb-empty style="width:50px; height:50px; border-radius:6px; border:1px solid #E5E7EB; background:#F9FAFB; display:flex; align-items:center; justify-content:center; color:#D1D5DB;">
+                <i class="bi bi-image"></i>
+            </div>
+        </td>
         <td class="ord-td">
-            <div style="display:flex; align-items:flex-start; gap:8px;">
-                <img alt="" data-row-thumb style="width:36px; height:36px; border-radius:6px; border:1px solid #E5E7EB; object-fit:cover; display:none;">
-                <div style="flex:1; min-width:0;">
-                    <div data-row-chosen style="display:none;">
-                        <p data-row-name style="margin:0; font-size:13px; font-weight:600; color:#111827; word-break:break-word;"></p>
-                        <p data-row-variant-name style="margin:2px 0 0; font-size:11px; color:#6B7280;"></p>
-                        <div data-row-variants style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;"></div>
-                        <button type="button" data-row-change
-                                style="margin-top:6px; background:none; border:none; padding:0; font-size:11px; color:#4F46E5; cursor:pointer;">Ganti produk</button>
-                    </div>
-                    <div class="inj-search-wrap" data-row-search-wrap>
-                        <i class="bi bi-search inj-search-icon"></i>
-                        <input type="text" data-row-search placeholder="Cari produk..." autocomplete="off" class="ord-inp inj-search">
-                        <div class="inj-results" data-row-results></div>
-                    </div>
-                    <input type="hidden" data-row-product>
-                    <input type="hidden" data-row-variant>
+            <div style="min-width:0;">
+                <div data-row-chosen style="display:none;">
+                    <p data-row-name style="margin:0; font-size:13px; font-weight:600; color:#111827; word-break:break-word;"></p>
+                    <p data-row-variant-name style="margin:2px 0 0; font-size:11px; color:#6B7280;"></p>
+                    <p data-row-sku style="margin:2px 0 0; font-family:monospace; font-size:10px; color:#9CA3AF;"></p>
+                    <div data-row-variants style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;"></div>
+                    <button type="button" data-row-change
+                            style="margin-top:6px; background:none; border:none; padding:0; font-size:11px; color:#4F46E5; cursor:pointer;">Ganti produk</button>
                 </div>
+                <div class="inj-search-wrap" data-row-search-wrap>
+                    <i class="bi bi-search inj-search-icon"></i>
+                    <input type="text" data-row-search placeholder="Cari produk..." autocomplete="off" class="ord-inp inj-search">
+                    <div class="inj-results" data-row-results></div>
+                </div>
+                <input type="hidden" data-row-product>
+                <input type="hidden" data-row-variant>
             </div>
         </td>
         <td class="ord-td">
@@ -260,6 +279,7 @@
         </td>
         <td class="ord-td" style="text-align:right; padding:10px 6px;">
             <input type="number" min="1" step="1" value="1" data-row-qty class="ord-inp ord-num" style="max-width:65px;" disabled>
+            <div data-row-qty-note style="font-size:10px; color:#DC2626; margin-top:2px;"></div>
         </td>
         <td class="ord-td" style="text-align:right; padding:10px 6px;">
             <input type="number" min="0" step="1" value="0" data-row-refunded class="ord-inp ord-num" style="max-width:65px;" disabled>
@@ -281,11 +301,13 @@
         return [
             'id' => $product->id,
             'name' => $product->name,
+            'sku' => $product->sku,
             'price' => (float) ($productPrices[$product->id] ?? 0),
             'image' => $product->image_path ? \Illuminate\Support\Facades\Storage::url($product->image_path) : '',
             'variants' => $product->variants->map(fn ($variant) => [
                 'id' => $variant->id,
                 'name' => $variant->name,
+                'sku' => $variant->sku,
                 'price' => (float) ($variantPrices[$variant->id] ?? 0),
                 'image' => $variant->image_path
                     ? \Illuminate\Support\Facades\Storage::url($variant->image_path)
@@ -425,8 +447,10 @@
     function parts(row) {
         return {
             thumb: row.querySelector('[data-row-thumb]'),
+            thumbEmpty: row.querySelector('[data-row-thumb-empty]'),
             chosen: row.querySelector('[data-row-chosen]'),
             name: row.querySelector('[data-row-name]'),
+            sku: row.querySelector('[data-row-sku]'),
             variantName: row.querySelector('[data-row-variant-name]'),
             variants: row.querySelector('[data-row-variants]'),
             searchWrap: row.querySelector('[data-row-search-wrap]'),
@@ -437,6 +461,7 @@
             status: row.querySelector('[data-row-status]'),
             price: row.querySelector('[data-row-price]'),
             qty: row.querySelector('[data-row-qty]'),
+            qtyNote: row.querySelector('[data-row-qty-note]'),
             refunded: row.querySelector('[data-row-refunded]'),
             total: row.querySelector('[data-row-total]')
         };
@@ -467,6 +492,10 @@
             if (refunded < 0) { refunded = 0; p.refunded.value = 0; }
             if (refunded > 0) { hasRefund = true; }
 
+            if (p.qtyNote) {
+                p.qtyNote.textContent = refunded > 0 ? '−' + refunded + ' refund' : '';
+            }
+
             refundedSubtotal += (parseFloat(p.price.value) || 0) * (qty - refunded);
         });
         var manual = parseFloat(discountEl.value) || 0;
@@ -494,6 +523,13 @@
             } else {
                 hintRow.style.display = 'none';
             }
+        }
+
+        var netEl = document.getElementById('inject-net-paid');
+        if (netEl) {
+            var refundEl = document.getElementById('inject-refund');
+            var refundValue = refundEl ? (parseFloat(refundEl.value) || 0) : 0;
+            netEl.textContent = money(Math.max(0, (subtotal - discount) - refundValue));
         }
     }
 
@@ -524,6 +560,7 @@
             btn.addEventListener('click', function () {
                 p.variant.value = v.id;
                 p.variantName.textContent = 'Varian: ' + v.name;
+                if (p.sku) p.sku.textContent = 'SKU: ' + (v.sku || product.sku || '—');
                 Array.prototype.forEach.call(p.variants.querySelectorAll('.inj-pill'), function (b) {
                     b.classList.toggle('is-active', b === btn);
                 });
@@ -541,6 +578,7 @@
         p.variant.value = '';
         p.name.textContent = product.name;
         p.variantName.textContent = product.variants.length ? 'Pilih varian di bawah.' : 'Tanpa varian.';
+        if (p.sku) p.sku.textContent = 'SKU: ' + (product.sku || '—');
         p.search.value = '';
         p.results.style.display = 'none';
         p.searchWrap.style.display = 'none';
@@ -549,9 +587,11 @@
         if (product.image) {
             p.thumb.src = product.image;
             p.thumb.style.display = 'block';
+            if (p.thumbEmpty) p.thumbEmpty.style.display = 'none';
         } else {
             p.thumb.removeAttribute('src');
             p.thumb.style.display = 'none';
+            if (p.thumbEmpty) p.thumbEmpty.style.display = 'flex';
         }
 
         renderVariants(row, product);
@@ -568,12 +608,16 @@
         p.variant.value = '';
         p.name.textContent = '';
         p.variantName.textContent = '';
+        if (p.sku) p.sku.textContent = '';
         p.variants.innerHTML = '';
         p.variants.style.display = 'none';
         p.chosen.style.display = 'none';
         p.searchWrap.style.display = 'block';
         p.thumb.removeAttribute('src');
         p.thumb.style.display = 'none';
+        if (p.thumbEmpty) p.thumbEmpty.style.display = 'flex';
+        if (p.qtyNote) p.qtyNote.textContent = '';
+        p.refunded.value = 0;
         p.price.value = '';
         p.qty.value = 1;
         setItemFieldsEnabled(row, false);
@@ -667,6 +711,9 @@
 
     document.getElementById('inject-recalc').addEventListener('click', recalc);
     discountEl.addEventListener('input', recalc);
+
+    var refundAmountEl = document.getElementById('inject-refund');
+    if (refundAmountEl) refundAmountEl.addEventListener('input', recalc);
 
     // Catatan pembeli: read-only sampai ikon pensil diklik.
     var noteEl = document.getElementById('inject-customer-note');

@@ -113,35 +113,70 @@
                 </div>
             </x-admin.card>
 
-            {{-- METABOX 2: Item Pesanan (Snapshot) --}}
+            {{-- METABOX 2: Item Pesanan (Snapshot) — tabel ala WooCommerce --}}
             <x-admin.card title="Item Pesanan (Snapshot)">
                 <div style="overflow-x:auto;">
                     <table style="width:100%; font-size:13px; border-collapse:collapse;">
                         <thead>
                             <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
+                                <th class="ord-th" style="width:60px;">Gambar</th>
                                 <th class="ord-th">Item</th>
-                                <th class="ord-th">Qty</th>
-                                <th class="ord-th" style="text-align:right;">Refund Qty</th>
-                                <th class="ord-th">Harga</th>
-                                <th class="ord-th" style="text-align:right;">Subtotal</th>
+                                <th class="ord-th" style="text-align:right;">Harga</th>
+                                <th class="ord-th" style="text-align:center; width:80px;">Qty</th>
+                                <th class="ord-th" style="text-align:right;">Total</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($order->items as $item)
+                                @php
+                                    $thumb = $item->snapshot->variant_image_path ?: $item->snapshot->product_image_path;
+                                    $basePrice = (float) $item->snapshot->base_price;
+                                    $finalPrice = (float) $item->snapshot->final_price;
+                                    $snapQty = (int) $item->snapshot->qty;
+                                    $lineDiscount = max(0, ($basePrice - $finalPrice) * $snapQty);
+                                @endphp
                                 <tr style="border-bottom:1px solid #F3F4F6;">
+                                    <td class="ord-td" style="vertical-align:middle;">
+                                        @if ($thumb)
+                                            <img src="{{ \Illuminate\Support\Facades\Storage::url($thumb) }}" alt="{{ $item->snapshot->product_name }}"
+                                                 style="width:50px; height:50px; border-radius:6px; border:1px solid #E5E7EB; object-fit:cover; display:block;">
+                                        @else
+                                            <div style="width:50px; height:50px; border-radius:6px; border:1px solid #E5E7EB; background:#F9FAFB; display:flex; align-items:center; justify-content:center; color:#D1D5DB;">
+                                                <i class="bi bi-image"></i>
+                                            </div>
+                                        @endif
+                                    </td>
                                     <td class="ord-td">
                                         <p style="margin:0 0 2px; font-weight:600; color:#111827;">{{ $item->snapshot->product_name }}</p>
                                         @if ($item->snapshot->variant_name)
-                                            <p style="margin:0 0 2px; font-size:12px; color:#6B7280;">Varian: {{ $item->snapshot->variant_name }}</p>
+                                            <p style="margin:0 0 2px; font-size:12px; color:#6B7280;">{{ $item->snapshot->variant_name }}</p>
                                         @endif
+                                        <p style="margin:0; font-family:monospace; font-size:10px; color:#9CA3AF;">
+                                            SKU: {{ $item->snapshot->variant_sku ?: ($item->snapshot->product_sku ?: '—') }}
+                                        </p>
                                         @if ($item->snapshot->store_name)
                                             <p style="margin:0; font-family:monospace; font-size:10px; color:#9CA3AF;">Store: {{ $item->snapshot->store_name }}</p>
                                         @endif
                                     </td>
-                                    <td class="ord-td" style="color:#374151;">{{ $item->snapshot->qty }}</td>
-                                    <td class="ord-td" style="text-align:right; color:#B45309; font-weight:600;">{{ $item->refunded_qty ?: '—' }}</td>
-                                    <td class="ord-td" style="color:#374151;">{{ format_rp($item->snapshot->final_price) }}</td>
-                                    <td class="ord-td" style="text-align:right; font-weight:600; color:#111827;">{{ format_rp($item->snapshot->subtotal) }}</td>
+                                    <td class="ord-td" style="text-align:right; color:#374151;">
+                                        @if ($basePrice > $finalPrice)
+                                            <div style="font-size:11px; color:#9CA3AF; text-decoration:line-through;">{{ format_rp($basePrice) }}</div>
+                                        @endif
+                                        <div>{{ format_rp($finalPrice) }}</div>
+                                    </td>
+                                    <td class="ord-td" style="text-align:center; color:#374151; font-weight:600;">
+                                        {{ $snapQty }}
+                                        @if ($item->refunded_qty > 0)
+                                            <del style="color:#DC2626; margin-left:4px;">−{{ $item->refunded_qty }}</del>
+                                        @endif
+                                    </td>
+                                    <td class="ord-td" style="text-align:right;">
+                                        @if ($lineDiscount > 0)
+                                            <div style="font-size:11px; color:#9CA3AF; text-decoration:line-through;">{{ format_rp($basePrice * $snapQty) }}</div>
+                                            <div style="font-size:11px; color:#DC2626;">− {{ format_rp($lineDiscount) }}</div>
+                                        @endif
+                                        <div style="font-weight:600; color:#111827;">{{ format_rp($item->snapshot->subtotal) }}</div>
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td colspan="5" style="padding:0 12px 12px 12px;">
@@ -165,23 +200,80 @@
                         </tbody>
                     </table>
                 </div>
+
+                {{-- Pengembalian Dana: refund manual per baris item (WooCommerce-style) --}}
+                @php $refundableItems = $order->items->filter(fn ($item) => $item->refundableQty() > 0); @endphp
+                @if ($refundableItems->isNotEmpty())
+                    <div style="margin-top:16px; border-top:1px solid #F3F4F6; padding-top:12px;">
+                        <details>
+                            <summary style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
+                                <i class="bi bi-arrow-counterclockwise"></i> Pengembalian Dana
+                            </summary>
+                            <form method="POST" action="{{ route('office.orders.refund.items', $order) }}" style="margin-top:12px;">
+                                @csrf
+                                @if ($errors->any())
+                                    <p style="margin:0 0 10px; font-size:13px; color:#DC2626;">{{ $errors->first() }}</p>
+                                @endif
+                                <table style="width:100%; font-size:13px; border-collapse:collapse;">
+                                    <thead>
+                                        <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
+                                            <th class="ord-th">Item</th>
+                                            <th class="ord-th" style="width:90px;">Sisa Qty</th>
+                                            <th class="ord-th" style="width:120px;">Refund Qty</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($refundableItems as $item)
+                                            <tr style="border-bottom:1px solid #F3F4F6;">
+                                                <td class="ord-td">{{ $item->snapshot->product_name }}</td>
+                                                <td class="ord-td">{{ $item->refundableQty() }}</td>
+                                                <td class="ord-td">
+                                                    <input type="number" name="items[{{ $item->id }}]" min="1" max="{{ $item->refundableQty() }}"
+                                                           placeholder="0" class="ord-inp ord-num" data-refund-qty style="width:90px;">
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                                <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+                                    <input type="text" name="reason" maxlength="500" placeholder="Alasan refund (opsional)" class="ord-inp" style="flex:1; min-width:220px; height:38px;">
+                                    <button type="submit" style="border-radius:8px; background:#4F46E5; padding:9px 16px; font-size:13px; font-weight:600; color:#FFFFFF; border:none; cursor:pointer;">
+                                        Proses Refund
+                                    </button>
+                                </div>
+                            </form>
+                        </details>
+                    </div>
+                @endif
             </x-admin.card>
 
-            {{-- METABOX 3: Ringkasan Biaya --}}
+            {{-- METABOX 3: Ringkasan Biaya (urut ala WooCommerce) --}}
+            @php
+                $orderOngkir = (float) $order->items->sum(fn ($item) => (float) ($item->snapshot?->ongkir_total_idr ?? 0));
+                $orderRefunded = (float) $order->refunds()->where('status', \App\Models\Refund::STATUS_COMPLETED)->sum('amount');
+                $orderNetPaid = max(0, (float) $order->total - $orderRefunded);
+            @endphp
             <x-admin.card title="Ringkasan Biaya">
                 <dl style="margin:0; display:flex; flex-direction:column; gap:8px; font-size:14px;">
                     <div style="display:flex; justify-content:space-between; border-bottom:1px solid #F3F4F6; padding-bottom:6px;"><dt style="color:#6B7280;">Subtotal</dt><dd style="margin:0; color:#111827;">{{ format_rp($order->subtotal) }}</dd></div>
                     @if ((float) $order->discount_amount > 0)
                         <div style="display:flex; justify-content:space-between; border-bottom:1px solid #F3F4F6; padding-bottom:6px; color:#DC2626;">
                             <dt>Diskon {{ $order->discount_type === 'coin' ? 'Koin' : 'Voucher' }}</dt>
-                            <dd style="margin:0;">- {{ format_rp($order->discount_amount) }}</dd>
+                            <dd style="margin:0;">− {{ format_rp($order->discount_amount) }}</dd>
                         </div>
                     @endif
+                    @if ($orderOngkir > 0)
+                        <div style="display:flex; justify-content:space-between; border-bottom:1px solid #F3F4F6; padding-bottom:6px;"><dt style="color:#6B7280;">Ongkir</dt><dd style="margin:0; color:#111827;">{{ format_rp($orderOngkir) }}</dd></div>
+                    @endif
+                    <div style="display:flex; justify-content:space-between; border-bottom:1px solid #F3F4F6; padding-bottom:6px; font-weight:600;"><dt style="color:#111827;">Total Pesanan</dt><dd style="margin:0; color:#111827;">{{ format_rp($order->total) }}</dd></div>
+                    @if ($orderRefunded > 0)
+                        <div style="display:flex; justify-content:space-between; border-bottom:1px solid #F3F4F6; padding-bottom:6px; color:#B45309; font-weight:600;"><dt>Dana Dikembalikan</dt><dd style="margin:0;">− {{ format_rp($orderRefunded) }}</dd></div>
+                    @endif
+                    <div style="display:flex; justify-content:space-between; border-bottom:1px solid #F3F4F6; padding-bottom:6px; font-weight:600;"><dt style="color:#111827;">Pembayaran Bersih</dt><dd style="margin:0; color:#111827;">{{ format_rp($orderNetPaid) }}</dd></div>
                     <div style="display:flex; justify-content:space-between; border-bottom:1px solid #F3F4F6; padding-bottom:6px;"><dt style="color:#6B7280;">Fee QRIS</dt><dd style="margin:0; color:#111827;">{{ format_rp($order->fee_qris) }}</dd></div>
                     @if ($order->estimasi_co_marketplace)
                         <div style="display:flex; justify-content:space-between; border-bottom:1px solid #F3F4F6; padding-bottom:6px;"><dt style="color:#6B7280;">Estimasi CO Marketplace</dt><dd style="margin:0; color:#111827;">{{ format_rp($order->estimasi_co_marketplace) }}</dd></div>
                     @endif
-                    <div style="display:flex; justify-content:space-between; border-bottom:1px solid #F3F4F6; padding-bottom:6px; font-weight:600;"><dt style="color:#111827;">Total</dt><dd style="margin:0; color:#111827;">{{ format_rp($order->total) }}</dd></div>
                     <div style="display:flex; justify-content:space-between; padding-top:2px; font-size:16px; font-weight:700;"><dt style="color:#111827;">Tagihan Web</dt><dd style="margin:0; color:#111827;">{{ format_rp($order->tagihan_web) }}</dd></div>
                 </dl>
             </x-admin.card>
@@ -356,4 +448,21 @@
 
     </x-admin.order-layout>
 </div>
+
+<script>
+    (function () {
+        var form = document.querySelector('form[action$="/refund/items"]');
+        if (!form) return;
+
+        // Input refund yang kosong di-disabled supaya tidak ikut tervalidasi
+        // (controller menolak items.* yang bukan integer >= 1).
+        form.addEventListener('submit', function () {
+            Array.prototype.forEach.call(form.querySelectorAll('[data-refund-qty]'), function (input) {
+                if (!input.value || parseInt(input.value, 10) < 1) {
+                    input.disabled = true;
+                }
+            });
+        });
+    })();
+</script>
 @endsection

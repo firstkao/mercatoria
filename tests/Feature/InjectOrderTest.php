@@ -504,6 +504,19 @@ test('inject menolak refund qty melebihi qty item', function () {
     expect(Order::count())->toBe(0);
 });
 
+test('form inject memakai tabel item & ringkasan ala woocommerce', function () {
+    $admin = User::factory()->admin()->create();
+
+    $html = $this->actingAs($admin)->get('/office/orders/inject')->assertOk()->getContent();
+
+    expect($html)->toContain('>Gambar</th>')
+        ->toContain('data-row-sku')
+        ->toContain('data-row-qty-note')
+        ->toContain('Total Pesanan')
+        ->toContain('Pembayaran Bersih')
+        ->toContain('Pengembalian Dana');
+});
+
 test('status item yang tidak dikenal ditolak', function () {
     $admin = User::factory()->admin()->create();
     $customer = User::factory()->create();

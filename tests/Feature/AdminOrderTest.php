@@ -4,6 +4,35 @@ use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 
+test('halaman detail order memakai tabel item & ringkasan ala woocommerce', function () {
+    $admin = User::factory()->admin()->create();
+    [$user, $order] = placeTestOrder();
+
+    $order->items()->firstOrFail()->forceFill(['refunded_qty' => 1])->save();
+
+    \App\Models\Refund::create([
+        'order_id' => $order->id,
+        'type' => \App\Models\Refund::TYPE_PARTIAL,
+        'method' => 'manual',
+        'amount' => 50000,
+        'reason' => 'Refund uji',
+        'status' => \App\Models\Refund::STATUS_COMPLETED,
+        'requested_by' => $admin->id,
+        'handled_by' => $admin->id,
+        'completed_at' => now(),
+    ]);
+
+    $html = $this->actingAs($admin)->get('/office/orders/'.$order->no_order)->assertOk()->getContent();
+
+    expect($html)->toContain('>Gambar</th>')
+        ->toContain('SKU:')
+        ->toContain('Total Pesanan')
+        ->toContain('Dana Dikembalikan')
+        ->toContain('Pembayaran Bersih')
+        ->toContain('Pengembalian Dana')
+        ->toContain('−1');
+});
+
 test('admin mengubah status order single', function () {
     $admin = User::factory()->admin()->create();
     [, $order] = placeTestOrder();
