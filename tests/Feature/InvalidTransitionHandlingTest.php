@@ -24,7 +24,7 @@ test('buka kunci denda pada order yang tidak hangus tidak mengubah kolom denda',
     expect($order->fresh()->penalty_amount)->toBeNull()->and($order->fresh()->status)->toBe('menunggu_pembayaran');
 });
 
-test('bulk status all-or-nothing dan menolak status tak dikenal', function () {
+test('bulk status melewati transisi tidak sah dan menolak status tak dikenal', function () {
     $admin = User::factory()->admin()->create();
     [, $a] = placeTestOrder();
     [, $b] = placeTestOrder();
@@ -32,8 +32,11 @@ test('bulk status all-or-nothing dan menolak status tak dikenal', function () {
     $this->actingAs($admin)->post(route('office.orders.bulk-status'), ['status' => 'ngawur', 'no_orders' => [$a->no_order]])
         ->assertSessionHasErrors('status');
 
+    // 'selesai' bukan transisi sah dari menunggu_pembayaran → semua baris dilewati.
     $this->actingAs($admin)->post(route('office.orders.bulk-status'), ['status' => 'selesai', 'no_orders' => [$a->no_order, $b->no_order]])
-        ->assertSessionHasErrors('status');
+        ->assertRedirect()
+        ->assertSessionHas('status', fn ($message) => str_contains($message, '0 order diperbarui')
+            && str_contains($message, '2 dilewati'));
 
     expect(Order::whereIn('id', [$a->id, $b->id])->pluck('status')->unique()->all())->toBe(['menunggu_pembayaran']);
 });

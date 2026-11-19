@@ -29,6 +29,23 @@ test('admin mengubah status banyak order sekaligus', function () {
         ->and($orderB->fresh()->status)->toBe('ditahan');
 });
 
+test('bulk status melewati baris dengan transisi tidak sah dan melaporkannya', function () {
+    $admin = User::factory()->admin()->create();
+    [, $orderA] = placeTestOrder();
+    [, $orderB] = placeTestOrder();
+
+    $orderB->forceFill(['status' => 'selesai'])->save();
+
+    $this->actingAs($admin)->post('/office/orders/bulk-status', [
+        'status' => 'ditahan',
+        'no_orders' => [$orderA->no_order, $orderB->no_order],
+    ])->assertRedirect()->assertSessionHas('status', fn ($message) => str_contains($message, '1 order diperbarui')
+        && str_contains($message, '1 dilewati'));
+
+    expect($orderA->fresh()->status)->toBe('ditahan')
+        ->and($orderB->fresh()->status)->toBe('selesai');
+});
+
 test('admin verifikasi dan menolak bukti bayar', function () {
     $admin = User::factory()->admin()->create();
     [$user, $order] = placeTestOrder();

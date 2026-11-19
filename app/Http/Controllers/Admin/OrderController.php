@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\InvalidOrderTransitionException;
 use App\Http\Controllers\Controller;
 use App\Models\AdminLog;
 use App\Models\Order;
@@ -14,7 +15,7 @@ use App\Services\User\UserNotificationService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,21 +26,86 @@ class OrderController extends Controller
 
     public function index(Request $request): View
     {
+        [$sort, $direction] = $this->resolveSort((string) $request->query('sort', 'id:desc'));
+
+        $orders = Order::with('user')
+            ->withCount('items')
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->query('status')))
+            ->when($request->filled('q'), function ($q) use ($request) {
+                $term = $request->query('q');
+                $q->where(function ($w) use ($term) {
+                    $w->where('no_order', 'like', "%{$term}%")
+                        ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%"));
+                });
+            })
+            ->when($request->filled('m'), function ($q) use ($request) {
+                $month = (string) $request->query('m');
+
+                if (preg_match('/^\d{4}-\d{2}$/', $month)) {
+                    $start = Carbon::createFromFormat('Y-m-d', $month.'-01')->startOfMonth();
+                    $q->whereBetween('created_at', [$start, $start->copy()->endOfMonth()]);
+                }
+            })
+            ->orderBy($sort, $direction)
+            ->paginate(30)
+            ->withQueryString();
+
         return view('admin.orders.index', [
-            'orders' => Order::with('user')
-                ->withCount('items')
-                ->when($request->filled('status'), fn ($q) => $q->where('status', $request->query('status')))
-                ->when($request->filled('q'), function ($q) use ($request) {
-                    $term = $request->query('q');
-                    $q->where(function ($w) use ($term) {
-                        $w->where('no_order', 'like', "%{$term}%")
-                            ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%"));
-                    });
-                })
-                ->orderByDesc('id')
-                ->paginate(30)
-                ->withQueryString(),
+            'orders' => $orders,
+            'statusCounts' => Order::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
+            'statusTabs' => [
+                'menunggu_pembayaran' => 'Menunggu Pembayaran',
+                'pembayaran_diterima' => 'Pembayaran Diterima',
+                'sedang_diproses' => 'Diproses',
+                'sampai_wh_china' => 'WH China',
+                'dikirim_ke_indonesia' => 'Dikirim',
+                'bea_cukai' => 'Bea Cukai',
+                'sampai_wh_indonesia' => 'WH Indonesia',
+                'sedang_dikemas' => 'Dikemas',
+                'selesai' => 'Selesai',
+                'pembayaran_gagal' => 'Gagal',
+                'dana_dikembalikan' => 'Refund',
+                'hangus' => 'Hangus',
+            ],
+            'bulkStatuses' => $this->bulkTransitionOptions(),
         ]);
+    }
+
+    /**
+     * sort dikirim sebagai "kolom:arah" (mis. total:desc). Kolom dibatasi whitelist
+     * supaya parameter GET tidak bisa jadi injeksi ORDER BY.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function resolveSort(string $sort): array
+    {
+        [$column, $direction] = array_pad(explode(':', $sort, 2), 2, 'desc');
+
+        return [
+            in_array($column, ['id', 'created_at', 'total'], true) ? $column : 'id',
+            $direction === 'asc' ? 'asc' : 'desc',
+        ];
+    }
+
+    /**
+     * Opsi bulk action = gabungan semua status tujuan yang sah di state machine,
+     * jadi tidak ada pilihan yang pasti gagal.
+     *
+     * @return array<string, string>
+     */
+    private function bulkTransitionOptions(): array
+    {
+        $targets = [];
+
+        foreach (OrderStatus::transitions() as $destinations) {
+            foreach ($destinations as $status) {
+                $targets[$status] = order_status_label($status);
+            }
+        }
+
+        asort($targets);
+
+        return $targets;
     }
 
     public function show(Order $order): View
@@ -124,16 +190,37 @@ class OrderController extends Controller
             'no_orders.*' => ['string', 'exists:orders,no_order'],
         ]);
 
-        DB::transaction(function () use ($data, $request): void {
-            foreach ($data['no_orders'] as $noOrder) {
-                $order = Order::where('no_order', $noOrder)->first();
+        $updated = 0;
+        $skipped = 0;
+
+        // Tanpa transaksi pembungkus: changeStatus sudah transaksional per order,
+        // jadi satu baris yang transisinya tidak sah tidak membatalkan baris lain.
+        foreach ($data['no_orders'] as $noOrder) {
+            $order = Order::where('no_order', $noOrder)->first();
+
+            if (! $order) {
+                $skipped++;
+
+                continue;
+            }
+
+            try {
                 [$old, $new] = AdminLog::diff($order, ['status'], ['status' => $data['status']]);
                 $this->statuses->changeStatus($order, $data['status'], 'admin', 'Bulk update status');
                 AdminLog::record($request->user(), 'update', 'Order', $order->id, $old, $new, 'Bulk ubah status order');
+                $updated++;
+            } catch (InvalidOrderTransitionException) {
+                $skipped++;
             }
-        });
+        }
 
-        return redirect()->route('office.orders.index')->with('status', count($data['no_orders']).' order diperbarui.');
+        $message = $updated.' order diperbarui.';
+
+        if ($skipped > 0) {
+            $message .= ' '.$skipped.' dilewati karena transisi statusnya tidak sah.';
+        }
+
+        return redirect()->route('office.orders.index')->with('status', $message);
     }
 
     /**
