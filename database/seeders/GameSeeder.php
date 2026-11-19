@@ -14,16 +14,27 @@ class GameSeeder extends Seeder
     public function run(): void
     {
         $games = [
-            'Genshin Impact',
-            'Honkai: Star Rail',
-            'Zenless Zone Zero',
-            'Wuthering Waves',
-            'Arknights',
-            'Blue Archive',
-            'Goddess of Victory: Nikke',
-            'Punishing: Gray Raven',
+	    'Aether Gazer',
+	    'Arknights',
+	    'Arknights: Endfield',
             'Azur Lane',
+	    'Beyond The World',
+	    'Duet Night Abyss',
+            'Genshin Impact',
+	    'Goddess of Victory: Nikke',
+	    'Honkai Impact 3',
+	    'Honkai: Nexus Anima',
+            'Honkai: Star Rail',
+	    'Light And Night',
+	    'Love And Deepspace',
+	    'Lovebrush Chronicles',
+	    'Mr Love: Queen's Choice',
+	    'Path To Nowhere',
+	    'Punishing: Gray Raven',
             'Reverse: 1999',
+	    'Tears of Themis',
+            'Wuthering Waves',
+	    'Zenless Zone Zero',           
         ];
 
         foreach ($games as $name) {
