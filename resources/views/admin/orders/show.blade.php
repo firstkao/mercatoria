@@ -3,81 +3,6 @@
 @section('title', 'Order '.$order->no_order)
 
 @section('content')
-<style>
-    /* ── Layout Grid Ala WooCommerce Admin (Plek Ketiplek Inject) ── */
-    .ord-layout {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 300px;
-        gap: 24px;
-        align-items: start;
-    }
-    @media (max-width: 1100px) {
-        .ord-layout { grid-template-columns: minmax(0, 1fr); }
-    }
-
-    /* 3 Kolom Detail Order di dalam Card (Sama persis seperti Inject) */
-    .ord-order-cols {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 24px;
-    }
-    @media (max-width: 1100px) {
-        .ord-order-cols { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-    }
-
-    .ord-card {
-        background: #fff;
-        border: 1px solid #F3F4F6;
-        border-radius: 16px;
-        padding: 20px;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-        margin-bottom: 24px;
-    }
-    .ord-card:last-child { margin-bottom: 0; }
-    
-    .ord-card-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding-bottom: 14px;
-        margin-bottom: 16px;
-        border-bottom: 1px solid #F3F4F6;
-    }
-    .ord-card-header h2 {
-        margin: 0;
-        font-size: 16px;
-        font-weight: 600;
-        color: #111827;
-    }
-
-    .ord-col-title {
-        margin: 0 0 14px;
-        font-size: 13px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: .03em;
-        color: #4F46E5;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-    .ord-field { margin-bottom: 14px; }
-    .ord-field:last-child { margin-bottom: 0; }
-    .ord-label {
-        display: block;
-        font-size: 13px;
-        font-weight: 500;
-        color: #374151;
-        margin-bottom: 6px;
-    }
-
-    .ord-th { padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: .02em; }
-    .ord-td { padding: 10px 12px; vertical-align: top; border-bottom: 1px solid #F3F4F6; }
-
-    .ord-inp { width: 100%; border: 1px solid #E5E7EB; border-radius: 8px; padding: 8px 10px; font-size: 13px; box-sizing: border-box; color: #111827; background: #fff; }
-    .ord-inp:focus { outline: none; border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
-</style>
-
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
     @php
         $badgeStyles = [
@@ -128,20 +53,17 @@
     </div>
 
     {{-- STRUKTUR GRID 2 KOLOM UTAMA --}}
-    <div class="ord-layout">
+    <x-admin.order-layout>
 
         {{-- ==========================================================
              KOLOM KIRI (Konten & Data Utama)
              ========================================================== --}}
-        <div style="display:flex; flex-direction:column; gap:24px;">
+        <x-slot:left>
 
             {{-- METABOX 1: Detail Order (3 Kolom ala Inject: Umum, Catatan Pembeli, Pengiriman) --}}
-            <div class="ord-card">
-                <div class="ord-card-header">
-                    <h2>Detail Order</h2>
-                </div>
+            <x-admin.card title="Detail Order">
 
-                <div class="ord-order-cols">
+                <div class="ord-cols-3">
                     {{-- Kolom 1: Umum --}}
                     <div>
                         <h3 class="ord-col-title">Umum</h3>
@@ -180,13 +102,10 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </x-admin.card>
 
             {{-- METABOX 2: Item Pesanan (Snapshot) --}}
-            <div class="ord-card">
-                <div class="ord-card-header">
-                    <h2>Item Pesanan (Snapshot)</h2>
-                </div>
+            <x-admin.card title="Item Pesanan (Snapshot)">
                 <div style="overflow-x:auto;">
                     <table style="width:100%; font-size:13px; border-collapse:collapse;">
                         <thead>
@@ -235,13 +154,10 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </x-admin.card>
 
             {{-- METABOX 3: Ringkasan Biaya --}}
-            <div class="ord-card">
-                <div class="ord-card-header">
-                    <h2>Ringkasan Biaya</h2>
-                </div>
+            <x-admin.card title="Ringkasan Biaya">
                 <dl style="margin:0; display:flex; flex-direction:column; gap:8px; font-size:14px;">
                     <div style="display:flex; justify-content:space-between; border-bottom:1px solid #F3F4F6; padding-bottom:6px;"><dt style="color:#6B7280;">Subtotal</dt><dd style="margin:0; color:#111827;">{{ format_rp($order->subtotal) }}</dd></div>
                     @if ((float) $order->discount_amount > 0)
@@ -257,13 +173,10 @@
                     <div style="display:flex; justify-content:space-between; border-bottom:1px solid #F3F4F6; padding-bottom:6px; font-weight:600;"><dt style="color:#111827;">Total</dt><dd style="margin:0; color:#111827;">{{ format_rp($order->total) }}</dd></div>
                     <div style="display:flex; justify-content:space-between; padding-top:2px; font-size:16px; font-weight:700;"><dt style="color:#111827;">Tagihan Web</dt><dd style="margin:0; color:#111827;">{{ format_rp($order->tagihan_web) }}</dd></div>
                 </dl>
-            </div>
+            </x-admin.card>
 
             {{-- METABOX 4: Riwayat Pembayaran --}}
-            <div class="ord-card">
-                <div class="ord-card-header">
-                    <h2>Riwayat Pembayaran</h2>
-                </div>
+            <x-admin.card title="Riwayat Pembayaran">
                 <div style="overflow-x:auto;">
                     <table style="width:100%; border-collapse:collapse; text-align:left; font-size:13px;">
                         <thead>
@@ -294,13 +207,10 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </x-admin.card>
 
             {{-- METABOX 5: Pesan untuk Customer --}}
-            <div class="ord-card">
-                <div class="ord-card-header">
-                    <h2>Pesan untuk Customer</h2>
-                </div>
+            <x-admin.card title="Pesan untuk Customer">
                 @if ($order->note_to_customer)
                     <div style="margin-bottom:14px; border-radius:8px; border:1px solid #E5E7EB; background:#F9FAFB; padding:14px;">
                         <p style="margin:0; font-size:13px; color:#374151;">{{ $order->note_to_customer }}</p>
@@ -312,32 +222,25 @@
                               placeholder="Kirim pesan langsung ke customer..." class="ord-inp" style="resize:vertical;">{{ old('note_to_customer', $order->note_to_customer) }}</textarea>
                     <button type="submit" style="margin-top:10px; border-radius:8px; background:#4F46E5; padding:8px 16px; font-size:13px; font-weight:600; color:#FFFFFF; border:none; cursor:pointer;">Kirim Pesan</button>
                 </form>
-            </div>
+            </x-admin.card>
 
             {{-- METABOX 6: Riwayat Status (Timeline) --}}
-            <div class="ord-card">
-                <div class="ord-card-header">
-                    <h2>Riwayat Status</h2>
-                </div>
+            <x-admin.card title="Riwayat Status">
                 <ol style="margin:0; padding-left:16px; border-left:2px solid #E5E7EB; display:flex; flex-direction:column; gap:12px;">
                     @foreach ($order->statusLogs as $log)
                         <x-order-timeline-row :log="$log" variant="admin" :is-last="$loop->last" />
                     @endforeach
                 </ol>
-            </div>
-
-        </div>
+            </x-admin.card>
+        </x-slot:left>
 
         {{-- ==========================================================
              KOLOM KANAN / SIDEBAR (Meta-box ala WooCommerce)
              ========================================================== --}}
-        <aside style="display:flex; flex-direction:column; gap:24px;">
+        <x-slot:right>
 
             {{-- A. Ubah Status Order --}}
-            <div class="ord-card">
-                <div class="ord-card-header">
-                    <h2>Ubah Status Order</h2>
-                </div>
+            <x-admin.card title="Ubah Status Order">
                 <form method="POST" action="{{ route('office.orders.status', $order->no_order) }}" style="display:flex; flex-direction:column; gap:12px;">
                     @csrf @method('PATCH')
                     <select name="status" class="ord-inp" style="height:40px;">
@@ -357,13 +260,10 @@
                         Hapus Pesanan
                     </button>
                 </form>
-            </div>
+            </x-admin.card>
 
             {{-- B. Catatan Admin (internal) --}}
-            <div class="ord-card">
-                <div class="ord-card-header">
-                    <h2>Catatan Admin</h2>
-                </div>
+            <x-admin.card title="Catatan Admin">
                 <form method="POST" action="{{ route('office.orders.admin-note', $order->no_order) }}">
                     @csrf
                     <textarea name="admin_note" rows="4" maxlength="2000" class="ord-inp"
@@ -373,7 +273,7 @@
                         Simpan Catatan
                     </button>
                 </form>
-            </div>
+            </x-admin.card>
 
             {{-- C. Bukti Pembayaran --}}
             @php
@@ -381,10 +281,7 @@
             @endphp
             @if ($proofPayment)
                 @php $proofUrl = route('office.payment-proofs.show', ['path' => basename($proofPayment->file_path)]); @endphp
-                <div class="ord-card">
-                    <div class="ord-card-header">
-                        <h2>Bukti Pembayaran</h2>
-                    </div>
+                <x-admin.card title="Bukti Pembayaran">
                     <a href="{{ $proofUrl }}" target="_blank" style="display:block; border:1px solid #E5E7EB; border-radius:10px; overflow:hidden; background:#F9FAFB;">
                         <img src="{{ $proofUrl }}" alt="Bukti pembayaran {{ $order->no_order }}"
                              style="display:block; width:100%; max-height:260px; object-fit:contain;">
@@ -405,14 +302,11 @@
                             </form>
                         </div>
                     @endif
-                </div>
+                </x-admin.card>
             @endif
 
             {{-- D. Informasi Customer --}}
-            <div class="ord-card">
-                <div class="ord-card-header">
-                    <h2>Informasi Customer</h2>
-                </div>
+            <x-admin.card title="Informasi Customer">
                 <div style="font-size:13px;">
                     <p style="margin:0 0 4px; font-weight:600; color:#111827;">{{ $order->user->name ?? '-' }}</p>
                     @if ($order->user?->email)
@@ -427,26 +321,20 @@
                         </div>
                     @endif
                 </div>
-            </div>
+            </x-admin.card>
 
             {{-- C. Catat Pelunasan --}}
-            <div class="ord-card">
-                <div class="ord-card-header">
-                    <h2>Catat Pelunasan</h2>
-                </div>
+            <x-admin.card title="Catat Pelunasan">
                 <form method="POST" action="{{ route('office.orders.settlements', $order->no_order) }}" style="display:flex; gap:8px;">
                     @csrf
                     <input type="number" step="0.01" name="amount" required placeholder="Nominal" class="ord-inp" style="height:38px; flex:1;">
                     <button type="submit" style="height:38px; border-radius:8px; border:1px solid #D1D5DB; background:#FFFFFF; padding:0 14px; font-size:13px; font-weight:600; color:#374151; cursor:pointer;">Catat</button>
                 </form>
-            </div>
+            </x-admin.card>
 
             {{-- D. Denda & Hangus (Jika Relevan) --}}
             @if (in_array($order->status, ['hangus', 'menunggu_denda'], true))
-            <div class="ord-card">
-                <div class="ord-card-header">
-                    <h2>Denda &amp; Hangus</h2>
-                </div>
+            <x-admin.card title="Denda &amp; Hangus">
                 <div style="display:flex; flex-direction:column; gap:10px;">
                     @if ($order->status === 'hangus')
                         <form method="POST" action="{{ route('office.orders.unlock-penalty', $order->no_order) }}" style="display:flex; gap:8px;">
@@ -462,11 +350,11 @@
                         </button>
                     </form>
                 </div>
-            </div>
+            </x-admin.card>
             @endif
 
-        </aside>
+        </x-slot:right>
 
-    </div>
+    </x-admin.order-layout>
 </div>
 @endsection

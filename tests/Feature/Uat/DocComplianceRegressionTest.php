@@ -215,6 +215,15 @@ test('PRD 21: fee QRIS DP dihitung dari nominal web 50% dan threshold memakai no
         ->and($above['fee_qris'])->toEqual(165.0);
 });
 
+test('PRD 21: fee QRIS DP kena begitu nominal web lewat 500.000 (500.001)', function () {
+    $service = app(ShippingCalculatorService::class);
+
+    // DP 50% x 1.000.002 = 500.001 → sudah lewat threshold, kena fee 0,03% = 150.
+    $result = $service->calculateCheckoutTotal([['final_price_bersih' => 1000002, 'qty' => 1]], 0, 'dp', 'toco', 'qris');
+
+    expect($result['fee_qris'])->toEqual(150.0);
+});
+
 test('PRD 18.4: Menunggu Denda tampil di Tagihan Menunggu dengan tombol bayar denda', function () {
     [$user, $order] = placeTestOrder(User::factory()->create());
     $order->update(['status' => 'menunggu_denda', 'penalty_amount' => 70000, 'penalty_deadline_at' => now()->addDay()]);
