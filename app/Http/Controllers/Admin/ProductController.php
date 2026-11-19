@@ -49,7 +49,7 @@ class ProductController extends Controller
 
     public function index(): View
     {
-        $query = Product::with(['game', 'developer', 'store', 'merchCategory', 'tags', 'variants']);
+        $query = Product::with(['game', 'developer', 'store', 'tags', 'variants']);
 
         if (request()->filled('game_id')) {
             $query->where('game_id', request('game_id'));
@@ -57,12 +57,50 @@ class ProductController extends Controller
         if (request()->filled('developer_id')) {
             $query->where('developer_id', request('developer_id'));
         }
+        if (request()->filled('status') && in_array(request('status'), [Product::STATUS_PUBLISHED, Product::STATUS_DRAFT, Product::STATUS_HIDDEN], true)) {
+            $query->where('status', request('status'));
+        }
+        if (request()->filled('type') && in_array(request('type'), [Product::TYPE_SINGLE, Product::TYPE_VARIABLE], true)) {
+            $query->where('type', request('type'));
+        }
+        if (request()->filled('tag') && is_numeric(request('tag'))) {
+            $query->whereHas('tags', fn ($t) => $t->where('tags.id', (int) request('tag')));
+        }
+        // Stok: produk variable dihitung tersedia bila masih punya varian tersedia.
+        if (request('availability') === Product::AVAIL_TERSEDIA) {
+            $query->where(fn ($w) => $w
+                ->where(fn ($s) => $s->where('type', Product::TYPE_SINGLE)->where('availability', Product::AVAIL_TERSEDIA))
+                ->orWhere(fn ($v) => $v->where('type', Product::TYPE_VARIABLE)
+                    ->whereHas('variants', fn ($q) => $q->where('availability', Product::AVAIL_TERSEDIA))));
+        } elseif (request('availability') === Product::AVAIL_KOSONG) {
+            $query->where(fn ($w) => $w
+                ->where(fn ($s) => $s->where('type', Product::TYPE_SINGLE)->where('availability', Product::AVAIL_KOSONG))
+                ->orWhere(fn ($v) => $v->where('type', Product::TYPE_VARIABLE)
+                    ->whereDoesntHave('variants', fn ($q) => $q->where('availability', Product::AVAIL_TERSEDIA))));
+        }
         if (request()->filled('q')) {
             $q = request('q');
             $query->where(fn ($s) => $s->where('name', 'like', "%{$q}%")->orWhere('sku', 'like', "%{$q}%"));
         }
 
-        $products = $query->orderByDesc('id')->paginate(30)->withQueryString();
+        match (request('sort')) {
+            'terlama' => $query->orderBy('id'),
+            'nama_asc' => $query->orderBy('name'),
+            'nama_desc' => $query->orderByDesc('name'),
+            'harga_asc' => $query->orderBy('price_rmb'),
+            'harga_desc' => $query->orderByDesc('price_rmb'),
+            default => $query->orderByDesc('id'),
+        };
+
+        $products = $query->paginate(30)->withQueryString();
+
+        // Jumlah produk per status untuk tab di halaman list.
+        $statusCounts = [
+            'semua' => Product::count(),
+            Product::STATUS_PUBLISHED => Product::where('status', Product::STATUS_PUBLISHED)->count(),
+            Product::STATUS_DRAFT => Product::where('status', Product::STATUS_DRAFT)->count(),
+            Product::STATUS_HIDDEN => Product::where('status', Product::STATUS_HIDDEN)->count(),
+        ];
 
         // Rentang harga final Rp per produk (variabel: min/max antar varian).
         $priceRanges = $products->getCollection()->mapWithKeys(function (Product $product): array {
@@ -81,6 +119,7 @@ class ProductController extends Controller
         return view('admin.products.index', [
             'products' => $products,
             'priceRanges' => $priceRanges,
+            'statusCounts' => $statusCounts,
             'games' => Game::orderBy('name')->get(),
             'developers' => Developer::orderBy('name')->get(),
             'tags' => Tag::orderBy('name')->get(),
