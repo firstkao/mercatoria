@@ -87,7 +87,7 @@ class PaymentMethodController extends Controller
         return $request->validate([
             'code' => ['required', 'string', 'max:20', $method ? 'unique:payment_methods,code,'.$method->id : 'unique:payment_methods,code'],
             'name' => ['required', 'string', 'max:50'],
-            'type' => ['nullable', 'string', 'in:bank_transfer,qris'],
+            'type' => ['nullable', 'string', 'in:bank_transfer,qris,e_wallet'],
             'fee' => ['nullable', 'numeric', 'min:0'],
             'bank_name' => ['nullable', 'string', 'max:50'],
             'account_number' => ['nullable', 'string', 'max:50'],

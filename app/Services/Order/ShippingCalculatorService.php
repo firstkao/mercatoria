@@ -174,7 +174,7 @@ class ShippingCalculatorService
             : $totalBarang;
 
         // Fee QRIS hanya jika: method=qris DAN nominal ≥ threshold
-        $feeQris = ($method === 'qris' && $nominalTagihanWeb >= $qrisThreshold)
+        $feeQris = ($method === 'qris' && $nominalTagihanWeb > $qrisThreshold)
             ? round($nominalTagihanWeb * $qrisRate, 2)
             : 0.0;
 

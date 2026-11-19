@@ -71,15 +71,11 @@
                         <select name="type" id="pm-type-select" class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
                             <option value="bank_transfer" @selected(old('type') === 'bank_transfer')>Bank Transfer</option>
                             <option value="qris" @selected(old('type') === 'qris')>QR Code</option>
+                            <option value="e_wallet" @selected(old('type') === 'e_wallet')>E-Wallet</option>
                         </select>
                     </div>
 
-                    <div class="w-[120px] shrink-0">
-                        <label class="block text-xs font-medium text-ink/70 mb-1">Fee (Rp)</label>
-                        <input type="text" name="fee" value="{{ old('fee') }}" placeholder="0"
-                               inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"
-                               class="h-10 w-full rounded-lg border border-rule px-3 text-sm text-ink">
-                    </div>
+
 
                     <div class="flex h-10 shrink-0 items-center">
                         <label class="flex items-center gap-1.5 text-sm text-ink/70 whitespace-nowrap">
@@ -196,7 +192,7 @@
                             <i class="bi bi-pencil-square me-1 text-ink/25" style="font-size:0.65rem;"></i>Detail Rekening / QR
                         </th>
                         <th class="px-2 py-2 text-left font-mono text-[9px] uppercase tracking-[0.12em] text-ink/50">
-                            <i class="bi bi-pencil-square me-1 text-ink/25" style="font-size:0.65rem;"></i>Fee
+                            <i class="bi bi-pencil-square me-1 text-ink/25" style="font-size:0.65rem;"></i>Fee (info)
                         </th>
                         <th class="px-2 py-2 text-left font-mono text-[9px] uppercase tracking-[0.12em] text-ink/50">
                             <i class="bi bi-pencil-square me-1 text-ink/25" style="font-size:0.65rem;"></i>Instruksi
@@ -240,6 +236,7 @@
                                         onfocus="this.style.borderColor='#aaa';this.style.boxShadow='0 0 0 2px rgba(0,0,0,0.05)'" onblur="this.style.borderColor='#f5f5f5';this.style.boxShadow='none'">
                                     <option value="bank_transfer" @selected($method->type === 'bank_transfer')>Bank Transfer</option>
                                     <option value="qris" @selected($method->type === 'qris')>QR Code</option>
+                                    <option value="e_wallet" @selected($method->type === 'e_wallet')>E-Wallet</option>
                                 </select>
                             </td>
 
@@ -281,15 +278,8 @@
                                 @endif
                             </td>
 
-                            {{-- Fee --}}
-                            <td class="px-2 py-3">
-                                <input type="text" value="{{ (int) $method->fee }}" data-field="fee" data-orig="{{ (int) $method->fee }}"
-                                       inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"
-                                       class="w-full px-2.5 py-1.5 text-sm text-ink"
-                                       style="border:2px solid #f5f5f5;background:#fff;border-radius:6px;outline:none;transition:border-color .15s,box-shadow .15s;"
-                                       onmouseover="this.style.borderColor='#e0e0e0'" onmouseout="this.style.borderColor='#f5f5f5'"
-                                       onfocus="this.style.borderColor='#aaa';this.style.boxShadow='0 0 0 2px rgba(0,0,0,0.05)'" onblur="this.style.borderColor='#f5f5f5';this.style.boxShadow='none'">
-                            </td>
+                            {{-- Fee: tidak dipakai logika (fee QRIS diatur di Pengaturan) --}}
+                            <td class="px-2 py-3 text-center text-sm text-ink/35">—</td>
 
                             {{-- Instruksi --}}
                             <td class="px-2 py-3">
@@ -533,7 +523,6 @@
                     form.append('code', item.fields.code || '');
                     form.append('name', item.fields.name || '');
                     form.append('type', item.fields.type || 'bank_transfer');
-                    form.append('fee', item.fields.fee || '0');
                     form.append('bank_name', item.fields.bank_name || '');
                     form.append('account_number', item.fields.account_number || '');
                     form.append('account_name', item.fields.account_name || '');

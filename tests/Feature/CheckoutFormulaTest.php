@@ -51,8 +51,15 @@ test('contoh 2 prd 20.6 — dp shopee pelunasan 25 persen', function () {
         ->and($result['estimasi_co_marketplace'])->toEqual(125000.0);
 });
 
-test('fee qris hanya di atas threshold 500 ribu', function () {
+test('fee qris hanya jika tagihan lebih dari 500 ribu (strict)', function () {
     $pas = checkoutService()->calculateCheckoutTotal(
+        [['final_price_bersih' => 500001, 'qty' => 1]],
+        0,
+        'fp',
+        'toco',
+        'qris'
+    );
+    $tepat = checkoutService()->calculateCheckoutTotal(
         [['final_price_bersih' => 500000, 'qty' => 1]],
         0,
         'fp',
@@ -67,32 +74,44 @@ test('fee qris hanya di atas threshold 500 ribu', function () {
         'qris'
     );
     $nonQris = checkoutService()->calculateCheckoutTotal(
-        [['final_price_bersih' => 500000, 'qty' => 1]],
+        [['final_price_bersih' => 500001, 'qty' => 1]],
         0,
         'fp',
         'toco',
         'bca'
     );
+    $shopeePay = checkoutService()->calculateCheckoutTotal(
+        [['final_price_bersih' => 500001, 'qty' => 1]],
+        0,
+        'fp',
+        'toco',
+        'shopeepay'
+    );
 
-    // 0,03% × 500.000 = 150
+    // 0,03% x 500.001 = 150 (dibulatkan 2 desimal)
     expect($pas['fee_qris'])->toEqual(150.0)
-        ->and($pas['tagihan_web'])->toEqual(500150.0)
+        ->and($pas['tagihan_web'])->toEqual(500151.0)
+        // Tepat 500.000 = fee 0 (aturan: HARUS lebih dari 500.000)
+        ->and($tepat['fee_qris'])->toEqual(0.0)
+        ->and($tepat['tagihan_web'])->toEqual(500000.0)
         ->and($bawah['fee_qris'])->toEqual(0.0)
-        ->and($nonQris['fee_qris'])->toEqual(0.0);
+        ->and($nonQris['fee_qris'])->toEqual(0.0)
+        // ShopeePay = e-wallet, tidak kena fee QRIS.
+        ->and($shopeePay['fee_qris'])->toEqual(0.0);
 });
 
-test('fee qris juga berlaku untuk dp', function () {
+test('fee qris juga berlaku untuk dp di atas threshold', function () {
     $result = checkoutService()->calculateCheckoutTotal(
-        [['final_price_bersih' => 1000000, 'qty' => 1]],
+        [['final_price_bersih' => 1200000, 'qty' => 1]],
         0,
         'dp',
         'toco',
         'qris'
     );
 
-    // PRD 21: fee dari nominal web DP 500.000 (>= threshold) = 150
-    expect($result['fee_qris'])->toEqual(150.0)
-        ->and($result['tagihan_web'])->toEqual(500150.0);
+    // DP 50% = 600.000 > threshold -> 0,03% x 600.000 = 180
+    expect($result['fee_qris'])->toEqual(180.0)
+        ->and($result['tagihan_web'])->toEqual(600180.0);
 });
 
 test('fee marketplace fp toco rp 1 dan shopee rp 109', function () {

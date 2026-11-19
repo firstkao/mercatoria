@@ -33,8 +33,8 @@ class PaymentMethodSeeder extends Seeder
             [
                 'code' => PaymentMethod::CODE_SHOPEEPAY,
                 'name' => 'ShopeePay',
-                'type' => 'qris',
-                'fee' => 1000,
+                'type' => 'e_wallet',
+                'fee' => 0,
                 'qr_image_path' => null,
                 'instructions' => 'Scan QR ShopeePay di bawah ini untuk bayar.',
                 'is_active' => true,

@@ -63,3 +63,26 @@ test('non-admin ditolak 403 kelola metode bayar', function () {
 
     expect(PaymentMethod::whereKey($method->id)->exists())->toBeTrue();
 });
+
+test('seeder menetapkan tipe metode bayar sesuai aturan', function () {
+    $this->seed(Database\Seeders\PaymentMethodSeeder::class);
+
+    expect(PaymentMethod::where('code', 'bca')->value('type'))->toBe('bank_transfer')
+        ->and(PaymentMethod::where('code', 'qris')->value('type'))->toBe('qris')
+        // ShopeePay = e-wallet (visual QR), bukan QRIS.
+        ->and(PaymentMethod::where('code', 'shopeepay')->value('type'))->toBe('e_wallet')
+        ->and((float) PaymentMethod::where('code', 'shopeepay')->value('fee'))->toBe(0.0);
+});
+
+test('admin dapat menyimpan metode bayar bertipe e_wallet', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->post('/office/payment-methods', [
+        'code' => 'gopay',
+        'name' => 'GoPay',
+        'type' => 'e_wallet',
+        'is_active' => 1,
+    ])->assertRedirect();
+
+    expect(PaymentMethod::where('code', 'gopay')->value('type'))->toBe('e_wallet');
+});

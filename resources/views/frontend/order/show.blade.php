@@ -151,7 +151,7 @@
                     </div>
                 @endif
                 <div class="od-sum-row is-main"><dt>Total Harga Barang</dt><dd>{{ format_rp($order->total) }}</dd></div>
-                @if (($paymentMethod->type ?? '') === 'qris')
+                @if (($paymentMethod->type ?? '') === 'qris' && (float) $order->fee_qris > 0)
                     <div class="od-sum-row"><dt>Fee QRIS</dt><dd>{{ format_rp($order->fee_qris) }}</dd></div>
                 @endif
                 <div class="od-sum-row is-total"><dt>Bayar di Web</dt><dd>{{ format_rp($order->tagihan_web) }}</dd></div>

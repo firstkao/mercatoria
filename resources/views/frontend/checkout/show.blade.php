@@ -497,7 +497,7 @@
 
                     // QRIS fee
                     const nominalTagihan = scheme === 'dp' ? totalBarang * CONFIG.dpPercent : totalBarang;
-                    const feeQris = (method === 'qris' && nominalTagihan >= CONFIG.qrisThreshold)
+                    const feeQris = (method === 'qris' && nominalTagihan > CONFIG.qrisThreshold)
                         ? Math.round(nominalTagihan * CONFIG.qrisRate)
                         : 0;
 

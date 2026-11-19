@@ -117,7 +117,9 @@
                 <td class="r">- {{ format_rp($order->discount_amount) }}</td>
             </tr>
         @endif
-        <tr class="muted"><td>Fee QRIS</td><td class="r">{{ format_rp($order->fee_qris) }}</td></tr>
+        @if ((float) $order->fee_qris > 0)
+            <tr class="muted"><td>Fee QRIS</td><td class="r">{{ format_rp($order->fee_qris) }}</td></tr>
+        @endif
         <tr class="grand"><td>Total</td><td class="r">{{ format_rp($order->total) }}</td></tr>
         <tr class="grand"><td>Tagihan Web</td><td class="r">{{ format_rp($order->tagihan_web) }}</td></tr>
     </table>
