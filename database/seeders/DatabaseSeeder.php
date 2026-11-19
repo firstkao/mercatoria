@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             MerchCategorySeeder::class,
             PaymentMethodSeeder::class,
             DeveloperSeeder::class,
+            GameSeeder::class,
             TagSeeder::class,
             EmailTemplateSeeder::class,
             PageSeeder::class,
