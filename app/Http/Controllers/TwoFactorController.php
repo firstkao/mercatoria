@@ -13,9 +13,11 @@ use Illuminate\View\View;
 
 class TwoFactorController extends Controller
 {
-    public function show(Request $request): View
+    public function show(Request $request): View|RedirectResponse
     {
-        abort_unless($request->session()->has('admin_2fa_id'), 403);
+        if (! $request->session()->has('admin_2fa_id')) {
+            return redirect()->route('login')->withErrors(['email' => 'Sesi habis, silakan login ulang.']);
+        }
 
         return view('two-factor.verify', [
             'otpExpiresAt' => Cache::get('admin_otp_expires_at:'.(int) $request->session()->get('admin_2fa_id')),
@@ -32,7 +34,15 @@ class TwoFactorController extends Controller
         $user = User::find($userId);
         $expected = Cache::get('admin_otp:'.$userId);
 
-        if (! $user || ! $user->isAdmin() || $expected === null || ! hash_equals((string) $expected, (string) $request->input('code'))) {
+        if (! $user || ! $user->isAdmin()) {
+            return redirect()->route('login')->withErrors(['email' => 'Sesi habis, silakan login ulang.']);
+        }
+
+        if ($expected === null) {
+            return back()->withErrors(['code' => 'Kode OTP sudah kedaluwarsa, silakan minta kode baru.']);
+        }
+
+        if (! hash_equals((string) $expected, (string) $request->input('code'))) {
             // Batasi tebakan per OTP: 5 salah = OTP dihanguskan, admin harus login ulang.
             $attemptsKey = 'admin_otp_attempts:'.$userId;
             Cache::add($attemptsKey, 0, 300);
@@ -40,9 +50,12 @@ class TwoFactorController extends Controller
             if (Cache::increment($attemptsKey) >= 5) {
                 Cache::forget('admin_otp:'.$userId);
                 Cache::forget($attemptsKey);
+                Cache::forget('admin_otp_expires_at:'.$userId);
+
+                return back()->withErrors(['code' => 'Terlalu banyak kode salah. Silakan minta kode OTP baru.']);
             }
 
-            return back()->withErrors(['code' => 'Kode OTP salah atau kedaluwarsa.']);
+            return back()->withErrors(['code' => 'Kode OTP salah.']);
         }
 
         Cache::forget('admin_otp:'.$userId);
@@ -56,6 +69,24 @@ class TwoFactorController extends Controller
         AuthLog::record(AuthLog::ACTION_LOGIN_SUCCESS, $user->email, $user->id, '2FA OTP terverifikasi');
 
         return redirect('/office');
+    }
+
+    /**
+     * Kirim ulang OTP selama sesi 2FA masih sah — manual, tidak auto-send,
+     * supaya refresh halaman tidak membanjiri email admin.
+     */
+    public function resend(Request $request): RedirectResponse
+    {
+        $userId = (int) $request->session()->get('admin_2fa_id');
+        $user = User::find($userId);
+
+        if (! $user || ! $user->isAdmin()) {
+            return redirect()->route('login')->withErrors(['email' => 'Sesi habis, silakan login ulang.']);
+        }
+
+        self::issue($user);
+
+        return redirect()->route('2fa.verify')->with('status', 'Kode OTP baru telah dikirim ke email Anda.');
     }
 
     /**

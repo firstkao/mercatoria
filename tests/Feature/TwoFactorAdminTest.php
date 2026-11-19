@@ -108,6 +108,35 @@ test('countdown otp memakai otpExpiresAt di halaman', function () {
     expect($html)->toContain((string) Carbon::parse($expiresAt)->getTimestampMs());
 });
 
+test('admin bisa minta kirim ulang OTP', function () {
+    Notification::fake();
+    $admin = User::factory()->admin()->create();
+
+    $this->withSession(['admin_2fa_id' => $admin->id])
+        ->post('/2fa/resend')
+        ->assertRedirect('/2fa/verify')
+        ->assertSessionHas('status');
+
+    Notification::assertSentTo($admin, AdminOtpNotification::class);
+
+    expect(cache()->get('admin_otp:'.$admin->id))->not->toBeNull();
+
+    $this->get('/2fa/verify')
+        ->assertOk()
+        ->assertSee('Kirim Ulang OTP')
+        ->assertSee(route('2fa.resend'), false);
+});
+
+test('resend OTP tanpa sesi 2FA diarahkan login ulang', function () {
+    Notification::fake();
+
+    $this->post('/2fa/resend')
+        ->assertRedirect('/login')
+        ->assertSessionHasErrors('email');
+
+    Notification::assertNothingSent();
+});
+
 test('OTP dihanguskan setelah 5 tebakan salah', function () {
     $admin = User::factory()->admin()->create();
     Notification::fake();

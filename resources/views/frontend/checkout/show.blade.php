@@ -30,7 +30,8 @@
         .ck-notice { display: flex; align-items: flex-start; gap: 17px; margin-top: 24px; padding: 16px 23px; border-top: 3px solid #26222f; background: #f7f6f7; font-size: 15px; line-height: 22px; color: #26222f; }
         .ck-notice svg { flex: none; margin-top: 3px; }
         .ck-notice a { color: #02a1ea; }
-        .ck-notice a:hover { text-decoration: underline; }
+        .ck-notice a:hover, .ck-notice .ck-resend:hover { text-decoration: underline; }
+        .ck-notice .ck-resend { padding: 0; border: 0; background: none; color: #02a1ea; font: inherit; cursor: pointer; }
         .ck-notice ul { margin: 0; padding: 0; list-style: none; }
         .ck-notice.is-error { border-top-color: #e53935; background: #fff5f5; color: #c62828; }
 
@@ -153,7 +154,7 @@
                 <span>
                     @if ($needsVerify)
                         Email kamu belum diverifikasi. Verifikasi dulu agar pesananmu bisa diproses.
-                        <a href="{{ route('verification.notice') }}">Kirim ulang link verifikasi</a>
+                        <form method="POST" action="{{ route('verification.resend') }}" style="display:inline">@csrf<button type="submit" class="ck-resend">Kirim ulang link verifikasi</button></form>
                     @endif
                     @if ($needsVerify && $needsDob)
                         <br>

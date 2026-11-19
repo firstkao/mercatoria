@@ -72,6 +72,29 @@ test('halaman notice verifikasi tampil untuk user belum verifikasi', function ()
         ->assertOk();
 });
 
+test('halaman notice verifikasi menampilkan tombol kirim ulang', function () {
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($user)
+        ->get('/email/verify')
+        ->assertOk()
+        ->assertSee('Kirim Ulang Link Verifikasi')
+        ->assertSee(route('verification.resend'), false)
+        ->assertSee($user->email);
+});
+
+test('halaman notice menampilkan pesan error saat link verifikasi kedaluwarsa', function () {
+    $user = User::factory()->unverified()->create();
+    $expired = URL::temporarySignedRoute('verification.verify', now()->subMinute(), ['id' => $user->id, 'hash' => sha1($user->email)]);
+
+    $this->actingAs($user)->get($expired)->assertRedirect(route('verification.notice'));
+
+    $this->actingAs($user)
+        ->get(route('verification.notice'))
+        ->assertOk()
+        ->assertSee('Link verifikasi sudah kedaluwarsa');
+});
+
 test('customer yang verifikasi ulang setelah ganti email tidak diturunkan ke crush', function () {
     $user = User::factory()->unverified()->create(['role' => User::ROLE_CUSTOMER]);
 

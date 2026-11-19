@@ -19,6 +19,16 @@
                 Berlaku: <span id="otp-countdown" style="font-weight:700;color:#000">05:00</span>
             </p>
 
+            @if (session('status'))
+                <p class="au-note" style="margin-top:14px;display:block">{{ session('status') }}</p>
+            @endif
+
+            @php($otpExpired = ! $otpExpiresAt || \Illuminate\Support\Carbon::parse($otpExpiresAt)->isPast())
+
+            <p id="otp-expired" class="au-err" style="margin-top:12px;{{ $otpExpired ? '' : 'display:none' }}">
+                Kode OTP sudah expired. Minta kode baru lewat tombol di bawah.
+            </p>
+
             <div class="au-hr"></div>
 
             <form method="POST" action="{{ route('2fa.verify.store') }}" class="au-form">
@@ -31,7 +41,12 @@
                     @error('code')<p class="au-err">{{ $message }}</p>@enderror
                 </div>
 
-                <button type="submit" class="au-btn">Verifikasi</button>
+                <button type="submit" id="otp-submit" class="au-btn" @disabled($otpExpired)>Verifikasi</button>
+            </form>
+
+            <form method="POST" action="{{ route('2fa.resend') }}" style="margin-top:12px">
+                @csrf
+                <button type="submit" class="au-btn is-ghost" style="height:42px;line-height:40px;font-size:12px">Kirim Ulang OTP</button>
             </form>
         </div>
     </div>
@@ -40,20 +55,41 @@
         (function () {
             var el = document.getElementById('otp-countdown');
             if (!el) return;
-            @isset($otpExpiresAt)
-                var remaining = Math.max(0, Math.floor(({{ \Illuminate\Support\Carbon::parse($otpExpiresAt)->getTimestampMs() }} - Date.now()) / 1000));
-            @else
-                var remaining = 5 * 60;
-            @endisset
+
+            var expiresMs = {{ $otpExpiresAt ? \Illuminate\Support\Carbon::parse($otpExpiresAt)->getTimestampMs() : 0 }};
+            var remaining = expiresMs > 0 ? Math.max(0, Math.floor((expiresMs - Date.now()) / 1000)) : 0;
+
             function render() {
                 var m = Math.floor(remaining / 60);
                 var s = remaining % 60;
                 el.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
             }
+
+            function markExpired() {
+                el.textContent = '00:00';
+                var note = document.getElementById('otp-expired');
+                if (note) note.style.display = 'block';
+                var submit = document.getElementById('otp-submit');
+                if (submit) {
+                    submit.disabled = true;
+                    submit.style.opacity = '.45';
+                    submit.style.cursor = 'not-allowed';
+                }
+            }
+
+            if (remaining <= 0) {
+                markExpired();
+                return;
+            }
+
             render();
             var t = setInterval(function () {
-                if (remaining <= 0) { clearInterval(t); el.textContent = '00:00'; return; }
                 remaining -= 1;
+                if (remaining <= 0) {
+                    clearInterval(t);
+                    markExpired();
+                    return;
+                }
                 render();
             }, 1000);
         })();
