@@ -462,6 +462,48 @@ test('semua item terminal menjadikan status global terminal', function () {
     expect(Order::where('user_id', $customer->id)->firstOrFail()->status)->toBeIn(['dana_dikembalikan', 'pembayaran_gagal']);
 });
 
+test('inject order mencatat refund qty per item lewat modul refund', function () {
+    $admin = User::factory()->admin()->create();
+    $customer = User::factory()->create();
+    [$product] = injectFixture();
+
+    $this->actingAs($admin)->post('/office/orders/inject', [
+        'user_id' => $customer->id,
+        'status' => 'selesai',
+        'items' => [
+            ['product_id' => $product->id, 'qty' => 3, 'price' => 100000, 'refunded_qty' => 1],
+        ],
+    ])->assertRedirect();
+
+    $order = Order::where('user_id', $customer->id)->firstOrFail();
+    $item = $order->items()->firstOrFail();
+    $refund = \App\Models\Refund::where('order_id', $order->id)->firstOrFail();
+
+    // Qty 3, 1 direfund → subtotal & total ikut turun ke 2 x 100.000.
+    expect($item->refunded_qty)->toBe(1)
+        ->and((float) $order->subtotal)->toBe(200000.0)
+        ->and((float) $order->total)->toBe(200000.0)
+        ->and($refund->status)->toBe(\App\Models\Refund::STATUS_COMPLETED)
+        ->and($refund->type)->toBe(\App\Models\Refund::TYPE_PARTIAL)
+        ->and((float) $refund->amount)->toBe(100000.0);
+});
+
+test('inject menolak refund qty melebihi qty item', function () {
+    $admin = User::factory()->admin()->create();
+    $customer = User::factory()->create();
+    [$product] = injectFixture();
+
+    $this->actingAs($admin)->post('/office/orders/inject', [
+        'user_id' => $customer->id,
+        'status' => 'selesai',
+        'items' => [
+            ['product_id' => $product->id, 'qty' => 1, 'price' => 10000, 'refunded_qty' => 2],
+        ],
+    ])->assertSessionHasErrors('items.0.refunded_qty');
+
+    expect(Order::count())->toBe(0);
+});
+
 test('status item yang tidak dikenal ditolak', function () {
     $admin = User::factory()->admin()->create();
     $customer = User::factory()->create();

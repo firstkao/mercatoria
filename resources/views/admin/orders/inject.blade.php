@@ -124,22 +124,22 @@
                         <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px;">
                             <thead>
                                 <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
-                                    <th class="ord-th" style="width:38%;">Produk</th>
-                                    <th class="ord-th" style="width:20%;">Status Item</th>
-                                    <th class="ord-th" style="width:14%; text-align:right;">Harga</th>
-                                    <th class="ord-th" style="width:8%; text-align:right; padding:10px 6px;">Qty</th>
-                                    <th class="ord-th" style="width:14%; text-align:right;">Total</th>
-                                    <th class="ord-th" style="width:6%; text-align:center; padding:10px 4px;">Aksi</th>
+                                    <th class="ord-th" style="width:32%;">Produk</th>
+                                    <th class="ord-th" style="width:16%;">Status Item</th>
+                                    <th class="ord-th" style="width:13%; text-align:right;">Harga Jual (Rp)</th>
+                                    <th class="ord-th" style="width:7%; text-align:right; padding:10px 6px;">Qty</th>
+                                    <th class="ord-th" style="width:10%; text-align:right; padding:10px 6px;">Refund Qty</th>
+                                    <th class="ord-th" style="width:13%; text-align:right;">Total</th>
+                                    <th class="ord-th" style="width:9%; text-align:center; padding:10px 4px;">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="inject-rows"></tbody>
                         </table>
                     </div>
-                </x-admin.card>
 
-                {{-- Ringkasan Biaya --}}
-                <x-admin.card title="Ringkasan Biaya">
-                    <table class="ord-totals">
+                    {{-- Ringkasan Biaya (menyatu di kartu Item, ala WooCommerce) --}}
+                    <div style="margin-top:16px; border-top:1px solid #F3F4F6; padding-top:12px;">
+                        <table class="ord-totals">
                             <tr>
                                 <td class="label">Subtotal</td>
                                 <td class="val" id="inject-subtotal">Rp 0</td>
@@ -172,6 +172,10 @@
                                 <td class="label">Total</td>
                                 <td class="val" id="inject-total">Rp 0</td>
                             </tr>
+                            <tr id="inject-refund-hint-row" style="display:none;">
+                                <td class="label" style="color:#B45309;">Setelah Refund Qty</td>
+                                <td class="val" style="color:#B45309;" id="inject-total-after-refund">Rp 0</td>
+                            </tr>
                             <tr>
                                 <td class="label" style="padding-top:10px;"><label for="inject-refund">Dana Dikembalikan (Refund)</label></td>
                                 <td class="val" style="padding-top:10px;">
@@ -180,7 +184,8 @@
                                     <div style="font-size:11px; font-weight:400; color:#9CA3AF; margin-top:2px;">Isi hanya jika ada kelebihan bayar.</div>
                                 </td>
                             </tr>
-                    </table>
+                        </table>
+                    </div>
                 </x-admin.card>
             </x-slot:left>
 
@@ -255,6 +260,9 @@
         </td>
         <td class="ord-td" style="text-align:right; padding:10px 6px;">
             <input type="number" min="1" step="1" value="1" data-row-qty class="ord-inp ord-num" style="max-width:65px;" disabled>
+        </td>
+        <td class="ord-td" style="text-align:right; padding:10px 6px;">
+            <input type="number" min="0" step="1" value="0" data-row-refunded class="ord-inp ord-num" style="max-width:65px;" disabled>
         </td>
         <td class="ord-td" style="text-align:right; vertical-align:middle;">
             <span data-row-total style="font-size:13px; font-weight:600; color:#111827;">Rp 0</span>
@@ -429,6 +437,7 @@
             status: row.querySelector('[data-row-status]'),
             price: row.querySelector('[data-row-price]'),
             qty: row.querySelector('[data-row-qty]'),
+            refunded: row.querySelector('[data-row-refunded]'),
             total: row.querySelector('[data-row-total]')
         };
     }
@@ -443,10 +452,22 @@
 
     function recalc() {
         var subtotal = 0;
+        var refundedSubtotal = 0;
+        var hasRefund = false;
+
         rowsEl.querySelectorAll('[data-inject-row]').forEach(function (row) {
             var p = parts(row);
             if (!p.product.value) { rowTotal(row); return; }
-            subtotal += rowTotal(row);
+            var line = rowTotal(row);
+            subtotal += line;
+
+            var qty = parseInt(p.qty.value, 10) || 0;
+            var refunded = parseInt(p.refunded.value, 10) || 0;
+            if (refunded > qty) { refunded = qty; p.refunded.value = refunded; }
+            if (refunded < 0) { refunded = 0; p.refunded.value = 0; }
+            if (refunded > 0) { hasRefund = true; }
+
+            refundedSubtotal += (parseFloat(p.price.value) || 0) * (qty - refunded);
         });
         var manual = parseFloat(discountEl.value) || 0;
 
@@ -462,6 +483,18 @@
         if (discount > subtotal) discount = subtotal;
         subtotalEl.textContent = money(subtotal);
         totalEl.textContent = money(subtotal - discount);
+
+        var hintRow = document.getElementById('inject-refund-hint-row');
+        var hintEl = document.getElementById('inject-total-after-refund');
+
+        if (hintRow && hintEl) {
+            if (hasRefund) {
+                hintRow.style.display = '';
+                hintEl.textContent = money(Math.max(0, refundedSubtotal - discount));
+            } else {
+                hintRow.style.display = 'none';
+            }
+        }
     }
 
     function setItemFieldsEnabled(row, on) {
@@ -469,6 +502,7 @@
         p.status.disabled = !on;
         p.price.disabled = !on;
         p.qty.disabled = !on;
+        p.refunded.disabled = !on;
     }
 
     function renderVariants(row, product) {
@@ -595,6 +629,7 @@
         p.search.addEventListener('focus', function () { searchProducts(row, this.value); });
         p.price.addEventListener('input', recalc);
         p.qty.addEventListener('input', recalc);
+        p.refunded.addEventListener('input', recalc);
 
         row.querySelector('[data-row-change]').addEventListener('click', function () { resetProduct(row); });
         row.querySelector('[data-row-del]').addEventListener('click', function () {
@@ -616,6 +651,7 @@
         node.querySelector('[data-row-status]').name = 'items[' + idx + '][status]';
         node.querySelector('[data-row-price]').name = 'items[' + idx + '][price]';
         node.querySelector('[data-row-qty]').name = 'items[' + idx + '][qty]';
+        node.querySelector('[data-row-refunded]').name = 'items[' + idx + '][refunded_qty]';
 
         rowsEl.appendChild(node);
         wireRow(node);

@@ -72,8 +72,17 @@
                             <input type="text" readonly class="ord-inp" value="{{ $order->created_at->format('d M Y, H:i') }}" style="background:#F9FAFB; color:#6B7280; cursor:not-allowed;">
                         </div>
                         <div class="ord-field">
-                            <label class="ord-label">Status Saat Ini</label>
-                            <input type="text" readonly class="ord-inp" value="{{ order_status_label($order->status) }}" style="background:#F9FAFB; color:#6B7280; cursor:not-allowed;">
+                            <label class="ord-label" for="order-status">Status Order</label>
+                            <form method="POST" action="{{ route('office.orders.status', $order->no_order) }}" style="display:flex; flex-direction:column; gap:8px;">
+                                @csrf @method('PATCH')
+                                <select name="status" id="order-status" class="ord-inp" style="height:38px;">
+                                    @foreach (['menunggu_pembayaran', 'ditahan', 'pembayaran_diterima', 'sedang_diproses', 'sampai_wh_china', 'dikirim_ke_indonesia', 'bea_cukai', 'sampai_wh_indonesia', 'menunggu_pelunasan_pengambilan', 'sedang_dikemas', 'selesai', 'pembayaran_gagal', 'dana_dikembalikan', 'hangus', 'hangus_permanen', 'menunggu_denda'] as $status)
+                                        <option value="{{ $status }}" @selected($order->status === $status)>{{ order_status_label($status) }}</option>
+                                    @endforeach
+                                </select>
+                                <input type="text" name="note" placeholder="Alasan perubahan (opsional)" maxlength="255" class="ord-inp" style="height:36px;">
+                                <button type="submit" style="border-radius:8px; background:#4F46E5; padding:8px 12px; font-size:12px; font-weight:600; color:#FFFFFF; border:none; cursor:pointer;">Simpan Status</button>
+                            </form>
                         </div>
                         <div class="ord-field">
                             <label class="ord-label">Customer</label>
@@ -112,6 +121,7 @@
                             <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
                                 <th class="ord-th">Item</th>
                                 <th class="ord-th">Qty</th>
+                                <th class="ord-th" style="text-align:right;">Refund Qty</th>
                                 <th class="ord-th">Harga</th>
                                 <th class="ord-th" style="text-align:right;">Subtotal</th>
                             </tr>
@@ -129,11 +139,12 @@
                                         @endif
                                     </td>
                                     <td class="ord-td" style="color:#374151;">{{ $item->snapshot->qty }}</td>
+                                    <td class="ord-td" style="text-align:right; color:#B45309; font-weight:600;">{{ $item->refunded_qty ?: '—' }}</td>
                                     <td class="ord-td" style="color:#374151;">{{ format_rp($item->snapshot->final_price) }}</td>
                                     <td class="ord-td" style="text-align:right; font-weight:600; color:#111827;">{{ format_rp($item->snapshot->subtotal) }}</td>
                                 </tr>
                                 <tr>
-                                    <td colspan="4" style="padding:0 12px 12px 12px;">
+                                    <td colspan="5" style="padding:0 12px 12px 12px;">
                                         <details style="border-radius:8px; border:1px solid #E5E7EB; background:#F9FAFB;">
                                             <summary style="cursor:pointer; padding:6px 12px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; color:#6B7280;">
                                                 Detail Ongkir &amp; Harga
@@ -239,22 +250,10 @@
              ========================================================== --}}
         <x-slot:right>
 
-            {{-- A. Ubah Status Order --}}
-            <x-admin.card title="Ubah Status Order">
-                <form method="POST" action="{{ route('office.orders.status', $order->no_order) }}" style="display:flex; flex-direction:column; gap:12px;">
-                    @csrf @method('PATCH')
-                    <select name="status" class="ord-inp" style="height:40px;">
-                        @foreach (['menunggu_pembayaran', 'ditahan', 'pembayaran_diterima', 'sedang_diproses', 'sampai_wh_china', 'dikirim_ke_indonesia', 'bea_cukai', 'sampai_wh_indonesia', 'menunggu_pelunasan_pengambilan', 'sedang_dikemas', 'selesai', 'pembayaran_gagal', 'dana_dikembalikan', 'hangus', 'hangus_permanen', 'menunggu_denda'] as $status)
-                            <option value="{{ $status }}" @selected($order->status === $status)>{{ order_status_label($status) }}</option>
-                        @endforeach
-                    </select>
-                    <input type="text" name="note" placeholder="Alasan perubahan (opsional)" maxlength="255" class="ord-inp" style="height:40px;">
-                    <button type="submit" style="width:100%; border-radius:8px; background:#4F46E5; padding:10px 16px; font-size:13px; font-weight:600; color:#FFFFFF; border:none; cursor:pointer;">Simpan Status</button>
-                </form>
-
+            {{-- A. Aksi Order --}}
+            <x-admin.card title="Aksi Order">
                 <form method="POST" action="{{ route('office.orders.destroy', $order->no_order) }}"
-                      onsubmit="return confirm('Hapus pesanan {{ $order->no_order }} permanen? Tindakan ini tidak bisa dibatalkan.')"
-                      style="margin-top:14px; padding-top:14px; border-top:1px solid #F3F4F6;">
+                      onsubmit="return confirm('Hapus pesanan {{ $order->no_order }} permanen? Tindakan ini tidak bisa dibatalkan.')">
                     @csrf @method('DELETE')
                     <button type="submit" style="width:100%; border-radius:8px; border:1px solid #FCA5A5; background:#FEF2F2; padding:9px 16px; font-size:13px; font-weight:600; color:#DC2626; cursor:pointer;">
                         Hapus Pesanan

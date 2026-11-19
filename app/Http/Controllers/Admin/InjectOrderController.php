@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Models\UserVoucher;
 use App\Services\Order\ShippingCalculatorService;
 use App\Services\Order\SnapshotImageService;
+use App\Services\Payment\RefundService;
 use App\Services\User\CoinWalletService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -104,7 +105,16 @@ class InjectOrderController extends Controller
             'items.*.qty' => ['required', 'integer', 'min:1', 'max:999'],
             'items.*.price' => ['required', 'numeric', 'min:0'],
             'items.*.status' => ['nullable', 'string', Rule::in(array_map(fn ($s) => $s->value, OrderStatus::cases()))],
+            'items.*.refunded_qty' => ['nullable', 'integer', 'min:0'],
         ]);
+
+        foreach ($data['items'] as $index => $item) {
+            if ((int) ($item['refunded_qty'] ?? 0) > (int) $item['qty']) {
+                throw ValidationException::withMessages([
+                    "items.{$index}.refunded_qty" => 'Refund qty tidak boleh melebihi qty item.',
+                ]);
+            }
+        }
 
         // PRD 18: status global mengikuti status item yang paling awal.
         $itemStatuses = array_map(fn (array $item) => $item['status'] ?? null, $data['items']);
@@ -115,8 +125,9 @@ class InjectOrderController extends Controller
 
         $user = User::findOrFail($data['user_id']);
         $adminId = $request->user()->id;
+        $admin = $request->user();
 
-        $order = DB::transaction(function () use ($data, $user, $adminId) {
+        $order = DB::transaction(function () use ($data, $user, $adminId, $admin) {
             $subtotal = 0.0;
 
             foreach ($data['items'] as $item) {
@@ -214,6 +225,7 @@ class InjectOrderController extends Controller
             }
 
             $snapshotImages = app(SnapshotImageService::class);
+            $refundRows = [];
 
             foreach ($data['items'] as $item) {
                 $product = Product::with('variants')->findOrFail($item['product_id']);
@@ -253,6 +265,16 @@ class InjectOrderController extends Controller
                     'ongkir_total_idr' => 0,
                     'snapshot_at' => now(),
                 ]);
+
+                // Refund qty per item dicatat lewat RefundService supaya muncul di modul refund
+                // dan total pesanan ikut menyesuaikan (bukan menulis refunded_qty langsung).
+                if ((int) ($item['refunded_qty'] ?? 0) > 0) {
+                    $refundRows[$orderItem->id] = (int) $item['refunded_qty'];
+                }
+            }
+
+            if ($refundRows !== []) {
+                app(RefundService::class)->refundItems($order, $refundRows, 'Refund qty (inject order lama)', $admin);
             }
 
             $refundAmount = (float) ($data['refund_amount'] ?? 0);
