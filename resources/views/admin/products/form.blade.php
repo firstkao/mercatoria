@@ -9,7 +9,6 @@
     $currentType = old('type', $product->type ?: 'single');
     $isSplitBox = $product->exists && $product->is_split_box;
     $currentStatus = old('status', $product->exists ? ($product->status ?: ($product->is_active ? 'published' : 'draft')) : 'draft');
-    $isPublished = $currentStatus === 'published';
     $attrCount = $product->exists ? $product->attributes->count() : 0;
     $hasSplitBoxAttr = $product->exists && $product->attributes->contains(fn ($a) => in_array(strtolower(trim($a->name)), ['random', 'set']));
     $weightRequired = (int) setting('default_weight_gram', 0) <= 0;
@@ -34,45 +33,13 @@
         <input type="hidden" name="is_split_box" value="{{ old('is_split_box', $product->exists ? ($product->is_split_box ? 1 : 0) : 0) }}">
 
         {{-- Header --}}
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
-            <div>
-                <h1 style="margin:0; font-size:24px; font-weight:700; color:#111827;">
-                    {{ $product->exists ? 'Edit Produk' : 'Tambah Produk' }}
-                </h1>
-                <p style="margin:4px 0 0; font-size:14px; color:#6B7280;">
-                    {{ $product->exists ? 'Perbarui informasi produk' : 'Isi data produk baru' }}
-                </p>
-            </div>
-            <input type="hidden" name="status" id="input-status" value="{{ $currentStatus }}">
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                @if ($product->exists && \Illuminate\Support\Facades\Route::has('office.products.preview'))
-                    <a href="{{ route('office.products.preview', $product) }}" target="_blank"
-                       style="border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:500; text-decoration:none;">
-                        Preview
-                    </a>
-                @endif
-                <button type="submit" onclick="document.getElementById('input-status').value='draft'"
-                        style="border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:500; cursor:pointer;">
-                    Simpan Draft
-                </button>
-                <button type="submit" onclick="document.getElementById('input-status').value='published'"
-                        style="background:#4F46E5; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
-                    {{ $isPublished ? 'Perbarui' : 'Terbitkan' }}
-                </button>
-                <button type="submit" form="form-duplicate"
-                        title="{{ $product->exists ? 'Salin produk ini' : 'Simpan produk terlebih dahulu' }}"
-                        @disabled(! $product->exists)
-                        style="display:inline-flex; align-items:center; gap:6px; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 14px; border-radius:8px; font-size:14px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
-                    <i class="bi bi-files"></i> Salin
-                </button>
-                <button type="button"
-                        title="{{ $product->exists ? 'Hapus produk ini' : 'Simpan produk terlebih dahulu' }}"
-                        @disabled(! $product->exists)
-                        onclick="if(confirm('Hapus permanen produk ini?')) document.getElementById('form-delete').submit()"
-                        style="display:inline-flex; align-items:center; gap:6px; border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; padding:8px 14px; border-radius:8px; font-size:14px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
-                    <i class="bi bi-trash"></i> Hapus
-                </button>
-            </div>
+        <div style="margin-bottom:24px;">
+            <h1 style="margin:0; font-size:24px; font-weight:700; color:#111827;">
+                {{ $product->exists ? 'Edit Produk' : 'Tambah Produk' }}
+            </h1>
+            <p style="margin:4px 0 0; font-size:14px; color:#6B7280;">
+                {{ $product->exists ? 'Perbarui informasi produk' : 'Isi data produk baru' }}
+            </p>
         </div>
 
         <div style="display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:24px; align-items:start;">
@@ -108,15 +75,6 @@
                                     @endforeach
                                 </select>
                                 @error('game_id')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
-                            </div>
-                            <div>
-                                <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Developer</label>
-                                <select name="developer_id" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
-                                    <option value="">— tanpa developer —</option>
-                                    @foreach ($developerList as $dev)
-                                        <option value="{{ $dev->id }}" @selected(old('developer_id', $product->developer_id) == $dev->id)>{{ $dev->name }}</option>
-                                    @endforeach
-                                </select>
                             </div>
                         </div>
                     </div>
@@ -528,31 +486,112 @@
 
             </div>
 
-            {{-- SIDEBAR --}}
-            <aside>
+            {{-- SIDEBAR (postbox ala WooCommerce) --}}
+            <aside style="display:flex; flex-direction:column; gap:20px;">
+
+                {{-- 1. Terbitkan --}}
                 <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-
-
-
-
                     <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6;">
-                        <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Kategori</p>
-                        <select name="merch_category_id" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
-                            <option value="">— Otomatis (AI/Nama) —</option>
-                            @foreach ($categories as $category)
-                                <option value="{{ $category->id }}" @selected(old('merch_category_id', $product->merch_category_id) == $category->id)>{{ $category->name }}</option>
-                            @endforeach
-                        </select>
+                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#111827;">Terbitkan</h2>
                     </div>
+                    <div style="padding:16px 20px;">
+                        <label for="input-status" style="display:block; font-size:12px; font-weight:600; color:#6B7280; margin-bottom:6px; text-transform:uppercase;">Status</label>
+                        <select name="status" id="input-status" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box; background:#fff;">
+                            <option value="draft" @selected($currentStatus === 'draft')>Draf</option>
+                            <option value="published" @selected($currentStatus === 'published')>Terbit</option>
+                            <option value="hidden" @selected($currentStatus === 'hidden')>Sembunyikan</option>
+                        </select>
+                        @error('status')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                        <p style="margin:6px 0 0; font-size:12px; color:#9CA3AF;">Draf &amp; Sembunyikan tidak tampil di katalog.</p>
 
+                        <div style="display:flex; flex-direction:column; gap:8px; margin-top:16px; padding-top:16px; border-top:1px solid #F3F4F6;">
+                            <button type="submit"
+                                    style="width:100%; background:#4F46E5; color:#fff; border:none; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
+                                {{ $product->exists ? 'Simpan Perubahan' : 'Simpan Produk' }}
+                            </button>
+
+                            <div style="display:flex; gap:8px;">
+                                <button type="submit" onclick="document.getElementById('input-status').value='draft'"
+                                        style="flex:1; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer;">
+                                    Simpan Draf
+                                </button>
+                                @if ($product->exists && \Illuminate\Support\Facades\Route::has('office.products.preview'))
+                                    <a href="{{ route('office.products.preview', $product) }}" target="_blank"
+                                       style="flex:1; text-align:center; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; text-decoration:none;">
+                                        Preview
+                                    </a>
+                                @endif
+                            </div>
+
+                            <div style="display:flex; gap:8px;">
+                                <button type="submit" form="form-duplicate"
+                                        title="{{ $product->exists ? 'Salin produk ini' : 'Simpan produk terlebih dahulu' }}"
+                                        @disabled(! $product->exists)
+                                        style="flex:1; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
+                                    <i class="bi bi-files"></i> Salin
+                                </button>
+                                <button type="button"
+                                        title="{{ $product->exists ? 'Hapus produk ini' : 'Simpan produk terlebih dahulu' }}"
+                                        @disabled(! $product->exists)
+                                        onclick="if(confirm('Hapus permanen produk ini?')) document.getElementById('form-delete').submit()"
+                                        style="flex:1; border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
+                                    <i class="bi bi-trash"></i> Hapus
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- 2. Kategori & Toko --}}
+                <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6;">
-                        <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Foto Utama <span style="color:#DC2626;">*</span></p>
+                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#111827;">Kategori &amp; Toko</h2>
+                    </div>
+                    <div style="padding:16px 20px; display:flex; flex-direction:column; gap:14px;">
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:600; color:#6B7280; margin-bottom:6px; text-transform:uppercase;">Kategori</label>
+                            <select name="merch_category_id" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                <option value="">— Otomatis (AI/Nama) —</option>
+                                @foreach ($categories as $category)
+                                    <option value="{{ $category->id }}" @selected(old('merch_category_id', $product->merch_category_id) == $category->id)>{{ $category->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:600; color:#6B7280; margin-bottom:6px; text-transform:uppercase;">Developer</label>
+                            <select name="developer_id" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                <option value="">— tanpa developer —</option>
+                                @foreach ($developerList as $dev)
+                                    <option value="{{ $dev->id }}" @selected(old('developer_id', $product->developer_id) == $dev->id)>{{ $dev->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:600; color:#6B7280; margin-bottom:6px; text-transform:uppercase;">Store</label>
+                            <select name="store_id" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                <option value="">— default game —</option>
+                                @foreach ($stores as $store)
+                                    <option value="{{ $store->id }}" @selected(old('store_id', $product->store_id) == $store->id)>{{ $store->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- 3. Foto Utama --}}
+                <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                    <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6;">
+                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#111827;">Foto Utama <span style="color:#DC2626;">*</span></h2>
+                    </div>
+                    <div style="padding:16px 20px;">
                         <div data-up data-has-image="{{ $product->image_path ? '1' : '0' }}" data-label-new="Pilih Foto" data-label-change="Ganti Foto">
                             <div class="pf-up-frame is-square" data-up-frame style="border:1px dashed #D1D5DB; border-radius:12px; aspect-ratio:1; display:flex; align-items:center; justify-content:center; background:#F9FAFB; color:#6B7280; text-align:center;">
                                 @if ($product->image_path)
                                     <img src="{{ asset('storage/'.$product->image_path) }}" alt="" style="max-width:100%; max-height:100%; object-fit:contain;">
                                 @else
-                                    <span>Belum ada foto<br>Seret & lepas di sini</span>
+                                    <span>Belum ada foto<br>Seret &amp; lepas di sini</span>
                                 @endif
                             </div>
                             <label style="display:block; margin-top:10px; border:1px solid #E5E7EB; background:#fff; padding:8px; border-radius:8px; font-size:13px; text-align:center; cursor:pointer;">
@@ -569,9 +608,14 @@
                             @endif
                         </div>
                     </div>
+                </div>
 
+                {{-- 4. Tag Produk --}}
+                <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6;">
-                        <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Tag Produk</p>
+                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#111827;">Tag Produk</h2>
+                    </div>
+                    <div style="padding:16px 20px;">
                         <div style="max-height:160px; overflow-y:auto;">
                             @foreach ($tags as $tag)
                                 <label style="display:flex; align-items:center; gap:8px; margin:6px 0; font-size:13px; cursor:pointer;">
@@ -581,18 +625,8 @@
                             @endforeach
                         </div>
                     </div>
-
-                    <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6;">
-                        <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase;">Store</p>
-                        <select name="store_id" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
-                            <option value="">— default game —</option>
-                            @foreach ($stores as $store)
-                                <option value="{{ $store->id }}" @selected(old('store_id', $product->store_id) == $store->id)>{{ $store->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
                 </div>
+
             </aside>
 
         </div>
