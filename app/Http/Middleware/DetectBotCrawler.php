@@ -2,12 +2,15 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Security\CrawlerVerifier;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class DetectBotCrawler
 {
+    public function __construct(private CrawlerVerifier $verifier) {}
+
     /**
      * PRD 8.8: daftar bot whitelist (search engine, AI, social preview).
      *
@@ -23,6 +26,12 @@ class DetectBotCrawler
     {
         if ($this->isCrawler($request)) {
             $request->attributes->set('is_bot', true);
+
+            // PRD 8.8: baru dianggap crawler tepercaya kalau reverse DNS cocok
+            // dengan domain resmi dan forward DNS mengembalikan IP yang sama.
+            if ($this->verifier->verify((string) $request->userAgent(), get_real_ip($request))) {
+                $request->attributes->set('is_verified_bot', true);
+            }
         }
 
         return $next($request);

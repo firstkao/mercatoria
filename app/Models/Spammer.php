@@ -19,6 +19,12 @@ class Spammer extends Model
 
     public const STATUS_WATCHLIST = 'watchlist';
 
+    /**
+     * PRD 10.4: maksimal 2x buka blokir. Setelah itu Blocked Permanen —
+     * identitas tetap terkunci dan admin tidak bisa membuka lagi.
+     */
+    public const MAX_UNBLOCK = 2;
+
     protected $fillable = [
         'email',
         'no_hp',
@@ -51,5 +57,14 @@ class Spammer extends Model
                 }
             })
             ->exists();
+    }
+
+    /**
+     * Batas buka blokir sudah habis. Data tetap disimpan, tapi status tidak
+     * boleh kembali ke watchlist lagi (PRD 10.4).
+     */
+    public function isPermanent(): bool
+    {
+        return $this->unblock_count >= self::MAX_UNBLOCK;
     }
 }

@@ -56,6 +56,7 @@ class SettingsSeeder extends Seeder
         ['key' => 'bot_whitelist_search', 'value' => '1', 'type' => 'bool', 'group' => 'security', 'description' => 'Whitelist bot search engine.'],
         ['key' => 'bot_whitelist_ai', 'value' => '1', 'type' => 'bool', 'group' => 'security', 'description' => 'Whitelist bot AI.'],
         ['key' => 'bot_whitelist_social', 'value' => '1', 'type' => 'bool', 'group' => 'security', 'description' => 'Whitelist bot social preview.'],
+        ['key' => 'bot_verify_dns', 'value' => '1', 'type' => 'bool', 'group' => 'security', 'description' => 'Verifikasi crawler mesin pencari lewat reverse + forward DNS.'],
         ['key' => 'share_restrict_id_only', 'value' => '1', 'type' => 'bool', 'group' => 'security', 'description' => 'Batas koin share produk hanya untuk IP Indonesia.'],
 
         // Tier

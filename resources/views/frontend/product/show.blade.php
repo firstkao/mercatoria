@@ -759,7 +759,7 @@
     </div>
 
     @if (\Illuminate\Support\Facades\Route::has('protected-images.show'))
-        <script src="{{ asset('js/image-protection.js') }}" defer></script>
+        @vite('resources/js/image-protection.js')
     @endif
 
     <script>

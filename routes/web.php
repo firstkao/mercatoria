@@ -52,6 +52,7 @@ use App\Http\Controllers\ProtectedImageController;
 use App\Http\Controllers\RegionController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Middleware\AllowCrawlerOrAuth;
+use App\Http\Middleware\EnforceCustomerState;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -279,6 +280,7 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
     Route::get('/spammers', [AdminSpammerController::class, 'index'])->name('spammers.index');
     Route::post('/spammers', [AdminSpammerController::class, 'store'])->name('spammers.store');
     Route::post('/spammers/{spammer}/unblock', [AdminSpammerController::class, 'unblock'])->name('spammers.unblock');
+    Route::delete('/spammers/ips/{spammerIp}', [AdminSpammerController::class, 'destroyIp'])->name('spammers.ips.destroy');
 
     // ── Pengguna ──
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
@@ -363,25 +365,28 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'auth.session'])->group(function () {
-    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-    Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
-    Route::patch('/cart/{cart}', [CartController::class, 'update'])->name('cart.update');
-    Route::delete('/cart/{cart}', [CartController::class, 'destroy'])->name('cart.destroy');
+    // PRD 7.9: pelanggan Blocked tidak boleh berbelanja sama sekali — dashboard tetap terbuka.
+    Route::middleware(EnforceCustomerState::class)->group(function () {
+        Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+        Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
+        Route::patch('/cart/{cart}', [CartController::class, 'update'])->name('cart.update');
+        Route::delete('/cart/{cart}', [CartController::class, 'destroy'])->name('cart.destroy');
 
-    Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
-    Route::post('/checkout/summary', [CheckoutController::class, 'summary'])->name('checkout.summary');
-    Route::post('/checkout/validate-voucher', [CheckoutController::class, 'validateVoucher'])->name('checkout.validate-voucher');
-    Route::post('/checkout', [CheckoutController::class, 'store'])
-        ->middleware('checkout.ready')
-        ->name('checkout.store');
+        Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
+        Route::post('/checkout/summary', [CheckoutController::class, 'summary'])->name('checkout.summary');
+        Route::post('/checkout/validate-voucher', [CheckoutController::class, 'validateVoucher'])->name('checkout.validate-voucher');
+        Route::post('/checkout', [CheckoutController::class, 'store'])
+            ->middleware('checkout.ready')
+            ->name('checkout.store');
 
-    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
-    Route::get('/orders/{order:no_order}/pay', [OrderController::class, 'pay'])->name('orders.pay');
-    Route::get('/orders/{order:no_order}', [OrderController::class, 'show'])->name('orders.show');
-    Route::post('/orders/{order:no_order}/payments', [OrderController::class, 'storePayment'])
-        ->middleware('checkout.ready')
-        ->name('orders.payments.store');
-    Route::get('/orders/{order:no_order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
+        Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/{order:no_order}/pay', [OrderController::class, 'pay'])->name('orders.pay');
+        Route::get('/orders/{order:no_order}', [OrderController::class, 'show'])->name('orders.show');
+        Route::post('/orders/{order:no_order}/payments', [OrderController::class, 'storePayment'])
+            ->middleware('checkout.ready')
+            ->name('orders.payments.store');
+        Route::get('/orders/{order:no_order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
+    });
 
     Route::get('/dashboard', [ProfileController::class, 'show'])->name('dashboard');
     Route::get('/profile', fn () => redirect()->route('dashboard'));
@@ -411,7 +416,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
 | Katalog (PRD 13.8 + 8.8) — crawler boleh baca untuk SEO, manusia wajib login
 |--------------------------------------------------------------------------
 */
-Route::middleware(AllowCrawlerOrAuth::class)->group(function () {
+Route::middleware([AllowCrawlerOrAuth::class, EnforceCustomerState::class])->group(function () {
     // ═══ Static routes DULU ═══
     Route::get('/search', [SearchController::class, 'index'])->middleware('throttle:30,1')->name('search');
     Route::get('/semua-produk', [CatalogController::class, 'allProducts'])->name('catalog.all');

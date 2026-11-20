@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Customer;
+use App\Models\Spammer;
 use Illuminate\Console\Command;
 
 class RecheckUnblockGrace extends Command
@@ -38,6 +39,22 @@ class RecheckUnblockGrace extends Command
                     'unblock_count' => $customer->unblock_count + 1,
                     'state_updated_at' => now(),
                 ]);
+
+                // PRD 10.4: kunci identitas aktif lagi saat grace gagal. Setelah
+                // unblock_count mencapai MAX_UNBLOCK, status ini menjadi permanen
+                // dan admin tidak bisa membukanya lagi.
+                $spammer = Spammer::query()
+                    ->where(function ($query) use ($customer): void {
+                        $query->where('email', $customer->email);
+
+                        if ($customer->no_hp) {
+                            $query->orWhere('no_hp', $customer->no_hp);
+                        }
+                    })
+                    ->first();
+
+                $spammer?->update(['status' => Spammer::STATUS_BLOCKED]);
+
                 $count++;
             });
 

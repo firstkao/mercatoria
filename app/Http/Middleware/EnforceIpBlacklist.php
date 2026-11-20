@@ -16,11 +16,18 @@ class EnforceIpBlacklist
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->attributes->get('is_bot')) {
+        // PRD 8.8: hanya crawler yang lolos verifikasi DNS yang bebas ban.
+        // UA saja tidak cukup — siapa pun bisa mengaku Googlebot untuk melewati ban.
+        if ($request->attributes->get('is_verified_bot')) {
             return $next($request);
         }
 
         $user = $request->user();
+
+        if ($user?->isAdmin()) {
+            return $next($request);
+        }
+
         if ($user && $user->role === 'customer'
             && in_array($user->customer?->current_state, ['MVP', 'Ex', 'ONS', 'Grace'], true)) {
             return $next($request);

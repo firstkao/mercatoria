@@ -36,10 +36,13 @@
                             <span class="rounded px-2 py-0.5 text-[10px] font-semibold {{ $spammer->status === 'blocked' ? 'bg-[#E53935] text-white' : 'bg-paper text-ink/60' }}">
                                 {{ ucfirst($spammer->status ?? '-') }}
                             </span>
+                            @if ($spammer->isPermanent())
+                                <span class="ml-1 rounded bg-ink px-2 py-0.5 text-[10px] font-semibold text-white">Permanen</span>
+                            @endif
                         </td>
                         <td class="px-5 py-4 font-mono text-xs text-ink/55">{{ $spammer->banned_at?->format('d/m/Y') ?? '—' }}</td>
                         <td class="px-5 py-4 text-right">
-                            @if ($spammer->status === 'blocked')
+                            @if ($spammer->status === 'blocked' && ! $spammer->isPermanent())
                                 <form method="POST" action="{{ route('office.spammers.unblock', $spammer) }}" class="inline">
                                     @csrf
                                     <button class="text-sm font-medium text-link underline decoration-link/35 underline-offset-4"
@@ -47,6 +50,8 @@
                                         Unblock
                                     </button>
                                 </form>
+                            @elseif ($spammer->isPermanent() && $spammer->status === 'blocked')
+                                <span class="text-xs text-ink/45">Batas unblock habis</span>
                             @endif
                             @php($spammerUser = \App\Models\User::where('email', $spammer->email)->first())
                             @if ($spammerUser && \Illuminate\Support\Facades\Route::has('office.users.forever-delete'))
@@ -73,6 +78,51 @@
                     </tr>
                 @empty
                     <tr><td colspan="6" class="py-8 text-center text-sm text-ink/45">Belum ada data spammer.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-6">
+        <h2 class="font-display text-xl font-semibold text-ink">IP terban</h2>
+        <p class="mt-1 max-w-[70ch] text-xs leading-5 text-ink/60">
+            Terpisah dari identitas di atas. Bebaskan satu per satu setelah pelanggan menghubungi CS.
+            Daftar ini tidak punya relasi ke baris spammer, jadi pembersihan massal akan ikut membebaskan
+            IP pengunjung lain yang kebetulan memakai perangkat sama.
+        </p>
+    </div>
+
+    <div class="mt-3 overflow-x-auto rounded-xl border border-rule bg-white">
+        <table class="w-full text-sm">
+            <thead class="border-b border-rule text-left">
+                <tr>
+                    <th class="px-5 py-4 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">IP</th>
+                    <th class="px-5 py-4 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Percobaan</th>
+                    <th class="px-5 py-4 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Terakhir</th>
+                    <th class="px-5 py-4 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Berlaku sampai</th>
+                    <th class="px-5 py-4"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($ipBans as $ban)
+                    <tr class="border-b border-rule/50">
+                        <td class="px-5 py-4 font-mono text-xs text-ink">{{ $ban->ip_address }}</td>
+                        <td class="px-5 py-4 font-mono text-xs text-ink/70">{{ $ban->attempt_count }}x</td>
+                        <td class="px-5 py-4 font-mono text-xs text-ink/55">{{ $ban->last_attempt_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                        <td class="px-5 py-4 font-mono text-xs text-ink/55">{{ $ban->expires_at?->format('d/m/Y H:i') ?? 'Tanpa batas' }}</td>
+                        <td class="px-5 py-4 text-right">
+                            <form method="POST" action="{{ route('office.spammers.ips.destroy', $ban) }}" class="inline">
+                                @csrf
+                                @method('DELETE')
+                                <button class="text-sm font-medium text-link underline decoration-link/35 underline-offset-4"
+                                        data-confirm="Bebaskan IP {{ $ban->ip_address }}?" data-confirm-title="Bebaskan IP" data-confirm-text="Bebaskan">
+                                    Bebaskan
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5" class="py-8 text-center text-sm text-ink/45">Tidak ada IP terban.</td></tr>
                 @endforelse
             </tbody>
         </table>

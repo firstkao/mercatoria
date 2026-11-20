@@ -7,6 +7,7 @@ use App\Models\AdminLog;
 use App\Models\Customer;
 use App\Models\ProductView;
 use App\Models\Spammer;
+use App\Models\SpammerIp;
 use App\Services\Admin\AdminNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,11 @@ class SpammerController extends Controller
     {
         return view('admin.spammers.index', [
             'spammers' => Spammer::orderByDesc('id')->paginate(30),
+            'ipBans' => SpammerIp::query()
+                ->orderByDesc('last_attempt_at')
+                ->orderByDesc('id')
+                ->limit(50)
+                ->get(),
         ]);
     }
 
@@ -54,6 +60,12 @@ class SpammerController extends Controller
      */
     public function unblock(Request $request, Spammer $spammer): RedirectResponse
     {
+        // PRD 10.4: setelah 2x buka blokir, status permanen — data tetap disimpan,
+        // tapi admin tidak bisa membuka lagi. Pelanggan lama harus pakai identitas baru.
+        if ($spammer->isPermanent()) {
+            return back()->with('error', 'Batas buka blokir sudah habis (2x). Identitas ini Blocked Permanen.');
+        }
+
         [$old, $new] = AdminLog::diff($spammer, ['status', 'unblock_count'], [
             'status' => Spammer::STATUS_WATCHLIST,
             'unblock_count' => $spammer->unblock_count + 1,
@@ -69,6 +81,23 @@ class SpammerController extends Controller
         $this->startGrace($spammer);
 
         return redirect()->route('office.spammers.index')->with('status', 'Spammer di-unblock.');
+    }
+
+    /**
+     * Bebaskan satu IP yang terban. Manual per baris karena `spammer_ips` tidak
+     * menyimpan relasi ke identitas — device_fingerprint hanya md5(User-Agent)
+     * yang dipakai bersama banyak pengunjung, jadi pembersihan massal akan
+     * membebaskan IP orang lain.
+     */
+    public function destroyIp(Request $request, SpammerIp $spammerIp): RedirectResponse
+    {
+        $data = $spammerIp->only(['ip_address', 'attempt_count', 'expires_at']);
+
+        $spammerIp->delete();
+
+        AdminLog::record($request->user(), 'delete', 'SpammerIp', $spammerIp->id, $data, null, 'Bebaskan IP terban');
+
+        return redirect()->route('office.spammers.index')->with('status', 'IP '.$data['ip_address'].' dibebaskan.');
     }
 
     /**

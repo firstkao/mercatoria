@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Contracts\HostResolver;
 use App\Models\Cart;
 use App\Models\Developer;
 use App\Models\Game;
@@ -10,6 +11,7 @@ use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\Admin\AdminNotificationService;
 use App\Services\Order\ShippingCalculatorService;
+use App\Services\Security\DnsHostResolver;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Database\Eloquent\Model;
@@ -36,6 +38,9 @@ class AppServiceProvider extends ServiceProvider
             UncompromisedVerifier::class,
             fn ($app) => new NotPwnedVerifier($app[HttpFactory::class], 3),
         );
+
+        // Verifikasi crawler lewat DNS; tes menukar binding ini dengan resolver palsu.
+        $this->app->bind(HostResolver::class, DnsHostResolver::class);
     }
 
     /**

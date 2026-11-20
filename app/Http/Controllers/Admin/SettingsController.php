@@ -31,6 +31,7 @@ class SettingsController extends Controller
         'bot_whitelist_ai',
         'bot_whitelist_search',
         'bot_whitelist_social',
+        'bot_verify_dns',
         'cart_abandoned_hours',
         'cart_reminder_minutes',
         'catalog_per_page',
@@ -126,7 +127,7 @@ class SettingsController extends Controller
         // [FIX] Checkbox HTML: unchecked = tidak terkirim = harus diset '0'.
         $checkboxKeys = [
             'pause_customer_emails', 'notif_admin_bukti_bayar',
-            'image_watermark_enabled', 'heavy_watermark',
+            'image_watermark_enabled', 'heavy_watermark', 'bot_verify_dns',
         ];
         foreach ($checkboxKeys as $ck) {
             if (! array_key_exists($ck, $input)) {
@@ -364,6 +365,7 @@ class SettingsController extends Controller
         $boolKeys = [
             'pause_customer_emails', 'notif_admin_bukti_bayar',
             'image_watermark_enabled', 'heavy_watermark', 'invoice_watermark_enabled', 'turnstile_required',
+            'bot_verify_dns',
         ];
 
         $emailKeys = ['email_security', 'email_notification', 'email_cs'];
@@ -418,7 +420,7 @@ class SettingsController extends Controller
     {
         if (in_array($key, [
             'pause_customer_emails', 'notif_admin_bukti_bayar',
-            'image_watermark_enabled', 'heavy_watermark',
+            'image_watermark_enabled', 'heavy_watermark', 'bot_verify_dns',
         ])) {
             return 'bool';
         }
@@ -444,6 +446,8 @@ class SettingsController extends Controller
             str_starts_with($key, 'image_watermark'), $key === 'heavy_watermark' => 'security',
 
             str_starts_with($key, 'ga4_') => 'seo',
+
+            str_starts_with($key, 'bot_') => 'security',
 
             str_starts_with($key, 'promo_') => 'display',
 
