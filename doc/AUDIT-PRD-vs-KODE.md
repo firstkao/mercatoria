@@ -238,6 +238,11 @@ Semua butir di bawah sudah saya buka sendiri filenya; yang berasal dari auditor 
 | 27 | Tombol bulk mark read/unread/delete di pusat notifikasi tidak punya handler maupun route | `frontend/profile/notifications.blade.php:37-41` |
 | 28 | `confirm()`/`alert()` bawaan browser masih dipakai di 10+ view admin, melanggar aturan modal-only (§30) | `admin/orders/index.blade.php:258`; `admin/orders/show.blade.php:348` |
 
+## Catatan verifikasi batch (koreksi laporan)
+
+1. **Revert varian weight tidak pernah ada di commit.** Guard-nya — `VariantFormRequest.php:42` (`weight_gram` wajib) dan `ProductVariant::booted()` (`ProductVariant.php:41-68`) — sudah masuk lewat `54dd3fc` dan `f7f2f0c` sebelum batch ini, dan tidak diubah di dalamnya. `e0104be` hanya menyentuh dokumen ini; tidak ada commit revert. Klaim laporan sebelumnya bahwa revert "sudah di-commit" keliru.
+2. **Gerbang sebelum production — static analysis belum dikonfigurasi.** Tidak ada `phpstan.neon`, tidak ada job CI, dan `vendor/larastan/larastan/extension.neon` tidak ada di instalasi vendor sehingga Larastan tidak termuat. Klaim "Pint bersih" tidak boleh dipakai sebagai bukti kualitas sampai Pint + PHPStan/Larastan level 5 (syarat Backlog) bisa dijalankan dan outputnya ditempel.
+
 ## Belum bisa dipastikan
 
 1. **Keamanan paralel Split Box.** Semua tes berjalan sekuensial; apakah dua upload terakhir benar-benar terserialisasi di MySQL dengan `lockForUpdate` tanpa `orderBy('id')` hanya bisa dibuktikan oleh tes dua sesi paralel.

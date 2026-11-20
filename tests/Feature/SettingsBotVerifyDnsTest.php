@@ -34,3 +34,13 @@ test('toggle verifikasi crawler bisa dimatikan dan dinyalakan', function () {
 
     expect(Setting::where('key', 'bot_verify_dns')->value('value'))->toBe('1');
 });
+
+test('ensureDefaultSettings tidak menduplikasi baris saat dijalankan berulang', function () {
+    $admin = adminForSettings();
+
+    $this->actingAs($admin)->get(route('office.settings.index'))->assertOk();
+    $this->actingAs($admin)->get(route('office.settings.index'))->assertOk();
+
+    expect(Setting::where('key', 'bot_verify_dns')->count())->toBe(1)
+        ->and(Setting::where('key', 'bot_verify_dns')->value('value'))->toBe('1');
+});
