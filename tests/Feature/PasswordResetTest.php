@@ -110,3 +110,21 @@ test('reset password memutus session di device lain', function () {
     $this->post('/login', ['email' => 'budi@example.com', 'password' => 'PasswordBaru123'])
         ->assertRedirect('/dashboard');
 });
+
+test('honeypot reset password ditolak diam-diam', function () {
+    $user = User::factory()->create(['email' => 'budi@example.com', 'password' => 'password123']);
+    $token = Password::broker()->createToken($user);
+
+    // Field honeypot terisi = bot. Middleware mengembalikan back() tanpa pesan error.
+    $this->from('/reset-password/'.$token)
+        ->post('/reset-password', [
+            'token' => $token,
+            'email' => 'budi@example.com',
+            'password' => 'PasswordBaru123',
+            'password_confirmation' => 'PasswordBaru123',
+            'website' => 'http://bot.example',
+        ])->assertRedirect('/reset-password/'.$token);
+
+    // Password lama tidak berubah dan token tidak dipakai.
+    expect(Hash::check('password123', $user->fresh()->password))->toBeTrue();
+});
