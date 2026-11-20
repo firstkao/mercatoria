@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             EmailTemplateSeeder::class,
             PageSeeder::class,
             IndonesiaRegionsSeeder::class,
+            OrderSequenceSeeder::class,
         ]);
     }
 }

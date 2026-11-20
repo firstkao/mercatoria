@@ -1,10 +1,10 @@
 <?php
 
-use App\Models\Order;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Mews\Purifier\Facades\Purifier;
 
 if (! function_exists('setting')) {
@@ -249,24 +249,33 @@ if (! function_exists('generate_referral_code')) {
 
 if (! function_exists('generate_order_number')) {
     /**
-     * Nomor order format MER-{4 huruf kapital}-{4 digit} (PRD 17.8 — contoh MER-XKDR-0004).
-     * Bagian akhir = nomor urut harian; huruf acak tanpa I/O agar mudah dibaca.
+     * Nomor order format MER-{4+ digit}, urut global monoton (PRD 17.8 revisi).
+     * Counter disimpan di tabel order_sequences supaya tidak reset harian dan tidak
+     * bentrok saat dua checkout berjalan bersamaan.
      */
     function generate_order_number(): string
     {
-        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+        $number = DB::transaction(function (): int {
+            // Bootstrap test; prod wajib dari seeder (OrderSequenceSeeder).
+            DB::table('order_sequences')->insertOrIgnore([
+                'key' => 'order',
+                'last_number' => 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
 
-        do {
-            $sequence = Order::whereDate('created_at', today())->count() + 1;
-            $code = '';
+            $current = (int) DB::table('order_sequences')
+                ->where('key', 'order')
+                ->lockForUpdate()
+                ->value('last_number');
 
-            for ($i = 0; $i < 4; $i++) {
-                $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
-            }
+            DB::table('order_sequences')
+                ->where('key', 'order')
+                ->update(['last_number' => $current + 1, 'updated_at' => now()]);
 
-            $no = 'MER-'.$code.'-'.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
-        } while (Order::where('no_order', $no)->exists());
+            return $current + 1;
+        });
 
-        return $no;
+        return 'MER-'.str_pad((string) $number, 4, '0', STR_PAD_LEFT);
     }
 }
