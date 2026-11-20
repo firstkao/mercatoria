@@ -119,6 +119,12 @@ enum OrderStatus: string
                 self::Ditahan->value,
                 self::PembayaranGagal->value,
             ],
+            // Uang bisa sudah masuk saat order gagal: slot Split Box diambil user lain tepat
+            // sebelum bukti transfer diunggah. Satu-satunya jalan keluar adalah mengembalikan
+            // dananya — tanpa ini uang pelanggan menggantung di luar sistem.
+            self::PembayaranGagal->value => [
+                self::DanaDikembalikan->value,
+            ],
             self::Ditahan->value => [
                 self::PembayaranDiterima->value,
                 self::MenungguPembayaran->value,

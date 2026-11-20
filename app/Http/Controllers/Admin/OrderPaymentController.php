@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AdminLog;
 use App\Models\Order;
+use App\Models\OrderStatus;
 use App\Models\Payment;
+use App\Models\Refund;
 use App\Services\Order\LatePenaltyService;
 use App\Services\Order\OrderStatusService;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +22,16 @@ class OrderPaymentController extends Controller
     {
         $this->guard($order, $payment);
 
-        DB::transaction(function () use ($request, $order, $payment) {
+        if ($blocked = $this->pendingRefundMessage($order)) {
+            return back()->with('error', $blocked);
+        }
+
+        // Order yang sudah gagal (mis. slot Split Box diambil user lain) tidak boleh masuk
+        // Pembayaran Diterima, tapi uang yang sudah ditransfer tetap harus tercatat sebagai
+        // pembayaran terverifikasi supaya refund punya dasar.
+        $orderAlreadyFailed = $order->status === OrderStatus::PembayaranGagal->value;
+
+        DB::transaction(function () use ($request, $order, $payment, $orderAlreadyFailed) {
             $payment->update([
                 'status' => Payment::STATUS_VERIFIED,
                 'verified_by' => $request->user()->id,
@@ -30,7 +41,7 @@ class OrderPaymentController extends Controller
             if ($payment->type === Payment::TYPE_PENALTY) {
                 // PRD 51.1: denda terverifikasi → Menunggu Pelunasan & Pengambilan (timer CO baru).
                 app(LatePenaltyService::class)->markPaid($order);
-            } else {
+            } elseif (! $orderAlreadyFailed) {
                 $this->statuses->changeStatus($order, 'pembayaran_diterima', 'admin', 'Bukti bayar diverifikasi');
             }
         });
@@ -39,6 +50,11 @@ class OrderPaymentController extends Controller
             ['status' => Payment::STATUS_PENDING], ['status' => Payment::STATUS_VERIFIED],
             'Verifikasi bukti bayar');
 
+        if ($orderAlreadyFailed) {
+            return redirect()->route('office.orders.show', $order->no_order)
+                ->with('status', 'Dana tercatat sebagai pembayaran terverifikasi. Pesanan ini sudah gagal, jadi lanjutkan lewat tombol Refund untuk mengembalikan dananya.');
+        }
+
         return redirect()->route('office.orders.show', $order->no_order);
     }
 
@@ -46,9 +62,16 @@ class OrderPaymentController extends Controller
     {
         $this->guard($order, $payment);
 
+        if ($blocked = $this->pendingRefundMessage($order)) {
+            return back()->with('error', $blocked);
+        }
+
         $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
 
-        DB::transaction(function () use ($request, $order, $payment, $data) {
+        // Order gagal bersifat terminal: bukti boleh ditolak, tapi tidak ada status yang bisa dituju.
+        $orderAlreadyFailed = $order->status === OrderStatus::PembayaranGagal->value;
+
+        DB::transaction(function () use ($request, $order, $payment, $data, $orderAlreadyFailed) {
             $payment->update([
                 'status' => Payment::STATUS_REJECTED,
                 'verified_by' => $request->user()->id,
@@ -58,7 +81,7 @@ class OrderPaymentController extends Controller
 
             // PRD 17.10: tolak → lock reset, user dapat upload ulang dalam 24 jam.
             // Bukti denda: order tetap Menunggu Denda (tidak ada transisi ke Menunggu Pembayaran), user upload ulang.
-            if ($payment->type !== Payment::TYPE_PENALTY) {
+            if ($payment->type !== Payment::TYPE_PENALTY && ! $orderAlreadyFailed) {
                 $this->statuses->changeStatus($order, 'menunggu_pembayaran', 'admin', 'Bukti bayar ditolak');
             }
         });
@@ -67,6 +90,22 @@ class OrderPaymentController extends Controller
             'Tolak bukti bayar');
 
         return redirect()->route('office.orders.show', $order->no_order);
+    }
+
+    /**
+     * Order yang sedang menunggu refund tidak boleh diverifikasi maupun ditolak: kalau
+     * diverifikasi, barang bisa dikirim padahal dananya sudah diajukan untuk dikembalikan
+     * (mis. kloter Split Box ditutup tidak terpenuhi).
+     */
+    private function pendingRefundMessage(Order $order): ?string
+    {
+        $hasPendingRefund = $order->refunds()
+            ->where('status', Refund::STATUS_REQUESTED)
+            ->exists();
+
+        return $hasPendingRefund
+            ? 'Pesanan ini sedang menunggu proses refund. Selesaikan atau tolak refundnya dulu di halaman Refund sebelum memproses pembayaran.'
+            : null;
     }
 
     private function guard(Order $order, Payment $payment): void

@@ -176,6 +176,28 @@
             @endif
         </div>
 
+        @if ($order->status === 'menunggu_pelunasan_pengambilan' && $order->pickup_deadline_at)
+            @php
+                $sisaJam = now()->diffInHours($order->pickup_deadline_at, false);
+            @endphp
+            <div class="od-card">
+                <h2 class="od-h2">Batas Waktu Pelunasan &amp; Pengambilan</h2>
+                <p style="margin:0 0 8px;font-size:14px;color:#555">
+                    Barang sudah sampai di gudang Indonesia. Selesaikan pelunasan lewat marketplace dan ambil
+                    barang sebelum <strong>{{ $order->pickup_deadline_at->format('d/m/Y H:i') }}</strong>.
+                    @if ($sisaJam > 0)
+                        · Sisa <strong>{{ max(1, (int) ceil($sisaJam / 24)) }} hari</strong>
+                    @else
+                        · <strong>Tenggat sudah lewat</strong>
+                    @endif
+                </p>
+                <p style="margin:0;font-size:13px;line-height:20px;color:#8a1c1c">
+                    Kalau tenggat lewat, pesanan menjadi Hangus: koin dan voucher yang sudah dipakai hangus
+                    dan dananya tidak dikembalikan.
+                </p>
+            </div>
+        @endif
+
         @php
             $pendingProof = $order->payments->where('status', 'pending')->whereNotNull('file_path')->sortByDesc('id')->first();
         @endphp
