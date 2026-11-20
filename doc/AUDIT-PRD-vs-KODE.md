@@ -215,7 +215,7 @@ Semua butir di bawah sudah saya buka sendiri filenya; yang berasal dari auditor 
 | 4 | Urutan akuisisi `lockForUpdate` tidak deterministik (tanpa `orderBy('id')`) → risiko deadlock saat dua upload bersamaan | `SplitBoxService.php:96-99, 200-206` |
 | 5 | Picker memakai `max()` stok satu kloter, bukan `sum()` antar kloter terbuka | `SplitBoxPicker.php:136-154` |
 | 6 | Satu baris order tidak bisa dipenuhi gabungan beberapa kloter | `SplitBoxService.php:198-215`; dikodifikasi di `SplitBoxFifoSchemaTest.php:34-40` |
-| 7 | Berat varian tanpa fallback; `storeVariant()`/`updateVariant()` tidak memanggil `enforcePublishRules()` → varian 0 gram pada produk terbit = ongkir Rp 0 | `ProductVariant.php:97-104`; `ProductController.php:638-664` vs :969, :990 |
+| 7 | ~~Berat varian tanpa fallback → ongkir Rp 0~~ **BUKAN GAP (diverifikasi ulang)** | `VariantFormRequest.php:42` mewajibkan `weight_gram`; `ProductVariant.php:41-68` menyembunyikan produk otomatis saat varian terakhir bersetok hilang |
 | 8 | Batas ukuran gambar produk 6 MB, PRD 1–2 MB | `ProductFormRequest.php:116-118` |
 | 9 | Countdown/timer CO juga tidak muncul di daftar order; "Tagihan Menunggu" tidak ada di `/orders` | `profile/show.blade.php:93-118` |
 | 10 | Fee/platform/skema tidak bisa diperbaiki setelah "Buat Pesanan" (§16.1) | `routes/web.php:366-384` |
@@ -224,7 +224,7 @@ Semua butir di bawah sudah saya buka sendiri filenya; yang berasal dari auditor 
 | 13 | Koin hasil refund dan hadiah admin tidak pernah kedaluwarsa; masa berlaku asli tidak dipertahankan | `ExpireCoins.php:28-34`; `CoinWalletService.php:71` |
 | 14 | Share koin dikreditkan ke IP si sharer, bukan pengunjung link; route tidak dipanggil view mana pun | `ShareController.php:19-56` |
 | 15 | Pengingat kedaluwarsa koin hanya satu jendela H-30; H-7 dan H-1 tidak ada (§9.3) | `NotifyExpiringCoins.php:40-63` |
-| 16 | Tautan verifikasi email 60 menit, PRD 24 jam | `config/auth.php` |
+| 16 | ~~Tautan verifikasi email 60 menit, PRD 24 jam~~ **SELESAI** — `config/auth.php` menyetel `verification.expire = 1440` | `config/auth.php` |
 | 17 | Unban tidak membersihkan `spammer_ips`; tidak ada penanda Blocked Permanen | `Admin/SpammerController.php:55-97` |
 | 18 | Keyword & nama 8 kategori auto-group belum lengkap → banyak produk jatuh ke Other | `MerchCategorySeeder.php:16-23` |
 | 19 | Filter Ketersediaan "Kosong" selalu kosong; urutan "Relevansi" tidak ada | `CatalogFilterService.php:26-28`; `search/index.blade.php:212-218` |
