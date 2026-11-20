@@ -250,6 +250,30 @@ Semua butir di bawah sudah saya buka sendiri filenya; yang berasal dari auditor 
 2. **Jalur batas 3x daftar menaruh error di `no_hp`, bukan `email`** (`app/Http/Requests/Auth/RegisterRequest.php:127-129`). Pesannya sudah generik, tetapi field yang error bisa membedakan kondisi "sudah 3x daftar" dari kondisi identitas lain.
 3. **30 test gagal di environment lokal** — terverifikasi Gate A1+A2: 30/30 jalur gambar/media, tidak ada auth/register/reset/2FA. Detail di item 3 "Catatan verifikasi batch" di atas.
 4. **`UploadedFile::fake()->image()` rapuh bila `sys_temp_dir` hilang** — `tmpfile()` mengembalikan `false`, lalu `TypeError: fwrite(): Argument #1 ($stream) must be of type resource, false given` di `vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:97`. Itu artefak environment lokal (bukan kode repo, tidak ada `sys_temp_dir` di repo); belum diverifikasi di CI.
+5. **Race condition payment (jarang, bukan blocker).** `PaymentProofService::upload()` memakai read-then-write `$alreadyUploaded` (`app/Services/Order/PaymentProofService.php:36-44`) lalu `Payment::create` (`:65`) tanpa `lockForUpdate`. Dua request yang benar-benar bersamaan bisa sama-sama melihat `PENDING = 0` lalu sama-sama membuat Payment. Double-click sequential sudah ditutup — `:40` kini berlaku juga untuk denda (commit `993a5f4`) — tetapi true-concurrent butuh `lockForUpdate` pada order atau unique constraint parsial.
+
+## Backlog UI — belum dikerjakan (B2–B6)
+
+Diparkir sampai ada instruksi eksplisit. Jangan dikerjakan sekarang.
+
+- **B2 design system:** `<x-button>` (primary/secondary/danger/ghost), `<x-card>` (slot header/body/footer), `<x-input>` (label/error/hint/prefix/suffix), `<x-alert>` (error/warning/info/success); migrasi bertahap cart → checkout → pay → orders → product → catalog.
+- **B3 layout & overflow:** 8 blok `<style>` inline dipindah ke `resources/css/app.css` — `cart/index.blade.php:18-106`, `product/show.blade.php:43-484`, `checkout/show.blade.php:17-136`, `order/pay.blade.php:8-27`, `orders/index.blade.php:8-42`, `order/show.blade.php:8-64`, `search/index.blade.php:8-139`, `catalog/game.blade.php:8-101`. Satu pola container; hilangkan `translateX(-50%)` (overflow 1268 vs 1300).
+- **B4 state & feedback:** halaman sukses pembayaran, spinner global (cart/checkout/pay), confirm hapus cart, komponen `<x-empty>`.
+- **B5 copy:** satu format harga (`Rp1.000`), "Full Payment" → "Bayar Penuh", "Down Payment" → "DP", judul checkout/pay disatukan.
+- **B6 sisa SEDANG/RENDAH:** breadcrumb, nav active cart/orders, modal/confirm, lebar pay 640px, font Roboto vs layout, skala tipografi, cancel order, empty class seragam, layout login, nama route `catalog.game` + dead method `CatalogController@game`.
+
+## Checklist Agent 2 — order number (belum commit)
+
+WIP `app/Helpers/helpers.php` mengubah `generate_order_number()` menjadi `MER-{counter}`; test/format lama masih `MER-{4 huruf}-{4 digit}`. Sebelum commit Agent 2, update:
+
+- `tests/Feature/PlaceOrderTest.php:20`
+- `tests/Feature/InvoiceTest.php:20`
+- `tests/Feature/Uat/DocComplianceRegressionTest.php:200-201`
+- `tests/Feature/Uat/CatalogOrderUatTest.php:97`
+- `tests/Feature/InvoiceNumberTest.php:9`, `:26-27`, `:46` (format `INV-MER-…`)
+- `database/factories/OrderFactory.php:18`
+
+Tanpa ini, commit Agent 2 membuat `PlaceOrderTest` merah — terbukti: `Failed asserting that 'MER-0001' matches PCRE pattern "/^MER-[A-Z]{4}-\d{4}$/"`.
 
 ## Belum bisa dipastikan
 
