@@ -1,33 +1,85 @@
 {{-- Modal Kirim Gift (PRD 27). Variabel: $user (id, name), $vouchers --}}
-<div x-data="{ open: false, type: 'koin' }" class="inline-block">
-    <button type="button" @click="open = true"
-            class="rounded-lg border border-rule px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-ink">
-        <i class="bi bi-gift me-1"></i> Kirim Gift
+<div x-data="{ open: false, type: 'koin' }" style="display:inline-block;">
+    <!-- Tombol Pemicu -->
+    <button type="button" @click="open = true" 
+            style="background:#fff; border:1px solid #E5E7EB; color:#374151; border-radius:8px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all 0.15s;"
+            onmouseover="this.style.borderColor='#4F46E5'; this.style.color='#4F46E5';"
+            onmouseout="this.style.borderColor='#E5E7EB'; this.style.color='#374151';">
+        <i class="bi bi-gift"></i> Kirim Gift
     </button>
-    <div x-show="open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @keydown.escape.window="open = false">
+
+    <!-- Overlay Modal -->
+    <div x-show="open" x-cloak 
+         style="position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.5); padding:16px;"
+         @keydown.escape.window="open = false">
+        
+        <!-- Box Modal -->
         <form method="POST" action="{{ route('office.users.gift', $user->id) }}" @click.outside="open = false"
-              class="w-full max-w-md max-h-[90vh] space-y-3 overflow-y-auto rounded-2xl border border-rule bg-white p-6 shadow-2xl">
+              style="width:100%; max-width:440px; max-height:90vh; overflow-y:auto; background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:24px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.1);">
             @csrf
-            <h3 class="text-sm font-semibold text-ink">Kirim Gift ke {{ $user->name }}</h3>
-            <select name="type" x-model="type" class="w-full rounded-lg border border-rule px-3 py-2 text-sm">
-                <option value="koin">Koin</option>
-                <option value="voucher">Voucher</option>
-                <option value="gift_box">Gift Box Fisik</option>
-            </select>
-            <input x-show="type === 'koin'" type="number" name="coin_amount" min="1" placeholder="Nominal koin"
-                   class="w-full rounded-lg border border-rule px-3 py-2 text-sm">
-            <select x-show="type === 'voucher'" name="voucher_id" class="w-full rounded-lg border border-rule px-3 py-2 text-sm">
-                <option value="">— Pilih voucher —</option>
-                @foreach ($vouchers as $voucher)
-                    <option value="{{ $voucher->id }}">{{ $voucher->name }} ({{ $voucher->code }})</option>
-                @endforeach
-            </select>
-            <textarea name="note" rows="2" maxlength="500" placeholder="Catatan (opsional)"
-                      class="w-full rounded-lg border border-rule px-3 py-2 text-sm"></textarea>
-            <p class="text-[11px] text-ink/55">Notifikasi bell dan email (info@) otomatis dikirim ke user.</p>
-            <div class="flex justify-end gap-2">
-                <button type="button" @click="open = false" class="rounded-lg border border-rule px-4 py-2 text-sm">Batal</button>
-                <button type="submit" class="rounded-lg bg-black px-4 py-2 text-sm font-semibold text-white">Kirim</button>
+            
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h3 style="margin:0; font-size:18px; font-weight:700; color:#111827;">Kirim Gift</h3>
+                <button type="button" @click="open = false" style="background:none; border:none; color:#9CA3AF; font-size:20px; cursor:pointer;">&times;</button>
+            </div>
+
+            <p style="margin:0 0 16px 0; font-size:13px; color:#6B7280;">Kirim hadiah ke <strong>{{ $user->name }}</strong></p>
+            
+            <div style="display:flex; flex-direction:column; gap:16px;">
+                <!-- Tipe Gift -->
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Tipe Gift</label>
+                    <select name="type" x-model="type" 
+                            style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; color:#111827; outline:none; background:#fff; box-sizing:border-box;">
+                        <option value="koin">Koin</option>
+                        <option value="voucher">Voucher</option>
+                        <option value="gift_box">Gift Box Fisik</option>
+                    </select>
+                </div>
+
+                <!-- Input Koin -->
+                <div x-show="type === 'koin'">
+                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Nominal Koin</label>
+                    <input type="number" name="coin_amount" min="1" placeholder="Contoh: 500" 
+                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; color:#111827; outline:none; box-sizing:border-box;">
+                </div>
+
+                <!-- Pilihan Voucher -->
+                <div x-show="type === 'voucher'">
+                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Pilih Voucher</label>
+                    <select name="voucher_id" 
+                            style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; color:#111827; outline:none; background:#fff; box-sizing:border-box;">
+                        <option value="">— Pilih voucher —</option>
+                        @foreach ($vouchers as $voucher)
+                            <option value="{{ $voucher->id }}">{{ $voucher->name }} ({{ $voucher->code }})</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Catatan -->
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Catatan (Opsional)</label>
+                    <textarea name="note" rows="3" maxlength="500" placeholder="Tulis pesan untuk pelanggan..." 
+                              style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; color:#111827; outline:none; box-sizing:border-box; resize:vertical;"></textarea>
+                </div>
+
+                <div style="background:#F9FAFB; border:1px solid #F3F4F6; border-radius:8px; padding:10px;">
+                    <p style="margin:0; font-size:12px; color:#6B7280;">
+                        <i class="bi bi-info-circle"></i> Notifikasi bell dan email otomatis dikirim ke user.
+                    </p>
+                </div>
+
+                <!-- Aksi -->
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:8px;">
+                    <button type="button" @click="open = false" 
+                            style="background:#fff; border:1px solid #E5E7EB; color:#374151; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:600; cursor:pointer;">
+                        Batal
+                    </button>
+                    <button type="submit" 
+                            style="background:#4F46E5; border:none; color:#fff; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                        Kirim
+                    </button>
+                </div>
             </div>
         </form>
     </div>

@@ -1,0 +1,1269 @@
+<div id="wpbody" role="main">
+
+<div id="wpbody-content">
+		<div id="screen-meta" class="metabox-prefs">
+
+			<div id="contextual-help-wrap" class="hidden" tabindex="-1" aria-label="Tab Bantuan Kontekstual">
+				<div id="contextual-help-back"></div>
+				<div id="contextual-help-columns">
+					<div class="contextual-help-tabs">
+						<ul>
+						
+							<li id="tab-link-woocommerce_support_tab" class="active">
+								<a href="#tab-panel-woocommerce_support_tab" aria-controls="tab-panel-woocommerce_support_tab">
+									Bantuan &amp; Dukungan								</a>
+							</li>
+							
+							<li id="tab-link-woocommerce_bugs_tab">
+								<a href="#tab-panel-woocommerce_bugs_tab" aria-controls="tab-panel-woocommerce_bugs_tab">
+									Menemukan bug?								</a>
+							</li>
+							
+							<li id="tab-link-woocommerce_onboard_tab">
+								<a href="#tab-panel-woocommerce_onboard_tab" aria-controls="tab-panel-woocommerce_onboard_tab">
+									Panduan Pengaturan								</a>
+							</li>
+													</ul>
+					</div>
+
+										<div class="contextual-help-sidebar">
+						<p><strong>Untuk informasi lebih lanjut:</strong></p><p><a href="https://woocommerce.com/?utm_source=helptab&amp;utm_medium=product&amp;utm_content=about&amp;utm_campaign=woocommerceplugin" target="_blank">Tentang WooCommerce</a></p><p><a href="https://wordpress.org/plugins/woocommerce/" target="_blank">Proyek Wordpress.org</a></p><p><a href="https://github.com/woocommerce/woocommerce/" target="_blank">Proyek GitHub</a></p><p><a href="https://woocommerce.com/product-category/themes/?utm_source=helptab&amp;utm_medium=product&amp;utm_content=wcthemes&amp;utm_campaign=woocommerceplugin" target="_blank">Tema resmi</a></p><p><a href="https://woocommerce.com/product-category/woocommerce-extensions/?utm_source=helptab&amp;utm_medium=product&amp;utm_content=wcextensions&amp;utm_campaign=woocommerceplugin" target="_blank">Ekstensi Resmi</a></p>					</div>
+					
+					<div class="contextual-help-tabs-wrap">
+						
+							<div id="tab-panel-woocommerce_support_tab" class="help-tab-content active">
+								<h2>Bantuan &amp; Dukungan</h2><p>Jika Anda memerlukan bantuan dalam memahami, menggunakan, atau mengembangkan WooCommerce, <a href="https://woocommerce.com/documentation/plugins/woocommerce/?utm_source=helptab&amp;utm_medium=product&amp;utm_content=docs&amp;utm_campaign=woocommerceplugin">silakan baca dokumentasi kami</a>. Anda akan menemukan semua jenis sumber daya termasuk cuplikan, tutorial dan masih banyak lagi.</p><p>Untuk bantuan lebih lanjut terkait fungsi inti WooCommerce, gunakan <a href="https://wordpress.org/support/plugin/woocommerce">forum komunitas</a>. Untuk bantuan terkait ekstensi premium yang dijual di WooCommerce.com, <a href="https://woocommerce.com/my-account/create-a-ticket/?utm_source=helptab&amp;utm_medium=product&amp;utm_content=tickets&amp;utm_campaign=woocommerceplugin">buka permintaan dukungan di WooCommerce.com</a>.</p><p>Sebelum meminta bantuan, kami sarankan memeriksa halaman status sistem untuk mengidentifikasi masalah dengan konfigurasi Anda.</p><p><a href="https://mercatoria.id/wp-admin/admin.php?page=wc-status" class="button button-primary">Status sistem</a> <a href="https://wordpress.org/support/plugin/woocommerce" class="button">Forum Komunitas</a> <a href="https://woocommerce.com/my-account/create-a-ticket/?utm_source=helptab&amp;utm_medium=product&amp;utm_content=tickets&amp;utm_campaign=woocommerceplugin" class="button">Dukungan WooCommerce.com</a></p>							</div>
+							
+							<div id="tab-panel-woocommerce_bugs_tab" class="help-tab-content">
+								<h2>Menemukan bug?</h2><p>Jika menemukan bug di dalam inti WooCommerce, Anda dapat mengajukan tiket melalui <a href="https://github.com/woocommerce/woocommerce/issues?state=open">masalah GitHub</a>. Pastikan Anda membaca <a href="https://github.com/woocommerce/woocommerce/blob/trunk/.github/CONTRIBUTING.md">panduan kontribusi</a> sebelum mengirimkan laporan. Untuk membantu kami mengatasi masalah, harap deskripsikan masalah dengan jelas dan sertakan <a href="https://mercatoria.id/wp-admin/admin.php?page=wc-status">laporan status sistem</a> Anda.</p><p><a href="https://github.com/woocommerce/woocommerce/issues/new?assignees=&amp;labels=&amp;template=1-bug-report.yml" class="button button-primary">Laporkan bug</a> <a href="https://mercatoria.id/wp-admin/admin.php?page=wc-status" class="button">Status sistem</a></p>							</div>
+							
+							<div id="tab-panel-woocommerce_onboard_tab" class="help-tab-content">
+								<h2>Penyiapan WooCommerce</h2><h3>Wizard Penyiapan Prodil</h3><p>Jika Anda perlu mengakses panduan pengaturan lagi, silakan klik tombol di bawah ini.</p><p><a href="https://mercatoria.id/wp-admin/admin.php?page=wc-admin&amp;path=/setup-wizard" class="button button-primary">Panduan Pengaturan</a></p><h3>Daftar Tugas</h3><p>Jika Anda perlu mengaktifkan atau menonaktifkan daftar tugas, silakan klik tombol di bawah ini.</p><p><a href="https://mercatoria.id/wp-admin/admin.php?page=wc-admin&amp;reset_task_list=1" class="button button-primary">Aktifkan</a></p><h3>Daftar tugas tambahan</h3><p>Jika perlu mengaktifkan atau menonaktifkan daftar tugas tambahan, klik tombol di bawah ini.</p><p><a href="https://mercatoria.id/wp-admin/admin.php?page=wc-admin&amp;reset_extended_task_list=1" class="button button-primary">Aktifkan</a></p>							</div>
+												</div>
+				</div>
+			</div>
+		<div id="screen-options-wrap" class="hidden" tabindex="-1" aria-label="Tab Pengaturan Layar">
+<form id="adv-settings" method="post">
+		<fieldset class="metabox-prefs">
+		<legend>Elemen layar</legend>
+		<p>
+			Beberapa elemen layar dapat ditampilkan atau disembunyikan dengan menggunakan kotak centang.			Perluas atau persempit elemen dengan mengklik judulnya, dan mengaturnya dengan menyeret judulnya atau dengan mengklik panah atas dan bawah.		</p>
+		<div class="metabox-prefs-container">
+		<label for="woocommerce-order-data-hide"><input class="hide-postbox-tog" name="woocommerce-order-data-hide" type="checkbox" id="woocommerce-order-data-hide" value="woocommerce-order-data" checked="checked">Pesanan Data</label><label for="woocommerce-order-items-hide"><input class="hide-postbox-tog" name="woocommerce-order-items-hide" type="checkbox" id="woocommerce-order-items-hide" value="woocommerce-order-items" checked="checked">Barang</label><label for="woocommerce-order-downloads-hide"><input class="hide-postbox-tog" name="woocommerce-order-downloads-hide" type="checkbox" id="woocommerce-order-downloads-hide" value="woocommerce-order-downloads">Izin produk yang dapat diunduh<span class="woocommerce-help-tip" tabindex="0" aria-label="Catatan: Izin untuk barang pesanan akan secara otomatis diberikan ketika status pesanan berubah menjadi sedang diproses/selesai."></span></label><label for="order_custom-hide"><input class="hide-postbox-tog" name="order_custom-hide" type="checkbox" id="order_custom-hide" value="order_custom">Bidang Khusus</label><label for="woocommerce-order-actions-hide"><input class="hide-postbox-tog" name="woocommerce-order-actions-hide" type="checkbox" id="woocommerce-order-actions-hide" value="woocommerce-order-actions" checked="checked">Pesanan Tindakan</label><label for="woocommerce-order-source-data-hide"><input class="hide-postbox-tog" name="woocommerce-order-source-data-hide" type="checkbox" id="woocommerce-order-source-data-hide" value="woocommerce-order-source-data" checked="checked">Pesanan atribusi</label><label for="woocommerce-customer-history-hide"><input class="hide-postbox-tog" name="woocommerce-customer-history-hide" type="checkbox" id="woocommerce-customer-history-hide" value="woocommerce-customer-history" checked="checked">Riwayat pelanggan</label><label for="litespeed_meta_boxes-hide"><input class="hide-postbox-tog" name="litespeed_meta_boxes-hide" type="checkbox" id="litespeed_meta_boxes-hide" value="litespeed_meta_boxes">LiteSpeed</label><label for="woocommerce-order-notes-hide"><input class="hide-postbox-tog" name="woocommerce-order-notes-hide" type="checkbox" id="woocommerce-order-notes-hide" value="woocommerce-order-notes" checked="checked">Catatan Pesanan</label>		</div>
+		</fieldset>
+				<fieldset class="metabox-prefs">
+		<legend>Kolom</legend>
+		<label><input class="hide-column-tog" name="origin-hide" type="checkbox" id="origin-hide" value="origin" checked="checked">Asal</label>
+		</fieldset>
+		
+<input type="hidden" id="screenoptionnonce" name="screenoptionnonce" value="eba9193c03">
+</form>
+</div>		</div>
+				<div id="screen-meta-links">
+					<div id="screen-options-link-wrap" class="hide-if-no-js screen-meta-toggle">
+			<button type="button" id="show-settings-link" class="button button-compact show-settings" aria-controls="screen-options-wrap" aria-expanded="false">Opsi Layar</button>
+			</div>
+						<div id="contextual-help-link-wrap" class="hide-if-no-js screen-meta-toggle">
+			<button type="button" id="contextual-help-link" class="button button-compact show-settings" aria-controls="contextual-help-wrap" aria-expanded="false">Bantuan</button>
+			</div>
+				</div>
+		<div class="woocommerce-layout__jitm" id="jp-admin-notices"></div><div class="woocommerce-layout__notice-list-hide" id="wp__notice-list">			
+			<div class="js-wc-order-status-manager-admin-notice-placeholder"></div><div class="js-wc-sequential-order-numbers-pro-admin-notice-placeholder"></div></div>		<div class="woocommerce-layout"><div class="woocommerce-layout__primary" id="woocommerce-layout__primary"><div id="woocommerce-layout__notice-list" class="woocommerce-layout__notice-list"></div></div></div><div class="wrap">
+		<h1 class="wp-heading-inline">
+			Edit pesanan		</h1>
+		 <a href="https://mercatoria.id/wp-admin/admin.php?page=wc-orders&amp;action=new" class="page-title-action">Tambahkan pesanan</a>		<hr class="wp-header-end"><div id="wc-lost-connection-notice" class="notice error hidden">
+				<p>
+					<span class="spinner"></span>
+					<strong>Connection lost.</strong>
+					Saving has been disabled until you are reconnected.				</p>
+			</div>
+
+				
+		<form name="order" action="https://mercatoria.id/wp-admin/admin.php?page=wc-orders&amp;action=edit&amp;id=93799" method="post" id="order">
+		<input type="hidden" id="_wpnonce" name="_wpnonce" value="731f1c7116"><input type="hidden" name="_wp_http_referer" value="/wp-admin/admin.php?page=wc-orders&amp;action=edit&amp;id=93799">		<input type="hidden" id="meta-box-order-nonce" name="meta-box-order-nonce" value="9c5f89bf53"><input type="hidden" id="closedpostboxesnonce" name="closedpostboxesnonce" value="c1b23ce64e">		<input type="hidden" id="hiddenaction" name="action" value="edit_order">
+
+				<input type="hidden" id="original_order_status" name="original_order_status" value="processing">
+		<input type="hidden" id="original_post_status" name="original_post_status" value="wc-processing">
+		<input type="hidden" id="referredby" name="referredby" value="https://mercatoria.id/wp-admin/admin.php?page=wc-orders">
+		<input type="hidden" id="post_ID" name="post_ID" value="93799">
+		<div id="poststuff">
+		<div id="post-body" class="metabox-holder columns-2">
+				<div id="postbox-container-1" class="postbox-container">
+			<div id="side-sortables" class="meta-box-sortables ui-sortable"><div id="woocommerce-order-actions" class="postbox " role="region" aria-label="Pesanan Tindakan">
+<div class="postbox-header"><h2 class="hndle ui-sortable-handle" id="woocommerce-order-actions-title">Pesanan Tindakan</h2>
+<div class="handle-actions hide-if-no-js"><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Pindahkan ke atas" type="button" class="handle-order-higher wp-tooltip__toggle" aria-describedby="woocommerce-order-actions-title" aria-disabled="true">
+							<span class="screen-reader-text">Pindahkan ke atas</span>
+							<span class="order-higher-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-order-actions-handle-order-higher-description" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-order-actions-handle-order-higher-description-text" class="wp-tooltip__text">Pindahkan ke atas</span></span></span><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Pindahkan ke bawah" type="button" class="handle-order-lower wp-tooltip__toggle" aria-describedby="woocommerce-order-actions-title" aria-disabled="false">
+							<span class="screen-reader-text">Pindahkan ke bawah</span>
+							<span class="order-lower-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-order-actions-handle-order-lower-description" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-order-actions-handle-order-lower-description-text" class="wp-tooltip__text">Pindahkan ke bawah</span></span></span><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Show or hide panel" type="button" class="handlediv wp-tooltip__toggle" aria-expanded="true" aria-describedby="woocommerce-order-actions-title">
+							<span class="screen-reader-text">Show or hide panel</span>
+							<span class="toggle-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-order-actions-handlediv" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-order-actions-handlediv-text" class="wp-tooltip__text">Show or hide panel</span></span></span></div></div><div class="inside">
+		<ul class="order_actions submitbox">
+
+			
+
+			<li class="wide" id="actions">
+				<select name="wc_order_action">
+					<option value="">Pilih tindakan...</option>
+											<option value="send_order_details">Kirim detail pesanan kepada pelanggan</option>
+											<option value="send_order_details_admin">Kirim ulang pemberitahuan pesanan baru</option>
+											<option value="regenerate_download_permissions">Buat ulang izin unduhan</option>
+									</select>
+				<button class="button wc-reload"><span>Terapkan</span></button>
+			</li>
+
+			<li class="wide">
+				<div id="delete-action">
+											<a class="submitdelete deletion" href="https://mercatoria.id/wp-admin/admin.php?page=wc-orders&amp;action=trash&amp;id%5B0%5D=93799&amp;_wp_http_referer=https%3A%2F%2Fmercatoria.id%2Fwp-admin%2Fadmin.php%3Fpage%3Dwc-orders&amp;_wpnonce=91f360817b">Pindahkan ke sampah</a>
+										</div>
+
+				<button type="submit" class="button save_order button-primary" name="save" value="Perbarui">Perbarui</button>
+			</li>
+
+			
+		</ul>
+		</div>
+</div>
+<div id="woocommerce-customer-history" class="postbox " role="region" aria-label="Riwayat pelanggan">
+<div class="postbox-header"><h2 class="hndle ui-sortable-handle" id="woocommerce-customer-history-title">Riwayat pelanggan</h2>
+<div class="handle-actions hide-if-no-js"><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Pindahkan ke atas" type="button" class="handle-order-higher wp-tooltip__toggle" aria-describedby="woocommerce-customer-history-title" aria-disabled="false">
+							<span class="screen-reader-text">Pindahkan ke atas</span>
+							<span class="order-higher-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-customer-history-handle-order-higher-description" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-customer-history-handle-order-higher-description-text" class="wp-tooltip__text">Pindahkan ke atas</span></span></span><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Pindahkan ke bawah" type="button" class="handle-order-lower wp-tooltip__toggle" aria-describedby="woocommerce-customer-history-title" aria-disabled="false">
+							<span class="screen-reader-text">Pindahkan ke bawah</span>
+							<span class="order-lower-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-customer-history-handle-order-lower-description" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-customer-history-handle-order-lower-description-text" class="wp-tooltip__text">Pindahkan ke bawah</span></span></span><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Show or hide panel" type="button" class="handlediv wp-tooltip__toggle" aria-expanded="true" aria-describedby="woocommerce-customer-history-title">
+							<span class="screen-reader-text">Show or hide panel</span>
+							<span class="toggle-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-customer-history-handlediv" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-customer-history-handlediv-text" class="wp-tooltip__text">Show or hide panel</span></span></span></div></div><div class="inside">
+
+<div class="customer-history order-attribution-metabox">
+	<h4>
+		Total pesanan<span class="woocommerce-help-tip" tabindex="0" aria-label="Total pesanan untuk pelanggan ini, tidak termasuk pesanan menunggu pembayaran, dibatalkan, dan pembayaran gagal, tetapi termasuk pesanan saat ini."></span>	</h4>
+
+	<span class="order-attribution-total-orders">
+		4	</span>
+
+	<h4>
+		Total pendapatan<span class="woocommerce-help-tip" tabindex="0" aria-label="Ini adalah Nilai Seumur Hidup Pelanggan, atau total nominal yang Anda hasilkan dari pesanan pelanggan ini."></span>	</h4>
+	<span class="order-attribution-total-spend">
+		<span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol" dir="auto">Rp</span>3.402.286</span>	</span>
+
+	<h4>Nilai pesanan rata-rata</h4>
+	<span class="order-attribution-average-order-value">
+		<span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol" dir="auto">Rp</span>850.572</span>	</span>
+</div>
+</div>
+</div>
+<div id="woocommerce-order-notes" class="postbox " role="region" aria-label="Catatan Pesanan">
+<div class="postbox-header"><h2 class="hndle ui-sortable-handle" id="woocommerce-order-notes-title">Catatan Pesanan</h2>
+<div class="handle-actions hide-if-no-js"><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Pindahkan ke atas" type="button" class="handle-order-higher wp-tooltip__toggle" aria-describedby="woocommerce-order-notes-title" aria-disabled="false">
+							<span class="screen-reader-text">Pindahkan ke atas</span>
+							<span class="order-higher-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-order-notes-handle-order-higher-description" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-order-notes-handle-order-higher-description-text" class="wp-tooltip__text">Pindahkan ke atas</span></span></span><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Pindahkan ke bawah" type="button" class="handle-order-lower wp-tooltip__toggle" aria-describedby="woocommerce-order-notes-title" aria-disabled="false">
+							<span class="screen-reader-text">Pindahkan ke bawah</span>
+							<span class="order-lower-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-order-notes-handle-order-lower-description" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-order-notes-handle-order-lower-description-text" class="wp-tooltip__text">Pindahkan ke bawah</span></span></span><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Show or hide panel" type="button" class="handlediv wp-tooltip__toggle" aria-expanded="true" aria-describedby="woocommerce-order-notes-title">
+							<span class="screen-reader-text">Show or hide panel</span>
+							<span class="toggle-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-order-notes-handlediv" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-order-notes-handlediv-text" class="wp-tooltip__text">Show or hide panel</span></span></span></div></div><div class="inside">
+		<div class="add_note">
+			<p>
+				<label for="add_order_note">Tambahkan catatan</label>
+				<textarea name="order_note" id="add_order_note" class="input-text" cols="20" rows="5"></textarea>
+			</p>
+			<div class="order_note_visibility">
+				<label for="order_note_type">Visibilitas</label>
+				<select name="order_note_type" id="order_note_type">
+					<option value="" data-button-label="Tambahkan catatan privat">Catatan privat</option>
+					<option value="customer" data-button-label="Kirim catatan ke pelanggan →">Catatan publik untuk pelanggan</option>
+				</select>
+				<p class="add_note_email_settings" hidden="">
+					Pratinjau atau edit <a href="https://mercatoria.id/wp-admin/admin.php?page=wc-settings&amp;tab=email&amp;section=wc_email_customer_note" target="_blank" rel="noopener noreferrer">templat email <span aria-hidden="true">↗</span><span class="screen-reader-text">(dibuka di tab baru)</span></a>				</p>
+			</div>
+			<p class="add_note_actions">
+				<button type="button" class="add_note button">Tambahkan catatan privat</button>
+			</p>
+		</div>
+		<ul class="order_notes">
+				<li rel="3585" class="note system-note">
+				<div class="note_content">
+										<div class="note_body">
+						<p>This order was abandoned &amp; subsequently recovered.</p>
+					</div>
+				</div>
+				<p class="meta">
+					<abbr class="exact-date" title="2026-11-15 22:27:23">
+						15 November 2026 di 22:27					</abbr>
+															<a href="#" class="delete_note" role="button" aria-label="Hapus catatan sistem dari 15 November 2026">Hapus</a>
+				</p>
+			</li>
+						<li rel="3584" class="note">
+				<div class="note_content">
+										<div class="note_body">
+						<p>Status pesanan berubah dari Pembayaran Diterima menjadi Sedang diproses</p>
+					</div>
+				</div>
+				<p class="meta">
+					<abbr class="exact-date" title="2026-11-15 22:27:23">
+						15 November 2026 di 22:27					</abbr>
+					 oleh firstkao										<a href="#" class="delete_note" role="button" aria-label="Hapus catatan dari firstkao pada 15 November 2026">Hapus</a>
+				</p>
+			</li>
+						<li rel="3583" class="note system-note">
+				<div class="note_content">
+										<div class="note_body">
+						<p>Pelanggan mendapatkan 3541 Koin untuk setiap pembelian.</p>
+					</div>
+				</div>
+				<p class="meta">
+					<abbr class="exact-date" title="2026-11-15 22:27:23">
+						15 November 2026 di 22:27					</abbr>
+															<a href="#" class="delete_note" role="button" aria-label="Hapus catatan sistem dari 15 November 2026">Hapus</a>
+				</p>
+			</li>
+						<li rel="3582" class="note system-note">
+				<div class="note_content">
+										<div class="note_body">
+						<p>Email “Pesanan dikembalikan” terkirim.</p>
+					</div>
+				</div>
+				<p class="meta">
+					<abbr class="exact-date" title="2026-11-15 22:27:13">
+						15 November 2026 di 22:27					</abbr>
+															<a href="#" class="delete_note" role="button" aria-label="Hapus catatan sistem dari 15 November 2026">Hapus</a>
+				</p>
+			</li>
+						<li rel="3517" class="note">
+				<div class="note_content">
+										<div class="note_body">
+						<p>Status pesanan berubah dari Ditahan menjadi Pembayaran Diterima</p>
+					</div>
+				</div>
+				<p class="meta">
+					<abbr class="exact-date" title="2026-11-10 21:31:44">
+						10 November 2026 di 21:31					</abbr>
+					 oleh firstkao										<a href="#" class="delete_note" role="button" aria-label="Hapus catatan dari firstkao pada 10 November 2026">Hapus</a>
+				</p>
+			</li>
+						<li rel="3516" class="note system-note">
+				<div class="note_content">
+										<div class="note_body">
+						<p>Email “Catatan pelanggan” terkirim.</p>
+					</div>
+				</div>
+				<p class="meta">
+					<abbr class="exact-date" title="2026-11-10 21:30:20">
+						10 November 2026 di 21:30					</abbr>
+															<a href="#" class="delete_note" role="button" aria-label="Hapus catatan sistem dari 10 November 2026">Hapus</a>
+				</p>
+			</li>
+						<li rel="3515" class="note customer-note system-note">
+				<div class="note_content">
+											<div class="note_header">Dikirim ke pelanggan</div>
+										<div class="note_body">
+						<p><img draggable="false" role="img" class="emoji" alt="💳" src="https://s.w.org/images/core/emoji/17.0.2/svg/1f4b3.svg"> <strong>KONFIRMASI PEMBAYARAN MASUK</strong><br>• No Order: <strong>#321</strong><br>• Total Order: <strong>Rp 354.072</strong><br>• Skema: <strong>Full Payment (100%) — Rp 354.072</strong><br>• Nominal CO Toko: <strong>Rp 1</strong> <em>(*dibayar setelah barang datang/sampai indonesia)</em><br>• Metode: <strong>QRIS</strong><br>• Bukti Transfer: <a href="https://mercatoria.id/wp-content/uploads/Bukti Pembayaran/321 - FP - QRIS.jpg" target="_blank" style="font-weight:bold;color:#2563eb"><img draggable="false" role="img" class="emoji" alt="🔍" src="https://s.w.org/images/core/emoji/17.0.2/svg/1f50d.svg"> Lihat Gambar Bukti (Zoom)</a></p>
+					</div>
+				</div>
+				<p class="meta">
+					<abbr class="exact-date" title="2026-11-10 21:30:09">
+						10 November 2026 di 21:30					</abbr>
+															<a href="#" class="delete_note" role="button" aria-label="Hapus catatan sistem dari 10 November 2026">Hapus</a>
+				</p>
+			</li>
+						<li rel="3514" class="note system-note">
+				<div class="note_content">
+										<div class="note_body">
+						<p>Email “Pesanan ditahan” terkirim.</p>
+					</div>
+				</div>
+				<p class="meta">
+					<abbr class="exact-date" title="2026-11-10 21:27:53">
+						10 November 2026 di 21:27					</abbr>
+															<a href="#" class="delete_note" role="button" aria-label="Hapus catatan sistem dari 10 November 2026">Hapus</a>
+				</p>
+			</li>
+						<li rel="3513" class="note system-note">
+				<div class="note_content">
+										<div class="note_body">
+						<p>Email “Pesanan baru” terkirim.</p>
+					</div>
+				</div>
+				<p class="meta">
+					<abbr class="exact-date" title="2026-11-10 21:27:49">
+						10 November 2026 di 21:27					</abbr>
+															<a href="#" class="delete_note" role="button" aria-label="Hapus catatan sistem dari 10 November 2026">Hapus</a>
+				</p>
+			</li>
+						<li rel="3512" class="note system-note">
+				<div class="note_content">
+										<div class="note_body">
+						<p>Menunggu scan QRIS. Status pesanan berubah dari Menunggu pembayaran menjadi Ditahan</p>
+					</div>
+				</div>
+				<p class="meta">
+					<abbr class="exact-date" title="2026-11-10 21:27:46">
+						10 November 2026 di 21:27					</abbr>
+															<a href="#" class="delete_note" role="button" aria-label="Hapus catatan sistem dari 10 November 2026">Hapus</a>
+				</p>
+			</li>
+						<li rel="3511" class="note system-note">
+				<div class="note_content">
+										<div class="note_body">
+						<p>20928 Koin ditukarkan untuk diskon <span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol" dir="auto">Rp</span>20.928</span>.</p>
+					</div>
+				</div>
+				<p class="meta">
+					<abbr class="exact-date" title="2026-11-10 21:27:46">
+						10 November 2026 di 21:27					</abbr>
+															<a href="#" class="delete_note" role="button" aria-label="Hapus catatan sistem dari 10 November 2026">Hapus</a>
+				</p>
+			</li>
+			</ul>
+</div>
+</div>
+<div id="woocommerce-order-source-data" class="postbox " role="region" aria-label="Pesanan atribusi">
+<div class="postbox-header"><h2 class="hndle ui-sortable-handle" id="woocommerce-order-source-data-title">Pesanan atribusi</h2>
+<div class="handle-actions hide-if-no-js"><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Pindahkan ke atas" type="button" class="handle-order-higher wp-tooltip__toggle" aria-describedby="woocommerce-order-source-data-title" aria-disabled="false">
+							<span class="screen-reader-text">Pindahkan ke atas</span>
+							<span class="order-higher-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-order-source-data-handle-order-higher-description" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-order-source-data-handle-order-higher-description-text" class="wp-tooltip__text">Pindahkan ke atas</span></span></span><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Pindahkan ke bawah" type="button" class="handle-order-lower wp-tooltip__toggle" aria-describedby="woocommerce-order-source-data-title" aria-disabled="false">
+							<span class="screen-reader-text">Pindahkan ke bawah</span>
+							<span class="order-lower-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-order-source-data-handle-order-lower-description" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-order-source-data-handle-order-lower-description-text" class="wp-tooltip__text">Pindahkan ke bawah</span></span></span><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Show or hide panel" type="button" class="handlediv wp-tooltip__toggle" aria-expanded="true" aria-describedby="woocommerce-order-source-data-title">
+							<span class="screen-reader-text">Show or hide panel</span>
+							<span class="toggle-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-order-source-data-handlediv" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-order-source-data-handlediv-text" class="wp-tooltip__text">Show or hide panel</span></span></span></div></div><div class="inside">
+
+<div class="order-attribution-metabox">
+
+			<h4>Asal</h4>
+	
+	<div class="woocommerce-order-attribution-origin-container">
+
+					<span class="order-attribution-origin">
+				Langsung			</span>
+		
+	</div>
+
+	<div class="woocommerce-order-attribution-details-container closed">
+					<h4>Jenis sumber</h4>
+			<span class="order-attribution-source_type">
+				typein			</span>
+		
+		
+					<h4>
+				Sumber			</h4>
+			<span class="order-attribution-utm-source">
+				(direct)			</span>
+		
+		
+		
+		
+		
+				
+				
+		
+	</div>
+
+			<h4>Jenis perangkat</h4>
+		<span class="order-attribution-device_type">
+			Seluler		</span>
+	
+			<h4>
+			Kunjungan halaman sesi<span class="woocommerce-help-tip" tabindex="0" aria-label="Jumlah kunjungan halaman unik oleh pelanggan sebelum pesanan ini dibuat."></span>		</h4>
+		<span class="order-attribution-utm-session-pages">
+			8		</span>
+	
+	
+	<!-- A placeholder for the OA install banner React component. -->
+	</div>
+</div>
+</div>
+<div id="litespeed_meta_boxes" class="postbox  hide-if-js" role="region" aria-label="LiteSpeed" style="">
+<div class="postbox-header"><h2 class="hndle ui-sortable-handle" id="litespeed_meta_boxes-title">LiteSpeed</h2>
+<div class="handle-actions hide-if-no-js"><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Pindahkan ke atas" type="button" class="handle-order-higher wp-tooltip__toggle" aria-describedby="litespeed_meta_boxes-title" aria-disabled="false">
+							<span class="screen-reader-text">Pindahkan ke atas</span>
+							<span class="order-higher-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="litespeed_meta_boxes-handle-order-higher-description" class="wp-tooltip__bubble" role="tooltip"><span id="litespeed_meta_boxes-handle-order-higher-description-text" class="wp-tooltip__text">Pindahkan ke atas</span></span></span><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Pindahkan ke bawah" type="button" class="handle-order-lower wp-tooltip__toggle" aria-describedby="litespeed_meta_boxes-title" aria-disabled="false">
+							<span class="screen-reader-text">Pindahkan ke bawah</span>
+							<span class="order-lower-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="litespeed_meta_boxes-handle-order-lower-description" class="wp-tooltip__bubble" role="tooltip"><span id="litespeed_meta_boxes-handle-order-lower-description-text" class="wp-tooltip__text">Pindahkan ke bawah</span></span></span><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Show or hide panel" type="button" class="handlediv wp-tooltip__toggle" aria-expanded="true" aria-describedby="litespeed_meta_boxes-title">
+							<span class="screen-reader-text">Show or hide panel</span>
+							<span class="toggle-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="litespeed_meta_boxes-handlediv" class="wp-tooltip__bubble" role="tooltip"><span id="litespeed_meta_boxes-handlediv-text" class="wp-tooltip__text">Show or hide panel</span></span></span></div></div><div class="inside">
+<input type="hidden" name="LSCWP_NONCE" value="a94c19c317"><input type="hidden" name="_wp_http_referer" value="/wp-admin/admin.php?page=wc-orders&amp;action=edit&amp;id=93799">		<div style="display:flex;margin-bottom:10px;align-items: center;gap: 2ch;justify-content: space-between;">
+			<label for="litespeed_no_cache">Nonaktifkan Cache</label>
+			<input class="litespeed-tiny-toggle" id="litespeed_no_cache" name="litespeed_no_cache" type="checkbox" value="1">
+		</div>
+				<div style="display:flex;margin-bottom:10px;align-items: center;gap: 2ch;justify-content: space-between;">
+			<label for="litespeed_no_image_lazy">Nonaktifkan Tunda muat Gambar</label>
+			<input class="litespeed-tiny-toggle" id="litespeed_no_image_lazy" name="litespeed_no_image_lazy" type="checkbox" value="1">
+		</div>
+				<div style="display:flex;margin-bottom:10px;align-items: center;gap: 2ch;justify-content: space-between;">
+			<label for="litespeed_no_vpi">Nonaktifkan VPI</label>
+			<input class="litespeed-tiny-toggle" id="litespeed_no_vpi" name="litespeed_no_vpi" type="checkbox" value="1">
+		</div>
+				<div style="margin-bottom:10px;">
+			<label for="litespeed_vpi_list">Area Pandang Gambar</label>
+			<textarea style="width:100%" rows="5" id="litespeed_vpi_list" name="litespeed_vpi_list"></textarea>
+		</div>
+				<div style="margin-bottom:10px;">
+			<label for="litespeed_vpi_list_mobile">Area Pandang Gambar - Ponsel</label>
+			<textarea style="width:100%" rows="5" id="litespeed_vpi_list_mobile" name="litespeed_vpi_list_mobile"></textarea>
+		</div>
+		
+<div style="text-align:right;">
+	 <a href="https://docs.litespeedtech.com/lscache/lscwp/metabox/" target="_blank" rel="noopener noreferrer" class="litespeed-learn-more">Pelajari Lebih Lanjut</a></div></div>
+</div>
+</div>		</div>
+		<div id="postbox-container-2" class="postbox-container">
+			<div id="normal-sortables" class="meta-box-sortables ui-sortable"><div id="woocommerce-order-data" class="postbox " role="region" aria-label="Pesanan Data">
+<div class="postbox-header"><h2 class="hndle ui-sortable-handle" id="woocommerce-order-data-title">Pesanan Data</h2>
+<div class="handle-actions hide-if-no-js"><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Pindahkan ke atas" type="button" class="handle-order-higher wp-tooltip__toggle" aria-describedby="woocommerce-order-data-title" aria-disabled="false">
+							<span class="screen-reader-text">Pindahkan ke atas</span>
+							<span class="order-higher-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-order-data-handle-order-higher-description" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-order-data-handle-order-higher-description-text" class="wp-tooltip__text">Pindahkan ke atas</span></span></span><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Pindahkan ke bawah" type="button" class="handle-order-lower wp-tooltip__toggle" aria-describedby="woocommerce-order-data-title" aria-disabled="false">
+							<span class="screen-reader-text">Pindahkan ke bawah</span>
+							<span class="order-lower-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-order-data-handle-order-lower-description" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-order-data-handle-order-lower-description-text" class="wp-tooltip__text">Pindahkan ke bawah</span></span></span><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Show or hide panel" type="button" class="handlediv wp-tooltip__toggle" aria-expanded="true" aria-describedby="woocommerce-order-data-title">
+							<span class="screen-reader-text">Show or hide panel</span>
+							<span class="toggle-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-order-data-handlediv" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-order-data-handlediv-text" class="wp-tooltip__text">Show or hide panel</span></span></span></div></div><div class="inside">
+<input type="hidden" id="woocommerce_meta_nonce" name="woocommerce_meta_nonce" value="a49b575e64"><input type="hidden" name="_wp_http_referer" value="/wp-admin/admin.php?page=wc-orders&amp;action=edit&amp;id=93799">		<style type="text/css">
+			#post-body-content, #titlediv { display:none }
+		</style>
+		<div class="panel-wrap woocommerce">
+			<input name="post_title" type="hidden" value="Pesanan">
+			<input name="post_status" type="hidden" value="processing">
+			<div id="order_data" class="panel woocommerce-order-data">
+				<div class="order_data_header">
+					<div class="order_data_header_column">
+						<h2 class="woocommerce-order-data__heading">
+							Pesanan#321						</h2>
+						<p class="woocommerce-order-data__meta order_number">
+							Pembayaran via QRIS. Dibayar pada 15 November 2026 pukul 22:27. IP pelanggan: <span class="woocommerce-Order-customerIP">5.47.141.194</span>						</p>
+					</div>
+					<div class="order_data_header_column">
+											</div>
+				</div>
+								<div class="order_data_column_container">
+					<div class="order_data_column order_data_column_general">
+						<h3>Umum</h3>
+
+						<p class="form-field form-field-wide">
+														<label for="order_date">Tanggal dibuat</label>
+							<input type="text" class="date-picker hasDatepicker" name="order_date" maxlength="10" value="2026-11-10" pattern="[0-9]{4}-(0[1-9]|1[012])-(0[1-9]|1[0-9]|2[0-9]|3[01])" id="dp1795107755535">
+							‎
+							<input type="number" class="hour" placeholder="h" name="order_date_hour" min="0" max="23" step="1" value="21" pattern="([01]?[0-9]{1}|2[0-3]{1})">:
+							<input type="number" class="minute" placeholder="m" name="order_date_minute" min="0" max="59" step="1" value="27" pattern="[0-5]{1}[0-9]{1}">
+							<input type="hidden" name="order_date_second" value="45">
+						</p>
+
+						<p class="form-field form-field-wide wc-order-status">
+							<label for="order_status">
+								Status							</label>
+							<select id="order_status" name="order_status" class="wc-enhanced-select select2-hidden-accessible enhanced" tabindex="-1" aria-hidden="true">
+								<option value="wc-checkout-draft">Konsep</option><option value="wc-pending">Menunggu pembayaran</option><option value="wc-paid">Pembayaran Diterima</option><option value="wc-on-hold">Ditahan</option><option value="wc-cancelled">Dibatalkan</option><option value="wc-refunded">Dana dikembalikan</option><option value="wc-failed">Pembayaran gagal</option><option value="wc-processing" selected="selected">Sedang diproses</option><option value="wc-warehouse">Sampai gudang Cina</option><option value="wc-ship-to-indonesia">Dikirim ke Indonesia</option><option value="wc-custom-check">Bea Cukai</option><option value="wc-arrived">Sampai gudang Indonesia</option><option value="wc-completed">Selesai</option>							</select><span class="select2 select2-container select2-container--default" dir="ltr" style="width: 651px;"><span class="selection"><span class="select2-selection select2-selection--single" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-labelledby="select2-order_status-container" role="combobox"><span class="select2-selection__rendered" id="select2-order_status-container" role="textbox" aria-readonly="true" title="Sedang diproses">Sedang diproses</span><span class="select2-selection__arrow" role="presentation"><b role="presentation"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span>
+						</p>
+
+						<p class="form-field form-field-wide wc-customer-user">
+							<!--email_off--> <!-- Disable CloudFlare email obfuscation -->
+							<label for="customer_user">
+								Pelanggan<a href="https://mercatoria.id/wp-admin/edit.php?post_status=all&amp;post_type=shop_order&amp;_customer_user=120"> Lihat pesanan lainnya →</a><a href="https://mercatoria.id/wp-admin/user-edit.php?user_id=120"> Profil →</a>							</label>
+														<select class="wc-customer-search select2-hidden-accessible enhanced" id="customer_user" name="customer_user" data-placeholder="Tamu" data-allow_clear="true" tabindex="-1" aria-hidden="true">
+																<option value="120" selected="selected">Sarah salma haniefa (nomor 120 – Sarahsalmaha@gmail.com)</option>
+															</select><span class="select2 select2-container select2-container--default" dir="ltr" style="width: 651px;"><span class="selection"><span class="select2-selection select2-selection--single" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-labelledby="select2-customer_user-container" role="combobox"><span class="select2-selection__rendered" id="select2-customer_user-container" role="textbox" aria-readonly="true" title="Sarah salma haniefa (nomor 120 – Sarahsalmaha@gmail.com)"><span class="select2-selection__clear">×</span>Sarah salma haniefa (nomor 120 – Sarahsalmaha@gmail.com)</span><span class="select2-selection__arrow" role="presentation"><b role="presentation"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span>
+							<!--/email_off-->
+						</p>
+											</div>
+					<div class="order_data_column order_data_column_billing">
+						<h3>
+							Penagihan							<a href="#" class="edit_address">Edit</a>
+							<span>
+								<a href="#" class="load_customer_billing" style="display:none;">Muat alamat penagihan</a>
+							</span>
+						</h3>
+						<div class="address">
+							<p>Sarah salma haniefa<br>Jl. Pati No.165, Bendungan, Kec. Cilegon, Kota Cilegon, Banten 42417 Cilegon, 42417 Indonesia<br>Cilegon<br>Banten<br>42417</p><p><strong>Alamat email:</strong> <a href="mailto:Sarahsalmaha@gmail.com">Sarahsalmaha@gmail.com</a></p><p><strong>Telepon:</strong> <a href="tel:+6285880841992">+6285880841992</a></p>						</div>
+
+						<div class="edit_address">
+							<p class="form-field _billing_first_name_field ">
+		<label for="_billing_first_name">Nama depan</label><input type="text" class="short" style="" name="_billing_first_name" id="_billing_first_name" value="Sarah salma" placeholder=""> </p><p class="form-field _billing_last_name_field ">
+		<label for="_billing_last_name">Nama belakang</label><input type="text" class="short" style="" name="_billing_last_name" id="_billing_last_name" value="haniefa" placeholder=""> </p><p class="form-field _billing_company_field ">
+		<label for="_billing_company">Perusahaan</label><input type="text" class="short" style="" name="_billing_company" id="_billing_company" value="" placeholder=""> </p><p class="form-field _billing_address_1_field ">
+		<label for="_billing_address_1">Baris alamat 1</label><input type="text" class="short" style="" name="_billing_address_1" id="_billing_address_1" value="Jl. Pati No.165, Bendungan, Kec. Cilegon, Kota Cilegon, Banten 42417 Cilegon, 42417 Indonesia" placeholder=""> </p><p class="form-field _billing_address_2_field ">
+		<label for="_billing_address_2">Baris alamat 2</label><input type="text" class="short" style="" name="_billing_address_2" id="_billing_address_2" value="" placeholder=""> </p><p class="form-field _billing_city_field ">
+		<label for="_billing_city">Kota</label><input type="text" class="short" style="" name="_billing_city" id="_billing_city" value="Cilegon" placeholder=""> </p><p class="form-field _billing_postcode_field ">
+		<label for="_billing_postcode">Kode pos</label><input type="text" class="short" style="" name="_billing_postcode" id="_billing_postcode" value="42417" placeholder=""> </p>	<p class=" form-field _billing_country_field">
+		<label for="_billing_country">Negara/Wilayah</label>
+				<select style="" id="_billing_country" name="_billing_country" class="js_field-country select short select2-hidden-accessible" tabindex="-1" aria-hidden="true">
+			<option value="">Pilih negara/wilayah…</option><option value="AF">Afghanistan</option><option value="ZA">Afrika Selatan</option><option value="AX">Åland Islands</option><option value="AL">Albania</option><option value="DZ">Algeria</option><option value="US">Amerika Serikat</option><option value="AD">Andorra</option><option value="AO">Angola</option><option value="AI">Anguilla</option><option value="AQ">Antartika</option><option value="AG">Antigua dan Barbuda</option><option value="SA">Arab Saudi</option><option value="AR">Argentina</option><option value="AM">Armenia</option><option value="AW">Aruba</option><option value="AU">Australia</option><option value="AT">Austria</option><option value="AZ">Azerbaijan</option><option value="BS">Bahama</option><option value="BH">Bahrain</option><option value="BD">Bangladesh</option><option value="BB">Barbados</option><option value="NL">Belanda</option><option value="BY">Belarus</option><option value="PW">Belau</option><option value="BE">Belgia</option><option value="BZ">Belize</option><option value="BJ">Benin</option><option value="BM">Bermuda</option><option value="BT">Bhutan</option><option value="BO">Bolivia</option><option value="BQ">Bonaire, Saint Eustatius dan Saba</option><option value="BA">Bosnia dan Herzegovina</option><option value="BW">Botswana</option><option value="BR">Brasil</option><option value="BN">Brunei Darussalam</option><option value="BG">Bulgaria</option><option value="BF">Burkina Faso</option><option value="BI">Burundi</option><option value="CV">Cape Verde</option><option value="TD">Chad</option><option value="CL">Cili</option><option value="CW">Curaçao</option><option value="DK">Denmark</option><option value="DJ">Djibouti</option><option value="DM">Dominika</option><option value="EC">Ekuador</option><option value="SV">El Salvador</option><option value="ER">Eritrea</option><option value="EE">Estonia</option><option value="SZ">Eswatini</option><option value="ET">Etiopia</option><option value="FJ">Fiji</option><option value="PH">Filipina</option><option value="FI">Finlandia</option><option value="GA">Gabon</option><option value="GM">Gambia</option><option value="GE">Georgia</option><option value="GS">Georgia Selatan / Kepulauan Sandwich</option><option value="GH">Ghana</option><option value="GI">Gibraltar</option><option value="GL">Greenland</option><option value="GD">Grenada</option><option value="GP">Guadeloupe</option><option value="GU">Guam</option><option value="GT">Guatemala</option><option value="GG">Guernsey</option><option value="GN">Guinea</option><option value="GQ">Guinea Ekuatorial</option><option value="GW">Guinea-Bissau</option><option value="GY">Guyana</option><option value="GF">Guyana Prancis</option><option value="HT">Haiti</option><option value="HN">Honduras</option><option value="HK">Hong Kong</option><option value="HU">Hungaria</option><option value="IN">India</option><option value="ID" selected="selected">Indonesia</option><option value="GB">Inggris</option><option value="IQ">Irak</option><option value="IR">Iran</option><option value="IE">Irlandia</option><option value="IS">Islandia</option><option value="IL">Israel</option><option value="IT">Italia</option><option value="JM">Jamaika</option><option value="JP">Jepang</option><option value="DE">Jerman</option><option value="JE">Jersey</option><option value="JO">Jordania</option><option value="NC">Kaledonia Baru</option><option value="KH">Kamboja</option><option value="CM">Kamerun</option><option value="CA">Kanada</option><option value="KZ">Kazakhstan</option><option value="KE">Kenya</option><option value="KY">Kepulauan Cayman</option><option value="CC">Kepulauan Cocos (Keeling)</option><option value="CK">Kepulauan Cook</option><option value="FK">Kepulauan Falkland</option><option value="FO">Kepulauan Faroe</option><option value="MP">Kepulauan Mariana Utara</option><option value="MH">Kepulauan Marshall</option><option value="SB">Kepulauan Solomon</option><option value="UM">Kepulauan Terluar Kecil Amerika Serikat</option><option value="TC">Kepulauan Turks dan Caicos</option><option value="VI">Kepulauan Virgin (AS)</option><option value="VG">Kepulauan Virgin (Inggris)</option><option value="KI">Kiribati</option><option value="CO">Kolombia</option><option value="KM">Komoro</option><option value="CG">Kongo (Brazzaville)</option><option value="CD">Kongo (Kinshasa)</option><option value="KR">Korea Selatan</option><option value="KP">Korea Utara</option><option value="XK">Kosovo</option><option value="CR">Kosta Rika</option><option value="HR">Kroasia</option><option value="CU">Kuba</option><option value="KW">Kuwait</option><option value="KG">Kyrgyzstan</option><option value="LA">Laos</option><option value="LV">Latvia</option><option value="LB">Lebanon</option><option value="LS">Lesotho</option><option value="LR">Liberia</option><option value="LY">Libya</option><option value="LI">Liechtenstein</option><option value="LT">Lithuania</option><option value="LU">Luxembourg</option><option value="MG">Madagaskar</option><option value="MO">Makao</option><option value="MK">Makedonia Utara</option><option value="MV">Maladewa</option><option value="MW">Malawi</option><option value="MY">Malaysia</option><option value="ML">Mali</option><option value="MT">Malta</option><option value="MA">Maroko</option><option value="MQ">Martinique</option><option value="MR">Mauritania</option><option value="MU">Mauritius</option><option value="YT">Mayotte</option><option value="MX">Meksiko</option><option value="EG">Mesir</option><option value="FM">Mikronesia</option><option value="MD">Moldova</option><option value="MC">Monako</option><option value="MN">Mongolia</option><option value="ME">Montenegro</option><option value="MS">Montserrat</option><option value="MZ">Mozambik</option><option value="MM">Myanmar</option><option value="NA">Namibia</option><option value="NR">Nauru</option><option value="NP">Nepal</option><option value="NE">Niger</option><option value="NG">Nigeria</option><option value="NI">Nikaragua</option><option value="NU">Niue</option><option value="NO">Norwegia</option><option value="OM">Oman</option><option value="PK">Pakistan</option><option value="PS">Palestina</option><option value="PA">Panama</option><option value="CI">Pantai Gading</option><option value="PG">Papua Nugini</option><option value="PY">Paraguay</option><option value="FR">Perancis</option><option value="PE">Peru</option><option value="PN">Pitcairn</option><option value="PL">Polandia</option><option value="PF">Polinesia Perancis</option><option value="PT">Portugal</option><option value="PR">Puerto Riko</option><option value="BV">Pulau Bouvet</option><option value="HM">Pulau Heard dan Kepulauan McDonald</option><option value="IM">Pulau Man</option><option value="CX">Pulau Natal</option><option value="NF">Pulau Norfolk</option><option value="QA">Qatar</option><option value="CF">Republik Afrika Tengah</option><option value="CZ">Republik Ceko</option><option value="DO">Republik Dominika</option><option value="RE">Reunion</option><option value="RO">Romania</option><option value="RU">Rusia</option><option value="RW">Rwanda</option><option value="ST">São Tomé and Príncipe</option><option value="EH">Sahara Barat</option><option value="BL">Saint Barthélemy</option><option value="SH">Saint Helena</option><option value="KN">Saint Kitts and Nevis</option><option value="LC">Saint Lucia</option><option value="SX">Saint Martin (Belanda)</option><option value="MF">Saint Martin (Prancis)</option><option value="PM">Saint Pierre and Miquelon</option><option value="VC">Saint Vincent and the Grenadines</option><option value="WS">Samoa</option><option value="AS">Samoa Amerika</option><option value="SM">San Marino</option><option value="NZ">Selandia Baru</option><option value="SN">Senegal</option><option value="RS">Serbia</option><option value="SC">Seychelles</option><option value="SL">Sierra Leone</option><option value="SG">Singapura</option><option value="CY">Siprus</option><option value="SK">Slovakia</option><option value="SI">Slovenia</option><option value="SO">Somalia</option><option value="ES">Spanyol</option><option value="LK">Sri Lanka</option><option value="SD">Sudan</option><option value="SS">Sudan Selatan</option><option value="SY">Suriah</option><option value="SR">Suriname</option><option value="SJ">Svalbard and Jan Mayen</option><option value="SE">Swedia</option><option value="CH">Swiss</option><option value="TW">Taiwan</option><option value="TJ">Tajikistan</option><option value="TZ">Tanzania</option><option value="TF">Teritori Prancis Selatan</option><option value="IO">Teritori Samudra Hindia Britania</option><option value="TH">Thailand</option><option value="TL">Timor Leste</option><option value="CN">Tiongkok</option><option value="TG">Togo</option><option value="TK">Tokelau</option><option value="TO">Tonga</option><option value="TT">Trinidad dan Tobago</option><option value="TN">Tunisia</option><option value="TR">Turkiye</option><option value="TM">Turkmenistan</option><option value="TV">Tuvalu</option><option value="UG">Uganda</option><option value="UA">Ukraina</option><option value="AE">Uni Emirat Arab</option><option value="UY">Uruguay</option><option value="UZ">Uzbekistan</option><option value="VU">Vanuatu</option><option value="VA">Vatikan</option><option value="VE">Venezuela</option><option value="VN">Vietnam</option><option value="WF">Wallis dan Futuna</option><option value="YE">Yaman</option><option value="GR">Yunani</option><option value="ZM">Zambia</option><option value="ZW">Zimbabwe</option>		</select><span class="select2 select2-container select2-container--default" dir="ltr" style="width: auto;"><span class="selection"><span class="select2-selection select2-selection--single" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-labelledby="select2-_billing_country-container" role="combobox"><span class="select2-selection__rendered" id="select2-_billing_country-container" role="textbox" aria-readonly="true" title="Indonesia">Indonesia</span><span class="select2-selection__arrow" role="presentation"><b role="presentation"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span>
+			</p>
+	<p class="form-field _billing_state_field ">
+		<label for="_billing_state">Provinsi</label><select id="_billing_state" name="_billing_state" class="js_field-state select short select2-hidden-accessible" tabindex="-1" aria-hidden="true" style="display: none;"><option value="">Pilih opsi…</option><option value="AC">Daerah Istimewa Aceh</option><option value="SU">Sumatera Utara</option><option value="SB">Sumatera Barat</option><option value="RI">Riau</option><option value="KR">Kepulauan Riau</option><option value="JA">Jambi</option><option value="SS">Sumatera Selatan</option><option value="BB">Bangka Belitung</option><option value="BE">Bengkulu</option><option value="LA">Lampung</option><option value="JK">DKI Jakarta</option><option value="JB">Jawa Barat</option><option value="BT">Banten</option><option value="JT">Jawa Tengah</option><option value="JI">Jawa Timur</option><option value="YO">Daerah Istimewa Yogyakarta</option><option value="BA">Bali</option><option value="NB">Nusa Tenggara Barat</option><option value="NT">Nusa Tenggara Timur</option><option value="KB">Kalimantan Barat</option><option value="KT">Kalimantan Tengah</option><option value="KI">Kalimantan Timur</option><option value="KS">Kalimantan Selatan</option><option value="KU">Kalimantan Utara</option><option value="SA">Sulawesi Utara</option><option value="ST">Sulawesi Tengah</option><option value="SG">Sulawesi Tenggara</option><option value="SR">Sulawesi Barat</option><option value="SN">Sulawesi Selatan</option><option value="GO">Gorontalo</option><option value="MA">Maluku</option><option value="MU">Maluku Utara</option><option value="PA">Papua</option><option value="PB">Papua Barat</option></select><span class="select2 select2-container select2-container--default" dir="ltr" style="width: auto;"><span class="selection"><span class="select2-selection select2-selection--single" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-labelledby="select2-_billing_state-container" role="combobox"><span class="select2-selection__rendered" id="select2-_billing_state-container" role="textbox" aria-readonly="true" title="Banten">Banten</span><span class="select2-selection__arrow" role="presentation"><b role="presentation"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span> </p><p class="form-field _billing_email_field ">
+		<label for="_billing_email">Alamat email</label><input type="text" class="short" style="" name="_billing_email" id="_billing_email" value="Sarahsalmaha@gmail.com" placeholder=""> </p><p class="form-field _billing_phone_field ">
+		<label for="_billing_phone">Telepon</label><input type="text" class="short" style="" name="_billing_phone" id="_billing_phone" value="+6285880841992" placeholder=""> </p>							<p class="form-field form-field-wide">
+								<label>Metode pembayaran:</label>
+								<select name="_payment_method" id="_payment_method" class="first">
+									<option value="">Semua metode tersedia</option>
+									<option value="qris" selected="selected">QRIS</option><option value="bca_manual">Transfer Bank BCA</option><option value="shopeepay">ShopeePay</option><option value="other">Lainnya</option>								</select>
+							</p>
+							<p class="form-field _transaction_id_field ">
+		<label for="_transaction_id">ID Transaksi</label><input type="text" class="short" style="" name="_transaction_id" id="_transaction_id" value="" placeholder=""> </p>
+						</div>
+						<p><strong>Asal Muasal Pembeli:</strong> <img draggable="false" role="img" class="emoji" alt="🏠" src="https://s.w.org/images/core/emoji/17.0.2/svg/1f3e0.svg"> Direct / Langsung</p><p><strong>Landing Page:</strong> <a href="https://mercatoria.id/reverse1999-37-3d-frame-figure/" target="_blank" style="color:#2271b1">/reverse1999-37-3d-frame-figure/</a></p><p><strong>Barcode QRIS:</strong><br><img src="https://mercatoria.id/wp-content/uploads/2026/02/qris-barcode.jpg" style="max-width:200px;margin-top:5px;"></p>					</div>
+					<div class="order_data_column order_data_column_shipping">
+						<h3>
+							Pengiriman							<a href="#" class="edit_address">Edit</a>
+							<span>
+								<a href="#" class="load_customer_shipping" style="display:none;">Muat alamat pengiriman</a>
+								<a href="#" class="billing-same-as-shipping" style="display:none;">Salin alamat penagihan</a>
+							</span>
+						</h3>
+						<div class="address">
+							<p>Sarah salma haniefa<br>Jl. Pati No.165, Bendungan, Kec. Cilegon, Kota Cilegon, Banten 42417 Cilegon, 42417 Indonesia<br>Cilegon<br>Banten<br>42417</p><p><strong>Telepon:</strong> <a href="tel:+6285880841992">+6285880841992</a></p>						</div>
+						<div class="edit_address">
+							<p class="form-field _shipping_first_name_field ">
+		<label for="_shipping_first_name">Nama depan</label><input type="text" class="short" style="" name="_shipping_first_name" id="_shipping_first_name" value="Sarah salma" placeholder=""> </p><p class="form-field _shipping_last_name_field ">
+		<label for="_shipping_last_name">Nama belakang</label><input type="text" class="short" style="" name="_shipping_last_name" id="_shipping_last_name" value="haniefa" placeholder=""> </p><p class="form-field _shipping_company_field ">
+		<label for="_shipping_company">Perusahaan</label><input type="text" class="short" style="" name="_shipping_company" id="_shipping_company" value="" placeholder=""> </p><p class="form-field _shipping_address_1_field ">
+		<label for="_shipping_address_1">Baris alamat 1</label><input type="text" class="short" style="" name="_shipping_address_1" id="_shipping_address_1" value="Jl. Pati No.165, Bendungan, Kec. Cilegon, Kota Cilegon, Banten 42417 Cilegon, 42417 Indonesia" placeholder=""> </p><p class="form-field _shipping_address_2_field ">
+		<label for="_shipping_address_2">Baris alamat 2</label><input type="text" class="short" style="" name="_shipping_address_2" id="_shipping_address_2" value="" placeholder=""> </p><p class="form-field _shipping_city_field ">
+		<label for="_shipping_city">Kota</label><input type="text" class="short" style="" name="_shipping_city" id="_shipping_city" value="Cilegon" placeholder=""> </p><p class="form-field _shipping_postcode_field ">
+		<label for="_shipping_postcode">Kode pos</label><input type="text" class="short" style="" name="_shipping_postcode" id="_shipping_postcode" value="42417" placeholder=""> </p>	<p class=" form-field _shipping_country_field">
+		<label for="_shipping_country">Negara/Wilayah</label>
+				<select style="" id="_shipping_country" name="_shipping_country" class="js_field-country select short select2-hidden-accessible" tabindex="-1" aria-hidden="true">
+			<option value="">Pilih negara/wilayah…</option><option value="AF">Afghanistan</option><option value="ZA">Afrika Selatan</option><option value="AX">Åland Islands</option><option value="AL">Albania</option><option value="DZ">Algeria</option><option value="US">Amerika Serikat</option><option value="AD">Andorra</option><option value="AO">Angola</option><option value="AI">Anguilla</option><option value="AQ">Antartika</option><option value="AG">Antigua dan Barbuda</option><option value="SA">Arab Saudi</option><option value="AR">Argentina</option><option value="AM">Armenia</option><option value="AW">Aruba</option><option value="AU">Australia</option><option value="AT">Austria</option><option value="AZ">Azerbaijan</option><option value="BS">Bahama</option><option value="BH">Bahrain</option><option value="BD">Bangladesh</option><option value="BB">Barbados</option><option value="NL">Belanda</option><option value="BY">Belarus</option><option value="PW">Belau</option><option value="BE">Belgia</option><option value="BZ">Belize</option><option value="BJ">Benin</option><option value="BM">Bermuda</option><option value="BT">Bhutan</option><option value="BO">Bolivia</option><option value="BQ">Bonaire, Saint Eustatius dan Saba</option><option value="BA">Bosnia dan Herzegovina</option><option value="BW">Botswana</option><option value="BR">Brasil</option><option value="BN">Brunei Darussalam</option><option value="BG">Bulgaria</option><option value="BF">Burkina Faso</option><option value="BI">Burundi</option><option value="CV">Cape Verde</option><option value="TD">Chad</option><option value="CL">Cili</option><option value="CW">Curaçao</option><option value="DK">Denmark</option><option value="DJ">Djibouti</option><option value="DM">Dominika</option><option value="EC">Ekuador</option><option value="SV">El Salvador</option><option value="ER">Eritrea</option><option value="EE">Estonia</option><option value="SZ">Eswatini</option><option value="ET">Etiopia</option><option value="FJ">Fiji</option><option value="PH">Filipina</option><option value="FI">Finlandia</option><option value="GA">Gabon</option><option value="GM">Gambia</option><option value="GE">Georgia</option><option value="GS">Georgia Selatan / Kepulauan Sandwich</option><option value="GH">Ghana</option><option value="GI">Gibraltar</option><option value="GL">Greenland</option><option value="GD">Grenada</option><option value="GP">Guadeloupe</option><option value="GU">Guam</option><option value="GT">Guatemala</option><option value="GG">Guernsey</option><option value="GN">Guinea</option><option value="GQ">Guinea Ekuatorial</option><option value="GW">Guinea-Bissau</option><option value="GY">Guyana</option><option value="GF">Guyana Prancis</option><option value="HT">Haiti</option><option value="HN">Honduras</option><option value="HK">Hong Kong</option><option value="HU">Hungaria</option><option value="IN">India</option><option value="ID" selected="selected">Indonesia</option><option value="GB">Inggris</option><option value="IQ">Irak</option><option value="IR">Iran</option><option value="IE">Irlandia</option><option value="IS">Islandia</option><option value="IL">Israel</option><option value="IT">Italia</option><option value="JM">Jamaika</option><option value="JP">Jepang</option><option value="DE">Jerman</option><option value="JE">Jersey</option><option value="JO">Jordania</option><option value="NC">Kaledonia Baru</option><option value="KH">Kamboja</option><option value="CM">Kamerun</option><option value="CA">Kanada</option><option value="KZ">Kazakhstan</option><option value="KE">Kenya</option><option value="KY">Kepulauan Cayman</option><option value="CC">Kepulauan Cocos (Keeling)</option><option value="CK">Kepulauan Cook</option><option value="FK">Kepulauan Falkland</option><option value="FO">Kepulauan Faroe</option><option value="MP">Kepulauan Mariana Utara</option><option value="MH">Kepulauan Marshall</option><option value="SB">Kepulauan Solomon</option><option value="UM">Kepulauan Terluar Kecil Amerika Serikat</option><option value="TC">Kepulauan Turks dan Caicos</option><option value="VI">Kepulauan Virgin (AS)</option><option value="VG">Kepulauan Virgin (Inggris)</option><option value="KI">Kiribati</option><option value="CO">Kolombia</option><option value="KM">Komoro</option><option value="CG">Kongo (Brazzaville)</option><option value="CD">Kongo (Kinshasa)</option><option value="KR">Korea Selatan</option><option value="KP">Korea Utara</option><option value="XK">Kosovo</option><option value="CR">Kosta Rika</option><option value="HR">Kroasia</option><option value="CU">Kuba</option><option value="KW">Kuwait</option><option value="KG">Kyrgyzstan</option><option value="LA">Laos</option><option value="LV">Latvia</option><option value="LB">Lebanon</option><option value="LS">Lesotho</option><option value="LR">Liberia</option><option value="LY">Libya</option><option value="LI">Liechtenstein</option><option value="LT">Lithuania</option><option value="LU">Luxembourg</option><option value="MG">Madagaskar</option><option value="MO">Makao</option><option value="MK">Makedonia Utara</option><option value="MV">Maladewa</option><option value="MW">Malawi</option><option value="MY">Malaysia</option><option value="ML">Mali</option><option value="MT">Malta</option><option value="MA">Maroko</option><option value="MQ">Martinique</option><option value="MR">Mauritania</option><option value="MU">Mauritius</option><option value="YT">Mayotte</option><option value="MX">Meksiko</option><option value="EG">Mesir</option><option value="FM">Mikronesia</option><option value="MD">Moldova</option><option value="MC">Monako</option><option value="MN">Mongolia</option><option value="ME">Montenegro</option><option value="MS">Montserrat</option><option value="MZ">Mozambik</option><option value="MM">Myanmar</option><option value="NA">Namibia</option><option value="NR">Nauru</option><option value="NP">Nepal</option><option value="NE">Niger</option><option value="NG">Nigeria</option><option value="NI">Nikaragua</option><option value="NU">Niue</option><option value="NO">Norwegia</option><option value="OM">Oman</option><option value="PK">Pakistan</option><option value="PS">Palestina</option><option value="PA">Panama</option><option value="CI">Pantai Gading</option><option value="PG">Papua Nugini</option><option value="PY">Paraguay</option><option value="FR">Perancis</option><option value="PE">Peru</option><option value="PN">Pitcairn</option><option value="PL">Polandia</option><option value="PF">Polinesia Perancis</option><option value="PT">Portugal</option><option value="PR">Puerto Riko</option><option value="BV">Pulau Bouvet</option><option value="HM">Pulau Heard dan Kepulauan McDonald</option><option value="IM">Pulau Man</option><option value="CX">Pulau Natal</option><option value="NF">Pulau Norfolk</option><option value="QA">Qatar</option><option value="CF">Republik Afrika Tengah</option><option value="CZ">Republik Ceko</option><option value="DO">Republik Dominika</option><option value="RE">Reunion</option><option value="RO">Romania</option><option value="RU">Rusia</option><option value="RW">Rwanda</option><option value="ST">São Tomé and Príncipe</option><option value="EH">Sahara Barat</option><option value="BL">Saint Barthélemy</option><option value="SH">Saint Helena</option><option value="KN">Saint Kitts and Nevis</option><option value="LC">Saint Lucia</option><option value="SX">Saint Martin (Belanda)</option><option value="MF">Saint Martin (Prancis)</option><option value="PM">Saint Pierre and Miquelon</option><option value="VC">Saint Vincent and the Grenadines</option><option value="WS">Samoa</option><option value="AS">Samoa Amerika</option><option value="SM">San Marino</option><option value="NZ">Selandia Baru</option><option value="SN">Senegal</option><option value="RS">Serbia</option><option value="SC">Seychelles</option><option value="SL">Sierra Leone</option><option value="SG">Singapura</option><option value="CY">Siprus</option><option value="SK">Slovakia</option><option value="SI">Slovenia</option><option value="SO">Somalia</option><option value="ES">Spanyol</option><option value="LK">Sri Lanka</option><option value="SD">Sudan</option><option value="SS">Sudan Selatan</option><option value="SY">Suriah</option><option value="SR">Suriname</option><option value="SJ">Svalbard and Jan Mayen</option><option value="SE">Swedia</option><option value="CH">Swiss</option><option value="TW">Taiwan</option><option value="TJ">Tajikistan</option><option value="TZ">Tanzania</option><option value="TF">Teritori Prancis Selatan</option><option value="IO">Teritori Samudra Hindia Britania</option><option value="TH">Thailand</option><option value="TL">Timor Leste</option><option value="CN">Tiongkok</option><option value="TG">Togo</option><option value="TK">Tokelau</option><option value="TO">Tonga</option><option value="TT">Trinidad dan Tobago</option><option value="TN">Tunisia</option><option value="TR">Turkiye</option><option value="TM">Turkmenistan</option><option value="TV">Tuvalu</option><option value="UG">Uganda</option><option value="UA">Ukraina</option><option value="AE">Uni Emirat Arab</option><option value="UY">Uruguay</option><option value="UZ">Uzbekistan</option><option value="VU">Vanuatu</option><option value="VA">Vatikan</option><option value="VE">Venezuela</option><option value="VN">Vietnam</option><option value="WF">Wallis dan Futuna</option><option value="YE">Yaman</option><option value="GR">Yunani</option><option value="ZM">Zambia</option><option value="ZW">Zimbabwe</option>		</select><span class="select2 select2-container select2-container--default" dir="ltr" style="width: auto;"><span class="selection"><span class="select2-selection select2-selection--single" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-labelledby="select2-_shipping_country-container" role="combobox"><span class="select2-selection__rendered" id="select2-_shipping_country-container" role="textbox" aria-readonly="true" title="Indonesia">Indonesia</span><span class="select2-selection__arrow" role="presentation"><b role="presentation"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span>
+			</p>
+	<p class="form-field _shipping_state_field ">
+		<label for="_shipping_state">Provinsi</label><select id="_shipping_state" name="_shipping_state" class="js_field-state select short select2-hidden-accessible" tabindex="-1" aria-hidden="true" style="display: none;"><option value="">Pilih opsi…</option><option value="AC">Daerah Istimewa Aceh</option><option value="SU">Sumatera Utara</option><option value="SB">Sumatera Barat</option><option value="RI">Riau</option><option value="KR">Kepulauan Riau</option><option value="JA">Jambi</option><option value="SS">Sumatera Selatan</option><option value="BB">Bangka Belitung</option><option value="BE">Bengkulu</option><option value="LA">Lampung</option><option value="JK">DKI Jakarta</option><option value="JB">Jawa Barat</option><option value="BT">Banten</option><option value="JT">Jawa Tengah</option><option value="JI">Jawa Timur</option><option value="YO">Daerah Istimewa Yogyakarta</option><option value="BA">Bali</option><option value="NB">Nusa Tenggara Barat</option><option value="NT">Nusa Tenggara Timur</option><option value="KB">Kalimantan Barat</option><option value="KT">Kalimantan Tengah</option><option value="KI">Kalimantan Timur</option><option value="KS">Kalimantan Selatan</option><option value="KU">Kalimantan Utara</option><option value="SA">Sulawesi Utara</option><option value="ST">Sulawesi Tengah</option><option value="SG">Sulawesi Tenggara</option><option value="SR">Sulawesi Barat</option><option value="SN">Sulawesi Selatan</option><option value="GO">Gorontalo</option><option value="MA">Maluku</option><option value="MU">Maluku Utara</option><option value="PA">Papua</option><option value="PB">Papua Barat</option></select><span class="select2 select2-container select2-container--default" dir="ltr" style="width: auto;"><span class="selection"><span class="select2-selection select2-selection--single" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-labelledby="select2-_shipping_state-container" role="combobox"><span class="select2-selection__rendered" id="select2-_shipping_state-container" role="textbox" aria-readonly="true" title="Banten">Banten</span><span class="select2-selection__arrow" role="presentation"><b role="presentation"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span> </p><p class="form-field _shipping_phone_field ">
+		<label for="_shipping_phone">Telepon</label><input type="text" class="short" style="" name="_shipping_phone" id="_shipping_phone" value="+6285880841992" placeholder=""> </p>								<p class="form-field form-field-wide">
+									<label for="excerpt">Catatan yang diberikan pelanggan:</label>
+									<textarea rows="1" cols="40" name="customer_note" tabindex="6" id="excerpt" placeholder="Catatan pelanggan tentang pesanan"></textarea>
+								</p>
+													</div>
+
+											</div>
+				</div>
+				<div class="clear"></div>
+			</div>
+		</div>
+		</div>
+</div>
+<div id="woocommerce-order-items" class="postbox " role="region" aria-label="Barang">
+<div class="postbox-header"><h2 class="hndle ui-sortable-handle" id="woocommerce-order-items-title">Barang</h2>
+<div class="handle-actions hide-if-no-js"><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Pindahkan ke atas" type="button" class="handle-order-higher wp-tooltip__toggle" aria-describedby="woocommerce-order-items-title" aria-disabled="false">
+							<span class="screen-reader-text">Pindahkan ke atas</span>
+							<span class="order-higher-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-order-items-handle-order-higher-description" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-order-items-handle-order-higher-description-text" class="wp-tooltip__text">Pindahkan ke atas</span></span></span><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Pindahkan ke bawah" type="button" class="handle-order-lower wp-tooltip__toggle" aria-describedby="woocommerce-order-items-title" aria-disabled="false">
+							<span class="screen-reader-text">Pindahkan ke bawah</span>
+							<span class="order-lower-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-order-items-handle-order-lower-description" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-order-items-handle-order-lower-description-text" class="wp-tooltip__text">Pindahkan ke bawah</span></span></span><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Show or hide panel" type="button" class="handlediv wp-tooltip__toggle" aria-expanded="true" aria-describedby="woocommerce-order-items-title">
+							<span class="screen-reader-text">Show or hide panel</span>
+							<span class="toggle-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-order-items-handlediv" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-order-items-handlediv-text" class="wp-tooltip__text">Show or hide panel</span></span></span></div></div><div class="inside">
+<div class="woocommerce_order_items_wrapper wc-order-items-editable">
+	<table cellpadding="0" cellspacing="0" class="woocommerce_order_items">
+		<thead>
+			<tr>
+				<th class="item sortable" colspan="2" data-sort="string-ins">Barang</th>
+												<th class="item_cost sortable" data-sort="float">Harga</th>
+				<th class="quantity sortable" data-sort="int">Jumlah</th>
+				<th class="line_cost sortable" data-sort="float">Total</th>
+								<th class="wc-order-edit-line-item" width="1%">&nbsp;</th>
+			</tr>
+		</thead>
+		<tbody id="order_line_items">
+			<tr class="item " data-order_item_id="1362">
+	<td class="thumb">
+		<div class="wc-order-item-thumbnail"><img width="150" height="150" src="https://mercatoria.id/wp-content/uploads/2026/11/O1CN01roD4EhpPtoG2vH2e_4611686018427386947-0-item_pic-150x150.jpg" class="attachment-thumbnail size-thumbnail" alt="[REVERSE:1999] Burning the Last Tethers Drake Metal Brooch" title=""></div>	</td>
+	<td class="name" data-sort-value="[REVERSE:1999] Burning the Last Tethers Drake Metal Brooch">
+		<a href="https://mercatoria.id/wp-admin/post.php?post=91192&amp;action=edit" class="wc-order-item-name">[REVERSE:1999] Burning the Last Tethers Drake Metal Brooch</a><div class="wc-order-item-sku"><strong>SKU:</strong> *荆棘与烈火*德雷克金属胸针</div>		<input type="hidden" class="order_item_id" name="order_item_id[]" value="1362">
+		<input type="hidden" name="order_item_tax_class[1362]" value="">
+
+				<div class="view">
+	</div>
+<div class="edit" style="display: none;">
+	<table class="meta" cellspacing="0">
+		<tbody class="meta_items">
+					</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="4"><button class="add_order_item_meta button">Tambahkan&nbsp;meta</button></td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+			</td>
+
+	
+		<td class="item_cost" width="1%" data-sort-value="170000">
+		<div class="view">
+			<span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no" dir="auto">Rp</span>170.000</bdi></span>		</div>
+	</td>
+	<td class="quantity" width="1%">
+		<div class="view">
+			<small class="times">×</small> 1		</div>
+				<div class="edit" style="display: none;">
+			<input type="number" step="1" min="0" autocomplete="off" name="order_item_qty[1362]" placeholder="0" value="1" data-qty="1" size="4" class="quantity">
+		</div>
+		<div class="refund" style="display: none;">
+			<input type="number" step="1" min="0" max="1" autocomplete="off" name="refund_order_item_qty[1362]" placeholder="0" size="4" class="refund_order_item_qty">
+		</div>
+	</td>
+	<td class="line_cost" width="1%" data-sort-value="134536">
+		<div class="view">
+			<span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no" dir="auto">Rp</span>134.536</bdi></span><span class="wc-order-item-discount">Diskon <span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no" dir="auto">Rp</span>35.464</bdi></span></span>		</div>
+		<div class="edit" style="display: none;">
+			<div class="split-input">
+				<div class="input">
+					<label>Sebelum diskon</label>
+					<input type="text" name="line_subtotal[1362]" placeholder="0" value="170000" class="line_subtotal wc_input_price" data-subtotal="170000">
+				</div>
+				<div class="input">
+					<label>Total</label>
+					<input type="text" name="line_total[1362]" placeholder="0" value="134536" class="line_total wc_input_price" data-tip="Setelah diskon sebelum pajak." data-total="134536">
+				</div>
+			</div>
+		</div>
+		<div class="refund" style="display: none;">
+			<input type="text" name="refund_line_total[1362]" placeholder="0" class="refund_line_total wc_input_price">
+		</div>
+	</td>
+
+		<td class="wc-order-edit-line-item" width="1%">
+		<div class="wc-order-edit-line-item-actions">
+					</div>
+	</td>
+</tr>
+<tr class="item " data-order_item_id="1363">
+	<td class="thumb">
+		<div class="wc-order-item-thumbnail"><img width="150" height="150" src="https://mercatoria.id/wp-content/uploads/2026/09/O1CN014XxyXHZbgGE1pIOu_4611686018427386947-2-item_pic-150x150.png" class="attachment-thumbnail size-thumbnail" alt="[REVERSE:1999] Sewing Box Series Wristwatch - Random" title=""></div>	</td>
+	<td class="name" data-sort-value="[REVERSE:1999] Sewing Box Series Wristwatch - Random">
+		<a href="https://mercatoria.id/wp-admin/post.php?post=87637&amp;action=edit" class="wc-order-item-name">[REVERSE:1999] Sewing Box Series Wristwatch - Random</a><div class="wc-order-item-sku"><strong>SKU:</strong> *箱中缝缝补*系列腕表</div><div class="wc-order-item-variation"><strong>ID Variasi:</strong> 87638</div>		<input type="hidden" class="order_item_id" name="order_item_id[]" value="1363">
+		<input type="hidden" name="order_item_tax_class[1363]" value="">
+
+				<div class="view">
+			<table cellspacing="0" class="display_meta">
+							<tbody><tr>
+					<th>Tipe:</th>
+					<td><p>Random</p>
+</td>
+				</tr>
+					</tbody></table>
+	</div>
+<div class="edit" style="display: none;">
+	<table class="meta" cellspacing="0">
+		<tbody class="meta_items">
+												<tr data-meta_id="12256">
+						<td>
+							<input type="text" maxlength="255" placeholder="Nama (wajib)" name="meta_key[1363][12256]" value="tipe">
+							<textarea placeholder="Nilai (wajib)" name="meta_value[1363][12256]">Random</textarea>
+						</td>
+						<td width="1%"><button class="remove_order_item_meta button">×</button></td>
+					</tr>
+									</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="4"><button class="add_order_item_meta button">Tambahkan&nbsp;meta</button></td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+			</td>
+
+	
+		<td class="item_cost" width="1%" data-sort-value="255000">
+		<div class="view">
+			<span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no" dir="auto">Rp</span>255.000</bdi></span>		</div>
+	</td>
+	<td class="quantity" width="1%">
+		<div class="view">
+			<small class="times">×</small> 1<small class="refunded">-1</small>		</div>
+				<div class="edit" style="display: none;">
+			<input type="number" step="1" min="0" autocomplete="off" name="order_item_qty[1363]" placeholder="0" value="1" data-qty="1" size="4" class="quantity">
+		</div>
+		<div class="refund" style="display: none;">
+			<input type="number" step="1" min="0" max="1" autocomplete="off" name="refund_order_item_qty[1363]" placeholder="0" size="4" class="refund_order_item_qty">
+		</div>
+	</td>
+	<td class="line_cost" width="1%" data-sort-value="219536">
+		<div class="view">
+			<span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no" dir="auto">Rp</span>219.536</bdi></span><span class="wc-order-item-discount">Diskon <span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no" dir="auto">Rp</span>35.464</bdi></span></span><small class="refunded"><span class="woocommerce-Price-amount amount"><bdi>-<span class="woocommerce-Price-currencySymbol" translate="no" dir="auto">Rp</span>219.536</bdi></span></small>		</div>
+		<div class="edit" style="display: none;">
+			<div class="split-input">
+				<div class="input">
+					<label>Sebelum diskon</label>
+					<input type="text" name="line_subtotal[1363]" placeholder="0" value="255000" class="line_subtotal wc_input_price" data-subtotal="255000">
+				</div>
+				<div class="input">
+					<label>Total</label>
+					<input type="text" name="line_total[1363]" placeholder="0" value="219536" class="line_total wc_input_price" data-tip="Setelah diskon sebelum pajak." data-total="219536">
+				</div>
+			</div>
+		</div>
+		<div class="refund" style="display: none;">
+			<input type="text" name="refund_line_total[1363]" placeholder="0" class="refund_line_total wc_input_price">
+		</div>
+	</td>
+
+		<td class="wc-order-edit-line-item" width="1%">
+		<div class="wc-order-edit-line-item-actions">
+					</div>
+	</td>
+</tr>
+		</tbody>
+		<tbody id="order_fee_line_items">
+					</tbody>
+		<tbody id="order_shipping_line_items">
+			<tr class="shipping " data-order_item_id="1364">
+	<td class="thumb"><div></div></td>
+
+	<td class="name">
+		<div class="view">
+			Toco		</div>
+		<div class="edit" style="display: none;">
+			<input type="hidden" name="shipping_method_id[]" value="1364">
+			<input type="text" class="shipping_method_name" placeholder="Nama pengiriman" name="shipping_method_title[1364]" value="Toco" data-default-shipping-title="Pengiriman">
+			<select class="shipping_method" name="shipping_method[1364]">
+				<optgroup label="Metode pengiriman">
+					<option value="">N/A</option>
+					<option value="flat_rate">Tarif tetap</option><option value="free_shipping" selected="selected">Pengiriman gratis</option><option value="local_pickup">Pengambilan lokal</option><option value="other">Lainnya</option>				</optgroup>
+			</select>
+		</div>
+
+				<div class="view">
+			<table cellspacing="0" class="display_meta">
+							<tbody><tr>
+					<th>Barang:</th>
+					<td><p>[REVERSE:1999] Burning the Last Tethers Drake Metal Brooch × 1, [REVERSE:1999] Sewing Box Series Wristwatch - Random × 1</p>
+</td>
+				</tr>
+					</tbody></table>
+	</div>
+<div class="edit" style="display: none;">
+	<table class="meta" cellspacing="0">
+		<tbody class="meta_items">
+												<tr data-meta_id="12262">
+						<td>
+							<input type="text" maxlength="255" placeholder="Nama (wajib)" name="meta_key[1364][12262]" value="Barang">
+							<textarea placeholder="Nilai (wajib)" name="meta_value[1364][12262]">[REVERSE:1999] Burning the Last Tethers Drake Metal Brooch &amp;times; 1, [REVERSE:1999] Sewing Box Series Wristwatch - Random &amp;times; 1</textarea>
+						</td>
+						<td width="1%"><button class="remove_order_item_meta button">×</button></td>
+					</tr>
+									</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="4"><button class="add_order_item_meta button">Tambahkan&nbsp;meta</button></td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+			</td>
+
+	
+		<td class="item_cost" width="1%">&nbsp;</td>
+	<td class="quantity" width="1%">&nbsp;</td>
+
+	<td class="line_cost" width="1%">
+		<div class="view">
+			<span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol" dir="auto">Rp</span>0</span>		</div>
+		<div class="edit" style="display: none;">
+			<input type="text" name="shipping_cost[1364]" placeholder="0" value="0" class="line_total wc_input_price">
+		</div>
+		<div class="refund" style="display: none;">
+			<input type="text" name="refund_line_total[1364]" placeholder="0" class="refund_line_total wc_input_price">
+		</div>
+	</td>
+
+		<td class="wc-order-edit-line-item">
+			</td>
+</tr>
+		</tbody>
+		<tbody id="order_refunds">
+			<tr class="refund " data-order_refund_id="93813">
+	<td class="thumb"><div></div></td>
+
+	<td class="name">
+		Pengembalian dana #93813 - 15 November 2026, 22:27 oleh <abbr class="refund_by" title="ID: 1">firstkao</abbr>				<input type="hidden" class="order_refund_id" name="order_refund_id[]" value="93813">
+
+			</td>
+
+	
+	
+	<td class="item_cost" width="1%">&nbsp;</td>
+	<td class="quantity" width="1%">&nbsp;</td>
+
+	<td class="line_cost" width="1%">
+		<div class="view">
+			<span class="woocommerce-Price-amount amount">-<span class="woocommerce-Price-currencySymbol" dir="auto">Rp</span>219.536</span>		</div>
+	</td>
+
+	
+	<td class="wc-order-edit-line-item">
+		<div class="wc-order-edit-line-item-actions">
+			<a class="delete_refund" href="#"></a>
+		</div>
+	</td>
+</tr>
+		</tbody>
+	</table>
+</div>
+<div class="wc-order-data-row wc-order-totals-items wc-order-items-editable">
+			<div class="wc-used-coupons">
+			<ul class="wc_coupon_list">
+				<li><strong>Kupon</strong></li>
+									<li class="code">
+																				<a href="https://mercatoria.id/wp-admin/post.php?post=89355&amp;action=edit" class="tips">
+								<span>meroyal</span>
+							</a>
+																	</li>
+									<li class="code">
+													<span class="tips">
+								<span>wc_points_redemption_120_2026_11_10_09_21</span>
+							</span>
+																	</li>
+							</ul>
+		</div>
+		<h4>Poin</h4><ul class="totals">
+				<li class="left">
+					<label>Didapatkan:</label>
+					<input type="number" disabled="disabled" id="_wc_points_earned" name="_wc_points_earned" placeholder="None" value="3541" class="first">
+				</li>
+				<li class="right">
+					<label>Ditukarkan:</label>
+					<input type="number" disabled="disabled" id="_wc_points_redeemed" name="_wc_points_redeemed" placeholder="None" value="20928" class="first">
+				</li>
+			</ul><div class="clear"></div><table class="wc-order-totals">
+			<tbody><tr>
+				<td class="label">Subtotal item:</td>
+				<td width="1%"></td>
+				<td class="total">
+					<span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no" dir="auto">Rp</span>425.000</bdi></span>				</td>
+			</tr>
+					<tr>
+				<td class="label">Diskon:</td>
+				<td width="1%"></td>
+				<td class="total">
+					<span class="woocommerce-Price-amount amount"><bdi>-<span class="woocommerce-Price-currencySymbol" translate="no" dir="auto">Rp</span>70.928</bdi></span>				</td>
+			</tr>
+				
+		
+					<tr>
+				<td class="label">Pengiriman:</td>
+				<td width="1%"></td>
+				<td class="total">
+					<span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no" dir="auto">Rp</span>0</bdi></span>				</td>
+			</tr>
+		
+					
+			
+			
+		
+		
+		
+		<tr>
+			<td class="label">Total Pesanan:</td>
+			<td width="1%"></td>
+			<td class="total">
+				<span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no" dir="auto">Rp</span>354.072</bdi></span>			</td>
+		</tr>
+
+	</tbody></table>
+
+	<div class="clear"></div>
+
+	
+		<table class="wc-order-totals" style="border-top: 1px solid #999; margin-top:12px; padding-top:12px">
+			<tbody><tr>
+				<td class="label">Berbayar: <br></td>
+				<td width="1%"></td>
+				<td class="total">
+					<span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no" dir="auto">Rp</span>354.072</bdi></span>				</td>
+			</tr>
+			<tr>
+				<td>
+					<span class="description">
+					15 November 2026 via QRIS					</span>
+				</td>
+				<td colspan="2"></td>
+			</tr>
+		</tbody></table>
+
+	<div class="clear"></div>
+
+	
+			<table class="wc-order-totals" style="border-top: 1px solid #999; margin-top:12px; padding-top:12px">
+			<tbody><tr>
+				<td class="label refunded-total">Dana dikembalikan:</td>
+				<td width="1%"></td>
+				<td class="total refunded-total"><span class="woocommerce-Price-amount amount"><bdi>-<span class="woocommerce-Price-currencySymbol" translate="no" dir="auto">Rp</span>219.536</bdi></span></td>
+			</tr>
+
+			
+			<tr>
+				<td class="label label-highlight">Pembayaran Bersih:</td>
+				<td width="1%"></td>
+				<td class="total">
+				<span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no" dir="auto">Rp</span>134.536</bdi></span>				</td>
+			</tr>
+
+		</tbody></table>
+	
+	
+	<div class="clear"></div>
+
+	<table class="wc-order-totals">
+			</table>
+
+	<div class="clear"></div>
+</div>
+<div class="wc-order-data-row wc-order-bulk-actions wc-order-data-row-toggle">
+	<p class="add-items">
+					<span class="description"><span class="woocommerce-help-tip" tabindex="0" aria-label="Untuk mengedit pesanan ini, ubah status kembali ke &quot;Pembayaran ditunda&quot;"></span> Pesanan ini tidak lagi dapat diedit.</span>
+							<button type="button" class="button refund-items">Pengembalian dana</button>
+							</p>
+</div>
+<div class="wc-order-data-row wc-order-add-item wc-order-data-row-toggle" style="display:none;">
+	<button type="button" class="button add-order-item">Tambahkan produk</button>
+	<button type="button" class="button add-order-fee">Tambahkan biaya</button>
+	<button type="button" class="button add-order-shipping">Tambahkan cara pengiriman</button>
+			<button type="button" class="button cancel-action">Batal</button>
+	<button type="button" class="button button-primary save-action">Simpan</button>
+</div>
+<div class="wc-order-data-row wc-order-refund-items wc-order-data-row-toggle" style="display: none;">
+	<table class="wc-order-totals">
+					<tbody><tr>
+				<td class="label"><label for="restock_refunded_items">Tambah stok barang yang sudah dikembalikan:</label></td>
+				<td class="total"><input type="checkbox" id="restock_refunded_items" name="restock_refunded_items" checked="checked"></td>
+			</tr>
+				<tr>
+			<td class="label">Jumlah dana yang sudah dikembalikan:</td>
+			<td class="total"><span class="woocommerce-Price-amount amount"><bdi>-<span class="woocommerce-Price-currencySymbol" translate="no" dir="auto">Rp</span>219.536</bdi></span></td>
+		</tr>
+		<tr>
+			<td class="label">Total tersedia untuk pengembalian dana:</td>
+			<td class="total"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no" dir="auto">Rp</span>134.536</bdi></span></td>
+		</tr>
+		<tr>
+			<td class="label">
+				<label for="refund_amount">
+					<span class="woocommerce-help-tip" tabindex="0" aria-label="Kembalikan dana item baris di atas. Ini akan menampilkan jumlah dana total yang akan dikembalikan"></span>					Jumlah pengembalian dana:
+				</label>
+			</td>
+			<td class="total">
+				<input type="text" id="refund_amount" name="refund_amount" class="wc_input_price">
+				<div class="clear"></div>
+			</td>
+		</tr>
+		<tr>
+			<td class="label">
+				<label for="refund_reason">
+					<span class="woocommerce-help-tip" tabindex="0" aria-label="Catatan: alasan pengembalian dana akan terlihat oleh pelanggan."></span>					Alasan pengembalian dana (opsional):				</label>
+			</td>
+			<td class="total">
+				<input type="text" id="refund_reason" name="refund_reason">
+				<div class="clear"></div>
+			</td>
+		</tr>
+	</tbody></table>
+	<div class="clear"></div>
+	<div class="refund-actions">
+						<button type="button" class="button button-primary do-manual-refund tips">Kembalikan dana <span class="wc-order-refund-amount"><span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol" dir="auto">Rp</span>0</span></span> secara manual</button>
+		<button type="button" class="button cancel-action">Batal</button>
+		<input type="hidden" id="refunded_amount" name="refunded_amount" value="219536">
+		<div class="clear"></div>
+	</div>
+</div>
+
+<script type="text/template" id="tmpl-wc-modal-add-products">
+	<div class="wc-backbone-modal wc-backbone-modal-add-products">
+		<div class="wc-backbone-modal-content">
+			<section class="wc-backbone-modal-main" role="main">
+				<header class="wc-backbone-modal-header">
+					<h1>Tambahkan produk</h1>
+					<button class="modal-close modal-close-link dashicons dashicons-no-alt">
+						<span class="screen-reader-text">Close modal panel</span>
+					</button>
+				</header>
+				<article>
+					<form action="" method="post">
+						<table class="widefat">
+							<thead>
+								<tr>
+									<th>Produk</th>
+									<th>Jumlah</th>
+								</tr>
+							</thead>
+														<tbody data-row="
+									&lt;td&gt;&lt;select class=&quot;wc-product-search&quot; name=&quot;item_id&quot; data-allow_clear=&quot;true&quot; data-display_stock=&quot;true&quot; data-exclude_type=&quot;variable&quot; data-placeholder=&quot;Cari produk&hellip;&quot;&gt;&lt;/select&gt;&lt;/td&gt;
+									&lt;td&gt;&lt;input type=&quot;number&quot; step=&quot;1&quot; min=&quot;0&quot; max=&quot;9999&quot; autocomplete=&quot;off&quot; name=&quot;item_qty&quot; placeholder=&quot;1&quot; size=&quot;4&quot; class=&quot;quantity&quot; /&gt;&lt;/td&gt;">
+								<tr>
+									
+									<td><select class="wc-product-search" name="item_id" data-allow_clear="true" data-display_stock="true" data-exclude_type="variable" data-placeholder="Cari produk&hellip;"></select></td>
+									<td><input type="number" step="1" min="0" max="9999" autocomplete="off" name="item_qty" placeholder="1" size="4" class="quantity" /></td>								</tr>
+							</tbody>
+						</table>
+					</form>
+				</article>
+				<footer>
+					<div class="wc-backbone-modal-buttons">
+						<button id="btn-ok" class="button button-primary button-large">Tambahkan</button>
+					</div>
+				</footer>
+			</section>
+		</div>
+	</div>
+	<div class="wc-backbone-modal-backdrop modal-close"></div>
+</script>
+
+<script type="text/template" id="tmpl-wc-modal-add-tax">
+	<div class="wc-backbone-modal wc-modal-add-tax">
+		<div class="wc-backbone-modal-content">
+			<section class="wc-backbone-modal-main" role="main">
+				<header class="wc-backbone-modal-header">
+					<h1>Tambahkan pajak</h1>
+					<button class="modal-close modal-close-link dashicons dashicons-no-alt">
+						<span class="screen-reader-text">Close modal panel</span>
+					</button>
+				</header>
+				<article>
+					<form action="" method="post">
+						<p class="search-box" data-wc-tax-rate-search-box>
+							<label class="screen-reader-text" for="add_order_tax_search">Cari tarif pajak:</label>
+							<span class="screen-reader-text" id="add_order_tax_search_description">
+								Cari berdasarkan nama, kode, kelas, tarif, atau ID.							</span>
+							<input
+								type="search"
+								id="add_order_tax_search"
+								name="s"
+								data-wc-tax-rate-search
+								aria-describedby="add_order_tax_search_description"
+								placeholder="Cari"
+							/>
+							<button type="submit" class="button">Cari tarif pajak</button>
+							<span class="description wc-tax-rate-search-summary" data-wc-tax-rate-search-summary hidden></span>
+						</p>
+						<br class="clear" />
+						<table class="widefat striped wc-tax-rate-results" data-wc-tax-rate-results data-per_page="10">
+							<thead>
+								<tr>
+									<th scope="col">
+										<span class="screen-reader-text">Pilih tarif pajak</span>
+										<span aria-hidden="true">&nbsp;</span>
+									</th>
+									<th scope="col">Nama tarif</th>
+									<th scope="col">Kelas pajak</th>
+									<th scope="col">Kode tarif</th>
+									<th scope="col">Tarif %</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr class="no-items">
+									<td class="colspanchange wc-tax-rate-status" colspan="5">Memuat tarif pajak…</td>
+								</tr>
+							</tbody>
+						</table>
+						<div class="tablenav bottom" data-wc-tax-rate-pagination-container>
+							<div class="tablenav-pages" data-wc-tax-rate-pagination data-page="1" data-total-pages="1">
+								<span class="displaying-num"></span>
+								<span class="pagination-links">
+									<button type="button" class="first-page button" disabled>
+										<span class="screen-reader-text">Halaman pertama</span>
+										<span aria-hidden="true">&laquo;</span>
+									</button>
+									<button type="button" class="prev-page button" disabled>
+										<span class="screen-reader-text">Halaman sebelumnya</span>
+										<span aria-hidden="true">&lsaquo;</span>
+									</button>
+									<span class="paging-input">
+										<label for="add_order_tax_current_page" class="screen-reader-text">Halaman saat ini</label>
+										<input class="current-page" id="add_order_tax_current_page" type="text" name="paged" value="1" size="1" aria-describedby="add-order-tax-table-paging" />
+										<span class="tablenav-paging-text" id="add-order-tax-table-paging">
+											dari <span class="total-pages">1</span>										</span>
+									</span>
+									<button type="button" class="next-page button" disabled>
+										<span class="screen-reader-text">Halaman selanjutnya</span>
+										<span aria-hidden="true">&rsaquo;</span>
+									</button>
+									<button type="button" class="last-page button" disabled>
+										<span class="screen-reader-text">Halaman terakhir</span>
+										<span aria-hidden="true">&raquo;</span>
+									</button>
+								</span>
+							</div>
+							<br class="clear" />
+						</div>
+					</form>
+				</article>
+				<footer>
+					<div class="wc-backbone-modal-buttons">
+						<button id="btn-ok" class="button button-primary button-large" disabled>Tambahkan</button>
+					</div>
+				</footer>
+			</section>
+		</div>
+	</div>
+	<div class="wc-backbone-modal-backdrop modal-close"></div>
+</script>
+</div>
+</div>
+<div id="woocommerce-order-downloads" class="postbox  hide-if-js" role="region" aria-label="Izin produk yang dapat diunduh" style="">
+<div class="postbox-header"><h2 class="hndle ui-sortable-handle" id="woocommerce-order-downloads-title">Izin produk yang dapat diunduh<span class="woocommerce-help-tip" tabindex="0" aria-label="Catatan: Izin untuk barang pesanan akan secara otomatis diberikan ketika status pesanan berubah menjadi sedang diproses/selesai."></span></h2>
+<div class="handle-actions hide-if-no-js"><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Pindahkan ke atas" type="button" class="handle-order-higher wp-tooltip__toggle" aria-describedby="woocommerce-order-downloads-title" aria-disabled="false">
+							<span class="screen-reader-text">Pindahkan ke atas</span>
+							<span class="order-higher-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-order-downloads-handle-order-higher-description" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-order-downloads-handle-order-higher-description-text" class="wp-tooltip__text">Pindahkan ke atas</span></span></span><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Pindahkan ke bawah" type="button" class="handle-order-lower wp-tooltip__toggle" aria-describedby="woocommerce-order-downloads-title" aria-disabled="false">
+							<span class="screen-reader-text">Pindahkan ke bawah</span>
+							<span class="order-lower-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-order-downloads-handle-order-lower-description" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-order-downloads-handle-order-lower-description-text" class="wp-tooltip__text">Pindahkan ke bawah</span></span></span><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Show or hide panel" type="button" class="handlediv wp-tooltip__toggle" aria-expanded="true" aria-describedby="woocommerce-order-downloads-title">
+							<span class="screen-reader-text">Show or hide panel</span>
+							<span class="toggle-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="woocommerce-order-downloads-handlediv" class="wp-tooltip__bubble" role="tooltip"><span id="woocommerce-order-downloads-handlediv-text" class="wp-tooltip__text">Show or hide panel</span></span></span></div></div><div class="inside">
+		<div class="order_download_permissions wc-metaboxes-wrapper">
+
+			<div class="wc-metaboxes">
+							</div>
+
+			<div class="toolbar">
+				<p class="buttons">
+					<select id="grant_access_id" class="wc-product-search select2-hidden-accessible enhanced" name="grant_access_id[]" multiple="" style="width: 400px;" data-placeholder="Cari produk yang dapat diunduh…" data-action="woocommerce_json_search_downloadable_products_and_variations" tabindex="-1" aria-hidden="true"></select><span class="select2 select2-container select2-container--default" dir="ltr" style="width: 400px;"><span class="selection"><span class="select2-selection select2-selection--multiple" aria-haspopup="true" aria-expanded="false" tabindex="-1"><ul class="select2-selection__rendered" aria-live="polite" aria-relevant="additions removals" aria-atomic="true"><li class="select2-search select2-search--inline"><input class="select2-search__field" type="text" tabindex="0" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" role="textbox" aria-autocomplete="list" placeholder="Cari produk yang dapat diunduh…" style="width: 0px;"></li></ul></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span>
+					<button type="button" class="button grant_access">
+						Beri akses					</button>
+				</p>
+				<div class="clear"></div>
+			</div>
+
+		</div>
+		</div>
+</div>
+<div id="order_custom" class="postbox  hide-if-js" role="region" aria-label="Bidang Khusus" style="">
+<div class="postbox-header"><h2 class="hndle ui-sortable-handle" id="order_custom-title">Bidang Khusus</h2>
+<div class="handle-actions hide-if-no-js"><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Pindahkan ke atas" type="button" class="handle-order-higher wp-tooltip__toggle" aria-describedby="order_custom-title" aria-disabled="false">
+							<span class="screen-reader-text">Pindahkan ke atas</span>
+							<span class="order-higher-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="order_custom-handle-order-higher-description" class="wp-tooltip__bubble" role="tooltip"><span id="order_custom-handle-order-higher-description-text" class="wp-tooltip__text">Pindahkan ke atas</span></span></span><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Pindahkan ke bawah" type="button" class="handle-order-lower wp-tooltip__toggle" aria-describedby="order_custom-title" aria-disabled="false">
+							<span class="screen-reader-text">Pindahkan ke bawah</span>
+							<span class="order-lower-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="order_custom-handle-order-lower-description" class="wp-tooltip__bubble" role="tooltip"><span id="order_custom-handle-order-lower-description-text" class="wp-tooltip__text">Pindahkan ke bawah</span></span></span><span class="wp-tooltip wp-is-tooltip">
+				<button aria-label="Show or hide panel" type="button" class="handlediv wp-tooltip__toggle" aria-expanded="true" aria-describedby="order_custom-title">
+							<span class="screen-reader-text">Show or hide panel</span>
+							<span class="toggle-indicator" aria-hidden="true"></span>
+						</button>
+				<span popover="hint" id="order_custom-handlediv" class="wp-tooltip__bubble" role="tooltip"><span id="order_custom-handlediv-text" class="wp-tooltip__text">Show or hide panel</span></span></span></div></div><div class="inside">
+		<div id="postcustomstuff">
+			<div id="ajax-response"></div>
+			<table id="list-table">
+	<thead>
+	<tr>
+		<th class="left">Nama</th>
+		<th>Nilai</th>
+	</tr>
+	</thead>
+	<tbody id="the-list" data-wp-lists="list:meta">
+	
+	<tr id="meta-4903">
+		<td class="left"><label class="screen-reader-text" for="meta-4903-key">Kunci</label><input name="meta[4903][key]" id="meta-4903-key" type="text" size="20" value="is_vat_exempt">
+		<div class="submit"><input type="submit" name="deletemeta[4903]" id="deletemeta[4903]" class="button deletemeta button-small" value="Hapus" data-wp-lists="delete:the-list:meta-4903::_ajax_nonce=ac03925768">
+		<input type="submit" name="meta-4903-submit" id="meta-4903-submit" class="button updatemeta button-small" value="Perbarui" data-wp-lists="add:the-list:meta-4903::_ajax_nonce-add-meta=ac12b7e222"></div><input type="hidden" id="_ajax_nonce" name="_ajax_nonce" value="03a3856898"></td>
+		<td><label class="screen-reader-text" for="meta-4903-value">Nilai</label><textarea name="meta[4903][value]" id="meta-4903-value" rows="2" cols="30">no</textarea></td>
+	</tr>	</tbody>
+</table>
+			<p><strong>Tambahkan Ruas Tersuai yang Baru:</strong></p>
+		<table id="newmeta">
+			<thead>
+			<tr>
+				<th class="left"><label for="metakeyselect">Nama</label></th>
+				<th><label for="metavalue">Nilai</label></th>
+			</tr>
+			</thead>
+
+			<tbody>
+			<tr>
+				<td id="newmetaleft" class="left">
+					<span id="metakey-search">
+					<select id="metakeyselect" name="metakeyselect" class="wc-order-metakey-search select2-hidden-accessible enhanced" data-placeholder="Tambah yang ada" data-minimum-input-length="0" data-order_id="93799" tabindex="-1" aria-hidden="true">
+					</select><span class="select2 select2-container select2-container--default" dir="ltr" style="width: auto;"><span class="selection"><span class="select2-selection select2-selection--single" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-labelledby="select2-metakeyselect-container" role="combobox"><span class="select2-selection__rendered" id="select2-metakeyselect-container" role="textbox" aria-readonly="true"><span class="select2-selection__placeholder">Tambah yang ada</span></span><span class="select2-selection__arrow" role="presentation"><b role="presentation"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span>
+					</span>
+					<input class="hidden" type="text" id="metakeyinput" name="metakeyinput" value="" aria-label="Nama kolom khusus baru">
+					<button type="button" id="newmeta-button" class="button button-small hide-if-no-js" onclick="jQuery('#metakeyinput, #metakeyselect, #enternew, #cancelnew, #metakey-search').toggleClass('hidden');jQuery('#metakeyinput, #metakeyselect').filter(':visible').trigger('focus');">
+					<span id="enternew">Masukkan baru</span>
+					<span id="cancelnew" class="hidden">Batal</span>
+				</button></td>
+				<td><textarea id="metavalue" name="metavalue" rows="2" cols="25"></textarea>
+				<input type="hidden" id="_ajax_nonce-add-meta" name="_ajax_nonce-add-meta" value="ac12b7e222">				</td>
+			</tr>
+			</tbody>
+		</table>
+
+		<div class="submit add-custom-field">
+			<input type="submit" name="addmeta" id="newmeta-submit" class="button" value="Tambahkan Ruas Tersuai" data-wp-lists="add:the-list:newmeta">		</div>
+				</div>
+		<p>
+			Bidang yang disesuaikan dapat digunakan untuk menambahkan metadata ekstra ke pesanan yang dapat Anda <a href="https://wordpress.org/support/article/custom-fields/">pakai di dalam tema</a>.		</p>
+		</div>
+</div>
+</div><div id="advanced-sortables" class="meta-box-sortables ui-sortable empty-container"></div>		</div>
+				</div> <!-- /post-body -->
+		</div> <!-- /poststuff  -->
+		</form>
+		</div><div><div class="woocommerce-embedded-layout__primary" id="woocommerce-embedded-layout__primary"></div></div> <!-- /wrap -->
+		
+<div class="clear"></div></div><!-- wpbody-content -->
+<div class="clear"></div></div>

@@ -1,6 +1,3 @@
-Berikut adalah kode `cart-abandonments/index.blade.php` yang telah disesuaikan dengan standar desain Mercatoria (menggunakan background abu-abu `#F8F9FA`, sudut membulat `rounded-2xl`, border tipis `#F3F4F6`, bayangan halus `shadow-sm`, serta tombol dan tabel yang bersih rapi tanpa kelas warna lama yang rusak):
-
-```blade
 @extends('admin.layouts.admin')
 
 @section('title', 'Keranjang Ditinggalkan')
