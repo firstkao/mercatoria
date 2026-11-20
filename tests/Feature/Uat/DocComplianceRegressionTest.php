@@ -209,8 +209,8 @@ test('PRD 21: fee QRIS DP dihitung dari nominal web 50% dan threshold memakai no
     $above = $service->calculateCheckoutTotal([['final_price_bersih' => 1100000, 'qty' => 1]], 0, 'dp', 'toco', 'qris');
 
     expect($below['fee_qris'])->toEqual(0.0)
-        // DP 50% = 500.000 tepat: tidak kena fee (aturan: harus LEBIH dari 500.000).
-        ->and($tepat['fee_qris'])->toEqual(0.0)
+        // DP 50% = 500.000 tepat: kena fee (aturan PRD 17.5: ≥ 500.000) = 0,03% x 500.000.
+        ->and($tepat['fee_qris'])->toEqual(150.0)
         // DP 50% = 550.000: 0,03% x 550.000 = 165.
         ->and($above['fee_qris'])->toEqual(165.0);
 });

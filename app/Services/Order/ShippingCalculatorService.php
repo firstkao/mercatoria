@@ -173,9 +173,11 @@ class ShippingCalculatorService
             ? $totalBarang * $dpPercent
             : $totalBarang;
 
-        // Fee QRIS hanya jika: method=qris DAN nominal ≥ threshold
-        $feeQris = ($method === 'qris' && $nominalTagihanWeb > $qrisThreshold)
-            ? round($nominalTagihanWeb * $qrisRate, 2)
+        // Fee QRIS hanya jika: method=qris DAN nominal ≥ threshold.
+        // Dibulatkan ke rupiah penuh supaya nominal di layar checkout (JS) dan tagihan_web tersimpan
+        // tidak bisa berbeda beberapa sen.
+        $feeQris = ($method === 'qris' && $nominalTagihanWeb >= $qrisThreshold)
+            ? round($nominalTagihanWeb * $qrisRate)
             : 0.0;
 
         // ═══ Skema FP (Full Payment) ═══
