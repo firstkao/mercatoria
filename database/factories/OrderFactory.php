@@ -15,7 +15,9 @@ class OrderFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'no_order' => 'MER-'.fake()->unique()->bothify('?????').'-'.fake()->unique()->numerify('####'),
+            // Format baru MER-{4 digit}; range 9xxx supaya tidak tabrakan dengan
+            // counter global order_sequences yang mulai dari 0001 di tiap test.
+            'no_order' => 'MER-'.str_pad((string) fake()->unique()->numberBetween(9001, 9999), 4, '0', STR_PAD_LEFT),
             'status' => 'menunggu_pembayaran',
             'scheme' => 'fp',
             'platform' => 'toco',

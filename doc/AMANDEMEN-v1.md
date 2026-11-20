@@ -160,7 +160,7 @@ Format: **doc lama → implementasi → standar baru → alasan**.
 | Doc lama | Implementasi | Standar baru | Alasan |
 |---|---|---|---|
 | `Helpers/class IP helper.php` | `get_real_ip()` + `ip_in_cidr()` di `helpers.php` | Function di `app/Helpers/helpers.php` | Autoload files; kecil |
-| `Helpers/class nomor order.php` | `generate_order_number()` di `helpers.php` | Idem | PRD 17.8 `MER-{5}-{4}` |
+| `Helpers/class nomor order.php` | `generate_order_number()` di `helpers.php` | Idem | PRD 17.8 revisi: `MER-{4+ digit}` global monoton via tabel `order_sequences`; format lama `MER-XXXX-NNNN` tetap terbaca |
 
 #### Observers/
 
