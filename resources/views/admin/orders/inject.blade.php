@@ -202,13 +202,26 @@
                         </div>
                     </div>
                 </x-admin.card>
+
+                {{-- 3. RIWAYAT PEMBAYARAN & STATUS --}}
+                <x-admin.card title="Riwayat Pembayaran & Status">
+                    <h3 class="ord-col-title">Pembayaran</h3>
+                    <p style="margin:0; font-size:13px; color:#9CA3AF;">
+                        Belum ada pembayaran. Riwayat pembayaran tercatat setelah order disimpan.
+                    </p>
+
+                    <h3 class="ord-col-title" style="margin-top:20px;">Perubahan Status</h3>
+                    <p style="margin:0; font-size:13px; color:#9CA3AF;">
+                        Timeline status terbentuk otomatis begitu order lama disimpan.
+                    </p>
+                </x-admin.card>
             </x-slot:left>
 
             {{-- ══════════════════════════════════════════════════════════
-                 SIDEBAR KANAN (Aksi Order + Catatan Admin)
+                 SIDEBAR KANAN: Aksi → Customer → Atribusi → Bukti → Catatan → Pelunasan
                  ══════════════════════════════════════════════════════════ --}}
             <x-slot:right>
-                {{-- SIDEBAR BOX 1: Aksi Order --}}
+                {{-- 1. AKSI ORDER --}}
                 <x-admin.card title="Aksi Order">
                     <p style="margin:0 0 16px; font-size:12.5px; color:#6B7280; line-height:1.5;">
                         Pastikan user, status tujuan, dan item pesanan sudah benar sebelum menyimpan.
@@ -219,19 +232,78 @@
                     </button>
                 </x-admin.card>
 
-                {{-- SIDEBAR BOX 2: Catatan Admin --}}
-                <x-admin.card title="Catatan Admin">
+                {{-- 2. INFORMASI CUSTOMER --}}
+                <x-admin.card title="Informasi Customer">
+                    <div style="font-size:13px;">
+                        <p data-customer-empty style="margin:0; color:#9CA3AF;">Pilih user dulu untuk melihat ringkasannya.</p>
 
-                    <div style="background:#F9FAFB; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; margin-bottom:14px;">
-                        <p style="margin:0; font-size:12px; color:#6B7280;">
-                            Catatan internal khusus admin (tidak dikirim ke pembeli).
-                        </p>
+                        <div data-customer-body style="display:none;">
+                            <p data-customer-name style="margin:0 0 4px; font-weight:600; color:#111827;"></p>
+                            <p data-customer-email style="margin:0 0 2px; color:#6B7280;"></p>
+                            <p data-customer-phone style="margin:0; color:#6B7280;"></p>
+                            <div style="display:flex; justify-content:space-between; margin-top:12px; padding-top:10px; border-top:1px solid #F3F4F6; color:#6B7280;">
+                                <span>Jumlah pesanan</span>
+                                <strong style="color:#111827;" data-customer-orders>0x</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-top:6px; color:#6B7280;">
+                                <span>Total belanja</span>
+                                <strong style="color:#111827;" data-customer-spent>Rp 0</strong>
+                            </div>
+                        </div>
                     </div>
+                </x-admin.card>
 
-                    <label for="inject-admin-note" class="ord-label">Tambah Catatan</label>
-                    <textarea name="admin_note" id="inject-admin-note" rows="4" maxlength="2000"
-                              placeholder="Catatan internal admin..."
+                {{-- 3. ATRIBUSI / ASAL --}}
+                <x-admin.card title="Atribusi / Asal">
+                    <table class="ord-totals">
+                        <tr>
+                            <td class="label">Sumber</td>
+                            <td class="val">Langsung</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Landing Page</td>
+                            <td class="val" style="font-size:12px;">—</td>
+                        </tr>
+                    </table>
+                    <p style="margin:10px 0 0; font-size:11.5px; color:#9CA3AF;">
+                        Atribusi kunjungan terisi otomatis dari data visitor tracking customer.
+                    </p>
+                </x-admin.card>
+
+                {{-- 4. BUKTI PEMBAYARAN --}}
+                <x-admin.card title="Bukti Pembayaran">
+                    <p style="margin:0; font-size:13px; color:#9CA3AF;">
+                        Belum ada bukti pembayaran. Order lama diinjeksi tanpa bukti bayar.
+                    </p>
+                </x-admin.card>
+
+                {{-- 5. CATATAN PESANAN (Admin + Customer) --}}
+                <x-admin.card title="Catatan Pesanan">
+                    <h3 class="ord-col-title">Catatan Admin</h3>
+                    <textarea name="admin_note" id="inject-admin-note" rows="3" maxlength="2000"
+                              placeholder="Catatan internal admin (tidak dikirim ke pembeli)..."
                               class="ord-inp" style="resize:vertical;"></textarea>
+
+                    <h3 class="ord-col-title" style="margin-top:20px; padding-top:14px; border-top:1px solid #F3F4F6;">Pesan untuk Customer</h3>
+                    <textarea rows="3" class="ord-inp" disabled
+                              placeholder="Tersedia setelah order tersimpan..."
+                              style="resize:vertical; background:#F9FAFB; color:#9CA3AF; cursor:not-allowed;"></textarea>
+                    <p style="margin:8px 0 0; font-size:11.5px; color:#9CA3AF;">
+                        Pesan ke customer dikirim dari halaman detail order.
+                    </p>
+                </x-admin.card>
+
+                {{-- 6. CATAT PELUNASAN & DENDA --}}
+                <x-admin.card title="Catat Pelunasan & Denda">
+                    <h3 class="ord-col-title">Pelunasan</h3>
+                    <p style="margin:0; font-size:13px; color:#9CA3AF;">
+                        Pelunasan dicatat dari halaman detail order.
+                    </p>
+
+                    <h3 class="ord-col-title" style="margin-top:20px; padding-top:14px; border-top:1px solid #F3F4F6;">Denda &amp; Hangus</h3>
+                    <p style="margin:0; font-size:13px; color:#9CA3AF;">
+                        Tidak ada denda aktif untuk order baru.
+                    </p>
                 </x-admin.card>
             </x-slot:right>
         </x-admin.order-layout>
@@ -323,6 +395,8 @@
             'name' => $u->name,
             'email' => $u->email,
             'no_hp' => $u->no_hp,
+            'orders_count' => (int) ($u->orders_count ?? 0),
+            'total_spent' => (float) ($u->orders_total_spent ?? 0),
             'alamat' => $u->alamat,
             'provinsi' => $u->provinsi,
             'kota' => $u->kota,
@@ -363,7 +437,32 @@
         results.style.display = 'none';
         syncUserBenefits();
         syncUserAddress();
+        syncCustomerCard(hidden.value);
     });
+
+    // Kartu "Informasi Customer" di sidebar — data agregat ikut user yang dipilih.
+    function syncCustomerCard(uid) {
+        var body = document.querySelector('[data-customer-body]');
+        var empty = document.querySelector('[data-customer-empty]');
+        if (!body || !empty) return;
+
+        var u = users.filter(function (x) { return String(x.id) === String(uid); })[0];
+
+        if (!u) {
+            body.style.display = 'none';
+            empty.style.display = 'block';
+            return;
+        }
+
+        document.querySelector('[data-customer-name]').textContent = u.name || '-';
+        document.querySelector('[data-customer-email]').textContent = u.email || '';
+        document.querySelector('[data-customer-phone]').textContent = u.no_hp || '';
+        document.querySelector('[data-customer-orders]').textContent = (u.orders_count || 0) + 'x';
+        document.querySelector('[data-customer-spent]').textContent = 'Rp ' + Math.round(u.total_spent || 0).toLocaleString('id-ID');
+
+        empty.style.display = 'none';
+        body.style.display = 'block';
+    }
 
     function syncUserAddress() {
         var u = users.filter(function (x) { return String(x.id) === String(hidden.value); })[0];
@@ -737,6 +836,7 @@
     });
 
     // Layout Klien: tabel mulai kosong, baris dibuat lewat "+ Tambah Barang".
+    syncCustomerCard(hidden.value);
     recalc();
 })();
 </script>

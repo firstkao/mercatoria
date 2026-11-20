@@ -48,7 +48,13 @@ class InjectOrderController extends Controller
         }
 
         return view('admin.orders.inject', [
-            'users' => User::orderBy('name')->get(['id', 'name', 'email', 'no_hp', 'alamat', 'provinsi', 'kota', 'kecamatan', 'kode_pos']),
+            // Agregat pelanggan untuk kartu "Informasi Customer" — pesanan menunggu
+            // pembayaran tidak dihitung, sama seperti halaman detail order.
+            'users' => User::query()
+                ->withCount(['orders as orders_count' => fn ($q) => $q->where('status', '!=', OrderStatus::MenungguPembayaran->value)])
+                ->withSum(['orders as orders_total_spent' => fn ($q) => $q->where('status', '!=', OrderStatus::MenungguPembayaran->value)], 'total')
+                ->orderBy('name')
+                ->get(['id', 'name', 'email', 'no_hp', 'alamat', 'provinsi', 'kota', 'kecamatan', 'kode_pos']),
             'products' => $products,
             'productPrices' => $productPrices,
             'variantPrices' => $variantPrices,

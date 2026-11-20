@@ -4,6 +4,23 @@ use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 
+test('urutan kartu halaman inject dan detail order identik', function () {
+    $admin = User::factory()->admin()->create();
+    [, $order] = placeTestOrder();
+
+    $titles = function (string $html): array {
+        preg_match_all('/ord-card-header">\s*<h2>(.*?)<\/h2>/s', $html, $matches);
+
+        return array_map(fn ($title) => html_entity_decode(trim(strip_tags($title))), $matches[1]);
+    };
+
+    $inject = $titles($this->actingAs($admin)->get('/office/orders/inject')->assertOk()->getContent());
+    $show = $titles($this->actingAs($admin)->get('/office/orders/'.$order->no_order)->assertOk()->getContent());
+
+    expect($inject)->not->toBeEmpty()
+        ->and($show)->toBe($inject);
+});
+
 test('halaman detail order memakai tabel item & ringkasan ala woocommerce', function () {
     $admin = User::factory()->admin()->create();
     [$user, $order] = placeTestOrder();

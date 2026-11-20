@@ -23,8 +23,11 @@ test('detail user dan order admin menampilkan sumber referral dan landing page',
 
     $visitOrder = $this->actingAs($admin)->get("/office/orders/{$order->no_order}")
         ->assertOk()
-        ->viewData('visit');
+        // Regresi: kartu Atribusi pernah hilang dari HTML padahal data tetap dikirim.
+        ->assertSee('Atribusi / Asal')
+        ->assertSee('twitter.com')
+        ->assertSee('https://mercatoria.id/promo');
 
-    expect($visitOrder['source'])->toBe('twitter.com')
-        ->and($visitOrder['landing_page'])->toBe('https://mercatoria.id/promo');
+    expect($visitOrder->viewData('visit')['source'])->toBe('twitter.com')
+        ->and($visitOrder->viewData('visit')['landing_page'])->toBe('https://mercatoria.id/promo');
 });

@@ -114,11 +114,19 @@ class OrderController extends Controller
 
         $visit = VisitorTracking::where('user_id', $order->user_id)->oldest('id')->first();
 
+        // Agregat pelanggan: pesanan menunggu pembayaran tidak dihitung (ala WooCommerce).
+        $customerOrders = $order->user?->orders()
+            ->where('status', '!=', OrderStatus::MenungguPembayaran->value);
+
         return view('admin.orders.show', [
             'order' => $order,
             'visit' => [
                 'source' => $visit?->source,
                 'landing_page' => $visit?->landing_page,
+            ],
+            'customerStats' => [
+                'orders_count' => $customerOrders ? $customerOrders->count() : 0,
+                'total_spent' => $customerOrders ? (float) $customerOrders->sum('total') : 0.0,
             ],
         ]);
     }
