@@ -36,38 +36,28 @@
     $statusList = ['menunggu_pembayaran', 'ditahan', 'pembayaran_diterima', 'sedang_diproses', 'sampai_wh_china', 'dikirim_ke_indonesia', 'bea_cukai', 'sampai_wh_indonesia', 'menunggu_pelunasan_pengambilan', 'sedang_dikemas', 'selesai', 'pembayaran_gagal', 'dana_dikembalikan', 'hangus', 'hangus_permanen', 'menunggu_denda'];
 @endphp
 
-<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
+<div style="background:#F8F9FA; min-height:100vh; padding:20px;">
 
-    {{-- HEADER UTAMA --}}
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
-        <div>
-            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                <h1 style="margin:0; font-size:24px; font-weight:700; color:#111827;">{{ $order->no_order }}</h1>
-                <span style="display:inline-flex; align-items:center; border-radius:9999px; padding:3px 10px; font-size:11px; font-weight:600; background:{{ $bdg['bg'] }}; color:{{ $bdg['fg'] }};">
-                    {{ order_status_label($order->status) }}
-                </span>
-            </div>
+    {{-- HEADER --}}
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:12px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h1 style="margin:0; font-size:20px; font-weight:700; color:#111827;">{{ $order->no_order }}</h1>
+            <span style="display:inline-flex; align-items:center; border-radius:9999px; padding:2px 9px; font-size:11px; font-weight:600; background:{{ $bdg['bg'] }}; color:{{ $bdg['fg'] }};">
+                {{ order_status_label($order->status) }}
+            </span>
             @if ($order->invoice_number)
-                <p style="margin:2px 0 0; font-family:monospace; font-size:12px; color:#6B7280;">{{ $order->invoice_number }}</p>
+                <span class="ord-mono" style="font-size:11px; color:#9CA3AF;">{{ $order->invoice_number }}</span>
             @endif
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <a href="{{ route('orders.invoice', $order->no_order) }}" target="_blank"
-               style="border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600; text-decoration:none;">
-                Invoice PDF
-            </a>
-            <a href="{{ route('office.orders.packing-list', $order) }}"
-               style="border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600; text-decoration:none;">
-                Packing List PDF
-            </a>
+            <a href="{{ route('orders.invoice', $order->no_order) }}" target="_blank" class="ord-btn ord-btn-secondary">Invoice PDF</a>
+            <a href="{{ route('office.orders.packing-list', $order) }}" class="ord-btn ord-btn-secondary">Packing List</a>
         </div>
     </div>
 
     <x-admin.order-layout>
 
-        {{-- ==========================================================
-             KOLOM KIRI: Detail Order → Item Pesanan (+Ringkasan) → Riwayat
-             ========================================================== --}}
+        {{-- KOLOM KIRI --}}
         <x-slot:left>
 
             {{-- 1. DETAIL ORDER --}}
@@ -77,13 +67,13 @@
                         <h3 class="ord-col-title">Umum</h3>
                         <div class="ord-field">
                             <label class="ord-label">Tanggal Order</label>
-                            <input type="text" readonly class="ord-inp" value="{{ $order->created_at->format('d M Y, H:i') }}" style="background:#F9FAFB; color:#6B7280; cursor:not-allowed;">
+                            <input type="text" readonly class="ord-inp" value="{{ $order->created_at->format('d M Y, H:i') }}">
                         </div>
                         <div class="ord-field">
                             <label class="ord-label" for="order-status">Status Order</label>
                             <form id="order-status-form" method="POST" action="{{ route('office.orders.status', $order->no_order) }}">
                                 @csrf @method('PATCH')
-                                <select name="status" id="order-status" class="ord-inp" style="height:38px;">
+                                <select name="status" id="order-status" class="ord-inp">
                                     @foreach ($statusList as $status)
                                         <option value="{{ $status }}" @selected($order->status === $status)>{{ order_status_label($status) }}</option>
                                     @endforeach
@@ -92,14 +82,14 @@
                         </div>
                         <div class="ord-field">
                             <label class="ord-label">Customer</label>
-                            <input type="text" readonly class="ord-inp" value="{{ $order->user->name ?? '-' }}" style="background:#F9FAFB; color:#6B7280; cursor:not-allowed;">
+                            <input type="text" readonly class="ord-inp" value="{{ $order->user->name ?? '-' }}">
                         </div>
                     </div>
 
                     <div>
-                        <h3 class="ord-col-title"><span>Catatan Pembeli</span></h3>
+                        <h3 class="ord-col-title">Catatan Pembeli</h3>
                         <div class="ord-field">
-                            <textarea rows="6" readonly class="ord-inp" placeholder="Tidak ada catatan pembeli..." style="background:#F9FAFB; color:#6B7280; cursor:not-allowed; resize:none;">{{ $order->customer_note }}</textarea>
+                            <textarea rows="5" readonly class="ord-inp" placeholder="Tidak ada catatan pembeli...">{{ $order->customer_note }}</textarea>
                         </div>
                     </div>
 
@@ -107,27 +97,27 @@
                         <h3 class="ord-col-title">Pengiriman</h3>
                         <div class="ord-field">
                             <label class="ord-label">Alamat &amp; Kontak</label>
-                            <textarea rows="4" readonly class="ord-inp" style="background:#F9FAFB; color:#6B7280; cursor:not-allowed; resize:none;">{{ $order->shipping_address ?? ($order->user->alamat ?? '-') }}</textarea>
+                            <textarea rows="3" readonly class="ord-inp">{{ $order->shipping_address ?? ($order->user->alamat ?? '-') }}</textarea>
                         </div>
                         <div class="ord-field">
                             <label class="ord-label">No HP</label>
-                            <input type="text" readonly class="ord-inp" value="{{ $order->shipping_phone ?? ($order->user->no_hp ?? '-') }}" style="background:#F9FAFB; color:#6B7280; cursor:not-allowed;">
+                            <input type="text" readonly class="ord-inp" value="{{ $order->shipping_phone ?? ($order->user->no_hp ?? '-') }}">
                         </div>
                     </div>
                 </div>
             </x-admin.card>
 
-            {{-- 2. ITEM PESANAN (+ Ringkasan Biaya menyatu) --}}
+            {{-- 2. ITEM PESANAN + RINGKASAN BIAYA --}}
             <x-admin.card title="Item Pesanan">
                 <div style="overflow-x:auto;">
-                    <table style="width:100%; font-size:13px; border-collapse:collapse;">
+                    <table class="ord-table">
                         <thead>
-                            <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
-                                <th class="ord-th" style="width:60px;">Gambar</th>
+                            <tr>
+                                <th class="ord-th" style="width:56px;">Gambar</th>
                                 <th class="ord-th">Item</th>
-                                <th class="ord-th" style="text-align:right;">Harga</th>
-                                <th class="ord-th" style="text-align:center; width:80px;">Qty</th>
-                                <th class="ord-th" style="text-align:right;">Total</th>
+                                <th class="ord-th ord-td-num">Harga</th>
+                                <th class="ord-th" style="text-align:center; width:76px;">Qty</th>
+                                <th class="ord-th ord-td-num">Total</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -139,30 +129,28 @@
                                     $snapQty = (int) $item->snapshot->qty;
                                     $lineDiscount = max(0, ($basePrice - $finalPrice) * $snapQty);
                                 @endphp
-                                <tr style="border-bottom:1px solid #F3F4F6;">
-                                    <td class="ord-td" style="vertical-align:middle;">
+                                <tr>
+                                    <td class="ord-td">
                                         @if ($thumb)
                                             <img src="{{ \Illuminate\Support\Facades\Storage::url($thumb) }}" alt="{{ $item->snapshot->product_name }}"
-                                                 style="width:50px; height:50px; border-radius:6px; border:1px solid #E5E7EB; object-fit:cover; display:block;">
+                                                 style="width:44px; height:44px; border-radius:6px; border:1px solid #E5E7EB; object-fit:cover; display:block;">
                                         @else
-                                            <div style="width:50px; height:50px; border-radius:6px; border:1px solid #E5E7EB; background:#F9FAFB; display:flex; align-items:center; justify-content:center; color:#D1D5DB;">
-                                                <i class="bi bi-image"></i>
-                                            </div>
+                                            <div class="inj-thumb-empty"><i class="bi bi-image"></i></div>
                                         @endif
                                     </td>
                                     <td class="ord-td">
-                                        <p style="margin:0 0 2px; font-weight:600; color:#111827;">{{ $item->snapshot->product_name }}</p>
+                                        <p style="margin:0; font-size:13px; font-weight:600; color:#111827;">{{ $item->snapshot->product_name }}</p>
                                         @if ($item->snapshot->variant_name)
-                                            <p style="margin:0 0 2px; font-size:12px; color:#6B7280;">{{ $item->snapshot->variant_name }}</p>
+                                            <p style="margin:1px 0 0; font-size:11.5px; color:#6B7280;">{{ $item->snapshot->variant_name }}</p>
                                         @endif
-                                        <p style="margin:0; font-family:monospace; font-size:10px; color:#9CA3AF;">
+                                        <p class="ord-mono" style="margin:1px 0 0; font-size:10px; color:#9CA3AF;">
                                             SKU: {{ $item->snapshot->variant_sku ?: ($item->snapshot->product_sku ?: '—') }}
                                         </p>
                                         @if ($item->snapshot->store_name)
-                                            <p style="margin:0; font-family:monospace; font-size:10px; color:#9CA3AF;">Store: {{ $item->snapshot->store_name }}</p>
+                                            <p class="ord-mono" style="margin:0; font-size:10px; color:#9CA3AF;">Store: {{ $item->snapshot->store_name }}</p>
                                         @endif
                                     </td>
-                                    <td class="ord-td" style="text-align:right; color:#374151;">
+                                    <td class="ord-td ord-td-num" style="color:#374151;">
                                         @if ($basePrice > $finalPrice)
                                             <div style="font-size:11px; color:#9CA3AF; text-decoration:line-through;">{{ format_rp($basePrice) }}</div>
                                         @endif
@@ -171,10 +159,10 @@
                                     <td class="ord-td" style="text-align:center; color:#374151; font-weight:600;">
                                         {{ $snapQty }}
                                         @if ($item->refunded_qty > 0)
-                                            <del style="color:#DC2626; margin-left:4px;">−{{ $item->refunded_qty }}</del>
+                                            <del style="color:#DC2626; margin-left:3px;">−{{ $item->refunded_qty }}</del>
                                         @endif
                                     </td>
-                                    <td class="ord-td" style="text-align:right;">
+                                    <td class="ord-td ord-td-num">
                                         @if ($lineDiscount > 0)
                                             <div style="font-size:11px; color:#9CA3AF; text-decoration:line-through;">{{ format_rp($basePrice * $snapQty) }}</div>
                                             <div style="font-size:11px; color:#DC2626;">− {{ format_rp($lineDiscount) }}</div>
@@ -183,18 +171,18 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td colspan="5" style="padding:0 12px 12px 12px;">
+                                    <td colspan="5" style="padding:0 10px 8px;">
                                         <details style="border-radius:8px; border:1px solid #E5E7EB; background:#F9FAFB;">
-                                            <summary style="cursor:pointer; padding:6px 12px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; color:#6B7280;">
+                                            <summary class="ord-mono" style="cursor:pointer; padding:5px 10px; font-size:10px; font-weight:600; text-transform:uppercase; color:#6B7280;">
                                                 Detail Ongkir &amp; Harga
                                             </summary>
-                                            <div style="border-top:1px solid #E5E7EB; background:#FFFFFF; padding:10px 14px;">
-                                                <dl style="margin:0; display:flex; flex-direction:column; gap:4px; font-family:monospace; font-size:11px;">
+                                            <div style="border-top:1px solid #E5E7EB; background:#fff; padding:8px 12px;">
+                                                <dl class="ord-mono" style="margin:0; display:flex; flex-direction:column; gap:3px; font-size:11px;">
                                                     <div style="display:flex; justify-content:space-between;"><dt style="color:#6B7280;">Berat</dt><dd style="margin:0; color:#111827;">{{ number_format($item->snapshot->weight_gram ?? 0) }} gram</dd></div>
                                                     <div style="display:flex; justify-content:space-between;"><dt style="color:#6B7280;">Ongkir Lokal CN</dt><dd style="margin:0; color:#111827;">{{ $item->snapshot->ongkir_lokal_cn_idr ? format_rp($item->snapshot->ongkir_lokal_cn_idr) : '—' }}</dd></div>
                                                     <div style="display:flex; justify-content:space-between;"><dt style="color:#6B7280;">Ongkir CN-BTM</dt><dd style="margin:0; color:#111827;">{{ $item->snapshot->ongkir_cn_btm_idr ? format_rp($item->snapshot->ongkir_cn_btm_idr) : '—' }}</dd></div>
                                                     <div style="display:flex; justify-content:space-between;"><dt style="color:#6B7280;">Ongkir BTM-JKT</dt><dd style="margin:0; color:#111827;">{{ $item->snapshot->ongkir_btm_jkt_idr ? format_rp($item->snapshot->ongkir_btm_jkt_idr) : '—' }}</dd></div>
-                                                    <div style="display:flex; justify-content:space-between; border-top:1px solid #E5E7EB; padding-top:4px; font-weight:700;"><dt style="color:#111827;">Total Ongkir</dt><dd style="margin:0; color:#111827;">{{ $item->snapshot->ongkir_total_idr ? format_rp($item->snapshot->ongkir_total_idr) : '—' }}</dd></div>
+                                                    <div style="display:flex; justify-content:space-between; border-top:1px solid #E5E7EB; padding-top:3px; font-weight:700;"><dt style="color:#111827;">Total Ongkir</dt><dd style="margin:0; color:#111827;">{{ $item->snapshot->ongkir_total_idr ? format_rp($item->snapshot->ongkir_total_idr) : '—' }}</dd></div>
                                                 </dl>
                                             </div>
                                         </details>
@@ -205,52 +193,48 @@
                     </table>
                 </div>
 
-                {{-- Pengembalian Dana: refund manual per baris item --}}
+                {{-- Pengembalian Dana --}}
                 @if ($refundableItems->isNotEmpty())
-                    <div style="margin-top:16px; border-top:1px solid #F3F4F6; padding-top:12px;">
-                        <details>
-                            <summary style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
-                                <i class="bi bi-arrow-counterclockwise"></i> Pengembalian Dana
-                            </summary>
-                            <form method="POST" action="{{ route('office.orders.refund.items', $order) }}" style="margin-top:12px;">
-                                @csrf
-                                @if ($errors->any())
-                                    <p style="margin:0 0 10px; font-size:13px; color:#DC2626;">{{ $errors->first() }}</p>
-                                @endif
-                                <table style="width:100%; font-size:13px; border-collapse:collapse;">
-                                    <thead>
-                                        <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
-                                            <th class="ord-th">Item</th>
-                                            <th class="ord-th" style="width:90px;">Sisa Qty</th>
-                                            <th class="ord-th" style="width:120px;">Refund Qty</th>
+                    <details style="margin-top:12px;">
+                        <summary class="ord-btn ord-btn-secondary ord-btn-sm" style="display:inline-flex;">
+                            <i class="bi bi-arrow-counterclockwise"></i> Pengembalian Dana
+                        </summary>
+                        <form method="POST" action="{{ route('office.orders.refund.items', $order) }}" style="margin-top:10px;">
+                            @csrf
+                            @if ($errors->any())
+                                <p style="margin:0 0 8px; font-size:12.5px; color:#DC2626;">{{ $errors->first() }}</p>
+                            @endif
+                            <table class="ord-table">
+                                <thead>
+                                    <tr>
+                                        <th class="ord-th">Item</th>
+                                        <th class="ord-th" style="width:80px; text-align:center;">Sisa</th>
+                                        <th class="ord-th" style="width:110px;">Refund Qty</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($refundableItems as $item)
+                                        <tr>
+                                            <td class="ord-td">{{ $item->snapshot->product_name }}</td>
+                                            <td class="ord-td" style="text-align:center;">{{ $item->refundableQty() }}</td>
+                                            <td class="ord-td">
+                                                <input type="number" name="items[{{ $item->id }}]" min="1" max="{{ $item->refundableQty() }}"
+                                                       placeholder="0" class="ord-inp ord-inp-sm ord-num" data-refund-qty>
+                                            </td>
                                         </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach ($refundableItems as $item)
-                                            <tr style="border-bottom:1px solid #F3F4F6;">
-                                                <td class="ord-td">{{ $item->snapshot->product_name }}</td>
-                                                <td class="ord-td">{{ $item->refundableQty() }}</td>
-                                                <td class="ord-td">
-                                                    <input type="number" name="items[{{ $item->id }}]" min="1" max="{{ $item->refundableQty() }}"
-                                                           placeholder="0" class="ord-inp ord-num" data-refund-qty style="width:90px;">
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                                <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
-                                    <input type="text" name="reason" maxlength="500" placeholder="Alasan refund (opsional)" class="ord-inp" style="flex:1; min-width:220px; height:38px;">
-                                    <button type="submit" style="border-radius:8px; background:#4F46E5; padding:9px 16px; font-size:13px; font-weight:600; color:#FFFFFF; border:none; cursor:pointer;">
-                                        Proses Refund
-                                    </button>
-                                </div>
-                            </form>
-                        </details>
-                    </div>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                            <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                                <input type="text" name="reason" maxlength="500" placeholder="Alasan refund (opsional)" class="ord-inp" style="flex:1; min-width:200px;">
+                                <button type="submit" class="ord-btn ord-btn-primary">Proses Refund</button>
+                            </div>
+                        </form>
+                    </details>
                 @endif
 
-                {{-- Ringkasan Biaya (menyatu di kartu Item, ala WooCommerce) --}}
-                <div style="margin-top:16px; border-top:1px solid #F3F4F6; padding-top:12px;">
+                {{-- Ringkasan Biaya --}}
+                <div style="margin-top:12px; border-top:1px solid #F3F4F6; padding-top:10px;">
                     <table class="ord-totals">
                         <tr>
                             <td class="label">Subtotal</td>
@@ -269,7 +253,7 @@
                             </tr>
                         @endif
                         <tr class="grand-total">
-                            <td class="label">Total Pesanan</td>
+                            <td class="label" style="color:#111827;">Total Pesanan</td>
                             <td class="val">{{ format_rp($order->total) }}</td>
                         </tr>
                         @if ($orderRefunded > 0)
@@ -279,7 +263,7 @@
                             </tr>
                         @endif
                         <tr>
-                            <td class="label" style="font-weight:700;">Pembayaran Bersih</td>
+                            <td class="label" style="font-weight:700; color:#111827;">Pembayaran Bersih</td>
                             <td class="val" style="font-weight:700;">{{ format_rp($orderNetPaid) }}</td>
                         </tr>
                         <tr>
@@ -293,7 +277,7 @@
                             </tr>
                         @endif
                         <tr>
-                            <td class="label" style="font-weight:700;">Tagihan Web</td>
+                            <td class="label" style="font-weight:700; color:#111827;">Tagihan Web</td>
                             <td class="val" style="font-weight:700;">{{ format_rp($order->tagihan_web) }}</td>
                         </tr>
                     </table>
@@ -304,23 +288,23 @@
             <x-admin.card title="Riwayat Pembayaran & Status">
                 <h3 class="ord-col-title">Pembayaran</h3>
                 <div style="overflow-x:auto;">
-                    <table style="width:100%; border-collapse:collapse; text-align:left; font-size:13px;">
+                    <table class="ord-table">
                         <thead>
-                            <tr style="border-bottom:1px solid #E5E7EB; background:#F9FAFB;">
+                            <tr>
                                 <th class="ord-th">Tipe</th>
-                                <th class="ord-th">Nominal</th>
+                                <th class="ord-th ord-td-num">Nominal</th>
                                 <th class="ord-th">Bukti</th>
                                 <th class="ord-th">Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse ($order->payments as $payment)
-                                <tr style="border-bottom:1px solid #F3F4F6;">
+                                <tr>
                                     <td class="ord-td" style="color:#374151;">{{ $payment->type }}</td>
-                                    <td class="ord-td" style="font-weight:600; color:#111827;">{{ format_rp($payment->amount) }}</td>
+                                    <td class="ord-td ord-td-num" style="color:#111827;">{{ format_rp($payment->amount) }}</td>
                                     <td class="ord-td">
                                         @if ($payment->proof_path ?? $payment->file_path ?? null)
-                                            <a href="{{ route('office.payment-proofs.show', ['path' => basename($payment->proof_path ?? $payment->file_path)]) }}" target="_blank" style="color:#4F46E5; text-decoration:underline;">Lihat Bukti</a>
+                                            <a href="{{ route('office.payment-proofs.show', ['path' => basename($payment->proof_path ?? $payment->file_path)]) }}" target="_blank" style="color:#4F46E5; text-decoration:underline; font-size:12.5px;">Lihat Bukti</a>
                                         @else
                                             <span style="color:#9CA3AF;">—</span>
                                         @endif
@@ -328,139 +312,117 @@
                                     <td class="ord-td"><x-order-status-badge :status="$payment->status === 'verified' ? 'selesai' : ($payment->status === 'rejected' ? 'pembayaran_gagal' : 'menunggu_pembayaran')" /></td>
                                 </tr>
                             @empty
-                                <tr><td colspan="4" style="padding:20px; text-align:center; color:#9CA3AF;">Belum ada pembayaran.</td></tr>
+                                <tr><td colspan="4" class="ord-td" style="text-align:center; color:#9CA3AF;">Belum ada pembayaran.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
 
-                <h3 class="ord-col-title" style="margin-top:20px;">Perubahan Status</h3>
-                <ol style="margin:0; padding-left:16px; border-left:2px solid #E5E7EB; display:flex; flex-direction:column; gap:12px;">
+                <h3 class="ord-subhead">Perubahan Status</h3>
+                <ol style="margin:0; padding-left:14px; border-left:2px solid #E5E7EB; display:flex; flex-direction:column; gap:10px;">
                     @forelse ($order->statusLogs as $log)
                         <x-order-timeline-row :log="$log" variant="admin" :is-last="$loop->last" />
                     @empty
-                        <li style="color:#9CA3AF; font-size:13px;">Belum ada perubahan status.</li>
+                        <li style="color:#9CA3AF; font-size:12.5px;">Belum ada perubahan status.</li>
                     @endforelse
                 </ol>
             </x-admin.card>
 
         </x-slot:left>
 
-        {{-- ==========================================================
-             KOLOM KANAN: Aksi → Customer → Atribusi → Bukti → Catatan → Pelunasan
-             ========================================================== --}}
+        {{-- KOLOM KANAN --}}
         <x-slot:right>
 
             {{-- 1. AKSI ORDER --}}
             <x-admin.card title="Aksi Order">
-                <label class="ord-label" for="order-status-note">Catatan perubahan status</label>
-                <input type="text" id="order-status-note" name="note" form="order-status-form" maxlength="255"
-                       placeholder="Alasan perubahan (opsional)" class="ord-inp" style="height:38px; margin-bottom:10px;">
-
-                <button type="submit" form="order-status-form"
-                        style="width:100%; background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:11px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                <div class="ord-field">
+                    <label class="ord-label" for="order-status-note">Catatan perubahan</label>
+                    <input type="text" id="order-status-note" name="note" form="order-status-form" maxlength="255"
+                           placeholder="Alasan perubahan (opsional)" class="ord-inp">
+                </div>
+                <button type="submit" form="order-status-form" class="ord-btn ord-btn-primary ord-btn-block">
                     Perbarui Order
                 </button>
-
+                <hr class="ord-divider">
                 <form method="POST" action="{{ route('office.orders.destroy', $order->no_order) }}"
-                      onsubmit="return confirm('Hapus pesanan {{ $order->no_order }} permanen? Tindakan ini tidak bisa dibatalkan.')"
-                      style="margin-top:14px; padding-top:14px; border-top:1px solid #F3F4F6;">
+                      onsubmit="return confirm('Hapus pesanan {{ $order->no_order }} permanen? Tindakan ini tidak bisa dibatalkan.')">
                     @csrf @method('DELETE')
-                    <button type="submit" style="width:100%; border-radius:8px; border:1px solid #FCA5A5; background:#FEF2F2; padding:9px 16px; font-size:13px; font-weight:600; color:#DC2626; cursor:pointer;">
-                        Hapus Pesanan
-                    </button>
+                    <button type="submit" class="ord-btn ord-btn-danger ord-btn-block">Hapus Pesanan</button>
                 </form>
             </x-admin.card>
 
             {{-- 2. INFORMASI CUSTOMER --}}
             <x-admin.card title="Informasi Customer">
-                <div style="font-size:13px;">
-                    <p style="margin:0 0 4px; font-weight:600; color:#111827;">{{ $order->user->name ?? '-' }}</p>
-                    @if ($order->user?->email)
-                        <p style="margin:0 0 2px; color:#6B7280;">{{ $order->user->email }}</p>
-                    @endif
-                    @if ($order->user?->no_hp)
-                        <p style="margin:0; color:#6B7280;">{{ $order->user->no_hp }}</p>
-                    @endif
-                    <div style="display:flex; justify-content:space-between; margin-top:12px; padding-top:10px; border-top:1px solid #F3F4F6; color:#6B7280;">
-                        <span>Jumlah pesanan</span>
-                        <strong style="color:#111827;">{{ $customerStats['orders_count'] }}x</strong>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; margin-top:6px; color:#6B7280;">
-                        <span>Total belanja</span>
-                        <strong style="color:#111827;">{{ format_rp($customerStats['total_spent']) }}</strong>
-                    </div>
-                </div>
+                <p style="margin:0; font-size:13px; font-weight:600; color:#111827;">{{ $order->user->name ?? '-' }}</p>
+                @if ($order->user?->email)
+                    <p style="margin:1px 0 0; font-size:12.5px; color:#6B7280;">{{ $order->user->email }}</p>
+                @endif
+                @if ($order->user?->no_hp)
+                    <p style="margin:0; font-size:12.5px; color:#6B7280;">{{ $order->user->no_hp }}</p>
+                @endif
+                <dl style="margin:8px 0 0; padding-top:8px; border-top:1px solid #F3F4F6;">
+                    <div class="ord-kv"><dt>Jumlah pesanan</dt><dd>{{ $customerStats['orders_count'] }}x</dd></div>
+                    <div class="ord-kv"><dt>Total belanja</dt><dd>{{ format_rp($customerStats['total_spent']) }}</dd></div>
+                </dl>
             </x-admin.card>
 
             {{-- 3. ATRIBUSI / ASAL --}}
             <x-admin.card title="Atribusi / Asal">
-                <table class="ord-totals">
-                    <tr>
-                        <td class="label">Sumber</td>
-                        <td class="val">{{ $visit['source'] ?: 'Langsung' }}</td>
-                    </tr>
-                    <tr>
-                        <td class="label">Landing Page</td>
-                        <td class="val" style="font-size:12px; word-break:break-all;">{{ $visit['landing_page'] ?: '—' }}</td>
-                    </tr>
-                </table>
+                <dl style="margin:0;">
+                    <div class="ord-kv"><dt>Sumber</dt><dd>{{ $visit['source'] ?: 'Langsung' }}</dd></div>
+                    <div class="ord-kv"><dt>Landing Page</dt><dd style="font-weight:500; font-size:11.5px;">{{ $visit['landing_page'] ?: '—' }}</dd></div>
+                </dl>
             </x-admin.card>
 
             {{-- 4. BUKTI PEMBAYARAN --}}
             <x-admin.card title="Bukti Pembayaran">
                 @if ($proofPayment)
-                    <a href="{{ $proofUrl }}" target="_blank" style="display:block; border:1px solid #E5E7EB; border-radius:10px; overflow:hidden; background:#F9FAFB;">
+                    <a href="{{ $proofUrl }}" target="_blank" style="display:block; border:1px solid #E5E7EB; border-radius:8px; overflow:hidden; background:#F9FAFB;">
                         <img src="{{ $proofUrl }}" alt="Bukti pembayaran {{ $order->no_order }}"
-                             style="display:block; width:100%; max-height:260px; object-fit:contain;">
+                             style="display:block; width:100%; max-height:220px; object-fit:contain;">
                     </a>
-                    <p style="margin:8px 0 0; font-size:12px; color:#6B7280;">
+                    <p style="margin:6px 0 0; font-size:11.5px; color:#6B7280;">
                         {{ format_rp($proofPayment->amount ?? 0) }} · {{ ucfirst($proofPayment->status) }}
                     </p>
                     @if ($proofPayment->status === 'pending')
-                        <div style="display:flex; gap:8px; margin-top:12px;">
+                        <div style="display:flex; gap:8px; margin-top:10px;">
                             <form method="POST" action="{{ route('office.payments.verify', [$order->no_order, $proofPayment->id]) }}" style="flex:1;" onsubmit="return confirm('Verifikasi pembayaran ini?')">
                                 @csrf
-                                <button type="submit" style="width:100%; border-radius:8px; background:#16A34A; border:none; padding:9px 12px; font-size:13px; font-weight:600; color:#FFFFFF; cursor:pointer;">Verifikasi</button>
+                                <button type="submit" class="ord-btn ord-btn-block" style="background:#16A34A; border-color:#16A34A; color:#fff;">Verifikasi</button>
                             </form>
                             <form method="POST" action="{{ route('office.payments.reject', [$order->no_order, $proofPayment->id]) }}" style="flex:1;" onsubmit="return confirm('Tolak pembayaran ini?')">
                                 @csrf
                                 <input type="hidden" name="reason" value="Ditolak admin">
-                                <button type="submit" style="width:100%; border-radius:8px; border:1px solid #FCA5A5; background:#FEF2F2; padding:9px 12px; font-size:13px; font-weight:600; color:#DC2626; cursor:pointer;">Tolak</button>
+                                <button type="submit" class="ord-btn ord-btn-danger ord-btn-block">Tolak</button>
                             </form>
                         </div>
                     @endif
                 @else
-                    <p style="margin:0; font-size:13px; color:#9CA3AF;">Belum ada bukti pembayaran diunggah.</p>
+                    <p class="ord-empty">Belum ada bukti pembayaran diunggah.</p>
                 @endif
             </x-admin.card>
 
-            {{-- 5. CATATAN PESANAN (Admin + Customer) --}}
+            {{-- 5. CATATAN PESANAN --}}
             <x-admin.card title="Catatan Pesanan">
                 <h3 class="ord-col-title">Catatan Admin</h3>
                 <form method="POST" action="{{ route('office.orders.admin-note', $order->no_order) }}">
                     @csrf
                     <textarea name="admin_note" rows="3" maxlength="2000" class="ord-inp"
-                              placeholder="Catatan internal admin (tidak dikirim ke pembeli)..."
-                              style="resize:vertical;">{{ old('admin_note', $order->admin_note) }}</textarea>
-                    <button type="submit" style="margin-top:10px; width:100%; border-radius:8px; background:#4F46E5; padding:9px 16px; font-size:13px; font-weight:600; color:#FFFFFF; border:none; cursor:pointer;">
-                        Simpan Catatan
-                    </button>
+                              placeholder="Catatan internal admin (tidak dikirim ke pembeli)...">{{ old('admin_note', $order->admin_note) }}</textarea>
+                    <button type="submit" class="ord-btn ord-btn-primary ord-btn-block" style="margin-top:8px;">Simpan Catatan</button>
                 </form>
 
-                <h3 class="ord-col-title" style="margin-top:20px; padding-top:14px; border-top:1px solid #F3F4F6;">Pesan untuk Customer</h3>
+                <h3 class="ord-subhead">Pesan untuk Customer</h3>
                 @if ($order->note_to_customer)
-                    <div style="margin-bottom:12px; border-radius:8px; border:1px solid #E5E7EB; background:#F9FAFB; padding:12px;">
-                        <p style="margin:0; font-size:13px; color:#374151;">{{ $order->note_to_customer }}</p>
+                    <div style="margin-bottom:8px; border-radius:8px; border:1px solid #E5E7EB; background:#F9FAFB; padding:10px;">
+                        <p style="margin:0; font-size:12.5px; color:#374151;">{{ $order->note_to_customer }}</p>
                     </div>
                 @endif
                 <form method="POST" action="{{ route('office.orders.note-to-customer', $order->no_order) }}">
                     @csrf
                     <textarea name="note_to_customer" rows="3" maxlength="1000" required
-                              placeholder="Kirim pesan langsung ke customer..." class="ord-inp" style="resize:vertical;">{{ old('note_to_customer', $order->note_to_customer) }}</textarea>
-                    <button type="submit" style="margin-top:10px; width:100%; border-radius:8px; border:1px solid #E5E7EB; background:#fff; padding:9px 16px; font-size:13px; font-weight:600; color:#374151; cursor:pointer;">
-                        Kirim Pesan
-                    </button>
+                              placeholder="Kirim pesan langsung ke customer..." class="ord-inp">{{ old('note_to_customer', $order->note_to_customer) }}</textarea>
+                    <button type="submit" class="ord-btn ord-btn-secondary ord-btn-block" style="margin-top:8px;">Kirim Pesan</button>
                 </form>
             </x-admin.card>
 
@@ -469,29 +431,27 @@
                 <h3 class="ord-col-title">Pelunasan</h3>
                 <form method="POST" action="{{ route('office.orders.settlements', $order->no_order) }}" style="display:flex; gap:8px;">
                     @csrf
-                    <input type="number" step="0.01" name="amount" required placeholder="Nominal" class="ord-inp" style="height:38px; flex:1;">
-                    <button type="submit" style="height:38px; border-radius:8px; border:1px solid #D1D5DB; background:#FFFFFF; padding:0 14px; font-size:13px; font-weight:600; color:#374151; cursor:pointer;">Catat</button>
+                    <input type="number" step="0.01" name="amount" required placeholder="Nominal" class="ord-inp ord-num">
+                    <button type="submit" class="ord-btn ord-btn-secondary">Catat</button>
                 </form>
 
-                <h3 class="ord-col-title" style="margin-top:20px; padding-top:14px; border-top:1px solid #F3F4F6;">Denda &amp; Hangus</h3>
+                <h3 class="ord-subhead">Denda &amp; Hangus</h3>
                 @if (in_array($order->status, ['hangus', 'menunggu_denda'], true))
-                    <div style="display:flex; flex-direction:column; gap:10px;">
+                    <div class="ord-stack-sm">
                         @if ($order->status === 'hangus')
                             <form method="POST" action="{{ route('office.orders.unlock-penalty', $order->no_order) }}" style="display:flex; gap:8px;">
                                 @csrf
-                                <input type="number" name="penalty_amount" min="0" placeholder="Nominal denda" class="ord-inp" style="height:38px; flex:1;">
-                                <button type="submit" style="height:38px; border-radius:8px; background:#4F46E5; padding:0 12px; font-size:12px; font-weight:600; color:#FFFFFF; border:none; cursor:pointer;">Buka</button>
+                                <input type="number" name="penalty_amount" min="0" placeholder="Nominal denda" class="ord-inp ord-num">
+                                <button type="submit" class="ord-btn ord-btn-primary">Buka</button>
                             </form>
                         @endif
                         <form method="POST" action="{{ route('office.orders.hangus-permanent', $order->no_order) }}" onsubmit="return confirm('Tetapkan Hangus Permanen? Tidak dapat dibuka lagi.')">
                             @csrf
-                            <button type="submit" style="width:100%; height:38px; border-radius:8px; border:1px solid #FECACA; background:#FEF2F2; font-size:12px; font-weight:600; color:#DC2626; cursor:pointer;">
-                                Hangus Permanen
-                            </button>
+                            <button type="submit" class="ord-btn ord-btn-danger ord-btn-block">Hangus Permanen</button>
                         </form>
                     </div>
                 @else
-                    <p style="margin:0; font-size:12.5px; color:#9CA3AF;">Tidak ada denda aktif untuk status pesanan ini.</p>
+                    <p class="ord-empty">Tidak ada denda aktif untuk status pesanan ini.</p>
                 @endif
             </x-admin.card>
 

@@ -3,19 +3,19 @@
 @section('title', 'Input Order')
 
 @section('content')
-<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
+<div style="background:#F8F9FA; min-height:100vh; padding:20px;">
 
     {{-- Header --}}
-    <div style="margin-bottom:24px;">
-        <h1 style="margin:0; font-size:24px; font-weight:700; color:#111827;">Input Order</h1>
-        <p style="margin:4px 0 0; font-size:14px; color:#6B7280;">Harga snapshot bisa diedit manual, status bebas, tanpa bukti bayar.</p>
+    <div style="margin-bottom:16px;">
+        <h1 style="margin:0; font-size:20px; font-weight:700; color:#111827;">Input Order</h1>
+        <p style="margin:2px 0 0; font-size:12.5px; color:#6B7280;">Harga snapshot bisa diedit manual, status bebas, tanpa bukti bayar.</p>
     </div>
 
     <form method="POST" action="{{ route('office.orders.inject.store') }}">
         @csrf
 
         @if ($errors->any())
-            <div style="background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; padding:12px 16px; border-radius:12px; margin-bottom:20px; font-size:14px;">
+            <div style="background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; padding:10px 14px; border-radius:12px; margin-bottom:16px; font-size:12.5px;">
                 @foreach ($errors->all() as $error)
                     <div>{{ $error }}</div>
                 @endforeach
@@ -52,13 +52,12 @@
 
                             <div class="ord-field">
                                 <label class="ord-label">User <span style="color:#DC2626;">*</span></label>
-                                <div style="position:relative;" id="user-combo">
+                                <div class="inj-search-wrap" id="user-combo">
                                     <input type="text" id="user-search" placeholder="Ketik nama / email / HP..." autocomplete="off" class="ord-inp">
                                     <input type="hidden" name="user_id" id="user-id" required>
-                                    <div id="user-results" style="position:absolute; left:0; top:100%; z-index:20; margin-top:4px; display:none; max-height:240px; width:100%; overflow-y:auto; background:#fff; border:1px solid #E5E7EB; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.1);"></div>
+                                    <div id="user-results" class="inj-results" style="min-width:100%;"></div>
                                 </div>
-                                <a href="{{ route('office.users.create') }}"
-                                   style="display:inline-flex; align-items:center; gap:4px; margin-top:8px; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:500; text-decoration:none;">
+                                <a href="{{ route('office.users.create') }}" class="ord-btn ord-btn-secondary ord-btn-sm" style="margin-top:6px;">
                                     + User Baru
                                 </a>
                             </div>
@@ -69,15 +68,14 @@
                             <h3 class="ord-col-title">
                                 <span>Catatan Pembeli</span>
                                 <button type="button" id="inject-customer-note-edit" title="Edit catatan pembeli"
-                                        style="border:1px solid #E5E7EB; background:#fff; color:#374151; padding:3px 8px; border-radius:6px; font-size:11px; font-weight:500; cursor:pointer; text-transform:none; letter-spacing:0;">
+                                        class="ord-btn ord-btn-secondary ord-btn-sm" style="height:24px; padding:0 8px; font-size:11px; text-transform:none; letter-spacing:0;">
                                     <i class="bi bi-pencil"></i> Edit
                                 </button>
                             </h3>
 
                             <div class="ord-field">
-                                <textarea name="customer_note" id="inject-customer-note" rows="6" maxlength="500" readonly
-                                          class="ord-inp" placeholder="Tidak ada catatan pembeli..."
-                                          style="background:#F9FAFB; color:#6B7280; cursor:not-allowed; resize:vertical;">{{ old('customer_note') }}</textarea>
+                                <textarea name="customer_note" id="inject-customer-note" rows="5" maxlength="500" readonly
+                                          class="ord-inp" placeholder="Tidak ada catatan pembeli...">{{ old('customer_note') }}</textarea>
                             </div>
                         </div>
 
@@ -87,16 +85,14 @@
 
                             <div class="ord-field">
                                 <label for="inject-shipping-address" class="ord-label">Alamat</label>
-                                <textarea name="shipping_address" id="inject-shipping-address" rows="4" maxlength="500" readonly
-                                          class="ord-inp" placeholder="Terisi otomatis dari data user"
-                                          style="background:#F9FAFB; color:#6B7280; cursor:not-allowed; resize:none;">{{ old('shipping_address') }}</textarea>
+                                <textarea name="shipping_address" id="inject-shipping-address" rows="3" maxlength="500" readonly
+                                          class="ord-inp" placeholder="Terisi otomatis dari data user">{{ old('shipping_address') }}</textarea>
                             </div>
 
                             <div class="ord-field">
                                 <label for="inject-shipping-phone" class="ord-label">No HP</label>
                                 <input type="text" name="shipping_phone" id="inject-shipping-phone" maxlength="30" readonly
-                                       class="ord-inp" value="{{ old('shipping_phone') }}" placeholder="Terisi otomatis"
-                                       style="background:#F9FAFB; color:#6B7280; cursor:not-allowed;">
+                                       class="ord-inp" value="{{ old('shipping_phone') }}" placeholder="Terisi otomatis">
                             </div>
 
                             <input type="hidden" name="shipping_province" id="inject-shipping-province">
@@ -107,31 +103,29 @@
                     </div>
                 </x-admin.card>
 
-                {{-- METABOX 2: Item Pesanan (Dilengkapi Status Per Item) --}}
+                {{-- 2. Item Pesanan (+ Ringkasan Biaya) --}}
                 <x-admin.card title="Item Pesanan">
                     <x-slot:actions>
-                            <button type="button" id="inject-add"
-                                    style="display:inline-flex; align-items:center; gap:5px; border:none; background:#4F46E5; color:#fff; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">
-                                <i class="bi bi-plus-lg"></i> Tambah Barang
-                            </button>
-                            <button type="button" id="inject-recalc" title="Hitung ulang total"
-                                    style="display:inline-flex; align-items:center; gap:5px; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:6px 10px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">
-                                <i class="bi bi-arrow-clockwise"></i> Hitung Ulang
-                            </button>
+                        <button type="button" id="inject-add" class="ord-btn ord-btn-primary ord-btn-sm">
+                            <i class="bi bi-plus-lg"></i> Tambah Barang
+                        </button>
+                        <button type="button" id="inject-recalc" title="Hitung ulang total" class="ord-btn ord-btn-secondary ord-btn-sm">
+                            <i class="bi bi-arrow-clockwise"></i> Hitung Ulang
+                        </button>
                     </x-slot:actions>
 
                     <div style="overflow: visible;">
-                        <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px;">
+                        <table class="ord-table" style="table-layout:fixed;">
                             <thead>
-                                <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
-                                    <th class="ord-th" style="width:64px;">Gambar</th>
+                                <tr>
+                                    <th class="ord-th" style="width:60px;">Gambar</th>
                                     <th class="ord-th" style="width:26%;">Produk</th>
                                     <th class="ord-th" style="width:15%;">Status Item</th>
                                     <th class="ord-th" style="width:12%; text-align:right;">Harga Jual (Rp)</th>
-                                    <th class="ord-th" style="width:7%; text-align:right; padding:10px 6px;">Qty</th>
-                                    <th class="ord-th" style="width:9%; text-align:right; padding:10px 6px;">Refund Qty</th>
+                                    <th class="ord-th" style="width:7%; text-align:center;">Qty</th>
+                                    <th class="ord-th" style="width:9%; text-align:center;">Refund Qty</th>
                                     <th class="ord-th" style="width:12%; text-align:right;">Total</th>
-                                    <th class="ord-th" style="width:8%; text-align:center; padding:10px 4px;">Aksi</th>
+                                    <th class="ord-th" style="width:8%; text-align:center;">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="inject-rows"></tbody>
@@ -139,7 +133,7 @@
                     </div>
 
                     {{-- Ringkasan Biaya (menyatu di kartu Item, ala WooCommerce) --}}
-                    <div style="margin-top:16px; border-top:1px solid #F3F4F6; padding-top:12px;">
+                    <div style="margin-top:12px; border-top:1px solid #F3F4F6; padding-top:10px;">
                         <table class="ord-totals">
                             <tr>
                                 <td class="label">Subtotal</td>
@@ -149,15 +143,15 @@
                                 <td class="label"><label for="inject-coin">Pakai Koin</label></td>
                                 <td class="val">
                                     <input type="number" name="coin_amount" id="inject-coin" min="0" step="1" value="0" disabled
-                                           class="ord-inp ord-num" style="width:140px;">
-                                    <div id="inject-coin-hint" style="font-size:11px; font-weight:400; color:#9CA3AF; margin-top:2px;"></div>
+                                           class="ord-inp ord-inp-sm ord-num" style="width:130px;">
+                                    <div id="inject-coin-hint" class="ord-hint" style="font-weight:400;"></div>
                                 </td>
                             </tr>
                             <tr>
                                 <td class="label"><label for="inject-voucher">Pakai Voucher</label></td>
                                 <td class="val">
                                     <select name="user_voucher_id" id="inject-voucher" disabled
-                                            class="ord-inp" style="width:190px; font-size:12.5px;">
+                                            class="ord-inp ord-inp-sm" style="width:180px;">
                                         <option value="">— tanpa voucher —</option>
                                     </select>
                                 </td>
@@ -166,11 +160,11 @@
                                 <td class="label"><label for="inject-discount">Diskon Manual (Rp)</label></td>
                                 <td class="val">
                                     <input type="number" name="discount_amount" id="inject-discount" min="0" value="0"
-                                           class="ord-inp ord-num" style="width:140px;">
+                                           class="ord-inp ord-inp-sm ord-num" style="width:130px;">
                                 </td>
                             </tr>
                             <tr class="grand-total">
-                                <td class="label">Total Pesanan</td>
+                                <td class="label" style="color:#111827;">Total Pesanan</td>
                                 <td class="val" id="inject-total">Rp 0</td>
                             </tr>
                             <tr id="inject-refund-hint-row" style="display:none;">
@@ -181,22 +175,21 @@
                                 <td class="label"><label for="inject-refund">Dana Dikembalikan</label></td>
                                 <td class="val">
                                     <input type="number" name="refund_amount" id="inject-refund" min="0" value="0"
-                                           class="ord-inp ord-num" style="width:140px;">
-                                    <div style="font-size:11px; font-weight:400; color:#9CA3AF; margin-top:2px;">Isi hanya jika ada kelebihan bayar.</div>
+                                           class="ord-inp ord-inp-sm ord-num" style="width:130px;">
+                                    <div class="ord-hint" style="font-weight:400;">Isi hanya jika ada kelebihan bayar.</div>
                                 </td>
                             </tr>
                             <tr>
-                                <td class="label" style="font-weight:700;">Pembayaran Bersih</td>
+                                <td class="label" style="font-weight:700; color:#111827;">Pembayaran Bersih</td>
                                 <td class="val" id="inject-net-paid" style="font-weight:700;">Rp 0</td>
                             </tr>
                         </table>
 
-                        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px; flex-wrap:wrap;">
-                            <p style="margin:0; font-size:11.5px; color:#9CA3AF;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; flex-wrap:wrap;">
+                            <p class="ord-hint" style="margin:0;">
                                 Refund Qty per baris dicatat otomatis ke modul Refund saat order disimpan.
                             </p>
-                            <a href="{{ route('office.refunds.index') }}"
-                               style="display:inline-flex; align-items:center; gap:6px; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:600; text-decoration:none;">
+                            <a href="{{ route('office.refunds.index') }}" class="ord-btn ord-btn-secondary ord-btn-sm">
                                 <i class="bi bi-arrow-counterclockwise"></i> Pengembalian Dana
                             </a>
                         </div>
@@ -206,14 +199,10 @@
                 {{-- 3. RIWAYAT PEMBAYARAN & STATUS --}}
                 <x-admin.card title="Riwayat Pembayaran & Status">
                     <h3 class="ord-col-title">Pembayaran</h3>
-                    <p style="margin:0; font-size:13px; color:#9CA3AF;">
-                        Belum ada pembayaran. Riwayat pembayaran tercatat setelah order disimpan.
-                    </p>
+                    <p class="ord-empty">Belum ada pembayaran. Riwayat pembayaran tercatat setelah order disimpan.</p>
 
-                    <h3 class="ord-col-title" style="margin-top:20px;">Perubahan Status</h3>
-                    <p style="margin:0; font-size:13px; color:#9CA3AF;">
-                        Timeline status terbentuk otomatis begitu order lama disimpan.
-                    </p>
+                    <h3 class="ord-subhead">Perubahan Status</h3>
+                    <p class="ord-empty">Timeline status terbentuk otomatis begitu order lama disimpan.</p>
                 </x-admin.card>
             </x-slot:left>
 
@@ -223,58 +212,41 @@
             <x-slot:right>
                 {{-- 1. AKSI ORDER --}}
                 <x-admin.card title="Aksi Order">
-                    <p style="margin:0 0 16px; font-size:12.5px; color:#6B7280; line-height:1.5;">
+                    <p class="ord-hint" style="margin:0 0 10px;">
                         Pastikan user, status tujuan, dan item pesanan sudah benar sebelum menyimpan.
                     </p>
-                    <button type="submit"
-                            style="width:100%; background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:11px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                    <button type="submit" class="ord-btn ord-btn-primary ord-btn-block">
                         Simpan Order Lama
                     </button>
                 </x-admin.card>
 
                 {{-- 2. INFORMASI CUSTOMER --}}
                 <x-admin.card title="Informasi Customer">
-                    <div style="font-size:13px;">
-                        <p data-customer-empty style="margin:0; color:#9CA3AF;">Pilih user dulu untuk melihat ringkasannya.</p>
+                    <p data-customer-empty class="ord-empty" style="margin:0;">Pilih user dulu untuk melihat ringkasannya.</p>
 
-                        <div data-customer-body style="display:none;">
-                            <p data-customer-name style="margin:0 0 4px; font-weight:600; color:#111827;"></p>
-                            <p data-customer-email style="margin:0 0 2px; color:#6B7280;"></p>
-                            <p data-customer-phone style="margin:0; color:#6B7280;"></p>
-                            <div style="display:flex; justify-content:space-between; margin-top:12px; padding-top:10px; border-top:1px solid #F3F4F6; color:#6B7280;">
-                                <span>Jumlah pesanan</span>
-                                <strong style="color:#111827;" data-customer-orders>0x</strong>
-                            </div>
-                            <div style="display:flex; justify-content:space-between; margin-top:6px; color:#6B7280;">
-                                <span>Total belanja</span>
-                                <strong style="color:#111827;" data-customer-spent>Rp 0</strong>
-                            </div>
-                        </div>
+                    <div data-customer-body style="display:none;">
+                        <p data-customer-name style="margin:0; font-size:13px; font-weight:600; color:#111827;"></p>
+                        <p data-customer-email style="margin:1px 0 0; font-size:12.5px; color:#6B7280;"></p>
+                        <p data-customer-phone style="margin:0; font-size:12.5px; color:#6B7280;"></p>
+                        <dl style="margin:8px 0 0; padding-top:8px; border-top:1px solid #F3F4F6;">
+                            <div class="ord-kv"><dt>Jumlah pesanan</dt><dd data-customer-orders>0x</dd></div>
+                            <div class="ord-kv"><dt>Total belanja</dt><dd data-customer-spent>Rp 0</dd></div>
+                        </dl>
                     </div>
                 </x-admin.card>
 
                 {{-- 3. ATRIBUSI / ASAL --}}
                 <x-admin.card title="Atribusi / Asal">
-                    <table class="ord-totals">
-                        <tr>
-                            <td class="label">Sumber</td>
-                            <td class="val">Langsung</td>
-                        </tr>
-                        <tr>
-                            <td class="label">Landing Page</td>
-                            <td class="val" style="font-size:12px;">—</td>
-                        </tr>
-                    </table>
-                    <p style="margin:10px 0 0; font-size:11.5px; color:#9CA3AF;">
-                        Atribusi kunjungan terisi otomatis dari data visitor tracking customer.
-                    </p>
+                    <dl style="margin:0;">
+                        <div class="ord-kv"><dt>Sumber</dt><dd>Langsung</dd></div>
+                        <div class="ord-kv"><dt>Landing Page</dt><dd style="font-weight:500; font-size:11.5px;">—</dd></div>
+                    </dl>
+                    <p class="ord-hint">Atribusi kunjungan terisi otomatis dari data visitor tracking customer.</p>
                 </x-admin.card>
 
                 {{-- 4. BUKTI PEMBAYARAN --}}
                 <x-admin.card title="Bukti Pembayaran">
-                    <p style="margin:0; font-size:13px; color:#9CA3AF;">
-                        Belum ada bukti pembayaran. Order lama diinjeksi tanpa bukti bayar.
-                    </p>
+                    <p class="ord-empty">Belum ada bukti pembayaran. Order lama diinjeksi tanpa bukti bayar.</p>
                 </x-admin.card>
 
                 {{-- 5. CATATAN PESANAN (Admin + Customer) --}}
@@ -282,28 +254,20 @@
                     <h3 class="ord-col-title">Catatan Admin</h3>
                     <textarea name="admin_note" id="inject-admin-note" rows="3" maxlength="2000"
                               placeholder="Catatan internal admin (tidak dikirim ke pembeli)..."
-                              class="ord-inp" style="resize:vertical;"></textarea>
+                              class="ord-inp"></textarea>
 
-                    <h3 class="ord-col-title" style="margin-top:20px; padding-top:14px; border-top:1px solid #F3F4F6;">Pesan untuk Customer</h3>
-                    <textarea rows="3" class="ord-inp" disabled
-                              placeholder="Tersedia setelah order tersimpan..."
-                              style="resize:vertical; background:#F9FAFB; color:#9CA3AF; cursor:not-allowed;"></textarea>
-                    <p style="margin:8px 0 0; font-size:11.5px; color:#9CA3AF;">
-                        Pesan ke customer dikirim dari halaman detail order.
-                    </p>
+                    <h3 class="ord-subhead">Pesan untuk Customer</h3>
+                    <textarea rows="3" class="ord-inp" disabled placeholder="Tersedia setelah order tersimpan..."></textarea>
+                    <p class="ord-hint">Pesan ke customer dikirim dari halaman detail order.</p>
                 </x-admin.card>
 
                 {{-- 6. CATAT PELUNASAN & DENDA --}}
                 <x-admin.card title="Catat Pelunasan & Denda">
                     <h3 class="ord-col-title">Pelunasan</h3>
-                    <p style="margin:0; font-size:13px; color:#9CA3AF;">
-                        Pelunasan dicatat dari halaman detail order.
-                    </p>
+                    <p class="ord-empty">Pelunasan dicatat dari halaman detail order.</p>
 
-                    <h3 class="ord-col-title" style="margin-top:20px; padding-top:14px; border-top:1px solid #F3F4F6;">Denda &amp; Hangus</h3>
-                    <p style="margin:0; font-size:13px; color:#9CA3AF;">
-                        Tidak ada denda aktif untuk order baru.
-                    </p>
+                    <h3 class="ord-subhead">Denda &amp; Hangus</h3>
+                    <p class="ord-empty">Tidak ada denda aktif untuk order baru.</p>
                 </x-admin.card>
             </x-slot:right>
         </x-admin.order-layout>
@@ -315,8 +279,8 @@
 <template id="inject-row-tpl">
     <tr data-inject-row>
         <td class="ord-td" style="vertical-align:middle;">
-            <img alt="" data-row-thumb style="width:50px; height:50px; border-radius:6px; border:1px solid #E5E7EB; object-fit:cover; display:none;">
-            <div data-row-thumb-empty style="width:50px; height:50px; border-radius:6px; border:1px solid #E5E7EB; background:#F9FAFB; display:flex; align-items:center; justify-content:center; color:#D1D5DB;">
+            <img alt="" data-row-thumb class="inj-thumb">
+            <div data-row-thumb-empty class="inj-thumb-empty">
                 <i class="bi bi-image"></i>
             </div>
         </td>
@@ -324,11 +288,11 @@
             <div style="min-width:0;">
                 <div data-row-chosen style="display:none;">
                     <p data-row-name style="margin:0; font-size:13px; font-weight:600; color:#111827; word-break:break-word;"></p>
-                    <p data-row-variant-name style="margin:2px 0 0; font-size:11px; color:#6B7280;"></p>
-                    <p data-row-sku style="margin:2px 0 0; font-family:monospace; font-size:10px; color:#9CA3AF;"></p>
-                    <div data-row-variants style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;"></div>
+                    <p data-row-variant-name style="margin:1px 0 0; font-size:11.5px; color:#6B7280;"></p>
+                    <p data-row-sku class="ord-mono" style="margin:1px 0 0; font-size:10px; color:#9CA3AF;"></p>
+                    <div data-row-variants style="display:flex; flex-wrap:wrap; gap:6px; margin-top:5px;"></div>
                     <button type="button" data-row-change
-                            style="margin-top:6px; background:none; border:none; padding:0; font-size:11px; color:#4F46E5; cursor:pointer;">Ganti produk</button>
+                            style="margin-top:5px; background:none; border:none; padding:0; font-size:11px; color:#4F46E5; cursor:pointer;">Ganti produk</button>
                 </div>
                 <div class="inj-search-wrap" data-row-search-wrap>
                     <i class="bi bi-search inj-search-icon"></i>
@@ -340,28 +304,27 @@
             </div>
         </td>
         <td class="ord-td">
-            <select data-row-status class="ord-inp" disabled style="font-size:12px;">
+            <select data-row-status class="ord-inp ord-inp-sm" disabled>
                 @foreach ($itemStatuses as $status)
                     <option value="{{ $status }}">{{ ucwords(str_replace('_', ' ', $status)) }}</option>
                 @endforeach
             </select>
         </td>
-        <td class="ord-td" style="text-align:right;">
-            <input type="number" min="0" step="0.01" value="" placeholder="0" data-row-price class="ord-inp ord-num" style="max-width:110px;" disabled>
+        <td class="ord-td ord-td-num">
+            <input type="number" min="0" step="0.01" value="" placeholder="0" data-row-price class="ord-inp ord-inp-sm ord-num" style="max-width:110px;" disabled>
         </td>
-        <td class="ord-td" style="text-align:right; padding:10px 6px;">
-            <input type="number" min="1" step="1" value="1" data-row-qty class="ord-inp ord-num" style="max-width:65px;" disabled>
+        <td class="ord-td" style="text-align:center;">
+            <input type="number" min="1" step="1" value="1" data-row-qty class="ord-inp ord-inp-sm ord-num" style="max-width:70px;" disabled>
             <div data-row-qty-note style="font-size:10px; color:#DC2626; margin-top:2px;"></div>
         </td>
-        <td class="ord-td" style="text-align:right; padding:10px 6px;">
-            <input type="number" min="0" step="1" value="0" data-row-refunded class="ord-inp ord-num" style="max-width:65px;" disabled>
+        <td class="ord-td" style="text-align:center;">
+            <input type="number" min="0" step="1" value="0" data-row-refunded class="ord-inp ord-inp-sm ord-num" style="max-width:70px;" disabled>
         </td>
-        <td class="ord-td" style="text-align:right; vertical-align:middle;">
-            <span data-row-total style="font-size:13px; font-weight:600; color:#111827;">Rp 0</span>
+        <td class="ord-td ord-td-num" style="vertical-align:middle;">
+            <span data-row-total style="font-size:12.5px; font-weight:600; color:#111827;">Rp 0</span>
         </td>
-        <td class="ord-td" style="text-align:center; padding:10px 4px; vertical-align:middle;">
-            <button type="button" data-row-del title="Hapus baris"
-                    style="display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border:1px solid #FEE2E2; background:#fff; border-radius:8px; color:#DC2626; cursor:pointer;">
+        <td class="ord-td" style="text-align:center; vertical-align:middle;">
+            <button type="button" data-row-del title="Hapus baris" class="ord-btn ord-btn-danger ord-btn-sm" style="width:30px; padding:0;">
                 <i class="bi bi-trash"></i>
             </button>
         </td>
