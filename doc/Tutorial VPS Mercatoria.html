@@ -706,6 +706,8 @@ mkdir -p app/Console/Commands app/Enums app/Events app/Exceptions app/Helpers \
 <p>TURNSTILE_SITE_KEY=&quot;ISI_SITE_KEY_TURNSTILE&quot;</p>
 <p>TURNSTILE_SECRET_KEY=&quot;ISI_SECRET_KEY_TURNSTILE&quot;</p>
 <p>GA4_MEASUREMENT_ID=&quot;&quot;</p>
+<p># Recovery Turnstile: lupa TURNSTILE_SECRET_KEY -&gt; login/register diblokir (fail-closed).</p>
+<p># Langkah: tambah TURNSTILE_REQUIRED=false -&gt; php artisan config:cache -&gt; login -&gt; perbaiki setting turnstile_required di /office/settings -&gt; hapus baris -&gt; php artisan config:cache lagi.</p>
 
 <p>Generate Application Key dengan PHP 8.5 &amp; Kunci Permission .env</p>
 
