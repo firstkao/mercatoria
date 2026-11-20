@@ -1,0 +1,259 @@
+# Audit Kesesuaian PRD vs Kode — Mercatoria
+
+| | |
+|---|---|
+| Acuan | `doc/PRD Mercatoria v4.18.html` (4.189 baris teks), `doc/Skema Database Laravel Mercatoria v1.10.html` |
+| Target | repo `v2/mercatoria` — Laravel 13.39, PHP 8.5.12, Livewire 3.8, MySQL |
+| Tanggal audit | 20 November 2026 |
+| Kesehatan baseline | `php artisan test` → **1008 tes lulus**, 4.329 assertion, 181 detik |
+
+## Legenda verdict
+
+| Verdict | Arti |
+|---|---|
+| `TERPENUHI` | Ada implementasi dan ada bukti (kode + tes) |
+| `SEBAGIAN` | Ada, tapi tidak lengkap atau hanya di satu jalur (admin vs frontend) |
+| `TIDAK ADA` | Tidak ditemukan implementasinya |
+| `MENYIMPANG` | Diimplementasikan berbeda — sengaja atau belum diselaraskan |
+
+## Keputusan yang sudah dikunci
+
+Keputusan berikut sudah diambil bersama pemilik produk dan **tidak boleh dibalik** oleh AI berikutnya tanpa persetujuan eksplisit:
+
+1. **Paritas WooCommerce = UI dan alur operator, bukan skema data.** Form produk, tabel item order, box ringkasan, badge status, dan bulk action mengikuti kebiasaan WooCommerce karena alur itulah yang paling masuk akal bagi admin. Model datanya tetap khas Mercatoria: `order_item_snapshots` immutable + hard delete produk (PRD §46.1). Order tidak boleh membaca produk live.
+2. **`App\Models\OrderStatus` + `OrderStatusService::changeStatus()` adalah satu-satunya otoritas transisi status.** PRD tidak pernah memuat matriks transisi; enum di kode (16 status) beserta `canTransitionTo()` yang berlaku. Dokumen menyesuaikan kode, bukan sebaliknya.
+3. **Fee QRIS dikenakan bila nominal ≥ Rp 500.000** (bukan `>`). Kode sudah diselaraskan ke PRD §17.5 pada audit ini: `ShippingCalculatorService.php:177` memakai `>=`, dan tes di `CheckoutFormulaTest` serta `Uat/DocComplianceRegressionTest` mengunci batas tepat Rp 500.000 kena fee Rp 150.
+4. **Export tetap CSV streaming**, bukan `maatwebsite/excel`. Paket itu mem-pin `phpoffice/phpspreadsheet ≤ 1.30.2` yang tidak dapat dipasang di PHP 8.5.
+5. **Form produk tetap 3 tab** (Umum / Atribut / Varian). Tab Inventaris, Pengiriman, dan Pengaturan Lanjutan milik WooCommerce tidak ditiru karena manajemen stok kuantitatif memang di luar desain bisnis; stok nyata hanya ada di Split Box.
+6. **Diskon produk diinput dalam RMB, bukan Rupiah** (keputusan pemilik, 20 Nov 2026). Alasannya: inti diskon adalah potongan pada harga dasar produk — harga normal 100 yuan, saat diskon 90 yuan. Satuan RMB menjaga potongan tetap setara dengan modal aslinya, bukan nominal Rupiah yang ikut bergeser tiap kali rate berubah. Diskon dikonversi ke Rupiah **sekali** saat `Buat Pesanan` dan hasilnya dibekukan di `order_item_snapshots.discount_amount`, sehingga order lama tidak pernah terpengaruh perubahan rate. PRD §13.10 yang menulis "nominal Rp" adalah yang keliru dan perlu dikoreksi.
+7. **Retensi log 3 hari, bukan 30 hari** (keputusan pemilik, 20 Nov 2026). Alasan: kapasitas disk VPS 50 GB; `activity_logs`/`auth_logs`/`admin_logs` tumbuh cepat. PRD §8.6/§23/§31 perlu dikoreksi menjadi 3 hari. Risiko sisa yang harus disadari: investigasi insiden yang lebih tua dari 3 hari tidak punya jejak, jadi kalau nanti ada sengketa pembayaran atau dugaan penyalahgunaan akun, bukti sistem sudah hilang. Mitigasi murah bila dibutuhkan nanti: kecualikan peristiwa bernilai bukti (verifikasi bayar, refund, perubahan status order, login gagal) dari pemangkasan, atau ekspor ke file sebelum `log:purge` berjalan.
+
+## Deviasi yang disengaja (bukan bug)
+
+| Area | WooCommerce | Mercatoria | Alasan |
+|---|---|---|---|
+| Data produk di order | Order membaca produk live | Snapshot immutable + salinan gambar | Order harus utuh walau produk dihapus permanen (PRD §46) |
+| Hapus produk | Soft delete + trash + restore | Hard delete permanen | SKU boleh dipakai ulang; snapshot yang menjaga histori |
+| Stok | Kuantitatif + backorder + low stock | Biner `tersedia` / `kosong`; kuantitas hanya di Split Box | PRD §6 menetapkan manajemen stok out of scope |
+| Diskon | Coupon engine, tiered pricing | Nominal tetap `discount_amount` + jendela tanggal | Tidak ada harga grosir/reseller di model bisnis |
+| Ongkir domestik | Shipping zone + kelas + resi | Tiga kaki biaya dari berat (CN lokal, CN–BTM, BTM–JKT); CO di marketplace | Pengiriman domestik diselesaikan pembeli di marketplace |
+| Export laporan | — | CSV streaming | Lihat keputusan #4 |
+| Tab form produk | 8 tab | 3 tab | Lihat keputusan #5 |
+
+## Deviasi resmi: lihat `doc/DEVIASI-PRD.md`
+
+Register keputusan pemilik dipindahkan ke **`doc/DEVIASI-PRD.md`** agar tidak terpecah dua dan bisa ditambah terus tanpa menyentuh laporan ini. Di sana ada:
+
+- **A1–A4** keputusan arsitektur (paritas WooCommerce hanya UI, otoritas transisi, export CSV, form produk 3 tab).
+- **D1–D5** deviasi isi PRD yang sudah disetujui (satuan diskon RMB, retensi log 3 hari, status produk 3 keadaan, preorder satu halaman, fee QRIS dibulatkan ke rupiah).
+- **K1–K3** kandidat yang **belum** diputuskan (status `Selesai` wajib lewat `Sedang Dikemas`, arah koin share, retensi bell admin 90 hari).
+
+Butir yang dirujuk sebagai `D1`/`D2` di tabel domain laporan ini mengacu ke register tersebut.
+
+## Ringkasan per domain
+
+| # | Domain (seksi PRD) | Butir diperiksa | Terpenuhi | Gap |
+|---|---|---|---|---|
+| 1 | Katalog, produk, rumus harga (§13, §14, §20, §21, §22.6, §46, §47) | 35 | 24 | 11 |
+| 2 | Order, pembayaran, logistik (§16, §17, §18, §19, §34, §44, §51) | 40 | 28 | 12 |
+| 3 | Koin, voucher, tier, rank (§9, §27, §50) | 32 | 24 | 8 |
+| 4 | Split Box / sharing slot (§49) | 28 | 19 | 9 |
+| 5 | User, keamanan, anti-spam, migrasi (§7, §8, §10, §11, §12, §45, §48) | 60 | 41 | 19 |
+| 6 | Panel admin, CMS, email, SEO, laporan, log (§22–§26, §28–§31, §37–§41, §43) | 62 | 36 | 26 |
+| | **Total** | **257** | **172 (67%)** | **85** |
+
+Angka ini perlu dibaca dengan benar. Dua pertiga kebutuhan PRD sudah jalan, dan bagian yang paling sulit — mesin uang (rumus harga, snapshot, DP/pelunasan, denda), state machine 16 status, koin dan tier — justru termasuk yang paling matang dan paling banyak tesnya. Yang tersisa bukan inti bisnis, melainkan tiga lapis masalah yang berbeda sifatnya:
+
+**Pertama, tiga kebocoran uang/barang di jalur Split Box dan tenggat waktu.** Ketiganya sudah saya buka sendiri filenya, bukan mengutip laporan agent. Sifatnya bukan "fitur belum dibuat" melainkan "alur yang sudah ada bisa berakhir dengan kerugian": uang pelanggan menggantung tanpa jalur refund, barang bisa dikirim padahal sudah direfund, dan order bisa hangus tanpa pelanggan pernah melihat tenggatnya.
+
+**Kedua, kontrol akses yang tidak pernah ditegakkan.** Tidak ada satu pun middleware yang membaca state pelanggan, sehingga status `Blocked` — yang di PRD hanya boleh melihat dashboard — tetap bisa berbelanja. Ditambah allowlist crawler yang hanya mencocokkan User-Agent, seluruh pengaturan ban 3 lapis kehilangan arti: cukup mengirim UA `Googlebot` untuk membaca katalog anonim.
+
+**Ketiga, keandalan yang menipu.** Ada dua tempat di mana tes hijau menyembunyikan kerusakan nyata: `ImageShieldTest` memeriksa isi file di `resources/` sementara browser meminta file di `public/js/` yang tidak pernah dibangun, dan `SlotUnavailable`/Split Box hanya diuji secara sekuensial sehingga jaminan atomik saat dua upload bersamaan belum pernah dibuktikan. Ini yang membuat saya menyarankan perbaikan tes, bukan hanya perbaikan kode.
+
+## Detail per domain
+
+Bagian ini hanya memuat butir yang **tidak** `TERPENUHI`. Butir yang sudah sesuai tidak diulang; jumlahnya dicatat per domain agar cakupan audit tetap terlihat.
+
+### 1. Katalog, produk & rumus harga (§13, §14, §20, §21, §22.6, §46, §47)
+
+Diperiksa 35 butir, **24 terpenuhi**. Termasuk yang sudah benar: hierarki Developer↔Game↔Produk→Varian, snapshot bebas produk live, hard delete yang menyisakan snapshot utuh, rumus `modal + 11% + CEILING 5.000` sekali di item, ongkir tiga kaki, dan bulk edit berat.
+
+| Butir | Verdict | Bukti | Catatan |
+|---|---|---|---|
+| Diskon nominal Rp per produk (§13.10) | `MENYIMPANG (disengaja, D1)` | `ShippingCalculatorService.php:114-120`, label form `admin/products/form.blade.php:151-157` | Diskon diinput RMB lalu dikali rate; order menyimpan hasil konversinya dalam Rupiah (`CheckoutService.php:157`). Sudah diputuskan pemilik: bukan bug, PRD §13.10 yang perlu dikoreksi. Yang perlu dijaga hanya soal penamaan kolom — lihat "Konsekuensi D1". |
+| Berat varian fallback ke berat induk (§13.4) | `SEBAGIAN` | `ProductVariant.php:97-104`; guard `ProductController.php:638-664` dipanggil di :213, :294, :866 | Guard hanya jalan saat simpan produk / bulk publish. `storeVariant()` (:969) dan `updateVariant()` (:990) tidak memanggilnya, jadi varian baru pada produk terbit bisa 0 gram → ongkir internasional Rp 0. |
+| Batas ukuran gambar 1 MB / 2 MB (§13.6) | `MENYIMPANG` | `ProductFormRequest.php:116-118` (`max:6144`) | PRD: foto utama 1 MB, deskripsi 2 MB. Kode mengizinkan 6 MB. Bukti bayar sudah benar 1 MB (`UploadPaymentRequest.php:22`). |
+| Konfirmasi hapus dengan warning jumlah order (§13.5) | `TIDAK ADA` | `admin/products/index.blade.php:343` | Hanya `confirm()` generik; jumlah order yang memakai produk tidak dihitung. |
+| Section "Terakhir Dilihat" 4–5 produk (§13.11) | `TIDAK ADA` | — | `product_views` hanya dipakai untuk kuota view Crush/Ex/ONS. |
+| Nama & keyword 8 kategori auto-group persis PRD (§14) | `SEBAGIAN` | `MerchCategorySeeder.php:16-23` | Nama beda (Stand vs Standee, Plushie vs Plush); keyword hilang antara lain shikisi, art board, akrilik, boneka, nuigurumi, keyring, apparel, kaos. Produk akan jatuh ke Other. |
+| Search ikut membaca `merch_categories.name` + quick filter Rentang Harga (§13.13) | `SEBAGIAN` | `ProductSearchService.php:47-55`; `search/index.blade.php:179-218` | Kategori merch tidak dicari; tidak ada filter rentang harga. |
+| Filter Ketersediaan "Kosong" (§13.7) | `MENYIMPANG` | `CatalogFilterService.php:26-28` | Dipaksa `whereRaw 1=0` karena `scopeVisible` hanya meloloskan produk bersetok → filter itu selalu kosong. |
+| Urutan "Relevansi" (§13.7) | `SEBAGIAN` | `search/index.blade.php:212-218` | Tidak ada di UI; hasil selalu urut match nama lalu id. |
+| Termurah/Termahal mengurutkan harga tayang (§13.7) | `SEBAGIAN` | `CatalogFilterService.php:47-57` | Mengurutkan `price_rmb` induk, bukan `final_price_bersih`. |
+| Produk terkait 6 item lintas developer + scroll horizontal (§13.12) | `SEBAGIAN` | `ProductController.php:74-83` | Hanya `game_id` yang sama, render grid bukan scroll. |
+| Modal "Lihat Full" preview deskripsi di admin (§13.6) | `SEBAGIAN` | `admin/products/form.blade.php:465-467` | Hanya thumbnail `max-height: 260px`. |
+| Auto-split deskripsi > 5000px (§13.6) | `TIDAK ADA` | — | PRD sendiri menandainya opsional. |
+
+### 2. Order, pembayaran & logistik (§16, §17, §18, §19, §34, §44, §51)
+
+Diperiksa 40 butir, **28 terpenuhi**. Yang sudah kokoh: 16 status sesuai PRD, transisi satu pintu, timer 1×24 jam, denda 1.000/hari dengan pembekuan nominal, packing list, note to customer, dan aturan forfeit koin/voucher.
+
+| Butir | Verdict | Bukti | Catatan |
+|---|---|---|---|
+| Uang masuk pada order `slot_sold` | `TIDAK ADA` | `PaymentProofService.php:64-105`; `OrderStatus.php:115-166`; `RefundService.php:31-47` | **P0.** Jika kunci slot gagal, order langsung `PembayaranGagal` (terminal, tanpa transisi keluar) sementara bukti transfer tetap tersimpan dan bell admin tetap berbunyi. `RefundService::blockedReason()` menolak karena tidak ada pembayaran `verified`. Uang sudah masuk tapi tidak bisa diverifikasi maupun direfund di sistem. |
+| Kloter Split Box ditutup tapi order tidak dibekukan | `MENYIMPANG` | `SplitBoxService.php:163-196`; `OrderStatus.php:122-127` | **P0.** `closeBatchAndRefund()` membuat Refund `requested` tanpa mengubah status order, jadi order tetap `Ditahan` dan admin masih bisa memverifikasi lalu mengirim barang yang sudah direfund. |
+| Countdown 7 hari Menunggu Pelunasan (§18.4, §19) | `TIDAK ADA` | `pickup_deadline_at` tidak dirender di `resources/views` mana pun | **P0.** Cron menegakkan hangus 7 hari, tapi pelanggan tidak melihat batas waktunya. Satu-satunya kontrol yang PRD berikan ke pelanggan tidak ada di layar. |
+| Fee/platform/skema bisa diganti setelah "Buat Pesanan" (§16.1, §17.3) | `TIDAK ADA` | `routes/web.php:366-384` | Tidak ada route/controller-nya. Salah pilih platform = fee CO permanen salah tanpa jalur koreksi. |
+| Tombol WA kontekstual per status (§18.2) | `TIDAK ADA` | `admin/orders/show.blade.php:337-456` | Tidak ada tautan `wa.me` di layar order. |
+| Invoice memuat 2 badge Role/Tier + baris fee marketplace (§18.7) | `TIDAK ADA` | `frontend/order/invoice.blade.php:81,113-124` | Hanya fee QRIS yang dicetak. |
+| Section "Tagihan Menunggu" di Order List + CTA "Bayar & Unggah Bukti" (§18.4–18.5) | `SEBAGIAN` | `profile/show.blade.php:93-118` | Ada di dashboard, tidak ada di `/orders`; tombolnya "Lihat". |
+| Detail order admin mencetak skema FP/DP dan metode bayar (§18.1) | `SEBAGIAN` | `admin/orders/show.blade.php:64-106` | Skema dan metode tidak dicetak eksplisit. |
+| `Selesai` bisa dari Menunggu Pelunasan (§19) | `MENYIMPANG` | `OrderStatus.php:148-154` | Harus lewat `Sedang Dikemas`. Perlu keputusan: ini tampaknya sengaja (packing dulu), tapi PRD menyebut admin cek manual lalu Selesai. |
+| Event GA4 `admin_late_penalty_unlock`, `admin_hangus_permanent` (§51.2) | `TIDAK ADA` | `SettingsController.php:59` | Hanya ada setting `ga4_measurement_id`. |
+| Default `feeShopeeFp` di JS 2000 vs server 109 (§17.3) | `MENYIMPANG` | `checkout/show.blade.php:381` vs `SettingsSeeder.php:25` | Jika baris setting hilang, layar menampilkan fee berbeda dari yang ditagih. |
+| Item-level refund mengubah status order ke `dana_dikembalikan` (§34) | `SEBAGIAN` | `RefundService.php:75-160` | Hanya `refunded_qty` yang bertambah; status order tetap, sehingga tier tidak pernah direversal (lihat domain 4). |
+
+### 3. Koin, voucher, tier & rank (§9, §27, §50)
+
+Diperiksa 32 butir, **24 terpenuhi**. Aturan earn referral 1.000 / 3.000, 1% order selesai, maksimal diskon 5%, koin-voucher saling eksklusif, dan tier dihitung di `Sedang Diproses` sudah benar dan idempoten.
+
+| Butir | Verdict | Bukti | Catatan |
+|---|---|---|---|
+| Share 5 koin per IP unik pengunjung link (§9.5) | `MENYIMPANG` | `ShareController.php:19-56` | Koin dikreditkan ke **IP si sharer sendiri** saat ia mem-POST, bukan saat pengunjung membuka `?ref=`. Route `share.store` juga tidak dipanggil view mana pun, jadi fitur ini praktis tidak terjangkau dari UI. Farm koin mungkin lewat IP Indonesia berganti-ganti (PRD sendiri menyebut pembatasan IP sebagai anti-farming), jadi ini masalah desain, bukan lubang keamanan. |
+| Koin hasil refund & hadiah admin ikut kedaluwarsa (§9.3) | `MENYIMPANG` | `ExpireCoins.php:28-34`; `CoinWalletService.php:71` | Kedua tipe dikecualikan dari `coin:expire`, dan setiap kredit memakai `now()+365d` sehingga koin yang dikembalikan tidak mempertahankan masa berlaku aslinya seperti yang PRD minta. |
+| Pengingat kedaluwarsa H-30, H-7, H-1 (§9.3) | `SEBAGIAN` | `NotifyExpiringCoins.php:40-63` | Hanya ada satu jendela H-30. |
+| Partial refund: voucher jadi `hangus` + event forfeit (§9.3) | `SEBAGIAN` | `RefundService.php:219-223` | Voucher dibiarkan `used_at_checkout`; efeknya mirip hangus, tapi status dan event auditnya tidak tercatat. |
+| Item-level refund mereversal tier (§50) | `TIDAK ADA` | `RefundService.php:75-160`; `Admin/RefundController.php:162-181` | `total_belanja` tetap terisi setelah refund per baris, sehingga tier pelanggan bisa terlalu tinggi. |
+| `user_vouchers.status = expired` (§9.6) | `TIDAK ADA` | `UserVoucher.php:19` | Konstanta ada, tidak pernah ditulis; kedaluwarsa hanya dihitung lewat `isUsable()`. |
+| Kolom "Sumber" di Koin Saya menampilkan label manusiawi (§9.9) | `SEBAGIAN` | `profile/coins.blade.php:38-67` | Mencetak enum mentah (`earned_order`); baris debit tampil "Aktif". |
+| Koin dikirim lewat email + bell (§9.2) | `SEBAGIAN` | `CoinWalletService.php:76-81` | Hanya bell; tidak ada mail khusus koin. |
+
+### 4. Split Box / sharing slot (§49)
+
+Diperiksa 28 aturan, **19 terpenuhi**. Yang sudah benar dan teruji: kunci slot hanya saat unggah bukti bayar, atomik dan all-or-nothing, pair rule kumulatif, FIFO antar kloter, release saat reject/gagal/refund tapi tidak saat hangus, purge keranjang user lain, dan penutupan kloter dengan refund penuh.
+
+| Aturan | Verdict | Bukti | Catatan |
+|---|---|---|---|
+| Auto-open kloter berikutnya + batas `max_auto_batches` (§49.10) | `TIDAK ADA` | migrasi `2026_10_28_155527`, `..._155530` | Kolom `max_auto_batches`, `auto_open_batch`, `is_auto_opened` tidak ada. Kloter hanya dibuka manual dari `SplitBoxManager`. Deadlock hot/normal berhenti sampai admin bertindak. |
+| `split_role` tersimpan di snapshot untuk audit (§49.3) | `TIDAK ADA` | `OrderItemSnapshot.php:15-21`; `SplitBoxService.php:126-128` | Kolomnya ada tetapi tidak `fillable` dan tidak pernah ditulis. `split_box_slots.split_role` juga tidak pernah dipakai — peran diturunkan dari `product_attribute_values.modifier`. |
+| Urutan akuisisi lock `lockForUpdate` (§49.6) | `SEBAGIAN` | `SplitBoxService.php:96-99, 200-206` | `lockForUpdate` dipakai tapi tanpa `orderBy('id')`; pengurutan batch dilakukan di PHP setelah fetch, jadi urutan lock bergantung DB → risiko deadlock antar-order saat upload bersamaan. |
+| Stok per karakter di picker = jumlah semua kloter terbuka (§49.10) | `MENYIMPANG` | `SplitBoxPicker.php:136-154` | Batas qty memakai `max()` stok satu kloter, padahal render memakai `sum()`. Pembeli tidak bisa mengambil 2 karakter yang tersebar di dua kloter. |
+| Satu baris order boleh dipenuhi gabungan beberapa kloter (§49.10) | `MENYIMPANG` | `SplitBoxService.php:198-215`; `SplitBoxFifoSchemaTest.php:34-40` | Perilaku saat ini dikodifikasi di tes: satu baris order tidak bisa dipecah antar kloter, sehingga bundle gagal walau stok total cukup. |
+| Pembatalan `slot_sold` menilai seluruh bundle (§49.7) | `SEBAGIAN` | `SplitBoxService.php:244-259` | Kekurangan stok dideteksi per slot pemicu; kekurangan karakter lain menunggu pemicunya sendiri. |
+
+### 5. User, autentikasi, keamanan, anti-spam, migrasi (§7, §8, §10, §11, §12, §45, §48)
+
+Diperiksa 60 butir, **41 terpenuhi**. Yang sudah kokoh: transisi state 0–30/31–60/>60 hari, promosi Crush→Customer hanya saat `Pembayaran Diterima`, 2FA admin 6 digit/5 menit, honeypot, Turnstile, urutan resolusi IP `X-Forwarded-For` → `X-Real-IP` → `REMOTE_ADDR`, ban IP TTL 30 hari, buyer protection, dan tracking first-visit 30 hari.
+
+| Butir | Verdict | Bukti | Catatan |
+|---|---|---|---|
+| Otorisasi berbasis state (§7.9) | `TIDAK ADA` | `routes/web.php:365-407`; middleware yang ada hanya `EnsureCheckoutReady` | **P0.** `Blocked` (dan Crush/Ex/ONS/Grace yang kuotanya habis) tetap bisa membuka katalog, mengisi keranjang, dan checkout. Tidak ada satu pun middleware yang membaca state. |
+| Kuota 10 view ditegakkan (§7.9) | `TIDAK ADA` | `UserStateService.php:52-67` | Kuota dihitung dan ditampilkan, tapi halaman detail produk tidak pernah menolak setelah habis. |
+| Crawler diverifikasi rDNS + forward DNS (§8.8) | `MENYIMPANG` | `DetectBotCrawler.php:49-53` | **P0.** Hanya `str_contains()` pada User-Agent. Siapa pun yang mengirim UA `Googlebot` melewati guest barrier (`AllowCrawlerOrAuth.php:25`) dan ban IP (`EnforceIpBlacklist.php:19`), sehingga seluruh katalog terbaca anonim dan ban 3 lapis jadi sia-sia. |
+| Image shield sisi klien benar-benar tersaji (§8.10) | `TIDAK ADA` | `product/show.blade.php:762` memanggil `asset('js/image-protection.js')`; `public/js/` hanya berisi `app-modal.js` dan `admin/`; `vite.config.js:7` tidak memuat file itu | **P0.** Produksi membalas 404, jadi blokir klik-kanan/drag/long-press tidak pernah aktif. Watermark server-side tetap jalan. `ImageShieldTest.php:6-10` hanya membaca file di `resources/`, sehingga tesnya hijau padahal aset tidak pernah dikirim ke browser. |
+| View dihitung per pembukaan, bukan per produk (§7.9) | `MENYIMPANG` | `UserStateService.php:59` | `firstOrCreate` membuat produk yang sama dibuka 3x tetap dihitung 1. |
+| Countdown Ex/ONS dihitung dari tanggal yang benar (§7.17) | `MENYIMPANG` | `UserStateService.php:92-106` | Semua state memakai `email_verified_at + 30` — untuk Ex/ONS seharusnya dihitung dari order terakhir yang terputus. |
+| Tautan verifikasi email berlaku 24 jam (§7.4) | `MENYIMPANG` | `config/auth.php` tidak menyetel `verification.expire` | Memakai default Laravel 60 menit. |
+| Retensi log 30 hari (§8.6) | `MENYIMPANG (disengaja, D2)` | `SettingsSeeder.php:96` → `log_retention_days = 3` | Disengaja demi storage VPS; PRD yang dikoreksi. |
+| Unban Membersihkan Riwayat IP (§10.5) | `TIDAK ADA` | `Admin/SpammerController.php:55-72` | `spammer_ips` tidak disentuh; IP lama tetap terban meski akun sudah dibuka. |
+| Batas 2x unban → Blocked Permanen (§10.4) | `SEBAGIAN` | `SpammerController.php:82`; `RecheckUnblockGrace.php:38` | Penghitung ada, tapi tidak ada penanda permanen. |
+| Unblock tersedia dari detail user (§10.4) | `SEBAGIAN` | Hanya dari `/office/spammers` | Menambahkan pelanggan Blocked ke daftar spammer justru akan mengunci identitasnya (`Spammer.php:42-54`). |
+| Auto-ban 3x daftar tanpa belanja (§10.1) | `MENYIMPANG` | `RegisterRequest.php:151-231` | Terpicu oleh **galat validasi** (termasuk salah ketik password), bukan oleh 3 pendaftaran sukses; `no_purchase_3x` didefinisikan tapi tidak pernah ditulis. |
+| State pelanggan hasil inject dihitung (§48.6) | `TIDAK ADA` | `Admin/InjectOrderController.php` tidak menulis `customers` | Pelanggan migrasi tidak punya baris `Customer`, sehingga badge state jatuh ke `mvp` dan cron melewatinya. |
+| Badge di 5 lokasi (§45.4) | `SEBAGIAN` | `profile/show.blade.php:15-17` | Tidak ada di dropdown navbar, invoice PDF, dan detail user admin. |
+| no_hp berubah harus verifikasi (§7.6) | `SEBAGIAN` | `ProfileController.php:114-117` | Hanya cek daftar spammer, tanpa OTP. |
+| Amnesti kunjungan dari IP luar (§12) | `TERPENUHI` | `TrackVisitor.php:20-66`, `GeoIpShareTest.php` | — |
+
+### 6. Panel admin, CMS, email, SEO, laporan & log (§22–§26, §28–§31, §37–§41, §43)
+
+Diperiksa 62 butir, **36 terpenuhi**. Yang sudah kokoh: 12 cron terjadwal di jam yang benar, kill-switch email benar-benar memotong sebelum SMTP dan tercatat `suppressed_maintenance`, 27 template email ter-seed, hero carousel lengkap, chart penjualan 30 hari, global search admin, dan packing list.
+
+| Butir | Verdict | Bukti | Catatan |
+|---|---|---|---|
+| Event GA4 (§38, ±100 event) | `TIDAK ADA` | `components/ga4.blade.php:1-9` hanya memuat loader `config`; nol pemanggilan `gtag('event', …)` di seluruh repo | Seluruh taksonomi event PRD belum ada. Tidak ada GTM — sudah sesuai. |
+| Retensi bell admin 30 hari (§41.1) | `MENYIMPANG` | `PurgeOldNotifications.php:30` | Admin bell dipangkas pada 90 hari. |
+| Retensi log 30 hari (§23, §31) | `MENYIMPANG (disengaja, D2)` | `SettingsSeeder.php:96` (`log_retention_days = 3`) lalu diterapkan `PurgeRetainedLogs.php:28` | Sudah diputuskan pemilik: 3 hari demi storage VPS. PRD yang perlu dikoreksi. Risiko sisa: insiden lebih tua dari 3 hari tidak punya jejak. |
+| Semua email keluar lewat `EmailTemplateService` + `email_logs` (§24.3) | `SEBAGIAN` | `EmailTemplateService.php:73`; `LogSentNotification.php:13` | Hanya 5 dari 27 kode terpasang. `OrderCreatedMail.php:22-28` dan `VoucherExpiringNotification.php:23` mengirim langsung, jadi email order tidak bisa diedit, tidak ter-log, dan lolos dari kill-switch. |
+| Item bell admin bisa diklik (§22.4) | `TIDAK ADA` | `admin/layouts/admin.blade.php:392-400` | `target_url` disimpan tapi dirender sebagai teks. |
+| Bulk mark read/unread/delete di pusat notifikasi (§43.6) | `TIDAK ADA` | `frontend/profile/notifications.blade.php:37-41` | Tombolnya ada tanpa handler/route. |
+| Item bell: ikon 40×40 + deskripsi 2 baris + latar belum dibaca (§43.4) | `TIDAK ADA` | `components/notification-bell.blade.php:29-33` | Hanya judul + waktu relatif. |
+| Meta/OG per halaman untuk produk, game, developer (§29) | `SEBAGIAN` | `AppServiceProvider.php:60-72` | Hanya home, page, dan preorder yang punya meta; halaman katalog — yang paling bernilai untuk SEO — memakai meta global kosong. JSON-LD `BreadcrumbList` juga tidak ada (`SeoMetaService.php:34-64`). |
+| Section "Penawaran Terbaik" di home (§40.3) | `TIDAK ADA` | `HomeController.php:34-41,84` | `bestOffers` dihitung lalu tidak pernah dirender. |
+| Sistem toast 4 tipe (§40.9) | `TIDAK ADA` | hanya komentar di `CartController.php:34` | Modal custom sudah ada (`public/js/app-modal.js`), toast belum. |
+| Hanya modal, tanpa dialog browser (§30) | `SEBAGIAN` | `admin/orders/index.blade.php:258`; `admin/orders/show.blade.php:348` | `confirm()`/`alert()` masih dipakai di 10+ view admin. |
+| Tombol WA floating (§30) | `TIDAK ADA` | `partials/_navbar.blade.php:80` | Hanya tautan sosial/WA kondisional di dashboard. |
+| Rich text editor template email (§24.3) | `TIDAK ADA` | `admin/email-templates/index.blade.php:21,35` | Masih `textarea` biasa. |
+| `APP_LOCALE = id` (§31) | `MENYIMPANG` | `config/app.php:81` | Default `en`. UU PDP dan seluruh UI berbahasa Indonesia. |
+| Preorder: simpan sebagai halaman baru (§26) | `MENYIMPANG` | `PreorderPageController.php:59-72` | Satu halaman tetap `/preorder-baru` — konsisten dengan commit terakhir, tapi berbeda dari PRD. |
+| Blok builder divider/kolom/spacer/HTML (§26) | `TIDAK ADA` | `resources/js/cms-editor.js:37-58,103` | Hanya banner, teks, dan galeri 3–5 foto. |
+| FAQ accordion + meta title halaman CMS (§25) | `SEBAGIAN` | `frontend/page/show.blade.php:37`; `PageFormRequest.php:30` | HTML mentah; hanya `meta_description`. |
+| Aktivitas log dikelompokkan per sesi (§39) | `TIDAK ADA` | `LogController.php:69-77` | Ditampilkan sebagai daftar datar. |
+| Polling bell memperhatikan tab tersembunyi + toast (§43.8) | `SEBAGIAN` | `layouts/app.blade.php:79-91` | Hanya badge; tanpa Visibility API dan tanpa toast. |
+| Warna accent panel admin | `MENYIMPANG` | `admin/layouts/admin.blade.php` (indigo `#4F46E5`), `DESIGN-ADMIN.md` (accent `#FFB300`), PRD §22.1 (`#4FC3F7`) | Tiga sumber, tiga warna. Sidebar `#1E1E2D` dan font Schibsted Grotesk sudah sesuai `DESIGN-ADMIN.md`. |
+
+## Gap P0
+
+Semua butir di bawah sudah saya buka sendiri filenya; yang berasal dari auditor saya buang atau turunkan bila tidak terkonfirmasi.
+
+| # | Gap | Bukti | Dampak |
+|---|---|---|---|
+| 1 | Uang masuk pada order `slot_sold` tidak bisa diverifikasi maupun direfund | `PaymentProofService.php:64-105`; `OrderStatus.php:115-166`; `RefundService.php:31-47` | Order sudah terminal `PembayaranGagal` (tanpa transisi keluar) padahal bukti transfer tersimpan dan bell admin berbunyi. `blockedReason()` menolak karena tidak ada pembayaran `verified`. Uang pelanggan menggantung di luar sistem. |
+| 2 | Kloter Split Box ditutup tanpa membekukan order | `SplitBoxService.php:163-196`; `OrderStatus.php:122-127` | Order tetap `Ditahan`, jadi admin masih bisa memverifikasi dan mengirim barang yang sudah diajukan refund. Barang keluar **dan** uang kembali. |
+| 3 | Countdown 7 hari Menunggu Pelunasan tidak pernah dirender | `pickup_deadline_at` nol kemunculan di `resources/views` | Cron menegakkan hangus (koin/voucher hangus, tanpa refund), tapi pelanggan tidak pernah melihat tenggatnya. |
+| 4 | Tidak ada otorisasi berbasis state | `routes/web.php:365-407`; tidak ada middleware state | Pelanggan `Blocked` dan yang kuota view-nya habis tetap bisa belanja. PRD §7.9 menyatakan Blocked hanya boleh melihat dashboard. |
+| 5 | Allowlist crawler hanya cocokkan User-Agent | `DetectBotCrawler.php:49-53` | UA `Googlebot` palsu membuka katalog anonim **dan** melewati ban IP 3 lapis. |
+| 6 | Asset image shield tidak pernah dibangun | `product/show.blade.php:762`; `vite.config.js:7`; `public/js/` | 404 di produksi; proteksi klik-kanan/drag mati, dan `ImageShieldTest` memberi rasa aman palsu. |
+> Dua butir yang sebelumnya masuk P0 — satuan diskon RMB (§13.10) dan retensi log 3 hari (§23/§31) — sudah diputuskan pemilik sebagai deviasi resmi dan dipindahkan ke daftar D1/D2. P0 yang tersisa: **enam**, semuanya soal uang/barang atau kontrol akses yang tidak bisa dibenarkan oleh alasan operasional.
+
+## Gap P1
+
+| # | Gap | Bukti |
+|---|---|---|
+| 1 | Item-level refund tidak pernah mengubah status order ke `dana_dikembalikan`, sehingga `total_belanja` dan tier tidak direversal padahal koin dikembalikan | `RefundService.php:75-160`; `Admin/RefundController.php:162-181` |
+| 2 | Auto-open kloter Split Box (§49.10) tidak ada; kolom `max_auto_batches`/`auto_open_batch`/`is_auto_opened` tidak pernah dibuat | migrasi `2026_10_28_155527`, `..._155530` |
+| 3 | `split_role` tidak pernah ditulis ke snapshot → jejak audit peran hot/normal hilang | `OrderItemSnapshot.php:15-21`; `SplitBoxService.php:126-128` |
+| 4 | Urutan akuisisi `lockForUpdate` tidak deterministik (tanpa `orderBy('id')`) → risiko deadlock saat dua upload bersamaan | `SplitBoxService.php:96-99, 200-206` |
+| 5 | Picker memakai `max()` stok satu kloter, bukan `sum()` antar kloter terbuka | `SplitBoxPicker.php:136-154` |
+| 6 | Satu baris order tidak bisa dipenuhi gabungan beberapa kloter | `SplitBoxService.php:198-215`; dikodifikasi di `SplitBoxFifoSchemaTest.php:34-40` |
+| 7 | Berat varian tanpa fallback; `storeVariant()`/`updateVariant()` tidak memanggil `enforcePublishRules()` → varian 0 gram pada produk terbit = ongkir Rp 0 | `ProductVariant.php:97-104`; `ProductController.php:638-664` vs :969, :990 |
+| 8 | Batas ukuran gambar produk 6 MB, PRD 1–2 MB | `ProductFormRequest.php:116-118` |
+| 9 | Countdown/timer CO juga tidak muncul di daftar order; "Tagihan Menunggu" tidak ada di `/orders` | `profile/show.blade.php:93-118` |
+| 10 | Fee/platform/skema tidak bisa diperbaiki setelah "Buat Pesanan" (§16.1) | `routes/web.php:366-384` |
+| 11 | Tombol WA kontekstual per status tidak ada (§18.2) | `admin/orders/show.blade.php:337-456` |
+| 12 | Invoice tanpa 2 badge Role/Tier dan tanpa baris fee marketplace (§18.7) | `frontend/order/invoice.blade.php:81,113-124` |
+| 13 | Koin hasil refund dan hadiah admin tidak pernah kedaluwarsa; masa berlaku asli tidak dipertahankan | `ExpireCoins.php:28-34`; `CoinWalletService.php:71` |
+| 14 | Share koin dikreditkan ke IP si sharer, bukan pengunjung link; route tidak dipanggil view mana pun | `ShareController.php:19-56` |
+| 15 | Pengingat kedaluwarsa koin hanya satu jendela H-30; H-7 dan H-1 tidak ada (§9.3) | `NotifyExpiringCoins.php:40-63` |
+| 16 | Tautan verifikasi email 60 menit, PRD 24 jam | `config/auth.php` |
+| 17 | Unban tidak membersihkan `spammer_ips`; tidak ada penanda Blocked Permanen | `Admin/SpammerController.php:55-97` |
+| 18 | Keyword & nama 8 kategori auto-group belum lengkap → banyak produk jatuh ke Other | `MerchCategorySeeder.php:16-23` |
+| 19 | Filter Ketersediaan "Kosong" selalu kosong; urutan "Relevansi" tidak ada | `CatalogFilterService.php:26-28`; `search/index.blade.php:212-218` |
+| 20 | Event GA4 `admin_late_penalty_unlock`, `admin_hangus_permanent` tidak ada | `SettingsController.php:59` |
+| 21 | Email order dikirim langsung, bukan lewat template: tidak ter-log, tidak bisa diedit admin, dan lolos kill-switch | `CheckoutService.php:185`; `OrderCreatedMail.php:22-28` |
+| 22 | Retensi bell admin 90 hari, PRD 30 hari | `PurgeOldNotifications.php:30` |
+| 23 | Seluruh taksonomi event GA4 (§38, ±100 event) belum ada — hanya loader `config` | `components/ga4.blade.php:1-9` |
+| 24 | Meta/OG produk, game, dan developer kosong; JSON-LD `BreadcrumbList` tidak ada | `AppServiceProvider.php:60-72`; `SeoMetaService.php:34-64` |
+| 25 | `APP_LOCALE` masih `en` padahal seluruh UI berbahasa Indonesia | `config/app.php:81` |
+| 26 | Item bell admin tidak bisa diklik (`target_url` disimpan tapi tidak dirender sebagai tautan) | `admin/layouts/admin.blade.php:392-400` |
+| 27 | Tombol bulk mark read/unread/delete di pusat notifikasi tidak punya handler maupun route | `frontend/profile/notifications.blade.php:37-41` |
+| 28 | `confirm()`/`alert()` bawaan browser masih dipakai di 10+ view admin, melanggar aturan modal-only (§30) | `admin/orders/index.blade.php:258`; `admin/orders/show.blade.php:348` |
+
+## Belum bisa dipastikan
+
+1. **Keamanan paralel Split Box.** Semua tes berjalan sekuensial; apakah dua upload terakhir benar-benar terserialisasi di MySQL dengan `lockForUpdate` tanpa `orderBy('id')` hanya bisa dibuktikan oleh tes dua sesi paralel.
+2. **Isi tabel `settings` di produksi.** Banyak default berbeda antara PHP dan JS (`fee_shopee_fp` 109 vs 2000, `qris_threshold`, `log_retention_days`, `heavy_watermark`). Perilaku nyata bergantung baris DB, bukan nilai fallback.
+3. **Cron benar-benar berjalan.** `coin:expire`, `orders:hangus-expired`, `cart:remind`, `splitbox:check-batches` terdaftar di `routes/console.php`, tapi eksekusi hanya terbukti dengan `schedule:list` dan log di server.
+4. **GA4 sama sekali belum terpasang.** Domain admin/sistem belum selesai diaudit; temuan sementara menunjukkan hanya ada setting `ga4_measurement_id` tanpa kode `gtag`.
+5. **`heavy_watermark` dan `turnstile_required` aktif atau tidak** di produksi.
+6. **Berat varian historis.** Jika ada produk variable yang sudah terbit dengan varian 0 gram sebelum guard dibuat, ongkirnya saat ini Rp 0. Perlu kueri data: `product_variants` dengan `weight_gram` null pada produk `is_active = 1`.
+
+## Rekomendasi urutan kerja
+
+Urutan ini saya susun berdasarkan risiko uang dan risiko hukum, bukan berdasarkan kemudahan.
+
+1. ~~**Tutup tiga kebocoran uang/barang (P0 #1, #2, #3).**~~ **SELESAI 20 Nov 2026.** Yang dikerjakan: `PembayaranGagal` kini punya satu-satunya jalan keluar yaitu `DanaDikembalikan`, sehingga uang yang masuk pada order `slot_sold` bisa diverifikasi lalu direfund (`OrderStatus.php`, `OrderPaymentController.php`). `OrderPaymentController` menolak verifikasi dan penolakan bukti selama order masih punya refund berstatus `requested`, jadi kloter yang sudah ditutup tidak bisa lagi dikirim barangnya. Tenggat `pickup_deadline_at` kini tampil sebagai kartu "Batas Waktu Pelunasan & Pengambilan" beserta sisa hari dan konsekuensi hangus (`frontend/order/show.blade.php`). Regresi: `SlotSoldMoneyPathTest` (4 tes, termasuk bukti koin tidak kembali dua kali) dan `PickupDeadlineTest` (2 tes).
+2. **Tegakkan state (§7.9) dan verifikasi crawler (§8.8).** Satu middleware state + pengecekan rDNS. Ini yang membuat ban 3 lapis dan pembatasan view punya arti.
+3. **Bangun ulang asset image shield** ke pipeline Vite, lalu perbaiki `ImageShieldTest` agar memeriksa aset yang benar-benar diserve (bukan isi file sumber).
+4. **Tinggal satu keputusan data yang belum diambil: batas ukuran gambar produk.** PRD 1 MB (foto) dan 2 MB (deskripsi), kode mengizinkan 6 MB. Menurut saya kode yang benar — foto dari Taobao memang besar dan mengecilkan batas hanya memindahkan pekerjaan kompresi ke admin. Kalau setuju, cukup koreksi PRD; kalau tidak, `ProductFormRequest.php:116-118` dan tesnya yang berubah.
+5. **Sinkronkan dokumen, sekarang dengan daftar yang jelas.** Perbarui PRD mengikuti `doc/DEVIASI-PRD.md` (A1–A4 dan D1–D5), tambahkan komentar satuan pada kolom `discount_amount` yang berbeda Rupiah/RMB, lalu redaksi PII di `doc/kodingan/`. Tanpa ini, setiap AI atau developer baru akan membaca PRD dan "memperbaiki" kode yang sebenarnya sudah sengaja dibuat begitu.
+6. **Lengkapi Split Box otomatis (§49.10)** — auto-open kloter dan `split_role` di snapshot. Ini fitur, bukan perbaikan; nilainya tinggi tapi tidak mendesak selama admin masih bisa membuka kloter manual.

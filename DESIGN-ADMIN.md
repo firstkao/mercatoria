@@ -2,6 +2,7 @@
 name: Mercatoria Admin
 description: Design system panel admin /office — dashboard operasional owner toko
 mode: Operate
+scope: Hanya panel /office. Design system permukaan pembeli ada di DESIGN.md.
 colors:
   sidebar: "#1E1E2D"
   sidebarText: "#E7E7EF"
@@ -10,7 +11,7 @@ colors:
   ink: "#141B22"
   muted: "#6B7280"
   rule: "#D8D2C4"
-  accent: "#FFB300"
+  accent: "#4F46E5"
   success: "#16A34A"
   danger: "#E53935"
   warning: "#F59E0B"
@@ -53,12 +54,14 @@ Admin `/office` adalah surface **Operate** — pemakainya satu orang (owner toko
 | `ink` | `#141B22` | Teks utama |
 | `muted` | `#6B7280` | Teks sekunder |
 | `rule` | `#D8D2C4` | Border & garis |
-| `accent` | `#FFB300` | Active nav, CTA utama, fokus |
+| `accent` | `#4F46E5` | Active nav, fokus input, `accent-color` checkbox/radio |
 | `success` | `#16A34A` | Status sukses / trend naik |
 | `danger` | `#E53935` | Status bahaya / trend turun |
 | `warning` | `#F59E0B` | Status peringatan |
 
-Accent `#FFB300` dipakai **satu tempat** per tampilan: border-left active nav (3px), tombol CTA utama. Status (hijau/merah/kuning) adalah bahasa warna kedua yang fungsional.
+Accent `#4F46E5` dipakai **satu tempat** per tampilan: item nav aktif (latar penuh), fokus input, dan `accent-color` checkbox/radio. Tombol CTA utama memakai `bg-ink`, bukan warna aksen. Status (hijau/merah/kuning) adalah bahasa warna kedua yang fungsional.
+
+Sebelumnya dokumen ini menulis aksen `#FFB300`. Amber tidak pernah dipakai di kode (nol kemunculan di `resources/`), jadi pada 20 November 2026 token diselaraskan ke indigo yang benar-benar dipakai `resources/views/admin/layouts/admin.blade.php`. Rujukan acuan: `DESIGN.md` di root repo.
 
 ## Layout
 
