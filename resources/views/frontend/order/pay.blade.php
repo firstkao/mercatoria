@@ -23,6 +23,10 @@
         .pay-hint { margin: 6px 0 0; font-size: 12px; color: #888; }
         .pay-file { display: block; width: 100%; height: 42px; padding: 8px 12px; border: 1px solid #ddd; background: #fff; font: 400 14px/24px 'Roboto', system-ui, sans-serif; }
         .pay-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+        .pay-spinner { display: none; width: 15px; height: 15px; margin-right: 8px; vertical-align: -2px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: pay-spin .7s linear infinite; }
+        .pay-submit.is-loading { background: #555 !important; cursor: default; }
+        .pay-submit.is-loading .pay-spinner { display: inline-block; }
+        @keyframes pay-spin { to { transform: rotate(360deg); } }
         @media (max-width: 767px) { .pay { padding: 20px 16px; } }
     </style>
 
@@ -64,7 +68,7 @@
         Transfer sesuai nominal di atas, lalu unggah bukti transfer (screenshot / foto struk).
     </p>
 
-    <form method="POST" action="{{ route('orders.payments.store', $order->no_order) }}" enctype="multipart/form-data" style="margin:0;">
+    <form id="pay-form" method="POST" action="{{ route('orders.payments.store', $order->no_order) }}" enctype="multipart/form-data" style="margin:0;">
         @csrf
 
         <label style="display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:15px;padding:11px 16px;border:1px dashed #0c6fa6;color:#0c6fa6;width:100%;margin:0 0 6px;background:#fff;border-radius:4px;" id="file-label">
@@ -79,8 +83,8 @@
             <p class="au-err" style="margin:0 0 8px;">{{ $message }}</p>
         @enderror
 
-        <button type="submit" style="width:100%;font-size:16px;font-weight:700;padding:12px;background:#111;color:#fff;border:none;border-radius:4px;margin:0;display:block;cursor:pointer;">
-    UNGGAH BUKTI TRANSFER
+        <button type="submit" id="pay-submit" class="pay-submit" style="width:100%;font-size:16px;font-weight:700;padding:12px;background:#111;color:#fff;border:none;border-radius:4px;margin:0;display:block;cursor:pointer;">
+    <span class="pay-spinner" aria-hidden="true"></span><span id="pay-submit-text">UNGGAH BUKTI TRANSFER</span>
 </button>
     </form>
 </div>
@@ -100,6 +104,32 @@ document.getElementById('proof-input').addEventListener('change', function () {
         textEl.textContent = 'Pilih File Bukti';
     }
 });
+
+// Cegah submit ganda: tombol dikunci setelah submit pertama.
+var payForm = document.getElementById('pay-form');
+var payBtn = document.getElementById('pay-submit');
+
+if (payForm && payBtn) {
+    var paySubmitted = false;
+
+    payForm.addEventListener('submit', function (event) {
+        if (paySubmitted) {
+            event.preventDefault();
+
+            return;
+        }
+
+        paySubmitted = true;
+        payBtn.classList.add('is-loading');
+        document.getElementById('pay-submit-text').textContent = 'Mengunggah…';
+
+        // Disable setelah submit diproses browser: men-disable di dalam event submit
+        // bisa membatalkan pengiriman di sebagian browser.
+        setTimeout(function () {
+            payBtn.disabled = true;
+        }, 0);
+    });
+}
 </script>
 
         @elseif ($order->status === 'ditahan')

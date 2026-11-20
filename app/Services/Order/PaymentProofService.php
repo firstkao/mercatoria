@@ -37,7 +37,7 @@ class PaymentProofService
             ->whereIn('status', [Payment::STATUS_PENDING, Payment::STATUS_VERIFIED])
             ->exists();
 
-        if (! $isPenalty && $alreadyUploaded) {
+        if ($alreadyUploaded) {
             throw ValidationException::withMessages([
                 'proof' => 'Bukti bayar sudah pernah diunggah.',
             ]);

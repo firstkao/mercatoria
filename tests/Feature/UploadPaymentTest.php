@@ -119,3 +119,47 @@ test('upload ditolak bila status order bukan menunggu pembayaran', function () {
 
     expect(Payment::count())->toBe(0);
 });
+
+test('klik dua kali bukti bayar non-denda tetap satu payment', function () {
+    [$user, $order] = placeTestOrder();
+
+    Storage::fake('local');
+
+    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+        'proof' => UploadedFile::fake()->image('bukti.jpg'),
+    ])->assertRedirect();
+
+    $this->flushSession();
+
+    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+        'proof' => UploadedFile::fake()->image('bukti-lagi.jpg'),
+    ])->assertSessionHasErrors('proof');
+
+    expect(Payment::where('order_id', $order->id)->count())->toBe(1);
+});
+
+test('upload bukti denda dua kali tetap satu payment', function () {
+    [$user, $order] = placeTestOrder();
+
+    Storage::fake('local');
+
+    $order->update([
+        'status' => 'menunggu_denda',
+        'penalty_amount' => 5000,
+        'penalty_deadline_at' => now()->addDay(),
+    ]);
+
+    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+        'proof' => UploadedFile::fake()->image('denda.jpg'),
+    ])->assertRedirect();
+
+    $this->flushSession();
+
+    // Setelah bukti denda masuk status TETAP menunggu_denda, jadi request kedua
+    // dulu lolos guard status dan membuat Payment kedua sebelum guard ini ditutup.
+    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+        'proof' => UploadedFile::fake()->image('denda-2.jpg'),
+    ])->assertSessionHasErrors('proof');
+
+    expect(Payment::where('order_id', $order->id)->count())->toBe(1);
+});
