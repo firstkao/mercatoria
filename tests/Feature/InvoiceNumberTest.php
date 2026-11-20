@@ -6,7 +6,7 @@ use App\Models\User;
 test('order mendapat nomor invoice INV-MER', function () {
     [, $order] = placeTestOrder();
 
-    expect($order->invoice_number)->toMatch('/^INV-MER-[A-Z]{4}-\d{4}$/');
+    expect($order->invoice_number)->toMatch('/^INV-MER-\d{4,}$/');
 });
 
 test('nomor invoice sinkron dengan kode + sequence no_order', function () {
@@ -43,5 +43,5 @@ test('inject order lama juga mendapat nomor invoice', function () {
 
     $order = Order::where('user_id', $customer->id)->firstOrFail();
 
-    expect($order->invoice_number)->toMatch('/^INV-MER-[A-Z]{4}-\d{4}$/');
+    expect($order->invoice_number)->toMatch('/^INV-MER-\d{4,}$/');
 });

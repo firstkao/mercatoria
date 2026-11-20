@@ -197,8 +197,8 @@ test('Nomor invoice memakai setting invoice_prefix', function () {
     expect($order->invoice_number)->toStartWith('INV-XYZ-');
 });
 
-test('PRD 17.8: nomor order berformat MER-XXXX-0001 (4 huruf + urutan harian 4 digit)', function () {
-    expect(generate_order_number())->toMatch('/^MER-[A-Z]{4}-\d{4}$/');
+test('PRD 17.8: nomor order berformat MER-{4+ digit} global (tanpa huruf random)', function () {
+    expect(generate_order_number())->toMatch('/^MER-\d{4,}$/');
 });
 
 test('PRD 21: fee QRIS DP dihitung dari nominal web 50% dan threshold memakai nominal itu', function () {
