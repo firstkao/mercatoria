@@ -5,10 +5,12 @@
         <div class="ord-card-header">
             <h2>{{ $title }}</h2>
             @isset($actions)
-                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">{{ $actions }}</div>
+                <div class="ord-card-actions">{{ $actions }}</div>
             @endisset
         </div>
     @endif
 
-    {{ $slot }}
+    <div class="ord-card-body">
+        {{ $slot }}
+    </div>
 </div>

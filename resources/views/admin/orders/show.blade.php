@@ -133,7 +133,7 @@
                                     <td class="ord-td">
                                         @if ($thumb)
                                             <img src="{{ \Illuminate\Support\Facades\Storage::url($thumb) }}" alt="{{ $item->snapshot->product_name }}"
-                                                 style="width:44px; height:44px; border-radius:6px; border:1px solid #E5E7EB; object-fit:cover; display:block;">
+                                                 class="inj-thumb" style="display:block;">
                                         @else
                                             <div class="inj-thumb-empty"><i class="bi bi-image"></i></div>
                                         @endif
@@ -172,7 +172,7 @@
                                 </tr>
                                 <tr>
                                     <td colspan="5" style="padding:0 10px 8px;">
-                                        <details style="border-radius:8px; border:1px solid #E5E7EB; background:#F9FAFB;">
+                                        <details style="border:1px solid #c3c4c7; border-radius:3px; background:#f6f7f7;">
                                             <summary class="ord-mono" style="cursor:pointer; padding:5px 10px; font-size:10px; font-weight:600; text-transform:uppercase; color:#6B7280;">
                                                 Detail Ongkir &amp; Harga
                                             </summary>
@@ -377,7 +377,7 @@
             {{-- 4. BUKTI PEMBAYARAN --}}
             <x-admin.card title="Bukti Pembayaran">
                 @if ($proofPayment)
-                    <a href="{{ $proofUrl }}" target="_blank" style="display:block; border:1px solid #E5E7EB; border-radius:8px; overflow:hidden; background:#F9FAFB;">
+                    <a href="{{ $proofUrl }}" target="_blank" style="display:block; border:1px solid #c3c4c7; border-radius:3px; overflow:hidden; background:#f6f7f7;">
                         <img src="{{ $proofUrl }}" alt="Bukti pembayaran {{ $order->no_order }}"
                              style="display:block; width:100%; max-height:220px; object-fit:contain;">
                     </a>
@@ -414,7 +414,7 @@
 
                 <h3 class="ord-subhead">Pesan untuk Customer</h3>
                 @if ($order->note_to_customer)
-                    <div style="margin-bottom:8px; border-radius:8px; border:1px solid #E5E7EB; background:#F9FAFB; padding:10px;">
+                    <div style="margin-bottom:8px; border:1px solid #c3c4c7; border-radius:3px; background:#f6f7f7; padding:8px;">
                         <p style="margin:0; font-size:12.5px; color:#374151;">{{ $order->note_to_customer }}</p>
                     </div>
                 @endif

@@ -15,7 +15,7 @@
         @csrf
 
         @if ($errors->any())
-            <div style="background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; padding:10px 14px; border-radius:12px; margin-bottom:16px; font-size:12.5px;">
+            <div style="background:#fcf0f1; border:1px solid #d63638; border-left-width:4px; color:#1d2327; padding:8px 12px; border-radius:3px; margin-bottom:12px; font-size:12.5px;">
                 @foreach ($errors->all() as $error)
                     <div>{{ $error }}</div>
                 @endforeach
