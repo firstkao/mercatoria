@@ -103,6 +103,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Email Verification
+    |--------------------------------------------------------------------------
+    |
+    | PRD 7.4: tautan verifikasi berlaku 24 jam. Default Laravel 60 menit
+    | terlalu pendek untuk pengguna yang mendaftar lalu menunggu email.
+    |
+    */
+
+    'verification' => [
+        'expire' => 60 * 24,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Password Confirmation Timeout
     |--------------------------------------------------------------------------
     |
