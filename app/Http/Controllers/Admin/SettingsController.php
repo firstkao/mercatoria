@@ -307,6 +307,12 @@ class SettingsController extends Controller
             // SEBELUM hapus TURNSTILE_REQUIRED dari .env. Row ada dengan value='1' = belum tersimpan.
             ['key' => 'turnstile_required',          'group' => 'security', 'type' => 'bool',   'value' => '1',         'description' => 'Wajib Turnstile di production'],
 
+            // ── Security / Crawler (PRD 8.8) ──
+            ['key' => 'bot_verify_dns',              'group' => 'security', 'type' => 'bool',   'value' => '1',         'description' => 'Verifikasi crawler mesin pencari lewat reverse + forward DNS'],
+            ['key' => 'bot_whitelist_search',        'group' => 'security', 'type' => 'bool',   'value' => '1',         'description' => 'Izinkan bot mesin pencari membaca katalog'],
+            ['key' => 'bot_whitelist_ai',            'group' => 'security', 'type' => 'bool',   'value' => '1',         'description' => 'Izinkan bot AI membaca katalog'],
+            ['key' => 'bot_whitelist_social',        'group' => 'security', 'type' => 'bool',   'value' => '1',         'description' => 'Izinkan bot sosial membuat pratinjau tautan'],
+
             // ── SEO ──
             ['key' => 'ga4_measurement_id',          'group' => 'seo',      'type' => 'string', 'value' => '',          'description' => 'Google Analytics 4 Measurement ID'],
 

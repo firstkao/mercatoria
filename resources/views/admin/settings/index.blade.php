@@ -445,6 +445,23 @@
                 </div>
             </div>
 
+            <div class="flex items-start gap-3 rounded-lg border border-rule bg-paper/30 p-4">
+                <input type="checkbox" name="settings[bot_verify_dns]" id="setting-bot_verify_dns"
+                       value="1" @checked($sv('bot_verify_dns') === '1')
+                       class="mt-0.5 h-4 w-4 rounded border-rule">
+                <div>
+                    <label for="setting-bot_verify_dns" class="cursor-pointer text-sm font-medium text-ink">
+                        Verifikasi crawler lewat DNS
+                    </label>
+                    <p class="mt-1 flex items-start gap-1.5 text-xs text-ink/55">
+                        <i class="bi bi-info-circle mt-0.5" style="font-size:0.75rem;"></i>
+                        Bot mesin pencari hanya dipercaya kalau reverse DNS cocok dengan domain resminya dan
+                        forward DNS mengembalikan IP yang sama. Tanpa ini, siapa pun bisa mengaku Googlebot untuk
+                        melewati ban IP. Matikan hanya kalau DNS server bermasalah.
+                    </p>
+                </div>
+            </div>
+
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                     <label class="block text-sm font-medium text-ink" for="setting-watermark_text">Teks / Logo Watermark</label>
@@ -482,7 +499,7 @@
         </div>
 
         @php
-            $skipSecKeys = ['image_watermark_enabled','watermark_text','watermark_pattern','image_watermark_opacity','heavy_watermark'];
+            $skipSecKeys = ['image_watermark_enabled','watermark_text','watermark_pattern','image_watermark_opacity','heavy_watermark','bot_verify_dns','bot_whitelist_search','bot_whitelist_ai','bot_whitelist_social'];
             $genericSec = collect($sections['Security'] ?? [])->filter(function ($s) use ($skipSecKeys) {
                 return !in_array($s->key, $skipSecKeys);
             });
