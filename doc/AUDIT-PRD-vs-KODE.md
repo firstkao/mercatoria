@@ -244,6 +244,13 @@ Semua butir di bawah sudah saya buka sendiri filenya; yang berasal dari auditor 
 2. **Gerbang sebelum production — static analysis belum dikonfigurasi.** Tidak ada `phpstan.neon`, tidak ada job CI, dan `vendor/larastan/larastan/extension.neon` tidak ada di instalasi vendor sehingga Larastan tidak termuat. Klaim "Pint bersih" tidak boleh dipakai sebagai bukti kualitas sampai Pint + PHPStan/Larastan level 5 (syarat Backlog) bisa dijalankan dan outputnya ditempel.
 3. **30 test gagal di environment lokal (PHP Windows).** `php vendor/bin/pest` → **1009 lulus, 30 gagal**; semuanya jalur gambar (`GameDeveloperPhotoTest`, `HeroSlideTest`, `HeroSlideUploadTest`, `ImageOptimizerServiceTest`, `ImageWebpPipelineTest`, `ProductDuplicateCopyTest`, `ProductImageCleanupTest`, `ProductImageUploadTest`, `SettingsEffectTest`). Akar masalah: `is_writable()` PHP mengembalikan `false` di mesin ini padahal `file_put_contents()` berhasil menulis, sehingga Intervention Image melempar `NotWritableException` ("Directory is not writable"). Ini artefak environment, bukan bukti kode rusak — tetapi **bukan** suite hijau. Wajib diverifikasi di CI sebelum production; jangan klaim "full suite green" sampai ada hasil CI.
 
+## Catatan sebelum production (belum diperbaiki)
+
+1. **`buyer_protection` menandai "email ini pelanggan"** ke pengunjung form register (`app/Http/Requests/Auth/RegisterRequest.php:119`, test `tests/Feature/RegisterTest.php:198`). Ini enumerasi parsial yang disengaja untuk UX buyer protection; keputusan produk, bukan bug yang diperbaiki diam-diam.
+2. **Jalur batas 3x daftar menaruh error di `no_hp`, bukan `email`** (`app/Http/Requests/Auth/RegisterRequest.php:127-129`). Pesannya sudah generik, tetapi field yang error bisa membedakan kondisi "sudah 3x daftar" dari kondisi identitas lain.
+3. **30 test gagal di environment lokal** — terverifikasi Gate A1+A2: 30/30 jalur gambar/media, tidak ada auth/register/reset/2FA. Detail di item 3 "Catatan verifikasi batch" di atas.
+4. **`UploadedFile::fake()->image()` rapuh bila `sys_temp_dir` hilang** — `tmpfile()` mengembalikan `false`, lalu `TypeError: fwrite(): Argument #1 ($stream) must be of type resource, false given` di `vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php:97`. Itu artefak environment lokal (bukan kode repo, tidak ada `sys_temp_dir` di repo); belum diverifikasi di CI.
+
 ## Belum bisa dipastikan
 
 1. **Keamanan paralel Split Box.** Semua tes berjalan sekuensial; apakah dua upload terakhir benar-benar terserialisasi di MySQL dengan `lockForUpdate` tanpa `orderBy('id')` hanya bisa dibuktikan oleh tes dua sesi paralel.
