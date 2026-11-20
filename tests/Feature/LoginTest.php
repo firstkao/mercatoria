@@ -30,6 +30,23 @@ test('user dapat login dengan kredensial valid', function () {
     expect($user->fresh()->last_login)->not->toBeNull();
 });
 
+test('login customer non-2FA meregenerasi session id', function () {
+    $user = User::factory()->create([
+        'email' => 'budi@example.com',
+        'password' => 'password123',
+    ]);
+
+    $this->withSession(['probe' => 'x']);
+    $before = session()->getId();
+
+    $this->post('/login', loginPayload())
+        ->assertRedirect('/dashboard');
+
+    // Cegah session fixation: ID sesi pra-login tidak boleh dipakai lanjut.
+    expect(session()->getId())->not->toBe($before);
+    $this->assertAuthenticatedAs($user);
+});
+
 test('password salah tidak bisa login', function () {
     User::factory()->create([
         'email' => 'budi@example.com',
