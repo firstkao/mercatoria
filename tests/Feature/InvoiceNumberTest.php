@@ -22,12 +22,12 @@ test('nomor invoice unik antar order', function () {
     expect($first->invoice_number)->not->toBe($second->invoice_number);
 });
 
-test('invoice number ikut kode random — sequence sama tetap unik', function () {
-    $a = Order::factory()->create(['no_order' => 'MER-AAAA-0001']);
-    $b = Order::factory()->create(['no_order' => 'MER-BBBB-0001']);
+test('invoice number mengikuti no_order (MER-0001 jadi INV-MER-0001)', function () {
+    $a = Order::factory()->create(['no_order' => 'MER-0001']);
+    $b = Order::factory()->create(['no_order' => 'MER-0002']);
 
-    expect($a->invoice_number)->toBe('INV-MER-AAAA-0001')
-        ->and($b->invoice_number)->toBe('INV-MER-BBBB-0001')
+    expect($a->invoice_number)->toBe('INV-MER-0001')
+        ->and($b->invoice_number)->toBe('INV-MER-0002')
         ->and($a->invoice_number)->not->toBe($b->invoice_number);
 });
 
