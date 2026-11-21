@@ -45,8 +45,10 @@
         .od-sum-row.is-main, .od-sum-row.is-main dt, .od-sum-row.is-main dd { font-weight: 600; color: #26222f; }
         .od-sum-row.is-total { padding-top: 10px; border-top: 1px solid #eee; font-size: 16px; font-weight: 700; color: #26222f; }
 
-        .od-file { display: block; width: 100%; height: 42px; padding: 8px 12px; border: 1px solid #ddd; background: #fff; font: 400 14px/24px 'Roboto', system-ui, sans-serif; }
-        .od-file:focus { border-color: #26222f; outline: 0; }
+        .od-cta { display: inline-block; height: 46px; padding: 0 28px; border: 1px solid #4f46e5; border-radius: 8px;
+                  background: #4f46e5; color: #fff; font: 700 13px/44px 'Roboto', system-ui, sans-serif;
+                  letter-spacing: .08em; text-transform: uppercase; transition: background .15s, border-color .15s; }
+        .od-cta:hover { background: #4338ca; border-color: #4338ca; color: #fff; }
 
         .od-tl { margin: 14px 0 0; padding: 0 0 0 16px; border-left: 1px solid #eee; list-style: none; }
         .od-tl li { position: relative; padding-bottom: 14px; }
@@ -72,8 +74,8 @@
             <h1 class="od-title">Detail Pesanan</h1>
             @php
                 $statusHints = [
-                    'menunggu_pembayaran' => 'Pesananmu menunggu pembayaran. Transfer sesuai nominal, lalu unggah bukti transfer di bawah.',
-                    'menunggu_denda' => 'Ada denda yang perlu dibayar. Transfer sesuai nominal denda, lalu unggah bukti di bawah.',
+                    'menunggu_pembayaran' => 'Pesananmu menunggu pembayaran. Silakan klik Bayar Sekarang untuk melihat tagihan dan mengunggah bukti transfer.',
+                    'menunggu_denda' => 'Ada denda yang perlu dibayar. Silakan klik Bayar Sekarang untuk melihat tagihan denda dan mengunggah bukti transfer.',
                     'ditahan' => 'Bukti pembayaranmu sedang diperiksa admin. Kamu akan diberi tahu begitu sudah diverifikasi.',
                     'menunggu_pelunasan_pengambilan' => 'Barangmu sudah sampai di gudang Indonesia. Selesaikan pelunasan untuk bisa diambil/dikirim.',
                 ];
@@ -198,13 +200,10 @@
             </div>
         @endif
 
-        @php
-            $pendingProof = $order->payments->where('status', 'pending')->whereNotNull('file_path')->sortByDesc('id')->first();
-        @endphp
         @if (in_array($order->status, ['menunggu_pembayaran', 'menunggu_denda'], true))
             @php $isDenda = $order->status === 'menunggu_denda'; @endphp
             <div class="od-card">
-                <h2 class="od-h2">{{ $isDenda ? 'Bayar & Unggah Bukti Denda' : 'Bayar & Unggah Bukti Transfer' }}</h2>
+                <h2 class="od-h2">{{ $isDenda ? 'Denda Belum Dibayar' : 'Tagihan Belum Dibayar' }}</h2>
                 <p style="margin:0 0 16px;font-size:14px;color:#555">
                     {{ $isDenda ? 'Denda' : 'Tagihan' }}: <strong>{{ format_rp($isDenda ? $order->penalty_amount : $order->tagihan_web) }}</strong>
                     @if ($isDenda && $order->penalty_deadline_at)
@@ -213,43 +212,10 @@
                         · Batas waktu: {{ $order->payment_deadline_at->format('d/m/Y H:i') }}
                     @endif
                 </p>
-
-                @if ($paymentMethod)
-                    <div style="margin:0 0 16px;padding:14px 16px;border:1px solid #eee;background:#fafafa">
-                        <p style="margin:0 0 8px;font-size:13px;font-weight:700;color:#26222f">Transfer ke {{ $paymentMethod->name }}</p>
-                        @if ($paymentMethod->type === 'bank_transfer')
-                            <p style="margin:0;font-size:14px;line-height:22px;color:#333">
-                                {{ $paymentMethod->bank_name }} — {{ $paymentMethod->account_number }}<br>
-                                a.n. {{ $paymentMethod->account_name }}
-                            </p>
-                        @else
-                            @if ($paymentMethod->qr_image_path)
-                                <img src="{{ \Illuminate\Support\Facades\Storage::url($paymentMethod->qr_image_path) }}" alt="QR" style="width:180px;height:180px;object-fit:contain;border:1px solid #eee;background:#fff">
-                            @endif
-                            @if ($paymentMethod->instructions)
-                                <p style="margin:8px 0 0;font-size:13px;line-height:20px;color:#555">{{ $paymentMethod->instructions }}</p>
-                            @endif
-                        @endif
-                    </div>
-                @endif
-
-                <form method="POST" action="{{ route('orders.payments.store', $order->no_order) }}" enctype="multipart/form-data" id="upload-proof-form">
-                    @csrf
-                    <p style="margin:0 0 10px;font-size:13px;color:#6f6a72">
-                        <strong>Langkah terakhir:</strong> transfer sesuai nominal di atas, lalu unggah <em>bukti transfer</em> (screenshot / foto struk) lewat tombol di bawah.
-                    </p>
-                    <input type="file" name="proof" accept=".jpg,.jpeg,.png" required class="od-file">
-                    <p style="margin:6px 0 12px;font-size:12px;color:#888">Format JPG/PNG, maksimal 1 MB.</p>
-                    @error('proof')<p class="au-err">{{ $message }}</p>@enderror
-                    <button type="submit" class="au-btn">UNGGAH BUKTI TRANSFER</button>
-                </form>
-
-                @if ($pendingProof)
-                    <div class="au-note" style="margin-top:16px;display:flex;align-items:center;gap:10px">
-                        <span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#e8f5e9;color:#2e7d32;font-weight:700">&#10003;</span>
-                        <span>Bukti transfer sudah terkirim — menunggu verifikasi admin.</span>
-                    </div>
-                @endif
+                <p style="margin:0 0 16px;font-size:13px;line-height:20px;color:#6f6a72">
+                    Instruksi transfer dan unggah bukti bayar ada di halaman pembayaran.
+                </p>
+                <a href="{{ route('orders.pay', $order->no_order) }}" class="od-cta">Bayar Sekarang</a>
             </div>
         @elseif ($order->status === 'ditahan')
             <div class="od-card">

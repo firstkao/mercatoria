@@ -25,6 +25,10 @@
         .ol-empty { margin-top: 24px; padding: 48px 24px; background: #fff; text-align: center; font-size: 15px; color: #6f6a72; }
         .ol-link { color: #02a1ea; }
         .ol-link:hover { text-decoration: underline; }
+        .ol-pay { display: inline-block; height: 32px; padding: 0 14px; border-radius: 6px; background: #4f46e5; color: #fff;
+                  font-size: 12px; font-weight: 700; line-height: 32px; letter-spacing: .04em; text-transform: uppercase;
+                  transition: background .15s; }
+        .ol-pay:hover { background: #4338ca; }
 
         .ol-table-wrap { margin-top: 20px; background: #fff; }
         .ol-table { width: 100%; border-collapse: collapse; }
@@ -70,7 +74,10 @@
                                 <td>{{ $order->created_at->format('d/m/Y H:i') }}</td>
                                 <td class="ol-price">{{ format_rp($order->total) }}</td>
                                 <td><x-order-status-badge :status="$order->status" /></td>
-                                <td style="text-align:right">
+                                <td style="text-align:right;white-space:nowrap">
+                                    @if (in_array($order->status, ['menunggu_pembayaran', 'menunggu_denda'], true))
+                                        <a href="{{ route('orders.pay', $order->no_order) }}" class="ol-pay" style="margin-right:12px">Bayar</a>
+                                    @endif
                                     <a href="{{ route('orders.show', $order->no_order) }}" class="ol-link">Detail</a>
                                 </td>
                             </tr>
