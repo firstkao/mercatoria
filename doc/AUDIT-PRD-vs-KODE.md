@@ -328,6 +328,7 @@ Status: **DONE** · **IN PROGRESS** · **BACKLOG** · **BLOCKED**.
 | UI 4 komponen dasar (button/card/input/alert) | DONE | `a3c9fc2`, `f120a19` | 21 Nov 2026 | Card punya fallback atribut `header`/`footer` karena workaround #61992. |
 | Doc OPS-DEPLOY ACL OneDrive | DONE | `e7555c0` | 21 Nov 2026 | Mencatat risiko delete-pending + commit race, dan koreksi 30 image fail = environment. |
 | UI admin audit (Gate 1) | IN PROGRESS | — | 21 Nov 2026 | Dikerjakan agent lain, read-only, belum ada commit. |
+| B2 fee `fee_shopee_fp` = 2000 | DONE | `bb1b26a` | 21 Nov 2026 | Default 109 menjadi 2000, disamakan di 4 sumber: `SettingsSeeder`, default `SettingsController`, fallback `ShippingCalculatorService.php:186`, dan JS fallback `checkout/show.blade.php:381`. Tiga test dikunci ulang (`CheckoutFeeFallbackTest`, `CheckoutFormulaTest`, `SettingsSeederTest`). `fee_co_marketplace` tidak masuk `tagihan_web`, jadi tagihan customer tidak bergeser. |
 | B2b–B2g migrasi halaman frontend lain ke x-button/x-card | BACKLOG | `a3c9fc2` (komponen siap) | — | Cart sudah selesai (`594882b`). Sisanya: checkout, pay, orders, product, catalog. |
 | B3–B6 (style inline, halaman sukses, copy, sisa UI) | BACKLOG | — | — | Detail per butir ada di section "Backlog UI — belum dikerjakan (B2–B6)" di bawah. Tidak diduplikasi di sini. |
 | `SplitBoxService.php:206` `orderBy('id')` | BACKLOG | — | — | Detail di "Backlog teknis" butir 1 di bawah. Kandidat deadlock, konsisten dengan tiga query yang sudah diperbaiki di `e53e11d`. |
@@ -337,8 +338,8 @@ Status: **DONE** · **IN PROGRESS** · **BACKLOG** · **BLOCKED**.
 | ACL OneDrive (`DENY(DC)`) | BACKLOG | `doc/OPS-DEPLOY.md` | — | Keputusan user: bersihkan ACL atau pindahkan repo keluar OneDrive. Agent tidak boleh mengubah ACL sendiri. |
 | `template_code` di `email_logs` konsisten | BACKLOG | "Catatan sebelum production" butir 12 | — | Jalur `sent` mencatat nama kelas, jalur suppressed mencatat kode template. |
 | Listener generik `OrderStatusChanged` | BACKLOG | "Catatan sebelum production" butir 11 | — | Kalau dibuat, transisi `ditahan` ke `menunggu_pembayaran` wajib di-skip supaya tidak dobel dengan `payment_rejected`. |
-| Varian 0 gram | BLOCKED | — | — | Menunggu hasil query `SELECT` dari user; belum bisa diputuskan tanpa data. |
-| Verifikasi cron schedule | BLOCKED | — | — | Menunggu output `schedule:list` dari user. |
+| Varian 0 gram | DONE | Kueri `product_variants` join `products` `is_active = 1` | 21 Nov 2026 | **0 baris** — tidak ada varian 0 gram pada produk aktif, tidak perlu `UPDATE`, tidak ada risiko ongkir Rp 0. Konteks: 18 varian ber-`weight_gram` NULL memang ada, tetapi semuanya milik produk berstatus draft (id 7 dan 8, `is_active = 0`). Menjawab "Belum bisa dipastikan" butir 6. |
+| Verifikasi cron schedule | DONE | `php artisan schedule:list` | 21 Nov 2026 | **18 command** terjadwal terdaftar dan tereksekusi (catatan awal menyebut 4 command — angka itu tidak cocok dengan keluaran perintah saat diperiksa; yang benar 18). Bukti eksekusi terakhir 2026-11-21 16:56:59 berasal dari laporan user, tidak diverifikasi ulang di sini. |
 
 Catatan tumpang tindih: baris BACKLOG yang detailnya sudah ditulis di section lain hanya menunjuk ke section itu, tidak menyalin isinya — supaya satu sumber kebenaran dan tidak ada dua versi yang bisa menyimpang. Section "Backlog teknis" dan "Backlog UI" di bawah tetap utuh, tidak diubah.
 
