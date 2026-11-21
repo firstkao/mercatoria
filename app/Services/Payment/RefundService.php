@@ -15,6 +15,7 @@ use App\Services\Admin\AdminNotificationService;
 use App\Services\Order\OrderStatusService;
 use App\Services\User\CoinWalletService;
 use App\Services\User\UserNotificationService;
+use App\Services\User\UserTierService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -98,7 +99,7 @@ class RefundService
                     ]);
                 }
 
-                $unitPrice = (float) ($item->snapshot?->final_price ?? 0);
+                $unitPrice = (float) ($item->snapshot?->final_price);
                 $amount = $unitPrice * $qty;
 
                 $rows[] = ['item' => $item, 'qty' => $qty, 'amount' => $amount];
@@ -115,7 +116,7 @@ class RefundService
 
             $itemsAfter = $order->items()->with('snapshot')->get();
             $subtotal = $itemsAfter->sum(
-                fn (OrderItem $item): float => (float) ($item->snapshot?->final_price ?? 0) * $item->refundableQty()
+                fn (OrderItem $item): float => (float) ($item->snapshot?->final_price) * $item->refundableQty()
             );
 
             $oldTotal = (float) $order->total;
@@ -155,6 +156,24 @@ class RefundService
                 ]);
             }
 
+            // PRD 50: refund harus ikut mereversal nilai order yang dihitung ke tier.
+            // Full refund memakai jalur status (side effect changeStatus yang menghitung
+            // reversal penuh); partial refund tidak boleh memindah status order yang
+            // masih berjalan, jadi reversal-nya dilakukan langsung sesuai nominal.
+            $canMoveToRefunded = OrderStatus::tryFrom($order->status)
+                ?->canTransitionTo(OrderStatus::DanaDikembalikan->value) ?? false;
+
+            if ($fullyRefunded && $canMoveToRefunded) {
+                app(OrderStatusService::class)->changeStatus(
+                    $order,
+                    OrderStatus::DanaDikembalikan->value,
+                    'admin',
+                    $reason
+                );
+            } else {
+                app(UserTierService::class)->uncount($order, $fullyRefunded ? null : $amountTotal);
+            }
+
             return $refund;
         });
     }
@@ -183,12 +202,21 @@ class RefundService
                 'completed_at' => now(),
             ]);
 
-            app(OrderStatusService::class)->changeStatus(
-                $order,
-                OrderStatus::DanaDikembalikan->value,
-                'admin',
-                $reason
-            );
+            // Order yang sudah Selesai bersifat terminal: statusnya tidak bisa pindah ke
+            // Dana Dikembalikan, tetapi nilai order tetap harus dilepas dari tier.
+            $canMoveToRefunded = OrderStatus::tryFrom($order->status)
+                ?->canTransitionTo(OrderStatus::DanaDikembalikan->value) ?? false;
+
+            if ($canMoveToRefunded) {
+                app(OrderStatusService::class)->changeStatus(
+                    $order,
+                    OrderStatus::DanaDikembalikan->value,
+                    'admin',
+                    $reason
+                );
+            } else {
+                app(UserTierService::class)->uncount($order, $full ? null : $amount);
+            }
 
             $this->notifications->notify(
                 $order->user,

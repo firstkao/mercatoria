@@ -42,22 +42,25 @@ class Refund extends Model
         ];
     }
 
+    /** @return BelongsTo<Order, $this> */
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
     }
 
-    /** Rincian refund per baris item (refund berbasis qty). */
+    /** Rincian refund per baris item (refund berbasis qty). @return HasMany<RefundItem, $this> */
     public function items(): HasMany
     {
         return $this->hasMany(RefundItem::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function requestedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'requested_by');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function handledBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'handled_by');

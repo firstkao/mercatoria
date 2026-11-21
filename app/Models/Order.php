@@ -108,31 +108,37 @@ class Order extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<OrderItem, $this> */
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
     }
 
+    /** @return BelongsTo<UserVoucher, $this> */
     public function userVoucher(): BelongsTo
     {
         return $this->belongsTo(UserVoucher::class);
     }
 
+    /** @return HasMany<CoinTransaction, $this> */
     public function coinTransactions(): HasMany
     {
         return $this->hasMany(CoinTransaction::class);
     }
 
+    /** @return HasMany<Payment, $this> */
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
     }
 
+    /** @return HasMany<Refund, $this> */
     public function refunds(): HasMany
     {
         return $this->hasMany(Refund::class);

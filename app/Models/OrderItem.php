@@ -37,16 +37,19 @@ class OrderItem extends Model
         return max(0, (int) $this->qty - (int) $this->refunded_qty);
     }
 
+    /** @return BelongsTo<Order, $this> */
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
     }
 
+    /** @return BelongsTo<Product, $this> */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
     }
 
+    /** @return BelongsTo<ProductVariant, $this> */
     public function variant(): BelongsTo
     {
         return $this->belongsTo(ProductVariant::class, 'variant_id');
@@ -62,6 +65,7 @@ class OrderItem extends Model
         return $this->belongsTo(SplitBoxBatchSlot::class);
     }
 
+    /** @return HasOne<OrderItemSnapshot, $this> */
     public function snapshot(): HasOne
     {
         return $this->hasOne(OrderItemSnapshot::class);

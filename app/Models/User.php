@@ -60,7 +60,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected static function booted(): void
     {
         static::creating(function (User $user): void {
-            if ($user->referral_code === null || $user->referral_code === '') {
+            if (blank($user->referral_code)) {
                 $user->referral_code = generate_referral_code();
             }
         });
@@ -122,6 +122,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(Crush::class);
     }
 
+    /** @return HasOne<Customer, $this> */
     public function customer(): HasOne
     {
         return $this->hasOne(Customer::class);
@@ -137,6 +138,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(User::class, 'referred_by');
     }
 
+    /** @return HasMany<Order, $this> */
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
