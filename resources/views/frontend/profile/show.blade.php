@@ -110,7 +110,11 @@
                                     <p class="ac-row-s">Menunggu Pelunasan & CO Marketplace</p>
                                 @endif
                             </div>
-                            <a href="{{ route('orders.show', $order->no_order) }}" class="ac-btn is-sm">Lihat</a>
+                            @if (in_array($order->status, ['menunggu_pembayaran', 'menunggu_denda'], true))
+                                <a href="{{ route('orders.pay', $order->no_order) }}" class="ac-btn is-sm">Bayar</a>
+                            @else
+                                <a href="{{ route('orders.show', $order->no_order) }}" class="ac-btn is-sm">Lihat</a>
+                            @endif
                         </div>
                     @endforeach
                 </div>
@@ -131,7 +135,11 @@
                     </div>
                     <div class="ac-row-end">
                         <x-order-status-badge :status="$order->status" />
-                        <a href="{{ route('orders.show', $order->no_order) }}" class="ac-link">Lihat</a>
+                        @if (in_array($order->status, ['menunggu_pembayaran', 'menunggu_denda'], true))
+                            <a href="{{ route('orders.pay', $order->no_order) }}" class="ac-link">Bayar</a>
+                        @else
+                            <a href="{{ route('orders.show', $order->no_order) }}" class="ac-link">Lihat</a>
+                        @endif
                     </div>
                 </div>
                 @if ($loop->last)</div>@endif

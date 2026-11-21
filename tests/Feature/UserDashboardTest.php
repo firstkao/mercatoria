@@ -59,6 +59,31 @@ test('tagihan menunggu pelunasan menampilkan timer tanpa tombol lunas', function
         ->not->toContain('Lunasi & Ambil');
 });
 
+test('tagihan menunggu pembayaran mengarah ke halaman bayar', function () {
+    $user = User::factory()->create();
+    [$user, $order] = placeTestOrder($user);
+    $order->update(['status' => 'menunggu_pembayaran']);
+
+    $html = $this->actingAs($user)->get('/dashboard')->getContent();
+
+    expect($html)->toContain(route('orders.pay', $order->no_order))
+        ->and($html)->toContain('>Bayar</a>');
+});
+
+test('tagihan menunggu pelunasan tetap mengarah ke detail order', function () {
+    $user = User::factory()->create();
+    [$user, $order] = placeTestOrder($user);
+    $order->update([
+        'status' => 'menunggu_pelunasan_pengambilan',
+        'pickup_deadline_at' => now()->addDays(3),
+    ]);
+
+    $html = $this->actingAs($user)->get('/dashboard')->getContent();
+
+    expect($html)->toContain(route('orders.show', $order->no_order))
+        ->and($html)->not->toContain(route('orders.pay', $order->no_order));
+});
+
 test('profile redirect ke dashboard', function () {
     $user = User::factory()->create();
 
