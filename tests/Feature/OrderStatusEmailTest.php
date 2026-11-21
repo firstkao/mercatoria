@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\EmailTemplate;
 use App\Models\User;
 use App\Notifications\OrderStatusChangedNotification;
 use App\Notifications\PaymentRejectedNotification;
@@ -18,6 +19,36 @@ function mailBody(object $mail): string
 beforeEach(function () {
     // Notifikasi memakai template DB, jadi template harus benar-benar ter-seed.
     $this->seed(EmailTemplateSeeder::class);
+});
+
+test('migrasi menambahkan {{link}} ke body template order', function () {
+    EmailTemplate::whereIn('code', ['order_status_changed', 'payment_rejected'])->delete();
+
+    EmailTemplate::create([
+        'code' => 'order_status_changed',
+        'subject' => 'Status Pesanan {{no_order}} Berubah',
+        'body' => 'Halo {{nama_user}}, status pesanan {{no_order}} kini {{status}}.',
+        'is_active' => true,
+    ]);
+    EmailTemplate::create([
+        'code' => 'payment_rejected',
+        'subject' => 'Pembayaran {{no_order}} Ditolak',
+        'body' => 'Halo {{nama_user}}, bukti pembayaran {{no_order}} ditolak. Silakan unggah ulang.',
+        'is_active' => true,
+    ]);
+
+    $migration = require database_path('migrations/2026_11_21_171500_add_link_to_order_email_templates.php');
+    $migration->up();
+
+    expect(EmailTemplate::where('code', 'order_status_changed')->value('body'))->toContain('Lihat: {{link}}')
+        ->and(EmailTemplate::where('code', 'payment_rejected')->value('body'))->toContain('Lihat: {{link}}')
+        // Template lain tidak boleh ikut tersentuh.
+        ->and(EmailTemplate::where('code', 'order_completed')->value('body'))->not->toContain('{{link}}');
+
+    $migration->down();
+
+    expect(EmailTemplate::where('code', 'order_status_changed')->value('body'))->not->toContain('{{link}}')
+        ->and(EmailTemplate::where('code', 'payment_rejected')->value('body'))->not->toContain('{{link}}');
 });
 
 test('order expired mengirim email order_status_changed ke customer', function () {
