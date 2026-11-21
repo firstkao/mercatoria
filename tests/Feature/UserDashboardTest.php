@@ -84,6 +84,20 @@ test('tagihan menunggu pelunasan tetap mengarah ke detail order', function () {
         ->and($html)->not->toContain(route('orders.pay', $order->no_order));
 });
 
+test('order pembayaran gagal tidak muncul di section tagihan menunggu', function () {
+    $user = User::factory()->create();
+    [$user, $order] = placeTestOrder($user);
+    $order->update(['status' => 'pembayaran_gagal']);
+
+    $html = $this->actingAs($user)->get('/dashboard')->getContent();
+
+    // Section tagihan kosong, tetapi order tetap terlihat di daftar pesanan.
+    expect($html)->toContain('Tagihan Menunggu (0)')
+        ->toContain('Tidak ada tagihan menunggu.')
+        ->toContain($order->no_order)
+        ->not->toContain(route('orders.pay', $order->no_order));
+});
+
 test('profile redirect ke dashboard', function () {
     $user = User::factory()->create();
 
