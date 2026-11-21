@@ -31,7 +31,7 @@ test('order ditahan dengan bukti pending tidak ikut hangus saat lewat 24 jam per
 
     $this->artisan('orders:expire-unpaid')->assertSuccessful();
 
-    // Menunggu verifikasi admin â€” belum dianggap gagal
+    // Menunggu verifikasi admin — belum dianggap gagal
     expect($order->fresh()->status)->toBe('ditahan');
 });
 
