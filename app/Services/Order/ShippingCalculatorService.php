@@ -183,7 +183,7 @@ class ShippingCalculatorService
         // ═══ Skema FP (Full Payment) ═══
         if ($scheme !== 'dp') {
             $feeCo = (float) ($platform === 'shopee'
-                ? setting('fee_shopee_fp', 109)
+                ? setting('fee_shopee_fp', 2000)
                 : setting('fee_toco_fp', 1));
 
             return [

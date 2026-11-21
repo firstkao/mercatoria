@@ -114,12 +114,12 @@ test('fee qris juga berlaku untuk dp di atas threshold', function () {
         ->and($result['tagihan_web'])->toEqual(600180.0);
 });
 
-test('fee marketplace fp toco rp 1 dan shopee rp 109', function () {
+test('fee marketplace fp toco rp 1 dan shopee rp 2000', function () {
     $toco = checkoutService()->calculateCheckoutTotal([['final_price_bersih' => 100000, 'qty' => 1]], 0, 'fp', 'toco', 'bca');
     $shopee = checkoutService()->calculateCheckoutTotal([['final_price_bersih' => 100000, 'qty' => 1]], 0, 'fp', 'shopee', 'bca');
 
     expect($toco['fee_co_marketplace'])->toEqual(1)
-        ->and($shopee['fee_co_marketplace'])->toEqual(109);
+        ->and($shopee['fee_co_marketplace'])->toEqual(2000);
 });
 
 test('qty berlipat dihitung benar di subtotal', function () {

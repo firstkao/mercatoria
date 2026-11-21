@@ -14,7 +14,7 @@ test('settings seeder mengisi default sesuai prd section 23', function () {
         'default_weight_gram' => '0',
         'fee_toco_fp' => '1',
         'fee_toco_dp' => '0',
-        'fee_shopee_fp' => '109',
+        'fee_shopee_fp' => '2000',
         'fee_shopee_dp' => '25',
         'fee_qris_percent' => '0.03',
         'qris_threshold' => '500000',

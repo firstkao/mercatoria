@@ -378,7 +378,7 @@
                     qrisThreshold: @json((float) setting('qris_threshold', 500000)),
                     qrisRate: @json((float) setting('fee_qris_percent', 0.03)) / 100,
                     dpPercent: @json((float) setting('dp_minimum_percent', 50)) / 100,
-                    feeShopeeFp: @json((float) setting('fee_shopee_fp', 109)),
+                    feeShopeeFp: @json((float) setting('fee_shopee_fp', 2000)),
                     feeTocoFp: @json((float) setting('fee_toco_fp', 1)),
                     feeShopeeDp: @json((float) setting('fee_shopee_dp', 25)) / 100,
                     feeTocoDp: @json((float) setting('fee_toco_dp', 0)),

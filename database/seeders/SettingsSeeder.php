@@ -22,7 +22,7 @@ class SettingsSeeder extends Seeder
         ['key' => 'price_rounding', 'value' => '5000', 'type' => 'int', 'group' => 'pricing', 'description' => 'Pembulatan harga ke kelipatan (hanya di harga item/varian).'],
         ['key' => 'fee_toco_fp', 'value' => '1', 'type' => 'int', 'group' => 'pricing', 'description' => 'Fee Toco Full Payment (IDR).'],
         ['key' => 'fee_toco_dp', 'value' => '0', 'type' => 'int', 'group' => 'pricing', 'description' => 'Fee Toco Down Payment (IDR).'],
-        ['key' => 'fee_shopee_fp', 'value' => '109', 'type' => 'int', 'group' => 'pricing', 'description' => 'Fee Shopee Full Payment (IDR).'],
+        ['key' => 'fee_shopee_fp', 'value' => '2000', 'type' => 'int', 'group' => 'pricing', 'description' => 'Fee Shopee Full Payment (IDR).'],
         ['key' => 'fee_shopee_dp', 'value' => '25', 'type' => 'int', 'group' => 'pricing', 'description' => 'Fee Shopee Down Payment (persen pelunasan).'],
         ['key' => 'fee_qris_percent', 'value' => '0.03', 'type' => 'string', 'group' => 'pricing', 'description' => 'Fee QRIS (persen).'],
         ['key' => 'qris_threshold', 'value' => '500000', 'type' => 'int', 'group' => 'pricing', 'description' => 'Threshold QRIS (IDR); di bawah ini tanpa fee.'],

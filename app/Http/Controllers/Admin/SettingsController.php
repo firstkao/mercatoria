@@ -285,7 +285,7 @@ class SettingsController extends Controller
             ['key' => 'default_weight_gram',         'group' => 'pricing',  'type' => 'string', 'value' => '0',         'description' => 'Default berat produk gram'],
             ['key' => 'fee_toco_fp',                 'group' => 'pricing',  'type' => 'string', 'value' => '1',         'description' => 'Fee Toco FP'],
             ['key' => 'fee_toco_dp',                 'group' => 'pricing',  'type' => 'string', 'value' => '0',         'description' => 'Fee Toco DP'],
-            ['key' => 'fee_shopee_fp',               'group' => 'pricing',  'type' => 'string', 'value' => '109',       'description' => 'Fee Shopee FP'],
+            ['key' => 'fee_shopee_fp',               'group' => 'pricing',  'type' => 'string', 'value' => '2000',      'description' => 'Fee Shopee FP'],
             ['key' => 'fee_shopee_dp',               'group' => 'pricing',  'type' => 'string', 'value' => '25',        'description' => 'Fee Shopee DP persen'],
             ['key' => 'fee_qris_percent',            'group' => 'pricing',  'type' => 'string', 'value' => '0.03',      'description' => 'Fee QRIS persen'],
             ['key' => 'qris_threshold',              'group' => 'pricing',  'type' => 'string', 'value' => '500000',    'description' => 'Threshold QRIS'],

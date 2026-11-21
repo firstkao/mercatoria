@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Cache;
  * Fallback JS dan PHP harus sama. Kalau berbeda, halaman checkout menagih angka
  * lain daripada yang dihitung server ketika baris setting belum ada.
  */
-test('checkout memakai fee shopee 109 saat setting belum ada di DB', function () {
+test('checkout memakai fee shopee 2000 saat setting belum ada di DB', function () {
     expect(Setting::where('key', 'fee_shopee_fp')->exists())->toBeFalse();
 
     Cache::forget('app_settings_all');
@@ -26,7 +26,7 @@ test('checkout memakai fee shopee 109 saat setting belum ada di DB', function ()
         ->assertOk()
         ->getContent();
 
-    expect($html)->toContain('feeShopeeFp: 109');
+    expect($html)->toContain('feeShopeeFp: 2000');
 });
 
 test('checkout memakai nilai setting saat baris tersedia', function () {
