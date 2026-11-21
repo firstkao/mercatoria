@@ -49,6 +49,15 @@ test('setiap VALID_KEYS punya field di form settings kecuali yang tercatat', fun
     ));
 
     expect($missing)->toBe(SETTINGS_KEYS_WITHOUT_FIELD);
+
+    // Dua input dengan name sama saling menimpa tanpa error (kelas bug
+    // notif_admin_bukti_bayar), jadi "ada" saja tidak cukup.
+    $duplicated = array_values(array_filter(
+        $keys,
+        fn (string $key): bool => substr_count($html, 'name="settings['.$key.']"') !== 1
+    ));
+
+    expect($duplicated)->toBe([]);
 });
 
 test('toggle notif admin bukti bayar mengikuti nilai tersimpan', function () {

@@ -77,3 +77,29 @@ test('key yang row-nya belum ada tetap tampil dengan default seeder', function (
     expect(settingInputTag(roundTripHtml($this, $admin), 'bell_polling_seconds'))
         ->toContain('value="60"');
 });
+
+test('voucher birthday boleh 0 dan tidak diganti default', function () {
+    $this->seed(SettingsSeeder::class);
+
+    $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+    roundTripHtml($this, $admin);
+
+    // Rp0 = matikan voucher; backend sengaja mengizinkannya (rules min:0).
+    foreach (['voucher_birthday_nominal', 'voucher_birthday_min_belanja'] as $key) {
+        $this->actingAs($admin)
+            ->post(route('office.settings.update'), ['settings' => [$key => '0']])
+            ->assertRedirect(route('office.settings.index'))
+            ->assertSessionHasNoErrors();
+
+        $setting = Setting::where('key', $key)->first();
+
+        expect($setting->value)->toBe('0')
+            ->and($setting->group)->toBe('coin');
+
+        $html = roundTripHtml($this, $admin);
+
+        expect(settingInputTag($html, $key))->toContain('value="0"')
+            ->and(substr_count($html, 'name="settings['.$key.']"'))->toBe(1);
+    }
+});
