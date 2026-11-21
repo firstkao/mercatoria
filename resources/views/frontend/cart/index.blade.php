@@ -95,9 +95,6 @@
         .cart-tr.is-ship p.is-link a { color: #26222f; }
         .cart-tr.is-ship p.is-link a:hover { color: #02a1ea; }
         .cart-tr.is-all { padding: 11px 0; }
-        .cart-go { display: block; width: 100%; height: 64px; margin-top: 8px; border: 0; border-radius: 8px; background: #26222f; color: #fff; cursor: pointer;
-                   font: 500 18px/64px 'Roboto', system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; text-align: center; }
-        .cart-go:hover { background: #3f3a4a; }
 
         @media (max-width: 900px) {
             .cart-box { padding: 28px 18px 48px; }
@@ -180,19 +177,19 @@
                                             <div class="cart-qty is-static">{{ $item->qty }}</div>
                                         @else
                                             <div class="cart-qty">
-                                                <button type="button" data-step="-1" aria-label="Kurangi">-</button>
+                                                <x-button variant="ghost" type="button" data-step="-1" aria-label="Kurangi">-</x-button>
                                                 <input type="number" name="qty" value="{{ $item->qty }}" min="1" max="999"
                                                        form="qty-form-{{ $item->id }}" data-qty-input>
-                                                <button type="button" data-step="1" aria-label="Tambah">+</button>
+                                                <x-button variant="ghost" type="button" data-step="1" aria-label="Tambah">+</x-button>
                                             </div>
                                         @endif
                                     </td>
                                     <td>
                                         <div class="cart-sub">
                                             <span data-row-sub>{{ format_rp($price * $item->qty) }}</span>
-                                            <button type="submit" form="delete-form-{{ $item->id }}" class="cart-x" aria-label="Hapus {{ $item->product->name }}" title="Hapus">
+                                            <x-button variant="danger" type="submit" form="delete-form-{{ $item->id }}" class="cart-x" aria-label="Hapus {{ $item->product->name }}" title="Hapus">
                                                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="m7 7 6 6m0-6-6 6"/></svg>
-                                            </button>
+                                            </x-button>
                                         </div>
                                     </td>
                                 </tr>
@@ -217,7 +214,7 @@
                                     <p class="is-link"><a href="{{ route('profile.edit') }}">Ubah alamat</a></p>
                                 </div>
                             </div>
-                            <button type="submit" form="checkout-form" class="cart-go">Lanjutkan ke checkout</button>
+                            <x-button variant="primary" type="submit" form="checkout-form" class="w-full">Lanjutkan ke checkout</x-button>
                         </div>
                     </div>
                 </div>

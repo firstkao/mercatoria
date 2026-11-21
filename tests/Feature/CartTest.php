@@ -115,3 +115,29 @@ test('checkout ditolak bila stok item di keranjang berubah jadi kosong', functio
 
     expect($user->orders()->count())->toBe(0);
 });
+
+test('tombol cart memakai komponen x-button', function () {
+    $user = User::factory()->create();
+
+    foreach ([1, 2] as $ignored) {
+        Cart::factory()->create([
+            'user_id' => $user->id,
+            'product_id' => productFinal255()->id,
+            'qty' => 1,
+        ]);
+    }
+
+    $html = $this->actingAs($user)->get('/cart')->getContent();
+
+    // Checkout: x-button primary (bg-ink) tetap submit ke form checkout.
+    expect($html)->toMatch('/class="[^"]*bg-ink[^"]*"[^>]*>\s*Lanjutkan ke checkout/')
+        ->and($html)->toContain('form="checkout-form"')
+        // Hapus item: x-button danger, class cart-x dipertahankan untuk ikon 20px.
+        ->and($html)->toMatch('/class="[^"]*bg-danger[^"]*cart-x[^"]*"[^>]*aria-label="Hapus/')
+        ->and(substr_count($html, 'aria-label="Hapus'))->toBe(2)
+        // Stepper qty tetap membawa data-step yang dibaca JS.
+        ->and($html)->toContain('data-step="-1"')
+        ->and($html)->toContain('data-step="1"')
+        // Class lama tombol checkout sudah tidak dipakai.
+        ->and($html)->not->toContain('cart-go');
+});
