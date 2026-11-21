@@ -308,6 +308,40 @@ Urutan ini saya susun berdasarkan risiko uang dan risiko hukum, bukan berdasarka
 5. **Sinkronkan dokumen, sekarang dengan daftar yang jelas.** Perbarui PRD mengikuti `doc/DEVIASI-PRD.md` (A1–A4 dan D1–D5), tambahkan komentar satuan pada kolom `discount_amount` yang berbeda Rupiah/RMB, lalu redaksi PII di `doc/kodingan/`. Tanpa ini, setiap AI atau developer baru akan membaca PRD dan "memperbaiki" kode yang sebenarnya sudah sengaja dibuat begitu.
 6. **Lengkapi Split Box otomatis (§49.10)** — auto-open kloter dan `split_role` di snapshot. Ini fitur, bukan perbaikan; nilainya tinggi tapi tidak mendesak selama admin masih bisa membuka kloter manual.
 
+## Status Pekerjaan
+
+Diperbarui 21 Nov 2026. Satu baris per pekerjaan supaya tidak ada yang terlewat.
+Status: **DONE** · **IN PROGRESS** · **BACKLOG** · **BLOCKED**.
+
+| Item | Status | Commit/Bukti | Tanggal | Catatan |
+|---|---|---|---|---|
+| Auth 12/12 | DONE | `c40189a` | 21 Nov 2026 | Angka 12/12 berasal dari checklist audit, bukan dihitung ulang di sini. `c40189a` commit terakhir batch auth; 70 test auth/registrasi/reset/2FA ikut suite hijau. |
+| Timeline order | DONE | `resources/views/components/order-timeline-row.blade.php` | 13 Nov 2026 | Temuan audit lama yang sudah basi: komponen riwayat status memang sudah ada dan dipakai `frontend/order/show.blade.php`. |
+| Payment double-submit | DONE | `993a5f4` | 21 Nov 2026 | Kunci submit ganda bukti bayar denda + spinner. Sisa risiko true-concurrent ada di "Catatan sebelum production" #5. |
+| Order number global MER-{4+ digit} | DONE | `9ece890` (`a6b6535`, `a6a8596`) | 21 Nov 2026 | Counter table + seeder idempoten + factory; format dikunci test. |
+| UI cart migrasi x-button | DONE | `594882b` | 21 Nov 2026 | 3 titik tombol. CSS `.cart-go` dihapus (mati), `.cart-x` dipertahankan karena dipakai admin. JS tidak disentuh. |
+| Order expiry + bell setting | DONE | `d2efca6`, `9878219` | 21 Nov 2026 | Bell baca `payment_deadline_hours` dari setting (bukan angka mati), dikunci test drift 48 jam. |
+| Email notification expire + reject | DONE | `f2d6285`, `40a9abb`, `4f2428f` | 21 Nov 2026 | Dua send-site eksplisit; `{{link}}` masuk lewat migration data; `payment_rejected` di-skip kalau order sudah `pembayaran_gagal`. |
+| GameSeeder escape apostrof | DONE | `f23b67d` | 21 Nov 2026 | `db:seed --class=GameSeeder` hijau, row tersimpan `Mr Love: Queen's Choice`. |
+| Settings restore kurs + IP Terban casing | DONE | `673ece0` | 21 Nov 2026 | Regresi dari `928eb77`: info "Kurs terakhir diubah" hilang padahal controller masih mengirim `$rateLastChange`. |
+| Settings toggle notif_admin_bukti_bayar + coverage | DONE | `1203f04`, `f80e8bb` | 21 Nov 2026 | Sekalian menutup bug input ganda: key ini dan `pause_customer_emails` dirender dua kali (kontrol khusus + loop generik). |
+| UI 4 komponen dasar (button/card/input/alert) | DONE | `a3c9fc2`, `f120a19` | 21 Nov 2026 | Card punya fallback atribut `header`/`footer` karena workaround #61992. |
+| Doc OPS-DEPLOY ACL OneDrive | DONE | `e7555c0` | 21 Nov 2026 | Mencatat risiko delete-pending + commit race, dan koreksi 30 image fail = environment. |
+| UI admin audit (Gate 1) | IN PROGRESS | — | 21 Nov 2026 | Dikerjakan agent lain, read-only, belum ada commit. |
+| B2b–B2g migrasi halaman frontend lain ke x-button/x-card | BACKLOG | `a3c9fc2` (komponen siap) | — | Cart sudah selesai (`594882b`). Sisanya: checkout, pay, orders, product, catalog. |
+| B3–B6 (style inline, halaman sukses, copy, sisa UI) | BACKLOG | — | — | Detail per butir ada di section "Backlog UI — belum dikerjakan (B2–B6)" di bawah. Tidak diduplikasi di sini. |
+| `SplitBoxService.php:206` `orderBy('id')` | BACKLOG | — | — | Detail di "Backlog teknis" butir 1 di bawah. Kandidat deadlock, konsisten dengan tiga query yang sudah diperbaiki di `e53e11d`. |
+| Laravel #61992 named slot | BLOCKED | PR #61992 (closed, tidak di-merge) | — | Menunggu upstream. Workaround atribut dipakai; detail di "Backlog teknis" butir 2. |
+| GA4 events 10 minimum | BACKLOG | `resources/views/components/ga4.blade.php` | — | Snippet GA4 sudah dipasang; daftar 10 event minimum belum diimplementasikan. |
+| 26 mojibake di `tests/` + 1 komentar migration | BACKLOG | "Catatan sebelum production" butir 8 | — | Non-production, non-user-facing. Wajib dibersihkan sebelum rilis. |
+| ACL OneDrive (`DENY(DC)`) | BACKLOG | `doc/OPS-DEPLOY.md` | — | Keputusan user: bersihkan ACL atau pindahkan repo keluar OneDrive. Agent tidak boleh mengubah ACL sendiri. |
+| `template_code` di `email_logs` konsisten | BACKLOG | "Catatan sebelum production" butir 12 | — | Jalur `sent` mencatat nama kelas, jalur suppressed mencatat kode template. |
+| Listener generik `OrderStatusChanged` | BACKLOG | "Catatan sebelum production" butir 11 | — | Kalau dibuat, transisi `ditahan` ke `menunggu_pembayaran` wajib di-skip supaya tidak dobel dengan `payment_rejected`. |
+| Varian 0 gram | BLOCKED | — | — | Menunggu hasil query `SELECT` dari user; belum bisa diputuskan tanpa data. |
+| Verifikasi cron schedule | BLOCKED | — | — | Menunggu output `schedule:list` dari user. |
+
+Catatan tumpang tindih: baris BACKLOG yang detailnya sudah ditulis di section lain hanya menunjuk ke section itu, tidak menyalin isinya — supaya satu sumber kebenaran dan tidak ada dua versi yang bisa menyimpang. Section "Backlog teknis" dan "Backlog UI" di bawah tetap utuh, tidak diubah.
+
 ## Backlog teknis (tercatat, belum diperbaiki)
 
 1. **`SplitBoxService.php:206` — `allocateFifo()` masih lock tanpa urutan.** Tiga query ber-lock lain sudah diberi `orderBy('id')` pada 21 Nov 2026 (`:96-99`, `:141-144`, `:178`), tetapi `SplitBoxBatchSlot::...->lockForUpdate()` di `allocateFifo()` belum. Kandidat deadlock yang konsisten dengan yang sudah diperbaiki. Perlu ditambah `->orderBy('id')` sebelum `lockForUpdate()` saat ada jendela untuk menyentuh jalur FIFO.
