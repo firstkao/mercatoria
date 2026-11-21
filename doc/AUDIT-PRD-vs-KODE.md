@@ -264,18 +264,17 @@ Diparkir sampai ada instruksi eksplisit. Jangan dikerjakan sekarang.
 - **B5 copy:** satu format harga (`Rp1.000`), "Full Payment" → "Bayar Penuh", "Down Payment" → "DP", judul checkout/pay disatukan.
 - **B6 sisa SEDANG/RENDAH:** breadcrumb, nav active cart/orders, modal/confirm, lebar pay 640px, font Roboto vs layout, skala tipografi, cancel order, empty class seragam, layout login, nama route `catalog.game` + dead method `CatalogController@game`.
 
-## Checklist Agent 2 — order number (belum commit)
+## Checklist Agent 2 — order number (SELESAI)
 
-WIP `app/Helpers/helpers.php` mengubah `generate_order_number()` menjadi `MER-{counter}`; test/format lama masih `MER-{4 huruf}-{4 digit}`. Sebelum commit Agent 2, update:
+Selesai dan ter-commit. Format final `MER-{4+ digit}` global monoton via tabel `order_sequences`; format lama `MER-XXXX-NNNN` tetap valid.
 
-- `tests/Feature/PlaceOrderTest.php:20`
-- `tests/Feature/InvoiceTest.php:20`
-- `tests/Feature/Uat/DocComplianceRegressionTest.php:200-201`
-- `tests/Feature/Uat/CatalogOrderUatTest.php:97`
-- `tests/Feature/InvoiceNumberTest.php:9`, `:26-27`, `:46` (format `INV-MER-…`)
-- `database/factories/OrderFactory.php:18`
+- **`a6a8596` `feat(order)`** — generator global + tabel counter + `OrderSequenceSeeder` idempoten (regex dua format, `insertOrIgnore`, guard tidak menurunkan counter).
+- **`a6b6535` `test(order)`** — 6 assertion format diperbarui: `PlaceOrderTest.php:20`, `InvoiceTest.php:20`, `InvoiceNumberTest.php:9` + `:46` (`INV-MER-…`), `Uat/CatalogOrderUatTest.php:97`, `Uat/DocComplianceRegressionTest.php:200-202`.
+- **`9ece890` `chore(order)`** — `OrderFactory.php:18` ke format `MER-9xxx` (hindari tabrakan dengan counter) + `AMANDEMEN-v1.md:163` + catatan dua format invoice & utang gaya Pint di dokumen ini.
 
-Tanpa ini, commit Agent 2 membuat `PlaceOrderTest` merah — terbukti: `Failed asserting that 'MER-0001' matches PCRE pattern "/^MER-[A-Z]{4}-\d{4}$/"`.
+`InvoiceNumberTest.php:26-27` **sengaja tidak diubah** — itu uji koeksistensi format lama (`MER-AAAA-0001` / `MER-BBBB-0001` → `INV-MER-AAAA-0001`), bukan format produksi baru.
+
+Full suite setelah semua commit: **30 gagal (env lokal, jalur gambar, 10 grup), 1 skipped (test row lock MySQL-only), 1017 lulus**; nol kegagalan regex format nomor order.
 
 ## Belum bisa dipastikan
 
