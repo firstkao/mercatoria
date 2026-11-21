@@ -48,16 +48,6 @@ test('setiap VALID_KEYS punya field di form settings kecuali yang tercatat', fun
         fn (string $key): bool => ! str_contains($html, 'settings['.$key.']')
     ));
 
-    if ($missing === []) {
-        dump('DIAG keys='.count($keys), 'DIAG html_len='.strlen($html),
-            'DIAG occurrences='.substr_count($html, 'settings['),
-            'DIAG groups='.Setting::query()->selectRaw('`group`, count(*) as c')->groupBy('group')->pluck('c', 'group')->toJson(),
-            'DIAG rows='.Setting::query()->count(),
-            'DIAG notif_group='.var_export(Setting::where('key', 'notif_admin_bukti_bayar')->value('group'), true),
-            'DIAG turnstile_group='.var_export(Setting::where('key', 'turnstile_required')->value('group'), true),
-        );
-    }
-
     expect($missing)->toBe(SETTINGS_KEYS_WITHOUT_FIELD);
 });
 
