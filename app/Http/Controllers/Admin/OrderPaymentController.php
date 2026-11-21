@@ -91,9 +91,13 @@ class OrderPaymentController extends Controller
             ['status' => Payment::STATUS_PENDING], ['status' => Payment::STATUS_REJECTED],
             'Tolak bukti bayar');
 
-        // Customer perlu tahu buktinya ditolak beserta alasannya. Dikirim juga saat
-        // order sudah gagal (status tidak berpindah) karena buktinya tetap ditolak.
-        Notification::send($order->user, new PaymentRejectedNotification($order, $data['reason']));
+        // Customer perlu tahu buktinya ditolak beserta alasannya. Order yang sudah
+        // pembayaran_gagal dilewati: jalur expire sudah mengirim email
+        // order_status_changed untuk order itu, jadi mengirim lagi berarti dua email
+        // untuk satu order. Cukup dicatat di AdminLog.
+        if (! $orderAlreadyFailed) {
+            Notification::send($order->user, new PaymentRejectedNotification($order, $data['reason']));
+        }
 
         return redirect()->route('office.orders.show', $order->no_order);
     }

@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\EmailLog;
+use App\Models\Payment;
 use App\Models\Setting;
+use App\Models\User;
 use App\Notifications\OrderStatusChangedNotification;
 use App\Notifications\PaymentRejectedNotification;
 use Illuminate\Http\UploadedFile;
@@ -11,7 +13,7 @@ use Illuminate\Support\Facades\Notification;
 test('status lain tidak mengirim email order_status_changed', function () {
     Notification::fake();
 
-    $user = \App\Models\User::factory()->create();
+    $user = User::factory()->create();
     [$user, $order] = placeTestOrder($user);
 
     // Bukti diunggah -> status berpindah ke ditahan, bukan lewat tenggat.
@@ -25,6 +27,32 @@ test('status lain tidak mengirim email order_status_changed', function () {
 
     Notification::assertNotSentTo($user, OrderStatusChangedNotification::class);
     Notification::assertNotSentTo($user, PaymentRejectedNotification::class);
+});
+
+test('reject bukti pada order yang sudah pembayaran_gagal tidak mengirim email', function () {
+    Notification::fake();
+
+    $user = User::factory()->create();
+    [$user, $order] = placeTestOrder($user);
+
+    // Order sudah gagal lewat jalur expire: email order_status_changed sudah terkirim
+    // di sana. Menolak bukti lama tidak boleh menambah email kedua.
+    $order->update(['status' => 'pembayaran_gagal']);
+
+    $payment = Payment::factory()->create([
+        'order_id' => $order->id,
+        'status' => Payment::STATUS_PENDING,
+    ]);
+
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->post(route('office.payments.reject', [$order->no_order, $payment->id]), [
+        'reason' => 'Bukti kedaluwarsa',
+    ]);
+
+    expect($payment->fresh()->status)->toBe(Payment::STATUS_REJECTED);
+
+    Notification::assertNothingSent();
 });
 
 test('kill-switch pause_customer_emails menghentikan email expire', function () {
