@@ -84,10 +84,24 @@ class OrderStatusService
             $this->recordStatus($order, $toValue, null, $note, $actor);
 
             // PRD 43: perubahan status order → bell ke detail order.
+            // Pembayaran gagal diberi alasan eksplisit: customer perlu tahu pesanannya
+            // batal karena tenggat, bukan sekadar label status. Angka 24 jam ditulis
+            // tetap (bukan dari setting) supaya pesan tidak berubah makna bila admin
+            // mengubah konfigurasi tenggat.
+            $bellTitle = 'Status pesanan '.$order->no_order.' kini '.ucwords(str_replace('_', ' ', $toValue));
+
+            if ($toValue === OrderStatus::PembayaranGagal->value) {
+                $bellTitle = 'Pesanan '.$order->no_order.' dibatalkan karena bukti bayar tidak diunggah dalam 24 jam.';
+
+                if ((int) $order->coin_spent > 0 || $order->user_voucher_id) {
+                    $bellTitle .= ' Koin/voucher yang dipakai hangus.';
+                }
+            }
+
             app(UserNotificationService::class)->notify(
                 $order->user,
                 'order_status',
-                'Status pesanan '.$order->no_order.' kini '.ucwords(str_replace('_', ' ', $toValue)),
+                $bellTitle,
                 '/orders/'.$order->no_order
             );
 
