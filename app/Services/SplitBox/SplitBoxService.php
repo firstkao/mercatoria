@@ -95,6 +95,7 @@ class SplitBoxService
         return DB::transaction(function () use ($order) {
             $items = $order->items()
                 ->whereNotNull('split_box_slot_id')
+                ->orderBy('id')
                 ->lockForUpdate()
                 ->get();
 
@@ -140,6 +141,7 @@ class SplitBoxService
         DB::transaction(function () use ($order) {
             $items = $order->items()
                 ->whereNotNull('split_box_batch_slot_id')
+                ->orderBy('id')
                 ->lockForUpdate()
                 ->get();
 
@@ -175,7 +177,7 @@ class SplitBoxService
                 'status' => $orderIds->isEmpty() ? SplitBoxBatch::STATUS_CLOSED : SplitBoxBatch::STATUS_CANCELLED,
             ]);
 
-            $orders = Order::whereIn('id', $orderIds)->lockForUpdate()->get();
+            $orders = Order::whereIn('id', $orderIds)->orderBy('id')->lockForUpdate()->get();
 
             $refunds = app(RefundService::class);
             $count = 0;
