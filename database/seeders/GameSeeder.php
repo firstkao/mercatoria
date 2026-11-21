@@ -28,7 +28,7 @@ class GameSeeder extends Seeder
 	    'Light And Night',
 	    'Love And Deepspace',
 	    'Lovebrush Chronicles',
-	    'Mr Love: Queen's Choice',
+	    'Mr Love: Queen\'s Choice',
 	    'Path To Nowhere',
 	    'Punishing: Gray Raven',
             'Reverse: 1999',
