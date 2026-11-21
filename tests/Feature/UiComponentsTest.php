@@ -42,10 +42,10 @@ test('button merender 4 variant, disabled, dan type submit', function () {
 });
 
 test('card merender header, body, footer sesuai slot dan padding', function () {
-    // Slot bernama harus ditulis sesudah konten default (konstrain Blade yang
-    // didokumentasikan di komponen). Urutan render tetap header -> body -> footer.
+    // Format natural multi-baris. Teks tidak boleh menempel tepat setelah tag
+    // penutup slot (bug framework #61992), dan format ini memenuhinya.
     $html = (string) $this->blade(
-        '<x-card padding="lg">Isi Kartu<x-slot name="header">Judul Kartu</x-slot><x-slot name="footer">Kaki Kartu</x-slot></x-card>'
+        "<x-card padding=\"lg\">\n<x-slot name=\"header\">Judul Kartu</x-slot>\nIsi Kartu\n<x-slot name=\"footer\">Kaki Kartu</x-slot>\n</x-card>"
     );
 
     expect($html)->toContain('Judul Kartu')
@@ -62,6 +62,23 @@ test('card merender header, body, footer sesuai slot dan padding', function () {
         ->and($plain)->toContain('p-5')
         ->and($plain)->not->toContain('border-b')
         ->and($plain)->not->toContain('border-t');
+});
+
+test('card mendukung header dan footer lewat atribut', function () {
+    $html = (string) $this->blade('<x-card header="Kepala Atribut" footer="Kaki Atribut">Isi Atribut</x-card>');
+
+    expect($html)->toContain('Kepala Atribut')
+        ->and($html)->toContain('Isi Atribut')
+        ->and($html)->toContain('Kaki Atribut')
+        ->and($html)->not->toContain('@endslot');
+
+    // Slot menang atas atribut saat dua-duanya diisi.
+    $both = (string) $this->blade(
+        "<x-card header=\"Dari Atribut\">\nIsi Keduanya\n<x-slot name=\"header\">Dari Slot</x-slot>\n</x-card>"
+    );
+
+    expect($both)->toContain('Dari Slot')
+        ->and($both)->not->toContain('Dari Atribut');
 });
 
 test('input merender label, hint, error, dan membaca $errors otomatis', function () {
