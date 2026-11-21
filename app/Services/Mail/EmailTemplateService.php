@@ -4,6 +4,7 @@ namespace App\Services\Mail;
 
 use App\Models\EmailTemplate;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Log;
 
 class EmailTemplateService
 {
@@ -73,6 +74,14 @@ class EmailTemplateService
     public function override(string $code, array $variables, MailMessage $default): MailMessage
     {
         $rendered = $this->render($code, $variables);
+
+        // Template nonaktif/hilang tidak boleh menggagalkan pengiriman, tetapi juga
+        // tidak boleh lewat diam-diam — admin perlu bisa mendeteksi template yang mati.
+        if (! $rendered) {
+            Log::warning('Email template tidak aktif atau tidak ditemukan; memakai pesan default.', [
+                'template_code' => $code,
+            ]);
+        }
 
         $message = $rendered
             ? (new MailMessage)
