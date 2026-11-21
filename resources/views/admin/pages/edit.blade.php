@@ -22,7 +22,6 @@
         {{-- Header --}}
         <div style="margin-bottom:24px;">
             <h1 style="margin:0; font-size:24px; font-weight:700; color:#111827;">Edit: {{ $page->title }}</h1>
-            <p style="margin:4px 0 0; font-size:14px; color:#6B7280;">/{{ $page->slug }}</p>
         </div>
 
         <form method="POST" action="{{ route('office.pages.update', $page) }}" id="page-form"
