@@ -307,3 +307,9 @@ Urutan ini saya susun berdasarkan risiko uang dan risiko hukum, bukan berdasarka
 4. **Tinggal satu keputusan data yang belum diambil: batas ukuran gambar produk.** PRD 1 MB (foto) dan 2 MB (deskripsi), kode mengizinkan 6 MB. Menurut saya kode yang benar — foto dari Taobao memang besar dan mengecilkan batas hanya memindahkan pekerjaan kompresi ke admin. Kalau setuju, cukup koreksi PRD; kalau tidak, `ProductFormRequest.php:116-118` dan tesnya yang berubah.
 5. **Sinkronkan dokumen, sekarang dengan daftar yang jelas.** Perbarui PRD mengikuti `doc/DEVIASI-PRD.md` (A1–A4 dan D1–D5), tambahkan komentar satuan pada kolom `discount_amount` yang berbeda Rupiah/RMB, lalu redaksi PII di `doc/kodingan/`. Tanpa ini, setiap AI atau developer baru akan membaca PRD dan "memperbaiki" kode yang sebenarnya sudah sengaja dibuat begitu.
 6. **Lengkapi Split Box otomatis (§49.10)** — auto-open kloter dan `split_role` di snapshot. Ini fitur, bukan perbaikan; nilainya tinggi tapi tidak mendesak selama admin masih bisa membuka kloter manual.
+
+## Backlog teknis (tercatat, belum diperbaiki)
+
+1. **`SplitBoxService.php:206` — `allocateFifo()` masih lock tanpa urutan.** Tiga query ber-lock lain sudah diberi `orderBy('id')` pada 21 Nov 2026 (`:96-99`, `:141-144`, `:178`), tetapi `SplitBoxBatchSlot::...->lockForUpdate()` di `allocateFifo()` belum. Kandidat deadlock yang konsisten dengan yang sudah diperbaiki. Perlu ditambah `->orderBy('id')` sebelum `lockForUpdate()` saat ada jendela untuk menyentuh jalur FIFO.
+2. **Laravel #61992 — named slot pada komponen Blade.** Komponen `resources/views/components/card.blade.php` memakai atribut `header`/`footer` sebagai workaround, bukan named slot. Jangan ubah ke `<x-slot:header>` sampai bug upstream diperbaiki. Pantau rilis Laravel; setelah merge, workaround boleh dibongkar dan tes `UiComponentsTest` disesuaikan.
+
