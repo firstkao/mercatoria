@@ -18,11 +18,15 @@
     ];
 
     $sections = [];
+    // Key yang sudah punya kontrol khusus di panel (bukan input generik). Tanpa
+    // pengecualian ini, halaman merender dua input dengan name yang sama.
+    $dedicatedKeys = ['pause_customer_emails', 'notif_admin_bukti_bayar'];
     foreach ($tabMap as $tabName => $groupNames) {
         foreach ($groupNames as $gn) {
             if (!isset($groups[$gn])) continue;
             foreach ($groups[$gn] as $setting) {
                 if ($gn === 'coin' && str_starts_with($setting->key, 'voucher_birthday')) continue;
+                if (in_array($setting->key, $dedicatedKeys, true)) continue;
                 $sections[$tabName][] = $setting;
             }
         }
@@ -31,6 +35,7 @@
     foreach ($groups as $group => $items) {
         if (in_array($group, $mappedGroups) || $group === 'marketing') continue;
         foreach ($items as $setting) {
+            if (in_array($setting->key, $dedicatedKeys, true)) continue;
             $sections['Lainnya'][] = $setting;
         }
     }
@@ -256,6 +261,17 @@
                         </div>
                     @endforeach
                 </div>
+            </div>
+
+            <div style="background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px; padding:20px; margin-bottom:20px;">
+                <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#111827;">Notifikasi Admin</h3>
+                <label style="display:flex; align-items:flex-start; gap:12px; cursor:pointer;">
+                    <input type="checkbox" name="settings[notif_admin_bukti_bayar]" value="1" id="setting-notif_admin_bukti_bayar" @checked($sv('notif_admin_bukti_bayar') === '1') style="accent-color:#4F46E5; width:18px; height:18px; margin-top:2px;">
+                    <div>
+                        <span style="font-size:14px; font-weight:600; color:#111827;">Email admin saat bukti bayar masuk</span>
+                        <p style="margin:4px 0 0; font-size:13px; color:#6B7280;">Kirim pemberitahuan ke email admin tiap pembeli mengunggah bukti transfer.</p>
+                    </div>
+                </label>
             </div>
 
             <div style="display:flex; gap:12px;">
