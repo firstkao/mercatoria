@@ -2,8 +2,20 @@
 
 use App\Models\Order;
 use App\Models\OrderStatus;
+use App\Models\Setting;
 use App\Models\UserNotification;
 use App\Services\Order\OrderStatusService;
+use Illuminate\Support\Facades\Cache;
+
+function setPaymentDeadlineHours(int $hours): void
+{
+    Setting::updateOrCreate(
+        ['key' => 'payment_deadline_hours'],
+        ['value' => (string) $hours, 'type' => 'int', 'group' => 'pricing']
+    );
+
+    Cache::forget('app_settings_all');
+}
 
 function bellForPaymentFailed(Order $order): UserNotification
 {
@@ -15,7 +27,15 @@ function bellForPaymentFailed(Order $order): UserNotification
         ->firstOrFail();
 }
 
+// setting() menyimpan hasilnya di cache 'file' yang bertahan lintas test dalam satu
+// proses, jadi nilai yang diubah satu test harus dibersihkan sesudahnya.
+afterEach(function () {
+    Cache::forget('app_settings_all');
+});
+
 test('bell pembayaran gagal menyebut bukti bayar tidak diunggah', function () {
+    setPaymentDeadlineHours(24);
+
     [, $order] = placeTestOrder();
 
     $bell = bellForPaymentFailed($order);
@@ -25,6 +45,8 @@ test('bell pembayaran gagal menyebut bukti bayar tidak diunggah', function () {
 });
 
 test('bell pembayaran gagal menambahkan keterangan koin hangus', function () {
+    setPaymentDeadlineHours(24);
+
     [, $order] = placeTestOrder();
     $order->update(['coin_spent' => 500]);
 
@@ -35,6 +57,8 @@ test('bell pembayaran gagal menambahkan keterangan koin hangus', function () {
 });
 
 test('bell pembayaran gagal menambahkan keterangan voucher hangus', function () {
+    setPaymentDeadlineHours(24);
+
     [, $order] = placeOrderUsingVoucher();
 
     $bell = bellForPaymentFailed($order);
@@ -42,7 +66,20 @@ test('bell pembayaran gagal menambahkan keterangan voucher hangus', function () 
     expect($bell->title)->toContain('Koin/voucher yang dipakai hangus.');
 });
 
+test('bell mengikuti panjang tenggat dari setting bukan angka mati', function () {
+    setPaymentDeadlineHours(48);
+
+    [, $order] = placeTestOrder();
+
+    $bell = bellForPaymentFailed($order);
+
+    expect($bell->title)->toContain('dalam 48 jam.')
+        ->and($bell->title)->not->toContain('24 jam');
+});
+
 test('bell status lain tetap memakai pesan generik', function () {
+    setPaymentDeadlineHours(24);
+
     [, $order] = placeTestOrder();
     $order->update(['coin_spent' => 500]);
 

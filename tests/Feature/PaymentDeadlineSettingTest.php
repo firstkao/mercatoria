@@ -5,6 +5,12 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 
+// setting() menyimpan hasilnya di cache 'file' yang bertahan lintas test dalam satu
+// proses. Tanpa pembersihan, nilai yang diubah satu test bocor ke test berikutnya.
+afterEach(function () {
+    Cache::forget('app_settings_all');
+});
+
 test('order baru memakai tenggat 24 jam dari setting default', function () {
     [, $order] = placeTestOrder();
 
