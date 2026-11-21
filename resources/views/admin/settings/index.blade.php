@@ -127,6 +127,9 @@
                     <input type="text" name="settings[rate_rmb_idr]" id="setting-rate_rmb_idr" value="{{ $sv('rate_rmb_idr') }}"
                            style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                     <p style="margin:4px 0 0; font-size:12px; color:#9CA3AF;">Min 1.000, maks 10.000.</p>
+                    @if ($rateLastChange)
+                        <p style="margin:4px 0 0; font-size:12px; color:#6B7280;">Kurs terakhir diubah: {{ $rateLastChange->created_at->format('d M Y H:i') }} oleh {{ $rateLastChange->admin?->name ?? '—' }}</p>
+                    @endif
                     @error('settings.rate_rmb_idr')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
                 </div>
                 <div>

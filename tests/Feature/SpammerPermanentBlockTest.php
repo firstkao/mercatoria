@@ -80,7 +80,7 @@ test('halaman spammers menampilkan IP terban dan penanda permanen', function () 
     $this->actingAs($admin)
         ->get(route('office.spammers.index'))
         ->assertOk()
-        ->assertSee('IP terban')
+        ->assertSee('IP Terban')
         ->assertSee('203.0.113.77')
         ->assertSee('Permanen');
 });
