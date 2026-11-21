@@ -3,54 +3,113 @@
 @section('title', 'Template Email')
 
 @section('content')
-    <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-ink/45">Konten</p>
-    <h1 class="mt-2 font-display text-[1.5rem] font-semibold text-ink">Template Email</h1>
+<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
 
-    <div class="mt-4 rounded-lg border border-rule bg-paper px-4 py-3">
-        <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/55">Placeholder tersedia</p>
-        <p class="mt-1 text-xs text-ink/65">@{{nama_user}} · @{{email_user}} · @{{no_order}} · @{{kode_otp}} · @{{link_verifikasi}} · @{{judul}}</p>
+    {{-- Header --}}
+    <div style="margin-bottom:24px;">
+        <h1 style="margin:0; font-size:24px; font-weight:700; color:#111827;">Template Email</h1>
+        <p style="margin:4px 0 0; font-size:14px; color:#6B7280;">Kelola template email untuk notifikasi sistem</p>
     </div>
 
-    <form method="POST" action="{{ route('office.email-templates.store') }}" class="mt-4 space-y-2 rounded-xl border border-rule bg-white p-4">
-        @csrf
-        <div class="flex flex-wrap gap-2">
-            <input type="text" name="code" placeholder="Code (order-created)" required class="w-48 rounded-lg border border-rule px-3 py-2 text-sm text-ink">
-            <input type="text" name="subject" placeholder="Subjek" required class="flex-1 rounded-lg border border-rule px-3 py-2 text-sm text-ink">
-            <label class="flex items-center gap-1 py-2 text-sm text-ink/80"><input type="checkbox" name="is_active" value="1" checked class="rounded border-rule"> Aktif</label>
-        </div>
-        <textarea name="body" rows="3" placeholder="Isi email (HTML/plain)" class="w-full rounded-lg border border-rule px-3 py-2 text-sm text-ink"></textarea>
-        <button class="rounded-lg bg-black px-4 py-2 text-sm font-semibold tracking-[0.12em] text-white transition-colors hover:bg-ink">+ Tambah</button>
-    </form>
+    {{-- Placeholder Info --}}
+    <div style="background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px; padding:16px; margin-bottom:20px;">
+        <p style="margin:0; font-size:13px; color:#6B7280;">
+            <strong style="color:#374151;">Placeholder tersedia:</strong> 
+            @{{nama_user}} · @{{email_user}} · @{{no_order}} · @{{kode_otp}} · @{{link_verifikasi}} · @{{judul}}
+        </p>
+    </div>
 
-    <div class="mt-4 space-y-3">
+    {{-- Form Tambah --}}
+    <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:20px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+        <h2 style="margin:0 0 16px; font-size:16px; font-weight:600; color:#111827;">Tambah Template</h2>
+        
+        <form method="POST" action="{{ route('office.email-templates.store') }}">
+            @csrf
+            <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; margin-bottom:12px;">
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Code</label>
+                    <input type="text" name="code" placeholder="order-created" required 
+                           style="width:180px; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                </div>
+                <div style="flex:1; min-width:200px;">
+                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Subjek</label>
+                    <input type="text" name="subject" placeholder="Subjek email" required 
+                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                </div>
+                <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#374151; padding-bottom:8px;">
+                    <input type="checkbox" name="is_active" value="1" checked style="accent-color:#4F46E5; width:16px; height:16px;"> Aktif
+                </label>
+            </div>
+            <div style="margin-bottom:16px;">
+                <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Isi Email</label>
+                <textarea name="body" rows="4" placeholder="Isi email (HTML atau plain text)" 
+                          style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box; resize:vertical;"></textarea>
+            </div>
+            <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                + Tambah
+            </button>
+        </form>
+    </div>
+
+    {{-- Daftar Template --}}
+    <div style="display:flex; flex-direction:column; gap:16px;">
         @forelse ($templates as $template)
-            <div class="rounded-xl border border-rule bg-white p-4">
-                <form method="POST" action="{{ route('office.email-templates.update', $template) }}" class="space-y-2">
+            <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                <form method="POST" action="{{ route('office.email-templates.update', $template) }}">
                     @csrf @method('PUT')
-                    <div class="flex flex-wrap gap-2">
-                        <input type="text" name="code" value="{{ $template->code }}" required class="w-48 rounded-lg border border-rule px-3 py-2 text-sm text-ink">
-                        <input type="text" name="subject" value="{{ $template->subject }}" required class="flex-1 rounded-lg border border-rule px-3 py-2 text-sm text-ink">
-                        <label class="flex items-center gap-1 py-2 text-sm text-ink/80"><input type="checkbox" name="is_active" value="1" @checked($template->is_active) class="rounded border-rule"> Aktif</label>
+                    <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; margin-bottom:12px;">
+                        <div>
+                            <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Code</label>
+                            <input type="text" name="code" value="{{ $template->code }}" required 
+                                   style="width:180px; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                        </div>
+                        <div style="flex:1; min-width:200px;">
+                            <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Subjek</label>
+                            <input type="text" name="subject" value="{{ $template->subject }}" required 
+                                   style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                        </div>
+                        <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#374151; padding-bottom:8px;">
+                            <input type="checkbox" name="is_active" value="1" @checked($template->is_active) style="accent-color:#4F46E5; width:16px; height:16px;"> Aktif
+                        </label>
                     </div>
-                    <textarea name="body" rows="3" class="w-full rounded-lg border border-rule px-3 py-2 text-sm text-ink">{{ $template->body }}</textarea>
-                    <div class="flex items-center justify-between">
-                        <button class="rounded-lg border border-rule px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink">Simpan</button>
-                        <button type="submit" form="delete-template-{{ $template->id }}" class="text-xs text-danger hover:underline" data-confirm="Hapus template ini?" data-confirm-title="Hapus Template" data-confirm-text="Hapus" data-confirm-danger="1">Hapus</button>
+                    <div style="margin-bottom:16px;">
+                        <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Isi Email</label>
+                        <textarea name="body" rows="4" 
+                                  style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box; resize:vertical;">{{ $template->body }}</textarea>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                        <div style="display:flex; gap:8px;">
+                            <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
+                                Simpan
+                            </button>
+                            <a href="{{ route('office.email-templates.preview', $template) }}" target="_blank"
+                               style="border:1px solid #E5E7EB; background:#fff; color:#374151; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; text-decoration:none;">
+                                Preview
+                            </a>
+                            <form method="POST" action="{{ route('office.email-templates.test-send', $template) }}" style="display:inline;">
+                                @csrf
+                                <button type="submit" style="border:1px solid #E5E7EB; background:#fff; color:#374151; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">
+                                    Kirim Test
+                                </button>
+                            </form>
+                        </div>
+                        <button type="submit" form="delete-template-{{ $template->id }}" 
+                                style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">
+                            Hapus
+                        </button>
                     </div>
                 </form>
-                <form id="delete-template-{{ $template->id }}" method="POST" action="{{ route('office.email-templates.destroy', $template) }}" class="hidden">
+                <form id="delete-template-{{ $template->id }}" method="POST" action="{{ route('office.email-templates.destroy', $template) }}" style="display:none;">
                     @csrf @method('DELETE')
                 </form>
-                <div class="mt-2 flex items-center gap-3 border-t border-rule pt-2">
-                    <a href="{{ route('office.email-templates.preview', $template) }}" target="_blank" class="text-xs font-semibold text-ink hover:underline">Preview</a>
-                    <form method="POST" action="{{ route('office.email-templates.test-send', $template) }}" class="inline">
-                        @csrf
-                        <button class="text-xs font-semibold text-ink hover:underline">Kirim Test ke Email Saya</button>
-                    </form>
-                </div>
             </div>
         @empty
-            <div class="rounded-xl border border-rule bg-white p-8 text-center text-sm text-ink/45">Belum ada template email.</div>
+            <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:48px 20px; text-align:center; color:#6B7280;">
+                <i class="bi bi-envelope" style="font-size:40px; display:block; margin-bottom:8px; color:#D1D5DB;"></i>
+                <p style="margin:0; font-size:14px;">Belum ada template email.</p>
+            </div>
         @endforelse
     </div>
+
+</div>
 @endsection
