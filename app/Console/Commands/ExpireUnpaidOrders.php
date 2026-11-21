@@ -4,8 +4,10 @@ namespace App\Console\Commands;
 
 use App\Models\Order;
 use App\Models\OrderStatus;
+use App\Notifications\OrderStatusChangedNotification;
 use App\Services\Order\OrderStatusService;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Notification;
 
 class ExpireUnpaidOrders extends Command
 {
@@ -37,7 +39,16 @@ class ExpireUnpaidOrders extends Command
             } catch (\RuntimeException $e) {
                 // Status berubah di tengah jalan (mis. bukti diunggah) — lewati, jangan hentikan order lain.
                 $this->warn("Lewati {$order->no_order}: {$e->getMessage()}");
+
+                continue;
             }
+
+            // Email dikirim setelah status benar-benar tersimpan, di luar try: kalau
+            // mail gagal, jangan sampai dilaporkan sebagai "order dilewati".
+            Notification::send(
+                $order->user,
+                new OrderStatusChangedNotification($order, OrderStatus::PembayaranGagal->value)
+            );
         }
 
         $this->info("{$orders->count()} order berubah menjadi Pembayaran Gagal.");

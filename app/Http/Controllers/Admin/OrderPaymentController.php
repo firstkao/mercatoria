@@ -8,11 +8,13 @@ use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\Payment;
 use App\Models\Refund;
+use App\Notifications\PaymentRejectedNotification;
 use App\Services\Order\LatePenaltyService;
 use App\Services\Order\OrderStatusService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 class OrderPaymentController extends Controller
 {
@@ -88,6 +90,10 @@ class OrderPaymentController extends Controller
         AdminLog::record($request->user(), 'update', 'Payment', $payment->id,
             ['status' => Payment::STATUS_PENDING], ['status' => Payment::STATUS_REJECTED],
             'Tolak bukti bayar');
+
+        // Customer perlu tahu buktinya ditolak beserta alasannya. Dikirim juga saat
+        // order sudah gagal (status tidak berpindah) karena buktinya tetap ditolak.
+        Notification::send($order->user, new PaymentRejectedNotification($order, $data['reason']));
 
         return redirect()->route('office.orders.show', $order->no_order);
     }
