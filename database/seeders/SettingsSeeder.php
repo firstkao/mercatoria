@@ -95,6 +95,8 @@ class SettingsSeeder extends Seeder
         ['key' => 'best_offers_count', 'value' => '5', 'type' => 'int', 'group' => 'display', 'description' => 'Jumlah Penawaran Terbaik.'],
         ['key' => 'ga4_measurement_id', 'value' => '', 'type' => 'string', 'group' => 'seo', 'description' => 'GA4 Measurement ID (format G-XXXXXXXXXX).'],
         ['key' => 'log_retention_days', 'value' => '3', 'type' => 'int', 'group' => 'security', 'description' => 'Retensi activity / auth / admin log (hari).'],
+        ['key' => 'heavy_watermark', 'value' => '0', 'type' => 'bool', 'group' => 'security', 'description' => 'Ganti gambar dengan decoy bila URL dibuka langsung di tab baru.'],
+        ['key' => 'turnstile_required', 'value' => '1', 'type' => 'bool', 'group' => 'security', 'description' => 'Wajib Turnstile di production (env TURNSTILE_REQUIRED menang atas nilai ini).'],
 
         // URL eksternal (sosial & marketplace)
         ['key' => 'url_toco', 'value' => '#', 'type' => 'string', 'group' => 'social', 'description' => 'Link marketplace Toco.'],
