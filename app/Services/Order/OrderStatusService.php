@@ -74,7 +74,7 @@ class OrderStatusService
 
             if ($toValue === OrderStatus::MenungguPembayaran->value) {
                 // Reset batas upload bukti (PRD 17.10 — setelah admin menolak).
-                $order->payment_deadline_at = now()->addHours((int) setting('payment_deadline_days', 24));
+                $order->payment_deadline_at = now()->addHours((int) setting('payment_deadline_hours', 24));
             }
 
             $order->save();

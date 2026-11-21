@@ -75,7 +75,7 @@ class SettingsController extends Controller
         'ongkir_btm_jkt_per_kg',
         'ongkir_cn_btm_per_kg',
         'pause_customer_emails',
-        'payment_deadline_days',
+        'payment_deadline_hours',
         'price_rounding',
         'profit_percent',
         'promo_code',

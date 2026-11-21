@@ -27,7 +27,7 @@ class SettingsSeeder extends Seeder
         ['key' => 'fee_qris_percent', 'value' => '0.03', 'type' => 'string', 'group' => 'pricing', 'description' => 'Fee QRIS (persen).'],
         ['key' => 'qris_threshold', 'value' => '500000', 'type' => 'int', 'group' => 'pricing', 'description' => 'Threshold QRIS (IDR); di bawah ini tanpa fee.'],
         ['key' => 'dp_minimum_percent', 'value' => '50', 'type' => 'int', 'group' => 'pricing', 'description' => 'DP minimum (persen).'],
-        ['key' => 'payment_deadline_days', 'value' => '24', 'type' => 'int', 'group' => 'pricing', 'description' => 'Batas upload bukti bayar (jam). Default 24 jam.'],
+        ['key' => 'payment_deadline_hours', 'value' => '24', 'type' => 'int', 'group' => 'pricing', 'description' => 'Batas upload bukti bayar dalam jam (PRD 17.10: 24 jam).'],
 
         // Coin & voucher
         ['key' => 'coin_referral_referrer', 'value' => '3000', 'type' => 'int', 'group' => 'coin', 'description' => 'Koin untuk referrer saat referee selesai order pertama.'],

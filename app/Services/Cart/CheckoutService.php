@@ -124,7 +124,7 @@ class CheckoutService
                 'estimasi_co_marketplace' => $totals['estimasi_co_marketplace'] ?? null,
                 'fee_co_marketplace' => $totals['fee_co_marketplace'] ?? null,
                 'customer_note' => $data['customer_note'] ?? null,
-                'payment_deadline_at' => now()->addHours((int) setting('payment_deadline_days', 24)),
+                'payment_deadline_at' => now()->addHours((int) setting('payment_deadline_hours', 24)),
             ]);
 
             // Timeline order dibuat ditulis lewat satu pintu service (event + status).
