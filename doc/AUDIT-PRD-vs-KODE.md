@@ -340,6 +340,7 @@ Status: **DONE** · **IN PROGRESS** · **BACKLOG** · **BLOCKED**.
 | Listener generik `OrderStatusChanged` | BACKLOG | "Catatan sebelum production" butir 11 | — | Kalau dibuat, transisi `ditahan` ke `menunggu_pembayaran` wajib di-skip supaya tidak dobel dengan `payment_rejected`. |
 | Varian 0 gram | DONE | Kueri `product_variants` join `products` `is_active = 1` | 21 Nov 2026 | **0 baris** — tidak ada varian 0 gram pada produk aktif, tidak perlu `UPDATE`, tidak ada risiko ongkir Rp 0. Konteks: 18 varian ber-`weight_gram` NULL memang ada, tetapi semuanya milik produk berstatus draft (id 7 dan 8, `is_active = 0`). Menjawab "Belum bisa dipastikan" butir 6. |
 | Verifikasi cron schedule | DONE | `php artisan schedule:list` | 21 Nov 2026 | **18 command** terjadwal terdaftar dan tereksekusi (catatan awal menyebut 4 command — angka itu tidak cocok dengan keluaran perintah saat diperiksa; yang benar 18). Bukti eksekusi terakhir 2026-11-21 16:56:59 berasal dari laporan user, tidak diverifikasi ulang di sini. |
+| Settings 18 field hilang | DONE | commit `feat(admin): lengkapi 18 setting field + ratchet 0` | 22 Nov 2026 | 18 key di `VALID_KEYS` yang tidak punya field dipulihkan: Security +9 (termasuk `turnstile_required`), Email +5 (`bell_*` 4 + `note_to_customer_max_chars`), Harga +2 (`payment_deadline_hours`, `price_rounding`), Koin +2 (dengan menghapus `continue` di `index.blade.php:28`). Ratchet `SettingsFormCoverageTest` 18 ke 0; regresi baru `SettingsRoundTripTest` (simpan per section + group tidak berpindah + tepat satu input per key). Full suite 1085 lulus, 1 skipped. |
 
 Catatan tumpang tindih: baris BACKLOG yang detailnya sudah ditulis di section lain hanya menunjuk ke section itu, tidak menyalin isinya — supaya satu sumber kebenaran dan tidak ada dua versi yang bisa menyimpang. Section "Backlog teknis" dan "Backlog UI" di bawah tetap utuh, tidak diubah.
 
@@ -347,4 +348,38 @@ Catatan tumpang tindih: baris BACKLOG yang detailnya sudah ditulis di section la
 
 1. **`SplitBoxService.php:206` — `allocateFifo()` masih lock tanpa urutan.** Tiga query ber-lock lain sudah diberi `orderBy('id')` pada 21 Nov 2026 (`:96-99`, `:141-144`, `:178`), tetapi `SplitBoxBatchSlot::...->lockForUpdate()` di `allocateFifo()` belum. Kandidat deadlock yang konsisten dengan yang sudah diperbaiki. Perlu ditambah `->orderBy('id')` sebelum `lockForUpdate()` saat ada jendela untuk menyentuh jalur FIFO.
 2. **Laravel #61992 — named slot pada komponen Blade.** Komponen `resources/views/components/card.blade.php` memakai atribut `header`/`footer` sebagai workaround, bukan named slot. Jangan ubah ke `<x-slot:header>` sampai bug upstream diperbaiki. Pantau rilis Laravel; setelah merge, workaround boleh dibongkar dan tes `UiComponentsTest` disesuaikan.
+3. **`SettingsController.php:415` - numeric tanpa rule `min:1`.** 10 dari 18 key settings yang baru dipulihkan jatuh ke rule default `nullable|string`: `bell_*` (4), `note_to_customer_max_chars`, `payment_deadline_hours`, `login_lockout_minutes`, `forever_delete_enabled`, `share_restrict_id_only`, `bot_whitelist_*` (3). Admin mengosongkan field = nilai tersimpan `''`, dan efeknya nyata: `bell_polling_seconds` `''` = polling 0 ms (`layouts/app.blade.php:91`), `bell_per_page` `''` = `paginate(0)` (`ProfileController.php:310`), `payment_deadline_hours` `''` = tenggat 0 jam (`CheckoutService.php:127`). Belum dikerjakan karena file itu sedang dipegang agent lain - kerjakan setelah file bebas.
+4. **`ensureDefaultSettings()` (`:277-330`) belum mencakup 14 dari 18 key itu** - hanya `SettingsSeeder` yang menyiapkannya. Di DB yang belum pernah di-seed, simpan pertama membuat row lewat `guessGroup()` (`:440-461`) yang default-nya `'display'`, sehingga key nyasar ke tab Umum dan memunculkan input duplikat. Blade sudah memasang default tampilan dari nilai seeder, tapi group tetap ditentukan `guessGroup()`. Fresh install wajib lewat `DatabaseSeeder` (`:16` memanggil `SettingsSeeder`).
+5. **Split Box: tutup kloter + refund tidak bisa dijalankan dari admin (TINGGI, task terpisah).** `SplitBoxBatchController::closeRefund` (`:19`) punya route (`routes/web.php:352-353`) tapi tanpa GET page; Livewire `App\Livewire\SplitBoxManager` (`closeRefund` di `:122`) dan view `livewire/split-box-manager.blade.php` tidak di-mount di mana pun (nol route, nol `@livewire`; yang ter-mount hanya `split-box-picker` di `frontend/product/show.blade.php:592`). Akibat tambahan: notifikasi `split_batch_expired` (`app/Console/Commands/CheckSplitBoxBatches.php:27`) menautkan `/office/split-boxes/{id}/batches` yang tidak punya route (`route:list --path=split` hanya 2 route) sehingga selalu 404.
+
+## Post-deploy check - settings field (wajib setelah rilis)
+
+Langkah ini menutup risiko "row belum ada / group salah" yang tidak bisa dibuktikan dari test suite (test selalu menyalakan seeder).
+
+1. Kueri 18 key, bandingkan dengan tabel di bawah:
+
+```sql
+SELECT `key`, `group`, `value` FROM settings WHERE `key` IN (
+  'bot_whitelist_ai','bot_whitelist_search','bot_whitelist_social',
+  'forever_delete_enabled','log_retention_days','login_lockout_minutes',
+  'login_rate_limit_per_minute','share_restrict_id_only','turnstile_required',
+  'bell_dropdown_limit','bell_per_page','bell_polling_seconds','bell_retention_days',
+  'note_to_customer_max_chars','payment_deadline_hours','price_rounding',
+  'voucher_birthday_min_belanja','voucher_birthday_nominal'
+) ORDER BY `group`, `key`;
+```
+
+2. Hasil harus **18 baris**, group persis seperti tabel, dan `value` tidak kosong:
+
+| group | key |
+|---|---|
+| `security` | `bot_whitelist_ai`, `bot_whitelist_search`, `bot_whitelist_social`, `forever_delete_enabled`, `log_retention_days`, `login_lockout_minutes`, `login_rate_limit_per_minute`, `share_restrict_id_only`, `turnstile_required` |
+| `notification` | `bell_dropdown_limit`, `bell_per_page`, `bell_polling_seconds`, `bell_retention_days` |
+| `email` | `note_to_customer_max_chars` |
+| `pricing` | `payment_deadline_hours`, `price_rounding` |
+| `coin` | `voucher_birthday_min_belanja`, `voucher_birthday_nominal` |
+
+3. Buka `/office/settings`, cek tab **Security** (9 field), **Email** (5 field), **Harga** (2 field), **Koin** (2 field `voucher_birthday_*`). Tiap key harus muncul **tepat satu kali**; kalau muncul dua kali, artinya row-nya bergroup `display` dan jatuh ke tab Umum (lihat Backlog teknis butir 4).
+4. Simpan satu nilai per tab, lalu jalankan ulang kueri untuk memastikan group tidak berpindah.
+5. `turnstile_required`: env `TURNSTILE_REQUIRED` tetap **menang** atas nilai ini (disengaja, jalur darurat). Kalau env diisi, perubahan lewat UI tidak berefek - kosongkan env lalu `config:cache`.
 

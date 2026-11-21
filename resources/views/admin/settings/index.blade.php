@@ -25,7 +25,6 @@
         foreach ($groupNames as $gn) {
             if (!isset($groups[$gn])) continue;
             foreach ($groups[$gn] as $setting) {
-                if ($gn === 'coin' && str_starts_with($setting->key, 'voucher_birthday')) continue;
                 if (in_array($setting->key, $dedicatedKeys, true)) continue;
                 $sections[$tabName][] = $setting;
             }
@@ -212,6 +211,22 @@
                 </div>
             </div>
 
+            <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#111827;">Batas Bayar &amp; Pembulatan</h3>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px; margin-bottom:24px;">
+                @foreach ([
+                    ['payment_deadline_hours', 'Batas upload bukti bayar (jam)', '24'],
+                    ['price_rounding', 'Pembulatan harga item (Rp)', '5000'],
+                ] as [$key, $label, $default])
+                    @php $val = $sv($key) !== '' ? $sv($key) : $default; @endphp
+                    <div>
+                        <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;" for="setting-{{ $key }}">{{ $label }}</label>
+                        <input type="number" min="1" required name="settings[{{ $key }}]" id="setting-{{ $key }}" value="{{ $val }}"
+                               style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                        @error('settings.'.$key)<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                    </div>
+                @endforeach
+            </div>
+
             <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
                 Simpan Pengaturan
             </button>
@@ -274,6 +289,32 @@
                 </label>
             </div>
 
+            <div style="background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px; padding:20px; margin-bottom:20px;">
+                <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#111827;">Notifikasi Bell &amp; Batas Karakter</h3>
+                <div style="display:flex; flex-direction:column; gap:14px;">
+                    @foreach ([
+                        ['bell_dropdown_limit', 'Item dropdown bell', '10', 'Maksimal notifikasi di dropdown bell.'],
+                        ['bell_per_page', 'Notifikasi per halaman', '20', 'Jumlah item per halaman daftar notifikasi.'],
+                        ['bell_polling_seconds', 'Interval polling bell (detik)', '60', 'Seberapa sering bell mengecek notifikasi baru.'],
+                        ['bell_retention_days', 'Retensi notifikasi (hari)', '90', 'Notifikasi lebih tua dari ini dihapus otomatis.'],
+                        ['note_to_customer_max_chars', 'Maksimal karakter Note to Customer', '1000', 'Batas panjang catatan admin ke customer.'],
+                    ] as [$key, $label, $default, $hint])
+                        @php $val = $sv($key) !== '' ? $sv($key) : $default; @endphp
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:center;">
+                            <div>
+                                <label style="font-size:14px; color:#374151;" for="setting-{{ $key }}">{{ $label }}</label>
+                                <p style="margin:2px 0 0; font-size:12px; color:#9CA3AF;">{{ $hint }}</p>
+                            </div>
+                            <div>
+                                <input type="number" min="1" required name="settings[{{ $key }}]" id="setting-{{ $key }}" value="{{ $val }}"
+                                       style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                @error('settings.'.$key)<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
             <div style="display:flex; gap:12px;">
                 <button type="button" id="btn-test-email" style="border:1px solid #E5E7EB; background:#fff; color:#374151; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:500; cursor:pointer;">
                     Kirim Email Test
@@ -332,6 +373,57 @@
                         Heavy watermark jika URL dibuka langsung
                     </label>
                 </div>
+            </div>
+
+            <div style="background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px; padding:20px; margin-bottom:24px;">
+                <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#111827;">Proteksi Akses &amp; Crawler</h3>
+                <div style="display:flex; flex-direction:column; gap:14px;">
+                    @foreach ([
+                        ['bot_whitelist_search', 'Izinkan bot mesin pencari', 'bool', '1', 'Katalog boleh dibaca Google/Bing.'],
+                        ['bot_whitelist_ai', 'Izinkan bot AI', 'bool', '1', 'Katalog boleh dibaca crawler AI.'],
+                        ['bot_whitelist_social', 'Izinkan bot sosial', 'bool', '1', 'Pratinjau tautan saat dibagikan.'],
+                        ['share_restrict_id_only', 'Koin share hanya IP Indonesia', 'bool', '1', 'Batasi perolehan koin share ke IP Indonesia.'],
+                        ['forever_delete_enabled', 'Forever Delete di daftar spammer', 'bool', '1', 'Aktifkan hapus permanen user spammer.'],
+                        ['login_rate_limit_per_minute', 'Rate limit login (per menit)', 'number', '5', 'Percobaan login per menit per IP.'],
+                        ['login_lockout_minutes', 'Lockout login (menit)', 'number', '15', 'Durasi terkunci setelah 5 kali gagal.'],
+                        ['log_retention_days', 'Retensi log (hari)', 'number', '3', 'Umur log sebelum dibersihkan.'],
+                    ] as [$key, $label, $type, $default, $hint])
+                        @php $val = $sv($key) !== '' ? $sv($key) : $default; @endphp
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:center;">
+                            <div>
+                                <label style="font-size:14px; color:#374151;" for="setting-{{ $key }}">{{ $label }}</label>
+                                <p style="margin:2px 0 0; font-size:12px; color:#9CA3AF;">{{ $hint }}</p>
+                            </div>
+                            <div>
+                                @if ($type === 'bool')
+                                    <select name="settings[{{ $key }}]" id="setting-{{ $key }}" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
+                                        <option value="1" @selected($val === '1')>Aktif</option>
+                                        <option value="0" @selected($val === '0')>Nonaktif</option>
+                                    </select>
+                                @else
+                                    <input type="number" min="1" required name="settings[{{ $key }}]" id="setting-{{ $key }}" value="{{ $val }}"
+                                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                @endif
+                                @error('settings.'.$key)<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <div style="background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px; padding:20px; margin-bottom:24px;">
+                @php $turnstileVal = $sv('turnstile_required') !== '' ? $sv('turnstile_required') : '1'; @endphp
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <div style="flex:1; min-width:220px;">
+                        <label style="font-size:14px; font-weight:600; color:#111827;" for="setting-turnstile_required">Wajib Turnstile di production</label>
+                        <p style="margin:4px 0 0; font-size:13px; color:#6B7280;">Kontrol harian ada di sini. Env <code>TURNSTILE_REQUIRED</code> adalah override darurat dan menang atas nilai ini.</p>
+                    </div>
+                    <select name="settings[turnstile_required]" id="setting-turnstile_required" style="border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
+                        <option value="1" @selected($turnstileVal === '1')>Aktif</option>
+                        <option value="0" @selected($turnstileVal === '0')>Nonaktif</option>
+                    </select>
+                </div>
+                @error('settings.turnstile_required')<p style="margin:8px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
             </div>
 
             <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">

@@ -9,39 +9,15 @@ use Illuminate\Foundation\Testing\TestCase;
 /**
  * Key di SettingsController::VALID_KEYS yang belum punya field di form Settings.
  *
- * Semua key di daftar ini hilang saat `928eb77 "ui aja"` menulis ulang
- * resources/views/admin/settings/index.blade.php: select `notif_admin_bukti_bayar`
- * dan dua blok loop generik ("Generic Email settings", "Generic Security settings")
- * ikut terhapus, sementara grup `pricing`/`email`/`notification`/`security` hanya
- * dirender sebagian oleh panel hard-code. `voucher_birthday_*` tidak pernah kembali
- * karena loop generik tab Koin melewatinya.
- *
- * Tes ini ratchet: daftar di bawah harus SAMA PERSIS dengan key yang benar-benar
- * tidak terender. Tambah key ke VALID_KEYS tanpa menambah field di form = merah.
- * Beri field untuk salah satu key = merah juga, sampai key itu dicabut dari daftar.
+ * Riwayat: `928eb77 "ui aja"` menghilangkan field 18 key (grup `pricing`/`email`/
+ * `notification`/`security` hanya dirender sebagian oleh panel hard-code, dan loop
+ * tab Koin melewati `voucher_birthday_*`). Semua sudah dikembalikan, jadi daftar ini
+ * kosong dan tetap berfungsi sebagai ratchet: menambah key ke VALID_KEYS tanpa
+ * menambah field di form = merah.
  *
  * @var list<string>
  */
-const SETTINGS_KEYS_WITHOUT_FIELD = [
-    'bell_dropdown_limit',
-    'bell_per_page',
-    'bell_polling_seconds',
-    'bell_retention_days',
-    'bot_whitelist_ai',
-    'bot_whitelist_search',
-    'bot_whitelist_social',
-    'forever_delete_enabled',
-    'log_retention_days',
-    'login_lockout_minutes',
-    'login_rate_limit_per_minute',
-    'note_to_customer_max_chars',
-    'payment_deadline_hours',
-    'price_rounding',
-    'share_restrict_id_only',
-    'turnstile_required',
-    'voucher_birthday_min_belanja',
-    'voucher_birthday_nominal',
-];
+const SETTINGS_KEYS_WITHOUT_FIELD = [];
 
 function settingsFormHtml(TestCase $case, User $admin): string
 {
@@ -71,6 +47,16 @@ test('setiap VALID_KEYS punya field di form settings kecuali yang tercatat', fun
         $keys,
         fn (string $key): bool => ! str_contains($html, 'settings['.$key.']')
     ));
+
+    if ($missing === []) {
+        dump('DIAG keys='.count($keys), 'DIAG html_len='.strlen($html),
+            'DIAG occurrences='.substr_count($html, 'settings['),
+            'DIAG groups='.Setting::query()->selectRaw('`group`, count(*) as c')->groupBy('group')->pluck('c', 'group')->toJson(),
+            'DIAG rows='.Setting::query()->count(),
+            'DIAG notif_group='.var_export(Setting::where('key', 'notif_admin_bukti_bayar')->value('group'), true),
+            'DIAG turnstile_group='.var_export(Setting::where('key', 'turnstile_required')->value('group'), true),
+        );
+    }
 
     expect($missing)->toBe(SETTINGS_KEYS_WITHOUT_FIELD);
 });
