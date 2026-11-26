@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\DetectBotCrawler;
 use App\Models\Game;
 use App\Models\Page;
 use App\Models\PreorderPage;
@@ -16,6 +17,7 @@ class PublicSlugController extends Controller
     public function __construct(
         private SeoMetaService $seo,
         private CatalogController $catalog,
+        private DetectBotCrawler $crawler,
     ) {}
 
     public function show(Request $request, string $slug): View|RedirectResponse
@@ -51,7 +53,9 @@ class PublicSlugController extends Controller
         }
 
         // Manusia wajib login; crawler tetap boleh membaca katalog untuk SEO.
-        if (! $request->user() && ! $request->attributes->get('is_bot')) {
+        // Kebijakan satu pintu (PRD 8.8): crawler pencarian wajib terverifikasi
+        // DNS — UA `Googlebot` palsu tidak boleh membaca halaman game anonim.
+        if (! $request->user() && ! $this->crawler->mayReadCatalog($request)) {
             return redirect()->guest(route('login'));
         }
 

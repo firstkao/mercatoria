@@ -384,12 +384,23 @@ class RefundService
                 ->exists();
 
             if (! $alreadyReturned) {
+                // PRD 9.3: koin hasil refund mempertahankan masa berlaku asli —
+                // pakai lot aktif paling cepat kedaluwarsa milik user. Kalau
+                // semua lot sudah lewat (order terlalu lama), kasih masa berlaku baru.
+                $earliestActiveLot = CoinTransaction::query()
+                    ->where('user_id', $order->user_id)
+                    ->where('amount', '>', 0)
+                    ->where('expired_at', '>', now())
+                    ->orderBy('expired_at')
+                    ->first();
+
                 $this->coins->credit(
                     $order->user,
                     (int) $order->coin_spent,
                     $order,
                     CoinTransaction::TYPE_REFUND_RETURNED,
-                    'Pengembalian koin dari refund order '.$order->no_order
+                    'Pengembalian koin dari refund order '.$order->no_order,
+                    $earliestActiveLot?->expired_at
                 );
             }
         }

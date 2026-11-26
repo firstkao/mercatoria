@@ -25,7 +25,7 @@ class NotifyExpiringCoins extends Command
      *
      * @var string
      */
-    protected $description = 'Notifikasi H-30 koin & voucher akan expired (PRD 9.3)';
+    protected $description = 'Notifikasi H-30, H-7, H-1 koin & voucher akan expired (PRD 9.3)';
 
     public function handle(UserNotificationService $notifications): int
     {
@@ -35,36 +35,49 @@ class NotifyExpiringCoins extends Command
             CoinTransaction::TYPE_EARNED_REFERRAL_REFEREE,
             CoinTransaction::TYPE_EARNED_SHARE,
             CoinTransaction::TYPE_EARNED_BIRTHDAY,
+            // PRD 9.3: koin hasil refund & hadiah admin ikut diingatkan.
+            CoinTransaction::TYPE_REFUND_RETURNED,
+            CoinTransaction::TYPE_ADMIN_GIFT,
         ];
 
-        $expiring = CoinTransaction::query()
-            ->whereIn('type', $types)
-            ->where('amount', '>', 0)
-            ->whereBetween('expired_at', [now(), now()->addDays(30)])
-            ->get()
-            ->groupBy('user_id');
+        $notifiedUsers = 0;
 
-        foreach ($expiring as $userId => $lots) {
-            $alreadyNotified = UserNotification::where('user_id', $userId)
-                ->where('type', 'coin_expiring')
-                ->whereDate('created_at', today())
-                ->exists();
+        // PRD 9.3: pengingat di H-30, H-7, dan H-1 — bukan tiap hari.
+        foreach ([30, 7, 1] as $days) {
+            $expiring = CoinTransaction::query()
+                ->whereIn('type', $types)
+                ->where('amount', '>', 0)
+                ->whereDate('expired_at', today()->addDays($days))
+                ->get()
+                ->groupBy('user_id');
 
-            if ($alreadyNotified) {
-                continue;
+            foreach ($expiring as $userId => $lots) {
+                $title = 'Koin sejumlah '.$lots->sum('amount').' akan kedaluwarsa dalam '.$days.' hari';
+
+                $alreadyNotified = UserNotification::where('user_id', $userId)
+                    ->where('type', 'coin_expiring')
+                    ->where('title', $title)
+                    ->whereDate('created_at', today())
+                    ->exists();
+
+                if ($alreadyNotified) {
+                    continue;
+                }
+
+                $notifications->notify(
+                    User::findOrFail($userId),
+                    'coin_expiring',
+                    $title,
+                    '/profile/koin'
+                );
+
+                $notifiedUsers++;
             }
-
-            $notifications->notify(
-                User::findOrFail($userId),
-                'coin_expiring',
-                'Koin sejumlah '.$lots->sum('amount').' akan kedaluwarsa dalam 30 hari',
-                '/profile/koin'
-            );
         }
 
         $voucherCount = $this->notifyExpiringVouchers($notifications);
 
-        $this->info(count($expiring).' user diperingatkan H-30 expiry koin, '.$voucherCount.' voucher diperingatkan.');
+        $this->info($notifiedUsers.' user diperingatkan H-30/H-7/H-1 expiry koin, '.$voucherCount.' voucher diperingatkan.');
 
         return self::SUCCESS;
     }

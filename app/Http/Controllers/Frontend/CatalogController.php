@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\Tag;
 use App\Services\Order\ShippingCalculatorService;
 use App\Services\Product\CatalogFilterService;
+use App\Services\Seo\SeoMetaService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -101,6 +102,16 @@ class CatalogController extends Controller
         ?MerchCategory $activeCategory = null,
         ?Developer $developer = null
     ): View {
+        // P1 #24: katalog punya meta sendiri, bukan fallback "MERCATORIA" kosong.
+        $subject = $game?->name
+            ? 'katalog merchandise '.$game->name.($activeCategory ? ' — '.$activeCategory->name : '')
+            : ($developer?->name ? 'katalog merchandise dari '.$developer->name : 'katalog merchandise IP Tiongkok');
+
+        $seo = app(SeoMetaService::class)->forCatalog(
+            $title.' — MERCATORIA',
+            ucfirst($subject).' resmi dalam Rupiah, dibeli dari toko Tiongkok dan dikirim ke Indonesia oleh MERCATORIA.'
+        );
+
         return view('frontend.catalog.game', [
             'title' => $title,
             'products' => $products,
@@ -118,6 +129,7 @@ class CatalogController extends Controller
             // Hanya tag yang dipakai minimal 1 produk; tag kosong bikin filter terasa rusak.
             'tags' => Tag::whereHas('products')->orderBy('name')->get(),
             'shipping' => $this->shipping,
+            'seo' => $seo,
         ]);
     }
 }

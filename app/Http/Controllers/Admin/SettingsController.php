@@ -372,6 +372,8 @@ class SettingsController extends Controller
             'pause_customer_emails', 'notif_admin_bukti_bayar',
             'image_watermark_enabled', 'heavy_watermark', 'invoice_watermark_enabled', 'turnstile_required',
             'bot_verify_dns',
+            'bot_whitelist_search', 'bot_whitelist_ai', 'bot_whitelist_social',
+            'share_restrict_id_only', 'forever_delete_enabled',
         ];
 
         $emailKeys = ['email_security', 'email_notification', 'email_cs'];
@@ -392,7 +394,9 @@ class SettingsController extends Controller
                 $key === 'catalog_per_page' => ['required', 'integer', 'min:1', 'max:100'],
                 $key === 'slider_rotate_seconds' => ['required', 'integer', 'min:1', 'max:300'],
                 $key === 'footer_position' => ['required', 'in:bottom,top'],
-                in_array($key, ['late_penalty_pay_hours', 'late_penalty_pickup_days', 'log_retention_days', 'auto_delete_crush_days', 'login_rate_limit_per_minute', 'email_verification_hours']) => ['required', 'integer', 'min:1'],
+                // Keamanan auth: lockout 0 menit = lockout mati (LoginRequest::lockoutSeconds).
+                // Tenggat bayar 0 jam = hangus seketika. Angka 0 di sini bukan pilihan sah.
+                in_array($key, ['late_penalty_pay_hours', 'late_penalty_pickup_days', 'log_retention_days', 'auto_delete_crush_days', 'login_rate_limit_per_minute', 'login_lockout_minutes', 'email_verification_hours', 'payment_deadline_hours', 'note_to_customer_max_chars', 'bell_polling_seconds', 'bell_per_page', 'bell_dropdown_limit', 'bell_retention_days']) => ['required', 'integer', 'min:1'],
                 in_array($key, ['best_offers_count', 'related_products_count']) => ['required', 'integer', 'min:0', 'max:50'],
                 in_array($key, ['late_penalty_per_day', 'late_penalty_max_days', 'coin_birthday_bonus', 'voucher_birthday_nominal', 'voucher_birthday_min_belanja', 'tier_gold_threshold', 'tier_platinum_threshold']) => ['required', 'integer', 'min:0'],
 

@@ -2,8 +2,8 @@
 
 namespace App\Services\Cart;
 
-use App\Mail\OrderCreatedMail;
 use App\Models\Cart;
+use App\Notifications\OrderCreatedNotification;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderItemSnapshot;
@@ -180,10 +180,10 @@ class CheckoutService
 
             Cart::whereIn('id', $carts->pluck('id'))->delete();
 
-            // Email konfirmasi order (PRD 37 — 3 mailer). Gate pause_customer_emails (AMANDEMEN).
-            if (! (bool) setting('pause_customer_emails', false)) {
-                Mail::to($user->email)->send(new OrderCreatedMail($order));
-            }
+            // Email konfirmasi order (PRD 37 — 3 mailer). Template DB `order_created`
+            // meng-override; kill-switch pause_customer_emails menahan lewat
+            // listener MessageSending + mencatat suppressed_maintenance (PRD 24.5).
+            $user->notify(new OrderCreatedNotification($order));
 
             // PRD 41.1: bell admin — order baru (user checkout).
             app(AdminNotificationService::class)->notify(

@@ -21,7 +21,7 @@ class ExpireCoins extends Command
      *
      * @var string
      */
-    protected $description = 'Koin expired 1 tahun sejak didapat dihapus dari saldo (PRD 9.3)';
+    protected $description = 'Koin expired 1 tahun sejak didapat dihapus dari saldo (PRD 9.3 — termasuk koin refund & hadiah admin)';
 
     public function handle(): int
     {
@@ -31,6 +31,9 @@ class ExpireCoins extends Command
             CoinTransaction::TYPE_EARNED_REFERRAL_REFEREE,
             CoinTransaction::TYPE_EARNED_SHARE,
             CoinTransaction::TYPE_EARNED_BIRTHDAY,
+            // PRD 9.3: koin hasil refund & hadiah admin ikut kedaluwarsa.
+            CoinTransaction::TYPE_REFUND_RETURNED,
+            CoinTransaction::TYPE_ADMIN_GIFT,
         ];
 
         $lots = CoinTransaction::query()

@@ -3,6 +3,7 @@
 namespace App\Services\SplitBox;
 
 use App\Models\Cart;
+use App\Models\AdminNotification;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatus;
@@ -12,6 +13,7 @@ use App\Models\SplitBoxBatch;
 use App\Models\SplitBoxBatchSlot;
 use App\Models\SplitBoxSlot;
 use App\Models\User;
+use App\Services\Admin\AdminNotificationService;
 use App\Services\Order\OrderStatusService;
 use App\Services\Payment\RefundService;
 use App\Services\User\UserNotificationService;
@@ -132,6 +134,13 @@ class SplitBoxService
                 $this->purgeUnfulfillableCarts($batchSlot->slot, $order->user_id);
             }
 
+            // PRD 49.10: setiap slot terkunci, cek deadlock / stok habis dan
+            // buka Kloter N+1 otomatis bila masih dalam batas max_auto_batches.
+            $firstSlot = $items->first()->splitBoxSlot;
+            if ($firstSlot?->split_box_id) {
+                $this->maybeAutoOpenBatch(SplitBox::findOrFail($firstSlot->split_box_id));
+            }
+
             return true;
         });
     }
@@ -203,6 +212,11 @@ class SplitBoxService
             ->where('slot_id', $slotId)
             ->whereHas('batch', fn ($q) => $q->where('status', SplitBoxBatch::STATUS_OPEN))
             ->with('batch')
+            // P1 #4: urutan akuisisi lock harus deterministik (orderBy id)
+            // supaya dua upload bersamaan tidak saling tunggu — pola yang sama
+            // dengan tiga query ber-lock lain di file ini (21 Nov 2026).
+            // Pengurutan FIFO per batch_no tetap dilakukan setelah fetch.
+            ->orderBy('id')
             ->lockForUpdate()
             ->get()
             ->sortBy(fn (SplitBoxBatchSlot $batchSlot) => $batchSlot->batch->batch_no);
@@ -297,5 +311,106 @@ class SplitBoxService
             ->whereHas('batch', fn ($q) => $q->where('status', SplitBoxBatch::STATUS_OPEN))
             ->get()
             ->sum(fn ($s) => $s->availableQty());
+    }
+
+    /**
+     * PRD 49.10: saat slot terkunci, bila stok Normal tersisa < kebutuhan pair
+     * minimum seluruh karakter Hot yang tersisa (deadlock), atau seluruh slot
+     * habis, buka Kloter N+1 otomatis — dibatasi max_auto_batches. Setiap
+     * kloter hasil auto-open mengirim notifikasi Admin (berarti perlu beli
+     * box baru). Lewat batas, Admin yang memutuskan (notif 1x/hari).
+     *
+     * Wajib dipanggil di DALAM transaksi lockSlotsForOrder (row lock kloter).
+     */
+    private function maybeAutoOpenBatch(SplitBox $splitBox): void
+    {
+        $slots = $splitBox->slots()->with('variant.attributeValues')->get();
+
+        if ($slots->isEmpty()) {
+            return;
+        }
+
+        $openSlots = SplitBoxBatchSlot::query()
+            ->whereIn('slot_id', $slots->pluck('id'))
+            ->whereHas('batch', fn ($q) => $q->where('split_box_id', $splitBox->id)->where('status', SplitBoxBatch::STATUS_OPEN))
+            ->get()
+            ->groupBy('slot_id');
+
+        $normalRemaining = 0;
+        $hotRemaining = 0;
+        $allEmpty = true;
+
+        foreach ($slots as $slot) {
+            $available = $openSlots->get($slot->id, collect())->sum(fn ($s) => $s->availableQty());
+
+            if ($available > 0) {
+                $allEmpty = false;
+            }
+
+            $modifier = $this->getModifier($slot);
+
+            if ($modifier > 0) {
+                $hotRemaining += $available * $modifier;
+            } else {
+                $normalRemaining += $available;
+            }
+        }
+
+        $deadlock = $normalRemaining < $hotRemaining;
+
+        if (! $deadlock && ! $allEmpty) {
+            return;
+        }
+
+        $max = (int) ($splitBox->max_auto_batches ?? 3);
+        $opened = (int) ($splitBox->auto_open_batch ?? 0);
+
+        if ($opened < $max) {
+            $batch = SplitBoxBatch::create([
+                'split_box_id' => $splitBox->id,
+                'batch_no' => ($splitBox->batches()->max('batch_no') ?? 0) + 1,
+                'status' => SplitBoxBatch::STATUS_OPEN,
+                'is_auto_opened' => true,
+            ]);
+
+            foreach ($slots as $slot) {
+                SplitBoxBatchSlot::create([
+                    'batch_id' => $batch->id,
+                    'slot_id' => $slot->id,
+                    'qty_total' => $slot->qty_per_box,
+                    'qty_taken' => 0,
+                ]);
+            }
+
+            $splitBox->increment('auto_open_batch');
+
+            app(AdminNotificationService::class)->notify(
+                'splitbox_auto_open',
+                'Kloter #'.$batch->batch_no.' SplitBox #'.$splitBox->id.' dibuka otomatis ('.
+                    ($deadlock ? 'stok normal tidak cukup untuk pasangan karakter hot' : 'seluruh slot habis').
+                    ') — perlu membeli box baru.',
+                '/office/split-boxes'
+            );
+
+            return;
+        }
+
+        // Lewat batas: Admin yang memutuskan. Notifikasi 1x per hari per box
+        // supaya tidak spam tiap slot terkunci.
+        $title = 'SplitBox #'.$splitBox->id.' deadlock/stok habis, batas auto-open ('.$max.' kloter) tercapai — butuh keputusan Admin';
+
+        $alreadyNotified = AdminNotification::query()
+            ->where('type', 'splitbox_auto_open_limit')
+            ->where('title', $title)
+            ->whereDate('created_at', today())
+            ->exists();
+
+        if (! $alreadyNotified) {
+            app(AdminNotificationService::class)->notify(
+                'splitbox_auto_open_limit',
+                $title,
+                '/office/split-boxes'
+            );
+        }
     }
 }

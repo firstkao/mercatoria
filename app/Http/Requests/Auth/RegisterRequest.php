@@ -95,9 +95,11 @@ class RegisterRequest extends FormRequest
                 ->exists();
 
             if ($blockedEmail || $blockedPhone) {
-                // PRD 10.5: IP yang mencoba pakai identitas ter-block ikut dicatat.
+                // PRD 10.5: IP yang mencoba pakai identitas ter-block ikut dicatat,
+                // ditautkan ke baris spammers-nya supaya admin tahu IP mana yang
+                // perlu dibebaskan setelah unban (P1 #17).
                 if ($ip = get_real_ip($this)) {
-                    SpammerIp::recordAttempt($ip, (string) $this->userAgent());
+                    SpammerIp::recordAttempt($ip, (string) $this->userAgent(), $this->blockedSpammerId($email, $noHp));
                 }
             }
 
@@ -159,6 +161,17 @@ class RegisterRequest extends FormRequest
                 $this->recordRegistrationFailure($failingIdentityKeys, $email, $noHp);
             }
         });
+    }
+
+    /**
+     * Baris spammers yang memblokir email atau no HP ini, untuk penautan IP (P1 #17).
+     */
+    private function blockedSpammerId(string $email, string $noHp): ?int
+    {
+        return Spammer::query()
+            ->where('status', Spammer::STATUS_BLOCKED)
+            ->where(fn ($q) => $q->where('email', $email)->orWhere('no_hp', $noHp))
+            ->value('id');
     }
 
     /**

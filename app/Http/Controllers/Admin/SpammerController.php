@@ -18,12 +18,16 @@ class SpammerController extends Controller
     public function index(): View
     {
         return view('admin.spammers.index', [
-            'spammers' => Spammer::orderByDesc('id')->paginate(30),
+            'spammers' => Spammer::query()
+                // P1 #17: IP terkait yang masih ter-ban ditampilkan di baris identitasnya,
+                // supaya admin tahu mana yang perlu dibebaskan setelah unban.
+                ->with(['ips' => fn ($q) => $q->active()->orderByDesc('last_attempt_at')])
+                ->orderByDesc('id')
+                ->paginate(30),
             'ipBans' => SpammerIp::query()
                 ->orderByDesc('last_attempt_at')
                 ->orderByDesc('id')
-                ->limit(50)
-                ->get(),
+                ->paginate(30),
         ]);
     }
 

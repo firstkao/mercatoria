@@ -57,7 +57,7 @@ class LoginRequest extends FormRequest
 
             // PRD 10.5: IP yang mencoba login dengan identitas ter-block ikut dicatat.
             if ($ip = get_real_ip($this)) {
-                SpammerIp::recordAttempt($ip, (string) $this->userAgent());
+                SpammerIp::recordAttempt($ip, (string) $this->userAgent(), $this->blockedSpammerId($email));
             }
 
             throw ValidationException::withMessages([
@@ -119,6 +119,17 @@ class LoginRequest extends FormRequest
         if ($ip !== null && $ip !== '') {
             RateLimiter::clear(self::ipKey($email, $ip));
         }
+    }
+
+    /**
+     * Baris spammers yang memblokir email ini, untuk penautan IP (P1 #17).
+     */
+    private function blockedSpammerId(string $email): ?int
+    {
+        return Spammer::query()
+            ->where('status', Spammer::STATUS_BLOCKED)
+            ->where('email', $email)
+            ->value('id');
     }
 
     private static function ipKey(string $email, string $ip): string

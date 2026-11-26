@@ -21,6 +21,7 @@ class SplitBoxBatch extends Model
         'batch_no',
         'status',
         'closes_at',
+        'is_auto_opened',
     ];
 
     protected function casts(): array
@@ -28,6 +29,7 @@ class SplitBoxBatch extends Model
         return [
             'batch_no' => 'integer',
             'closes_at' => 'datetime',
+            'is_auto_opened' => 'boolean',
         ];
     }
 

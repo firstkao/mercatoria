@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SpammerIp extends Model
 {
@@ -15,6 +17,7 @@ class SpammerIp extends Model
         'attempt_count',
         'last_attempt_at',
         'expires_at',
+        'spammer_id',
     ];
 
     protected function casts(): array
@@ -27,9 +30,28 @@ class SpammerIp extends Model
     }
 
     /**
-     * Catat percobaan dari identitas ter-block (PRD 10.5): attempt_count +1, TTL 30 hari.
+     * Identitas spammer yang memicu percobaan ini, bila diketahui (P1 #17).
+     * Nullable: baris lama dan percobaan tanpa identitas tetap sah.
      */
-    public static function recordAttempt(string $ip, ?string $userAgent = null): void
+    public function spammer(): BelongsTo
+    {
+        return $this->belongsTo(Spammer::class);
+    }
+
+    /**
+     * IP masih aktif ter-ban (TTL 30 hari belum lewat, atau tanpa batas).
+     */
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()));
+    }
+
+    /**
+     * Catat percobaan dari identitas ter-block (PRD 10.5): attempt_count +1, TTL 30 hari.
+     * $spammerId opsional: login/daftar hanya mengetahui email/no HP — pemanggil yang
+     * sudah resolve baris spammers-nya meneruskan id-nya supaya admin bisa menautkan IP.
+     */
+    public static function recordAttempt(string $ip, ?string $userAgent = null, ?int $spammerId = null): void
     {
         $row = static::firstOrCreate(
             ['ip_address' => $ip],
@@ -40,6 +62,7 @@ class SpammerIp extends Model
         $row->update([
             'last_attempt_at' => now(),
             'expires_at' => now()->addDays(30),
+            'spammer_id' => $spammerId ?? $row->spammer_id,
         ]);
     }
 }

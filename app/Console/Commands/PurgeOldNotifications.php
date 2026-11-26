@@ -20,11 +20,11 @@ class PurgeOldNotifications extends Command
      *
      * @var string
      */
-    protected $description = 'Hapus notifikasi user & admin lebih tua dari 90 hari (PRD 39.7/41.1)';
+    protected $description = 'Hapus notifikasi user & admin lebih tua dari batas retensi (default 30 hari, PRD 39.7/41.1)';
 
     public function handle(): int
     {
-        $retentionDays = (int) setting('bell_retention_days', 90);
+        $retentionDays = (int) setting('bell_retention_days', 30);
 
         $count = UserNotification::where('created_at', '<', now()->subDays($retentionDays))->delete();
         $count += AdminNotification::where('created_at', '<', now()->subDays($retentionDays))->delete();

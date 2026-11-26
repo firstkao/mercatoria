@@ -11,6 +11,16 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * PRD 8.8 (SEO) + PRD 7.2 (guest barrier): bot boleh membaca halaman katalog
  * dan detail produk supaya terindeks, manusia harus punya akun.
+ *
+ * PRD 8.8: crawler MESIN PENCARI hanya dapat pengecualian ini kalau lolos
+ * verifikasi reverse + forward DNS (`is_verified_bot`). UA `Googlebot` palsu
+ * diperlakukan sebagai manusia dan masuk ke dinding login. Bot AI/sosial
+ * tetap boleh membaca katalog lewat UA (desain yang sudah dikunci test),
+ * tapi tidak mendapat pengecualian ban IP (lihat EnforceIpBlacklist).
+ *
+ * Kebijakan aksesnya dihitung satu pintu di DetectBotCrawler::mayReadCatalog()
+ * supaya route katalog lain (mis. halaman game di PublicSlugController)
+ * memakai aturan yang sama.
  */
 class AllowCrawlerOrAuth
 {
@@ -18,11 +28,7 @@ class AllowCrawlerOrAuth
 
     public function handle(Request $request, Closure $next): Response
     {
-        // DetectBotCrawler global sudah menandai is_bot; fallback hitung ulang
-        // supaya middleware ini tetap benar bila dipakai tanpa pipeline web.
-        $isBot = (bool) ($request->attributes->get('is_bot') ?? $this->crawler->isCrawler($request));
-
-        if ($isBot) {
+        if ($this->crawler->mayReadCatalog($request)) {
             return $next($request);
         }
 

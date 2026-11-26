@@ -18,6 +18,7 @@ use App\Services\User\UserTierService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -170,9 +171,21 @@ class ProfileController extends Controller
             'password' => ['required', 'confirmed', Password::defaults()],
         ]);
 
+        // Paritas dengan flow reset (ResetPasswordController): password baru tidak
+        // boleh sama dengan yang lama, supaya dua jalur ganti password aturannya seragam.
+        if (Hash::check($request->input('password'), $request->user()->getAuthPassword())) {
+            throw ValidationException::withMessages([
+                'password' => 'Password baru tidak boleh sama dengan password lama.',
+            ]);
+        }
+
         $request->user()->update([
             'password' => Hash::make($request->input('password')),
         ]);
+
+        // Sesi perangkat lain (termasuk cookie remember-me) matik saat password diganti.
+        // butuh middleware auth.session — semua route login memang memakainya.
+        Auth::logoutOtherDevices((string) $request->input('password'));
 
         ActivityLog::record('change_password', 'Ubah kata sandi');
 

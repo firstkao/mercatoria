@@ -63,4 +63,52 @@ class DetectBotCrawler
 
         return false;
     }
+
+    /**
+     * PRD 8.8 + 7.2: bolehkah request ini membaca katalog tanpa login?
+     *
+     * - Crawler pencarian: hanya jika lolos verifikasi reverse + forward DNS.
+     * - Bot AI/sosial: boleh lewat UA (desain yang dikunci test), tanpa
+     *   pengecualian ban IP.
+     * - Klaim mesin pencari tanpa bukti DNS = manusia → dinding login.
+     */
+    public function mayReadCatalog(Request $request): bool
+    {
+        if ($request->attributes->get('is_verified_bot')) {
+            return true;
+        }
+
+        if (! (bool) ($request->attributes->get('is_bot') ?? $this->isCrawler($request))) {
+            return false;
+        }
+
+        if ($this->isSearchCrawler($request)) {
+            return (bool) ($request->attributes->get('is_verified_bot')
+                ?? $this->verifier->verify((string) $request->userAgent(), get_real_ip($request)));
+        }
+
+        return true;
+    }
+
+    /**
+     * PRD 8.8: token crawler mesin pencari. Ini satu-satunya kelompok yang
+     * wajib lolos verifikasi DNS sebelum mendapat pengecualian apa pun —
+     * UA `Googlebot` palsu tidak boleh menembus guest barrier katalog.
+     */
+    public function isSearchCrawler(Request $request): bool
+    {
+        if (! (bool) setting('bot_whitelist_search', true)) {
+            return false;
+        }
+
+        $agent = strtolower((string) $request->userAgent());
+
+        foreach (self::CRAWLERS_SEARCH as $crawler) {
+            if (str_contains($agent, strtolower($crawler))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Spammer extends Model
 {
@@ -66,5 +67,14 @@ class Spammer extends Model
     public function isPermanent(): bool
     {
         return $this->unblock_count >= self::MAX_UNBLOCK;
+    }
+
+    /**
+     * Percobaan dari jaringan yang memakai identitas ini (P1 #17).
+     * Nullable di sisi IP: baris lama tanpa penautan tetap sah.
+     */
+    public function ips(): HasMany
+    {
+        return $this->hasMany(SpammerIp::class);
     }
 }

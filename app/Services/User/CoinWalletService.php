@@ -43,10 +43,18 @@ class CoinWalletService
      * Tambah saldo koin (PRD 9.2). lockForUpdate + saldo setelah transaksi
      * dihitung dari row yang sama — dua kredit serentak tidak korup.
      *
-     * expired_at = 1 tahun sejak didapat (PRD 9.3).
+     * expired_at = 1 tahun sejak didapat (PRD 9.3), kecuali pemanggil
+     * menentukan sendiri — refund memakainya untuk mempertahankan masa
+     * berlaku asli koin yang dikembalikan (PRD 9.3).
      */
-    public function credit(User $user, int $amount, ?Order $order, string $type, ?string $note = null): CoinTransaction
-    {
+    public function credit(
+        User $user,
+        int $amount,
+        ?Order $order,
+        string $type,
+        ?string $note = null,
+        ?\Carbon\CarbonInterface $expiredAt = null,
+    ): CoinTransaction {
         if ($amount <= 0) {
             throw new \InvalidArgumentException('Nominal koin harus positif.');
         }
@@ -68,7 +76,7 @@ class CoinWalletService
             'type' => $type,
             'amount' => $amount,
             'balance_after' => $coin->fresh()->balance,
-            'expired_at' => now()->addDays((int) setting('coin_expiry_days', 365)),
+            'expired_at' => $expiredAt ?? now()->addDays((int) setting('coin_expiry_days', 365)),
             'note' => $note,
         ]);
 
