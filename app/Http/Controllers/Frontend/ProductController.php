@@ -10,6 +10,7 @@ use App\Models\ProductVariant;
 use App\Services\Image\ImageOptimizerService;
 use App\Services\Order\ShippingCalculatorService;
 use App\Services\Seo\SeoMetaService;
+use App\Services\Share\ShareReferralService;
 use App\Services\User\UserStateService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,6 +26,10 @@ class ProductController extends Controller
     public function show(Request $request, Game $game, Product $product): View|RedirectResponse
     {
         abort_unless($product->game_id === $game->id && $product->is_active, 404);
+
+        // PRD 9.5: pengunjung membuka link referral ?ref={kode} — koin ke
+        // pemilik kode (IP unik per link, Indonesia saja).
+        app(ShareReferralService::class)->track($request, $product);
 
         $user = $request->user();
         if ($user) {

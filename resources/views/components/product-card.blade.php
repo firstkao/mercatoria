@@ -5,12 +5,17 @@
     $tags = $product->tags;
     $href = '/'.$product->game->slug.'/'.$product->slug
         .($matchedVariant ? '?variant='.$matchedVariant->id : '');
+
+    // Kartu grid memuat ±30 gambar per halaman — pakai thumb 300x300, bukan
+    // master ber-watermark. Fallback aman: tanpa varian thumb -> file asli
+    // (ImageOptimizerService::displayPath sudah menangani urutan fallback).
+    $cardImage = $matchedVariant?->image_path ?? $product->image_path;
+    $cardImageSrc = $cardImage
+        ? (\App\Services\Image\ImageOptimizerService::url($cardImage, 'thumb') ?? Storage::url($cardImage))
+        : null;
 @endphp
 
 @once
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         .pc-card, .pc-card *, .pc-card *::before, .pc-card *::after { box-sizing: border-box; }
         .pc-card {
@@ -37,12 +42,12 @@
         .pc-flag {
             height: 22px; padding: 0 16px 0 9px; line-height: 22px;
             font-size: 11px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: #fff;
-            background: #FF4949;
+            background: #9E2B25;
             clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
         }
-        .pc-flag.is-presale { background: #3986C6; }
+        .pc-flag.is-presale { background: #0C6FA6; }
         .pc-flag.is-new { background: #4FC3F7; }
-        .pc-flag.is-limited { background: #FF4949; }
+        .pc-flag.is-limited { background: #9E2B25; }
         .pc-flag-more {
             height: 18px; padding: 0 8px; line-height: 18px;
             font-size: 10px; font-weight: 700; text-transform: uppercase; color: #fff;
@@ -68,21 +73,19 @@
         .pc-variant {
             display: inline-block; width: fit-content; padding: 2px 8px;
             border: 1px solid #e1e1e1; background: #fff;
-            font-size: 11px; line-height: 16px; color: #02a1ea;
+            font-size: 11px; line-height: 16px; color: #0C6FA6;
         }
 
         .pc-price { margin-top: auto; padding-top: 6px; }
         .pc-was { font-size: 12px; line-height: 18px; color: rgba(0, 0, 0, .4); text-decoration: line-through; }
-        .pc-now { font-size: 14px; line-height: 21px; font-weight: 500; color: #02a1ea; }
+        .pc-now { font-size: 14px; line-height: 21px; font-weight: 500; color: #0C6FA6; }
     </style>
 @endonce
 
 <a href="{{ $href }}" class="pc-card">
     <div class="pc-img">
-        @if ($matchedVariant?->image_path)
-            <img src="{{ Storage::url($matchedVariant->image_path) }}" alt="{{ $product->name }}">
-        @elseif ($product->image_path)
-            <img src="{{ Storage::url($product->image_path) }}" alt="{{ $product->name }}">
+        @if ($cardImageSrc)
+            <img src="{{ $cardImageSrc }}" alt="{{ $product->name }}" loading="lazy" decoding="async">
         @else
             <div class="pc-noimg">Tanpa Foto</div>
         @endif

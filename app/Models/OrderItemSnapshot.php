@@ -19,6 +19,7 @@ class OrderItemSnapshot extends Model
         'item_type',
         'bundle_group_id',
         'split_batch_no',
+        'split_role',
         'product_name',
         'product_sku',
         'variant_name',

@@ -85,6 +85,7 @@ class CheckoutService
             ]);
 
             $slotsByVariant = SplitBoxSlot::whereIn('variant_id', $carts->pluck('variant_id')->filter()->unique())
+                ->with('variant.attributeValues')
                 ->get()
                 ->unique('variant_id')
                 ->keyBy('variant_id');
@@ -133,6 +134,14 @@ class CheckoutService
             foreach ($lines as $line) {
                 $cart = $line['cart'];
                 $splitSlot = $cart->variant_id ? $slotsByVariant->get($cart->variant_id) : null;
+                $splitRole = null;
+
+                if ($splitSlot) {
+                    // P1 #3 audit: role hot/normal dibekukan di snapshot (PRD 49.4)
+                    // supaya jejak audit pair Split Box tidak hilang.
+                    $modifier = (int) $splitSlot->variant?->attributeValues->max('modifier');
+                    $splitRole = $modifier > 0 ? 'hot' : 'normal';
+                }
 
                 $item = OrderItem::create([
                     'order_id' => $order->id,
@@ -149,6 +158,7 @@ class CheckoutService
                     'variant_id_audit' => $cart->variant_id,
                     'item_type' => $cart->variant_id ? 'variant' : 'single',
                     'bundle_group_id' => $cart->bundle_group_id,
+                    'split_role' => $splitRole,
                     'product_name' => $cart->product->name,
                     'product_sku' => $cart->product->sku,
                     'variant_name' => $cart->variant?->name,

@@ -27,7 +27,7 @@
 
                 <div>
                     <label for="email" class="au-label">Email <i>*</i></label>
-                    <input type="email" name="email" id="email" value="{{ old('email') }}" required autofocus
+                    <input type="email" name="email" id="email" value="{{ old('email') }}" required autocomplete="email"
                            placeholder="nama@email.com" class="au-input">
                     @error('email')<p class="au-err">{{ $message }}</p>@enderror
                 </div>

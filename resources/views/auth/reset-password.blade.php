@@ -18,19 +18,19 @@
 
                 <div>
                     <label for="email" class="au-label">Email <i>*</i></label>
-                    <input type="email" name="email" id="email" value="{{ old('email') }}" required class="au-input">
+                    <input type="email" name="email" id="email" value="{{ old('email') }}" required autocomplete="email" class="au-input">
                     @error('email')<p class="au-err">{{ $message }}</p>@enderror
                 </div>
 
                 <div>
                     <label for="password" class="au-label">Kata Sandi Baru <i>*</i> <small>(Min 8 karakter)</small></label>
-                    <input type="password" name="password" id="password" required minlength="8" class="au-input">
+                    <input type="password" name="password" id="password" required minlength="8" autocomplete="new-password" class="au-input">
                     @error('password')<p class="au-err">{{ $message }}</p>@enderror
                 </div>
 
                 <div>
                     <label for="password_confirmation" class="au-label">Ulangi Kata Sandi Baru <i>*</i></label>
-                    <input type="password" name="password_confirmation" id="password_confirmation" required minlength="8" class="au-input">
+                    <input type="password" name="password_confirmation" id="password_confirmation" required minlength="8" autocomplete="new-password" class="au-input">
                 </div>
 
                 <x-turnstile />

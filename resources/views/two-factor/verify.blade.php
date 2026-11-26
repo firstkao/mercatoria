@@ -6,7 +6,6 @@
     @include('frontend.partials._auth-style')
 
     <style>
-        body { background: #f7f7f7; }
         .tf-wrap { max-width: 480px; margin: 0 auto; }
     </style>
 
@@ -18,10 +17,6 @@
             <p class="au-lead" style="margin-top:4px">
                 Berlaku: <span id="otp-countdown" style="font-weight:700;color:#000">05:00</span>
             </p>
-
-            @if (session('status'))
-                <p class="au-note" style="margin-top:14px;display:block">{{ session('status') }}</p>
-            @endif
 
             @php($otpExpired = ! $otpExpiresAt || \Illuminate\Support\Carbon::parse($otpExpiresAt)->isPast())
 
@@ -37,7 +32,7 @@
                     <label for="code" class="au-label">Kode OTP</label>
                     <input type="text" name="code" id="code" inputmode="numeric" maxlength="6" required autofocus
                            autocomplete="one-time-code" class="au-input"
-                           style="text-align:center;font-family:'Roboto',monospace;font-size:20px;letter-spacing:.35em;font-weight:700">
+                           style="text-align:center;font-family:'IBM Plex Mono',monospace;font-size:20px;letter-spacing:.35em;font-weight:700">
                     @error('code')<p class="au-err">{{ $message }}</p>@enderror
                 </div>
 

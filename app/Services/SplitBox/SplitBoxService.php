@@ -6,6 +6,7 @@ use App\Models\Cart;
 use App\Models\AdminNotification;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderItemSplitAllocation;
 use App\Models\OrderStatus;
 use App\Models\Product;
 use App\Models\SplitBox;
@@ -115,23 +116,40 @@ class SplitBoxService
                     return false;
                 }
 
-                $reserved[$allocation[0]->id] = ($reserved[$allocation[0]->id] ?? 0) + $item->qty;
+                foreach ($allocation as [$batchSlot, $usedQty]) {
+                    $reserved[$batchSlot->id] = ($reserved[$batchSlot->id] ?? 0) + $usedQty;
+                }
                 $allocations[] = [$item, $allocation];
             }
 
             foreach ($allocations as [$item, $allocation]) {
-                [$batchSlot, $batchNo] = $allocation;
+                // PRD 49.10 FIFO lintas kloter: satu item boleh terisi gabungan
+                // beberapa kloter. Slot/batch pertama jadi "utama" di kolom
+                // order_items.split_box_batch_slot_id (kompatibel tampilan lama).
+                $primary = $allocation[0];
+                $seenSlots = [];
 
-                $batchSlot->increment('qty_taken', $item->qty);
-                $item->update(['split_box_batch_slot_id' => $batchSlot->id]);
-                $this->markBatchFullIfSoldOut($batchSlot->batch);
+                foreach ($allocation as [$batchSlot, $usedQty]) {
+                    $batchSlot->increment('qty_taken', $usedQty);
+                    OrderItemSplitAllocation::create([
+                        'order_item_id' => $item->id,
+                        'split_box_batch_slot_id' => $batchSlot->id,
+                        'qty' => $usedQty,
+                    ]);
+                    $this->markBatchFullIfSoldOut($batchSlot->batch);
 
+                    $seenSlots[] = $batchSlot->slot;
+                }
+
+                $item->update(['split_box_batch_slot_id' => $primary[0]->id]);
                 $item->snapshot?->update([
-                    'split_batch_no' => $batchNo,
+                    'split_batch_no' => $primary[0]->batch->batch_no,
                 ]);
 
-                $this->cancelUnsatisfiablePendingOrders($batchSlot->slot, $order);
-                $this->purgeUnfulfillableCarts($batchSlot->slot, $order->user_id);
+                foreach (array_unique($seenSlots, SORT_REGULAR) as $slot) {
+                    $this->cancelUnsatisfiablePendingOrders($slot, $order);
+                    $this->purgeUnfulfillableCarts($slot, $order->user_id);
+                }
             }
 
             // PRD 49.10: setiap slot terkunci, cek deadlock / stok habis dan
@@ -155,16 +173,28 @@ class SplitBoxService
                 ->get();
 
             foreach ($items as $item) {
-                $batchSlot = SplitBoxBatchSlot::find($item->split_box_batch_slot_id);
+                // PRD 49.10: item bisa terisi lintas beberapa kloter — lepas
+                // sesuai baris alokasi di tabel jembatan.
+                $allocations = OrderItemSplitAllocation::query()
+                    ->where('order_item_id', $item->id)
+                    ->with('batchSlot.batch')
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get();
 
-                if ($batchSlot && $batchSlot->qty_taken > 0) {
-                    $batchSlot->decrement('qty_taken', min($item->qty, $batchSlot->qty_taken));
+                foreach ($allocations as $allocation) {
+                    $batchSlot = $allocation->batchSlot;
 
-                    if ($batchSlot->batch?->status === SplitBoxBatch::STATUS_FULL) {
-                        $batchSlot->batch->update(['status' => SplitBoxBatch::STATUS_OPEN]);
+                    if ($batchSlot && $batchSlot->qty_taken > 0) {
+                        $batchSlot->decrement('qty_taken', min($allocation->qty, $batchSlot->qty_taken));
+
+                        if ($batchSlot->batch?->status === SplitBoxBatch::STATUS_FULL) {
+                            $batchSlot->batch->update(['status' => SplitBoxBatch::STATUS_OPEN]);
+                        }
                     }
                 }
 
+                OrderItemSplitAllocation::where('order_item_id', $item->id)->delete();
                 $item->update(['split_box_batch_slot_id' => null]);
                 $item->snapshot?->update(['split_batch_no' => null]);
             }
@@ -178,9 +208,18 @@ class SplitBoxService
                 return 0;
             }
 
-            $orderIds = OrderItem::whereIn('split_box_batch_slot_id',
-                SplitBoxBatchSlot::where('batch_id', $batch->id)->pluck('id')
-            )->pluck('order_id')->unique();
+            $batchSlotIds = SplitBoxBatchSlot::where('batch_id', $batch->id)->pluck('id');
+
+            // PRD 49.10: item bisa terisi lintas kloter — order terdampak = yang
+            // slot utamanya di kloter ini ATAU punya alokasi parsial di sini.
+            $orderIds = OrderItem::whereIn('split_box_batch_slot_id', $batchSlotIds)
+                ->pluck('order_id')
+                ->merge(
+                    OrderItemSplitAllocation::whereIn('split_box_batch_slot_id', $batchSlotIds)
+                        ->pluck('order_item_id')
+                        ->pipe(fn ($ids) => OrderItem::whereIn('id', $ids)->pluck('order_id'))
+                )
+                ->unique();
 
             $batch->update([
                 'status' => $orderIds->isEmpty() ? SplitBoxBatch::STATUS_CLOSED : SplitBoxBatch::STATUS_CANCELLED,
@@ -206,6 +245,12 @@ class SplitBoxService
         });
     }
 
+    /**
+     * PRD 49.10 FIFO lintas kloter: ambil stok dari kloter paling awal dulu,
+     * sisa kebutuhan lanjut ke kloter berikutnya. Return list
+     * [SplitBoxBatchSlot, qtyTerisi] sesuai urutan batch_no, atau null bila
+     * total stok lintas semua kloter terbuka kurang.
+     */
     private function allocateFifo(int $slotId, int $qty, array $reserved = []): ?array
     {
         $candidates = SplitBoxBatchSlot::query()
@@ -221,13 +266,30 @@ class SplitBoxService
             ->get()
             ->sortBy(fn (SplitBoxBatchSlot $batchSlot) => $batchSlot->batch->batch_no);
 
+        $plan = [];
+        $remaining = $qty;
+
         foreach ($candidates as $batchSlot) {
-            if ($batchSlot->availableQty() - ($reserved[$batchSlot->id] ?? 0) >= $qty) {
-                return [$batchSlot, $batchSlot->batch->batch_no];
+            if ($remaining <= 0) {
+                break;
             }
+
+            $available = $batchSlot->availableQty() - ($reserved[$batchSlot->id] ?? 0);
+
+            if ($available <= 0) {
+                continue;
+            }
+
+            $used = min($remaining, $available);
+            $plan[] = [$batchSlot, $used];
+            $remaining -= $used;
         }
 
-        return null;
+        if ($remaining > 0) {
+            return null;
+        }
+
+        return $plan;
     }
 
     private function markBatchFullIfSoldOut(?SplitBoxBatch $batch): void

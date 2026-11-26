@@ -6,7 +6,7 @@
     <x-seo-head :seo="$seo" :json-ld="$jsonLd" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css'])
     <style>
         /* Homepage — lebar disamakan dengan katalog */
@@ -30,12 +30,13 @@
         .hp-slide { position: absolute; inset: 0; display: none; }
         .hp-slide.is-on { display: block; }
         .hp-slide img { width: 100%; height: 100%; object-fit: cover; }
-        .hp-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: none; border: 0; padding: 4px; cursor: pointer; color: rgba(255,255,255,.6); line-height: 0; }
+        .hp-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: none; border: 0; padding: 11px; cursor: pointer; color: rgba(255,255,255,.6); line-height: 0; }
         .hp-arrow:hover { color: #fff; }
-        .hp-arrow.prev { left: 14px; } .hp-arrow.next { right: 14px; }
-        .hp-dots { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 6px; }
-        .hp-dots button { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.45); cursor: pointer; }
-        .hp-dots button.is-on { background: #fff; }
+        .hp-arrow.prev { left: 7px; } .hp-arrow.next { right: 7px; }
+        .hp-dots { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); display: flex; }
+        .hp-dots button { position: relative; width: 24px; height: 24px; margin: 0 -6px; padding: 0; border: 0; cursor: pointer; background: none; border-radius: 50%; }
+        .hp-dots button::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(255,255,255,.45); }
+        .hp-dots button.is-on::after { background: #fff; }
         .hp-line { height: 1px; margin-top: 35px; background: #000; }
 
         /* Judul */
@@ -47,7 +48,7 @@
         .hp-game { display: block; background: #fff; padding-bottom: 15px; }
         .hp-game-img { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: linear-gradient(160deg, #e4e8ef 0%, #cfd5df 100%); }
         .hp-game-img > img { width: 100%; height: 100%; object-fit: cover; }
-        .hp-game-ph { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; padding-bottom: 36px; font-size: 64px; line-height: 1; font-weight: 700; color: rgba(255,255,255,.7); user-select: none; }
+        .hp-game-ph { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; padding-bottom: 36px; font-size: 64px; line-height: 1; font-weight: 700; color: #6F7885; user-select: none; }
         .hp-game-label { position: absolute; left: 50%; bottom: 10px; width: 84%; transform: translateX(-50%); padding: 7px 4px; text-align: center; background: rgba(255,255,255,.9); }
         .hp-game-label h3 { margin: 0; font-size: 13px; line-height: 22px; font-weight: 700; text-transform: uppercase; color: #222; }
 
@@ -58,7 +59,7 @@
         .hp-card-img { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: #fff; }
         .hp-card-img > img { width: 100%; height: 100%; object-fit: cover; }
         .hp-name { margin: 10px 0 0; font-size: 14px; line-height: 21px; font-weight: 500; color: #000; }
-        .hp-price { margin: 8px 0 0; font-size: 14px; line-height: 21px; font-weight: 500; color: #02a1ea; }
+        .hp-price { margin: 8px 0 0; font-size: 14px; line-height: 21px; font-weight: 500; color: #0C6FA6; }
         .hp-price s { color: rgba(0,0,0,.4); }
         .hp-price i { font-style: normal; color: rgba(0,0,0,.4); }
         .hp-empty { grid-column: 1 / -1; text-align: center; font-size: 14px; color: rgba(0,0,0,.45); }
@@ -66,8 +67,8 @@
         /* Ribbon LIMITED / PRESALE */
         .hp-flag { position: absolute; top: 0; left: 0; z-index: 9; height: 21px; padding: 0 15px 0 9px; font-size: 15px; line-height: 21px; font-weight: 500; text-transform: uppercase; color: #fff;
                    clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); }
-        .hp-flag.is-limited { background: #FF4949; }
-        .hp-flag.is-presale { background: #3986C6; }
+        .hp-flag.is-limited { background: #9E2B25; }
+        .hp-flag.is-presale { background: #0C6FA6; }
 
         @media (max-width: 1100px) { .hp-merch { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
         @media (max-width: 900px)  { .hp-games { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hp-merch { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hp-h2 { font-size: 36px; line-height: 44px; } }
@@ -79,6 +80,7 @@
 
     <main style="flex:1 1 auto">
         <div class="hp">
+            <h1 class="sr-only">Mercatoria — Jelajahi game favoritmu &amp; merch baru</h1>
 
             {{-- ═══ HERO (statis, tanpa JS) ═══ --}}
             <section id="hero" class="hp-hero">

@@ -74,7 +74,7 @@ class SettingsSeeder extends Seeder
         ['key' => 'note_to_customer_max_chars', 'value' => '1000', 'type' => 'int', 'group' => 'email', 'description' => 'Maksimal karakter Note to Customer.'],
         ['key' => 'bell_polling_seconds', 'value' => '60', 'type' => 'int', 'group' => 'notification', 'description' => 'Interval polling bell (detik).'],
         ['key' => 'bell_dropdown_limit', 'value' => '10', 'type' => 'int', 'group' => 'notification', 'description' => 'Maksimal item dropdown bell.'],
-        ['key' => 'bell_retention_days', 'value' => '90', 'type' => 'int', 'group' => 'notification', 'description' => 'Retensi notifikasi bell (hari).'],
+        ['key' => 'bell_retention_days', 'value' => '30', 'type' => 'int', 'group' => 'notification', 'description' => 'Retensi notifikasi bell (hari). PRD 41.1: 30 hari.'],
         ['key' => 'bell_per_page', 'value' => '20', 'type' => 'int', 'group' => 'notification', 'description' => 'Jumlah notifikasi per halaman.'],
 
         // Image protection & media

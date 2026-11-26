@@ -982,9 +982,14 @@ class ProductController extends Controller
         $variant = $product->variants()->create($data);
         $this->syncSplitBox($product);
 
+        // P1 audit (§13.4): varian baru pada produk yang sudah terbit bisa 0 gram
+        // → ongkir internasional Rp 0. Jalankan ulang aturan terbit setelah CRUD varian.
+        $publishReason = $this->enforcePublishRules($product);
+
         AdminLog::record($request->user(), 'create', 'ProductVariant', $variant->id, null, $data, 'Tambah varian');
 
-        return redirect()->route('office.products.edit', $product)->with('status', 'Varian dibuat.');
+        return redirect()->route('office.products.edit', $product)
+            ->with('status', 'Varian dibuat.'.($publishReason ? ' '.$publishReason : ''));
     }
 
     public function updateVariant(VariantFormRequest $request, Product $product, ProductVariant $variant): RedirectResponse
@@ -1009,9 +1014,14 @@ class ProductController extends Controller
         $data['sku'] = $data['sku'] ?? $variant->sku;
         $variant->update($data);
 
+        // P1 audit (§13.4): berat/harga varian yang dikosongkan lewat edit juga
+        // harus menjalankan aturan terbit (0 gram = ongkir 0).
+        $publishReason = $this->enforcePublishRules($product);
+
         AdminLog::record($request->user(), 'update', 'ProductVariant', $variant->id, $old, $data, 'Edit varian');
 
-        return redirect()->route('office.products.edit', $product)->with('status', 'Varian diperbarui.');
+        return redirect()->route('office.products.edit', $product)
+            ->with('status', 'Varian diperbarui.'.($publishReason ? ' '.$publishReason : ''));
     }
 
     public function destroyVariant(Request $request, Product $product, ProductVariant $variant): RedirectResponse

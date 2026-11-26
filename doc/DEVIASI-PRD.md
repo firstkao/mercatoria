@@ -24,6 +24,8 @@ Laporan audit lengkapnya ada di `doc/AUDIT-PRD-vs-KODE.md`.
 | D3 | §13.2 | Status produk 2 keadaan: aktif / nonaktif | 3 keadaan: `published` / `draft` / `hidden`, dengan `is_active` disinkronkan (`Product.php:24-28`) | **3 keadaan.** `draft` memisahkan "belum siap terbit" dari "sengaja disembunyikan" | 2026-11-20 |
 | D4 | §26 | Preorder builder bisa menyimpan sebagai halaman baru | Satu halaman tetap `/preorder-baru` (`PreorderPageController.php:59-72`) | **Satu halaman.** Mengikuti commit terakhir | 2026-11-20 |
 | D5 | §17.3 | Fee QRIS 0,03% bila tagihan ≥ Rp 500.000 | Sama, tetapi dibulatkan ke **rupiah penuh** (`ShippingCalculatorService.php:177-179`) | **Bulat rupiah.** Nominal transfer harus bilangan bulat, dan JS di halaman checkout harus menghasilkan angka yang identik dengan `tagihan_web` yang tersimpan | 2026-11-20 |
+| D6 | §13 (ukuran upload) | Gambar produk 1 MB (foto) & 2 MB (deskripsi) | Gambar produk & varian **6 MB**, gambar deskripsi **10 MB** (`ProductFormRequest.php`: `max:6144` / `max:10240`) | **6 MB & 10 MB.** Foto produk dari Taobao memang besar — menurunkan batas hanya memindahkan kerja kompresi ke admin. Deskripsi panjang (infografis/foto gabungan) dikasih ruang lebih: 10 MB. Optimizer tetap menurunkan hasil tayang ke `compressed`/`thumb`; yang besar hanya master privat | 2026-11-26 |
+| D7 | §41.1 | Retensi bell admin 30 hari | Dulu 90 hari (`PurgeOldNotifications.php`) — kini diselaraskan: setting `bell_retention_days` default **30** (`SettingsSeeder.php` + fallback command) | **30 hari, mengikuti PRD.** Keputusan pemilik 26 Nov 2026: 90 adalah nilai sisa era retensi lama, bukan keputusan disengaja. Setting tetap bisa dinaikkan admin di `/office/settings` bila kapasitas VPS mengizinkan | 2026-11-26 |
 
 ### Jebakan satuan pada D1
 
@@ -37,7 +39,8 @@ Perbedaan di bawah ini **belum** diputuskan. Jangan perlakukan sebagai keputusan
 |---|---|---|---|---|
 | K1 | Status `Selesai` | §19: admin cek manual lalu set Selesai | Harus lewat `Sedang Dikemas` dulu (`OrderStatus.php:152-154`) | Disengaja (packing dulu) atau perlu jalur langsung? |
 | K2 | Arah koin share | §9.5: 5 koin per IP unik **pengunjung link** | Koin dikreditkan ke IP si sharer sendiri (`ShareController.php:19-56`), dan route `share.store` tidak dipanggil view mana pun | Arah mana yang benar, dan apakah endpoint-nya memang akan dipakai? |
-| K3 | Retensi bell admin | §41.1: 30 hari | 90 hari (`PurgeOldNotifications.php:30`) | Disengaja atau tertinggal dari D2? |
+
+> K3 lama (retensi bell admin) sudah diputus 26 Nov 2026 — dipindah ke **D7**.
 
 ## Cara menambah entri
 

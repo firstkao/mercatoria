@@ -150,6 +150,8 @@ class SplitBoxPicker extends Component
 
         return (int) $slot->batchSlots
             ->filter(fn ($bs) => $bs->batch->status === SplitBoxBatch::STATUS_OPEN)
-            ->max(fn ($bs) => $bs->availableQty());
+            // P1 #5 audit: stok slot = sum lintas semua kloter terbuka (PRD 49.10),
+            // bukan max() satu kloter.
+            ->sum(fn ($bs) => $bs->availableQty());
     }
 }

@@ -6,11 +6,18 @@
     $promoMinSpend = (int) setting('promo_min_spend', 150000);
 @endphp
 @if ($promoText !== '')
-    <div id="promo-bar" style="position:relative;background:#f7f7f7;padding:0 40px;height:40px;display:flex;align-items:center;justify-content:center;text-align:center">
+    <div id="promo-bar" style="position:relative;background:#f7f7f7;padding:10px 40px;min-height:40px;height:auto;display:flex;align-items:center;justify-content:center;text-align:center">
+        <style>
+            /* Teks promo lebih ramping di layar kecil biar bar-nya pendek. */
+            @media (max-width: 560px) {
+                #promo-bar { padding: 6px 14px !important; }
+                #promo-bar p { font-size: 11px !important; line-height: 15px !important; }
+            }
+        </style>
         <p style="margin:0;font-size:13px;line-height:19px;color:#000">
             {{ $promoText }}
             @if ($promoCode !== '')
-                <strong style="color:#fd0000">{{ $promoCode }}</strong>
+                <strong style="color:#9E2B25">{{ $promoCode }}</strong>
             @endif
             @if ($promoDiscount > 0)
                 dan nikmati potongan harga sebesar <strong><em>{{ format_rp($promoDiscount) }}</em></strong>

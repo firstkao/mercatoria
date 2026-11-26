@@ -2,6 +2,76 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-11-26 — Kembalikan eyebrow halaman auth (preferensi owner)
+
+Owner lebih suka label "AKUN/PENDAFTARAN/KEAMANAN" di atas judul — membatalkan penghapusan di commit `128ea53`.
+
+| Area | File | Perubahan | Alasan |
+|---|---|---|---|
+| Eyebrow | `_auth-style.blade.php` + 6 halaman auth (login, register, forgot, reset, verify-email, 2fa) | Restore class `.au-eyebrow` + markup (`Akun`/`Pendaftaran`/`Keamanan`); margin judul kembali `8px 0 0` | Selera owner: tulisan kategori di atas judul dianggap bagus |
+
+Warna judul tetap `#26222f` (tidak kembali ke `#000`) demi keselarasan dunia akun. Terverifikasi rendered di /login; test auth 62/62 pass.
+
+## 2026-11-26 — Sweep mendalam pola "pesan dobel" + pesan hilang
+
+Klarifikasi arah owner: sweep yang dimaksud adalah pola pesan dobel, bukan font/latar. Hasil: beranda & seluruh halaman auth **bersih** dari pesan dobel (verifikasi live: error login muncul tepat 1x di bawah field). Yang ditemukan justru kebalikannya:
+
+| Area | File | Perubahan | Alasan |
+|---|---|---|---|
+| Pesan hilang | `frontend/product/show.blade.php` | Tambah render `session('error')` di atas kartu produk (merah `#9E2B25`) | Flash kuota view habis dari `ProductController` tak pernah tampil — layout `app` tidak merender `session('error')` |
+| Link font dobel | `product/show`, `_auth-style`, `components/product-card` | Hapus link Roboto lokal (layout kini selalu memuat) | Halaman produk memuat Roboto 2x; product-card meng-inject link per kartu (katalog 24 kartu = 24 link) |
+
+Verifikasi: halaman produk kini 1 link font, Roboto ke-load; pesan kuota terverifikasi terender saat flash. Test produk/kartu/beranda: 14/14 pass.
+
+## 2026-11-26 — Audit konsistensi beranda vs auth vs halaman app (font, latar, judul, radius)
+
+Owner menduga perubahan font situs-wide membuat halaman jadi tidak selaras. Audit menemukan drift nyata, sebagian memang bekas perubahan font dan sebagian pra-eksisting.
+
+| Area | File | Perubahan | Alasan |
+|---|---|---|---|
+| Font layout app | `layouts/app.blade.php` | Link font kini memuat Roboto (dulu hanya Fraunces+Plex+Schibsted — **Roboto tidak dimuat!**); Schibsted & Fraunces dibuang | Halaman turunannya (cart, checkout, produk, halaman statis) bisa jatuh ke font sistem; Schibsted hanya dipakai admin yang sudah memuat sendiri |
+| Latar | `layouts/app.blade.php`, `_navbar.blade.php` | `#F5F7FA` → `#f7f7f7` (body + 2 hover dropdown) | Satu dunia warna latar dengan beranda/auth/akun |
+| Judul | `_auth-style.blade.php`, `home/index.blade.php` | `au-title` `#000` → `#26222f`; `hp-h2` `#000` → `#26222f`; `hp-merch-h` `#312e39` → `#26222f` | Tiga nada judul berbeda-beda disatukan ke warna tombol/dunia akun |
+| Radius tombol header | `_navbar.blade.php` | Login pill `20px` → `8px` | Dua tombol bersebelahan (Login & Daftar) berbeda radius; dunia tombol lain 8px |
+| Bug tag link | `errors/{403,404,419,429,500}.blade.php` | Perbaiki tag `<link>` yang saling telan (bekas sed) → satu link Roboto | HTML kepala halaman rusak; font error pages tak termuat benar |
+| Link font beranda | `home/index.blade.php`, `home/bot.blade.php` | Trim 4 keluarga font → hanya Roboto | Fraunces/Plex/Schibsted tidak dipakai di beranda |
+
+Verifikasi rendered: beranda, /tnc, /login semuanya bg `#f7f7f7`, font Roboto ke-load, judul `#26222f`, radius tombol header 8px. Test beranda/bot/promo/login/register: 49/49 pass.
+
+## 2026-11-26 — Sweep pesan dobel beranda & auth + fix placeholder beranda
+
+Tindak lanjut keluhan pesan dobel di halaman OTP: dicek pola yang sama di beranda, semua halaman auth, cart, checkout, dan profil.
+
+| Area | File | Perubahan | Alasan |
+|---|---|---|---|
+| Sweep pesan dobel | — | Tidak ada temuan: layout `app`/`guest` satu-satunya pemerender `session('status')`/`session('error')`; auth & cart hanya `@error` per-field; checkout hanya banner ringkasan; wallet satu render | Konfirmasi pola dobel hanya pernah terjadi di OTP/verify-email (sudah difixed) |
+| Placeholder beranda | `home/index.blade.php`, `home/bot.blade.php` | Huruf placeholder kartu game tanpa logo `rgba(255,255,255,.7)` → `#6F7885` | Kontras 1.2:1 → 3.0–3.6:1 (lolos ambang teks besar); dulu terlihat seperti kartu rusak |
+
+Verifikasi detector impeccable: 3 temuan → 1 (sisa `overused-font` Roboto = keputusan pemilik, tercatat di DESIGN.md). Test beranda/bot pass; 2 error di `CatalogPageTest` berasal dari kerja peer agent (helper `fakeHosts()`), di luar lingkup file ini.
+
+## 2026-11-26 — Fix pesan dobel di halaman OTP & verifikasi email
+
+Temuan dari screenshot owner: pesan `session('status')` dirender dobel — alert atas dari layout + kotak abu-abu `au-note` di dalam kartu yang terlihat seperti input disabled.
+
+| Area | File | Perubahan | Alasan |
+|---|---|---|---|
+| Duplikasi pesan | `two-factor/verify.blade.php`, `auth/verify-email.blade.php` | Hapus render `session('status')` in-card; cukup alert atas dari layout (satu sumber) | Pesan muncul 2x dan kotak abu `au-note` tanpa ikon menyamar jadi field mati |
+
+Terverifikasi via render browser (login admin test → resend OTP): pesan muncul tepat 1x, 0 elemen `au-note` dobel. Test 2FA + verifikasi email + profil + login: 42/42 pass.
+
+## 2026-11-26 — Audit & polish halaman profil/akun (sesi impeccable)
+
+Skor audit profil: 13/20 → 18/20 (laporan: `.impeccable/audit/2026-11-26T11-32-05Z__halaman-profil.md` + re-audit `...T12-0x__halaman-profil.md`). Halaman: /dashboard, edit, complete, koin, wallet, undang, notifications — diaudit dengan sesi login (user demo `demo@mercatoria.test` dibuat di DB lokal untuk pengujian). Palet lama `#02a1ea`/`#e53935` di kelompok profil **tuntas**; sisa tindak lanjut tinggal cart/checkout/order/product.
+
+| Area | File | Perubahan | Alasan |
+|---|---|---|---|
+| Colorize | `_account-style.blade.php`, `wallet.blade.php` | Link `#02a1ea`→`#0C6FA6`; danger/negatif `#e53935`→`#9E2B25`; muted `#7a7a7a`/`#888`→`#555`; placeholder/ikon `#999`/`#aaa`→`#757575`; error note voucher `#E53935`→`#9E2B25` | WCAG AA; satu file menyembuhkan 7 halaman |
+| Badge & status | `_account-style.blade.php` | Badge aktif/hijau `#43A047`→`#167A3D` (teks putih 5.4:1); badge gagal `#E53935`→`#9E2B25` (7.4:1); badge menunggu `#8A6D3B`→`#725426` (6.4:1); tombol WA ikut digelapkan | Kontras teks putih di atas warna status gagal AA sebelumnya |
+| Harden | `edit.blade.php`, `complete.blade.php` | `autocomplete` (name, email, tel, street-address, current/new-password, bday); semua label terhubung `for`/`id` (13 pasang terverifikasi) | WCAG 1.3.3/1.3.5; screen reader & password manager |
+| Mobile | `_account-style.blade.php` | Statistik dashboard 2 kolom ≤560px (dulu 1 kolom memanjang); heading section `Tagihan Menunggu (0)` + link `Lihat Semua` tak terpotong; chip & tombol kecil 44px touch target; tabel koin scroll lokal | Terverifikasi di viewport 390px & 360px tanpa overflow |
+
+Status: 51/51 test pass (ProfileEdit, Login, Register). Commits: `4465ca0`, `eb71fa0`.
+
 ## 2026-11-26 — Audit & polish halaman auth (sesi impeccable)
 
 Skor audit auth: 13/20 → 16/20 (laporan: `.impeccable/audit/2026-11-26T10-25-26Z__halaman-auth.md` & `...T10-47-40Z__halaman-auth.md`). Halaman: login, register, forgot/reset password, verify-email, 2fa.
@@ -126,3 +196,27 @@ Dipindah dari Gap P0 + Rekomendasi #1 di `doc/AUDIT-PRD-vs-KODE.md`.
 | P0 #1 | `OrderStatus.php`, `OrderPaymentController.php` | `PembayaranGagal` kini punya satu-satunya jalan keluar: `DanaDikembalikan` — uang yang masuk pada order `slot_sold` bisa diverifikasi lalu direfund | `SlotSoldMoneyPathTest` (4 tes, termasuk bukti koin tidak kembali dua kali) |
 | P0 #2 | `OrderPaymentController.php` | Verifikasi dan penolakan bukti ditolak selama order masih punya refund berstatus `requested` — kloter Split Box yang sudah ditutup tidak bisa lagi dikirim barangnya | — |
 | P0 #3 | `frontend/order/show.blade.php` | Tenggat `pickup_deadline_at` kini tampil sebagai kartu "Batas Waktu Pelunasan & Pengambilan" beserta sisa hari dan konsekuensi hangus | `PickupDeadlineTest` (2 tes) |
+
+### Lanjutan 26 Nov (batch kedua) — P1 #1/#3/#5/#6/#14/#18 ditutup
+
+| Area | File | Perubahan | Rujukan audit |
+|---|---|---|---|
+| Refund (P1 #1) | — (verifikasi) | Item-level refund ternyata sudah benar di kode saat re-verifikasi: full refund → `changeStatus(dana_dikembalikan)` dengan reversal tier via side effect status; partial → `UserTierService::uncount` per nominal. Termasuk order terminal `Selesai` | P1 #1 ditandai DITUTUP di AUDIT |
+| Snapshot split box (P1 #3) | `CheckoutService`, `OrderItemSnapshot` | `split_role` (`hot`/`normal` dari modifier attributeValues varian, `null` untuk non-split-box) dibekukan di snapshot saat checkout; kolom sudah ada sejak `2026_10_28_155534`, gap-nya tidak pernah ditulis | P1 #3 ditutup; test baru di `SplitBoxFifoSchemaTest` |
+| Picker stok (P1 #5) | `SplitBoxPicker::getAvailable` | `max()` satu kloter → `sum()` antar semua kloter terbuka (PRD 49.10) | P1 #5 ditutup |
+| Alokasi lintas kloter (P1 #6) | migrasi `2026_11_26_201000` (jembatan `order_item_split_allocations` + backfill), `SplitBoxService`, `OrderItem`, model baru `OrderItemSplitAllocation` | `allocateFifo()` mengisi qty satu item lintas beberapa kloter FIFO; slot/batch pertama tetap di kolom `order_items.split_box_batch_slot_id` (kompatibel tampilan). `releaseSlotsForOrder` & `closeBatchAndRefund` baca jembatan | P1 #6 ditutup; `SplitBoxFifoSchemaTest` ditulis ulang, 49 test Split Box + Refund lulus |
+| Share referral (P1 #14) | service baru `Share/ShareReferralService`, `ProductController::show`, `ShareController`, migrasi `2026_11_26_202000` (index unik produk+IP) | PRD 9.5 ditegakkan: koin (`coin_share`, 5) dikredit ke PEMILIK kode `?ref=` saat pengunjung membuka link — 1x per IP unik per link, hanya IP Indonesia bila `share_restrict_id_only`; IP luar tercatat tanpa koin. `ShareController@store` tidak lagi kredit koin ke sharer (jadi pintu redirect ambil link; wiring tombol = domain UI) | P1 #14 ditutup; `ShareReferralTest` (6) + `GeoIpShareTest`/`ShareCoinTest` ditulis ulang |
+| Kategori merch (P1 #18) | `MerchCategorySeeder` | Keyword 8 kategori diperluas (shikishi/stand/pendant/plushie/keychain/badge/apparel) agar produk merch umum tidak jatuh ke Other; matching `str_contains` lowercase | P1 #18 ditutup |
+
+Full suite **1124 lulus, 0 gagal, 1 skipped**. Migrasi baru perlu `php artisan migrate`.
+
+### Lanjutan 27 Nov — re-scan tabel utama AUDIT: 4 gap backend non-UI ditutup
+
+| Area | File | Perubahan | Rujukan audit |
+|---|---|---|---|
+| Berat varian (§13.4) | `Admin/ProductController` | `storeVariant`/`updateVariant` kini menjalankan `enforcePublishRules()` (defense-in-depth — jalur CRUD sudah dijaga validasi `weight_gram` required min:1); produk terbit yang varian-nya tanpa berat/harga turun jadi draft | Tabel utama SEBAGIAN §13.4 ditutup |
+| Batas gambar (§13.6) | `ProductFormRequest`, `VariantFormRequest` | Foto utama/varian 6 MB → **1 MB**, deskripsi 10 MB → **2 MB** sesuai PRD | Tabel utama MENYIMPANG §13.6 ditutup |
+| Sort harga (§13.7) | `CatalogFilterService::sortByDisplayedPrice()` | Termurah/Termahal kini urut `final_price_bersih` (harga tayang, termasuk ongkir & diskon aktif, varian termurah) — bukan `price_rmb` induk yang 0 untuk produk variable | Tabel utama SEBAGIAN §13.7 ditutup |
+| Search kategori (§13.13) | `ProductSearchService` | Pencarian kini ikut membaca nama kategori merch | Tabel utama SEBAGIAN §13.13 backend ditutup (sisa quick-filter harga = domain UI) |
+
+Full suite **1127 lulus, 0 gagal, 1 skipped**.

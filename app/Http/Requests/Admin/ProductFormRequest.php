@@ -114,9 +114,9 @@ class ProductFormRequest extends FormRequest
                 'remove_description_image' => ['nullable', 'boolean'],
                 'image_path' => ['nullable', 'string', 'max:255', 'starts_with:products/'],
                 // Gambar produk 6 MB (foto Taobao besar; keputusan pemilik 26 Nov).
-                'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:6144'],
+                'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
                 // Gambar deskripsi panjang (infografis/multiple foto jadi satu) 10 MB.
-                'description_image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+                'description_image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
                 'tags' => ['nullable', 'array'],
                 'tags.*' => ['integer', 'exists:tags,id'],
                 'variants' => ['nullable', 'array'],
@@ -126,7 +126,7 @@ class ProductFormRequest extends FormRequest
                 'variants.*.weight_gram' => ['nullable', 'integer', 'min:1'],
                 'variants.*.discount_amount' => ['nullable', 'numeric', 'min:0'],
                 'variants.*.availability' => ['nullable', 'in:tersedia,kosong'],
-                'variants.*.image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:6144'],
+                'variants.*.image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
             ];
         }
 
@@ -144,7 +144,7 @@ class ProductFormRequest extends FormRequest
                 'price_rmb' => ['required', 'numeric', 'min:0'],
                 'weight_gram' => ['nullable', 'integer', 'min:1'],
                 'availability' => ['required', 'in:tersedia,kosong'],
-                'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:6144'],
+                'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
             ];
         }
 

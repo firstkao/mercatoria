@@ -36,10 +36,6 @@
         }
     @endphp
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-
     <style>
         body { background: #f7f7f7; }
 
@@ -484,6 +480,9 @@
     </style>
 
     <div class="pp-wrap">
+        @if (session('error'))
+            <div style="margin:0 0 16px;padding:12px 16px;border:1px solid rgba(158,43,37,.4);background:#fff;font-size:14px;line-height:21px;color:#9E2B25;">{{ session('error') }}</div>
+        @endif
 
         @if (in_array($userState ?? '', ['crush', 'ex', 'ons']) && isset($kuotaViewTotal))
             <div style="width:min(1300px, calc(100vw - 48px));margin:16px auto 0;padding:10px 16px;border:1px solid #fcd34d;background:#fffbeb;font-size:13px;color:#78350f;">

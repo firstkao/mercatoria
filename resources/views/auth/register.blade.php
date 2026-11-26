@@ -15,7 +15,7 @@
             @if (session('buyer_protection'))
                 <div class="au-note" style="flex-direction:column;gap:0">
                     <p style="display:flex;align-items:flex-start;gap:10px;margin:0;font-weight:700;color:#000">
-                        <x-icons.shield-check class="au-ico" style="color:#02a1ea" width="18" height="18" />
+                        <x-icons.shield-check class="au-ico" style="color:#0C6FA6" width="18" height="18" />
                         <span>Email atau Nomor WhatsApp ini sudah terdaftar!</span>
                     </p>
                     <p style="margin:8px 0 0 28px">
@@ -52,7 +52,7 @@
                 <div class="au-grid">
                     <div>
                         <label for="name" class="au-label">Nama Lengkap <i>*</i></label>
-                        <input type="text" name="name" id="name" value="{{ old('name') }}" required minlength="2" maxlength="100"
+                        <input type="text" name="name" id="name" value="{{ old('name') }}" required minlength="2" maxlength="100" autocomplete="name"
                                placeholder="Min 2 karakter" class="au-input">
                         @error('name')<p class="au-err">{{ $message }}</p>@enderror
                     </div>
@@ -65,14 +65,14 @@
 
                     <div>
                         <label for="no_hp" class="au-label">No HP (WhatsApp) <i>*</i></label>
-                        <input type="tel" name="no_hp" id="no_hp" value="{{ old('no_hp') }}" required
+                        <input type="tel" name="no_hp" id="no_hp" value="{{ old('no_hp') }}" required autocomplete="tel"
                                placeholder="08xxx / 628xxx" class="au-input">
                         @error('no_hp')<p class="au-err">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
                         <label for="email" class="au-label">Email <i>*</i></label>
-                        <input type="email" name="email" id="email" value="{{ old('email') }}" required
+                        <input type="email" name="email" id="email" value="{{ old('email') }}" required autocomplete="email"
                                placeholder="email@domain.com" class="au-input">
                         @error('email')<p class="au-err">{{ $message }}</p>@enderror
                     </div>
@@ -225,7 +225,7 @@
 
                 <div>
                     <label for="alamat" class="au-label">Alamat Lengkap <i>*</i></label>
-                    <textarea name="alamat" id="alamat" rows="3" required maxlength="500"
+                    <textarea name="alamat" id="alamat" rows="3" required maxlength="500" autocomplete="street-address"
                               placeholder="Jalan, No Rumah, RT/RW, Patokan..." class="au-input">{{ old('alamat') }}</textarea>
                     @error('alamat')<p class="au-err">{{ $message }}</p>@enderror
                 </div>
@@ -234,8 +234,8 @@
                     <div>
                         <label for="password" class="au-label">Kata Sandi <i>*</i> <small>(Min 8 karakter)</small></label>
                         <div class="au-pw">
-                            <input type="password" name="password" id="password" required minlength="8" class="au-input">
-                            <button type="button" class="au-eye" data-pw-toggle="password" data-shown="0" aria-label="Tampilkan kata sandi">
+                            <input type="password" name="password" id="password" required minlength="8" autocomplete="new-password" class="au-input">
+                            <button type="button" class="au-eye" data-pw-toggle="password" data-shown="0" aria-pressed="false" aria-label="Tampilkan kata sandi">
                                 <svg class="off" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7 7 0 0 0-2.79.588l.77.771A6 6 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755q-.247.248-.517.486z"/><path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829"/><path d="M3.35 5.47q-.27.24-.518.487A13 13 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7 7 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12z"/></svg>
                                 <svg class="on" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/><path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8m8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7"/></svg>
                             </button>
@@ -245,7 +245,7 @@
 
                     <div>
                         <label for="password_confirmation" class="au-label">Ulangi Kata Sandi <i>*</i></label>
-                        <input type="password" name="password_confirmation" id="password_confirmation" required minlength="8" class="au-input">
+                        <input type="password" name="password_confirmation" id="password_confirmation" required minlength="8" autocomplete="new-password" class="au-input">
                     </div>
                 </div>
 
@@ -261,13 +261,13 @@
                 <div class="au-terms">
                     <label class="au-check">
                         <input type="checkbox" name="agree_tnc" value="1" @checked(old('agree_tnc'))>
-                        <span>Saya menyetujui <a href="/tnc" class="au-link">Syarat &amp; Ketentuan</a> <i style="font-style:normal;color:#e53935">*</i></span>
+                        <span>Saya menyetujui <a href="/tnc" class="au-link">Syarat &amp; Ketentuan</a> <i style="font-style:normal;color:#9E2B25">*</i></span>
                     </label>
                     @error('agree_tnc')<p class="au-err" style="margin:0">{{ $message }}</p>@enderror
 
                     <label class="au-check">
                         <input type="checkbox" name="agree_privacy" value="1" @checked(old('agree_privacy'))>
-                        <span>Saya menyetujui <a href="/kebijakan-privasi" class="au-link">Kebijakan Privasi</a> <i style="font-style:normal;color:#e53935">*</i></span>
+                        <span>Saya menyetujui <a href="/kebijakan-privasi" class="au-link">Kebijakan Privasi</a> <i style="font-style:normal;color:#9E2B25">*</i></span>
                     </label>
                     @error('agree_privacy')<p class="au-err" style="margin:0">{{ $message }}</p>@enderror
                 </div>

@@ -52,7 +52,9 @@ class ProductSearchService
                         })
                         ->orWhereHas('developer', fn (Builder $dq) => $dq->where('developers.name', 'LIKE', $like))
                         ->orWhereHas('game.developers', fn (Builder $dq) => $dq->where('developers.name', 'LIKE', $like))
-                        ->orWhereHas('game', fn (Builder $gq) => $gq->where('games.name', 'LIKE', $like));
+                        ->orWhereHas('game', fn (Builder $gq) => $gq->where('games.name', 'LIKE', $like))
+                        // P1 audit (§13.13): pencarian juga membaca nama kategori merch.
+                        ->orWhereHas('merchCategory', fn (Builder $mq) => $mq->where('merch_categories.name', 'LIKE', $like));
                 });
             });
 

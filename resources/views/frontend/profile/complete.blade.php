@@ -17,8 +17,8 @@
             @csrf
 
             <div>
-                <label class="au-label">Tanggal Lahir <i>*</i></label>
-                <input type="date" name="tgl_lahir" value="{{ old('tgl_lahir') }}" required class="au-input">
+                <label for="complete-birthdate" class="au-label">Tanggal Lahir <i>*</i></label>
+                <input id="complete-birthdate" type="date" name="tgl_lahir" value="{{ old('tgl_lahir') }}" required autocomplete="bday" class="au-input">
                 @error('tgl_lahir')<p class="au-err">{{ $message }}</p>@enderror
             </div>
 

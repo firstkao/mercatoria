@@ -13,6 +13,8 @@
     <style>
         /* ── DESIGN-ADMIN.md: sans penuh, tanpa serif editorial frontend ── */
         .font-display { font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif !important; letter-spacing: -0.01em; }
+        /* Token --font-sans global = Roboto (dunia frontend); admin terkunci ke Schibsted. */
+        body.font-sans { font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; }
 
         /* Tabel data: row hover konsisten (PowerPixel) */
         table tbody tr[data-row] { transition: background-color 0.12s ease; }

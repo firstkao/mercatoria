@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class OrderItem extends Model
@@ -63,6 +64,11 @@ class OrderItem extends Model
     public function splitBoxBatchSlot(): BelongsTo
     {
         return $this->belongsTo(SplitBoxBatchSlot::class);
+    }
+
+    public function splitAllocations(): HasMany
+    {
+        return $this->hasMany(OrderItemSplitAllocation::class);
     }
 
     /** @return HasOne<OrderItemSnapshot, $this> */

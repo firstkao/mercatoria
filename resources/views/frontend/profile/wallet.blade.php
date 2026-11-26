@@ -13,7 +13,7 @@
         @include('frontend.partials._account-nav', ['active' => 'wallet'])
 
         @if (session('error'))
-            <div class="ac-note" style="margin-top:24px;border-top-color:#E53935;color:#E53935;">
+            <div class="ac-note" style="margin-top:24px;border-top-color:#9E2B25;color:#9E2B25;">
                 <i class="bi bi-exclamation-circle"></i> {{ session('error') }}
             </div>
         @endif

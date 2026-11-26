@@ -103,6 +103,31 @@
                                 @endif
                             </td>
                         </tr>
+                        @if ($spammer->ips->isNotEmpty())
+                            <tr>
+                                <td colspan="6" style="padding:8px 20px 16px; background:#F9FAFB;">
+                                    <div style="font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; letter-spacing:0.02em; margin-bottom:6px;">IP terkait — masih ter-ban</div>
+                                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                                        @forelse ($spammer->ips as $linkedIp)
+                                            <span style="display:inline-flex; align-items:center; gap:8px; border:1px solid #E5E7EB; background:#fff; border-radius:9999px; padding:4px 6px 4px 12px; font-size:13px; color:#111827;">
+                                                {{ $linkedIp->ip_address }}
+                                                <span style="color:#6B7280; font-size:12px;">{{ $linkedIp->attempt_count }}x{{ $linkedIp->expires_at ? ' · s/d '.$linkedIp->expires_at->format('d/m') : '' }}</span>
+                                                <form method="POST" action="{{ route('office.spammers.ips.destroy', $linkedIp) }}">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" title="Bebaskan IP ini"
+                                                            style="border:1px solid #E5E7EB; background:#fff; color:#374151; border-radius:9999px; padding:2px 10px; font-size:12px; cursor:pointer;">
+                                                        Bebaskan
+                                                    </button>
+                                                </form>
+                                            </span>
+                                        @empty
+                                            <span style="font-size:13px; color:#6B7280;">Tidak ada IP aktif terkait.</span>
+                                        @endforelse
+                                    </div>
+                                </td>
+                            </tr>
+                        @endif
                     @empty
                         <tr>
                             <td colspan="6" style="padding:48px 20px; text-align:center; color:#6B7280;">Belum ada data spammer.</td>
@@ -158,6 +183,10 @@
                 </tbody>
             </table>
         </div>
+    </div>
+
+    <div style="margin-top:20px; margin-bottom:8px;">
+        {{ $ipBans->links() }}
     </div>
 
     <div style="margin-top:20px;">

@@ -1,5 +1,12 @@
 <footer id="footer" class="bg-[#1E1E2D] text-white">
-    <div class="mx-auto max-w-[1300px] px-8 py-14">
+    <style>
+        /* Chevron accordion footer: tertutup tunjuk bawah, terbuka tunjuk atas (mobile/tab saja). */
+        @media (max-width: 1023px) {
+            #footer details .f-chev { rotate: 180deg; transition: rotate .2s; }
+            #footer details[open] .f-chev { rotate: 0deg; }
+        }
+    </style>
+    <div class="mx-auto max-w-[1300px] px-4 py-10 sm:px-8 lg:py-14">
         <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
             <div class="flex flex-col items-center">
                 <a href="{{ route('home') }}" class="inline-flex flex-col items-center no-underline">
@@ -19,10 +26,10 @@
             </div>
 
             {{-- Footer Game --}}
-            <details class="group" open>
-                <summary class="flex cursor-pointer list-none items-center justify-between text-[14px] font-bold text-white marker:hidden lg:pointer-events-none lg:cursor-default">
+            <details class="group border-b border-white/10 lg:border-0" open>
+                <summary class="flex cursor-pointer list-none items-center justify-between py-3 text-[14px] font-bold text-white marker:hidden lg:pointer-events-none lg:cursor-default lg:py-0">
                     Game
-                    <span class="text-[#B0B3C5] transition-transform group-open:rotate-180 lg:hidden"><x-icons.chevron-up width="14" height="14" /></span>
+                    <span class="f-chev text-[#B0B3C5] lg:hidden"><x-icons.chevron-up width="14" height="14" /></span>
                 </summary>
                 <ul class="mt-3.5 text-[12px] leading-[1.8]">
                     @forelse (($footerGames ?? collect()) as $game)
@@ -33,12 +40,12 @@
                 </ul>
             </details>
 
-            <div class="space-y-8">
+            <div class="space-y-3 lg:space-y-8">
                 {{-- Footer Developer --}}
-                <details class="group" open>
-                    <summary class="flex cursor-pointer list-none items-center justify-between text-[14px] font-bold text-white marker:hidden lg:pointer-events-none lg:cursor-default">
+                <details class="group border-b border-white/10 lg:border-0" open>
+                    <summary class="flex cursor-pointer list-none items-center justify-between py-3 text-[14px] font-bold text-white marker:hidden lg:pointer-events-none lg:cursor-default lg:py-0">
                         Developer
-                        <span class="text-[#B0B3C5] transition-transform group-open:rotate-180 lg:hidden"><x-icons.chevron-up width="14" height="14" /></span>
+                        <span class="f-chev text-[#B0B3C5] lg:hidden"><x-icons.chevron-up width="14" height="14" /></span>
                     </summary>
                     <ul class="mt-3.5 text-[12px] leading-[1.8]">
                         @forelse (($footerDevelopers ?? collect()) as $dev)
@@ -50,10 +57,10 @@
                 </details>
 
                 {{-- Footer Jelajahi --}}
-                <details class="group" open>
-                    <summary class="flex cursor-pointer list-none items-center justify-between text-[14px] font-bold text-white marker:hidden lg:pointer-events-none lg:cursor-default">
+                <details class="group border-b border-white/10 lg:border-0" open>
+                    <summary class="flex cursor-pointer list-none items-center justify-between py-3 text-[14px] font-bold text-white marker:hidden lg:pointer-events-none lg:cursor-default lg:py-0">
                         Jelajahi
-                        <span class="text-[#B0B3C5] transition-transform group-open:rotate-180 lg:hidden"><x-icons.chevron-up width="14" height="14" /></span>
+                        <span class="f-chev text-[#B0B3C5] lg:hidden"><x-icons.chevron-up width="14" height="14" /></span>
                     </summary>
                     <ul class="mt-3.5 text-[12px] leading-[1.8]">
                         <li><a href="{{ route('page.blacklist') }}" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]">Blacklist</a></li>
@@ -67,10 +74,10 @@
             </div>
 
             {{-- Footer Produk Terpopuler --}}
-            <details class="group" open>
-                <summary class="flex cursor-pointer list-none items-center justify-between text-[14px] font-bold text-white marker:hidden lg:pointer-events-none lg:cursor-default">
+            <details class="group border-b border-white/10 lg:border-0" open>
+                <summary class="flex cursor-pointer list-none items-center justify-between py-3 text-[14px] font-bold text-white marker:hidden lg:pointer-events-none lg:cursor-default lg:py-0">
                     Produk Terpopuler
-                    <span class="text-[#B0B3C5] transition-transform group-open:rotate-180 lg:hidden"><x-icons.chevron-up width="14" height="14" /></span>
+                    <span class="f-chev text-[#B0B3C5] lg:hidden"><x-icons.chevron-up width="14" height="14" /></span>
                 </summary>
                 <ul class="mt-3.5 space-y-2 text-[12px]">
                     @isset($footerTopProducts)
@@ -96,9 +103,20 @@
     </div>
 
     <div class="border-t border-white/[0.08]">
-        <div class="mx-auto flex max-w-[1300px] flex-wrap items-center justify-between gap-3 px-8 py-[18px] text-[11px] text-[#888]">
+        <div class="mx-auto flex max-w-[1300px] flex-col items-center gap-2 px-4 py-4 text-[11px] text-[#888] sm:flex-row sm:justify-between sm:gap-3 sm:px-8 sm:py-[18px]">
             <p>&copy; 2022 MERCATORIA</p>
             <p>Powered by MERCATORIA</p>
         </div>
     </div>
+
+    <script>
+        (function () {
+            // Accordion footer: di desktop (lg) tetap terbuka permanen; di mobile/tab bisa dilipat.
+            var mql = window.matchMedia('(min-width: 1024px)');
+            var dds = document.querySelectorAll('#footer details');
+            function apply() { dds.forEach(function (d) { d.open = mql.matches; }); }
+            apply();
+            if (mql.addEventListener) mql.addEventListener('change', apply); else mql.addListener(apply);
+        })();
+    </script>
 </footer>

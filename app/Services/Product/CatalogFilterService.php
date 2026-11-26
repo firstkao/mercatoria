@@ -46,14 +46,64 @@ class CatalogFilterService
 
     public function sort(Builder $query, mixed $sort): Builder
     {
+        if ($sort === 'termurah' || $sort === 'termahal') {
+            return $this->sortByDisplayedPrice($query, $sort === 'termurah');
+        }
+
         return match ($sort) {
-            'termurah' => $query->reorder('products.price_rmb')->orderBy('products.id'),
-            'termahal' => $query->reorder('products.price_rmb', 'desc')->orderBy('products.id'),
             'terpopuler' => $query->reorder('products.sold_count', 'desc')->orderByDesc('products.id'),
             'terbaru' => $query->reorder('products.id', 'desc'),
             'abjad' => $query->reorder('products.name')->orderBy('products.id'),
             default => $query,
         };
+    }
+
+    /**
+     * P1 audit (§13.7): "Termurah/Termahal" harus mengurutkan HARGA TAYANG
+     * (final_price_bersih varian termurah, termasuk ongkir & diskon aktif),
+     * bukan kolom price_rmb induk yang bernilai 0 untuk produk variable.
+     * Pola sama dengan filter rentang harga: hitung final di PHP lalu urutkan
+     * dengan FIELD().
+     */
+    private function sortByDisplayedPrice(Builder $query, bool $asc): Builder
+    {
+        $products = (clone $query)
+            ->with(['game.defaultStore', 'store', 'variants'])
+            ->get();
+
+        $prices = $products->mapWithKeys(function ($product) {
+            $price = $this->shipping->calculateItemShipping($product)['final_price_bersih'];
+
+            if ($product->isVariable() && $product->variants->isNotEmpty()) {
+                $price = $product->variants
+                    ->map(fn ($v) => $this->shipping->calculateItemShipping($product, $v)['final_price_bersih'])
+                    ->min();
+            }
+
+            return [$product->id => $price];
+        });
+
+        $ordered = $asc ? $prices->sort() : $prices->sortDesc();
+        $ids = $ordered->keys()->all();
+
+        if ($ids === []) {
+            return $query;
+        }
+
+        // CASE lebih portable daripada MySQL FIELD() (test pakai sqlite).
+        $cases = '';
+        $bindings = [];
+        foreach (array_values($ids) as $i => $id) {
+            $cases .= 'WHEN ? THEN ? ';
+            $bindings[] = (int) $id;
+            $bindings[] = $i;
+        }
+        $bindings[] = count($ids);
+
+        return $query->reorder()->orderByRaw(
+            'CASE products.id '.$cases.' ELSE ? END',
+            $bindings
+        );
     }
 
     private function amount(mixed $value): ?float

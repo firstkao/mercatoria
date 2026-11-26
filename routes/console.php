@@ -17,6 +17,7 @@ Schedule::command('log:purge')->dailyAt('03:00')->timezone('Asia/Jakarta');
 Schedule::command('notification:purge')->dailyAt('03:30')->timezone('Asia/Jakarta');
 Schedule::command('user:purge-crush')->dailyAt('04:00')->timezone('Asia/Jakarta');
 Schedule::command('spammer:recheck-grace')->dailyAt('05:30')->timezone('Asia/Jakarta');
+Schedule::command('spammer:purge-ips')->dailyAt('05:45')->timezone('Asia/Jakarta');
 Schedule::command('payments:purge-proofs')->dailyAt('03:45')->timezone('Asia/Jakarta');
 Schedule::command('storage:cleanup-orphans')->weeklyOn(0, '03:00')->timezone('Asia/Jakarta');
 Schedule::command('sitemap:generate')->dailyAt('06:00')->timezone('Asia/Jakarta');

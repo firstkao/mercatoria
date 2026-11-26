@@ -20,51 +20,51 @@
 
                     <div class="au-grid">
                         <div>
-                            <label class="au-label">Nama <i>*</i></label>
-                            <input type="text" name="name" value="{{ old('name', $user->name) }}" required class="au-input">
+                            <label for="profile-name" class="au-label">Nama <i>*</i></label>
+                            <input id="profile-name" type="text" name="name" value="{{ old('name', $user->name) }}" required autocomplete="name" class="au-input">
                             @error('name')<p class="au-err">{{ $message }}</p>@enderror
                         </div>
                         <div>
-                            <label class="au-label">Email <i>*</i></label>
-                            <input type="email" name="email" value="{{ old('email', $user->email) }}" required class="au-input">
+                            <label for="profile-email" class="au-label">Email <i>*</i></label>
+                            <input id="profile-email" type="email" name="email" value="{{ old('email', $user->email) }}" required autocomplete="email" class="au-input">
                             @error('email')<p class="au-err">{{ $message }}</p>@enderror
                         </div>
                         <div>
-                            <label class="au-label">No HP (WA) <i>*</i></label>
-                            <input type="text" name="no_hp" value="{{ old('no_hp', $user->no_hp) }}" required class="au-input">
+                            <label for="profile-phone" class="au-label">No HP (WA) <i>*</i></label>
+                            <input id="profile-phone" type="text" name="no_hp" value="{{ old('no_hp', $user->no_hp) }}" required autocomplete="tel" class="au-input">
                             @error('no_hp')<p class="au-err">{{ $message }}</p>@enderror
                         </div>
                         <div>
-                            <label class="au-label">Tanggal Lahir <small>(Tidak dapat diubah)</small></label>
-                            <input type="text" value="{{ $user->tgl_lahir?->format('d/m/Y') }}" disabled class="au-input">
+                            <label for="profile-birthdate" class="au-label">Tanggal Lahir <small>(Tidak dapat diubah)</small></label>
+                            <input id="profile-birthdate" type="text" value="{{ $user->tgl_lahir?->format('d/m/Y') }}" disabled class="au-input">
                         </div>
                         <div>
-                            <label class="au-label">Kode Undangan <small>(Tidak dapat diubah)</small></label>
-                            <input type="text" value="{{ $user->referrer?->referral_code ?? '-' }}" disabled class="au-input">
+                            <label for="profile-referral" class="au-label">Kode Undangan <small>(Tidak dapat diubah)</small></label>
+                            <input id="profile-referral" type="text" value="{{ $user->referrer?->referral_code ?? '-' }}" disabled class="au-input">
                         </div>
                         <div>
-                            <label class="au-label">Provinsi <i>*</i></label>
+                            <label for="provinsi" class="au-label">Provinsi <i>*</i></label>
                             <select name="provinsi" id="provinsi" required data-region="province" class="au-input">
                                 <option value="{{ old('provinsi', $user->provinsi) }}" selected>{{ old('provinsi', $user->provinsi) ?: 'Pilih Provinsi' }}</option>
                             </select>
                             <input type="hidden" name="provinsi_id" id="provinsi_id" value="{{ old('provinsi_id') }}">
                         </div>
                         <div>
-                            <label class="au-label">Kota / Kabupaten <i>*</i></label>
+                            <label for="kota" class="au-label">Kota / Kabupaten <i>*</i></label>
                             <select name="kota" id="kota" required class="au-input is-dim">
                                 <option value="">{{ old('kota', $user->kota) ?: 'Memuat...' }}</option>
                             </select>
                             <input type="hidden" name="kota_id" id="kota_id" value="{{ old('kota_id') }}">
                         </div>
                         <div>
-                            <label class="au-label">Kecamatan <i>*</i></label>
+                            <label for="kecamatan" class="au-label">Kecamatan <i>*</i></label>
                             <select name="kecamatan" id="kecamatan" required class="au-input is-dim">
                                 <option value="">{{ old('kecamatan', $user->kecamatan) ?: 'Memuat...' }}</option>
                             </select>
                             <input type="hidden" name="kecamatan_id" id="kecamatan_id" value="{{ old('kecamatan_id') }}">
                         </div>
                         <div>
-                            <label class="au-label">Kode Pos <i>*</i></label>
+                            <label for="kode_pos" class="au-label">Kode Pos <i>*</i></label>
                             <select name="kode_pos" id="kode_pos" required class="au-input is-dim">
                                 <option value="">{{ old('kode_pos', $user->kode_pos) ?: 'Memuat...' }}</option>
                             </select>
@@ -237,8 +237,8 @@
                 </script>
 
                     <div>
-                        <label class="au-label">Alamat Lengkap <i>*</i></label>
-                        <textarea name="alamat" rows="2" required class="au-input">{{ old('alamat', $user->alamat) }}</textarea>
+                        <label for="profile-address" class="au-label">Alamat Lengkap <i>*</i></label>
+                        <textarea id="profile-address" name="alamat" rows="2" required autocomplete="street-address" class="au-input">{{ old('alamat', $user->alamat) }}</textarea>
                         @error('alamat')<p class="au-err">{{ $message }}</p>@enderror
                     </div>
 
@@ -255,18 +255,18 @@
 
                     <div class="au-grid ac-grid3">
                         <div>
-                            <label class="au-label">Kata Sandi Lama <i>*</i></label>
-                            <input type="password" name="current_password" required class="au-input">
+                            <label for="current-password" class="au-label">Kata Sandi Lama <i>*</i></label>
+                            <input id="current-password" type="password" name="current_password" required autocomplete="current-password" class="au-input">
                             @error('current_password')<p class="au-err">{{ $message }}</p>@enderror
                         </div>
                         <div>
-                            <label class="au-label">Kata Sandi Baru <i>*</i></label>
-                            <input type="password" name="password" required minlength="8" class="au-input">
+                            <label for="new-password" class="au-label">Kata Sandi Baru <i>*</i></label>
+                            <input id="new-password" type="password" name="password" required minlength="8" autocomplete="new-password" class="au-input">
                             @error('password')<p class="au-err">{{ $message }}</p>@enderror
                         </div>
                         <div>
-                            <label class="au-label">Ulangi Kata Sandi Baru <i>*</i></label>
-                            <input type="password" name="password_confirmation" required minlength="8" class="au-input">
+                            <label for="confirm-password" class="au-label">Ulangi Kata Sandi Baru <i>*</i></label>
+                            <input id="confirm-password" type="password" name="password_confirmation" required minlength="8" autocomplete="new-password" class="au-input">
                         </div>
                     </div>
 

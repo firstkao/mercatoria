@@ -11,21 +11,24 @@
         <meta property="og:description" content="{{ $seo['description'] }}">
         <meta property="og:image" content="{{ $seo['image'] }}">
         <meta property="og:url" content="{{ $seo['url'] }}">
-        <meta property="og:type" content="website">
+        <meta property="og:type" content="{{ $seo['type'] ?? 'website' }}">
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="{{ $seo['title'] }}">
         <meta name="twitter:description" content="{{ $seo['description'] }}">
         <meta name="twitter:image" content="{{ $seo['image'] }}">
     @endif
+    @if (! empty($jsonLd))
+        <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES) !!}</script>
+    @endif
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script src="{{ asset('js/app-modal.js') }}" defer></script>
     <x-ga4 />
 </head>
-<body id="top" class="flex min-h-screen flex-col bg-[#F5F7FA] font-sans text-ink antialiased">
+<body id="top" class="flex min-h-screen flex-col bg-[#f7f7f7] font-sans text-ink antialiased">
     @include('frontend.partials._header')
 
     @if (setting('footer_position', 'bottom') === 'top')
