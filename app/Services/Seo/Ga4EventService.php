@@ -47,7 +47,7 @@ class Ga4EventService
         'bot_crawler_verified', 'bot_crawler_blocked', 'inject_data_used', 'forever_delete_used',
         // Admin
         'admin_download_packing_list', 'admin_send_gift', 'admin_bulk_status_update',
-        'admin_notification_clicked', 'admin_search_used', 'admin_send_note_to_customer',
+        'admin_notification_clicked', 'admin_search_used',
         'admin_delete_product', 'admin_bulk_delete_product', 'admin_bulk_edit_weight',
         'admin_store_crud', 'admin_late_penalty_unlock', 'admin_hangus_permanent',
         'admin_cancel_split_batch',

@@ -84,10 +84,6 @@
     @if ($order->customer_note)
         <div class="note"><strong>Catatan Pembelian:</strong> {{ $order->customer_note }}</div>
     @endif
-    @if ($order->note_to_customer)
-        <div class="note"><strong>Note to Customer (admin):</strong> {{ $order->note_to_customer }}</div>
-    @endif
-
     <div class="sign">Tanda tangan packer</div>
 </body>
 </html>

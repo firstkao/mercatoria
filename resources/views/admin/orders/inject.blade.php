@@ -255,10 +255,6 @@
                     <textarea name="admin_note" id="inject-admin-note" rows="3" maxlength="2000"
                               placeholder="Catatan internal admin (tidak dikirim ke pembeli)..."
                               class="ord-inp"></textarea>
-
-                    <h3 class="ord-subhead">Pesan untuk Customer</h3>
-                    <textarea rows="3" class="ord-inp" disabled placeholder="Tersedia setelah order tersimpan..."></textarea>
-                    <p class="ord-hint">Pesan ke customer dikirim dari halaman detail order.</p>
                 </x-admin.card>
 
                 {{-- 6. CATAT PELUNASAN & DENDA --}}

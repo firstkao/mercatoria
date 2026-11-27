@@ -195,13 +195,13 @@ input[type='number'] {
 
         .pp-wrap, .pp-modal-overlay {
             --pp-font: 'Roboto', system-ui, sans-serif;
-            --pp-ink: #000;
+            --pp-ink: #26222f;
             --pp-line: #e1e1e1;
             --pp-blue: #0C6FA6;
         }
         .pp-wrap {
             font-family: var(--pp-font);
-            color: #333;
+            color: #555;
             -webkit-font-smoothing: antialiased;
         }
         .pp-wrap *, .pp-wrap *::before, .pp-wrap *::after { box-sizing: border-box; }
@@ -243,7 +243,7 @@ input[type='number'] {
             position: absolute;
             top: 10px; right: 11px; z-index: 2;
             width: 26px; height: 26px; border: 0; border-radius: 50%;
-            background: #fff; color: #111; display: flex;
+            background: #fff; color: #26222f; display: flex;
             align-items: center; justify-content: center;
             cursor: zoom-in; box-shadow: 0 0 3px rgba(0,0,0,.15);
             pointer-events: none;
@@ -258,25 +258,25 @@ input[type='number'] {
             position: absolute; top: 0; left: 0; z-index: 2;
             height: 26px; padding: 0 18px 0 10px; line-height: 26px;
             font-size: 12px; font-weight: 600; letter-spacing: .02em;
-            text-transform: uppercase; color: #fff; background: #FF4949;
+            text-transform: uppercase; color: #fff; background: #9E2B25;
             clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
         }
-        .pp-flag.is-presale { background: #3986C6; color: #fff; }
+        .pp-flag.is-presale { background: #0277BD; color: #fff; }
         .pp-flag.is-new { background: #0C6FA6; color: #fff; }
-        .pp-flag.is-limited { background: #FF4949; color: #fff; }
+        .pp-flag.is-limited { background: #9E2B25; color: #fff; }
 
         .pp-thumbs { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; }
         .pp-thumbs button {
             flex: none; width: 56px; height: 56px; padding: 0;
             border: 1px solid var(--pp-line); background: #fff; cursor: pointer;
         }
-        .pp-thumbs button.is-on { border-color: #333; }
+        .pp-thumbs button.is-on { border-color: #26222f; }
         .pp-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
         .pp-lightbox-hint {
             position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
             padding: 8px 22px;
-            background: rgba(255,255,255,.92); color: #333;
+            background: rgba(255,255,255,.92); color: #555;
             border-radius: 20px;
             font-family: var(--pp-font); font-size: 13px; font-weight: 500;
             white-space: nowrap;
@@ -295,14 +295,14 @@ input[type='number'] {
             transition: all .15s;
         }
         .pp-lightbox-close:hover {
-            background: #f5f5f5; color: #111; border-color: #757575;
+            background: #f5f5f5; color: #26222f; border-color: #757575;
         }
 
         .pp-crumb { margin: 0; font-size: 12px; line-height: 18px; color: #555; }
-        .pp-crumb a:hover { color: #222; }
+        .pp-crumb a:hover { color: #26222f; }
 
         .pp-title {
-            margin: 8px 0 0; font-size: 22px; line-height: 27px;
+            margin: 8px 0 0; font-size: 28px; line-height: 34px;
             font-weight: 500; color: var(--pp-ink);
         }
 
@@ -330,21 +330,21 @@ input[type='number'] {
         .pp-chip {
             display: inline-block; height: 28px; padding: 0 12px;
             border: 1px solid var(--pp-line); border-radius: 2px; background: #fff;
-            font-size: 12px; line-height: 26px; color: #333;
+            font-size: 12px; line-height: 26px; color: #555;
             cursor: pointer;
         }
-        a.pp-chip:hover, .pp-chip:hover, .pp-chip.is-on { border-color: #333; }
-        .pp-chip.is-on { background: #333; color: #fff; }
+        a.pp-chip:hover, .pp-chip:hover, .pp-chip.is-on { border-color: #26222f; }
+        .pp-chip.is-on { background: #26222f; color: #fff; }
 
         .pp-hr { height: 0; margin: 20px 0 0; border: 0; border-top: 1px solid var(--pp-line); }
         .pp-hr.is-2 { margin-top: 14px; }
 
         .pp-coins {
-            margin: 14px 0 0; font-size: 14px; line-height: 20px; color: #333;
+            margin: 14px 0 0; font-size: 14px; line-height: 20px; color: #555;
         }
         .pp-coins b { font-weight: 700; color: var(--pp-ink); }
 
-        .pp-soldout { margin: 8px 0 0; font-size: 12px; font-weight: 600; color: #9e9e9e; }
+        .pp-soldout { margin: 8px 0 0; font-size: 12px; font-weight: 600; color: #757575; }
 
         .pp-buy { display: block; margin: 18px 0 0; }
         .pp-buy-row { display: flex; align-items: stretch; gap: 10px; }
@@ -375,12 +375,12 @@ input[type='number'] {
         .pp-tnc {
             display: flex; align-items: flex-start; gap: 8px;
             margin: 10px 0 0; font-size: 11.5px; line-height: 17px;
-            color: #6B7280; text-align: left;
+            color: #757575; text-align: left;
             background: none; border: 0;
         }
-        .pp-tnc i { font-size: 13px; line-height: 16px; color: #4F46E5; flex: 0 0 auto; }
-        .pp-tnc a { color: #4F46E5; text-decoration: underline; }
-        .pp-tnc a:hover { color: #4338CA; }
+        .pp-tnc i { font-size: 13px; line-height: 16px; color: #0C6FA6; flex: 0 0 auto; }
+        .pp-tnc a { color: #0C6FA6; text-decoration: underline; }
+        .pp-tnc a:hover { color: #0C6FA6; }
 
         /* Kotak sejajar, border tipis & background putih — sama seperti Jaminan Pembayaran */
         .pp-trust {
@@ -394,7 +394,7 @@ input[type='number'] {
         }
         .pp-trust-item i { font-size: 16px; line-height: 1; }
         .pp-trust-item span {
-            font-size: 11px; line-height: 15px; font-weight: 600; color: #444;
+            font-size: 11px; line-height: 15px; font-weight: 600; color: #555;
         }
 
         .pp-meta {
@@ -404,13 +404,13 @@ input[type='number'] {
             gap: 2px 24px;
         }
         .pp-meta-item {
-            font-size: 12px; line-height: 20px; color: #6B7280;
+            font-size: 12px; line-height: 20px; color: #757575;
         }
         .pp-meta-item .pp-meta-label {
-            color: #9CA3AF; margin-right: 4px; font-weight: 600;
+            color: #757575; margin-right: 4px; font-weight: 600;
         }
         .pp-meta-item a {
-            color: #333;
+            color: #0C6FA6;
             text-decoration: none;
             transition: color .15s;
         }
@@ -440,9 +440,9 @@ input[type='number'] {
             border-radius: 2px;
         }
         .pp-share-note {
-            margin: 0 0 10px; font-size: 11px; color: #777; line-height: 16px;
+            margin: 0 0 10px; font-size: 11px; color: #757575; line-height: 16px;
         }
-        .pp-share-note a { text-decoration: underline; text-underline-offset: 2px; color: #333; }
+        .pp-share-note a { text-decoration: underline; text-underline-offset: 2px; color: #555; }
 
         .pp-share-btns {
             display: flex;
@@ -483,7 +483,7 @@ input[type='number'] {
             position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
             padding: 0 10px; background: #fff;
             font-size: 13px; line-height: 18px; font-weight: 700;
-            color: #222; white-space: nowrap;
+            color: #26222f; white-space: nowrap;
         }
         .pp-pay-logo img {
             height: 28px; width: auto;
@@ -496,8 +496,8 @@ input[type='number'] {
         .pp-tabs { margin-top: 44px; border-top: 1px solid #e6e6e6; }
         .pp-tab {
             display: inline-block; margin-top: -2px; padding: 6px 0 0;
-            border-top: 2px solid #2b2b2b;
-            font-size: 13px; line-height: 18px; font-weight: 600; color: #333;
+            border-top: 2px solid #26222f;
+            font-size: 13px; line-height: 18px; font-weight: 600; color: #555;
         }
 
         .pp-desc {
@@ -565,7 +565,7 @@ input[type='number'] {
         }
         .pp-modal p {
             margin: 0 0 6px;
-            font-family: var(--pp-font); font-size: 13px; color: #777; line-height: 20px;
+            font-family: var(--pp-font); font-size: 13px; color: #757575; line-height: 20px;
         }
         .pp-modal .pp-modal-product {
             display: flex; align-items: center; gap: 12px;
@@ -622,7 +622,7 @@ input[type='number'] {
             color: #fff;
         }
         .pp-modal-btns .pp-btn-cart:hover {
-            background: #2a3040;
+            background: #3F3A4A;
         }
 
         @media (max-width: 767px) {
@@ -824,7 +824,7 @@ input[type='number'] {
         .ol-table-wrap { margin-top: 20px; background: #fff; }
         .ol-table { width: 100%; border-collapse: collapse; }
         .ol-table th { padding: 14px 20px; border-bottom: 1px solid #eee; text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #555; }
-        .ol-table td { padding: 16px 20px; border-bottom: 1px solid #f5f5f5; font-size: 14px; color: #333; }
+        .ol-table td { padding: 16px 20px; border-bottom: 1px solid #f5f5f5; font-size: 14px; color: #555; }
         .ol-table tbody tr:last-child td { border-bottom: 0; }
         .ol-no { font-weight: 600; color: #26222f; }
         .ol-price { color: #0C6FA6; font-weight: 500; }
@@ -866,7 +866,7 @@ input[type='number'] {
 
         .od-table { width: 100%; margin-top: 16px; border-collapse: collapse; }
         .od-table th { padding: 10px 0; border-bottom: 1px solid #eee; text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #555; }
-        .od-table td { padding: 12px 0; border-bottom: 1px solid #f5f5f5; font-size: 14px; color: #333; }
+        .od-table td { padding: 12px 0; border-bottom: 1px solid #f5f5f5; font-size: 14px; color: #555; }
         .od-table tbody tr:last-child td { border-bottom: 0; }
         .od-item-name { margin: 0; font-weight: 600; color: #26222f; }
         .od-item-var, .od-item-store { margin: 2px 0 0; font-size: 12px; color: #555; }
@@ -1038,16 +1038,16 @@ input[type='number'] {
 
         /* Katalog game / developer / semua produk — CSS biasa (tidak bergantung build Tailwind), selaras dengan au-* & hp-*/pp-*. */
         .cg-wrap, .cg-wrap *, .cg-wrap *::before, .cg-wrap *::after { box-sizing: border-box; }
-        .cg-wrap { position: relative; left: 50%; transform: translateX(-50%); width: min(1300px, calc(100vw - 48px)); font-family: 'Roboto', system-ui, sans-serif; color: #333; -webkit-font-smoothing: antialiased; }
+        .cg-wrap { position: relative; left: 50%; transform: translateX(-50%); width: min(1300px, calc(100vw - 48px)); font-family: 'Roboto', system-ui, sans-serif; color: #555; -webkit-font-smoothing: antialiased; }
         .cg-wrap a { text-decoration: none; }
 
         .cg-crumb {
             display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
-            margin: 0; font-size: 12px; line-height: 18px; color: #888;
+            margin: 0; font-size: 12px; line-height: 18px; color: #757575;
         }
-        .cg-crumb a { color: #888; }
-        .cg-crumb a:hover { color: #222; text-decoration: underline; }
-        .cg-crumb .is-current { color: #333; }
+        .cg-crumb a { color: #757575; }
+        .cg-crumb a:hover { color: #26222f; text-decoration: underline; }
+        .cg-crumb .is-current { color: #26222f; }
 
         .cg-head { max-width: 576px; margin: 16px auto 0; text-align: center; }
         .cg-logo {
@@ -1056,7 +1056,7 @@ input[type='number'] {
         }
         .cg-title { margin: 12px 0 0; text-align: center; }
         .cg-title.is-head { margin-top: 12px; }
-        .cg-sub { margin: 6px 0 0; font-size: 14px; line-height: 21px; color: #888; text-align: center; }
+        .cg-sub { margin: 6px 0 0; font-size: 14px; line-height: 21px; color: #757575; text-align: center; }
 
         .cg-layout { display: flex; align-items: flex-start; gap: 24px; margin-top: 28px; }
         .cg-side { display: flex; flex: none; flex-direction: column; gap: 16px; width: 25%; }
@@ -1065,7 +1065,7 @@ input[type='number'] {
         .cg-card { padding: 16px; background: #fff; border: 1px solid #e1e1e1; border-radius: 0; }
         .cg-card-h {
             margin: 0; font-size: 11px; line-height: 16px; font-weight: 700;
-            letter-spacing: .06em; text-transform: uppercase; color: #333;
+            letter-spacing: .06em; text-transform: uppercase; color: #555;
         }
         .cg-list { margin: 10px 0 0; padding: 0; list-style: none; }
         .cg-list li + li { margin-top: 2px; }
@@ -1073,13 +1073,14 @@ input[type='number'] {
             display: block; padding: 4px 8px;
             font-size: 14px; line-height: 21px; color: #555; transition: background .15s, color .15s;
         }
-        .cg-link:hover { background: #f7f7f7; color: #000; }
-        .cg-link.is-on { color: #000; font-weight: 700; }
+        .cg-link:hover { background: #f7f7f7; color: #26222f; }
+        .cg-link.is-on { color: #26222f; font-weight: 700; }
+        .cg-n { color: #757575; font-weight: 400; }
 
         .cg-offers { margin: 10px 0 0; padding: 0; list-style: none; }
         .cg-offers li + li { margin-top: 8px; }
         .cg-offer { display: flex; align-items: center; gap: 10px; }
-        .cg-offer:hover .cg-offer-name { color: #000; }
+        .cg-offer:hover .cg-offer-name { color: #26222f; }
         .cg-thumb { flex: none; width: 40px; height: 40px; overflow: hidden; background: #f7f7f7; border: 1px solid #e1e1e1; }
         .cg-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
         .cg-offer-name {
@@ -1093,17 +1094,35 @@ input[type='number'] {
         }
         .cg-count {
             margin: 0; font-size: 11px; line-height: 16px; font-weight: 500;
-            letter-spacing: .14em; text-transform: uppercase; color: #888;
+            letter-spacing: .14em; text-transform: uppercase; color: #757575;
         }
         .cg-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
         .cg-sel {
             display: inline-block; height: 34px; margin: 0; padding: 0 10px;
             border: 1px solid #e1e1e1; border-radius: 0; background: #fff;
-            font: 400 14px/20px 'Roboto', system-ui, sans-serif; color: #333; outline: 0; transition: border-color .15s;
+            font: 400 14px/20px 'Roboto', system-ui, sans-serif; color: #26222f; outline: 0; transition: border-color .15s;
         }
         .cg-sel:focus { border-color: #000; }
+
+        /* Slider harga ganda — dua thumb di satu track (ala katalog lama) */
+        .cg-range { width: 190px; padding: 0 4px; }
+        .cg-range-track { position: relative; height: 4px; margin: 12px 2px 6px; background: #e1e1e1; }
+        .cg-range-fill { position: absolute; top: 0; bottom: 0; background: #26222f; }
+        .cg-range-input {
+            position: absolute; inset: -5px 0 auto; width: 100%; height: 14px; margin: 0;
+            background: none; pointer-events: none; -webkit-appearance: none; appearance: none;
+        }
+        .cg-range-input::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+            background: #fff; border: 1.5px solid #26222f; pointer-events: auto; cursor: pointer;
+        }
+        .cg-range-input::-moz-range-thumb {
+            width: 14px; height: 14px; border-radius: 50%; background: #fff;
+            border: 1.5px solid #26222f; pointer-events: auto; cursor: pointer;
+        }
+        .cg-range-vals { display: flex; justify-content: space-between; gap: 8px; margin: 0; font: 400 12px/18px 'Roboto', system-ui, sans-serif; color: #555; }
         .cg-narrow { width: 112px; }
-        .cg-sort-label { margin: 0; font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #333; }
+        .cg-sort-label { margin: 0; font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #555; }
 
         .cg-empty {
             padding: 48px 24px; background: #fff; border: 1px solid #e1e1e1; border-radius: 0;
@@ -1126,5 +1145,6 @@ input[type='number'] {
             .cg-filters { gap: 8px; }
             .cg-filters .cg-sel { flex: 1 1 calc(50% - 4px); width: auto; min-width: 0; }
             .cg-narrow { flex: 1 1 calc(50% - 4px); width: auto; }
+            .cg-range { width: 100%; }
             .cg-sort-label { flex: 1 1 100%; }
         }

@@ -13,6 +13,7 @@ use App\Services\Product\CatalogFilterService;
 use App\Services\Seo\SeoMetaService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class CatalogController extends Controller
@@ -115,7 +116,7 @@ class CatalogController extends Controller
             'game' => $game,
             'developer' => $developer,
             'activeCategory' => $activeCategory,
-            'games' => Game::where('is_active', true)->orderBy('name')->get(['id', 'name', 'slug']),
+            'games' => Game::where('is_active', true)->withCount('products')->orderBy('name')->get(['id', 'name', 'slug']),
             'categories' => MerchCategory::navList(),
             'bestOffers' => Product::query()->visible()
                 ->whereNotNull('discount_amount')
@@ -127,6 +128,49 @@ class CatalogController extends Controller
             'tags' => Tag::whereHas('products')->orderBy('name')->get(),
             'shipping' => $this->shipping,
             'seo' => $seo,
+            'priceBounds' => $this->priceBounds($game, $developer, $activeCategory),
         ]);
+    }
+
+    /**
+     * Batas slider harga: min/max harga tayang (final_price_bersih) produk
+n     * terlihat pada konteks ini — dihitung sekali lalu di-cache 10 menit karena
+     * perhitungan per-produk mahal (ongkir + diskon di PHP).
+     */
+    private function priceBounds(?Game $game, ?Developer $developer, ?MerchCategory $category): array
+    {
+        $key = 'catalog.price_bounds.'.collect([$game?->id, $developer?->id, $category?->id])->implode('.');
+
+        return Cache::remember($key, now()->addMinutes(10), function () use ($game, $developer, $category) {
+            $query = Product::query()->visible();
+            if ($game) {
+                $query->where('products.game_id', $game->id);
+            }
+            if ($developer) {
+                $query->where('products.developer_id', $developer->id);
+            }
+            if ($category) {
+                $query->where('products.merch_category_id', $category->id);
+            }
+
+            $products = $query->with(['game.defaultStore', 'store', 'variants'])->get();
+            $min = null;
+            $max = null;
+            foreach ($products as $product) {
+                $prices = collect([$this->shipping->calculateItemShipping($product)['final_price_bersih']]);
+                if ($product->isVariable() && $product->variants->isNotEmpty()) {
+                    $prices = $prices->merge($product->variants->map(
+                        fn ($v) => $this->shipping->calculateItemShipping($product, $v)['final_price_bersih'],
+                    ));
+                }
+                $min = $min === null ? $prices->min() : min($min, $prices->min());
+                $max = $max === null ? $prices->max() : max($max, $prices->max());
+            }
+
+            return [
+                'min' => (int) ceil(($min ?? 0) / 1000) * 1000,
+                'max' => (int) ceil(($max ?? 0) / 1000) * 1000,
+            ];
+        });
     }
 }

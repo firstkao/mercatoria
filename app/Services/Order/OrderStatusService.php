@@ -254,6 +254,8 @@ class OrderStatusService
             OrderStatusLog::CODE_PAYMENT_PROOF_UPLOADED => 'Mengunggah Bukti Bayar',
             OrderStatusLog::CODE_DISCOUNT_FORFEITED => 'Koin/Voucher Hangus',
             OrderStatusLog::CODE_PAYMENT_OPTIONS_CHANGED => 'Ubah Opsi Pembayaran',
+            OrderStatusLog::CODE_ORDER_DATE_CHANGED => 'Ubah Tanggal Order',
+            OrderStatusLog::CODE_SHIPPING_PULLED => 'Tarik Alamat dari Profil',
             default => ucwords(str_replace('_', ' ', $code)),
         };
     }

@@ -29,6 +29,10 @@ class OrderStatusLog extends Model
 
     public const CODE_PAYMENT_OPTIONS_CHANGED = 'payment_options_changed';
 
+    public const CODE_ORDER_DATE_CHANGED = 'order_date_changed';
+
+    public const CODE_SHIPPING_PULLED = 'shipping_pulled';
+
     protected $fillable = [
         'order_id',
         'kind',

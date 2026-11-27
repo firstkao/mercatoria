@@ -237,7 +237,8 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
     Route::get('/orders/{order:no_order}/invoice', [AdminOrderController::class, 'invoice'])->name('orders.invoice');
     Route::get('/orders/{order:no_order}/packing-list', [AdminOrderController::class, 'packingList'])->name('orders.packing-list');
     Route::patch('/orders/{order:no_order}/status', [OrderStatusController::class, 'update'])->name('orders.status');
-    Route::post('/orders/{order:no_order}/note-to-customer', [AdminOrderController::class, 'noteToCustomer'])->name('orders.note-to-customer');
+    Route::patch('/orders/{order:no_order}/date', [AdminOrderController::class, 'updateDate'])->name('orders.date');
+    Route::post('/orders/{order:no_order}/pull-address', [AdminOrderController::class, 'pullAddress'])->name('orders.pull-address');
     Route::post('/orders/{order:no_order}/admin-note', [AdminOrderController::class, 'adminNote'])->name('orders.admin-note');
     Route::delete('/orders/{order:no_order}', [AdminOrderController::class, 'destroy'])->name('orders.destroy');
     Route::post('/orders/{order:no_order}/settlements', [AdminOrderController::class, 'storeSettlement'])->name('orders.settlements');

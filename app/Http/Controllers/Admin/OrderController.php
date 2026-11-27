@@ -110,7 +110,7 @@ class OrderController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load(['items.snapshot', 'payments', 'statusLogs', 'user', 'userVoucher']);
+        $order->load(['items.snapshot', 'payments', 'statusLogs', 'user', 'userVoucher.voucher']);
 
         $visit = VisitorTracking::where('user_id', $order->user_id)->oldest('id')->first();
 
@@ -134,35 +134,59 @@ class OrderController extends Controller
     }
 
     /**
-     * PRD 44: Note to Customer (1-way, max 1000) — bell only, tanpa email.
+     * Adopsi WC: edit tanggal order (PRD 48.2 — created_at, timestamps off).
      */
-    public function noteToCustomer(Request $request, Order $order): RedirectResponse
+    public function updateDate(Request $request, Order $order): RedirectResponse
     {
         $data = $request->validate([
-            'note_to_customer' => ['required', 'string', 'max:'.setting('note_to_customer_max_chars', 1000)],
+            'tanggal_order' => ['required', 'date', 'before_or_equal:now'],
         ]);
 
-        [$old, $new] = AdminLog::diff($order, ['note_to_customer'], $data);
-        $order->update([
-            'note_to_customer' => $data['note_to_customer'],
-            'note_to_customer_updated_at' => now(),
-        ]);
+        $before = ['created_at' => $order->created_at->format('Y-m-d H:i:s')];
+        $order->forceFill(['created_at' => Carbon::parse($data['tanggal_order'])])->save(['timestamps' => false]);
 
-        app(UserNotificationService::class)->notify(
-            $order->user,
-            'order_note',
-            'Pesan baru dari Admin untuk pesanan '.$order->no_order,
-            '/orders/'.$order->no_order
-        );
+        AdminLog::record($request->user(), 'update', 'Order', $order->id, $before,
+            ['created_at' => $order->created_at->format('Y-m-d H:i:s')],
+            'Ubah tanggal order '.$order->no_order);
 
-        AdminLog::record($request->user(), 'note_to_customer', 'Order', $order->id, $old, $new, 'Kirim Note to Customer');
+        app(OrderStatusService::class)->recordEvent($order,
+            \App\Models\OrderStatusLog::CODE_ORDER_DATE_CHANGED, $request->user(),
+            'Tanggal order diubah menjadi '.$order->created_at->format('d/m/Y H:i'));
 
-        // PRD 38: admin event spesifik.
-        app(\App\Services\Seo\Ga4EventService::class)->track('admin_send_note_to_customer', [
-            'no_order' => $order->no_order,
-        ]);
+        return redirect()->route('office.orders.show', $order)->with('status', 'Tanggal order diperbarui.');
+    }
 
-        return redirect()->route('office.orders.show', $order)->with('status', 'Pesan terkirim ke customer.');
+    /**
+     * Adopsi WC (disesuaikan): tarik alamat & No HP terbaru dari profil customer —
+     * admin tidak mengedit bebas, hanya menarik data terverifikasi user.
+     */
+    public function pullAddress(Request $request, Order $order): RedirectResponse
+    {
+        $user = $order->user;
+
+        $before = $order->only(['shipping_address', 'shipping_phone']);
+
+        $order->forceFill([
+            'shipping_address' => $user->alamat,
+            'shipping_phone' => $user->no_hp,
+        ])->save();
+
+        $after = $order->only(['shipping_address', 'shipping_phone']);
+
+        if ($before === $after) {
+            return redirect()->route('office.orders.show', $order)
+                ->with('status', 'Alamat sudah sama dengan profil customer — tidak ada yang berubah.');
+        }
+
+        AdminLog::record($request->user(), 'update', 'Order', $order->id, $before, $after,
+            'Tarik alamat terbaru dari profil customer');
+
+        app(OrderStatusService::class)->recordEvent($order,
+            \App\Models\OrderStatusLog::CODE_SHIPPING_PULLED, $request->user(),
+            'Alamat & No HP ditarik dari profil customer');
+
+        return redirect()->route('office.orders.show', $order)
+            ->with('status', 'Alamat & No HP ditarik dari profil customer.');
     }
 
     /**

@@ -107,15 +107,6 @@
                     <span>Catatan: {{ $order->customer_note }}</span>
                 </div>
             @endif
-
-            @if ($order->note_to_customer)
-                <div class="au-note" style="margin-top:12px">
-                    <span>
-                        <b>Pesan dari Admin</b><br>
-                        {{ $order->note_to_customer }}
-                    </span>
-                </div>
-            @endif
         </div>
 
         @if ($order->status === 'menunggu_pelunasan_pengambilan' && $order->pickup_deadline_at)

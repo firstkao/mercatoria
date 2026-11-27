@@ -15,12 +15,8 @@
             <span>/</span>
             @if ($developer)
                 <a href="{{ route('catalog.all') }}">Semua Produk</a>
-                <span>/</span>
-                <a href="/">Developer</a>
             @elseif ($game)
                 <a href="{{ route('catalog.all') }}">Semua Produk</a>
-                <span>/</span>
-                <a href="/">Game</a>
             @else
                 <a href="/">Produk</a>
             @endif
@@ -93,7 +89,7 @@
                                 <li>
                                     <a href="/{{ $g->slug }}"
                                        class="cg-link {{ ($game?->id ?? null) === $g->id ? 'is-on' : '' }}">
-                                        {{ $g->name }}
+                                        {{ $g->name }} <span class="cg-n">({{ $g->products_count }})</span>
                                     </a>
                                 </li>
                             @endforeach
@@ -186,10 +182,29 @@
                             <option value="tersedia" @selected(request('availability') === 'tersedia')>Tersedia</option>
                 <option value="kosong" @selected(request('availability') === 'kosong')>Kosong</option>
                         </select>
-                        <input type="number" name="min_price" min="0" value="{{ request('min_price') }}" placeholder="Harga min"
-                               class="cg-sel cg-narrow">
-                        <input type="number" name="max_price" min="0" value="{{ request('max_price') }}" placeholder="Harga maks"
-                               class="cg-sel cg-narrow">
+                        @if ($priceBounds['max'] > 0)
+                            {{-- Filter harga: slider ganda ala katalog lama. Nilai min/max
+                                 tayangan dihitung PHP (ongkir + diskon), batas di-cache. --}}
+                            <div class="cg-range" data-range-min="{{ $priceBounds['min'] }}" data-range-max="{{ $priceBounds['max'] }}"
+                                 data-step="1000"
+                                 data-cur-min="{{ request('min_price', '') }}" data-cur-max="{{ request('max_price', '') }}">
+                                <div class="cg-range-track">
+                                    <div class="cg-range-fill" data-fill></div>
+                                    <input type="range" class="cg-range-input is-min" data-thumb="min"
+                                           min="{{ $priceBounds['min'] }}" max="{{ $priceBounds['max'] }}" step="1000"
+                                           value="{{ request('min_price') ?: $priceBounds['min'] }}" aria-label="Harga minimum">
+                                    <input type="range" class="cg-range-input is-max" data-thumb="max"
+                                           min="{{ $priceBounds['min'] }}" max="{{ $priceBounds['max'] }}" step="1000"
+                                           value="{{ request('max_price') ?: $priceBounds['max'] }}" aria-label="Harga maksimum">
+                                </div>
+                                <p class="cg-range-vals">
+                                    <span data-val="min">{{ format_rp(request('min_price') ?: $priceBounds['min']) }}</span>
+                                    <span data-val="max">{{ format_rp(request('max_price') ?: $priceBounds['max']) }}</span>
+                                </p>
+                                <input type="hidden" name="min_price" data-hid="min" value="{{ request('min_price') }}">
+                                <input type="hidden" name="max_price" data-hid="max" value="{{ request('max_price') }}">
+                            </div>
+                        @endif
                         <label for="sort" class="cg-sort-label">Urutkan</label>
                         <select name="sort" id="sort" onchange="this.form.submit()"
                                 class="cg-sel">
@@ -222,4 +237,46 @@
             </div>
         </div>
     </div>
+
+    <script>
+        (function () {
+            var box = document.querySelector('.cg-range');
+            if (!box) return;
+            var loMin = parseInt(box.getAttribute('data-range-min'), 10);
+            var loMax = parseInt(box.getAttribute('data-range-max'), 10);
+            var step = parseInt(box.getAttribute('data-step'), 10) || 1000;
+            var min = box.querySelector('[data-thumb="min"]');
+            var max = box.querySelector('[data-thumb="max"]');
+            var fill = box.querySelector('[data-fill]');
+            var valMin = box.querySelector('[data-val="min"]');
+            var valMax = box.querySelector('[data-val="max"]');
+            var hidMin = box.querySelector('[data-hid="min"]');
+            var hidMax = box.querySelector('[data-hid="max"]');
+
+            function rp(n) { return 'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+
+            function render() {
+                var a = parseInt(min.value, 10), b = parseInt(max.value, 10);
+                if (a > b) { var t = a; a = b; b = t; }
+                var span = loMax - loMin;
+                fill.style.left = ((a - loMin) / span * 100) + '%';
+                fill.style.right = (100 - (b - loMin) / span * 100) + '%';
+                valMin.textContent = rp(a);
+                valMax.textContent = rp(b);
+                // Nilai di batas = tanpa filter → hidden kosong supaya URL bersih
+                hidMin.value = a > loMin ? a : '';
+                hidMax.value = b < loMax ? b : '';
+            }
+
+            min.addEventListener('input', function () {
+                if (parseInt(min.value, 10) > parseInt(max.value, 10)) min.value = max.value;
+                render();
+            });
+            max.addEventListener('input', function () {
+                if (parseInt(max.value, 10) < parseInt(min.value, 10)) max.value = min.value;
+                render();
+            });
+            render();
+        })();
+    </script>
 @endsection

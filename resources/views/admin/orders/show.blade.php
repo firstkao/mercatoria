@@ -66,8 +66,14 @@
                     <div>
                         <h3 class="ord-col-title">Umum</h3>
                         <div class="ord-field">
-                            <label class="ord-label">Tanggal Order</label>
-                            <input type="text" readonly class="ord-inp" value="{{ $order->created_at->format('d M Y, H:i') }}">
+                            <label class="ord-label" for="order-tanggal">Tanggal Order</label>
+                            <form method="POST" action="{{ route('office.orders.date', $order->no_order) }}" style="display:flex; gap:6px;">
+                                @csrf @method('PATCH')
+                                <input type="datetime-local" name="tanggal_order" id="order-tanggal" class="ord-inp"
+                                       value="{{ $order->created_at->format('Y-m-d\TH:i') }}" required>
+                                <button type="submit" class="ord-btn ord-btn-secondary ord-btn-sm">Simpan</button>
+                            </form>
+                            @error('tanggal_order')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
                         </div>
                         <div class="ord-field">
                             <label class="ord-label" for="order-status">Status Order</label>
@@ -103,6 +109,15 @@
                             <label class="ord-label">No HP</label>
                             <input type="text" readonly class="ord-inp" value="{{ $order->shipping_phone ?? ($order->user->no_hp ?? '-') }}">
                         </div>
+                        <form method="POST" action="{{ route('office.orders.pull-address', $order->no_order) }}"
+                              data-confirm="Tarik alamat & No HP terbaru dari profil customer ke order ini?"
+                              style="margin-top:6px;">
+                            @csrf
+                            <button type="submit" class="ord-btn ord-btn-secondary ord-btn-sm"
+                                    title="Menarik alamat & No HP terverifikasi dari profil customer">
+                                <i class="bi bi-cloud-download"></i> Tarik dari Profil
+                            </button>
+                        </form>
                     </div>
                 </div>
             </x-admin.card>
@@ -245,6 +260,17 @@
                                 <td class="label" style="color:#DC2626;">Diskon {{ $order->discount_type === 'coin' ? 'Koin' : ($order->discount_type === 'voucher' ? 'Voucher' : 'Manual') }}</td>
                                 <td class="val" style="color:#DC2626;">− {{ format_rp($order->discount_amount) }}</td>
                             </tr>
+                            @if ($order->discount_type === 'coin')
+                                <tr>
+                                    <td class="label">Koin Ditukarkan</td>
+                                    <td class="val">{{ number_format((float) $order->coin_spent, 0, ',', '.') }} koin</td>
+                                </tr>
+                            @elseif ($order->discount_type === 'voucher')
+                                <tr>
+                                    <td class="label">Kode Voucher</td>
+                                    <td class="val ord-mono">{{ $order->userVoucher?->voucher?->code ?? '—' }}</td>
+                                </tr>
+                            @endif
                         @endif
                         @if ($orderOngkir > 0)
                             <tr>
@@ -417,19 +443,6 @@
                     <textarea name="admin_note" rows="3" maxlength="2000" class="ord-inp"
                               placeholder="Catatan internal admin (tidak dikirim ke pembeli)...">{{ old('admin_note', $order->admin_note) }}</textarea>
                     <button type="submit" class="ord-btn ord-btn-primary ord-btn-block" style="margin-top:8px;">Simpan Catatan</button>
-                </form>
-
-                <h3 class="ord-subhead">Pesan untuk Customer</h3>
-                @if ($order->note_to_customer)
-                    <div style="margin-bottom:8px; border:1px solid #c3c4c7; border-radius:3px; background:#f6f7f7; padding:8px;">
-                        <p style="margin:0; font-size:12.5px; color:#374151;">{{ $order->note_to_customer }}</p>
-                    </div>
-                @endif
-                <form method="POST" action="{{ route('office.orders.note-to-customer', $order->no_order) }}">
-                    @csrf
-                    <textarea name="note_to_customer" rows="3" maxlength="1000" required
-                              placeholder="Kirim pesan langsung ke customer..." class="ord-inp">{{ old('note_to_customer', $order->note_to_customer) }}</textarea>
-                    <button type="submit" class="ord-btn ord-btn-secondary ord-btn-block" style="margin-top:8px;">Kirim Pesan</button>
                 </form>
             </x-admin.card>
 
