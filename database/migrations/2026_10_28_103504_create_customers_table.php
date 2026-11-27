@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('user_id')->unique()->constrained()->cascadeOnDelete();
             $table->string('email')->unique();
             $table->string('no_hp', 20);
-            $table->string('current_state', 16)->default('MVP');
+            $table->string('current_state', 16)->default('crush'); // PRD 7.1: user baru = Crush; MVP/Ex/ONS/Blocked hanya setelah jadi Customer.
             $table->unsignedTinyInteger('unblock_count')->default(0);
             $table->timestamp('unblock_grace_until')->nullable();
             $table->string('tier', 16)->default('silver');

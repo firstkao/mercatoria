@@ -33,7 +33,7 @@ class AdminSeeder extends Seeder
         $user->save();
 
         // role di luar $fillable — set eksplisit lewat forceFill. Jangan turunkan
-        // super_admin hasil migrasi promote_first_admin_to_super_admin.
+        // role super_admin yang sudah ada (hasil promote manual di DB produksi).
         if (! $user->isAdmin()) {
             $user->forceFill(['role' => User::ROLE_ADMIN])->save();
         }

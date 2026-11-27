@@ -23,8 +23,8 @@ return new class extends Migration
             $table->unsignedSmallInteger('qty');
             $table->timestamps();
 
-            $table->unique(['order_item_id', 'split_box_batch_slot_id']);
-            $table->index('split_box_batch_slot_id');
+            $table->unique(['order_item_id', 'split_box_batch_slot_id'], 'oisa_order_item_slot_unique');
+            $table->index('split_box_batch_slot_id', 'oisa_slot_idx');
         });
 
         // Backfill: item split box yang sudah terkunci = satu alokasi penuh.

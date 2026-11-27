@@ -15,7 +15,11 @@ return new class extends Migration
             $table->string('type', 20)->default('nominal');
             $table->decimal('nominal', 12, 2);
             $table->decimal('min_belanja', 12, 2)->default(0);
+            // Masa berlaku template (hari) — dipakai saat issue user_voucher (PRD 9.6).
+            $table->unsignedInteger('valid_days')->nullable();
             $table->boolean('is_active')->default(true);
+            // Bisa diklaim sendiri oleh user (public) vs khusus issue manual admin.
+            $table->boolean('is_public')->default(false);
             $table->timestamps();
         });
     }

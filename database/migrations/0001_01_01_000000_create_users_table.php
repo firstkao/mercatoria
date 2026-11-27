@@ -17,13 +17,16 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->string('role', 20)->default('customer');
+            $table->string('role', 20)->default('crush'); // PRD 7.1: user baru = Crush; MVP/Ex/ONS/Blocked hanya setelah jadi Customer.
             // Nullable: user migrasi lama mengisi lewat /profile/complete (Skema DB 16.2).
             $table->date('tgl_lahir')->nullable();
             $table->string('no_hp', 20);
             $table->string('provinsi', 100);
+            $table->foreignId('provinsi_id')->nullable()->constrained('indonesia_regions')->nullOnDelete();
             $table->string('kota', 100);
+            $table->foreignId('kota_id')->nullable()->constrained('indonesia_regions')->nullOnDelete();
             $table->string('kecamatan', 100);
+            $table->foreignId('kecamatan_id')->nullable()->constrained('indonesia_regions')->nullOnDelete();
             $table->text('alamat');
             $table->string('kode_pos', 10);
             $table->string('referral_code', 20)->unique();

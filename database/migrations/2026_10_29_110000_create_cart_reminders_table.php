@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('cart_reminders', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->timestamp('followed_up_at')->nullable();
             $table->timestamps();
 
             $table->index(['user_id', 'created_at']);

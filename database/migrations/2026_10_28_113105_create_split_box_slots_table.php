@@ -14,9 +14,11 @@ return new class extends Migration
             $table->foreignId('variant_id')->constrained('product_variants')->cascadeOnDelete();
             $table->unsignedSmallInteger('qty_per_box')->default(1);
             $table->unsignedSmallInteger('sort_order')->default(0);
+            $table->string('split_role', 50)->nullable();
             $table->timestamps();
 
             $table->unique(['split_box_id', 'variant_id']);
+            $table->index(['split_box_id', 'split_role']);
         });
     }
 

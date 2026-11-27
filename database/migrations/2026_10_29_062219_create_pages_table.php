@@ -15,7 +15,8 @@ return new class extends Migration
             $table->string('slug', 170)->unique();
             $table->text('content')->nullable();
             $table->string('meta_description', 300)->nullable();
-            $table->boolean('is_active')->default(true);
+            // draft|publish — pengganti is_active (PRD 25/36).
+            $table->string('status', 10)->default('draft');
             $table->timestamps();
         });
     }

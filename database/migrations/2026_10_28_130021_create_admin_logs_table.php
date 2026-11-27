@@ -22,6 +22,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['model', 'model_id']);
+            $table->index(['created_at']);
         });
     }
 

@@ -14,6 +14,8 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('type', 48);
             $table->string('title');
+            // PRD 43.7: isi pesan notifikasi (untuk notif manual admin & lainnya).
+            $table->text('message')->nullable();
             $table->string('target_url')->nullable();
             $table->boolean('is_read')->default(false);
             $table->timestamps();

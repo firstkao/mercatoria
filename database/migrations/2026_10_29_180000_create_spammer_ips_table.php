@@ -11,6 +11,9 @@ return new class extends Migration
         // PRD 8.5/10.5: Smart Scoped IP + Device Ban, TTL 30 hari.
         Schema::create('spammer_ips', function (Blueprint $table) {
             $table->id();
+            // P1 #17: tautkan percobaan dari identitas ter-block ke baris spammers-nya.
+            // Nullable + nullOnDelete: jejak IP tetap sah walau data spammer dihapus.
+            $table->foreignId('spammer_id')->nullable()->constrained('spammers')->nullOnDelete();
             $table->string('ip_address', 45);
             $table->string('device_fingerprint', 128)->nullable();
             $table->unsignedInteger('attempt_count')->default(0);
@@ -19,6 +22,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['ip_address', 'expires_at']);
+            $table->index(['spammer_id', 'expires_at']);
         });
     }
 

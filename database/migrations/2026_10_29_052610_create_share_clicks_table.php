@@ -17,7 +17,8 @@ return new class extends Migration
             $table->string('country_code', 2)->nullable();
             $table->timestamps();
 
-            $table->index(['product_id', 'ip_address']);
+            // Koin share 1x per (produk, IP unik) — index unik menutup race (P1 #14).
+            $table->unique(['product_id', 'ip_address'], 'share_clicks_product_ip_unique');
         });
     }
 

@@ -13,11 +13,13 @@ return new class extends Migration
             $table->id();
             $table->foreignId('parent_id')->nullable()->constrained('indonesia_regions')->cascadeOnDelete();
             $table->string('type', 20); // provinsi | kota | kecamatan | kode_pos
+            $table->string('code', 20)->nullable(); // Kode wilayah resmi (Kemendagri) per level, dari dataset sumber impor.
             $table->string('name', 100);
             $table->string('subtype', 20)->nullable(); // kota | kabupaten (untuk type=kota)
             $table->timestamps();
 
             $table->index(['type', 'parent_id']);
+            $table->index(['type', 'code']);
         });
     }
 

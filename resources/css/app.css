@@ -119,8 +119,8 @@ input[type='number'] {
         .cart-coin svg { flex: none; }
         .cart-notice { margin-top: 20px; padding: 14px 18px; background: #fff5f5; border: 1px solid #f3c4c4; font-size: 14px; line-height: 20px; color: #9E2B25; }
         .cart-empty { margin-top: 32px; padding: 56px 24px; border: 1px solid #ddd; text-align: center; font-size: 16px; color: #555; }
-        .cart-empty a { color: #0C6FA6; margin-left: 4px; }
-        .cart-empty a:hover { text-decoration: underline; }
+        .cart-empty a { display: inline-flex; align-items: center; height: 34px; margin: 12px 0 0; padding: 0 16px; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: #26222f; font: 500 12px/32px 'Roboto', system-ui, sans-serif; }
+        .cart-empty a:hover { border-color: #26222f; text-decoration: none; }
 
         /* Tabel */
         .cart-table-wrap { margin-top: 32px; border: 1px solid #ddd; overflow-x: auto; }
@@ -141,7 +141,7 @@ input[type='number'] {
         .cart-name { display: block; font-size: 16px; line-height: 24px; font-weight: 500; color: #26222f; }
         a.cart-name:hover { color: #0C6FA6; }
         .cart-variant { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: #555; }
-        .cart-bundle { margin: 2px 0 0; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #3986C6; }
+        .cart-bundle { margin: 2px 0 0; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #0277BD; }
 
         .cart-qty { display: flex; width: 118px; height: 36px; border: 1px solid #ddd; }
         .cart-qty > * { height: 34px; margin: 0; padding: 0; border: 0; background: #fff; font: 400 15px/34px 'Roboto', system-ui, sans-serif; color: #26222f; text-align: center; outline: 0; }
@@ -176,7 +176,7 @@ input[type='number'] {
         .cart-tr.is-ship p { margin: 0; }
         .cart-tr.is-ship p + p { margin-top: 6px; }
         .cart-tr.is-ship p.is-link { margin-top: 16px; }
-        .cart-tr.is-ship p strong { font-weight: 700; color: #4a4655; }
+        .cart-tr.is-ship p strong { font-weight: 700; color: #26222f; }
         .cart-tr.is-ship p.is-note { margin-top: 12px; font-size: 13px; line-height: 19px; color: #757575; }
         .cart-tr.is-ship p.is-link a { color: #26222f; }
         .cart-tr.is-ship p.is-link a:hover { color: #0C6FA6; }

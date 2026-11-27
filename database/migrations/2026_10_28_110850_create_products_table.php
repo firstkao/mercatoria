@@ -30,12 +30,13 @@ return new class extends Migration
             $table->string('description_image_path')->nullable();
 
             // ── Discount ──
-            $table->decimal('discount_amount', 12, 2)->nullable();
+            $table->decimal('discount_amount', 14, 2)->nullable();
             $table->date('discount_start')->nullable();
             $table->date('discount_end')->nullable();
 
             // ── Status ──
             $table->string('availability', 16)->default('tersedia');
+            $table->string('status', 16)->default('draft'); // draft|published|hidden (backfill is_active lama: tayang = published).
             $table->boolean('is_active')->default(true);
             $table->unsignedInteger('sold_count')->default(0);
             $table->boolean('is_split_box')->default(false);
@@ -46,6 +47,7 @@ return new class extends Migration
             $table->index(['store_id']);
             $table->index(['game_id']);
             $table->index(['developer_id']);
+            $table->index('status');
             $table->index(['is_active', 'game_id']);
             $table->index(['parent_id']);
             $table->index(['is_split_box', 'is_active']);

@@ -297,7 +297,6 @@
                         ['bell_per_page', 'Notifikasi per halaman', '20', 'Jumlah item per halaman daftar notifikasi.'],
                         ['bell_polling_seconds', 'Interval polling bell (detik)', '60', 'Seberapa sering bell mengecek notifikasi baru.'],
                         ['bell_retention_days', 'Retensi notifikasi (hari)', '90', 'Notifikasi lebih tua dari ini dihapus otomatis.'],
-                        ['note_to_customer_max_chars', 'Maksimal karakter Note to Customer', '1000', 'Batas panjang catatan admin ke customer.'],
                     ] as [$key, $label, $default, $hint])
                         @php $val = $sv($key) !== '' ? $sv($key) : $default; @endphp
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:center;">

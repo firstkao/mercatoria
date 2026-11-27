@@ -12,6 +12,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('no_order', 16)->unique();
+            // PRD 23: nomor invoice INV-MER-{4 digit}, sinkron sequence no_order.
+            $table->string('invoice_number', 20)->nullable()->unique();
             $table->string('status', 32)->default('menunggu_pembayaran');
             $table->string('scheme', 8);
             $table->string('platform', 16);
@@ -29,9 +31,33 @@ return new class extends Migration
             $table->decimal('fee_co_marketplace', 14, 2)->nullable();
             $table->text('customer_note')->nullable();
             $table->text('admin_note')->nullable();
+            $table->string('cancel_reason', 32)->nullable();
+            $table->text('shipping_address')->nullable();
+            $table->string('shipping_phone', 30)->nullable();
+            $table->string('shipping_province', 100)->nullable();
+            $table->string('shipping_city', 100)->nullable();
+            $table->string('shipping_district', 100)->nullable();
+            $table->string('shipping_postal_code', 10)->nullable();
+            // PRD 50: hitungan tier idempotent.
+            $table->timestamp('tier_counted_at')->nullable();
+            $table->decimal('tier_counted_amount', 14, 2)->nullable();
+            // PRD 51: denda keterlambatan CO (nilai dibekukan).
+            $table->decimal('penalty_amount', 14, 2)->nullable();
+            $table->decimal('penalty_per_day', 14, 2)->nullable();
+            $table->unsignedInteger('penalty_days')->nullable();
+            $table->timestamp('penalty_deadline_at')->nullable();
+            $table->timestamp('penalty_paid_at')->nullable();
+            $table->timestamp('penalty_unlocked_at')->nullable();
             $table->timestamp('hangus_at')->nullable();
+            // Skema DB 18: timestamp saat Admin menetapkan Hangus Permanen.
+            $table->timestamp('hangus_permanent_at')->nullable();
+            // Batas waktu upload bukti bayar (PRD 17.10 — 1×24 jam, direset saat ditolak).
+            $table->timestamp('payment_deadline_at')->nullable();
             $table->timestamp('pickup_deadline_at')->nullable();
             $table->timestamps();
+
+            $table->index(['status', 'penalty_deadline_at']);
+            $table->index(['created_at']);
         });
     }
 

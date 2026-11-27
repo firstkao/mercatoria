@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('order_id')->constrained()->cascadeOnDelete();
             $table->string('type', 20); // full|partial
+            $table->string('method', 20)->nullable();
             $table->decimal('amount', 12, 2);
             $table->text('reason');
             $table->string('status', 20)->default('requested'); // requested|completed|rejected

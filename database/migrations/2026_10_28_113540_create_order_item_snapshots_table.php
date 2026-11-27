@@ -13,6 +13,10 @@ return new class extends Migration
             $table->foreignId('order_item_id')->unique()->constrained('order_items')->cascadeOnDelete();
             $table->unsignedBigInteger('product_id_audit')->nullable();
             $table->unsignedBigInteger('variant_id_audit')->nullable();
+            $table->string('item_type', 8)->default('single');
+            $table->uuid('bundle_group_id')->nullable();
+            $table->string('split_role', 16)->nullable();
+            $table->unsignedSmallInteger('split_batch_no')->nullable();
             $table->string('product_name', 150);
             $table->string('product_sku', 64);
             $table->string('variant_name', 150)->nullable();
@@ -31,6 +35,9 @@ return new class extends Migration
             $table->decimal('ongkir_btm_jkt_idr', 14, 2)->default(0);
             $table->decimal('ongkir_total_idr', 14, 2)->default(0);
             $table->timestamp('snapshot_at');
+
+            $table->index(['item_type']);
+            $table->index(['bundle_group_id']);
         });
     }
 

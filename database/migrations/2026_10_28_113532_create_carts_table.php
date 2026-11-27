@@ -13,11 +13,13 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('product_id')->constrained()->cascadeOnDelete();
             $table->foreignId('variant_id')->nullable()->constrained('product_variants')->nullOnDelete();
+            $table->foreignId('split_box_slot_id')->nullable()->constrained('split_box_slots')->nullOnDelete();
             $table->unsignedSmallInteger('qty')->default(1);
             $table->uuid('bundle_group_id')->nullable();
             $table->timestamps();
 
             $table->index(['user_id']);
+            $table->index(['bundle_group_id']);
         });
     }
 

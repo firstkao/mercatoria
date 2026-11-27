@@ -70,7 +70,6 @@ class SettingsController extends Controller
         'log_retention_days',
         'login_lockout_minutes',
         'login_rate_limit_per_minute',
-        'note_to_customer_max_chars',
         'notif_admin_bukti_bayar',
         'ongkir_btm_jkt_per_kg',
         'ongkir_cn_btm_per_kg',
@@ -373,8 +372,6 @@ class SettingsController extends Controller
             ['key' => 'late_penalty_pickup_days', 'group' => 'penalty', 'type' => 'int', 'value' => '7', 'description' => 'Timer CO setelah denda lunas (hari).'],
 
             // ── email (tambahan ensureDefaultSettings — paritas dengan SettingsSeeder) ──
-            ['key' => 'note_to_customer_max_chars', 'group' => 'email', 'type' => 'int', 'value' => '1000', 'description' => 'Maksimal karakter Note to Customer.'],
-
             // ── notification (tambahan ensureDefaultSettings — paritas dengan SettingsSeeder) ──
             ['key' => 'bell_polling_seconds', 'group' => 'notification', 'type' => 'int', 'value' => '60', 'description' => 'Interval polling bell (detik).'],
             ['key' => 'bell_dropdown_limit', 'group' => 'notification', 'type' => 'int', 'value' => '10', 'description' => 'Maksimal item dropdown bell.'],
@@ -470,7 +467,7 @@ class SettingsController extends Controller
                 $key === 'footer_position' => ['required', 'in:bottom,top'],
                 // Keamanan auth: lockout 0 menit = lockout mati (LoginRequest::lockoutSeconds).
                 // Tenggat bayar 0 jam = hangus seketika. Angka 0 di sini bukan pilihan sah.
-                in_array($key, ['late_penalty_pay_hours', 'late_penalty_pickup_days', 'log_retention_days', 'auto_delete_crush_days', 'login_rate_limit_per_minute', 'login_lockout_minutes', 'email_verification_hours', 'payment_deadline_hours', 'note_to_customer_max_chars', 'bell_polling_seconds', 'bell_per_page', 'bell_dropdown_limit', 'bell_retention_days']) => ['required', 'integer', 'min:1'],
+                in_array($key, ['late_penalty_pay_hours', 'late_penalty_pickup_days', 'log_retention_days', 'auto_delete_crush_days', 'login_rate_limit_per_minute', 'login_lockout_minutes', 'email_verification_hours', 'payment_deadline_hours', 'bell_polling_seconds', 'bell_per_page', 'bell_dropdown_limit', 'bell_retention_days']) => ['required', 'integer', 'min:1'],
                 in_array($key, ['best_offers_count', 'related_products_count']) => ['required', 'integer', 'min:0', 'max:50'],
                 in_array($key, ['late_penalty_per_day', 'late_penalty_max_days', 'coin_birthday_bonus', 'voucher_birthday_nominal', 'voucher_birthday_min_belanja', 'tier_gold_threshold', 'tier_platinum_threshold']) => ['required', 'integer', 'min:0'],
 
