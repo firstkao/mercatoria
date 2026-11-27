@@ -11,6 +11,10 @@
         : (request()->routeIs('catalog.game') && is_string($routeSlug) ? $routeSlug : null);
 
     $activeDeveloperSlug = $developerParam instanceof \App\Models\Developer ? $developerParam->slug : null;
+
+    // Status aktif ikon kanan: keranjang saat di halaman cart, akun saat di dashboard/profil.
+    $cartActive = request()->routeIs('cart.*');
+    $accountActive = request()->routeIs('dashboard') || request()->routeIs('profile.*');
 @endphp
 {{-- Tombol auth: style lokal, tidak bergantung utility arbitrary-value yang belum ada di build CSS. --}}
 <style>
@@ -80,7 +84,7 @@
             <a href="{{ setting('url_whatsapp', '#') }}" class="transition-colors hover:text-[#0C6FA6]" aria-label="WhatsApp"><x-icons.whatsapp width="16" height="16" /></a>
         </div>
         @auth
-            <a href="{{ route('cart.index') }}" class="group flex items-center gap-2 text-[#333] transition-colors hover:text-[#0C6FA6]" aria-label="Keranjang">
+            <a href="{{ route('cart.index') }}" class="group flex items-center gap-2 {{ $cartActive ? 'text-[#0C6FA6] font-semibold' : 'text-[#333]' }} transition-colors hover:text-[#0C6FA6]" aria-label="Keranjang" @if ($cartActive) aria-current="page" @endif>
                 <span data-cart-total class="text-[13px] font-bold" @if (empty($cartTotal)) style="display:none" @endif>{{ format_rp($cartTotal ?? 0) }}</span>
                 <span class="relative inline-flex" style="width:18px;height:18px;">
                     <x-icons.shopping-cart width="18" height="18" />
@@ -88,7 +92,7 @@
                 </span>
             </a>
             <x-notification-bell :notifications="$bellNotifications ?? []" :unread-count="$bellUnreadCount ?? 0" />
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-1.5 text-[#333] transition-colors hover:text-[#0C6FA6]" aria-label="Akun"><x-icons.user width="18" height="18" /></a>
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-1.5 {{ $accountActive ? 'text-[#0C6FA6] font-semibold' : 'text-[#333]' }} transition-colors hover:text-[#0C6FA6]" aria-label="Akun" @if ($accountActive) aria-current="page" @endif><x-icons.user width="18" height="18" /></a>
         @else
             <a href="{{ route('login') }}" class="nav-auth-login">Login</a>
             <a href="{{ route('register') }}" class="nav-auth-register">Daftar</a>
@@ -151,11 +155,11 @@
             <x-icons.magnifying-glass width="20" height="20" />
         </a>
         @auth
-            <a href="{{ route('cart.index') }}" class="relative flex h-10 w-10 items-center justify-center text-[#333] transition-colors hover:text-[#0C6FA6]" aria-label="Keranjang">
+            <a href="{{ route('cart.index') }}" class="relative flex h-10 w-10 items-center justify-center {{ $cartActive ? 'text-[#0C6FA6]' : 'text-[#333]' }} transition-colors hover:text-[#0C6FA6]" aria-label="Keranjang" @if ($cartActive) aria-current="page" @endif>
                 <x-icons.shopping-cart width="20" height="20" />
                 <span data-cart-count class="absolute right-0 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#9E2B25] px-1 text-[9px] font-bold leading-none text-white" @if (($cartCount ?? 0) < 1) style="display:none" @endif>{{ $cartCount ?? 0 }}</span>
             </a>
-            <a href="{{ route('dashboard') }}" class="flex h-10 w-10 items-center justify-center text-[#333]" aria-label="Akun">
+            <a href="{{ route('dashboard') }}" class="flex h-10 w-10 items-center justify-center {{ $accountActive ? 'text-[#0C6FA6]' : 'text-[#333]' }}" aria-label="Akun" @if ($accountActive) aria-current="page" @endif>
                 <x-icons.user width="20" height="20" />
             </a>
         @else

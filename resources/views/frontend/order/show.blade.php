@@ -5,66 +5,6 @@
 @section('content')
     @include('frontend.partials._auth-style')
 
-    <style>
-        .od, .od *, .od *::before, .od *::after { box-sizing: border-box; }
-        .od {
-            position: relative;
-            left: 50%;
-            transform: translateX(-50%);
-            width: min(1300px, calc(100vw - 48px));
-            margin: 32px 0 28px;
-            font-family: 'Roboto', system-ui, sans-serif;
-            color: #3d3439;
-            -webkit-font-smoothing: antialiased;
-        }
-        .od a { text-decoration: none; }
-
-        .od-head-wrap { padding: 36px 40px 28px; background: #fff; }
-        .od-title { margin: 0; font-size: 32px; line-height: 40px; font-weight: 500; color: #26222f; }
-
-        .od-card { background: #fff; border: 1px solid #eee; padding: 24px; margin-top: 20px; }
-        .od-h2 { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #26222f; }
-
-        .od-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-        .od-no-label { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: #555; }
-        .od-no { margin: 6px 0 0; font-size: 20px; font-weight: 700; color: #26222f; }
-        .od-inv { margin: 4px 0 0; font-size: 13px; color: #6f6a72; }
-        .od-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-
-        .od-table { width: 100%; margin-top: 16px; border-collapse: collapse; }
-        .od-table th { padding: 10px 0; border-bottom: 1px solid #eee; text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #555; }
-        .od-table td { padding: 12px 0; border-bottom: 1px solid #f5f5f5; font-size: 14px; color: #333; }
-        .od-table tbody tr:last-child td { border-bottom: 0; }
-        .od-item-name { margin: 0; font-weight: 600; color: #26222f; }
-        .od-item-var, .od-item-store { margin: 2px 0 0; font-size: 12px; color: #555; }
-
-        .od-sum { margin: 16px 0 0; }
-        .od-sum-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 14px; color: #555; }
-        .od-sum-row dt, .od-sum-row dd { margin: 0; }
-        .od-sum-row.is-danger, .od-sum-row.is-danger dd { color: #9E2B25; }
-        .od-sum-row.is-main, .od-sum-row.is-main dt, .od-sum-row.is-main dd { font-weight: 600; color: #26222f; }
-        .od-sum-row.is-total { padding-top: 10px; border-top: 1px solid #eee; font-size: 16px; font-weight: 700; color: #26222f; }
-
-        .od-cta { display: inline-block; height: 46px; padding: 0 28px; border: 1px solid #4f46e5; border-radius: 8px;
-                  background: #4f46e5; color: #fff; font: 700 13px/44px 'Roboto', system-ui, sans-serif;
-                  letter-spacing: .08em; text-transform: uppercase; transition: background .15s, border-color .15s; }
-        .od-cta:hover { background: #4338ca; border-color: #4338ca; color: #fff; }
-
-        .od-tl { margin: 14px 0 0; padding: 0 0 0 16px; border-left: 1px solid #eee; list-style: none; }
-        .od-tl li { position: relative; padding-bottom: 14px; }
-        .od-tl li:last-child { padding-bottom: 0; }
-        .od-dot { position: absolute; left: -21px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: #ddd; }
-        .od-dot.is-on { background: #26222f; }
-        .od-tl-status { margin: 0; font-size: 14px; }
-        .od-tl-meta { margin: 4px 0 0; font-size: 12px; color: #555; }
-
-        @media (max-width: 767px) {
-            .od-head-wrap { padding: 24px 16px; }
-            .od-title { font-size: 26px; }
-            .od-card { padding: 16px; }
-        }
-    </style>
-
     <div class="od">
         <div class="od-head-wrap">
             <div class="od-backbar" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:16px">

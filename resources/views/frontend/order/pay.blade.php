@@ -1,34 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Bayar '.$order->no_order.' — MERCATORIA')
+@section('title', 'Bayar Pesanan — MERCATORIA')
 
 @section('content')
     @include('frontend.partials._auth-style')
-
-    <style>
-        .pay, .pay *, .pay *::before, .pay *::after { box-sizing: border-box; }
-        .pay {
-            position: relative; left: 50%; transform: translateX(-50%);
-            width: min(640px, calc(100vw - 48px)); margin: 32px 0 28px;
-            padding: 32px; background: #fff; border: 1px solid #eee;
-            font-family: 'Roboto', system-ui, sans-serif; color: #26222f; -webkit-font-smoothing: antialiased;
-        }
-        .pay a { color: #0C6FA6; text-decoration: none; }
-        .pay-title { margin: 0 0 16px; font-size: 24px; line-height: 30px; font-weight: 600; }
-        .pay-meta { margin: 0 0 4px; font-size: 14px; color: #555; }
-        .pay-total { margin: 8px 0 0; font-size: 20px; font-weight: 700; color: #26222f; }
-        .pay-card { margin-top: 20px; padding: 14px 16px; border: 1px solid #eee; background: #fafafa; }
-        .pay-card h2 { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: #26222f; }
-        .pay-qr { width: 180px; height: 180px; object-fit: contain; border: 1px solid #eee; background: #fff; }
-        .pay-hint { margin: 6px 0 0; font-size: 12px; color: #555; }
-        .pay-file { display: block; width: 100%; height: 42px; padding: 8px 12px; border: 1px solid #ddd; background: #fff; font: 400 14px/24px 'Roboto', system-ui, sans-serif; }
-        .pay-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-        .pay-spinner { display: none; width: 15px; height: 15px; margin-right: 8px; vertical-align: -2px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: pay-spin .7s linear infinite; }
-        .pay-submit.is-loading { background: #555 !important; cursor: default; }
-        .pay-submit.is-loading .pay-spinner { display: inline-block; }
-        @keyframes pay-spin { to { transform: rotate(360deg); } }
-        @media (max-width: 767px) { .pay { padding: 20px 16px; } }
-    </style>
 
     <div class="pay">
         <h1 class="pay-title">Bayar Pesanan</h1>
