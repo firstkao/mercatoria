@@ -128,6 +128,8 @@ class OrderController extends Controller
                 'orders_count' => $customerOrders ? $customerOrders->count() : 0,
                 'total_spent' => $customerOrders ? (float) $customerOrders->sum('total') : 0.0,
             ],
+            // PRD 18.2: tombol WA kontekstual per status barang.
+            'waAction' => $this->waActionFor($order),
         ]);
     }
 
@@ -154,6 +156,11 @@ class OrderController extends Controller
         );
 
         AdminLog::record($request->user(), 'note_to_customer', 'Order', $order->id, $old, $new, 'Kirim Note to Customer');
+
+        // PRD 38: admin event spesifik.
+        app(\App\Services\Seo\Ga4EventService::class)->track('admin_send_note_to_customer', [
+            'no_order' => $order->no_order,
+        ]);
 
         return redirect()->route('office.orders.show', $order)->with('status', 'Pesan terkirim ke customer.');
     }
@@ -216,6 +223,10 @@ class OrderController extends Controller
                 [$old, $new] = AdminLog::diff($order, ['status'], ['status' => $data['status']]);
                 $this->statuses->changeStatus($order, $data['status'], 'admin', 'Bulk update status');
                 AdminLog::record($request->user(), 'update', 'Order', $order->id, $old, $new, 'Bulk ubah status order');
+                app(\App\Services\Seo\Ga4EventService::class)->track('admin_bulk_status_update', [
+                    'no_order' => $order->no_order,
+                    'to_status' => $data['status'],
+                ]);
                 $updated++;
             } catch (InvalidOrderTransitionException) {
                 $skipped++;
@@ -251,6 +262,11 @@ class OrderController extends Controller
             $before, $order->fresh()->only(['status', 'penalty_amount']),
             'Buka Kunci via Denda');
 
+        // PRD 38: admin event spesifik.
+        app(\App\Services\Seo\Ga4EventService::class)->track('admin_late_penalty_unlock', [
+            'no_order' => $order->no_order,
+        ]);
+
         return redirect()->route('office.orders.show', $order)->with('status', 'Order dibuka via denda.');
     }
 
@@ -265,6 +281,11 @@ class OrderController extends Controller
         AdminLog::record($request->user(), 'update', 'Order', $order->id,
             $before, ['status' => $order->fresh()->status],
             'Hangus Permanen');
+
+        // PRD 38: admin event spesifik.
+        app(\App\Services\Seo\Ga4EventService::class)->track('admin_hangus_permanent', [
+            'no_order' => $order->no_order,
+        ]);
 
         return redirect()->route('office.orders.show', $order)->with('status', 'Order ditetapkan Hangus Permanen.');
     }
@@ -303,6 +324,11 @@ class OrderController extends Controller
 
         AdminLog::record($request->user(), 'download_packing_list', 'Order', $order->id, null, null, 'Download Packing List');
 
+        // PRD 38: admin event spesifik.
+        app(\App\Services\Seo\Ga4EventService::class)->track('admin_download_packing_list', [
+            'no_order' => $order->no_order,
+        ]);
+
         return response($pdf->output(), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="packing-'.$order->no_order.'.pdf"',
@@ -323,5 +349,37 @@ class OrderController extends Controller
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="'.$order->no_order.'.pdf"',
         ]);
+    }
+
+    /**
+     * PRD 18.2: tombol WA kontekstual per status barang.
+     *
+     * @return array{digits: string, label: string, text: string}|null
+     */
+    private function waActionFor(Order $order): ?array
+    {
+        $digits = preg_replace('/\D/', '', (string) ($order->user->no_hp ?? ''));
+
+        if (str_starts_with((string) $digits, '0')) {
+            $digits = '62'.substr((string) $digits, 1);
+        }
+
+        [$label, $text] = match ($order->status) {
+            OrderStatus::SampaiWhIndonesia->value => [
+                'WA: Barang Sampai WH Indonesia',
+                'Halo '.$order->user->name.', kabar baik! Barang pesanan '.$order->no_order.' sudah sampai di gudang Indonesia. Kami akan segera memproses pengiriman/pelunasan berikutnya. Terima kasih! \U0001F64F',
+            ],
+            OrderStatus::MenungguPelunasanPengambilan->value => [
+                'WA: Reminder Pelunasan & Pengambilan',
+                'Halo '.$order->user->name.', pesanan '.$order->no_order.' sudah sampai Indonesia dan menunggu pelunasan & pengambilan. Yuk dilunasi & diambil sebelum tenggat agar tidak hangus. Info detail di halaman order Anda. \U0001F64F',
+            ],
+            default => [null, null],
+        };
+
+        if ($label === null || $digits === '') {
+            return null;
+        }
+
+        return ['digits' => $digits, 'label' => $label, 'text' => $text];
     }
 }

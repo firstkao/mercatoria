@@ -26,6 +26,9 @@ class CheckoutController extends Controller
 
     public function show(Request $request): View
     {
+        // PRD 38: metode pembayaran dilihat di halaman checkout.
+        app(\App\Services\Seo\Ga4EventService::class)->track('payment_method_viewed');
+
         $selectedIds = collect($request->query('items', []))->map(fn ($id) => (int) $id)->all();
 
         $bundleIds = Cart::where('user_id', $request->user()->id)
@@ -150,6 +153,13 @@ class CheckoutController extends Controller
         );
 
         ActivityLog::record('order_created', 'Buat pesanan '.$order->no_order, ['no_order' => $order->no_order]);
+
+        // PRD 38: checkout dengan catatan pembeli.
+        if (filled($order->customer_note)) {
+            app(\App\Services\Seo\Ga4EventService::class)->track('checkout_with_note', [
+                'no_order' => $order->no_order,
+            ]);
+        }
 
         return redirect()->route('orders.pay', $order->no_order);
     }

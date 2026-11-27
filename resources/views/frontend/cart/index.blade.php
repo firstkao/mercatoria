@@ -31,47 +31,47 @@
         .cart-coin { display: flex; align-items: center; gap: 17px; margin-top: 28px; padding: 0 23px; height: 58px;
                      border-top: 3px solid #26222f; background: #f7f6f7; font-size: 15px; line-height: 22px; color: #26222f; }
         .cart-coin svg { flex: none; }
-        .cart-notice { margin-top: 20px; padding: 14px 18px; background: #fff5f5; border: 1px solid #f3c4c4; font-size: 14px; line-height: 20px; color: #c62828; }
+        .cart-notice { margin-top: 20px; padding: 14px 18px; background: #fff5f5; border: 1px solid #f3c4c4; font-size: 14px; line-height: 20px; color: #9E2B25; }
         .cart-empty { margin-top: 32px; padding: 56px 24px; border: 1px solid #ddd; text-align: center; font-size: 16px; color: #555; }
-        .cart-empty a { color: #02a1ea; margin-left: 4px; }
+        .cart-empty a { color: #0C6FA6; margin-left: 4px; }
         .cart-empty a:hover { text-decoration: underline; }
 
         /* Tabel */
         .cart-table-wrap { margin-top: 32px; border: 1px solid #ddd; overflow-x: auto; }
         .cart-table { width: 100%; min-width: 760px; table-layout: fixed; border-collapse: collapse; }
         .cart-table th { height: 50px; padding: 0; background: #fbfbfb; border-bottom: 1px solid #ddd; text-align: left; font-size: 16px; line-height: 24px; font-weight: 500; color: #26222f; }
-        .cart-table td { padding: 0; height: 93px; border-bottom: 1px solid #ddd; vertical-align: middle; color: #7a7a7a; }
+        .cart-table td { padding: 0; height: 93px; border-bottom: 1px solid #ddd; vertical-align: middle; color: #555; }
         .cart-table tbody tr:last-child td { border-bottom: 0; }
         .cart-table .c-check { padding-left: 18px; }
 
         .cart-sub { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-right: 12px; }
         .cart-x { display: inline-flex; flex: none; width: 20px; height: 20px; padding: 0; border: 0; background: none; color: #9a9a9a; cursor: pointer; }
-        .cart-x:hover { color: #e53935; }
+        .cart-x:hover { color: #9E2B25; }
 
         .cart-thumb { display: block; width: 70px; height: 70px; background: #f1f1f1; }
         .cart-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
         .cart-check { display: block; width: 18px; height: 18px; margin: 0; accent-color: #26222f; cursor: pointer; }
 
         .cart-name { display: block; font-size: 16px; line-height: 24px; font-weight: 500; color: #26222f; }
-        a.cart-name:hover { color: #02a1ea; }
-        .cart-variant { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: #7a7a7a; }
+        a.cart-name:hover { color: #0C6FA6; }
+        .cart-variant { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: #555; }
         .cart-bundle { margin: 2px 0 0; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #3986C6; }
 
         .cart-qty { display: flex; width: 118px; height: 36px; border: 1px solid #ddd; }
         .cart-qty > * { height: 34px; margin: 0; padding: 0; border: 0; background: #fff; font: 400 15px/34px 'Roboto', system-ui, sans-serif; color: #26222f; text-align: center; outline: 0; }
         .cart-qty button { width: 37px; cursor: pointer; }
         .cart-qty button:hover { background: #f7f7f7; }
-        .cart-qty input { width: 42px; border-left: 1px solid #ddd; border-right: 1px solid #ddd; color: #7a7a7a; -moz-appearance: textfield; }
+        .cart-qty input { width: 42px; border-left: 1px solid #ddd; border-right: 1px solid #ddd; color: #555; -moz-appearance: textfield; }
         .cart-qty input::-webkit-outer-spin-button, .cart-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
         .cart-qty.is-saving { opacity: .55; }
-        .cart-qty.is-static { justify-content: center; align-items: center; color: #7a7a7a; font-size: 15px; }
+        .cart-qty.is-static { justify-content: center; align-items: center; color: #555; font-size: 15px; }
 
         .cart-foot { display: flex; align-items: center; gap: 10px; padding: 18px 17px 18px; border-top: 1px solid #ddd; }
-        .cart-foot-note { margin: 0; font-size: 14px; line-height: 21px; color: #7a7a7a; }
+        .cart-foot-note { margin: 0; font-size: 14px; line-height: 21px; color: #555; }
         .cart-foot-note b { font-weight: 700; color: #26222f; }
         .cart-coupon { width: 226px; height: 37px; padding: 0 12px; border: 1px solid #ddd; border-radius: 0; background: #fff;
                        font: 400 15px/35px 'Roboto', system-ui, sans-serif; color: #26222f; outline: 0; }
-        .cart-coupon::placeholder { color: #999; }
+        .cart-coupon::placeholder { color: #757575; }
         .cart-coupon:focus { border-color: #26222f; }
         .cart-btn { display: inline-block; height: 37px; padding: 0 18px; border: 0; border-radius: 8px; background: #26222f; color: #fff; cursor: pointer;
                     font: 700 12px/37px 'Roboto', system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
@@ -84,16 +84,16 @@
         .cart-total-body { padding: 0 21px 34px; }
         .cart-tr { display: flex; border-bottom: 1px solid #ddd; }
         .cart-tr > b { flex: none; width: 207px; font-weight: 500; color: #26222f; }
-        .cart-tr > div { flex: 1; color: #7a7a7a; }
+        .cart-tr > div { flex: 1; color: #555; }
         .cart-tr.is-sub { padding: 30px 0 12px; }
         .cart-tr.is-ship { padding: 11px 0 22px; border-bottom: 0; }
         .cart-tr.is-ship p { margin: 0; }
         .cart-tr.is-ship p + p { margin-top: 6px; }
         .cart-tr.is-ship p.is-link { margin-top: 16px; }
         .cart-tr.is-ship p strong { font-weight: 700; color: #4a4655; }
-        .cart-tr.is-ship p.is-note { margin-top: 12px; font-size: 13px; line-height: 19px; color: #999; }
+        .cart-tr.is-ship p.is-note { margin-top: 12px; font-size: 13px; line-height: 19px; color: #757575; }
         .cart-tr.is-ship p.is-link a { color: #26222f; }
-        .cart-tr.is-ship p.is-link a:hover { color: #02a1ea; }
+        .cart-tr.is-ship p.is-link a:hover { color: #0C6FA6; }
         .cart-tr.is-all { padding: 11px 0; }
 
         @media (max-width: 900px) {

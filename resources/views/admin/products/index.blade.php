@@ -132,7 +132,7 @@
     </form>
 
     {{-- Bulk Form + Table --}}
-    <form method="POST" action="{{ route('office.products.bulk') }}" onsubmit="return confirmBulkAction(this)">
+    <form method="POST" action="{{ route('office.products.bulk') }}" data-confirm-dynamic onsubmit="return confirmBulkAction(this)">
         @csrf
 
         {{-- Bulk Action (di atas tabel) --}}
@@ -269,9 +269,10 @@
                                             style="display:inline-flex; align-items:center; gap:6px; border:1px solid #E5E7EB; padding:6px 12px; border-radius:8px; font-size:12px; color:#374151; background:#fff; cursor:pointer; margin-left:6px;">
                                         <i class="bi bi-files"></i> Duplikat
                                     </button>
+                                    @php($orderCount = (int) ($product->order_items_count ?? 0))
+                                    @php($delMsg = 'Hapus produk '.$product->name.'? Tindakan ini tidak bisa dibatalkan.'.($orderCount > 0 ? ' PERHATIAN: '.$orderCount.' order memakai produk ini (invoice & snapshot tetap aman).' : ' Belum ada order yang memakai produk ini.'))
                                     <button type="submit" form="product-del-{{ $product->id }}"
-                                            onclick="return confirm('Hapus produk {{ $product->name }}? Tindakan ini tidak bisa dibatalkan.')"
-                                            style="display:inline-flex; align-items:center; gap:6px; border:1px solid #FEE2E2; padding:6px 12px; border-radius:8px; font-size:12px; color:#DC2626; background:#fff; cursor:pointer; margin-left:6px;">
+                                            title="{{ $delMsg }}" style="display:inline-flex; align-items:center; gap:6px; border:1px solid #FEE2E2; padding:6px 12px; border-radius:8px; font-size:12px; color:#DC2626; background:#fff; cursor:pointer; margin-left:6px;">
                                         <i class="bi bi-trash"></i> Hapus
                                     </button>
                                 </td>
@@ -292,7 +293,8 @@
 
     {{-- Hidden forms per baris (di luar bulk form: hindari nested form) --}}
     @foreach ($products as $product)
-        <form id="product-del-{{ $product->id }}" method="POST" action="{{ route('office.products.destroy', $product) }}" style="display:none;">
+        <form id="product-del-{{ $product->id }}" method="POST" action="{{ route('office.products.destroy', $product) }}"
+              data-confirm="{{ $delMsg ?? ('Hapus produk '.$product->name.'?') }}" style="display:none;">
             @csrf
             @method('DELETE')
         </form>
@@ -330,12 +332,12 @@ function confirmBulkAction(form) {
     const count = form.querySelectorAll('input[name="ids[]"]:checked').length;
 
     if (count === 0) {
-        alert('Pilih minimal 1 produk.');
+        window.adminAlert('Pilih minimal 1 produk.');
         return false;
     }
 
     if (action === 'ubah_tag' && form.querySelectorAll('input[name="tag_ids[]"]:checked').length === 0) {
-        alert('Pilih minimal 1 tag untuk diterapkan.');
+        window.adminAlert('Pilih minimal 1 tag untuk diterapkan.');
         return false;
     }
 
@@ -345,7 +347,12 @@ function confirmBulkAction(form) {
             ? `Ganti tag ${count} produk dengan ${bulkTagSelect.selectedOptions.length} tag terpilih?`
             : `Terapkan "${action}" ke ${count} produk?`;
 
-    return confirm(msg);
+    // PRD 30: kirim ke modal konfirmasi global (tanpa confirm() browser).
+    window.dispatchEvent(new CustomEvent('admin-confirm', {
+        detail: { text: msg, danger: action === 'hapus', form: form },
+    }));
+
+    return false; // submit lanjut dari modal (dataset.confirmed)
 }
 </script>
 @endsection

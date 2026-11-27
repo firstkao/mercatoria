@@ -2,7 +2,9 @@
 
 namespace App\Services\Product;
 
+use App\Models\Product;
 use App\Services\Order\ShippingCalculatorService;
+use App\Services\Seo\Ga4EventService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
@@ -11,20 +13,61 @@ use Illuminate\Http\Request;
  */
 class CatalogFilterService
 {
-    public const SORTS = ['termurah', 'termahal', 'terpopuler', 'terbaru', 'abjad'];
+    public const SORTS = ['relevansi', 'termurah', 'termahal', 'terpopuler', 'terbaru', 'abjad'];
 
     public function __construct(private ShippingCalculatorService $shipping) {}
 
     public function apply(Builder $query, Request $request): Builder
     {
+        // PRD 38: filter/sort dipakai → event terkait (queue session, ikut redirect).
+        $ga4 = app(Ga4EventService::class);
+
+        if ($request->filled('tag') || $request->filled('merch_category_id')
+            || $request->filled('game_id') || $request->filled('developer_id')
+            || $request->query('availability')) {
+            $ga4->track('filter_applied', [
+                'availability' => (string) $request->query('availability', ''),
+                'tag' => (string) $request->query('tag', ''),
+            ]);
+        }
+
+        if ($min = $this->amount($request->query('min_price')) ?: $this->amount($request->query('max_price'))) {
+            $ga4->track('filter_price_applied', ['price' => (float) $min]);
+        }
+
+        if (in_array($request->query('sort'), self::SORTS, true)) {
+            $ga4->track('sort_changed', ['sort' => (string) $request->query('sort')]);
+        }
+
+        if ($request->filled('page') && (int) $request->query('page') > 1) {
+            $ga4->track('pagination_changed', ['page' => (int) $request->query('page')]);
+        }
+
         if ($request->filled('tag')) {
             $query->whereHas('tags', fn (Builder $tq) => $tq->where('tags.slug', (string) $request->query('tag')));
         }
 
-        // Katalog hanya berisi produk bersetok (Product::scopeVisible()), jadi filter "kosong"
-        // memang tidak punya hasil. "tersedia" tidak perlu filter tambahan.
-        if ($request->query('availability') === 'kosong') {
-            $query->whereRaw('1 = 0');
+        // PRD 13.7: filter Ketersediaan — "Kosong" kini berfungsi: produk aktif
+        // yang stoknya kosong (single kosong / variable tanpa varian tersedia).
+        // Visibility (hanya bersetok) diterapkan di sini juga, karena caller
+        // tidak lagi pre-apply scopeVisible untuk halaman katalog/search.
+        $availability = $request->query('availability');
+
+        if ($availability === Product::AVAIL_KOSONG) {
+            $query->where('products.is_active', true)
+                ->where(function (Builder $q) {
+                    $q->where(function (Builder $single) {
+                        $single->where('products.type', '!=', Product::TYPE_VARIABLE)
+                            ->where('products.availability', Product::AVAIL_KOSONG);
+                    })->orWhere(function (Builder $variable) {
+                        $variable->where('products.type', Product::TYPE_VARIABLE)
+                            ->whereDoesntHave('variants', fn (Builder $vq) => $vq
+                                ->where('availability', Product::AVAIL_TERSEDIA)
+                                ->where('price_rmb', '>', 0));
+                    });
+                });
+        } else {
+            $query->visible();
         }
 
         $min = $this->amount($request->query('min_price'));
@@ -51,6 +94,9 @@ class CatalogFilterService
         }
 
         return match ($sort) {
+            // P1 audit (§13.7): "Relevansi" = urutan standar pencarian (match nama,
+            // lalu id terbaru) — eksplisit di dropdown.
+            'relevansi' => $query,
             'terpopuler' => $query->reorder('products.sold_count', 'desc')->orderByDesc('products.id'),
             'terbaru' => $query->reorder('products.id', 'desc'),
             'abjad' => $query->reorder('products.name')->orderBy('products.id'),

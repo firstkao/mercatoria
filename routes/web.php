@@ -381,6 +381,8 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
 
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order:no_order}/pay', [OrderController::class, 'pay'])->name('orders.pay');
+        Route::patch('/orders/{order:no_order}/payment-options', [OrderController::class, 'updatePaymentOptions'])
+            ->name('orders.payment-options.update');
         Route::get('/orders/{order:no_order}', [OrderController::class, 'show'])->name('orders.show');
         Route::post('/orders/{order:no_order}/payments', [OrderController::class, 'storePayment'])
             ->middleware('checkout.ready')

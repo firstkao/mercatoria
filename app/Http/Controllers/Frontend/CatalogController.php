@@ -39,7 +39,6 @@ class CatalogController extends Controller
 
         // Produk milik developer ini, atau produk dari game yang dikerjakan developer ini (pivot game↔developer).
         $products = Product::query()
-            ->visible()
             ->where(fn ($q) => $q->where('developer_id', $developer->id)
                 ->orWhereHas('game.developers', fn ($gq) => $gq->where('developers.id', $developer->id)))
             ->with(['game.defaultStore', 'developer', 'tags', 'variants', 'store'])
@@ -55,7 +54,6 @@ class CatalogController extends Controller
     public function allProducts(Request $request): View
     {
         $products = Product::query()
-            ->visible()
             ->with(['game.defaultStore', 'developer', 'tags', 'variants', 'store'])
             ->orderByDesc('products.id')
             ->tap(fn ($q) => app(CatalogFilterService::class)->apply($q, $request))
@@ -72,7 +70,6 @@ class CatalogController extends Controller
     private function renderCatalog(Request $request, Game $game, ?MerchCategory $category): View
     {
         $products = Product::query()
-            ->visible()
             ->where('game_id', $game->id)
             ->when($category, fn ($q) => $q->where('merch_category_id', $category->id))
             ->with(['game.defaultStore', 'developer', 'tags', 'variants', 'store'])

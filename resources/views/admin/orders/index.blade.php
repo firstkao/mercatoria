@@ -255,14 +255,14 @@
 
             if (!action.value) {
                 event.preventDefault();
-                alert('Pilih tindakan massal dulu.');
+                window.adminAlert('Pilih tindakan massal dulu.');
                 action.focus();
                 return;
             }
 
             if (!picked.length) {
                 event.preventDefault();
-                alert('Pilih minimal satu pesanan.');
+                window.adminAlert('Pilih minimal satu pesanan.');
             }
         });
     })();

@@ -108,7 +108,7 @@
                         </button>
                         <button type="submit" form="hero-delete-{{ $slide->id }}"
                                 style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:500; cursor:pointer; white-space:nowrap;"
-                                onclick="return confirm('Hapus hero slide ini?')">
+                                data-confirm="Hapus hero slide ini?">
                             Hapus
                         </button>
                     </div>

@@ -27,6 +27,8 @@ class OrderStatusLog extends Model
 
     public const CODE_DISCOUNT_FORFEITED = 'discount_forfeited';
 
+    public const CODE_PAYMENT_OPTIONS_CHANGED = 'payment_options_changed';
+
     protected $fillable = [
         'order_id',
         'kind',

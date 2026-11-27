@@ -46,7 +46,7 @@
             clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
         }
         .pc-flag.is-presale { background: #0C6FA6; }
-        .pc-flag.is-new { background: #4FC3F7; }
+        .pc-flag.is-new { background: #0277BD; }
         .pc-flag.is-limited { background: #9E2B25; }
         .pc-flag-more {
             height: 18px; padding: 0 8px; line-height: 18px;

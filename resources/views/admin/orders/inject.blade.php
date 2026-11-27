@@ -740,7 +740,7 @@
         row.querySelector('[data-row-change]').addEventListener('click', function () { resetProduct(row); });
         row.querySelector('[data-row-del]').addEventListener('click', function () {
             if (rowsEl.querySelectorAll('[data-inject-row]').length <= 1) {
-                alert('Minimal harus ada 1 baris item.');
+                window.adminAlert('Minimal harus ada 1 baris item.');
                 return;
             }
             row.remove();

@@ -45,6 +45,13 @@ class OrderPaymentController extends Controller
                 app(LatePenaltyService::class)->markPaid($order);
             } elseif (! $orderAlreadyFailed) {
                 $this->statuses->changeStatus($order, 'pembayaran_diterima', 'admin', 'Bukti bayar diverifikasi');
+
+                // PRD 38: pembayaran terverifikasi = purchase (konversi utama).
+                app(\App\Services\Seo\Ga4EventService::class)->track('purchase', [
+                    'transaction_id' => $order->no_order,
+                    'value' => (float) $order->tagihan_web,
+                    'currency' => 'IDR',
+                ]);
             }
         });
 

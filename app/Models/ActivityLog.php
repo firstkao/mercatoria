@@ -34,7 +34,7 @@ class ActivityLog extends Model
 
     public static function record(string $action, ?string $description = null, ?array $metadata = null): self
     {
-        return static::create([
+        $log = static::create([
             'user_id' => auth()->id(),
             'action' => $action,
             'description' => $description,
@@ -43,5 +43,10 @@ class ActivityLog extends Model
             'user_agent' => substr((string) request()?->userAgent(), 0, 2000),
             'metadata' => $metadata,
         ]);
+
+        // PRD 38: mirror aktivitas ke event GA4 (queue session flash).
+        app(\App\Services\Seo\Ga4EventService::class)->trackFromActivity($log);
+
+        return $log;
     }
 }

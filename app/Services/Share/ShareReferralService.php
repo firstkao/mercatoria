@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\ShareClick;
 use App\Models\User;
 use App\Services\User\CoinWalletService;
+use App\Services\Seo\Ga4EventService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Stevebauman\Location\Facades\Location;
@@ -35,6 +36,19 @@ class ShareReferralService
             return;
         }
 
+        $ga4 = app(Ga4EventService::class);
+
+        // PRD 38 share + referral tracking: klik link referral & capture source
+        // 1x per session pengunjung.
+        $ga4->track('referral_click', ['ref_code' => $code, 'product_slug' => $product->slug]);
+        $ga4->track('share_link_click', ['product_slug' => $product->slug]);
+
+        if (! $request->session()->get('ga4_ref_captured')) {
+            $request->session()->put('ga4_ref_captured', true);
+            $ga4->track('first_visit');
+            $ga4->track('referral_source_captured', ['ref_code' => $code]);
+        }
+
         // Share sendiri tidak memberi koin.
         if ($request->user()?->id === $owner->id) {
             return;
@@ -43,7 +57,7 @@ class ShareReferralService
         $ip = (string) $request->ip();
         $country = $this->countryOf($ip);
 
-        DB::transaction(function () use ($owner, $product, $ip, $country) {
+        DB::transaction(function () use ($owner, $product, $ip, $country, $ga4) {
             $alreadyClicked = ShareClick::query()
                 ->where('product_id', $product->id)
                 ->where('ip_address', $ip)
@@ -74,6 +88,14 @@ class ShareReferralService
                     CoinTransaction::TYPE_EARNED_SHARE,
                     'Share produk '.$product->slug.' (IP unik pengunjung)'
                 );
+
+                $ga4->track('share_reward_granted', [
+                    'product_slug' => $product->slug,
+                    'coins' => (int) setting('coin_share', 5),
+                ]);
+            } else {
+                // PRD 9.5/38: klik tercatat tapi tanpa koin (non-Indonesia).
+                $ga4->track('share_reward_skipped_non_id', ['product_slug' => $product->slug]);
             }
         });
     }

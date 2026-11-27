@@ -144,7 +144,8 @@
                 </div>
                 @if ($loop->last)</div>@endif
             @empty
-                <div class="ac-empty">Belum ada pesanan. <a href="/" class="ac-link">Mulai belanja</a></div>
+                <div class="ac-empty is-cta">Belum ada pesanan.</div>
+                <div class="ac-empty-cta"><a href="/" class="ac-btn is-ghost is-sm">Mulai Belanja</a></div>
             @endforelse
         </section>
 

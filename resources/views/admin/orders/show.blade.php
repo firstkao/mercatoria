@@ -345,7 +345,7 @@
                 </button>
                 <hr class="ord-divider">
                 <form method="POST" action="{{ route('office.orders.destroy', $order->no_order) }}"
-                      onsubmit="return confirm('Hapus pesanan {{ $order->no_order }} permanen? Tindakan ini tidak bisa dibatalkan.')">
+                      data-confirm="Hapus pesanan {{ $order->no_order }} permanen? Tindakan ini tidak bisa dibatalkan.">
                     @csrf @method('DELETE')
                     <button type="submit" class="ord-btn ord-btn-danger ord-btn-block">Hapus Pesanan</button>
                 </form>
@@ -364,6 +364,13 @@
                     <div class="ord-kv"><dt>Jumlah pesanan</dt><dd>{{ $customerStats['orders_count'] }}x</dd></div>
                     <div class="ord-kv"><dt>Total belanja</dt><dd>{{ format_rp($customerStats['total_spent']) }}</dd></div>
                 </dl>
+                {{-- PRD 18.2: tombol WA kontekstual per status barang (logika di OrderController). --}}
+                @if ($waAction ?? null)
+                    <a href="https://wa.me/{{ $waAction['digits'] }}?text={{ rawurlencode($waAction['text']) }}" target="_blank" rel="noopener"
+                       class="ord-btn ord-btn-primary ord-btn-block" style="margin-top:8px; text-align:center;">
+                        {{ $waAction['label'] }}
+                    </a>
+                @endif
             </x-admin.card>
 
             {{-- 3. ATRIBUSI / ASAL --}}
@@ -386,11 +393,11 @@
                     </p>
                     @if ($proofPayment->status === 'pending')
                         <div style="display:flex; gap:8px; margin-top:10px;">
-                            <form method="POST" action="{{ route('office.payments.verify', [$order->no_order, $proofPayment->id]) }}" style="flex:1;" onsubmit="return confirm('Verifikasi pembayaran ini?')">
+                            <form method="POST" action="{{ route('office.payments.verify', [$order->no_order, $proofPayment->id]) }}" style="flex:1;" data-confirm="Verifikasi pembayaran ini?">
                                 @csrf
                                 <button type="submit" class="ord-btn ord-btn-block" style="background:#16A34A; border-color:#16A34A; color:#fff;">Verifikasi</button>
                             </form>
-                            <form method="POST" action="{{ route('office.payments.reject', [$order->no_order, $proofPayment->id]) }}" style="flex:1;" onsubmit="return confirm('Tolak pembayaran ini?')">
+                            <form method="POST" action="{{ route('office.payments.reject', [$order->no_order, $proofPayment->id]) }}" style="flex:1;" data-confirm="Tolak pembayaran ini?">
                                 @csrf
                                 <input type="hidden" name="reason" value="Ditolak admin">
                                 <button type="submit" class="ord-btn ord-btn-danger ord-btn-block">Tolak</button>
@@ -445,7 +452,7 @@
                                 <button type="submit" class="ord-btn ord-btn-primary">Buka</button>
                             </form>
                         @endif
-                        <form method="POST" action="{{ route('office.orders.hangus-permanent', $order->no_order) }}" onsubmit="return confirm('Tetapkan Hangus Permanen? Tidak dapat dibuka lagi.')">
+                        <form method="POST" action="{{ route('office.orders.hangus-permanent', $order->no_order) }}" data-confirm="Tetapkan Hangus Permanen? Tidak dapat dibuka lagi.">
                             @csrf
                             <button type="submit" class="ord-btn ord-btn-danger ord-btn-block">Hangus Permanen</button>
                         </form>

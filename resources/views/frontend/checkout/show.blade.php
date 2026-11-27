@@ -29,14 +29,15 @@
         /* Notice (gaya sama dengan keranjang) */
         .ck-notice { display: flex; align-items: flex-start; gap: 17px; margin-top: 24px; padding: 16px 23px; border-top: 3px solid #26222f; background: #f7f6f7; font-size: 15px; line-height: 22px; color: #26222f; }
         .ck-notice svg { flex: none; margin-top: 3px; }
-        .ck-notice a { color: #02a1ea; }
+        .ck-notice a { color: #0C6FA6; }
         .ck-notice a:hover, .ck-notice .ck-resend:hover { text-decoration: underline; }
-        .ck-notice .ck-resend { padding: 0; border: 0; background: none; color: #02a1ea; font: inherit; cursor: pointer; }
+        .ck-notice .ck-resend { padding: 0; border: 0; background: none; color: #0C6FA6; font: inherit; cursor: pointer; }
         .ck-notice ul { margin: 0; padding: 0; list-style: none; }
-        .ck-notice.is-error { border-top-color: #e53935; background: #fff5f5; color: #c62828; }
+        .ck-notice.is-error { border-top-color: #9E2B25; background: #fff5f5; color: #9E2B25; }
 
         /* Dua kolom: isi (kiri) + ringkasan (kanan) */
         .ck-cols { display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: 32px; margin-top: 32px; align-items: start; }
+        .ck-cols > * { min-width: 0; }
         .ck-side { position: sticky; top: 20px; }
 
         /* Kartu section */
@@ -47,21 +48,21 @@
 
         /* Alamat */
         .ck-addr-name { margin: 0; font-weight: 500; color: #26222f; }
-        .ck-addr-line { margin: 2px 0 0; font-size: 15px; line-height: 22px; color: #7a7a7a; }
+        .ck-addr-line { margin: 2px 0 0; font-size: 15px; line-height: 22px; color: #555; }
         .ck-addr-link { display: inline-block; margin-top: 12px; font-size: 14px; line-height: 20px; color: #26222f; border-bottom: 1px solid #26222f; }
-        .ck-addr-link:hover { color: #02a1ea; border-color: #02a1ea; }
+        .ck-addr-link:hover { color: #0C6FA6; border-color: #0C6FA6; }
 
         /* Tabel produk */
         .ck-table-wrap { overflow-x: auto; }
         .ck-table { width: 100%; min-width: 520px; border-collapse: collapse; }
         .ck-table th { padding: 12px 20px 12px 0; border-bottom: 1px solid #ddd; text-align: left; font-size: 14px; line-height: 20px; font-weight: 500; color: #26222f; }
         .ck-table th:first-child, .ck-table td:first-child { padding-left: 20px; }
-        .ck-table td { padding: 14px 20px 14px 0; border-bottom: 1px solid #ddd; vertical-align: middle; font-size: 15px; line-height: 22px; color: #7a7a7a; }
+        .ck-table td { padding: 14px 20px 14px 0; border-bottom: 1px solid #ddd; vertical-align: middle; font-size: 15px; line-height: 22px; color: #555; }
         .ck-table tbody tr:last-child td { border-bottom: 0; }
         .ck-thumb { display: block; width: 56px; height: 56px; background: #f1f1f1; }
         .ck-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
         .ck-item-name { margin: 0; font-size: 15px; line-height: 22px; font-weight: 500; color: #26222f; }
-        .ck-item-var { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: #7a7a7a; }
+        .ck-item-var { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: #555; }
 
         /* Form */
         .ck-field + .ck-field { margin-top: 20px; }
@@ -69,19 +70,19 @@
         .ck-input { display: block; width: 100%; height: 42px; padding: 0 14px; border: 1px solid #e1e1e1; border-radius: 0; background: #fff;
                     font: 400 15px/20px 'Roboto', system-ui, sans-serif; color: #26222f; outline: 0; transition: border-color .15s; }
         textarea.ck-input { height: auto; padding: 10px 14px; resize: vertical; }
-        .ck-input::placeholder { color: #999; }
+        .ck-input::placeholder { color: #757575; }
         .ck-input:focus { border-color: #26222f; }
-        .ck-hint { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: #888; }
+        .ck-hint { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: #555; }
 
         /* Pilihan kartu (radio) */
         .ck-opts { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 12px; }
         .ck-opt { position: relative; display: block; cursor: pointer; }
         .ck-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
         .ck-opt span { display: block; padding: 12px 14px; border: 1px solid #ddd; background: #fff; font-size: 15px; line-height: 22px; font-weight: 500; color: #26222f; transition: border-color .15s; }
-        .ck-opt span small { display: block; margin-top: 1px; font-size: 13px; line-height: 18px; font-weight: 400; color: #888; }
-        .ck-opt:hover span { border-color: #999; }
+        .ck-opt span small { display: block; margin-top: 1px; font-size: 13px; line-height: 18px; font-weight: 400; color: #555; }
+        .ck-opt:hover span { border-color: #757575; }
         .ck-opt input:checked + span { border-color: #26222f; box-shadow: inset 0 0 0 1px #26222f; }
-        .ck-opt input:focus-visible + span { outline: 2px solid #02a1ea; outline-offset: 2px; }
+        .ck-opt input:focus-visible + span { outline: 2px solid #0C6FA6; outline-offset: 2px; }
 
         /* ═══ Diskon — toggle row ═══ */
         .ck-disc-toggle {
@@ -91,10 +92,10 @@
             transition: border-color .15s;
             user-select: none;
         }
-        .ck-disc-toggle:hover { border-color: #999; }
+        .ck-disc-toggle:hover { border-color: #757575; }
         .ck-disc-toggle input[type="checkbox"] { width: 18px; height: 18px; accent-color: #26222f; flex-shrink: 0; cursor: pointer; }
         .ck-disc-toggle .ck-disc-label { font-size: 15px; font-weight: 500; color: #26222f; }
-        .ck-disc-toggle .ck-disc-info { font-size: 13px; color: #888; margin-left: auto; }
+        .ck-disc-toggle .ck-disc-info { font-size: 13px; color: #555; margin-left: auto; }
 
         /* Voucher cards */
         .ck-voucher-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -104,20 +105,20 @@
             cursor: pointer;
             transition: all .15s;
         }
-        .ck-voucher-card:hover { border-color: #999; }
+        .ck-voucher-card:hover { border-color: #757575; }
         .ck-voucher-card.is-active { border-color: #26222f; box-shadow: inset 0 0 0 1px #26222f; background: #f7f6f7; }
         .ck-voucher-card .v-code { display: block; font-size: 13px; font-weight: 600; color: #26222f; text-transform: uppercase; letter-spacing: .03em; }
-        .ck-voucher-card .v-nominal { display: block; font-size: 12px; color: #888; margin-top: 2px; }
+        .ck-voucher-card .v-nominal { display: block; font-size: 12px; color: #555; margin-top: 2px; }
 
         /* Ringkasan */
         .ck-sum { margin: 0; padding: 8px 20px 20px; }
         .ck-sum-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; font-size: 15px; line-height: 22px; color: #26222f; }
         .ck-sum-row dt, .ck-sum-row dd { margin: 0; }
-        .ck-sum-row dd { color: #7a7a7a; text-align: right; }
-        .ck-sum-row.is-minus dd { color: #e53935; }
+        .ck-sum-row dd { color: #555; text-align: right; }
+        .ck-sum-row.is-minus dd { color: #9E2B25; }
         .ck-sum-row.is-main { border-top: 1px solid #ddd; margin-top: 6px; padding-top: 15px; font-weight: 500; }
         .ck-sum-row.is-main dd { color: #26222f; }
-        .ck-sum-row.is-muted dt, .ck-sum-row.is-muted dd { font-size: 14px; color: #7a7a7a; }
+        .ck-sum-row.is-muted dt, .ck-sum-row.is-muted dd { font-size: 14px; color: #555; }
         .ck-sum-row.is-total { margin-top: 6px; padding-top: 15px; border-top: 1px solid #ddd; font-size: 18px; line-height: 26px; font-weight: 700; }
         .ck-sum-row.is-total dd { color: #26222f; }
         .ck-go { display: block; width: calc(100% - 40px); height: 60px; margin: 0 20px 20px; border: 0; border-radius: 8px; background: #26222f; color: #fff; cursor: pointer;

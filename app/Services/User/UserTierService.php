@@ -95,7 +95,16 @@ class UserTierService
         };
 
         $customer = $this->customerFor($user);
+        $previous = $customer->tier;
         $customer->update(['tier' => $tier]);
+
+        // PRD 38: naik tier (dari konteks web; cron dibuang otomatis).
+        if ($previous !== $tier && $totalBelanja > 0) {
+            app(\App\Services\Seo\Ga4EventService::class)->track('mvp_tier_upgraded', [
+                'from_tier' => $previous,
+                'to_tier' => $tier,
+            ]);
+        }
 
         return $tier;
     }

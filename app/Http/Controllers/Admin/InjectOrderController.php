@@ -308,6 +308,11 @@ class InjectOrderController extends Controller
             'items' => count($data['items']),
         ], 'Inject order lama '.$order->no_order);
 
+        // PRD 38: admin event spesifik.
+        app(\App\Services\Seo\Ga4EventService::class)->track('inject_data_used', [
+            'no_order' => $order->no_order,
+        ]);
+
         return redirect()->route('office.orders.show', $order)->with('status', 'Order lama diinjeksi.');
     }
 

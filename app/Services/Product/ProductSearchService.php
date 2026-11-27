@@ -14,8 +14,11 @@ class ProductSearchService
     {
         $q = trim($keyword);
 
+        // PRD 13.7: visibility (bersetok / filter kosong) ditentukan
+        // CatalogFilterService::apply() bila request ada; tanpa request
+        // (panggilan programatik) default ke produk bersetok.
         $query = Product::query()
-            ->visible()
+            ->when($request === null, fn (Builder $q) => $q->visible())
             ->with([
                 'game.defaultStore',
                 'store',

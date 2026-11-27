@@ -207,10 +207,11 @@
             <select name="availability" onchange="this.form.submit()" class="sr-sel">
                 <option value="">Ketersediaan</option>
                 <option value="tersedia" @selected(request('availability') === 'tersedia')>Tersedia</option>
+                <option value="kosong" @selected(request('availability') === 'kosong')>Kosong</option>
             </select>
 
             <select name="sort" onchange="this.form.submit()" class="sr-sel">
-                <option value="">Pengurutan standar</option>
+                <option value="relevansi" @selected(request('sort') === 'relevansi' || request('sort') === '')>Relevansi</option>
                 <option value="termurah" @selected(request('sort') === 'termurah')>Termurah</option>
                 <option value="termahal" @selected(request('sort') === 'termahal')>Termahal</option>
                 <option value="terpopuler" @selected(request('sort') === 'terpopuler')>Terpopuler</option>

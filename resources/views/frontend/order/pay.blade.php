@@ -13,14 +13,14 @@
             padding: 32px; background: #fff; border: 1px solid #eee;
             font-family: 'Roboto', system-ui, sans-serif; color: #26222f; -webkit-font-smoothing: antialiased;
         }
-        .pay a { color: #02a1ea; text-decoration: none; }
+        .pay a { color: #0C6FA6; text-decoration: none; }
         .pay-title { margin: 0 0 16px; font-size: 24px; line-height: 30px; font-weight: 600; }
         .pay-meta { margin: 0 0 4px; font-size: 14px; color: #555; }
         .pay-total { margin: 8px 0 0; font-size: 20px; font-weight: 700; color: #26222f; }
         .pay-card { margin-top: 20px; padding: 14px 16px; border: 1px solid #eee; background: #fafafa; }
         .pay-card h2 { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: #26222f; }
         .pay-qr { width: 180px; height: 180px; object-fit: contain; border: 1px solid #eee; background: #fff; }
-        .pay-hint { margin: 6px 0 0; font-size: 12px; color: #888; }
+        .pay-hint { margin: 6px 0 0; font-size: 12px; color: #555; }
         .pay-file { display: block; width: 100%; height: 42px; padding: 8px 12px; border: 1px solid #ddd; background: #fff; font: 400 14px/24px 'Roboto', system-ui, sans-serif; }
         .pay-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
         .pay-spinner { display: none; width: 15px; height: 15px; margin-right: 8px; vertical-align: -2px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: pay-spin .7s linear infinite; }
@@ -68,7 +68,8 @@
         Transfer sesuai nominal di atas, lalu unggah bukti transfer (screenshot / foto struk).
     </p>
 
-    <form id="pay-form" method="POST" action="{{ route('orders.payments.store', $order->no_order) }}" enctype="multipart/form-data" style="margin:0;">
+    <form id="pay-form" method="POST" action="{{ route('orders.payments.store', $order->no_order) }}" enctype="multipart/form-data" style="margin:0;"
+          onsubmit="window.mtGa4 && mtGa4('add_payment_info', { no_order: @js($order->no_order) });">
         @csrf
 
         <label style="display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:15px;padding:11px 16px;border:1px dashed #0c6fa6;color:#0c6fa6;width:100%;margin:0 0 6px;background:#fff;border-radius:4px;" id="file-label">
@@ -78,7 +79,7 @@
         </label>
 
         <p id="file-name" style="margin:0 0 10px;text-align:center;font-size:13px;color:#0c6fa6;font-weight:500;display:none;"></p>
-        <p style="margin:0 0 10px;text-align:center;font-size:12px;color:#888;">Format JPG/PNG, maksimal 1 MB.</p>
+        <p style="margin:0 0 10px;text-align:center;font-size:12px;color:#555;">Format JPG/PNG, maksimal 1 MB.</p>
         @error('proof')
             <p class="au-err" style="margin:0 0 8px;">{{ $message }}</p>
         @enderror

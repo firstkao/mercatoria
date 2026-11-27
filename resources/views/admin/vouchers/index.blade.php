@@ -187,7 +187,7 @@
                                             Issue
                                         </button>
                                         <form method="POST" action="{{ route('office.vouchers.destroy', $voucher) }}" style="display:inline;"
-                                              onsubmit="return confirm('Hapus voucher {{ $voucher->code }}?')">
+                                              data-confirm="Hapus voucher {{ $voucher->code }}?">
                                             @csrf @method('DELETE')
                                             <button type="submit"
                                                     style="border-radius:8px; border:1px solid #FECACA; background:#FEF2F2; padding:6px 12px; font-size:12px; font-weight:600; color:#DC2626; cursor:pointer;"

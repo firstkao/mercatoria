@@ -69,6 +69,13 @@ class RegisterController extends Controller
 
         ActivityLog::record('register', 'Registrasi akun baru');
 
+        // PRD 38: referral_signup bila daftar lewat kode referral (input/cookie).
+        if ($referrer) {
+            app(\App\Services\Seo\Ga4EventService::class)->track('referral_signup', [
+                'ref_code' => $referrer->referral_code,
+            ]);
+        }
+
         return redirect()->route('verification.notice');
     }
 }

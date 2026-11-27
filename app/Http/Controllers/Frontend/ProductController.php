@@ -45,6 +45,12 @@ class ProductController extends Controller
                 if (! $alreadyViewed && $this->userState->remainingViews($user) <= 0) {
                     $total = (int) setting('view_limit', 10);
 
+                    // PRD 38: kuota view habis terasa oleh user.
+                    app(\App\Services\Seo\Ga4EventService::class)->track('view_limit_reached', [
+                        'view_limit' => $total,
+                        'product_slug' => $product->slug,
+                    ]);
+
                     return redirect()
                         ->route('dashboard')
                         ->with('error', 'Kuota view produk kamu ('.$total.' produk) sudah habis. Melakukan pembelian akan mengembalikan state dan kuota view kamu.');
@@ -97,16 +103,35 @@ class ProductController extends Controller
             ? $this->userState->viewUsage($user)
             : null;
 
+        // PRD 13.12: 6 produk random dari game sama; bila kurang, isi dari
+        // developer yang sama (lintas game) sampai 6.
         $relatedLimit = (int) setting('related_products_count', 6);
-        $related = $relatedLimit > 0
-            ? Product::query()->visible()
+        $related = collect();
+
+        if ($relatedLimit > 0) {
+            $fromGame = Product::query()->visible()
                 ->where('game_id', $game->id)
                 ->where('id', '!=', $product->id)
                 ->inRandomOrder()
                 ->limit($relatedLimit)
                 ->with(['game', 'tags'])
-                ->get()
-            : collect();
+                ->get();
+
+            $related = $fromGame;
+
+            if ($related->count() < $relatedLimit && $product->developer_id) {
+                $exclude = $related->pluck('id')->push($product->id);
+                $fromDeveloper = Product::query()->visible()
+                    ->where('developer_id', $product->developer_id)
+                    ->whereNotIn('id', $exclude)
+                    ->inRandomOrder()
+                    ->limit($relatedLimit - $related->count())
+                    ->with(['game', 'tags'])
+                    ->get();
+
+                $related = $related->concat($fromDeveloper);
+            }
+        }
 
         $seo = app(SeoMetaService::class)->forProduct($product);
 

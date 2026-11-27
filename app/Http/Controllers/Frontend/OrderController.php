@@ -3,15 +3,18 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Frontend\UpdatePaymentOptionsRequest;
 use App\Http\Requests\Frontend\UploadPaymentRequest;
 use App\Models\ActivityLog;
 use App\Models\Order;
 use App\Models\PaymentMethod;
+use App\Services\Cart\CheckoutService;
 use App\Services\Order\OrderStatusService;
 use App\Services\Order\PaymentProofService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class OrderController extends Controller
@@ -33,6 +36,11 @@ class OrderController extends Controller
         abort_unless($this->canAccess($request, $order), 403);
 
         $order->load(['items.snapshot', 'userVoucher', 'payments', 'statusLogs']);
+
+        // PRD 38: detail order + timeline (timeline selalu dirender di halaman ini).
+        $ga4 = app(\App\Services\Seo\Ga4EventService::class);
+        $ga4->track('view_order_detail', ['no_order' => $order->no_order]);
+        $ga4->track('view_order_timeline', ['no_order' => $order->no_order]);
 
         return view('frontend.order.show', [
             'order' => $order,
@@ -64,11 +72,40 @@ class OrderController extends Controller
             ->with('status', 'Bukti bayar terkirim. Menunggu verifikasi admin.');
     }
 
+    /**
+     * PRD 16.1: fee/platform/skema bisa diganti SESUDAH "Buat Pesanan" —
+     * selama order masih menunggu pembayaran dan belum ada bukti bayar.
+     */
+    public function updatePaymentOptions(UpdatePaymentOptionsRequest $request, Order $order): RedirectResponse
+    {
+        try {
+            $updated = app(CheckoutService::class)->updatePaymentOptions(
+                $request->user(),
+                $order,
+                $request->paymentOptions(),
+            );
+        } catch (ValidationException $e) {
+            return redirect()
+                ->route('orders.pay', $order->no_order)
+                ->withErrors($e->errors(), 'payment_options')
+                ->withInput();
+        }
+
+        return redirect()
+            ->route('orders.pay', $updated->no_order)
+            ->with('status', 'Pilihan pembayaran diperbarui.');
+    }
+
     public function invoice(Request $request, Order $order)
     {
         abort_unless($this->canAccess($request, $order), 403);
 
         $order->load(['items.snapshot', 'user']);
+
+        // PRD 38: download invoice.
+        app(\App\Services\Seo\Ga4EventService::class)->track('download_invoice', [
+            'no_order' => $order->no_order,
+        ]);
 
         $pdf = Pdf::loadView('frontend.order.invoice', ['order' => $order])
             ->setPaper('a4');

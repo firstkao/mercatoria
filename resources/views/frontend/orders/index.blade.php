@@ -23,7 +23,7 @@
         .ol-title { margin: 0; font-size: 32px; line-height: 40px; font-weight: 500; color: #26222f; }
 
         .ol-empty { margin-top: 24px; padding: 48px 24px; background: #fff; text-align: center; font-size: 15px; color: #6f6a72; }
-        .ol-link { color: #02a1ea; }
+        .ol-link { color: #0C6FA6; }
         .ol-link:hover { text-decoration: underline; }
         .ol-pay { display: inline-block; height: 32px; padding: 0 14px; border-radius: 6px; background: #4f46e5; color: #fff;
                   font-size: 12px; font-weight: 700; line-height: 32px; letter-spacing: .04em; text-transform: uppercase;
@@ -32,11 +32,11 @@
 
         .ol-table-wrap { margin-top: 20px; background: #fff; }
         .ol-table { width: 100%; border-collapse: collapse; }
-        .ol-table th { padding: 14px 20px; border-bottom: 1px solid #eee; text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #888; }
+        .ol-table th { padding: 14px 20px; border-bottom: 1px solid #eee; text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #555; }
         .ol-table td { padding: 16px 20px; border-bottom: 1px solid #f5f5f5; font-size: 14px; color: #333; }
         .ol-table tbody tr:last-child td { border-bottom: 0; }
         .ol-no { font-weight: 600; color: #26222f; }
-        .ol-price { color: #02a1ea; font-weight: 500; }
+        .ol-price { color: #0C6FA6; font-weight: 500; }
 
         @media (max-width: 767px) {
             .ol-head { padding: 24px 16px; }

@@ -23,6 +23,9 @@ class SearchController extends Controller
             return response()->json(['products' => [], 'orders' => [], 'users' => []]);
         }
 
+        // PRD 38: penggunaan search admin.
+        app(\App\Services\Seo\Ga4EventService::class)->track('admin_search_used', ['q' => mb_substr($q, 0, 60)]);
+
         $like = '%'.$q.'%';
 
         return response()->json([

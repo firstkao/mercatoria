@@ -19,6 +19,12 @@
         $contactParts[] = 'WA: '.$whatsapp;
     }
     $contactLine = implode(' · ', $contactParts);
+
+    // PRD 18.7: 2 badge mini (Role/State + Tier) di samping nama pembeli,
+    // dibaca dari data terkini user (bukan snapshot).
+    $invCustomer = $order->user?->customer;
+    $invState = $invCustomer?->current_state ?? ucfirst((string) ($order->user->role ?? ''));
+    $invTier = ['silver' => 'MVP Silver', 'gold' => 'MVP Gold', 'platinum' => 'MVP Platinum'][$invCustomer?->tier] ?? null;
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -38,6 +44,7 @@
         .meta { margin-top: 4px; color: #555; line-height: 1.5; }
         h1 { font-size: 14px; margin: 0 0 2px; color: {{ $accent }}; }
         .no { font-size: 13px; font-weight: 700; letter-spacing: 1px; color: #000; }
+        .badge { display: inline-block; font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 1px 5px; margin-left: 3px; border: 1px solid #c3c4c7; border-radius: 2px; background: #f6f7f7; color: #333; vertical-align: middle; }
         table.items { width: 100%; border-collapse: collapse; margin-top: 12px; background: #fff; }
         table.items th {
             background: #fff; text-align: left; padding: 6px 8px; border: 1px solid #e1e1e1;
@@ -78,7 +85,14 @@
     <div class="no">{{ $order->no_order }}</div>
     <div class="meta">
         Tanggal: {{ $order->created_at->format('d/m/Y H:i') }}<br>
-        Pembeli: {{ $order->user->name }}<br>
+        Pembeli: {{ $order->user->name }}
+        @if ($invState !== '')
+            <span class="badge">{{ $invState }}</span>
+        @endif
+        @if ($invTier)
+            <span class="badge">{{ $invTier }}</span>
+        @endif
+        <br>
         Skema: {{ strtoupper($order->scheme) }} · Metode: {{ strtoupper($order->payment_method) }} · Platform: {{ ucfirst($order->platform) }}
     </div>
 
@@ -116,6 +130,12 @@
                 <td>Diskon {{ $order->discount_type === 'coin' ? 'Koin' : 'Voucher' }}</td>
                 <td class="r">- {{ format_rp($order->discount_amount) }}</td>
             </tr>
+        @endif
+        @if ((float) ($order->estimasi_co_marketplace ?? 0) > 0)
+            <tr class="muted"><td>Estimasi Biaya Checkout Marketplace (CO)</td><td class="r">{{ format_rp($order->estimasi_co_marketplace) }}</td></tr>
+        @endif
+        @if ((float) ($order->fee_co_marketplace ?? 0) > 0)
+            <tr class="muted"><td>Fee Checkout Marketplace (CO)</td><td class="r">{{ format_rp($order->fee_co_marketplace) }}</td></tr>
         @endif
         @if ((float) $order->fee_qris > 0)
             <tr class="muted"><td>Fee QRIS</td><td class="r">{{ format_rp($order->fee_qris) }}</td></tr>

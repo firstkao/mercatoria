@@ -1,11 +1,11 @@
 @props(['notifications', 'unreadCount'])
 
-{{-- Bell notifikasi (PRD 43.2&ndash;43.4): navbar — badge merah #E53935, dropdown 10 terbaru --}}
+{{-- Bell notifikasi (PRD 43.2&ndash;43.4): navbar — badge merah #9E2B25 (token danger), dropdown 10 terbaru --}}
 <details class="notification-bell relative">
-    <summary class="relative list-none cursor-pointer text-[#333] transition-colors hover:text-[#4FC3F7]" aria-label="Notifikasi">
+    <summary class="relative list-none cursor-pointer text-[#333] transition-colors hover:text-[#0C6FA6]" aria-label="Notifikasi">
         <x-icons.bell width="18" height="18" />
         @if ($unreadCount > 0)
-            <span class="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E53935] px-1 text-[9px] font-semibold text-white"
+            <span class="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#9E2B25] px-1 text-[9px] font-semibold text-white"
                   data-unread="{{ $unreadCount }}">
                 {{ $unreadCount > 99 ? '99+' : $unreadCount }}
             </span>
@@ -20,7 +20,7 @@
             </div>
             <form method="POST" action="{{ route('profile.notifications.read-all') }}">
                 @csrf
-                <button class="text-xs text-[#4FC3F7] hover:underline">Tandai semua dibaca</button>
+                <button class="text-xs text-[#0C6FA6] hover:underline">Tandai semua dibaca</button>
             </form>
         </div>
 

@@ -12,7 +12,7 @@ class UserNotificationService
      */
     public function notify(User $user, string $type, string $title, ?string $targetUrl = null, ?string $message = null): UserNotification
     {
-        return UserNotification::create([
+        $notification = UserNotification::create([
             'user_id' => $user->id,
             'type' => $type,
             'title' => $title,
@@ -20,5 +20,12 @@ class UserNotificationService
             'target_url' => $targetUrl,
             'is_read' => false,
         ]);
+
+        // PRD 38: bell user menerima notifikasi (dari konteks web; cron dibuang).
+        app(\App\Services\Seo\Ga4EventService::class)->track('user_notification_received', [
+            'type' => $type,
+        ]);
+
+        return $notification;
     }
 }

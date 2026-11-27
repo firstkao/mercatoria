@@ -8,6 +8,9 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderItemSnapshot;
 use App\Models\OrderStatus;
+use App\Models\OrderStatusLog;
+use App\Models\Payment;
+use App\Services\Seo\Ga4EventService;
 use App\Models\PaymentMethod;
 use App\Models\SplitBoxSlot;
 use App\Models\User;
@@ -186,6 +189,11 @@ class CheckoutService
 
             if ($userVoucher) {
                 $this->markVoucherUsed($userVoucher, $order);
+
+                // PRD 38: voucher dipakai di checkout.
+                app(\App\Services\Seo\Ga4EventService::class)->track('use_voucher', [
+                    'no_order' => $order->no_order,
+                ]);
             }
 
             Cart::whereIn('id', $carts->pluck('id'))->delete();
@@ -203,6 +211,74 @@ class CheckoutService
             );
 
             return $order;
+        });
+    }
+
+    /**
+     * PRD 16.1: fee QRIS/marketplace bisa diganti SEBELUM maupun SESUDAH
+     * "Buat Pesanan". Order masih menunggu pembayaran dan belum punya
+     * bukti bayar (pending/verified) — fee dihitung ulang dengan nilai
+     * subtotal & diskon yang sudah di-freeze, jadi harga barang tidak
+     * berubah sama sekali.
+     *
+     * @param  array{platform: string, scheme: string, payment_method: string}  $data
+     */
+    public function updatePaymentOptions(User $user, Order $order, array $data): Order
+    {
+        return DB::transaction(function () use ($user, $order, $data) {
+            $order = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if ($order->user_id !== $user->id) {
+                abort(403);
+            }
+
+            if ($order->status !== OrderStatus::MenungguPembayaran->value) {
+                throw ValidationException::withMessages([
+                    'status' => 'Pilihan pembayaran hanya bisa diubah saat order masih menunggu pembayaran.',
+                ]);
+            }
+
+            $hasActivePayment = $order->payments()
+                ->whereIn('status', [Payment::STATUS_PENDING, Payment::STATUS_VERIFIED])
+                ->lockForUpdate()
+                ->exists();
+
+            if ($hasActivePayment) {
+                throw ValidationException::withMessages([
+                    'status' => 'Bukti bayar sudah dikirim — hubungi admin untuk perubahan.',
+                ]);
+            }
+
+            $totals = $this->shipping->calculateCheckoutTotal(
+                [['final_price_bersih' => (float) $order->subtotal, 'qty' => 1]],
+                (float) $order->discount_amount,
+                $data['scheme'],
+                $data['platform'],
+                $data['payment_method'],
+            );
+
+            $order->forceFill([
+                'platform' => $data['platform'],
+                'scheme' => $data['scheme'],
+                'payment_method' => $data['payment_method'],
+                'total' => $totals['total_barang'],
+                'fee_qris' => $totals['fee_qris'],
+                'tagihan_web' => $totals['tagihan_web'],
+                'estimasi_co_marketplace' => $totals['estimasi_co_marketplace'] ?? null,
+                'fee_co_marketplace' => $totals['fee_co_marketplace'] ?? null,
+            ])->save();
+
+            // Timeline: perubahan opsi pembayaran tercatat sebagai event.
+            app(OrderStatusService::class)->recordEvent(
+                $order,
+                OrderStatusLog::CODE_PAYMENT_OPTIONS_CHANGED,
+                $user,
+                'Ubah opsi pembayaran ('.$data['platform'].' / '.$data['scheme'].' / '.$data['payment_method'].')',
+            );
+
+            ActivityLog::record('edit_payment_options', 'Ubah opsi pembayaran '.$order->no_order, ['no_order' => $order->no_order]);
+
+            return $order->refresh();
         });
     }
 

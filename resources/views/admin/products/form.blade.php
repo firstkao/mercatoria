@@ -259,7 +259,7 @@
                                         </button>
                                         @if ($product->variants->isNotEmpty())
                                             <button type="submit" form="form-variant-del-all"
-                                                    onclick="return confirm('Hapus SEMUA varian? Atribut akan tetap ada.')"
+                                                    data-form-confirm="Hapus SEMUA varian? Atribut akan tetap ada."
                                                     style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">
                                                 Hapus Semua Varian
                                             </button>
@@ -394,7 +394,7 @@
                                                     </td>
                                                     <td style="padding:10px 8px;">
                                                         <button type="submit" form="form-variant-del-{{ $variant->id }}"
-                                                                onclick="return confirm('Hapus varian ini?')"
+                                                                data-form-confirm="Hapus varian ini?"
                                                                 style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; padding:6px 10px; border-radius:6px; font-size:12px; cursor:pointer;">
                                                             Hapus
                                                         </button>
@@ -472,9 +472,33 @@
                                 <span data-up-label>{{ $product->description_image_path ? 'Ganti Gambar' : 'Pilih Gambar' }}</span>
                                 <input type="file" name="description_image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input" data-up-input style="display:none;">
                             </label>
+                            @if ($product->description_image_path)
+                                {{-- PRD 13.6: preview "Lihat Full" — modal full-height dengan scroll --}}
+                                <div x-data="{ preview: false }" style="display:inline;">
+                                    <button type="button" @click="preview = true"
+                                            style="display:inline-flex; align-items:center; gap:6px; margin-left:8px; border:1px solid #E5E7EB; background:#fff; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">
+                                        <i class="bi bi-arrows-fullscreen"></i> Lihat Full
+                                    </button>
+                                    <div x-show="preview" x-cloak x-transition.opacity style="position:fixed; inset:0; z-index:9998; background:rgba(15,23,42,0.5);" @click.self="preview = false" @keydown.escape.window="preview = false">
+                                        <div role="dialog" aria-modal="true" aria-label="Preview gambar deskripsi penuh"
+                                             style="position:absolute; left:50%; top:5vh; transform:translateX(-50%); width:min(720px, 92vw); height:90vh; background:#fff; border-radius:12px; box-shadow:0 20px 45px rgba(15,23,42,0.3); display:flex; flex-direction:column; overflow:hidden;">
+                                            <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid #F3F4F6; flex:none;">
+                                                <p style="margin:0; font-size:14px; font-weight:600; color:#111827;">Preview Deskripsi (Gambar Panjang)</p>
+                                                <button type="button" @click="preview = false" aria-label="Tutup"
+                                                        style="border:1px solid #E5E7EB; background:#fff; width:32px; height:32px; border-radius:8px; font-size:15px; cursor:pointer;">&times;</button>
+                                            </div>
+                                            <div style="flex:1; overflow-y:auto; padding:16px; background:#F9FAFB;">
+                                                <img src="{{ asset('storage/'.$product->description_image_path) }}"
+                                                     alt="Preview gambar deskripsi {{ $product->name }}"
+                                                     style="display:block; width:100%; height:auto; margin:0 auto;">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
                             <p class="pf-up-name" data-up-name hidden style="margin:8px 0 0; font-size:12px; color:#4B5563;"></p>
                             <p class="pf-up-err" data-up-err hidden style="margin:6px 0 0; font-size:12px; color:#DC2626;"></p>
-                            <p style="margin:6px 0 0; font-size:12px; color:#9CA3AF;">JPG, PNG, atau WebP · maks. 6 MB</p>
+                            <p style="margin:6px 0 0; font-size:12px; color:#9CA3AF;">JPG, PNG, atau WebP · maks. 2 MB (PRD 13.6)</p>
                             @if ($product->description_image_path)
                                 <label style="display:inline-flex; align-items:center; gap:6px; margin-top:10px; font-size:13px; color:#DC2626; cursor:pointer;">
                                     <input type="checkbox" name="remove_description_image" value="1" data-up-remove> Hapus gambar saat disimpan
@@ -530,10 +554,9 @@
                                         style="flex:1; border:1px solid #E5E7EB; background:#fff; color:#374151; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
                                     <i class="bi bi-files"></i> Salin
                                 </button>
-                                <button type="button"
+                                <button type="submit" form="form-delete"
                                         title="{{ $product->exists ? 'Hapus produk ini' : 'Simpan produk terlebih dahulu' }}"
                                         @disabled(! $product->exists)
-                                        onclick="if(confirm('Hapus permanen produk ini?')) document.getElementById('form-delete').submit()"
                                         style="flex:1; border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
                                     <i class="bi bi-trash"></i> Hapus
                                 </button>
@@ -600,7 +623,7 @@
                             </label>
                             <p class="pf-up-name" data-up-name hidden style="margin:8px 0 0; font-size:12px; color:#4B5563;"></p>
                             <p class="pf-up-err" data-up-err hidden style="margin:6px 0 0; font-size:12px; color:#DC2626;"></p>
-                            <p style="margin:6px 0 0; font-size:12px; color:#9CA3AF;">JPG, PNG, atau WebP · maks. 6 MB</p>
+                            <p style="margin:6px 0 0; font-size:12px; color:#9CA3AF;">JPG, PNG, atau WebP · maks. 1 MB (PRD 13.6)</p>
                             @if ($product->image_path)
                                 <label style="display:inline-flex; align-items:center; gap:6px; margin-top:10px; font-size:13px; color:#DC2626; cursor:pointer;">
                                     <input type="checkbox" name="remove_image" value="1" data-up-remove> Hapus foto saat disimpan
@@ -634,7 +657,8 @@
 
     @if ($product->exists)
         <form id="form-duplicate" method="POST" action="{{ route('office.products.duplicate', $product) }}" style="display:none">@csrf</form>
-        <form id="form-delete" method="POST" action="{{ route('office.products.destroy', $product) }}" style="display:none">
+        <form id="form-delete" method="POST" action="{{ route('office.products.destroy', $product) }}"
+              data-confirm="Hapus permanen produk ini? Snapshot & invoice order lama tetap aman." style="display:none">
             @csrf @method('DELETE')
         </form>
 
@@ -966,7 +990,8 @@
     syncSlug();
 
     var OK_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-    var MAX_BYTES = 6 * 1024 * 1024;
+    var MAX_BYTES_DEFAULT = 1024 * 1024;   // PRD 13.6: foto utama/varian 1 MB
+    var MAX_BYTES_DESC = 2 * 1024 * 1024;  // PRD 13.6: gambar deskripsi 2 MB
 
     document.querySelectorAll('[data-up]').forEach(function (box) {
         var input = box.querySelector('[data-up-input]');
@@ -994,7 +1019,9 @@
             errEl.hidden = true;
             if (!file) { reset(); return; }
             if (OK_TYPES.indexOf(file.type) === -1) { input.value = ''; showError('Format harus JPG, PNG, atau WebP.'); return; }
-            if (file.size > MAX_BYTES) { input.value = ''; showError('Ukuran file ' + fmtSize(file.size) + ' melebihi 6 MB.'); return; }
+            var maxBytes = (input.name === 'description_image') ? MAX_BYTES_DESC : MAX_BYTES_DEFAULT;
+            var maxLabel = (maxBytes === MAX_BYTES_DESC) ? '2 MB' : '1 MB';
+            if (file.size > maxBytes) { input.value = ''; showError('Ukuran file ' + fmtSize(file.size) + ' melebihi ' + maxLabel + '.'); return; }
             if (objUrl) URL.revokeObjectURL(objUrl);
             objUrl = URL.createObjectURL(file);
             frame.innerHTML = '';

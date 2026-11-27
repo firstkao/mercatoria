@@ -9,39 +9,35 @@ class MerchCategorySeeder extends Seeder
 {
     /**
      * 8 kategori auto-group sesuai PRD 14 — urutan = prioritas cek.
+     * Keyword = daftar PRD + beberapa istilah umum tambahan (admin bisa
+     * menghapus via CRUD). Slug dipertahankan ('stand', 'plush') agar URL
+     * /{game}/kategori/{cat} dan menu lama tidak rusak; nama mengikuti PRD.
      *
      * @var array<int, array{name: string, slug: string, priority: int, keywords: array<int, string>}>
      */
     private const CATEGORIES = [
         ['name' => 'Shikishi', 'slug' => 'shikishi', 'priority' => 1, 'keywords' => [
-            'shikishi', 'shikishi board', 'folding shikishi', 'shikishi art',
-            'art board', 'board collection', 'colored paper', 'illustration board',
+            'shikishi', 'shikisi', 'art board', 'mini shikishi', 'folding shikishi', 'illustration board',
         ]],
-        ['name' => 'Stand', 'slug' => 'stand', 'priority' => 2, 'keywords' => [
-            'standee', 'acrylic stand', 'stand', 'acrylic diorama', 'diorama',
-            'desk stand', 'base stand', 'chara stand', 'character stand',
+        ['name' => 'Standee', 'slug' => 'stand', 'priority' => 2, 'keywords' => [
+            'standee', 'acrylic stand', 'akrilik', 'stand', 'acrylic diorama', 'chara stand',
         ]],
         ['name' => 'Pendant', 'slug' => 'pendant', 'priority' => 3, 'keywords' => [
-            'pendant', 'acrylic pendant', 'necklace', 'necklace pendant',
-            'pendant necklace', 'charm pendant', 'rubber pendant',
+            'pendant', 'acrylic pendant', 'necklace',
         ]],
-        ['name' => 'Plushie', 'slug' => 'plush', 'priority' => 4, 'keywords' => [
-            'plush', 'plushie', 'chibigurumi', 'doll', 'stuffed',
-            'stuffed animal', 'plush toy', 'mascot plush', 'mascot', 'bean doll',
+        ['name' => 'Plush', 'slug' => 'plush', 'priority' => 4, 'keywords' => [
+            'plush', 'plushie', 'boneka', 'nui', 'doll', 'nuigurumi', 'chibigurumi', 'stuffed', 'mascot plush',
         ]],
         ['name' => 'Keychain', 'slug' => 'keychain', 'priority' => 5, 'keywords' => [
-            'keychain', 'acrylic charm', 'acrylic keychain', 'key ring', 'keyring',
-            'key chain', 'metal charm', 'key holder', 'key case',
+            'keychain', 'key chain', 'gantungan', 'keyring', 'key ring', 'acrylic charm', 'key holder',
         ]],
         ['name' => 'Badge', 'slug' => 'badge', 'priority' => 6, 'keywords' => [
-            'badge', 'pin', 'big badge', 'oval badge', 'square badge', 'can badge',
-            'button badge', 'pin badge', 'tin badge', 'pinback', 'trading badge',
+            'badge', 'pin', 'can badge', 'oval badge', 'square badge', 'round badge',
+            'big badge', 'button badge', 'pinback', 'tin badge',
         ]],
         ['name' => 'Apparel', 'slug' => 'apparel', 'priority' => 7, 'keywords' => [
-            't-shirt', 'shirt', 'hoodie', 'jacket', 'shoes', 'sweater', 'tshirt',
-            'long sleeve', 'longsleeve', 'tee shirt', 'cap', 'socks', 'scarf',
-            'gloves', 'pants', 'skirt', 'coat', 'uniform', 'jersey', 'cardigan',
-            'sweatshirt', 'shorts', 'sneakers', 'slippers', 'tote bag', 'pouch',
+            'apparel', 't-shirt', 'tshirt', 'kaos', 'hoodie', 'jaket', 'jacket',
+            'impression wear', 'shirt', 'sweater', 'cap', 'socks', 'scarf', 'tote bag', 'pouch',
         ]],
         ['name' => 'Other', 'slug' => 'other', 'priority' => 8, 'keywords' => []],
     ];

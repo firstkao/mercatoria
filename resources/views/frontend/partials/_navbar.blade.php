@@ -147,6 +147,9 @@
     </a>
 
     <div class="flex items-center gap-2">
+        <a href="{{ route('search') }}" class="flex h-10 w-10 items-center justify-center text-[#333] transition-colors hover:text-[#0C6FA6]" aria-label="Cari">
+            <x-icons.magnifying-glass width="20" height="20" />
+        </a>
         @auth
             <a href="{{ route('cart.index') }}" class="relative flex h-10 w-10 items-center justify-center text-[#333] transition-colors hover:text-[#0C6FA6]" aria-label="Keranjang">
                 <x-icons.shopping-cart width="20" height="20" />

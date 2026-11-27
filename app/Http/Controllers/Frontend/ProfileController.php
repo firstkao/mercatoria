@@ -342,6 +342,11 @@ class ProfileController extends Controller
 
         $notification->update(['is_read' => true]);
 
+        // PRD 38: item bell user diklik.
+        app(\App\Services\Seo\Ga4EventService::class)->track('user_notification_clicked', [
+            'type' => $notification->type ?? '',
+        ]);
+
         return $notification->target_url ? redirect($notification->target_url) : redirect()->back();
     }
 
@@ -350,6 +355,9 @@ class ProfileController extends Controller
         UserNotification::where('user_id', $request->user()->id)
             ->where('is_read', false)
             ->update(['is_read' => true]);
+
+        // PRD 38: tandai semua dibaca dari bell.
+        app(\App\Services\Seo\Ga4EventService::class)->track('user_notification_mark_all_read');
 
         return redirect()->back();
     }

@@ -49,6 +49,9 @@ class SpammerController extends Controller
         $spammer = Spammer::create($data);
         AdminLog::record($request->user(), 'create', 'Spammer', $spammer->id, null, collect($data)->except('password')->all(), 'Inject spammer manual');
 
+        // PRD 38: spammer masuk blacklist.
+        app(\App\Services\Seo\Ga4EventService::class)->track('spammer_added', ['email' => $spammer->email]);
+
         // PRD 41.1: bell admin — spammer baru.
         app(AdminNotificationService::class)->notify(
             'spammer_baru',
@@ -81,6 +84,9 @@ class SpammerController extends Controller
         ]);
 
         AdminLog::record($request->user(), 'update', 'Spammer', $spammer->id, $old, $new, 'Unblock spammer manual');
+
+        // PRD 38: spammer dibebaskan.
+        app(\App\Services\Seo\Ga4EventService::class)->track('spammer_unblocked', ['email' => $spammer->email]);
 
         $this->startGrace($spammer);
 

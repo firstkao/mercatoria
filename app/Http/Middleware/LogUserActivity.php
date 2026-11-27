@@ -36,12 +36,65 @@ class LogUserActivity
     $path = $request->path();
     $routeName = $request->route()?->getName() ?? '';
 
+    // Panel admin bukan konteks event user (GA4 admin lewat AdminLog).
+    if ($path === 'office' || str_starts_with($path, 'office/')) {
+        return null;
+    }
+
     // Home
     if ($path === '/' || $routeName === 'home') {
         return [
             'action' => 'view_home',
             'description' => 'Membuka beranda',
         ];
+    }
+
+    // Katalog game / kategori merch / developer (PRD 13.8)
+    if ($routeName === 'catalog.game') {
+        return ['action' => 'view_game_catalog', 'description' => 'Membuka katalog game'];
+    }
+
+    if ($routeName === 'catalog.category') {
+        return ['action' => 'view_merch_category', 'description' => 'Membuka kategori merch'];
+    }
+
+    if ($routeName === 'catalog.developer') {
+        return ['action' => 'view_developer_catalog', 'description' => 'Membuka katalog developer'];
+    }
+
+    // Keranjang & checkout (PRD 38 transaksi)
+    if ($routeName === 'cart.index') {
+        return ['action' => 'view_cart', 'description' => 'Membuka keranjang'];
+    }
+
+    if ($routeName === 'checkout.show') {
+        return ['action' => 'begin_checkout', 'description' => 'Membuka halaman checkout'];
+    }
+
+    // Order (PRD 38 order)
+    if (in_array($routeName, ['orders.index', 'profile.orders'], true)) {
+        return ['action' => 'view_orders', 'description' => 'Membuka daftar order'];
+    }
+
+    if ($routeName === 'orders.show' || str_contains($routeName, 'order') && str_contains($routeName, 'show')) {
+        return ['action' => 'view_order_detail', 'description' => 'Membuka detail order'];
+    }
+
+    // Koin/voucher/undang (PRD 38 koin)
+    if (in_array($routeName, ['profile.coins'], true)) {
+        return ['action' => 'view_koin_saya', 'description' => 'Membuka Koin Saya'];
+    }
+
+    if (in_array($routeName, ['profile.wallet'], true)) {
+        return ['action' => 'view_wallet', 'description' => 'Membuka dompet'];
+    }
+
+    if (in_array($routeName, ['profile.referral'], true)) {
+        return ['action' => 'view_undang_teman', 'description' => 'Membuka Undang Teman'];
+    }
+
+    if (str_contains($routeName, 'voucher') && str_contains($routeName, 'index')) {
+        return ['action' => 'view_voucher', 'description' => 'Membuka voucher'];
     }
 
     // Katalog

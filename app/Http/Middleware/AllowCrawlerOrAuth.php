@@ -33,6 +33,11 @@ class AllowCrawlerOrAuth
         }
 
         if ($request->user() === null) {
+            // PRD 38: manusia tanpa login dipantulkan ke dinding login.
+            app(\App\Services\Seo\Ga4EventService::class)->track('guest_redirected_to_login', [
+                'url_path' => '/'.$request->path(),
+            ]);
+
             return redirect()->guest(route('login'));
         }
 

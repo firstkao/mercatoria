@@ -62,11 +62,11 @@
                             <td style="padding:14px 20px; text-align:right; white-space:nowrap;">
                                 @if ($refund->status === 'requested')
                                     <div style="display:inline-flex; align-items:center; gap:10px;">
-                                        <form method="POST" action="{{ route('office.refunds.complete', $refund) }}" style="display:inline;" onsubmit="return confirm('Proses refund ini?')">
+                                        <form method="POST" action="{{ route('office.refunds.complete', $refund) }}" style="display:inline;" data-confirm="Proses refund ini?">
                                             @csrf
                                             <button type="submit" style="background:none; border:none; color:#10B981; font-weight:600; font-size:13px; cursor:pointer; padding:0;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">Proses</button>
                                         </form>
-                                        <form method="POST" action="{{ route('office.refunds.reject', $refund) }}" style="display:inline;" onsubmit="return confirm('Tolak refund ini?')">
+                                        <form method="POST" action="{{ route('office.refunds.reject', $refund) }}" style="display:inline;" data-confirm="Tolak refund ini?">
                                             @csrf
                                             <button type="submit" style="background:none; border:none; color:#DC2626; font-weight:600; font-size:13px; cursor:pointer; padding:0;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">Tolak</button>
                                         </form>

@@ -47,6 +47,11 @@ class EnforceIpBlacklist
                 return $next($request);
             }
 
+            // PRD 38: akses terblokir ban IP.
+            app(\App\Services\Seo\Ga4EventService::class)->track('bot_crawler_blocked', [
+                'reason' => 'ip_banned',
+            ]);
+
             return redirect('/')->with('error', 'Akses pendaftaran dan katalog dibatasi dari jaringan ini.');
         }
 

@@ -30,6 +30,12 @@ class SplitBoxBatchController extends Controller
             $before, ['status' => $split_box_batch->fresh()->status],
             "Tutup kloter & refund {$count} order");
 
+        // PRD 38: admin event spesifik.
+        app(\App\Services\Seo\Ga4EventService::class)->track('admin_cancel_split_batch', [
+            'batch_no' => $split_box_batch->batch_no,
+            'refund_count' => $count,
+        ]);
+
         return redirect()->back()->with('status', "Kloter ditutup. {$count} permintaan refund dibuat (transfer manual).");
     }
 }

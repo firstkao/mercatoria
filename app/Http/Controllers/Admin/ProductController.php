@@ -49,7 +49,9 @@ class ProductController extends Controller
 
     public function index(): View
     {
-        $query = Product::with(['game', 'developer', 'store', 'tags', 'variants']);
+        $query = Product::with(['game', 'developer', 'store', 'tags', 'variants'])
+            // PRD 13.5: konfirmasi hapus menyertakan jumlah order yang memakai produk.
+            ->withCount('orderItems');
 
         if (request()->filled('game_id')) {
             $query->where('game_id', request('game_id'));
@@ -1159,6 +1161,14 @@ class ProductController extends Controller
         AdminLog::record($user, 'delete', 'Product', $product->id,
             $product->only(['name', 'sku']), null,
             "{$logMessage} ({$snapshotCount} order_item terdampak)");
+
+        // PRD 38: admin event + forever_delete_used (hapus permanen bersama file).
+        $ga4 = app(\App\Services\Seo\Ga4EventService::class);
+        $ga4->track('admin_delete_product', ['sku' => $product->sku]);
+
+        if (str_contains($logMessage, 'permanen')) {
+            $ga4->track('forever_delete_used', ['sku' => $product->sku]);
+        }
 
         $imagePaths = array_filter([$product->image_path, $product->description_image_path]);
         foreach ($product->variants as $variant) {

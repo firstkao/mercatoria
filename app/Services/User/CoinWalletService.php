@@ -30,13 +30,21 @@ class CoinWalletService
 
         $coin->decrement('balance', $amount);
 
-        return CoinTransaction::create([
+        $transaction = CoinTransaction::create([
             'user_id' => $user->id,
             'order_id' => $order->id,
             'type' => CoinTransaction::TYPE_USED_AT_CHECKOUT,
             'amount' => -$amount,
             'balance_after' => $coin->fresh()->balance,
         ]);
+
+        // PRD 38: koin dipakai di checkout.
+        app(\App\Services\Seo\Ga4EventService::class)->track('coin_used', [
+            'amount' => $amount,
+            'no_order' => $order->no_order,
+        ]);
+
+        return $transaction;
     }
 
     /**
@@ -87,6 +95,12 @@ class CoinWalletService
             'Koin bertambah +'.number_format($amount, 0, ',', '.'),
             '/profile/koin'
         );
+
+        // PRD 38: koin didapat (dari konteks web; cron dibuang otomatis di track()).
+        app(\App\Services\Seo\Ga4EventService::class)->track('coin_earned', [
+            'amount' => $amount,
+            'type' => $type,
+        ]);
 
         return $transaction;
     }

@@ -26,22 +26,22 @@
         .od-h2 { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #26222f; }
 
         .od-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-        .od-no-label { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: #888; }
+        .od-no-label { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: #555; }
         .od-no { margin: 6px 0 0; font-size: 20px; font-weight: 700; color: #26222f; }
         .od-inv { margin: 4px 0 0; font-size: 13px; color: #6f6a72; }
         .od-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
         .od-table { width: 100%; margin-top: 16px; border-collapse: collapse; }
-        .od-table th { padding: 10px 0; border-bottom: 1px solid #eee; text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #888; }
+        .od-table th { padding: 10px 0; border-bottom: 1px solid #eee; text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #555; }
         .od-table td { padding: 12px 0; border-bottom: 1px solid #f5f5f5; font-size: 14px; color: #333; }
         .od-table tbody tr:last-child td { border-bottom: 0; }
         .od-item-name { margin: 0; font-weight: 600; color: #26222f; }
-        .od-item-var, .od-item-store { margin: 2px 0 0; font-size: 12px; color: #888; }
+        .od-item-var, .od-item-store { margin: 2px 0 0; font-size: 12px; color: #555; }
 
         .od-sum { margin: 16px 0 0; }
         .od-sum-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 14px; color: #555; }
         .od-sum-row dt, .od-sum-row dd { margin: 0; }
-        .od-sum-row.is-danger, .od-sum-row.is-danger dd { color: #e53935; }
+        .od-sum-row.is-danger, .od-sum-row.is-danger dd { color: #9E2B25; }
         .od-sum-row.is-main, .od-sum-row.is-main dt, .od-sum-row.is-main dd { font-weight: 600; color: #26222f; }
         .od-sum-row.is-total { padding-top: 10px; border-top: 1px solid #eee; font-size: 16px; font-weight: 700; color: #26222f; }
 
@@ -56,7 +56,7 @@
         .od-dot { position: absolute; left: -21px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: #ddd; }
         .od-dot.is-on { background: #26222f; }
         .od-tl-status { margin: 0; font-size: 14px; }
-        .od-tl-meta { margin: 4px 0 0; font-size: 12px; color: #888; }
+        .od-tl-meta { margin: 4px 0 0; font-size: 12px; color: #555; }
 
         @media (max-width: 767px) {
             .od-head-wrap { padding: 24px 16px; }
@@ -215,7 +215,7 @@
                 <p style="margin:0 0 16px;font-size:13px;line-height:20px;color:#6f6a72">
                     Instruksi transfer dan unggah bukti bayar ada di halaman pembayaran.
                 </p>
-                <a href="{{ route('orders.pay', $order->no_order) }}" class="od-cta">Bayar Sekarang</a>
+                <a href="{{ route('orders.pay', $order->no_order) }}" class="od-cta" onclick="window.mtGa4 && mtGa4('click_bayar_unggah_bukti', { no_order: @js($order->no_order) })">Bayar Sekarang</a>
             </div>
         @elseif ($order->status === 'ditahan')
             <div class="od-card">

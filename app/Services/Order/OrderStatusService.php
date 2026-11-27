@@ -9,6 +9,7 @@ use App\Models\Crush;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderStatus;
+use App\Services\Seo\Ga4EventService;
 use App\Models\OrderStatusLog;
 use App\Models\Refund;
 use App\Models\User;
@@ -252,6 +253,7 @@ class OrderStatusService
             OrderStatusLog::CODE_ORDER_CREATED => 'Order Dibuat',
             OrderStatusLog::CODE_PAYMENT_PROOF_UPLOADED => 'Mengunggah Bukti Bayar',
             OrderStatusLog::CODE_DISCOUNT_FORFEITED => 'Koin/Voucher Hangus',
+            OrderStatusLog::CODE_PAYMENT_OPTIONS_CHANGED => 'Ubah Opsi Pembayaran',
             default => ucwords(str_replace('_', ' ', $code)),
         };
     }
@@ -341,6 +343,11 @@ class OrderStatusService
 
         // role di luar $fillable — set eksplisit lewat forceFill.
         $user->forceFill(['role' => User::ROLE_CUSTOMER])->save();
+
+        // PRD 38: Crush naik jadi Customer (order pertama terverifikasi).
+        app(\App\Services\Seo\Ga4EventService::class)->track('role_upgraded_to_customer', [
+            'no_order' => $order->no_order,
+        ]);
 
         Customer::firstOrCreate(
             ['user_id' => $user->id],

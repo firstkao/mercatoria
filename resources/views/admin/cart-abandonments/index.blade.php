@@ -138,7 +138,7 @@
                                             </form>
                                         @endif
                                         <form method="POST" action="{{ route('office.cart-abandonments.expire', $u) }}" style="display:inline;"
-                                              onsubmit="return confirm('Hapus keranjang {{ $u->name }}?')">
+                                              data-confirm="Hapus keranjang {{ $u->name }}?">
                                             @csrf @method('DELETE')
                                             <button type="submit" style="border-radius:8px; border:1px solid #FECACA; background:#FEF2F2; padding:6px 12px; font-size:12px; font-weight:600; color:#DC2626; cursor:pointer;"
                                                     onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">Hapus</button>

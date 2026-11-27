@@ -13,7 +13,7 @@
         .cm a { text-decoration: none; }
 
         .cm-wrap { max-width: 720px; margin: 0 auto; }
-        .cm-eyebrow { margin: 0; font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: #888; }
+        .cm-eyebrow { margin: 0; font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: #555; }
         .cm-title { margin: 8px 0 0; font-size: 28px; line-height: 34px; font-weight: 700; color: #000; }
         .cm-hr { height: 0; margin: 24px 0 0; border: 0; border-top: 1px solid #e1e1e1; }
         .cm-prose { margin-top: 24px; font-size: 15px; line-height: 26px; color: #333; }
@@ -25,7 +25,7 @@
         .cm-prose li { margin: 0.3em 0; }
         .cm-prose ul { list-style: disc; }
         .cm-prose ol { list-style: decimal; }
-        .cm-prose a { color: #02a1ea; }
+        .cm-prose a { color: #0C6FA6; }
         .cm-prose a:hover { text-decoration: underline; }
         .cm-prose strong { color: #000; font-weight: 700; }
     </style>

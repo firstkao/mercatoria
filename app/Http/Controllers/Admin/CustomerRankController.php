@@ -94,6 +94,11 @@ class CustomerRankController extends Controller
 
             AdminLog::record($request->user(), 'gift', 'User', $user->id, null, $gift->only(['type', 'coin_amount', 'voucher_id', 'note']), 'Kirim gift '.$data['type']);
 
+            // PRD 38: admin event spesifik.
+            app(\App\Services\Seo\Ga4EventService::class)->track('admin_send_gift', [
+                'type' => $data['type'],
+            ]);
+
             return $gift;
         });
 

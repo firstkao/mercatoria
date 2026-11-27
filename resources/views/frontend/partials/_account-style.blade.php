@@ -36,7 +36,7 @@
     .ac-progress { margin-top: 20px; max-width: 420px; }
     .ac-progress-top { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; line-height: 20px; color: #555; }
     .ac-progress-track { margin-top: 6px; height: 8px; background: #eee; overflow: hidden; }
-    .ac-progress-fill { height: 100%; background: #FFC107; }
+    .ac-progress-fill { height: 100%; background: #26222f; }
     .ac-progress-note { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: #555; }
 
     /* Kartu statistik */
@@ -46,7 +46,7 @@
     .ac-stats.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .ac-stat { padding: 18px 20px 20px; border: 1px solid #ddd; }
     .ac-stat-l { margin: 0; font-size: 13px; line-height: 18px; color: #555; }
-    .ac-stat-v { margin: 6px 0 0; font-size: 24px; line-height: 30px; font-weight: 500; color: #26222f; }
+    .ac-stat-v { margin: 6px 0 0; font-family: var(--font-mono), ui-monospace, monospace; font-size: 22px; line-height: 30px; font-weight: 500; color: #26222f; }
     .ac-stat-v.is-xl { font-size: 40px; line-height: 48px; }
     .ac-stat-v.is-sm { font-size: 17px; line-height: 26px; }
     .ac-stat-d { margin: 6px 0 0; font-size: 13px; line-height: 19px; color: #555; }
@@ -58,6 +58,8 @@
     .ac-body { padding: 20px; }
     .ac-body .au-form { margin-top: 0; }
     .ac-empty { padding: 44px 20px; text-align: center; font-size: 15px; color: #555; }
+    .ac-empty.is-cta { padding-bottom: 0; }
+    .ac-empty-cta { padding: 12px 20px 44px; text-align: center; }
     .ac-box .ac-link { color: #0C6FA6; font-size: 14px; }
     .ac-box .ac-link:hover { text-decoration: underline; }
 

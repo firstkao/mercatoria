@@ -103,7 +103,7 @@
                     @if ($payment->status === 'pending')
                         <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:16px;">
                             <form method="POST" action="{{ route('office.payments.verify', [$order->no_order, $payment->id]) }}"
-                                  onsubmit="return confirm('Terima pembayaran ini?')">
+                                  data-confirm="Terima pembayaran ini?">
                                 @csrf
                                 <button type="submit" style="display:inline-flex; height:38px; align-items:center; justify-content:center; border-radius:8px; background:#10B981; padding:0 20px; font-size:13px; font-weight:600; color:#fff; border:none; cursor:pointer;">
                                     <i class="bi bi-check2-circle" style="margin-right:6px;"></i> Terima Pembayaran
@@ -111,7 +111,7 @@
                             </form>
 
                             <form method="POST" action="{{ route('office.payments.reject', [$order->no_order, $payment->id]) }}"
-                                  style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px;" onsubmit="return confirm('Tolak pembayaran ini?')">
+                                  style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px;" data-confirm="Tolak pembayaran ini?">
                                 @csrf
                                 <div>
                                     <label for="reason-{{ $payment->id }}" style="display:block; margin-bottom:6px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:#6B7280;">Alasan tolak</label>

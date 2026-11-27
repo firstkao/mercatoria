@@ -43,7 +43,7 @@
             --pp-font: 'Roboto', system-ui, sans-serif;
             --pp-ink: #000;
             --pp-line: #e1e1e1;
-            --pp-blue: #02a1ea;
+            --pp-blue: #0C6FA6;
         }
         .pp-wrap {
             font-family: var(--pp-font);
@@ -97,7 +97,7 @@
         .pp-noimg {
             display: flex; align-items: center; justify-content: center;
             aspect-ratio: 1/1; font-size: 11px; letter-spacing: .15em;
-            text-transform: uppercase; color: #aaa;
+            text-transform: uppercase; color: #757575;
         }
 
         .pp-flag {
@@ -108,7 +108,7 @@
             clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
         }
         .pp-flag.is-presale { background: #3986C6; color: #fff; }
-        .pp-flag.is-new { background: #4FC3F7; color: #fff; }
+        .pp-flag.is-new { background: #0C6FA6; color: #fff; }
         .pp-flag.is-limited { background: #FF4949; color: #fff; }
 
         .pp-thumbs { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; }
@@ -141,10 +141,10 @@
             transition: all .15s;
         }
         .pp-lightbox-close:hover {
-            background: #f5f5f5; color: #111; border-color: #999;
+            background: #f5f5f5; color: #111; border-color: #757575;
         }
 
-        .pp-crumb { margin: 0; font-size: 12px; line-height: 18px; color: #888; }
+        .pp-crumb { margin: 0; font-size: 12px; line-height: 18px; color: #555; }
         .pp-crumb a:hover { color: #222; }
 
         .pp-title {
@@ -261,7 +261,7 @@
             transition: color .15s;
         }
         .pp-meta-item a:hover {
-            color: #02a1ea;
+            color: #0C6FA6;
         }
 
         .pp-share {
@@ -356,8 +356,18 @@
             font-weight: 500; color: #312e39;
         }
         .pp-rel {
-            display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+            /* PRD 13.12: scroll horizontal — 6 kartu fixed-width di track yang bisa digeser. */
+            display: grid; grid-auto-flow: column;
+            grid-auto-columns: minmax(190px, 1fr);
             gap: 12px; margin-top: 20px;
+            overflow-x: auto; overflow-y: hidden;
+            padding-bottom: 8px;
+            scroll-snap-type: x proximity;
+            scrollbar-width: thin; scrollbar-color: #d8d2c4 transparent;
+        }
+        .pp-rel > * { scroll-snap-align: start; }
+        @media (min-width: 1100px) {
+            .pp-rel { grid-auto-columns: minmax(0, 1fr); overflow-x: visible; }
         }
 
         .pp-modal-overlay {
@@ -393,7 +403,7 @@
             background: #E8F5E9;
             display: flex; align-items: center; justify-content: center;
         }
-        .pp-modal-icon svg { color: #43A047; }
+        .pp-modal-icon svg { color: #167A3D; }
         .pp-modal h3 {
             margin: 0 0 8px;
             font-family: var(--pp-font); font-size: 18px;
@@ -426,10 +436,10 @@
             white-space: nowrap;
         }
         .pp-modal .pp-modal-product .pp-modal-pprice {
-            font-family: var(--pp-font); font-size: 12px; color: #888; margin-top: 2px;
+            font-family: var(--pp-font); font-size: 12px; color: #555; margin-top: 2px;
         }
         .pp-modal .pp-modal-product .pp-modal-pqty {
-            font-family: var(--pp-font); font-size: 11px; color: #999;
+            font-family: var(--pp-font); font-size: 11px; color: #757575;
             background: #eee; padding: 2px 8px; border-radius: 10px;
             white-space: nowrap;
         }

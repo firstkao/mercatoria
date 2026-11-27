@@ -166,6 +166,7 @@
             #sidebar-desktop .sidebar-brand-mini { display: none !important; }
         }
     </style>
+    <x-ga4 />
 </head>
 <body class="min-h-screen bg-[#F8F9FA] font-sans text-gray-900 antialiased">
     <div class="flex min-h-screen w-full">
@@ -393,8 +394,17 @@
                                 <ul class="max-h-72 overflow-y-auto">
                                     @forelse ($adminBellNotifications ?? [] as $notif)
                                         <li class="border-b border-gray-100 px-4 py-2.5 text-sm transition-colors hover:bg-gray-50 {{ ($notif->is_read ?? false) ? 'opacity-60' : '' }}">
+                                            @php($bellUrl = filled($notif->target_url ?? null) ? $notif->target_url : null)
                                             <p class="{{ ($notif->is_read ?? false) ? '' : 'font-semibold' }} text-gray-900">
-                                                {{ $notif->title ?? $notif->message ?? '-' }}
+                                                @if ($bellUrl)
+                                                    <a href="{{ $bellUrl }}" class="hover:underline"
+                                                       onclick="window.mtGa4 && mtGa4('admin_notification_clicked', { title: @js($notif->title ?? '') });"
+                                                       @click="$el.closest('details')?.removeAttribute('open')">
+                                                        {{ $notif->title ?? $notif->message ?? '-' }}
+                                                    </a>
+                                                @else
+                                                    {{ $notif->title ?? $notif->message ?? '-' }}
+                                                @endif
                                             </p>
                                             <p class="mt-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-gray-400">
                                                 {{ isset($notif->created_at) ? $notif->created_at->diffForHumans() : '' }}
@@ -465,6 +475,9 @@
             </main>
         </div>
     </div>
+
+    {{-- PRD 30: modal konfirmasi global (pengganti confirm() browser) --}}
+    <x-admin.confirm-modal />
 
     {{-- ═══ SCRIPTS ═══ --}}
     <script>

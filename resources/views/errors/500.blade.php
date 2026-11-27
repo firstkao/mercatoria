@@ -25,8 +25,12 @@
                 <div class="au-hr" style="margin-top:28px"></div>
                 <nav style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 20px;margin-top:18px;font-size:14px">
                     <a href="{{ route('home') }}" class="au-link">Beranda</a>
-                    <a href="{{ route('login') }}" class="au-link">Masuk</a>
-                    <a href="{{ route('register') }}" class="au-link">Daftar</a>
+                    @guest
+                        <a href="{{ route('login') }}" class="au-link">Masuk</a>
+                        <a href="{{ route('register') }}" class="au-link">Daftar</a>
+                    @else
+                        <a href="{{ route('dashboard') }}" class="au-link">Dashboard</a>
+                    @endguest
                 </nav>
             </div>
         </div>

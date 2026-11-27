@@ -19,6 +19,13 @@ class PageController extends Controller
     {
         $page = Page::where('slug', $slug)->first();
 
+        // PRD 38: klik panduan Cara Belanja.
+        if ($slug === 'cara-belanja') {
+            app(\App\Services\Seo\Ga4EventService::class)->track('click_cara_belanja_guide', [
+                'url_path' => '/cara-belanja',
+            ]);
+        }
+
         // Halaman nonaktif / tidak ada → 404 untuk CMS yang sudah dibuat;
         // slug tanpa entri CMS sama sekali → placeholder "Menyusul".
         if ($page && $page->status !== 'publish') {

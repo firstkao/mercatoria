@@ -49,7 +49,7 @@ class AdminLog extends Model
         ?array $newValue = null,
         ?string $description = null,
     ): self {
-        return static::create([
+        $log = static::create([
             'admin_id' => $admin->id,
             'action' => $action,
             'model' => $model,
@@ -59,6 +59,11 @@ class AdminLog extends Model
             'description' => $description,
             'ip_address' => request()?->ip(),
         ]);
+
+        // PRD 38: mirror aksi admin ke event GA4 (queue session flash).
+        app(\App\Services\Seo\Ga4EventService::class)->trackFromAdminLog($log);
+
+        return $log;
     }
 
     /**
