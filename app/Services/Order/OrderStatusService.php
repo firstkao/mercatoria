@@ -9,10 +9,10 @@ use App\Models\Crush;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderStatus;
-use App\Services\Seo\Ga4EventService;
 use App\Models\OrderStatusLog;
 use App\Models\Refund;
 use App\Models\User;
+use App\Services\Seo\Ga4EventService;
 use App\Services\SplitBox\SplitBoxService;
 use App\Services\User\CoinWalletService;
 use App\Services\User\DiscountForfeitureService;
@@ -293,6 +293,7 @@ class OrderStatusService
             OrderStatus::SampaiWhIndonesia->value,
             OrderStatus::MenungguPelunasanPengambilan->value,
             OrderStatus::SedangDikemas->value,
+            OrderStatus::SedangDikirim->value,
             OrderStatus::Selesai->value,
         ], true)) {
             app(UserTierService::class)->countOrder($order);
@@ -347,9 +348,9 @@ class OrderStatusService
         $user->forceFill(['role' => User::ROLE_CUSTOMER])->save();
 
         // PRD 38: Crush naik jadi Customer (order pertama terverifikasi).
-        app(\App\Services\Seo\Ga4EventService::class)->track('role_upgraded_to_customer', [
+        app(Ga4EventService::class)->track('role_upgraded_to_customer', [
             'no_order' => $order->no_order,
-        ]);
+        ], $user);
 
         Customer::firstOrCreate(
             ['user_id' => $user->id],

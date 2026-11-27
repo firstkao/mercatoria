@@ -13,6 +13,8 @@ use App\Models\User;
 use App\Models\UserNotification;
 use App\Models\UserVoucher;
 use App\Models\Voucher;
+use App\Services\Seo\Ga4EventService;
+use App\Services\User\CheckInService;
 use App\Services\User\UserStateService;
 use App\Services\User\UserTierService;
 use Illuminate\Http\JsonResponse;
@@ -51,9 +53,17 @@ class ProfileController extends Controller
             ? $waUrl.(str_contains((string) $waUrl, '?') ? '&' : '?').'text='.rawurlencode($waMessage)
             : null;
 
+        // Absen harian: modal muncul di dashboard sesuai login, hanya jika belum absen hari ini
+        // dan belum pernah ditawarkan di sesi ini (biar tidak nagging kalau ditutup).
+        $checkin = app(CheckInService::class)->status($user);
+        $showCheckinModal = ! $checkin['checked_in_today'] && ! $request->session()->has('checkin_prompted');
+        if ($showCheckinModal) {
+            $request->session()->put('checkin_prompted', true);
+        }
+
         return view('frontend.profile.show', [
             'user' => $user,
-            'stateBadge' => $customer?->current_state ?? ucfirst($user->role),
+            'stateBadge' => optional($customer)->current_state ?? ucfirst($user->role),
             'userState' => $userState,
             'kuotaViewUsed' => $viewUsage['used'] ?? null,
             'kuotaViewTotal' => $viewUsage['total'] ?? null,
@@ -78,6 +88,8 @@ class ProfileController extends Controller
             'totalOrders' => $user->orders()->count(),
             'totalBelanja' => (float) $user->orders()->where('status', 'selesai')->sum('total'),
             'coinBalance' => (int) Coin::where('user_id', $user->id)->value('balance'),
+            'checkin' => $checkin,
+            'showCheckinModal' => $showCheckinModal,
             'referralCount' => $user->referrals()->count(),
             // "Berhasil" = referee yang sudah menyelesaikan order pertama (PRD 9.10).
             'undangBerhasil' => $user->referrals()
@@ -343,7 +355,7 @@ class ProfileController extends Controller
         $notification->update(['is_read' => true]);
 
         // PRD 38: item bell user diklik.
-        app(\App\Services\Seo\Ga4EventService::class)->track('user_notification_clicked', [
+        app(Ga4EventService::class)->track('user_notification_clicked', [
             'type' => $notification->type ?? '',
         ]);
 
@@ -357,7 +369,7 @@ class ProfileController extends Controller
             ->update(['is_read' => true]);
 
         // PRD 38: tandai semua dibaca dari bell.
-        app(\App\Services\Seo\Ga4EventService::class)->track('user_notification_mark_all_read');
+        app(Ga4EventService::class)->track('user_notification_mark_all_read');
 
         return redirect()->back();
     }

@@ -8,6 +8,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
+/**
+ * @property string $name
+ * @property string $slug
+ * @property int $priority
+ * @property array<array-key, mixed>|null $keywords
+ */
 class MerchCategory extends Model
 {
     use CachesNavList;

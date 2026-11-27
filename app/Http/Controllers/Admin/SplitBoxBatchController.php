@@ -7,6 +7,7 @@ use App\Models\AdminLog;
 use App\Models\OrderItemSplitAllocation;
 use App\Models\SplitBox;
 use App\Models\SplitBoxBatch;
+use App\Services\Seo\Ga4EventService;
 use App\Services\SplitBox\SplitBoxService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -64,7 +65,7 @@ class SplitBoxBatchController extends Controller
             "Tutup kloter & refund {$count} order");
 
         // PRD 38: admin event spesifik.
-        app(\App\Services\Seo\Ga4EventService::class)->track('admin_cancel_split_batch', [
+        app(Ga4EventService::class)->track('admin_cancel_split_batch', [
             'batch_no' => $split_box_batch->batch_no,
             'refund_count' => $count,
         ]);

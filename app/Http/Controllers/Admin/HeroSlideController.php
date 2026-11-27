@@ -18,6 +18,7 @@ class HeroSlideController extends Controller
         private ImageWatermarkService $watermark,
         private ImageOptimizerService $optimizer,
     ) {}
+
     public function index(): View
     {
         return view('admin.hero-slides.index', [
@@ -84,7 +85,8 @@ class HeroSlideController extends Controller
             );
             try {
                 $this->optimizer->generate(storage_path('app/private/'.$target));
-            } catch (\Throwable) {}
+            } catch (\Throwable) {
+            }
             $data['image'] = $target;
         }
 

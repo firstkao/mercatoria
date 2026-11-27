@@ -28,6 +28,8 @@ enum OrderStatus: string
 
     case SedangDikemas = 'sedang_dikemas';
 
+    case SedangDikirim = 'sedang_dikirim';
+
     case Selesai = 'selesai';
 
     case PembayaranGagal = 'pembayaran_gagal';
@@ -153,9 +155,13 @@ enum OrderStatus: string
             ],
             self::MenungguPelunasanPengambilan->value => [
                 self::SedangDikemas->value,
+                self::Selesai->value,
                 self::Hangus->value,
             ],
             self::SedangDikemas->value => [
+                self::SedangDikirim->value,
+            ],
+            self::SedangDikirim->value => [
                 self::Selesai->value,
             ],
             self::Hangus->value => [

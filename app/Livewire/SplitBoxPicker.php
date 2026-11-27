@@ -24,7 +24,7 @@ class SplitBoxPicker extends Component
     {
         $this->product = $product->load(['splitBox.slots.variant.attributeValues', 'splitBox.slots.batchSlots.batch']);
 
-        foreach ($this->product->splitBox?->slots ?? [] as $slot) {
+        foreach (optional($this->product->splitBox)->slots ?? [] as $slot) {
             $this->selected[$slot->id] = 0;
         }
     }
@@ -112,9 +112,9 @@ class SplitBoxPicker extends Component
         $normalCount = 0;
         $hotCount = 0;
 
-        foreach ($this->product->splitBox?->slots ?? [] as $slot) {
+        foreach (optional($this->product->splitBox)->slots ?? [] as $slot) {
             $qty = (int) ($this->selected[$slot->id] ?? 0);
-            $modifier = (int) $slot->variant?->attributeValues->max('modifier') ?? 0;
+            $modifier = (int) $slot->variant?->attributeValues->max('modifier');
 
             if ($modifier > 0) {
                 $modifierNeeded += $modifier * $qty;
@@ -129,14 +129,14 @@ class SplitBoxPicker extends Component
             'normalCount' => $normalCount,
             'hotCount' => $hotCount,
             'pairMissing' => max(0, $modifierNeeded - $normalCount),
-            'slots' => $this->product->splitBox?->slots->map(fn ($slot) => [
+            'slots' => optional($this->product->splitBox)->slots?->map(fn ($slot) => [
                 'id' => $slot->id,
                 'name' => $slot->variant?->name,
-                'modifier' => (int) $slot->variant?->attributeValues->max('modifier') ?? 0,
+                'modifier' => (int) $slot->variant?->attributeValues->max('modifier'),
                 'available' => $slot->batchSlots
                     ->filter(fn ($bs) => $bs->batch->status === SplitBoxBatch::STATUS_OPEN)
                     ->sum(fn ($bs) => $bs->availableQty()),
-            ]) ?? [],
+            ]),
         ]);
     }
 

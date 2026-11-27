@@ -62,6 +62,21 @@ class PaymentProofService
         // Payment + timeline dalam SATU transaksi: kalau status gagal, Payment ikut
         // rollback — tidak ada Payment PENDING yatim yang mengunci upload berikutnya.
         $payment = DB::transaction(function () use ($order, $paymentType, $path, $isPenalty, $statuses, $user): Payment {
+            // Race-condition guard (catatan production #5): pemeriksaan read-then-write
+            // dijalankan SETELAH row lock order — dua upload bersamaan terserialisasi;
+            // yang kedua melihat Payment PENDING milik yang pertama dan tertolak.
+            Order::query()->whereKey($order->id)->lockForUpdate()->first();
+
+            $alreadyUploaded = $order->payments()
+                ->whereIn('status', [Payment::STATUS_PENDING, Payment::STATUS_VERIFIED])
+                ->exists();
+
+            if ($alreadyUploaded) {
+                throw ValidationException::withMessages([
+                    'proof' => 'Bukti bayar sudah pernah diunggah.',
+                ]);
+            }
+
             $payment = Payment::create([
                 'order_id' => $order->id,
                 'type' => $paymentType,

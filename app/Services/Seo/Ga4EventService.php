@@ -4,6 +4,7 @@ namespace App\Services\Seo;
 
 use App\Models\ActivityLog;
 use App\Models\AdminLog;
+use App\Models\User;
 
 /**
  * PRD 38: taksonomi event GA4.
@@ -102,9 +103,21 @@ class Ga4EventService
         'SplitBoxBatch' => 'admin_cancel_split_batch',
     ];
 
-    public function track(string $event, array $params = []): void
+    public function track(string $event, array $params = [], ?User $user = null): void
     {
-        if (app()->runningInConsole() || ! config('session.driver')) {
+        if (app()->runningInConsole()) {
+            // Backlog #23: event cron tidak punya browser penerima — dikirim
+            // server-side lewat Measurement Protocol (bila settings terisi).
+            $mpUser = $user ?? auth()->user();
+
+            if ($mpUser instanceof User) {
+                app(Ga4MeasurementProtocolService::class)->send($mpUser, $event, $params);
+            }
+
+            return;
+        }
+
+        if (! config('session.driver')) {
             return;
         }
 

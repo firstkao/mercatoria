@@ -215,7 +215,7 @@
                             <option value="terbaru" @selected(request('sort') === 'terbaru')>Terbaru</option>
                             <option value="abjad" @selected(request('sort') === 'abjad')>Abjad (A-Z)</option>
                         </select>
-                        <button type="submit" class="au-btn is-sm">Terapkan</button>
+                        <x-button type="submit" class="au-btn is-sm">Terapkan</x-button>
                     </form>
                 </div>
 
@@ -231,7 +231,7 @@
                     </div>
 
                     <div class="cg-pager">
-                        {{ $products->links() }}
+                        {{ $products->links("vendor.pagination.catalog-pager") }}
                     </div>
                 @endif
             </div>

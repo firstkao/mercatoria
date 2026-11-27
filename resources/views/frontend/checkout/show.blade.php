@@ -246,7 +246,7 @@
                             <div class="ck-sum-row is-muted" id="row-estimasi" style="display:none;"><dt>Estimasi CO Marketplace</dt><dd id="sum-estimasi">Rp0</dd></div>
                             <div class="ck-sum-row is-muted" id="row-fee-co"><dt>Biaya CO Marketplace</dt><dd id="sum-fee-co">Rp0</dd></div>
                         </dl>
-                        <button type="submit" class="ck-go">Buat Pesanan</button>
+                        <x-button type="submit" class="ck-go">Buat Pesanan</x-button>
                     </section>
                 </aside>
 

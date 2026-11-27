@@ -28,6 +28,7 @@ class OrderItemSplitAllocation extends Model
         return $this->belongsTo(OrderItem::class);
     }
 
+    /** @return BelongsTo<SplitBoxBatchSlot, $this> */
     public function batchSlot(): BelongsTo
     {
         return $this->belongsTo(SplitBoxBatchSlot::class, 'split_box_batch_slot_id');

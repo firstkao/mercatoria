@@ -7,11 +7,12 @@ use App\Http\Controllers\Controller;
 use App\Models\AdminLog;
 use App\Models\Order;
 use App\Models\OrderStatus;
+use App\Models\OrderStatusLog;
 use App\Models\Payment;
 use App\Models\VisitorTracking;
 use App\Services\Order\LatePenaltyService;
 use App\Services\Order\OrderStatusService;
-use App\Services\User\UserNotificationService;
+use App\Services\Seo\Ga4EventService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -62,6 +63,7 @@ class OrderController extends Controller
                 'bea_cukai' => 'Bea Cukai',
                 'sampai_wh_indonesia' => 'WH Indonesia',
                 'sedang_dikemas' => 'Dikemas',
+                'sedang_dikirim' => 'Dikirim',
                 'selesai' => 'Selesai',
                 'pembayaran_gagal' => 'Gagal',
                 'dana_dikembalikan' => 'Refund',
@@ -150,7 +152,7 @@ class OrderController extends Controller
             'Ubah tanggal order '.$order->no_order);
 
         app(OrderStatusService::class)->recordEvent($order,
-            \App\Models\OrderStatusLog::CODE_ORDER_DATE_CHANGED, $request->user(),
+            OrderStatusLog::CODE_ORDER_DATE_CHANGED, $request->user(),
             'Tanggal order diubah menjadi '.$order->created_at->format('d/m/Y H:i'));
 
         return redirect()->route('office.orders.show', $order)->with('status', 'Tanggal order diperbarui.');
@@ -182,7 +184,7 @@ class OrderController extends Controller
             'Tarik alamat terbaru dari profil customer');
 
         app(OrderStatusService::class)->recordEvent($order,
-            \App\Models\OrderStatusLog::CODE_SHIPPING_PULLED, $request->user(),
+            OrderStatusLog::CODE_SHIPPING_PULLED, $request->user(),
             'Alamat & No HP ditarik dari profil customer');
 
         return redirect()->route('office.orders.show', $order)
@@ -247,7 +249,7 @@ class OrderController extends Controller
                 [$old, $new] = AdminLog::diff($order, ['status'], ['status' => $data['status']]);
                 $this->statuses->changeStatus($order, $data['status'], 'admin', 'Bulk update status');
                 AdminLog::record($request->user(), 'update', 'Order', $order->id, $old, $new, 'Bulk ubah status order');
-                app(\App\Services\Seo\Ga4EventService::class)->track('admin_bulk_status_update', [
+                app(Ga4EventService::class)->track('admin_bulk_status_update', [
                     'no_order' => $order->no_order,
                     'to_status' => $data['status'],
                 ]);
@@ -287,7 +289,7 @@ class OrderController extends Controller
             'Buka Kunci via Denda');
 
         // PRD 38: admin event spesifik.
-        app(\App\Services\Seo\Ga4EventService::class)->track('admin_late_penalty_unlock', [
+        app(Ga4EventService::class)->track('admin_late_penalty_unlock', [
             'no_order' => $order->no_order,
         ]);
 
@@ -307,7 +309,7 @@ class OrderController extends Controller
             'Hangus Permanen');
 
         // PRD 38: admin event spesifik.
-        app(\App\Services\Seo\Ga4EventService::class)->track('admin_hangus_permanent', [
+        app(Ga4EventService::class)->track('admin_hangus_permanent', [
             'no_order' => $order->no_order,
         ]);
 
@@ -349,7 +351,7 @@ class OrderController extends Controller
         AdminLog::record($request->user(), 'download_packing_list', 'Order', $order->id, null, null, 'Download Packing List');
 
         // PRD 38: admin event spesifik.
-        app(\App\Services\Seo\Ga4EventService::class)->track('admin_download_packing_list', [
+        app(Ga4EventService::class)->track('admin_download_packing_list', [
             'no_order' => $order->no_order,
         ]);
 
@@ -396,6 +398,10 @@ class OrderController extends Controller
             OrderStatus::MenungguPelunasanPengambilan->value => [
                 'WA: Reminder Pelunasan & Pengambilan',
                 'Halo '.$order->user->name.', pesanan '.$order->no_order.' sudah sampai Indonesia dan menunggu pelunasan & pengambilan. Yuk dilunasi & diambil sebelum tenggat agar tidak hangus. Info detail di halaman order Anda. \U0001F64F',
+            ],
+            OrderStatus::SedangDikirim->value => [
+                'WA: Barang Sudah Dikirim',
+                'Halo '.$order->user->name.', barang pesanan '.$order->no_order.' sudah kami serahkan ke kurir dan sedang dalam perjalanan. Mohon ditunggu ya. Terima kasih! \U0001F64F',
             ],
             default => [null, null],
         };

@@ -6,6 +6,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $batch_id
+ * @property int $slot_id
+ * @property int $qty_total
+ * @property int $qty_taken
+ */
 class SplitBoxBatchSlot extends Model
 {
     use HasFactory;
@@ -25,11 +31,13 @@ class SplitBoxBatchSlot extends Model
         ];
     }
 
+    /** @return BelongsTo<SplitBoxBatch, $this> */
     public function batch(): BelongsTo
     {
         return $this->belongsTo(SplitBoxBatch::class, 'batch_id');
     }
 
+    /** @return BelongsTo<SplitBoxSlot, $this> */
     public function slot(): BelongsTo
     {
         return $this->belongsTo(SplitBoxSlot::class, 'slot_id');

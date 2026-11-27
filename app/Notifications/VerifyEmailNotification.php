@@ -2,10 +2,10 @@
 
 namespace App\Notifications;
 
+use App\Models\User;
 use App\Services\Mail\EmailTemplateService;
 use Illuminate\Auth\Notifications\VerifyEmail as BaseVerifyEmail;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Config;
@@ -21,7 +21,7 @@ class VerifyEmailNotification extends BaseVerifyEmail
     /**
      * Build the mail representation of the notification (PRD 7.4).
      *
-     * @param  MustVerifyEmail  $notifiable
+     * @param  User  $notifiable
      */
     public function toMail($notifiable): MailMessage
     {
@@ -47,7 +47,7 @@ class VerifyEmailNotification extends BaseVerifyEmail
     /**
      * Get the verification URL for the given notifiable.
      *
-     * @param  MustVerifyEmail  $notifiable
+     * @param  User  $notifiable
      */
     protected function verificationUrl($notifiable): string
     {

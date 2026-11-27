@@ -2,11 +2,55 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $user_id
+ * @property string $no_order
+ * @property string|null $invoice_number
+ * @property string $status
+ * @property string $scheme
+ * @property string $platform
+ * @property string $payment_method
+ * @property float $subtotal
+ * @property string|null $discount_type
+ * @property float $discount_amount Satuan Rupiah beku (snapshot; D6 — diskon produk RMB sudah dikonversi saat checkout)
+ * @property int $coin_spent
+ * @property int|null $user_voucher_id
+ * @property float $total
+ * @property float $fee_qris
+ * @property float $tagihan_web
+ * @property float|null $estimasi_co_marketplace
+ * @property float|null $fee_co_marketplace
+ * @property string|null $customer_note
+ * @property string|null $admin_note
+ * @property string|null $shipping_address
+ * @property string|null $shipping_phone
+ * @property string|null $shipping_province
+ * @property string|null $shipping_city
+ * @property string|null $shipping_district
+ * @property string|null $shipping_postal_code
+ * @property string|null $cancel_reason
+ * @property Carbon|null $tier_counted_at
+ * @property float|null $tier_counted_amount
+ * @property float|null $penalty_amount
+ * @property float|null $penalty_per_day
+ * @property int|null $penalty_days
+ * @property Carbon|null $penalty_deadline_at
+ * @property Carbon|null $penalty_paid_at
+ * @property Carbon|null $penalty_unlocked_at
+ * @property Carbon|null $hangus_at
+ * @property Carbon|null $hangus_permanent_at
+ * @property Carbon|null $payment_deadline_at
+ * @property Carbon|null $pickup_deadline_at
+ *
+ * Alias kolom yang dihitung runtime (ReportController, withSum payments):
+ * @property-read float|null $paid_amount
+ */
 class Order extends Model
 {
     use HasFactory;

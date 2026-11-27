@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\Seo\Ga4EventService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -24,7 +25,7 @@ class SearchController extends Controller
         }
 
         // PRD 38: penggunaan search admin.
-        app(\App\Services\Seo\Ga4EventService::class)->track('admin_search_used', ['q' => mb_substr($q, 0, 60)]);
+        app(Ga4EventService::class)->track('admin_search_used', ['q' => mb_substr($q, 0, 60)]);
 
         $like = '%'.$q.'%';
 

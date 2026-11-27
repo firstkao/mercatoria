@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Notifications\VerifyEmailNotification;
+use Carbon\Carbon;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +13,36 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+/**
+ * @property string $name
+ * @property string $email
+ * @property Carbon|null $email_verified_at
+ * @property string $password
+ * @property string $role
+ * @property Carbon|null $tgl_lahir
+ * @property string $no_hp
+ * @property string $provinsi
+ * @property int|null $provinsi_id
+ * @property string $kota
+ * @property int|null $kota_id
+ * @property string $kecamatan
+ * @property int|null $kecamatan_id
+ * @property string $alamat
+ * @property string $kode_pos
+ * @property string $referral_code
+ * @property int|null $referred_by
+ * @property bool $has_seen_tour
+ * @property bool $is_migrated
+ * @property Carbon|null $last_login
+ * @property string|null $remember_token
+ *
+ * Alias kolom join dari CustomerRankController::query() (export CSV):
+ * @property string|null $current_state
+ * @property string|null $tier
+ * @property float|null $total_belanja
+ * @property int|null $total_orders
+ * @property float|null $aov
+ */
 class User extends Authenticatable implements MustVerifyEmail
 {
     use HasFactory, Notifiable;
@@ -117,22 +148,26 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasVerifiedEmail() && $this->hasCompletedProfile();
     }
 
+    /** @return HasOne<Crush, $this> */
     public function crush(): HasOne
     {
         return $this->hasOne(Crush::class);
     }
 
     /** @return HasOne<Customer, $this> */
+    /** @return HasOne<Customer, $this> */
     public function customer(): HasOne
     {
         return $this->hasOne(Customer::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function referrer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'referred_by');
     }
 
+    /** @return HasMany<User, $this> */
     public function referrals(): HasMany
     {
         return $this->hasMany(User::class, 'referred_by');

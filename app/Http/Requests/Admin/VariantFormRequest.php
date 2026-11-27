@@ -41,7 +41,7 @@ class VariantFormRequest extends FormRequest
             // Berat tidak fallback ke berat induk (variable): kosong = 0 gram = ongkir 0.
             'weight_gram' => ['required', 'integer', 'min:1'],
             'availability' => ['required', 'in:tersedia,kosong'],
-            'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
+            'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:6144'], // D6: 6 MB, PRD 13.6 bilang 1 MB.
         ];
     }
 

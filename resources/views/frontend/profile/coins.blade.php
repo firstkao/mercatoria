@@ -52,7 +52,7 @@
                             @endphp
                             <tr data-coin-row="{{ $statusClass }}">
                                 <td>{{ $tx->created_at->format('d/m/Y H:i') }}</td>
-                                <td>{{ $tx->type }}</td>
+                                <td>{{ $tx->typeLabel() }}</td>
                                 <td class="{{ $tx->amount >= 0 ? 'ac-pos' : 'ac-neg' }}">
                                     {{ $tx->amount >= 0 ? '+' : '' }}{{ number_format($tx->amount, 0, ',', '.') }}
                                 </td>

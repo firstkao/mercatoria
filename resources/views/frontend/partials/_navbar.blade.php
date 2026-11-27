@@ -19,8 +19,8 @@
 {{-- Tombol auth: style lokal, tidak bergantung utility arbitrary-value yang belum ada di build CSS. --}}
 <style>
     .nav-auth-login {
-        display: inline-block; border: 1px solid #333; border-radius: 8px;
-        padding: 6px 16px; font-size: 12px; font-weight: 600; color: #333;
+        display: inline-block; border: 1px solid #26222f; border-radius: 8px;
+        padding: 6px 16px; font-size: 12px; font-weight: 600; color: #26222f;
         transition: border-color .15s, color .15s;
     }
     .nav-auth-login:hover { border-color: #0C6FA6; color: #0C6FA6; }
@@ -33,39 +33,39 @@
 </style>
 <div class="mx-auto hidden min-h-[72px] w-full max-w-[1300px] items-center justify-between gap-3 px-4 lg:grid lg:grid-cols-3">
     <nav class="flex items-center gap-5" aria-label="Menu utama">
-        <a href="{{ route('home') }}" class="text-[13px] font-medium {{ request()->routeIs('home') ? 'text-[#0C6FA6]' : 'text-[#333]' }}">Beranda</a>
+        <a href="{{ route('home') }}" class="text-[13px] font-medium {{ request()->routeIs('home') ? 'text-[#0C6FA6]' : 'text-[#26222f]' }}">Beranda</a>
 
         {{-- Dropdown Game --}}
         <details class="group relative">
-            <summary class="flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium {{ request()->routeIs('catalog.game', 'catalog.category', 'catalog.all') ? 'text-[#0C6FA6]' : 'text-[#333]' }} transition-colors hover:text-[#0C6FA6]">
+            <summary class="flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium {{ request()->routeIs('catalog.game', 'catalog.category', 'catalog.all') ? 'text-[#0C6FA6]' : 'text-[#26222f]' }} transition-colors hover:text-[#0C6FA6]">
                 Game
                 <span class="text-[10px] transition-transform group-open:rotate-180">&#9662;</span>
             </summary>
             <div class="absolute left-0 top-full z-20 mt-2 max-h-80 w-56 overflow-y-auto rounded-lg border border-[#EAEAEA] bg-white py-2 shadow-sm">
                 @forelse (($navGames ?? collect()) as $g)
-                    <a href="{{ route('catalog.game', $g->slug) }}" class="block px-3.5 py-1.5 text-[12px] transition-colors hover:bg-[#f7f7f7] hover:text-[#0C6FA6] {{ $activeGameSlug === $g->slug ? 'font-semibold text-[#0C6FA6]' : 'text-[#333]' }}" @if ($activeGameSlug === $g->slug) aria-current="page" @endif>{{ $g->name }}</a>
+                    <a href="{{ route('catalog.game', $g->slug) }}" class="block px-3.5 py-1.5 text-[12px] transition-colors hover:bg-[#f7f7f7] hover:text-[#0C6FA6] {{ $activeGameSlug === $g->slug ? 'font-semibold text-[#0C6FA6]' : 'text-[#26222f]' }}" @if ($activeGameSlug === $g->slug) aria-current="page" @endif>{{ $g->name }}</a>
                 @empty
-                    <a href="{{ route('coming-soon') }}" class="block px-3.5 py-1.5 text-[12px] text-[#999]">Menyusul</a>
+                    <a href="{{ route('coming-soon') }}" class="block px-3.5 py-1.5 text-[12px] text-[#757575]">Menyusul</a>
                 @endforelse
             </div>
         </details>
 
         {{-- Dropdown Developer --}}
         <details class="group relative">
-            <summary class="flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium {{ request()->routeIs('catalog.developer') ? 'text-[#0C6FA6]' : 'text-[#333]' }} transition-colors hover:text-[#0C6FA6]">
+            <summary class="flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium {{ request()->routeIs('catalog.developer') ? 'text-[#0C6FA6]' : 'text-[#26222f]' }} transition-colors hover:text-[#0C6FA6]">
                 Developer
                 <span class="text-[10px] transition-transform group-open:rotate-180">&#9662;</span>
             </summary>
             <div class="absolute left-0 top-full z-20 mt-2 max-h-80 w-56 overflow-y-auto rounded-lg border border-[#EAEAEA] bg-white py-2 shadow-sm">
                 @forelse (($navDevelopers ?? collect()) as $dev)
-                    <a href="{{ route('catalog.developer', $dev->slug) }}" class="block px-3.5 py-1.5 text-[12px] transition-colors hover:bg-[#f7f7f7] hover:text-[#0C6FA6] {{ $activeDeveloperSlug === $dev->slug ? 'font-semibold text-[#0C6FA6]' : 'text-[#333]' }}" @if ($activeDeveloperSlug === $dev->slug) aria-current="page" @endif>{{ $dev->name }}</a>
+                    <a href="{{ route('catalog.developer', $dev->slug) }}" class="block px-3.5 py-1.5 text-[12px] transition-colors hover:bg-[#f7f7f7] hover:text-[#0C6FA6] {{ $activeDeveloperSlug === $dev->slug ? 'font-semibold text-[#0C6FA6]' : 'text-[#26222f]' }}" @if ($activeDeveloperSlug === $dev->slug) aria-current="page" @endif>{{ $dev->name }}</a>
                 @empty
-                    <a href="{{ route('coming-soon') }}" class="block px-3.5 py-1.5 text-[12px] text-[#999]">Menyusul</a>
+                    <a href="{{ route('coming-soon') }}" class="block px-3.5 py-1.5 text-[12px] text-[#757575]">Menyusul</a>
                 @endforelse
             </div>
         </details>
 
-        <a href="{{ route('home') }}#merch-baru" class="text-[13px] font-medium text-[#333] transition-colors hover:text-[#0C6FA6]">Pre-order Baru</a>
+        <a href="{{ route('home') }}#merch-baru" class="text-[13px] font-medium text-[#26222f] transition-colors hover:text-[#0C6FA6]">Pre-order Baru</a>
     </nav>
 
     <a href="{{ route('home') }}" class="flex items-center justify-center no-underline">
@@ -73,10 +73,10 @@
     </a>
 
     <div class="flex items-center justify-end gap-3">
-        <a href="{{ route('search') }}" class="text-[#333] transition-colors hover:text-[#0C6FA6]" aria-label="Cari">
+        <a href="{{ route('search') }}" class="text-[#26222f] transition-colors hover:text-[#0C6FA6]" aria-label="Cari">
             <x-icons.magnifying-glass width="18" height="18" />
         </a>
-        <div class="flex items-center gap-2.5 text-[#333]">
+        <div class="flex items-center gap-2.5 text-[#26222f]">
             <a href="{{ setting('url_instagram', '#') }}" class="transition-colors hover:text-[#0C6FA6]" aria-label="Instagram"><x-icons.instagram width="16" height="16" /></a>
             <a href="{{ setting('url_facebook', '#') }}" class="transition-colors hover:text-[#0C6FA6]" aria-label="Facebook"><x-icons.facebook width="16" height="16" /></a>
             <a href="{{ setting('url_x', '#') }}" class="transition-colors hover:text-[#0C6FA6]" aria-label="X"><x-icons.twitter-x width="16" height="16" /></a>
@@ -84,7 +84,7 @@
             <a href="{{ setting('url_whatsapp', '#') }}" class="transition-colors hover:text-[#0C6FA6]" aria-label="WhatsApp"><x-icons.whatsapp width="16" height="16" /></a>
         </div>
         @auth
-            <a href="{{ route('cart.index') }}" class="group flex items-center gap-2 {{ $cartActive ? 'text-[#0C6FA6] font-semibold' : 'text-[#333]' }} transition-colors hover:text-[#0C6FA6]" aria-label="Keranjang" @if ($cartActive) aria-current="page" @endif>
+            <a href="{{ route('cart.index') }}" class="group flex items-center gap-2 {{ $cartActive ? 'text-[#0C6FA6] font-semibold' : 'text-[#26222f]' }} transition-colors hover:text-[#0C6FA6]" aria-label="Keranjang" @if ($cartActive) aria-current="page" @endif>
                 <span data-cart-total class="text-[13px] font-bold" @if (empty($cartTotal)) style="display:none" @endif>{{ format_rp($cartTotal ?? 0) }}</span>
                 <span class="relative inline-flex" style="width:18px;height:18px;">
                     <x-icons.shopping-cart width="18" height="18" />
@@ -92,7 +92,7 @@
                 </span>
             </a>
             <x-notification-bell :notifications="$bellNotifications ?? []" :unread-count="$bellUnreadCount ?? 0" />
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-1.5 {{ $accountActive ? 'text-[#0C6FA6] font-semibold' : 'text-[#333]' }} transition-colors hover:text-[#0C6FA6]" aria-label="Akun" @if ($accountActive) aria-current="page" @endif><x-icons.user width="18" height="18" /></a>
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-1.5 {{ $accountActive ? 'text-[#0C6FA6] font-semibold' : 'text-[#26222f]' }} transition-colors hover:text-[#0C6FA6]" aria-label="Akun" @if ($accountActive) aria-current="page" @endif><x-icons.user width="18" height="18" /></a>
         @else
             <a href="{{ route('login') }}" class="nav-auth-login">Login</a>
             <a href="{{ route('register') }}" class="nav-auth-register">Daftar</a>
@@ -103,44 +103,44 @@
 {{-- Mobile --}}
 <div class="mx-auto flex min-h-[64px] w-full max-w-[1300px] items-center justify-between gap-3 px-4 lg:hidden">
     <details class="relative">
-        <summary class="flex h-10 w-10 cursor-pointer list-none items-center justify-center text-[#333]" aria-label="Menu">
+        <summary class="flex h-10 w-10 cursor-pointer list-none items-center justify-center text-[#26222f]" aria-label="Menu">
             <x-icons.list width="22" height="22" />
         </summary>
         <div class="absolute left-0 top-full z-20 mt-2 w-64 rounded-lg border border-[#EAEAEA] bg-white py-2 shadow-sm">
-            <a href="{{ route('home') }}" class="block px-4 py-2.5 text-[13px] font-medium {{ request()->routeIs('home') ? 'text-[#0C6FA6]' : 'text-[#333]' }}">Beranda</a>
-            <a href="{{ route('home') }}#merch-baru" class="block px-4 py-2.5 text-[13px] text-[#333]">Pre-order Baru</a>
+            <a href="{{ route('home') }}" class="block px-4 py-2.5 text-[13px] font-medium {{ request()->routeIs('home') ? 'text-[#0C6FA6]' : 'text-[#26222f]' }}">Beranda</a>
+            <a href="{{ route('home') }}#merch-baru" class="block px-4 py-2.5 text-[13px] text-[#26222f]">Pre-order Baru</a>
 
             <details class="group mt-1 border-t border-[#EAEAEA] pt-1">
-                <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-[13px] font-medium {{ $activeGameSlug ? 'text-[#0C6FA6]' : 'text-[#333]' }}">
+                <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-[13px] font-medium {{ $activeGameSlug ? 'text-[#0C6FA6]' : 'text-[#26222f]' }}">
                     Game
-                    <span class="text-[10px] text-[#999] transition-transform group-open:rotate-180">&#9662;</span>
+                    <span class="text-[10px] text-[#757575] transition-transform group-open:rotate-180">&#9662;</span>
                 </summary>
                 <div class="max-h-64 overflow-y-auto">
                     @forelse (($navGames ?? collect()) as $g)
-                        <a href="{{ route('catalog.game', $g->slug) }}" class="block px-4 py-2 text-[12px] {{ $activeGameSlug === $g->slug ? 'font-semibold text-[#0C6FA6]' : 'text-[#333]' }}" @if ($activeGameSlug === $g->slug) aria-current="page" @endif>{{ $g->name }}</a>
+                        <a href="{{ route('catalog.game', $g->slug) }}" class="block px-4 py-2 text-[12px] {{ $activeGameSlug === $g->slug ? 'font-semibold text-[#0C6FA6]' : 'text-[#26222f]' }}" @if ($activeGameSlug === $g->slug) aria-current="page" @endif>{{ $g->name }}</a>
                     @empty
-                        <p class="px-4 py-2 text-[12px] text-[#999]">Menyusul</p>
+                        <p class="px-4 py-2 text-[12px] text-[#757575]">Menyusul</p>
                     @endforelse
                 </div>
             </details>
 
             <details class="group mt-1 border-t border-[#EAEAEA] pt-1">
-                <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-[13px] font-medium {{ $activeDeveloperSlug ? 'text-[#0C6FA6]' : 'text-[#333]' }}">
+                <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-[13px] font-medium {{ $activeDeveloperSlug ? 'text-[#0C6FA6]' : 'text-[#26222f]' }}">
                     Developer
-                    <span class="text-[10px] text-[#999] transition-transform group-open:rotate-180">&#9662;</span>
+                    <span class="text-[10px] text-[#757575] transition-transform group-open:rotate-180">&#9662;</span>
                 </summary>
                 <div class="max-h-64 overflow-y-auto">
                     @forelse (($navDevelopers ?? collect()) as $dev)
-                        <a href="{{ route('catalog.developer', $dev->slug) }}" class="block px-4 py-2 text-[12px] {{ $activeDeveloperSlug === $dev->slug ? 'font-semibold text-[#0C6FA6]' : 'text-[#333]' }}" @if ($activeDeveloperSlug === $dev->slug) aria-current="page" @endif>{{ $dev->name }}</a>
+                        <a href="{{ route('catalog.developer', $dev->slug) }}" class="block px-4 py-2 text-[12px] {{ $activeDeveloperSlug === $dev->slug ? 'font-semibold text-[#0C6FA6]' : 'text-[#26222f]' }}" @if ($activeDeveloperSlug === $dev->slug) aria-current="page" @endif>{{ $dev->name }}</a>
                     @empty
-                        <p class="px-4 py-2 text-[12px] text-[#999]">Menyusul</p>
+                        <p class="px-4 py-2 text-[12px] text-[#757575]">Menyusul</p>
                     @endforelse
                 </div>
             </details>
 
             @auth
                 <div class="mt-1 border-t border-[#EAEAEA] pt-1">
-                    <a href="{{ route('dashboard') }}" class="block px-4 py-2.5 text-[13px] font-medium text-[#333]">Akun Saya</a>
+                    <a href="{{ route('dashboard') }}" class="block px-4 py-2.5 text-[13px] font-medium text-[#26222f]">Akun Saya</a>
                 </div>
             @endauth
         </div>
@@ -151,15 +151,15 @@
     </a>
 
     <div class="flex items-center gap-2">
-        <a href="{{ route('search') }}" class="flex h-10 w-10 items-center justify-center text-[#333] transition-colors hover:text-[#0C6FA6]" aria-label="Cari">
+        <a href="{{ route('search') }}" class="flex h-10 w-10 items-center justify-center text-[#26222f] transition-colors hover:text-[#0C6FA6]" aria-label="Cari">
             <x-icons.magnifying-glass width="20" height="20" />
         </a>
         @auth
-            <a href="{{ route('cart.index') }}" class="relative flex h-10 w-10 items-center justify-center {{ $cartActive ? 'text-[#0C6FA6]' : 'text-[#333]' }} transition-colors hover:text-[#0C6FA6]" aria-label="Keranjang" @if ($cartActive) aria-current="page" @endif>
+            <a href="{{ route('cart.index') }}" class="relative flex h-10 w-10 items-center justify-center {{ $cartActive ? 'text-[#0C6FA6]' : 'text-[#26222f]' }} transition-colors hover:text-[#0C6FA6]" aria-label="Keranjang" @if ($cartActive) aria-current="page" @endif>
                 <x-icons.shopping-cart width="20" height="20" />
                 <span data-cart-count class="absolute right-0 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#9E2B25] px-1 text-[9px] font-bold leading-none text-white" @if (($cartCount ?? 0) < 1) style="display:none" @endif>{{ $cartCount ?? 0 }}</span>
             </a>
-            <a href="{{ route('dashboard') }}" class="flex h-10 w-10 items-center justify-center {{ $accountActive ? 'text-[#0C6FA6]' : 'text-[#333]' }}" aria-label="Akun" @if ($accountActive) aria-current="page" @endif>
+            <a href="{{ route('dashboard') }}" class="flex h-10 w-10 items-center justify-center {{ $accountActive ? 'text-[#0C6FA6]' : 'text-[#26222f]' }}" aria-label="Akun" @if ($accountActive) aria-current="page" @endif>
                 <x-icons.user width="20" height="20" />
             </a>
         @else

@@ -21,18 +21,15 @@
                     <div class="au-grid">
                         <div>
                             <label for="profile-name" class="au-label">Nama <i>*</i></label>
-                            <input id="profile-name" type="text" name="name" value="{{ old('name', $user->name) }}" required autocomplete="name" class="au-input">
-                            @error('name')<p class="au-err">{{ $message }}</p>@enderror
+                            <x-input name="name" type="text" :required="true" :value="old('name', $user->name)" id="profile-name" autocomplete="name" bare inputClass="au-input" errorClass="au-err" />
                         </div>
                         <div>
                             <label for="profile-email" class="au-label">Email <i>*</i></label>
-                            <input id="profile-email" type="email" name="email" value="{{ old('email', $user->email) }}" required autocomplete="email" class="au-input">
-                            @error('email')<p class="au-err">{{ $message }}</p>@enderror
+                            <x-input name="email" type="email" :required="true" :value="old('email', $user->email)" id="profile-email" autocomplete="email" bare inputClass="au-input" errorClass="au-err" />
                         </div>
                         <div>
                             <label for="profile-phone" class="au-label">No HP (WA) <i>*</i></label>
-                            <input id="profile-phone" type="text" name="no_hp" value="{{ old('no_hp', $user->no_hp) }}" required autocomplete="tel" class="au-input">
-                            @error('no_hp')<p class="au-err">{{ $message }}</p>@enderror
+                            <x-input name="no_hp" type="text" :required="true" :value="old('no_hp', $user->no_hp)" id="profile-phone" autocomplete="tel" bare inputClass="au-input" errorClass="au-err" />
                         </div>
                         <div>
                             <label for="profile-birthdate" class="au-label">Tanggal Lahir <small>(Tidak dapat diubah)</small></label>
@@ -256,17 +253,15 @@
                     <div class="au-grid ac-grid3">
                         <div>
                             <label for="current-password" class="au-label">Kata Sandi Lama <i>*</i></label>
-                            <input id="current-password" type="password" name="current_password" required autocomplete="current-password" class="au-input">
-                            @error('current_password')<p class="au-err">{{ $message }}</p>@enderror
+                            <x-input name="current_password" type="password" :required="true" id="current-password" autocomplete="current-password" bare inputClass="au-input" errorClass="au-err" />
                         </div>
                         <div>
                             <label for="new-password" class="au-label">Kata Sandi Baru <i>*</i></label>
-                            <input id="new-password" type="password" name="password" required minlength="8" autocomplete="new-password" class="au-input">
-                            @error('password')<p class="au-err">{{ $message }}</p>@enderror
+                            <x-input name="password" type="password" :required="true" id="new-password" minlength="8" autocomplete="new-password" bare inputClass="au-input" errorClass="au-err" />
                         </div>
                         <div>
                             <label for="confirm-password" class="au-label">Ulangi Kata Sandi Baru <i>*</i></label>
-                            <input id="confirm-password" type="password" name="password_confirmation" required minlength="8" autocomplete="new-password" class="au-input">
+                            <x-input name="password_confirmation" type="password" :required="true" id="confirm-password" minlength="8" autocomplete="new-password" bare inputClass="au-input" />
                         </div>
                     </div>
 

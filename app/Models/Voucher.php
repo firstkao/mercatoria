@@ -6,6 +6,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property string $code
+ * @property string|null $name
+ * @property string $type
+ * @property float $nominal
+ * @property float $min_belanja
+ * @property int|null $valid_days
+ * @property bool $is_active
+ * @property bool $is_public
+ */
 class Voucher extends Model
 {
     use HasFactory;
@@ -32,6 +42,7 @@ class Voucher extends Model
         ];
     }
 
+    /** @return HasMany<UserVoucher, $this> */
     public function userVouchers(): HasMany
     {
         return $this->hasMany(UserVoucher::class);

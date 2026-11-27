@@ -11,6 +11,7 @@ use App\Models\PaymentMethod;
 use App\Services\Cart\CheckoutService;
 use App\Services\Order\OrderStatusService;
 use App\Services\Order\PaymentProofService;
+use App\Services\Seo\Ga4EventService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,7 +39,7 @@ class OrderController extends Controller
         $order->load(['items.snapshot', 'userVoucher', 'payments', 'statusLogs']);
 
         // PRD 38: detail order + timeline (timeline selalu dirender di halaman ini).
-        $ga4 = app(\App\Services\Seo\Ga4EventService::class);
+        $ga4 = app(Ga4EventService::class);
         $ga4->track('view_order_detail', ['no_order' => $order->no_order]);
         $ga4->track('view_order_timeline', ['no_order' => $order->no_order]);
 
@@ -103,7 +104,7 @@ class OrderController extends Controller
         $order->load(['items.snapshot', 'user']);
 
         // PRD 38: download invoice.
-        app(\App\Services\Seo\Ga4EventService::class)->track('download_invoice', [
+        app(Ga4EventService::class)->track('download_invoice', [
             'no_order' => $order->no_order,
         ]);
 

@@ -4,6 +4,7 @@ namespace App\Services\User;
 
 use App\Models\User;
 use App\Models\UserNotification;
+use App\Services\Seo\Ga4EventService;
 
 class UserNotificationService
 {
@@ -21,10 +22,11 @@ class UserNotificationService
             'is_read' => false,
         ]);
 
-        // PRD 38: bell user menerima notifikasi (dari konteks web; cron dibuang).
-        app(\App\Services\Seo\Ga4EventService::class)->track('user_notification_received', [
+        // PRD 38: bell user menerima notifikasi. Dari web masuk queue <x-ga4>;
+        // dari cron diteruskan ke Measurement Protocol (backlog #23).
+        app(Ga4EventService::class)->track('user_notification_received', [
             'type' => $type,
-        ]);
+        ], $user);
 
         return $notification;
     }

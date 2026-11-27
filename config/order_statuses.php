@@ -20,6 +20,7 @@ return [
     'sampai_wh_indonesia' => ['label' => 'Sampai WH Indonesia', 'color' => 'bg-[#E0E7FF] text-[#3730A3]'],
     'menunggu_pelunasan_pengambilan' => ['label' => 'Menunggu Pelunasan & Pengambilan', 'color' => 'bg-[#FEF3C7] text-[#92400E]'],
     'sedang_dikemas' => ['label' => 'Sedang Dikemas', 'color' => 'bg-[#DBEAFE] text-[#1E40AF]'],
+    'sedang_dikirim' => ['label' => 'Sedang Dikirim', 'color' => 'bg-[#E0E7FF] text-[#3730A3]'],
     'selesai' => ['label' => 'Selesai', 'color' => 'bg-[#D1FAE5] text-[#065F46]'],
     'pembayaran_gagal' => ['label' => 'Pembayaran Gagal', 'color' => 'bg-[#FEE2E2] text-[#991B1B]'],
     'dana_dikembalikan' => ['label' => 'Dana Dikembalikan', 'color' => 'bg-[#FCE7F3] text-[#9D174D]'],

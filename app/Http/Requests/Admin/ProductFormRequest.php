@@ -113,10 +113,10 @@ class ProductFormRequest extends FormRequest
                 'is_split_box' => ['nullable', 'boolean'],
                 'remove_description_image' => ['nullable', 'boolean'],
                 'image_path' => ['nullable', 'string', 'max:255', 'starts_with:products/'],
-                // Gambar produk 6 MB (foto Taobao besar; keputusan pemilik 26 Nov).
-                'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
-                // Gambar deskripsi panjang (infografis/multiple foto jadi satu) 10 MB.
-                'description_image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+                // D6 (keputusan pemilik, diaktifkan kembali 27 Nov): foto Taobao besar — 6 MB.
+                'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:6144'],
+                // D6: gambar deskripsi panjang (infografis/foto gabungan) 10 MB. PRD 13.6 bilang 1/2 MB.
+                'description_image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
                 'tags' => ['nullable', 'array'],
                 'tags.*' => ['integer', 'exists:tags,id'],
                 'variants' => ['nullable', 'array'],

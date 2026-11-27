@@ -5,10 +5,11 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\Game;
 use App\Models\Product;
-use App\Models\ProductView;
 use App\Models\ProductVariant;
+use App\Models\ProductView;
 use App\Services\Image\ImageOptimizerService;
 use App\Services\Order\ShippingCalculatorService;
+use App\Services\Seo\Ga4EventService;
 use App\Services\Seo\SeoMetaService;
 use App\Services\Share\ShareReferralService;
 use App\Services\User\UserStateService;
@@ -46,7 +47,7 @@ class ProductController extends Controller
                     $total = (int) setting('view_limit', 10);
 
                     // PRD 38: kuota view habis terasa oleh user.
-                    app(\App\Services\Seo\Ga4EventService::class)->track('view_limit_reached', [
+                    app(Ga4EventService::class)->track('view_limit_reached', [
                         'view_limit' => $total,
                         'product_slug' => $product->slug,
                     ]);

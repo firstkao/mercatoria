@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Http\Controllers\Frontend;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Services\User\CheckInService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Absen harian (check-in) — PRD backlog: +1 koin per hari, bonus +3 di hari ke-7.
+ * Route POST (bukan GET) agar absen tidak bisa dipicu lewat URL; idempotensi di
+ * CheckInService (unique user+tanggal), jadi dobel-klik aman.
+ */
+class CheckInController extends Controller
+{
+    public function store(Request $request, CheckInService $service): JsonResponse|RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $result = $service->checkIn($user);
+
+        if ($request->expectsJson()) {
+            return response()->json($result);
+        }
+
+        // Fallback tanpa JS (form biasa): kembali ke dashboard dengan flash.
+        return redirect()
+            ->route('dashboard')
+            ->with('checkin_flash', $result['already']
+                ? 'Kamu sudah absen hari ini.'
+                : 'Absen berhasil — kamu dapat +'.$result['gained'].' koin!');
+    }
+}

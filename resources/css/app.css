@@ -5,19 +5,17 @@
     --font-display: 'Fraunces', ui-serif, Georgia, serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
-    --color-paper: #f2efe8;
-    --color-ink: #141b22;
-    --color-rule: #d8d2c4;
+    --color-paper: #f7f7f7;
+    --color-ink: #26222f;
+    --color-rule: #dddddd;
     --color-accent: #4fc3f7;
     --color-link: #0c6fa6;
     --color-danger: #9e2b25;
 }
 
 body {
-    background-color: #f2efe8;
-    color: #141b22;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
-    background-attachment: fixed;
+    background-color: #f7f7f7;
+    color: #26222f;
 }
 
 ::selection {
@@ -288,7 +286,7 @@ input[type='number'] {
             width: 42px; height: 42px;
             display: flex; align-items: center; justify-content: center;
             background: #fff; color: #555;
-            border: 1.5px solid #ccc; border-radius: 50%;
+            border: 1.5px solid #ddd; border-radius: 50%;
             font-size: 20px; font-weight: 400; line-height: 1;
             cursor: pointer;
             box-shadow: 0 2px 10px rgba(0,0,0,.12);
@@ -517,7 +515,7 @@ input[type='number'] {
             overflow-x: auto; overflow-y: hidden;
             padding-bottom: 8px;
             scroll-snap-type: x proximity;
-            scrollbar-width: thin; scrollbar-color: #d8d2c4 transparent;
+            scrollbar-width: thin; scrollbar-color: #ddd transparent;
         }
         .pp-rel > * { scroll-snap-align: start; }
         @media (min-width: 1100px) {
@@ -755,7 +753,7 @@ input[type='number'] {
         .ck-go { display: block; width: calc(100% - 40px); height: 60px; margin: 0 20px 20px; border: 0; border-radius: 8px; background: #26222f; color: #fff; cursor: pointer;
                  font: 500 17px/60px 'Roboto', system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; text-align: center; }
         .ck-go:hover { background: #3f3a4a; }
-        .ck-go:disabled { background: #918f96; cursor: default; }
+        .ck-go:disabled { background: #9a9a9a; cursor: default; }
 
         @media (max-width: 960px) {
             .ck-box { padding: 28px 18px 48px; }
@@ -774,21 +772,28 @@ input[type='number'] {
         .pay {
             position: relative; left: 50%; transform: translateX(-50%);
             width: min(640px, calc(100vw - 48px)); margin: 32px 0 28px;
-            padding: 32px; background: #fff; border: 1px solid #eee;
+            padding: 32px; background: #fff; border: 1px solid #ddd;
             font-family: 'Roboto', system-ui, sans-serif; color: #26222f; -webkit-font-smoothing: antialiased;
         }
         .pay a { color: #0C6FA6; text-decoration: none; }
-        .pay-title { margin: 0 0 16px; font-size: 24px; line-height: 30px; font-weight: 600; }
+        .pay-title { margin: 0 0 16px; font-size: 28px; line-height: 34px; font-weight: 500; }
         .pay-meta { margin: 0 0 4px; font-size: 14px; color: #555; }
         .pay-total { margin: 8px 0 0; font-size: 20px; font-weight: 700; color: #26222f; }
-        .pay-card { margin-top: 20px; padding: 14px 16px; border: 1px solid #eee; background: #fafafa; }
+        .pay-card { margin-top: 20px; padding: 14px 16px; border: 1px solid #ddd; background: #fbfbfb; }
+        .pay-card.is-method { border-color: #ddd; background: #fff; }
+        .pay-card.is-method h2 { font-size: 15px; margin: 0 0 10px; }
+        .pay-meta.is-bank { font-size: 16px; line-height: 26px; }
+        .pay-meta.is-bank .is-acc { font-size: 20px; letter-spacing: 1px; color: #0C6FA6; }
+        #file-label { display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font-size: 15px; padding: 11px 16px; border: 1px dashed #0C6FA6; color: #0C6FA6; width: 100%; margin: 0 0 6px; background: #fff; border-radius: 8px; }
+        #file-name { margin: 0 0 10px; text-align: center; font-size: 13px; color: #0C6FA6; font-weight: 500; }
+        .pay-submit { width: 100%; font-size: 16px; font-weight: 700; padding: 12px; background: #26222f; color: #fff; border: none; border-radius: 8px; margin: 0; display: block; cursor: pointer; }
         .pay-card h2 { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: #26222f; }
         .pay-qr { width: 180px; height: 180px; object-fit: contain; border: 1px solid #eee; background: #fff; }
         .pay-hint { margin: 6px 0 0; font-size: 12px; color: #555; }
         .pay-file { display: block; width: 100%; height: 42px; padding: 8px 12px; border: 1px solid #ddd; background: #fff; font: 400 14px/24px 'Roboto', system-ui, sans-serif; }
         .pay-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
         .pay-spinner { display: none; width: 15px; height: 15px; margin-right: 8px; vertical-align: -2px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: pay-spin .7s linear infinite; }
-        .pay-submit.is-loading { background: #555 !important; cursor: default; }
+        .pay-submit.is-loading { background: #3f3a4a !important; cursor: default; }
         .pay-submit.is-loading .pay-spinner { display: inline-block; }
         @keyframes pay-spin { to { transform: rotate(360deg); } }
         @media (max-width: 767px) { .pay { padding: 20px 16px; } }
@@ -805,7 +810,7 @@ input[type='number'] {
             width: min(1300px, calc(100vw - 48px));
             margin: 32px 0 28px;
             font-family: 'Roboto', system-ui, sans-serif;
-            color: #3d3439;
+            color: #555;
             -webkit-font-smoothing: antialiased;
         }
         .ol a { text-decoration: none; }
@@ -813,13 +818,13 @@ input[type='number'] {
         .ol-head { padding: 36px 40px 28px; background: #fff; }
         .ol-title { margin: 0; font-size: 32px; line-height: 40px; font-weight: 500; color: #26222f; }
 
-        .ol-empty { margin-top: 24px; padding: 48px 24px; background: #fff; text-align: center; font-size: 15px; color: #6f6a72; }
+        .ol-empty { margin-top: 24px; padding: 48px 24px; background: #fff; text-align: center; font-size: 15px; color: #757575; }
         .ol-link { color: #0C6FA6; }
         .ol-link:hover { text-decoration: underline; }
-        .ol-pay { display: inline-block; height: 32px; padding: 0 14px; border-radius: 6px; background: #4f46e5; color: #fff;
+        .ol-pay { display: inline-block; height: 32px; padding: 0 14px; border-radius: 6px; background: #26222f; color: #fff;
                   font-size: 12px; font-weight: 700; line-height: 32px; letter-spacing: .04em; text-transform: uppercase;
                   transition: background .15s; }
-        .ol-pay:hover { background: #4338ca; }
+        .ol-pay:hover { background: #3F3A4A; }
 
         .ol-table-wrap { margin-top: 20px; background: #fff; }
         .ol-table { width: 100%; border-collapse: collapse; }
@@ -847,7 +852,7 @@ input[type='number'] {
             width: min(1300px, calc(100vw - 48px));
             margin: 32px 0 28px;
             font-family: 'Roboto', system-ui, sans-serif;
-            color: #3d3439;
+            color: #555;
             -webkit-font-smoothing: antialiased;
         }
         .od a { text-decoration: none; }
@@ -861,7 +866,7 @@ input[type='number'] {
         .od-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
         .od-no-label { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: #555; }
         .od-no { margin: 6px 0 0; font-size: 20px; font-weight: 700; color: #26222f; }
-        .od-inv { margin: 4px 0 0; font-size: 13px; color: #6f6a72; }
+        .od-inv { margin: 4px 0 0; font-size: 13px; color: #757575; }
         .od-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
         .od-table { width: 100%; margin-top: 16px; border-collapse: collapse; }
@@ -878,10 +883,10 @@ input[type='number'] {
         .od-sum-row.is-main, .od-sum-row.is-main dt, .od-sum-row.is-main dd { font-weight: 600; color: #26222f; }
         .od-sum-row.is-total { padding-top: 10px; border-top: 1px solid #eee; font-size: 16px; font-weight: 700; color: #26222f; }
 
-        .od-cta { display: inline-block; height: 46px; padding: 0 28px; border: 1px solid #4f46e5; border-radius: 8px;
-                  background: #4f46e5; color: #fff; font: 700 13px/44px 'Roboto', system-ui, sans-serif;
+        .od-cta { display: inline-block; height: 46px; padding: 0 28px; border: 1px solid #26222f; border-radius: 8px;
+                  background: #26222f; color: #fff; font: 700 13px/44px 'Roboto', system-ui, sans-serif;
                   letter-spacing: .08em; text-transform: uppercase; transition: background .15s, border-color .15s; }
-        .od-cta:hover { background: #4338ca; border-color: #4338ca; color: #fff; }
+        .od-cta:hover { background: #3F3A4A; border-color: #3F3A4A; color: #fff; }
 
         .od-tl { margin: 14px 0 0; padding: 0 0 0 16px; border-left: 1px solid #eee; list-style: none; }
         .od-tl li { position: relative; padding-bottom: 14px; }
@@ -909,7 +914,7 @@ input[type='number'] {
             width: min(1300px, calc(100vw - 48px));
             margin: 32px 0 28px;
             font-family: 'Roboto', system-ui, sans-serif;
-            color: #3d3439;
+            color: #26222f;
             -webkit-font-smoothing: antialiased;
         }
         .sr-wrap a { text-decoration: none; color: inherit; }
@@ -920,8 +925,8 @@ input[type='number'] {
         }
         .sr-title {
             margin: 0;
-            font-size: 32px;
-            line-height: 40px;
+            font-size: 28px;
+            line-height: 34px;
             font-weight: 500;
             color: #26222f;
         }
@@ -943,20 +948,20 @@ input[type='number'] {
             height: 44px;
             padding: 0 28px;
             border: 0;
-            background: #4F46E5;
+            background: #26222f;
             color: #fff;
             font: 700 14px/44px 'Roboto', system-ui, sans-serif;
             letter-spacing: .02em;
             text-transform: uppercase;
             cursor: pointer;
         }
-        .sr-search button:hover { background: #4338CA; }
+        .sr-search button:hover { background: #3f3a4a; }
 
         .sr-count {
             margin: 16px 0 0;
             font-size: 15px;
             line-height: 22px;
-            color: #6f6a72;
+            color: #757575;
         }
 
         .sr-suggest { margin-top: 20px; }
@@ -977,7 +982,7 @@ input[type='number'] {
             background: #fff;
             font-size: 13px;
             line-height: 30px;
-            color: #333;
+            color: #555;
         }
         .sr-chip:hover { border-color: #26222f; }
 
@@ -996,7 +1001,7 @@ input[type='number'] {
             border: 1px solid #ddd;
             background: #fff;
             font: 400 14px/38px 'Roboto', system-ui, sans-serif;
-            color: #333;
+            color: #555;
             outline: 0;
             cursor: pointer;
         }
@@ -1005,14 +1010,14 @@ input[type='number'] {
             height: 38px;
             padding: 0 20px;
             border: 0;
-            background: #4F46E5;
+            background: #26222f;
             color: #fff;
             font: 700 13px/38px 'Roboto', system-ui, sans-serif;
             letter-spacing: .02em;
             text-transform: uppercase;
             cursor: pointer;
         }
-        .sr-filters button:hover { background: #4338CA; }
+        .sr-filters button:hover { background: #3f3a4a; }
 
         .sr-grid {
             display: grid;
@@ -1031,6 +1036,15 @@ input[type='number'] {
             .sr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .sr-search { flex-wrap: wrap; }
         }
+
+
+/* ===== Paginasi frontend (cgp) — dari _account-style, dipakai katalog & search ===== */
+
+
+        .cgp-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
+        .cgp-b { display: flex; align-items: center; justify-content: center; min-width: 41px; height: 41px; padding: 0 6px; border: 1px solid #ddd; background: #fff; font-size: 16px; line-height: 1; color: #26222f; transition: border-color .15s; }
+        a.cgp-b:hover { border-color: #26222f; }
+        .cgp-b.is-on { background: #26222f; border-color: #26222f; color: #fff; }
 
 
 /* ===== Katalog game (dipindah dari game.blade.php, Backlog B3) ===== */

@@ -2,11 +2,24 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
+/**
+ * @property int $product_id
+ * @property string $name
+ * @property string|null $sku
+ * @property float|null $price_rmb
+ * @property float|null $discount_amount Satuan RMB (D6 — dikonversi ke Rupiah saat snapshot order)
+ * @property Carbon|null $discount_start
+ * @property Carbon|null $discount_end
+ * @property int|null $weight_gram
+ * @property string $availability
+ * @property string|null $image_path
+ */
 class ProductVariant extends Model
 {
     use HasFactory;
@@ -66,11 +79,14 @@ class ProductVariant extends Model
         static::saved($syncPublishState);
         static::deleted($syncPublishState);
     }
+
+    /** @return BelongsTo<Product, $this> */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
     }
 
+    /** @return BelongsToMany<ProductAttributeValue, $this> */
     public function attributeValues(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -87,7 +103,7 @@ class ProductVariant extends Model
     public function attributeLabel(): ?string
     {
         $values = $this->attributeValues
-            ->sortBy(fn (ProductAttributeValue $v) => [$v->attribute?->position ?? PHP_INT_MAX, $v->position])
+            ->sortBy(fn (ProductAttributeValue $v) => [optional($v->attribute)->position ?? PHP_INT_MAX, $v->position])
             ->values();
 
         if ($values->isEmpty()) {
@@ -110,7 +126,7 @@ class ProductVariant extends Model
             return (float) ($this->price_rmb ?? 0);
         }
 
-        return (float) ($this->price_rmb ?? $this->product?->price_rmb ?? 0);
+        return (float) ($this->price_rmb ?? optional($this->product)->price_rmb ?? 0);
     }
 
     /**
@@ -130,7 +146,7 @@ class ProductVariant extends Model
      */
     public function effectiveSku(): string
     {
-        return $this->sku ?: ($this->product?->sku ?? '');
+        return $this->sku ?: (optional($this->product)->sku ?? '');
     }
 
     /**

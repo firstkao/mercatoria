@@ -37,6 +37,7 @@ class DashboardController extends Controller
 
         $weeklyOrders = collect(range(6, 0))->map(function (int $ago) {
             $day = now()->subDays($ago);
+
             return Order::whereDate('created_at', $day)->count();
         })->values();
 

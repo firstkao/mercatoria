@@ -11,7 +11,6 @@ use App\Models\Tag;
 use App\Services\Order\ShippingCalculatorService;
 use App\Services\Product\CatalogFilterService;
 use App\Services\Seo\SeoMetaService;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
@@ -65,9 +64,6 @@ class CatalogController extends Controller
         return $this->catalogView('Semua Produk', $products);
     }
 
-    /**
-     * @param  LengthAwarePaginator  $products
-     */
     private function renderCatalog(Request $request, Game $game, ?MerchCategory $category): View
     {
         $products = Product::query()

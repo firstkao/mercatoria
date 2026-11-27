@@ -35,6 +35,8 @@ class NotifyExpiringCoins extends Command
             CoinTransaction::TYPE_EARNED_REFERRAL_REFEREE,
             CoinTransaction::TYPE_EARNED_SHARE,
             CoinTransaction::TYPE_EARNED_BIRTHDAY,
+            CoinTransaction::TYPE_EARNED_CHECKIN,
+            CoinTransaction::TYPE_EARNED_CHECKIN_BONUS,
             // PRD 9.3: koin hasil refund & hadiah admin ikut diingatkan.
             CoinTransaction::TYPE_REFUND_RETURNED,
             CoinTransaction::TYPE_ADMIN_GIFT,

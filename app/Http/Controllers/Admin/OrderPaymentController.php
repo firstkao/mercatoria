@@ -11,6 +11,7 @@ use App\Models\Refund;
 use App\Notifications\PaymentRejectedNotification;
 use App\Services\Order\LatePenaltyService;
 use App\Services\Order\OrderStatusService;
+use App\Services\Seo\Ga4EventService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -47,7 +48,7 @@ class OrderPaymentController extends Controller
                 $this->statuses->changeStatus($order, 'pembayaran_diterima', 'admin', 'Bukti bayar diverifikasi');
 
                 // PRD 38: pembayaran terverifikasi = purchase (konversi utama).
-                app(\App\Services\Seo\Ga4EventService::class)->track('purchase', [
+                app(Ga4EventService::class)->track('purchase', [
                     'transaction_id' => $order->no_order,
                     'value' => (float) $order->tagihan_web,
                     'currency' => 'IDR',

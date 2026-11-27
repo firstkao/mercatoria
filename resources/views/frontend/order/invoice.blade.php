@@ -32,8 +32,8 @@
     <meta charset="utf-8">
     <title>Invoice {{ $order->no_order }}</title>
     <style>
-        /* Invoice — palet bahasa visual (putih, garis #e1e1e1, tanpa radius), aman untuk dompdf. */
-        body { font-family: 'Roboto', 'DejaVu Sans', sans-serif; font-size: 11px; color: #333; margin: 0; position: relative; }
+        /* Invoice — palet bahasa visual (putih, garis #ddd, tanpa radius), aman untuk dompdf. */
+        body { font-family: 'Roboto', 'DejaVu Sans', sans-serif; font-size: 11px; color: #555; margin: 0; position: relative; }
         .watermark {
             position: fixed; top: 45%; left: 15%; transform: rotate(-30deg);
             font-size: 64px; color: rgba(0, 0, 0, 0.06); font-weight: 700; letter-spacing: 8px;
@@ -44,22 +44,22 @@
         .meta { margin-top: 4px; color: #555; line-height: 1.5; }
         h1 { font-size: 14px; margin: 0 0 2px; color: {{ $accent }}; }
         .no { font-size: 13px; font-weight: 700; letter-spacing: 1px; color: #000; }
-        .badge { display: inline-block; font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 1px 5px; margin-left: 3px; border: 1px solid #c3c4c7; border-radius: 2px; background: #f6f7f7; color: #333; vertical-align: middle; }
+        .badge { display: inline-block; font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 1px 5px; margin-left: 3px; border: 1px solid #ddd; border-radius: 2px; background: #fbfbfb; color: #555; vertical-align: middle; }
         table.items { width: 100%; border-collapse: collapse; margin-top: 12px; background: #fff; }
         table.items th {
-            background: #fff; text-align: left; padding: 6px 8px; border: 1px solid #e1e1e1;
+            background: #fff; text-align: left; padding: 6px 8px; border: 1px solid #ddd;
             font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: {{ $accent }};
         }
-        table.items td { padding: 6px 8px; border: 1px solid #e1e1e1; color: #333; }
-        .var { color: #888; }
+        table.items td { padding: 6px 8px; border: 1px solid #ddd; color: #555; }
+        .var { color: #757575; }
         .totals { width: 45%; margin-left: auto; margin-top: 12px; }
-        .totals td { padding: 3px 6px; color: #333; }
+        .totals td { padding: 3px 6px; color: #555; }
         .totals td.r { text-align: right; }
         .totals .muted, .totals .muted td { color: #555; }
         .grand td { font-weight: 700; color: {{ $accent }}; border-top: 1px solid {{ $accent }}; }
         .note { margin-top: 12px; padding: 8px; background: #f7f7f7; color: #555; }
         .note strong { color: #000; }
-        .footer { margin-top: 24px; padding-top: 8px; border-top: 1px solid #e1e1e1; color: #888; font-size: 9px; }
+        .footer { margin-top: 24px; padding-top: 8px; border-top: 1px solid #ddd; color: #757575; font-size: 9px; }
     </style>
 </head>
 <body>

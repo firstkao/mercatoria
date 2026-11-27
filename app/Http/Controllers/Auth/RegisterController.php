@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\ActivityLog;
 use App\Models\User;
+use App\Services\Seo\Ga4EventService;
 use App\Services\User\UserNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -71,7 +72,7 @@ class RegisterController extends Controller
 
         // PRD 38: referral_signup bila daftar lewat kode referral (input/cookie).
         if ($referrer) {
-            app(\App\Services\Seo\Ga4EventService::class)->track('referral_signup', [
+            app(Ga4EventService::class)->track('referral_signup', [
                 'ref_code' => $referrer->referral_code,
             ]);
         }

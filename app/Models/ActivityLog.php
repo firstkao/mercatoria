@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Seo\Ga4EventService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -45,7 +46,7 @@ class ActivityLog extends Model
         ]);
 
         // PRD 38: mirror aktivitas ke event GA4 (queue session flash).
-        app(\App\Services\Seo\Ga4EventService::class)->trackFromActivity($log);
+        app(Ga4EventService::class)->trackFromActivity($log);
 
         return $log;
     }

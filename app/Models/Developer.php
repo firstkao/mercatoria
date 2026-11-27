@@ -8,6 +8,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
 
+/**
+ * @property string $name
+ * @property string $slug
+ * @property string|null $logo_path
+ * @property bool $is_active
+ */
 class Developer extends Model
 {
     use HasFactory;

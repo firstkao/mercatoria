@@ -6,6 +6,8 @@ use App\Models\Coin;
 use App\Models\CoinTransaction;
 use App\Models\Order;
 use App\Models\User;
+use App\Services\Seo\Ga4EventService;
+use Carbon\CarbonInterface;
 use Illuminate\Validation\ValidationException;
 
 class CoinWalletService
@@ -39,7 +41,7 @@ class CoinWalletService
         ]);
 
         // PRD 38: koin dipakai di checkout.
-        app(\App\Services\Seo\Ga4EventService::class)->track('coin_used', [
+        app(Ga4EventService::class)->track('coin_used', [
             'amount' => $amount,
             'no_order' => $order->no_order,
         ]);
@@ -61,7 +63,7 @@ class CoinWalletService
         ?Order $order,
         string $type,
         ?string $note = null,
-        ?\Carbon\CarbonInterface $expiredAt = null,
+        ?CarbonInterface $expiredAt = null,
     ): CoinTransaction {
         if ($amount <= 0) {
             throw new \InvalidArgumentException('Nominal koin harus positif.');
@@ -97,7 +99,7 @@ class CoinWalletService
         );
 
         // PRD 38: koin didapat (dari konteks web; cron dibuang otomatis di track()).
-        app(\App\Services\Seo\Ga4EventService::class)->track('coin_earned', [
+        app(Ga4EventService::class)->track('coin_earned', [
             'amount' => $amount,
             'type' => $type,
         ]);

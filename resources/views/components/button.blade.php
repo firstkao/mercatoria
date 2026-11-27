@@ -12,7 +12,7 @@
         'ghost' => 'border-transparent bg-transparent text-link hover:underline',
     ];
 
-    $classes = 'inline-flex items-center justify-center gap-2 rounded-md border px-4 py-2 '
+    $classes = 'inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2 '
         .'text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-accent '
         .'disabled:cursor-not-allowed disabled:opacity-50 '
         .($variants[$variant] ?? $variants['primary']);

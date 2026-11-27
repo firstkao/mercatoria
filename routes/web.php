@@ -39,6 +39,7 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\Frontend\CartController;
 use App\Http\Controllers\Frontend\CatalogController;
+use App\Http\Controllers\Frontend\CheckInController;
 use App\Http\Controllers\Frontend\CheckoutController;
 use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\OrderController;
@@ -412,6 +413,9 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::post('/profile/notifications/read-all', [ProfileController::class, 'readAllNotifications'])->name('profile.notifications.read-all');
 
     Route::post('/profile/tour-seen', [ProfileController::class, 'markTourSeen'])->name('profile.tour-seen');
+
+    // Absen harian: +1 koin/hari, bonus +3 di hari ke-7 cycle (bebas untuk semua state user).
+    Route::post('/checkin', [CheckInController::class, 'store'])->name('checkin.store');
 
     Route::post('/share/{product:slug}', [ShareController::class, 'store'])->name('share.store');
 });

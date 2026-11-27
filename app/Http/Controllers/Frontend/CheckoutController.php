@@ -11,6 +11,7 @@ use App\Models\PaymentMethod;
 use App\Models\UserVoucher;
 use App\Services\Cart\CheckoutService;
 use App\Services\Order\ShippingCalculatorService;
+use App\Services\Seo\Ga4EventService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,7 +28,7 @@ class CheckoutController extends Controller
     public function show(Request $request): View
     {
         // PRD 38: metode pembayaran dilihat di halaman checkout.
-        app(\App\Services\Seo\Ga4EventService::class)->track('payment_method_viewed');
+        app(Ga4EventService::class)->track('payment_method_viewed');
 
         $selectedIds = collect($request->query('items', []))->map(fn ($id) => (int) $id)->all();
 
@@ -156,7 +157,7 @@ class CheckoutController extends Controller
 
         // PRD 38: checkout dengan catatan pembeli.
         if (filled($order->customer_note)) {
-            app(\App\Services\Seo\Ga4EventService::class)->track('checkout_with_note', [
+            app(Ga4EventService::class)->track('checkout_with_note', [
                 'no_order' => $order->no_order,
             ]);
         }

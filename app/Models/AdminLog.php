@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Seo\Ga4EventService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -61,7 +62,7 @@ class AdminLog extends Model
         ]);
 
         // PRD 38: mirror aksi admin ke event GA4 (queue session flash).
-        app(\App\Services\Seo\Ga4EventService::class)->trackFromAdminLog($log);
+        app(Ga4EventService::class)->trackFromAdminLog($log);
 
         return $log;
     }

@@ -103,7 +103,7 @@
             </div>
 
             <div class="sr-pager">
-                {{ $results->links() }}
+                {{ $results->links("vendor.pagination.catalog-pager") }}
             </div>
         @endif
     </div>

@@ -5,6 +5,34 @@
 @section('content')
     @include('frontend.partials._account-style')
 
+    <style>
+        /* Absen Harian — scoped ke kartu ini (dipakai di /dashboard & modal-nya). */
+        .ci-desc { margin: 0 0 12px; font-size: 13px; color: #555; }
+        .ci-track { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+        .ci-day {
+            border: 1px solid #ddd; border-radius: 8px; background: #fbfbfb;
+            padding: 8px 4px; text-align: center; display: flex; flex-direction: column; gap: 2px;
+        }
+        .ci-day-n { font-size: 11px; color: #777; font-weight: 600; }
+        .ci-day-r { font-size: 12px; color: #999; }
+        .ci-day.is-on { border-color: #26222f; background: #26222f; }
+        .ci-day.is-on .ci-day-n { color: rgba(255, 255, 255, 0.7); }
+        .ci-day.is-on .ci-day-r { color: #fff; }
+        .ci-day.is-bonus:not(.is-on) { border-color: #D4A017; }
+        .ci-day.is-bonus.is-on { border-color: #D4A017; background: #D4A017; }
+        .ci-day.is-bonus.is-on .ci-day-r { color: #26222f; font-weight: 700; }
+        .ci-day.is-bonus.is-on .ci-day-n { color: rgba(38, 34, 47, 0.75); }
+        .ci-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+        .ci-streak { margin: 0; font-size: 13px; font-weight: 600; color: #26222f; }
+        .ci-done { font-size: 13px; color: #1A7A3C; font-weight: 600; }
+        .ci-flash { margin: 10px 0 0; font-size: 13px; color: #1A7A3C; font-weight: 600; }
+        .ci-modal-text { margin: 0 0 16px; font-size: 14px; color: #555; }
+        @media (max-width: 480px) {
+            .ci-day-n { font-size: 10px; }
+            .ci-day-r { font-size: 11px; }
+        }
+    </style>
+
     <div class="ac-box">
 
         <div class="ac-head">
@@ -88,6 +116,43 @@
 
         @include('frontend.partials._account-nav', ['active' => 'orders'])
 
+        @php $ci = $checkin; @endphp
+        <section class="ac-sec" id="ci-card">
+            <div class="ac-sec-h">
+                <h2>Absen Harian</h2>
+                <a href="{{ route('profile.coins') }}" class="ac-link">Lihat Koin</a>
+            </div>
+            <p class="ci-desc">Absen tiap hari dapat <b>+1 koin</b>. Beruntun sampai hari ke-7 dapat <b>bonus +3 koin</b>.</p>
+            <div class="ci-track" id="ci-track">
+                @for ($i = 1; $i <= 7; $i++)
+                    <div class="ci-day {{ $i <= $ci['day_in_cycle'] ? 'is-on' : '' }} {{ $i === 7 ? 'is-bonus' : '' }}">
+                        <span class="ci-day-n">H{{ $i }}</span>
+                        <span class="ci-day-r">+{{ $i === 7 ? '3' : '1' }}</span>
+                    </div>
+                @endfor
+            </div>
+            <div class="ci-foot">
+                <p class="ci-streak" id="ci-streak">
+                    @if ($ci['streak'] > 0)
+                        🔥 {{ $ci['streak'] }} hari beruntun
+                    @else
+                        Belum absen hari ini
+                    @endif
+                </p>
+                @if ($ci['checked_in_today'])
+                    <span class="ci-done">✓ Sudah absen hari ini</span>
+                @else
+                    <form method="POST" action="{{ route('checkin.store') }}" id="ci-form">
+                        @csrf
+                        <button type="submit" class="ac-btn is-sm" id="ci-btn">Absen Sekarang</button>
+                    </form>
+                @endif
+            </div>
+            @if (session('checkin_flash'))
+                <p class="ci-flash">{{ session('checkin_flash') }}</p>
+            @endif
+        </section>
+
         <section class="ac-sec">
             <div class="ac-sec-h">
                 <h2>Tagihan Menunggu ({{ $tagihan->count() }})</h2>
@@ -148,6 +213,50 @@
                 <div class="ac-empty-cta"><a href="/" class="ac-btn is-ghost is-sm">Mulai Belanja</a></div>
             @endforelse
         </section>
+
+        @if ($showCheckinModal)
+            <dialog id="ci-modal" class="ac-modal">
+                <div class="ac-modal-body">
+                    <h3 class="ac-modal-title">Absen Harian</h3>
+                    <p class="ci-modal-text">Absen sekarang dan dapat <b>+1 koin</b> hari ini. Beruntun 7 hari = <b>bonus +3 koin</b>.</p>
+                    <div class="ac-modal-actions">
+                        <button type="button" id="ci-modal-later" class="ac-btn is-ghost is-sm">Nanti Saja</button>
+                        <button type="button" id="ci-modal-go" class="ac-btn is-sm">Absen Sekarang (+1)</button>
+                    </div>
+                </div>
+            </dialog>
+            <script>
+                (function () {
+                    var modal = document.getElementById('ci-modal');
+                    var go = document.getElementById('ci-modal-go');
+                    var later = document.getElementById('ci-modal-later');
+                    if (!modal || typeof modal.showModal !== 'function') return;
+                    modal.showModal();
+
+                    later.addEventListener('click', function () { modal.close(); });
+
+                    go.addEventListener('click', function () {
+                        go.disabled = true;
+                        go.textContent = 'Mengabsen…';
+                        var fd = new FormData();
+                        fd.append('_token', '{{ csrf_token() }}');
+                        fetch('{{ route('checkin.store') }}', {
+                            method: 'POST',
+                            body: fd,
+                            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                            credentials: 'same-origin'
+                        })
+                            .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+                            .then(function () {
+                                go.textContent = 'Dapat koin! +1';
+                                // Kartu & slot streak di-render ulang server — reload ringan setelah feedback singkat.
+                                setTimeout(function () { location.reload(); }, 700);
+                            })
+                            .catch(function () { location.reload(); });
+                    });
+                })();
+            </script>
+        @endif
 
         @if (method_exists($user, 'shouldSeeTour') && $user->shouldSeeTour())
             <dialog id="tour-modal" class="ac-modal">

@@ -19,7 +19,10 @@ class LogSentNotification
         // Pesan yang di-suppress kill-switch sudah dicatat sebagai
         // 'suppressed_maintenance' — jangan dicatat ganda sebagai 'sent'.
         $to = (string) $event->notifiable->routeNotificationFor('mail');
-        $subject = (string) optional($event->notification->toMail($event->notifiable))->subject;
+        $mail = method_exists($event->notification, 'toMail')
+            ? $event->notification->toMail($event->notifiable)
+            : null;
+        $subject = (string) optional($mail)->subject;
 
         if (isset(SuppressCustomerEmailWhenPaused::$suppressed[SuppressCustomerEmailWhenPaused::signature($to, $subject)])) {
             return;
@@ -32,7 +35,7 @@ class LogSentNotification
 
         EmailLog::create([
             'recipient_email' => substr((string) $event->notifiable->routeNotificationFor('mail'), 0, 255),
-            'subject' => substr((string) optional($event->notification->toMail($event->notifiable))->subject, 0, 255),
+            'subject' => substr((string) optional($mail)->subject, 0, 255),
             'template_code' => substr((string) $templateCode, 0, 255),
             'status' => 'sent',
             'sent_at' => now(),

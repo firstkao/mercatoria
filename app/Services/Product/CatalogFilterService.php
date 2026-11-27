@@ -3,6 +3,7 @@
 namespace App\Services\Product;
 
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Services\Order\ShippingCalculatorService;
 use App\Services\Seo\Ga4EventService;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,6 +18,9 @@ class CatalogFilterService
 
     public function __construct(private ShippingCalculatorService $shipping) {}
 
+    /**
+     * @param  Builder<Product>  $query
+     */
     public function apply(Builder $query, Request $request): Builder
     {
         // PRD 38: filter/sort dipakai → event terkait (queue session, ikut redirect).
@@ -75,7 +79,7 @@ class CatalogFilterService
         if ($min !== null || $max !== null) {
             // Harga final dihitung di PHP (bobot, ongkir & diskon aktif), bukan kolom SQL.
             $ids = (clone $query)->with(['game.defaultStore', 'store', 'variants'])->get()
-                ->filter(function ($product) use ($min, $max) {
+                ->filter(function (Product $product) use ($min, $max) {
                     $price = $this->shipping->calculateItemShipping($product)['final_price_bersih'];
 
                     return ($min === null || $price >= $min) && ($max === null || $price <= $max);
@@ -87,6 +91,9 @@ class CatalogFilterService
         return $this->sort($query, $request->query('sort'));
     }
 
+    /**
+     * @param  Builder<Product>  $query
+     */
     public function sort(Builder $query, mixed $sort): Builder
     {
         if ($sort === 'termurah' || $sort === 'termahal') {
@@ -111,18 +118,21 @@ class CatalogFilterService
      * Pola sama dengan filter rentang harga: hitung final di PHP lalu urutkan
      * dengan FIELD().
      */
+    /**
+     * @param  Builder<Product>  $query
+     */
     private function sortByDisplayedPrice(Builder $query, bool $asc): Builder
     {
         $products = (clone $query)
             ->with(['game.defaultStore', 'store', 'variants'])
             ->get();
 
-        $prices = $products->mapWithKeys(function ($product) {
+        $prices = $products->mapWithKeys(function (Product $product) {
             $price = $this->shipping->calculateItemShipping($product)['final_price_bersih'];
 
             if ($product->isVariable() && $product->variants->isNotEmpty()) {
                 $price = $product->variants
-                    ->map(fn ($v) => $this->shipping->calculateItemShipping($product, $v)['final_price_bersih'])
+                    ->map(fn (ProductVariant $v) => $this->shipping->calculateItemShipping($product, $v)['final_price_bersih'])
                     ->min();
             }
 

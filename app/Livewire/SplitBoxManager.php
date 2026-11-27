@@ -55,12 +55,14 @@ class SplitBoxManager extends Component
         if (! $splitBox) {
             $this->statusMessage = 'Produk ini bukan split box.';
             $this->statusIsError = true;
+
             return;
         }
 
         if ($splitBox->slots->isEmpty()) {
             $this->statusMessage = 'Tambahkan slot terlebih dahulu.';
             $this->statusIsError = true;
+
             return;
         }
 
@@ -77,6 +79,7 @@ class SplitBoxManager extends Component
             if ($hasStock) {
                 $this->statusMessage = 'Masih ada kloter terbuka dengan stok tersedia.';
                 $this->statusIsError = true;
+
                 return;
             }
         }
@@ -130,6 +133,7 @@ class SplitBoxManager extends Component
         if (! in_array($batch->status, [SplitBoxBatch::STATUS_OPEN, SplitBoxBatch::STATUS_FULL], true)) {
             $this->statusMessage = 'Kloter ini sudah ditutup.';
             $this->statusIsError = true;
+
             return;
         }
 
@@ -154,7 +158,7 @@ class SplitBoxManager extends Component
 
     private function fillSlotForm(): void
     {
-        $slots = $this->product->splitBox?->slots ?? collect();
+        $slots = optional($this->product->splitBox)->slots ?? collect();
         $this->slotQtys = $slots->pluck('qty_per_box', 'id')->all();
     }
 

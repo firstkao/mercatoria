@@ -58,7 +58,7 @@ class LoginController extends Controller
 
         AuthLog::record(
             AuthLog::ACTION_LOGOUT,
-            (string) ($user?->email ?? ''),
+            (string) ($user->email ?? ''),
             $user?->id,
         );
 

@@ -73,6 +73,7 @@ class Spammer extends Model
      * Percobaan dari jaringan yang memakai identitas ini (P1 #17).
      * Nullable di sisi IP: baris lama tanpa penautan tetap sah.
      */
+    /** @return HasMany<SpammerIp, $this> */
     public function ips(): HasMany
     {
         return $this->hasMany(SpammerIp::class);

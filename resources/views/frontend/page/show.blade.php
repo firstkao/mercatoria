@@ -9,14 +9,14 @@
         body { background: #f7f7f7; }
 
         .cm, .cm *, .cm *::before, .cm *::after { box-sizing: border-box; }
-        .cm { font-family: 'Roboto', system-ui, sans-serif; color: #333; -webkit-font-smoothing: antialiased; }
+        .cm { font-family: 'Roboto', system-ui, sans-serif; color: #26222f; -webkit-font-smoothing: antialiased; }
         .cm a { text-decoration: none; }
 
         .cm-wrap { max-width: 720px; margin: 0 auto; }
         .cm-eyebrow { margin: 0; font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: #555; }
         .cm-title { margin: 8px 0 0; font-size: 28px; line-height: 34px; font-weight: 700; color: #26222f; }
-        .cm-hr { height: 0; margin: 24px 0 0; border: 0; border-top: 1px solid #e1e1e1; }
-        .cm-prose { margin-top: 24px; font-size: 15px; line-height: 26px; color: #333; }
+        .cm-hr { height: 0; margin: 24px 0 0; border: 0; border-top: 1px solid #ddd; }
+        .cm-prose { margin-top: 24px; font-size: 15px; line-height: 26px; color: #555; }
         .cm-prose p { margin: 0 0 1em; }
         .cm-prose p:last-child { margin-bottom: 0; }
         .cm-prose h2 { margin: 1.75em 0 0.6em; font-size: 20px; line-height: 28px; font-weight: 700; color: #000; }

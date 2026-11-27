@@ -8,6 +8,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/**
+ * @property int $order_id
+ * @property int|null $product_id
+ * @property int|null $variant_id
+ * @property string|null $bundle_group_id
+ * @property int $qty
+ * @property int $refunded_qty
+ * @property string|null $status
+ * @property int|null $split_box_slot_id
+ * @property int|null $split_box_batch_slot_id
+ */
 class OrderItem extends Model
 {
     use HasFactory;
@@ -56,6 +67,7 @@ class OrderItem extends Model
         return $this->belongsTo(ProductVariant::class, 'variant_id');
     }
 
+    /** @return BelongsTo<SplitBoxSlot, $this> */
     public function splitBoxSlot(): BelongsTo
     {
         return $this->belongsTo(SplitBoxSlot::class);

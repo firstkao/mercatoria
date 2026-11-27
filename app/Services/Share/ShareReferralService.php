@@ -6,8 +6,9 @@ use App\Models\CoinTransaction;
 use App\Models\Product;
 use App\Models\ShareClick;
 use App\Models\User;
-use App\Services\User\CoinWalletService;
 use App\Services\Seo\Ga4EventService;
+use App\Services\User\CoinWalletService;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Stevebauman\Location\Facades\Location;
@@ -75,7 +76,7 @@ class ShareReferralService
                     'ip_address' => $ip,
                     'country_code' => $country !== '' ? $country : null,
                 ]);
-            } catch (\Illuminate\Database\UniqueConstraintViolationException) {
+            } catch (UniqueConstraintViolationException) {
                 // IP sama datang bersamaan — koin cukup diberikan sekali.
                 return;
             }
@@ -103,7 +104,7 @@ class ShareReferralService
     private function countryOf(string $ip): string
     {
         try {
-            return strtoupper((string) (Location::get($ip)?->countryCode ?? ''));
+            return strtoupper((string) (optional(Location::get($ip))->countryCode ?? ''));
         } catch (\Throwable) {
             return '';
         }

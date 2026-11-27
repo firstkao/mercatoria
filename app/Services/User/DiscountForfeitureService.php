@@ -100,7 +100,7 @@ class DiscountForfeitureService
             'order_id' => $order->id,
             'type' => CoinTransaction::TYPE_FORFEIT_AT_CHECKOUT,
             'amount' => 0,
-            'balance_after' => $coin?->balance ?? 0,
+            'balance_after' => optional($coin)->balance ?? 0,
             'note' => "Koin {$order->coin_spent} dari order {$order->no_order} hangus permanen (PRD 9.3)",
         ]);
     }

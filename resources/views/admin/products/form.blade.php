@@ -14,7 +14,19 @@
     $weightRequired = (int) setting('default_weight_gram', 0) <= 0;
 @endphp
 
-<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
+<div id="pf-page" style="background:#F8F9FA; min-height:100vh; padding:24px;">
+
+    {{-- State interaktif yang tak bisa diekspresikan via inline style (hover/focus/file input). --}}
+    <style>
+        #pf-page [data-prod-tab]:hover:not(.is-on) { color:#111827; }
+        #pf-page button:focus-visible { outline:2px solid #4F46E5; outline-offset:2px; }
+        #pf-page button[type="submit"]:hover { filter:brightness(0.94); }
+        #pf-page ::placeholder { opacity:0.65; }
+        #pf-page .pf-val-x:hover { color:#9E2B25; }
+        /* File input tetap fokusable keyboard (sr-only), ring fokus tampil di label-nya. */
+        #pf-page .pf-up-input { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
+        #pf-page label:has(.pf-up-input:focus-visible) { outline:2px solid #4F46E5; outline-offset:2px; }
+    </style>
 
     @if ($errors->any())
         <div style="background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:14px;">
@@ -154,7 +166,6 @@
                                            placeholder="Nominal Diskon (RMB)"
                                            style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                     @error('discount_amount')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
-                                    <p style="margin:6px 0 0; font-size:11px; color:#9CA3AF;">Produk variable: isi nominal di tabel Variasi. Dikonversi ke Rupiah ({{ format_rp(rmb_rate()) }}/RMB).</p>
                                 </div>
                                 <div>
                                     <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Periode Diskon</label>
@@ -174,7 +185,6 @@
                                     </div>
                                     @error('discount_start')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
                                     @error('discount_end')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
-                                    <p style="margin:6px 0 0; font-size:11px; color:#9CA3AF;">Berlaku untuk produk ini dan semua variasinya.</p>
                                 </div>
                             </div>
                         </div>
@@ -219,7 +229,7 @@
                                                             @else
                                                                 <input type="hidden" name="attributes[{{ $i }}][values][{{ $j }}][modifier]" value="0">
                                                             @endif
-                                                            <button type="button" class="pf-val-x" data-remove-val style="border:none; background:none; color:#9CA3AF; cursor:pointer; font-size:16px;">&times;</button>
+                                                            <button type="button" class="pf-val-x" data-remove-val style="border:none; background:none; color:#6B7280; cursor:pointer; font-size:16px;">&times;</button>
                                                         </span>
                                                     @endforeach
                                                     <input type="text" class="pf-val-add" data-val-add placeholder="Tambah nilai, tekan Enter"
@@ -236,7 +246,7 @@
                                         style="background:#4F46E5; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
                                     Simpan Atribut
                                 </button>
-                                <span style="font-size:13px; color:#6B7280;">Atribut disimpan dulu, varian dibuat di tab Variasi.</span>
+                                <span style="font-size:13px; color:#6B7280;">Atribut disimpan dulu, varian dibuat di tab Varian.</span>
                             </div>
                         </div>
 
@@ -381,7 +391,7 @@
                                                             <label style="display:block; margin-top:4px; border:1px solid #E5E7EB; background:#fff; padding:3px 4px; border-radius:6px; font-size:10px; text-align:center; cursor:pointer;">
                                                                 <span data-up-label>{{ $variant->image_path ? 'Ganti' : 'Pilih' }}</span>
                                                                 <input type="file" name="variants[{{ $variant->id }}][image]" accept=".jpg,.jpeg,.png,.webp"
-                                                                       class="pf-up-input" data-up-input style="display:none;">
+                                                                       class="pf-up-input" data-up-input>
                                                             </label>
                                                             <p class="pf-up-name" data-up-name hidden style="margin:4px 0 0; font-size:10px; color:#4B5563; word-break:break-all;"></p>
                                                             <p class="pf-up-err" data-up-err hidden style="margin:4px 0 0; font-size:10px; color:#DC2626;"></p>
@@ -470,7 +480,7 @@
                             </div>
                             <label style="display:inline-flex; align-items:center; gap:6px; margin-top:10px; border:1px solid #E5E7EB; background:#fff; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">
                                 <span data-up-label>{{ $product->description_image_path ? 'Ganti Gambar' : 'Pilih Gambar' }}</span>
-                                <input type="file" name="description_image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input" data-up-input style="display:none;">
+                                <input type="file" name="description_image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input" data-up-input>
                             </label>
                             @if ($product->description_image_path)
                                 {{-- PRD 13.6: preview "Lihat Full" — modal full-height dengan scroll --}}
@@ -498,7 +508,7 @@
                             @endif
                             <p class="pf-up-name" data-up-name hidden style="margin:8px 0 0; font-size:12px; color:#4B5563;"></p>
                             <p class="pf-up-err" data-up-err hidden style="margin:6px 0 0; font-size:12px; color:#DC2626;"></p>
-                            <p style="margin:6px 0 0; font-size:12px; color:#9CA3AF;">JPG, PNG, atau WebP · maks. 2 MB (PRD 13.6)</p>
+                            <p style="margin:6px 0 0; font-size:12px; color:#6B7280;">JPG, PNG, atau WebP · maks 10 MB</p>
                             @if ($product->description_image_path)
                                 <label style="display:inline-flex; align-items:center; gap:6px; margin-top:10px; font-size:13px; color:#DC2626; cursor:pointer;">
                                     <input type="checkbox" name="remove_description_image" value="1" data-up-remove> Hapus gambar saat disimpan
@@ -526,7 +536,7 @@
                             <option value="hidden" @selected($currentStatus === 'hidden')>Sembunyikan</option>
                         </select>
                         @error('status')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
-                        <p style="margin:6px 0 0; font-size:12px; color:#9CA3AF;">Draf &amp; Sembunyikan tidak tampil di katalog.</p>
+                        <p style="margin:6px 0 0; font-size:12px; color:#6B7280;">Draf &amp; Sembunyikan tidak tampil di katalog.</p>
 
                         <div style="display:flex; flex-direction:column; gap:8px; margin-top:16px; padding-top:16px; border-top:1px solid #F3F4F6;">
                             <button type="submit"
@@ -619,11 +629,11 @@
                             </div>
                             <label style="display:block; margin-top:10px; border:1px solid #E5E7EB; background:#fff; padding:8px; border-radius:8px; font-size:13px; text-align:center; cursor:pointer;">
                                 <span data-up-label>{{ $product->image_path ? 'Ganti Foto' : 'Pilih Foto' }}</span>
-                                <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input" data-up-input style="display:none;">
+                                <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input" data-up-input>
                             </label>
                             <p class="pf-up-name" data-up-name hidden style="margin:8px 0 0; font-size:12px; color:#4B5563;"></p>
                             <p class="pf-up-err" data-up-err hidden style="margin:6px 0 0; font-size:12px; color:#DC2626;"></p>
-                            <p style="margin:6px 0 0; font-size:12px; color:#9CA3AF;">JPG, PNG, atau WebP · maks. 1 MB (PRD 13.6)</p>
+                            <p style="margin:6px 0 0; font-size:12px; color:#6B7280;">JPG, PNG, atau WebP · maks 6 MB</p>
                             @if ($product->image_path)
                                 <label style="display:inline-flex; align-items:center; gap:6px; margin-top:10px; font-size:13px; color:#DC2626; cursor:pointer;">
                                     <input type="checkbox" name="remove_image" value="1" data-up-remove> Hapus foto saat disimpan
@@ -654,6 +664,11 @@
 
         </div>
     </form>
+
+    @if ($product->exists && $product->is_split_box)
+        {{-- Backlog teknis #5 sisa: manajer slot & kloter (openBatch/saveSlot/setClosesAt/closeRefund) kini ter-mount — dulu komponennya ada tapi tidak pernah dirender di admin. --}}
+        <livewire:split-box-manager :product="$product" />
+    @endif
 
     @if ($product->exists)
         <form id="form-duplicate" method="POST" action="{{ route('office.products.duplicate', $product) }}" style="display:none">@csrf</form>
@@ -756,7 +771,7 @@
         return '<span class="pf-val" data-val style="display:inline-flex;align-items:center;gap:4px;border:1px solid #E5E7EB;border-radius:6px;padding:2px 6px;background:#F9FAFB;">'
             + '<input type="text" name="attributes[' + i + '][values][' + j + '][value]" style="border:none;background:transparent;font-size:13px;width:' + Math.max(60, text.length * 8) + 'px;">'
             + mod
-            + '<button type="button" class="pf-val-x" data-remove-val style="border:none;background:none;color:#9CA3AF;cursor:pointer;font-size:16px;">&times;</button></span>';
+            + '<button type="button" class="pf-val-x" data-remove-val style="border:none;background:none;color:#6B7280;cursor:pointer;font-size:16px;">&times;</button></span>';
     }
 
     function addValue(box, raw) {
@@ -990,8 +1005,8 @@
     syncSlug();
 
     var OK_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-    var MAX_BYTES_DEFAULT = 1024 * 1024;   // PRD 13.6: foto utama/varian 1 MB
-    var MAX_BYTES_DESC = 2 * 1024 * 1024;  // PRD 13.6: gambar deskripsi 2 MB
+    var MAX_BYTES_DEFAULT = 6 * 1024 * 1024;   // D6 (deviasi PRD 13.6): foto utama/varian 6 MB
+    var MAX_BYTES_DESC = 10 * 1024 * 1024;     // D6 (deviasi PRD 13.6): gambar deskripsi 10 MB
 
     document.querySelectorAll('[data-up]').forEach(function (box) {
         var input = box.querySelector('[data-up-input]');
@@ -1020,8 +1035,8 @@
             if (!file) { reset(); return; }
             if (OK_TYPES.indexOf(file.type) === -1) { input.value = ''; showError('Format harus JPG, PNG, atau WebP.'); return; }
             var maxBytes = (input.name === 'description_image') ? MAX_BYTES_DESC : MAX_BYTES_DEFAULT;
-            var maxLabel = (maxBytes === MAX_BYTES_DESC) ? '2 MB' : '1 MB';
-            if (file.size > maxBytes) { input.value = ''; showError('Ukuran file ' + fmtSize(file.size) + ' melebihi ' + maxLabel + '.'); return; }
+            var maxLabel = (maxBytes === MAX_BYTES_DESC) ? '10 MB' : '6 MB';
+            if (file.size > maxBytes) { input.value = ''; showError('Ukuran file ' + fmtSize(file.size) + ' melebihi batas ' + maxLabel + '. Perkecil dulu, lalu coba lagi.'); return; }
             if (objUrl) URL.revokeObjectURL(objUrl);
             objUrl = URL.createObjectURL(file);
             frame.innerHTML = '';

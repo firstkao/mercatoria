@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,29 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/**
+ * @property int $game_id
+ * @property int|null $developer_id
+ * @property int|null $store_id
+ * @property int|null $merch_category_id
+ * @property int|null $parent_id
+ * @property string $name
+ * @property string $sku
+ * @property string|null $slug
+ * @property float $price_rmb
+ * @property int|null $weight_gram
+ * @property string $type
+ * @property string|null $image_path
+ * @property string|null $description_image_path
+ * @property float|null $discount_amount Satuan RMB (D6 — dikonversi ke Rupiah saat snapshot order)
+ * @property Carbon|null $discount_start
+ * @property Carbon|null $discount_end
+ * @property string $availability
+ * @property string $status
+ * @property bool $is_active
+ * @property int $sold_count
+ * @property bool $is_split_box
+ */
 class Product extends Model
 {
     use HasFactory;
@@ -19,6 +43,7 @@ class Product extends Model
     public const TYPE_VARIABLE = 'variable';
 
     public const AVAIL_TERSEDIA = 'tersedia';
+
     public const AVAIL_KOSONG = 'kosong';
 
     public const STATUS_PUBLISHED = 'published';
@@ -118,61 +143,73 @@ class Product extends Model
     // RELATIONS
     // ──────────────────────────────────────
 
+    /** @return BelongsTo<Game, $this> */
     public function game(): BelongsTo
     {
         return $this->belongsTo(Game::class);
     }
 
+    /** @return BelongsTo<Developer, $this> */
     public function developer(): BelongsTo
     {
         return $this->belongsTo(Developer::class);
     }
 
+    /** @return BelongsTo<Store, $this> */
     public function store(): BelongsTo
     {
         return $this->belongsTo(Store::class);
     }
 
+    /** @return BelongsTo<MerchCategory, $this> */
     public function merchCategory(): BelongsTo
     {
         return $this->belongsTo(MerchCategory::class);
     }
 
+    /** @return BelongsToMany<Tag, $this> */
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class)->withTimestamps();
     }
 
+    /** @return HasMany<ProductVariant, $this> */
     public function variants(): HasMany
     {
         return $this->hasMany(ProductVariant::class)->orderBy('id', 'desc');
     }
 
+    /** @return HasMany<ProductAttribute, $this> */
     public function attributes(): HasMany
     {
         return $this->hasMany(ProductAttribute::class)->orderBy('position');
     }
 
+    /** @return HasOne<SplitBox, $this> */
     public function splitBox(): HasOne
     {
         return $this->hasOne(SplitBox::class);
     }
 
+    /** @return HasMany<OrderItem, $this> */
     public function orderItems(): HasMany
     {
         return $this->hasMany(OrderItem::class);
     }
 
+    /** @return BelongsToMany<Order, $this> */
     public function orders(): BelongsToMany
     {
         return $this->belongsToMany(Order::class, 'order_items');
     }
 
+    /** @return BelongsTo<Product, $this> */
     public function parent(): BelongsTo
     {
         return $this->belongsTo(Product::class, 'parent_id');
     }
 
+    /** @return HasMany<Product, $this> */
     public function children(): HasMany
     {
         return $this->hasMany(Product::class, 'parent_id');

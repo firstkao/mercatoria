@@ -29,7 +29,7 @@ class UserStateService
             return 'crush';
         }
 
-        return strtolower((string) ($user->customer?->current_state ?? 'mvp'));
+        return strtolower((string) (optional($user->customer)->current_state ?? 'mvp'));
     }
 
     /**

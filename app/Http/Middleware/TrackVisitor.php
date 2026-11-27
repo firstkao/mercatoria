@@ -65,7 +65,7 @@ class TrackVisitor
         return ! $request->hasCookie(self::TRACKED_COOKIE);
     }
 
-    private function source(Request $request): ?string
+    private function source(Request $request): string
     {
         if ($request->filled('utm_source')) {
             return substr((string) $request->query('utm_source'), 0, 100);

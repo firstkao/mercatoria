@@ -16,6 +16,7 @@ use App\Models\UserVoucher;
 use App\Services\Order\ShippingCalculatorService;
 use App\Services\Order\SnapshotImageService;
 use App\Services\Payment\RefundService;
+use App\Services\Seo\Ga4EventService;
 use App\Services\User\CoinWalletService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -69,8 +70,8 @@ class InjectOrderController extends Controller
                 ->groupBy('user_id')
                 ->map(fn ($rows) => $rows->map(fn (UserVoucher $uv) => [
                     'id' => $uv->id,
-                    'label' => ($uv->voucher?->name ?? 'Voucher').' — Rp '.number_format((float) ($uv->voucher?->nominal ?? 0), 0, ',', '.'),
-                    'nominal' => (float) ($uv->voucher?->nominal ?? 0),
+                    'label' => (optional($uv->voucher)->name ?? 'Voucher').' — Rp '.number_format((float) (optional($uv->voucher)->nominal ?? 0), 0, ',', '.'),
+                    'nominal' => (float) (optional($uv->voucher)->nominal ?? 0),
                 ])->values()->all()),
         ]);
     }
@@ -161,7 +162,7 @@ class InjectOrderController extends Controller
                     ]);
                 }
 
-                $voucherAmount = (float) ($userVoucher->voucher?->nominal ?? 0);
+                $voucherAmount = (float) (optional($userVoucher->voucher)->nominal ?? 0);
 
                 if ($voucherAmount > 0 && $subtotal < (float) ($userVoucher->voucher->min_belanja ?? 0)) {
                     throw ValidationException::withMessages([
@@ -263,7 +264,7 @@ class InjectOrderController extends Controller
                     'subtotal' => (float) $item['price'] * (int) $item['qty'],
                     'product_image_path' => $snapshotImages->copy($product->image_path, $order->no_order),
                     'variant_image_path' => $snapshotImages->copy($variant?->image_path, $order->no_order),
-                    'weight_gram' => $variant?->weight_gram ?? $product->weight_gram,
+                    'weight_gram' => optional($variant)->weight_gram ?? $product->weight_gram,
                     'store_name' => $product->effectiveStore()?->name,
                     'ongkir_lokal_cn_idr' => 0,
                     'ongkir_cn_btm_idr' => 0,
@@ -309,7 +310,7 @@ class InjectOrderController extends Controller
         ], 'Inject order lama '.$order->no_order);
 
         // PRD 38: admin event spesifik.
-        app(\App\Services\Seo\Ga4EventService::class)->track('inject_data_used', [
+        app(Ga4EventService::class)->track('inject_data_used', [
             'no_order' => $order->no_order,
         ]);
 

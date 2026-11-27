@@ -4,27 +4,26 @@ namespace App\Services\Cart;
 
 use App\Models\ActivityLog;
 use App\Models\Cart;
-use App\Notifications\OrderCreatedNotification;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderItemSnapshot;
 use App\Models\OrderStatus;
 use App\Models\OrderStatusLog;
 use App\Models\Payment;
-use App\Services\Seo\Ga4EventService;
 use App\Models\PaymentMethod;
 use App\Models\SplitBoxSlot;
 use App\Models\User;
 use App\Models\UserVoucher;
+use App\Notifications\OrderCreatedNotification;
 use App\Services\Admin\AdminNotificationService;
 use App\Services\Order\OrderStatusService;
 use App\Services\Order\ShippingCalculatorService;
 use App\Services\Order\SnapshotImageService;
+use App\Services\Seo\Ga4EventService;
 use App\Services\SplitBox\SplitBoxService;
 use App\Services\User\CoinWalletService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 class CheckoutService
@@ -68,7 +67,7 @@ class CheckoutService
 
             // Stok boolean: 'kosong' bisa berubah setelah item masuk keranjang.
             $soldOut = $carts->first(
-                fn (Cart $cart) => ($cart->variant?->availability ?? $cart->product?->availability) !== 'tersedia'
+                fn (Cart $cart) => (optional($cart->variant)->availability ?? optional($cart->product)->availability) !== 'tersedia'
             );
 
             if ($soldOut) {
@@ -192,7 +191,7 @@ class CheckoutService
                 $this->markVoucherUsed($userVoucher, $order);
 
                 // PRD 38: voucher dipakai di checkout.
-                app(\App\Services\Seo\Ga4EventService::class)->track('use_voucher', [
+                app(Ga4EventService::class)->track('use_voucher', [
                     'no_order' => $order->no_order,
                 ]);
             }
@@ -290,7 +289,7 @@ class CheckoutService
      */
     private function validateSplitBoxPairs($carts, $slotsByVariant): void
     {
-        $bundles = $carts->filter(fn (Cart $cart) => $cart->bundle_group_id)->groupBy('bundle_group_id');
+        $bundles = $carts->filter(fn (Cart $cart) => $cart->bundle_group_id !== null)->groupBy('bundle_group_id');
 
         $splitBoxService = app(SplitBoxService::class);
 

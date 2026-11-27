@@ -58,6 +58,7 @@ class SettingsController extends Controller
         'forever_delete_enabled',
         'footer_position',
         'ga4_measurement_id',
+        'ga4_api_secret',
         'heavy_watermark',
         'image_watermark_enabled',
         'image_watermark_opacity',
@@ -215,16 +216,6 @@ class SettingsController extends Controller
     /**
      * PRD 22.2/40.1: halaman pengaturan marketing.
      */
-    public function marketing(): View
-    {
-        return view('admin.marketing.index');
-    }
-
-    public function updateMarketing(Request $request): RedirectResponse
-    {
-        return redirect()->route('office.marketing.index')->with('status', 'Pengaturan marketing disimpan.');
-    }
-
     /**
      * [FIX] PRD 15.2: kirim email test ke admin — bypass kill-switch.
      * Dipanggil via fetch() dari blade settings (modal Kirim Email Test).
@@ -314,6 +305,7 @@ class SettingsController extends Controller
 
             // ── SEO ──
             ['key' => 'ga4_measurement_id',          'group' => 'seo',      'type' => 'string', 'value' => '',          'description' => 'Google Analytics 4 Measurement ID'],
+            ['key' => 'ga4_api_secret',              'group' => 'seo',      'type' => 'string', 'value' => '',          'description' => 'GA4 API Secret (Measurement Protocol event cron)'],
 
             // ── Promo bar atas (tampil di semua halaman user) ──
             ['key' => 'promo_text',                  'group' => 'display',  'type' => 'string', 'value' => 'Gunakan kode promo', 'description' => 'Teks promo bar (kosong = bar disembunyikan)'],
@@ -542,34 +534,5 @@ class SettingsController extends Controller
     private function guessDescription(string $key): string
     {
         return ucwords(str_replace('_', ' ', $key));
-    }
-
-    /**
-     * Simpan single setting — dengan parameter group.
-     */
-    private function saveSetting(Request $request, string $key, string $value, string $group = 'marketing'): void
-    {
-        $setting = Setting::firstOrCreate(['key' => $key], [
-            'value' => $value,
-            'type' => 'string',
-            'group' => $group,
-            'description' => $this->guessDescription($key),
-        ]);
-
-        $old = $setting->value;
-
-        if ($setting->wasRecentlyCreated) {
-            AdminLog::record($request->user(), 'create', 'Setting', $setting->id, null, ['value' => $value], "Buat setting {$key}");
-        } else {
-            $setting->update(['value' => $value]);
-
-            if ((string) $old !== $value) {
-                AdminLog::record($request->user(), 'update', 'Setting', $setting->id,
-                    ['value' => $old], ['value' => $value],
-                    "Ubah setting {$key}");
-            }
-        }
-
-        Cache::forget('app_settings_all');
     }
 }

@@ -16,7 +16,7 @@ class UploadError
         $limit = ini_get('upload_max_filesize') ?: '?';
 
         return match ($file->getError()) {
-            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => "file too large — melebihi batas server upload_max_filesize ({$limit}); aplikasi maks 6 MB. Kompres/perkecil file lalu coba lagi.",
+            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => "file too large — melebihi batas server upload_max_filesize ({$limit}); aplikasi maks 10 MB. Kompres/perkecil file lalu coba lagi.",
             UPLOAD_ERR_PARTIAL => 'upload terputus — file terkirim sebagian. Coba upload ulang.',
             UPLOAD_ERR_NO_TMP_DIR => 'konfigurasi server — folder temporary upload (upload_tmp_dir) tidak ditemukan.',
             UPLOAD_ERR_CANT_WRITE => 'permission denied — server gagal menulis file temporary. Cek izin folder temporary.',

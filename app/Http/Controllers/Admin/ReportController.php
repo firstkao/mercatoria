@@ -54,15 +54,15 @@ class ReportController extends Controller
         $chartData = $this->getChartData($from, $to);
 
         return view('admin.reports.index', [
-            'totalDp'         => $totalDp,
+            'totalDp' => $totalDp,
             'totalSettlement' => $totalSettlement,
-            'totalPenjualan'  => $totalPenjualan,
-            'outstanding'     => $outstanding,
-            'hangus'          => $hangus,
-            'dendaDiterima'   => $dendaDiterima,
-            'from'            => $from->toDateString(),
-            'to'              => $to->toDateString(),
-            'chartData'       => $chartData,
+            'totalPenjualan' => $totalPenjualan,
+            'outstanding' => $outstanding,
+            'hangus' => $hangus,
+            'dendaDiterima' => $dendaDiterima,
+            'from' => $from->toDateString(),
+            'to' => $to->toDateString(),
+            'chartData' => $chartData,
         ]);
     }
 
@@ -72,7 +72,7 @@ class ReportController extends Controller
     public function export(Request $request): StreamedResponse
     {
         $from = $request->filled('from') ? Carbon::parse($request->from)->startOfDay() : null;
-        $to   = $request->filled('to')   ? Carbon::parse($request->to)->endOfDay()   : null;
+        $to = $request->filled('to') ? Carbon::parse($request->to)->endOfDay() : null;
 
         return response()->streamDownload(function () use ($from, $to) {
             $out = fopen('php://output', 'w');
@@ -115,7 +115,7 @@ class ReportController extends Controller
                 'pembayaran_gagal',
                 'hangus',
                 'hangus_permanen',
-                'dana_dikembalikan'
+                'dana_dikembalikan',
             ])
             ->groupByRaw('DATE(created_at)')
             ->selectRaw('DATE(created_at) as date, SUM(total) as revenue')
@@ -127,7 +127,7 @@ class ReportController extends Controller
             $date = $from->copy()->addDays($i)->toDateString();
 
             return [
-                'date'    => $date,
+                'date' => $date,
                 'revenue' => (float) ($rows[$date] ?? 0),
             ];
         });
@@ -154,7 +154,7 @@ class ReportController extends Controller
                 $date = Carbon::today()->subDays($ago)->toDateString();
 
                 return [
-                    'date'    => $date,
+                    'date' => $date,
                     'revenue' => (float) ($rows[$date] ?? 0),
                 ];
             })

@@ -11,6 +11,7 @@ use App\Models\UserGift;
 use App\Models\UserVoucher;
 use App\Models\Voucher;
 use App\Notifications\UserGiftNotification;
+use App\Services\Seo\Ga4EventService;
 use App\Services\User\CoinWalletService;
 use App\Services\User\UserNotificationService;
 use Illuminate\Database\Eloquent\Builder;
@@ -95,7 +96,7 @@ class CustomerRankController extends Controller
             AdminLog::record($request->user(), 'gift', 'User', $user->id, null, $gift->only(['type', 'coin_amount', 'voucher_id', 'note']), 'Kirim gift '.$data['type']);
 
             // PRD 38: admin event spesifik.
-            app(\App\Services\Seo\Ga4EventService::class)->track('admin_send_gift', [
+            app(Ga4EventService::class)->track('admin_send_gift', [
                 'type' => $data['type'],
             ]);
 
@@ -113,6 +114,9 @@ class CustomerRankController extends Controller
         return in_array($request->query('sort'), self::SORTS, true) ? $request->query('sort') : 'total_belanja';
     }
 
+    /**
+     * @return Builder<User>
+     */
     private function query(Request $request): Builder
     {
         $excluded = "'".implode("','", self::NON_SALES_STATUSES)."'";

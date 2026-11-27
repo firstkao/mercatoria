@@ -20,12 +20,12 @@
         .pc-card, .pc-card *, .pc-card *::before, .pc-card *::after { box-sizing: border-box; }
         .pc-card {
             display: flex; flex-direction: column; height: 100%; overflow: hidden;
-            background: #fff; border: 1px solid #e1e1e1; border-radius: 0;
-            font-family: 'Roboto', system-ui, sans-serif; color: #333;
+            background: #fff; border: 1px solid #ddd; border-radius: 0;
+            font-family: 'Roboto', system-ui, sans-serif; color: #555;
             text-decoration: none; -webkit-font-smoothing: antialiased;
             transition: border-color .15s;
         }
-        .pc-card:hover { border-color: #000; }
+        .pc-card:hover { border-color: #26222f; }
 
         .pc-img { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: #fff; }
         .pc-img > img {
@@ -35,7 +35,7 @@
         .pc-card:hover .pc-img > img { transform: scale(1.03); }
         .pc-noimg {
             display: flex; width: 100%; height: 100%; align-items: center; justify-content: center;
-            font-size: 11px; line-height: 16px; letter-spacing: .15em; text-transform: uppercase; color: #aaa;
+            font-size: 11px; line-height: 16px; letter-spacing: .15em; text-transform: uppercase; color: #757575;
         }
 
         .pc-tags { position: absolute; top: 0; left: 0; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
@@ -45,8 +45,8 @@
             background: #9E2B25;
             clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
         }
-        .pc-flag.is-presale { background: #0C6FA6; }
-        .pc-flag.is-new { background: #0277BD; }
+        .pc-flag.is-presale { background: #0277BD; }
+        .pc-flag.is-new { background: #0C6FA6; }
         .pc-flag.is-limited { background: #9E2B25; }
         .pc-flag-more {
             height: 18px; padding: 0 8px; line-height: 18px;
@@ -58,26 +58,26 @@
         .pc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; }
         .pc-game {
             margin: 0; font-size: 11px; line-height: 16px; font-weight: 500;
-            letter-spacing: .12em; text-transform: uppercase; color: #888;
+            letter-spacing: .12em; text-transform: uppercase; color: #757575;
         }
         .pc-dev {
-            display: inline-block; padding: 1px 6px; border: 1px solid #e1e1e1; background: #fff;
+            display: inline-block; padding: 1px 6px; border: 1px solid #ddd; background: #fff;
             font-size: 9px; line-height: 14px; font-weight: 700; letter-spacing: .04em;
-            text-transform: uppercase; color: #888;
+            text-transform: uppercase; color: #757575;
         }
 
         .pc-name {
-            margin: 0; font-size: 14px; line-height: 21px; font-weight: 500; color: #000;
+            margin: 0; font-size: 14px; line-height: 21px; font-weight: 500; color: #26222f;
         }
 
         .pc-variant {
             display: inline-block; width: fit-content; padding: 2px 8px;
-            border: 1px solid #e1e1e1; background: #fff;
+            border: 1px solid #ddd; background: #fff;
             font-size: 11px; line-height: 16px; color: #0C6FA6;
         }
 
         .pc-price { margin-top: auto; padding-top: 6px; }
-        .pc-was { font-size: 12px; line-height: 18px; color: rgba(0, 0, 0, .4); text-decoration: line-through; }
+        .pc-was { font-size: 12px; line-height: 18px; color: #757575; text-decoration: line-through; }
         .pc-now { font-size: 14px; line-height: 21px; font-weight: 500; color: #0C6FA6; }
     </style>
 @endonce

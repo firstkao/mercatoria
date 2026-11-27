@@ -16,12 +16,12 @@
         @endif
 
         @if ($paymentMethod)
-            <div class="pay-card" style="border:1px solid #d0d0d0;background:#f4f9ff;">
-                <h2 style="font-size:15px;font-weight:700;color:#26222f;margin:0 0 10px;">Bayar ke {{ $paymentMethod->name }}</h2>
+            <div class="pay-card is-method">
+                <h2>Bayar ke {{ $paymentMethod->name }}</h2>
                 @if ($paymentMethod->type === 'bank_transfer')
-                    <p class="pay-meta" style="font-size:16px;line-height:26px;color:#333">
+                    <p class="pay-meta is-bank">
                         Bank: <strong>{{ $paymentMethod->bank_name }}</strong><br>
-                        No. Rekening: <strong style="font-size:20px;letter-spacing:1px;color:#0c6fa6;">{{ $paymentMethod->account_number }}</strong><br>
+                        No. Rekening: <strong class="is-acc">{{ $paymentMethod->account_number }}</strong><br>
                         Atas nama: <strong>{{ $paymentMethod->account_name }}</strong>
                     </p>
                 @else
@@ -29,7 +29,7 @@
                         <img src="{{ \Illuminate\Support\Facades\Storage::url($paymentMethod->qr_image_path) }}" alt="QR" class="pay-qr" style="width:220px;height:220px;">
                     @endif
                     @if ($paymentMethod->instructions)
-                        <p class="pay-meta" style="font-size:14px;line-height:22px;color:#555;margin-top:10px">{{ $paymentMethod->instructions }}</p>
+                        <p class="pay-meta" style="margin-top:10px">{{ $paymentMethod->instructions }}</p>
                     @endif
                 @endif
             </div>
@@ -47,21 +47,21 @@
           onsubmit="window.mtGa4 && mtGa4('add_payment_info', { no_order: @js($order->no_order) });">
         @csrf
 
-        <label style="display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:15px;padding:11px 16px;border:1px dashed #0c6fa6;color:#0c6fa6;width:100%;margin:0 0 6px;background:#fff;border-radius:4px;" id="file-label">
+        <label id="file-label">
             <i class="bi bi-cloud-arrow-up"></i> 
             <span id="file-text">Pilih File Bukti</span>
             <input type="file" name="proof" accept=".jpg,.jpeg,.png" required style="display:none;" id="proof-input">
         </label>
 
-        <p id="file-name" style="margin:0 0 10px;text-align:center;font-size:13px;color:#0c6fa6;font-weight:500;display:none;"></p>
-        <p style="margin:0 0 10px;text-align:center;font-size:12px;color:#555;">Format JPG/PNG, maksimal 1 MB.</p>
+        <p id="file-name" style="display:none;"></p>
+        <p class="pay-hint" style="margin:0 0 10px;text-align:center;">Format JPG/PNG, maksimal 1 MB.</p>
         @error('proof')
             <p class="au-err" style="margin:0 0 8px;">{{ $message }}</p>
         @enderror
 
-        <button type="submit" id="pay-submit" class="pay-submit" style="width:100%;font-size:16px;font-weight:700;padding:12px;background:#111;color:#fff;border:none;border-radius:4px;margin:0;display:block;cursor:pointer;">
+        <x-button type="submit" id="pay-submit" class="pay-submit">
     <span class="pay-spinner" aria-hidden="true"></span><span id="pay-submit-text">UNGGAH BUKTI TRANSFER</span>
-</button>
+</x-button>
     </form>
 </div>
 

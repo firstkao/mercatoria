@@ -105,7 +105,7 @@
     .ac-neg { color: #9E2B25; font-weight: 500; }
 
     /* Badge */
-    .ac-badge { display: inline-block; padding: 3px 10px; border: 1px solid #e1e1e1; background: #f7f6f7; font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #555; white-space: nowrap; }
+    .ac-badge { display: inline-block; padding: 3px 10px; border: 1px solid #ddd; background: #fbfbfb; font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #555; white-space: nowrap; }
     .ac-badge.is-ok { background: #167A3D; border-color: #167A3D; color: #fff; }
     .ac-badge.is-bad { background: #9E2B25; border-color: #9E2B25; color: #fff; }
     .ac-badge.is-wait { background: #FFF3E0; border-color: #FFF3E0; color: #725426; }
@@ -148,10 +148,7 @@
 
     /* Paginasi */
     .ac-pager { margin-top: 24px; }
-    .cgp-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
-    .cgp-b { display: flex; align-items: center; justify-content: center; min-width: 41px; height: 41px; padding: 0 6px; border: 1px solid #ddd; background: #fff; font-size: 16px; line-height: 1; color: #26222f; transition: border-color .15s; }
-    a.cgp-b:hover { border-color: #26222f; }
-    .cgp-b.is-on { background: #26222f; border-color: #26222f; color: #fff; }
+    {{-- .cgp-* pindah ke app.css (dipakai lintas halaman: katalog & search) --}}
 
     @media (max-width: 900px) { .ac-stats, .ac-stats.is-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ac-grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 767px) {

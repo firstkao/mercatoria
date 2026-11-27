@@ -187,7 +187,7 @@
                                     <input type="number" name="qty" id="qty" value="1" min="1" max="999">
                                     <button type="button" data-qty="1" aria-label="Tambah">+</button>
                                 </div>
-                                <button type="submit" class="pp-add" id="pp-add-btn">Tambah ke Keranjang</button>
+                                <x-button type="submit" class="pp-add" id="pp-add-btn">Tambah ke Keranjang</x-button>
                             </div>
                             <div class="pp-tnc">
                                 <i class="bi bi-info-circle-fill"></i>

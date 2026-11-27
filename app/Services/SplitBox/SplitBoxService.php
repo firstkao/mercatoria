@@ -2,8 +2,8 @@
 
 namespace App\Services\SplitBox;
 
-use App\Models\Cart;
 use App\Models\AdminNotification;
+use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderItemSplitAllocation;
@@ -61,7 +61,7 @@ class SplitBoxService
 
         return (int) $variant->attributeValues()
             ->where('modifier', '>', 0)
-            ->max('modifier') ?? 0;
+            ->max('modifier');
     }
 
     public function assertOrderPairsValid(Order $order): void
@@ -250,6 +250,8 @@ class SplitBoxService
      * sisa kebutuhan lanjut ke kloter berikutnya. Return list
      * [SplitBoxBatchSlot, qtyTerisi] sesuai urutan batch_no, atau null bila
      * total stok lintas semua kloter terbuka kurang.
+     *
+     * @return list<array{0: SplitBoxBatchSlot, 1: int}>|null
      */
     private function allocateFifo(int $slotId, int $qty, array $reserved = []): ?array
     {
@@ -322,6 +324,7 @@ class SplitBoxService
         foreach ($candidateItems as $item) {
             if ($remaining >= $item->qty) {
                 $remaining -= $item->qty;
+
                 continue;
             }
 

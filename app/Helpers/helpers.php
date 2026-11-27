@@ -75,7 +75,7 @@ if (! function_exists('clean_html')) {
         if ($profile === 'default') {
             try {
                 return (string) Purifier::clean($html);
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 report($e);
 
                 return e($html);
@@ -96,7 +96,7 @@ if (! function_exists('clean_html')) {
 
         try {
             $body = (string) Purifier::clean((string) $body, $profile);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             report($e);
             $body = e((string) $body);
         }

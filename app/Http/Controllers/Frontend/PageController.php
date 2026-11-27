@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Page;
+use App\Services\Seo\Ga4EventService;
 use App\Services\Seo\SeoMetaService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -21,7 +22,7 @@ class PageController extends Controller
 
         // PRD 38: klik panduan Cara Belanja.
         if ($slug === 'cara-belanja') {
-            app(\App\Services\Seo\Ga4EventService::class)->track('click_cara_belanja_guide', [
+            app(Ga4EventService::class)->track('click_cara_belanja_guide', [
                 'url_path' => '/cara-belanja',
             ]);
         }

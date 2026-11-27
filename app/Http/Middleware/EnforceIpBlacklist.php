@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\SpammerIp;
+use App\Services\Seo\Ga4EventService;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -48,7 +49,7 @@ class EnforceIpBlacklist
             }
 
             // PRD 38: akses terblokir ban IP.
-            app(\App\Services\Seo\Ga4EventService::class)->track('bot_crawler_blocked', [
+            app(Ga4EventService::class)->track('bot_crawler_blocked', [
                 'reason' => 'ip_banned',
             ]);
 
