@@ -80,6 +80,28 @@ class ProductVariant extends Model
     }
 
     /**
+     * Label varian berdasarkan atribut yang di-assign, mis. "Karakter: Phainon"
+     * atau "Ukuran: 3 • Warna: Putih" (urut sesuai posisi atribut & value).
+     * Null kalau varian tidak punya attribute values — pemanggil fallback ke name.
+     */
+    public function attributeLabel(): ?string
+    {
+        $values = $this->attributeValues
+            ->sortBy(fn (ProductAttributeValue $v) => [$v->attribute?->position ?? PHP_INT_MAX, $v->position])
+            ->values();
+
+        if ($values->isEmpty()) {
+            return null;
+        }
+
+        return $values
+            ->map(fn (ProductAttributeValue $v) => $v->attribute?->name
+                ? $v->attribute->name.': '.$v->value
+                : $v->value)
+            ->implode(' • ');
+    }
+
+    /**
      * Harga RMB efektif. Produk variable: harga murni dari varian (tanpa fallback ke General).
      */
     public function effectivePriceRmb(): float

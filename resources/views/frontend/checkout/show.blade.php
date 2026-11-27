@@ -119,7 +119,7 @@
             <td>
                 <p class="ck-item-name">{{ $item->product->name }}</p>
                 @if ($item->variant)
-                    <p class="ck-item-var">Varian: {{ $item->variant->name }}</p>
+                    <p class="ck-item-var">{{ $item->variant->attributeLabel() ?? 'Varian: '.$item->variant->name }}</p>
                 @endif
             </td>
             <td>{{ format_rp($lines[$index]['final_price_bersih']) }}</td>

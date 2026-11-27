@@ -37,7 +37,7 @@ class CheckoutController extends Controller
             ->pluck('bundle_group_id');
 
         // PRD 49.9: item satu bundle dicentang bersama.
-        $items = Cart::with(['product.game.defaultStore', 'product.store', 'variant'])
+        $items = Cart::with(['product.game.defaultStore', 'product.store', 'variant.attributeValues.attribute'])
             ->where('user_id', $request->user()->id)
             ->where(fn ($q) => $q->whereIn('id', $selectedIds)->orWhereIn('bundle_group_id', $bundleIds))
             ->get();
@@ -64,7 +64,7 @@ class CheckoutController extends Controller
      */
     public function summary(CheckoutRequest $request): JsonResponse
     {
-        $items = Cart::with(['product.game.defaultStore', 'product.store', 'variant'])
+        $items = Cart::with(['product.game.defaultStore', 'product.store', 'variant.attributeValues.attribute'])
             ->where('user_id', $request->user()->id)
             ->whereIn('id', $request->input('cart_item_ids'))
             ->get();
@@ -112,7 +112,7 @@ class CheckoutController extends Controller
 
         $code = strtoupper(trim($data['code']));
 
-        $items = Cart::with(['product.game.defaultStore', 'product.store', 'variant'])
+        $items = Cart::with(['product.game.defaultStore', 'product.store', 'variant.attributeValues.attribute'])
             ->where('user_id', $request->user()->id)
             ->whereIn('id', $data['cart_item_ids'] ?? [])
             ->get();

@@ -78,7 +78,7 @@
                                     <td>
                                         <a href="{{ $url }}" class="cart-name">{{ $item->product->name }}</a>
                                         @if ($item->variant)
-                                            <p class="cart-variant">Varian: {{ $item->variant->name }}</p>
+                                            <p class="cart-variant">{{ $item->variant->attributeLabel() ?? 'Varian: '.$item->variant->name }}</p>
                                         @endif
                                         @if ($item->bundle_group_id)
                                             <p class="cart-bundle">Paket Split Box</p>

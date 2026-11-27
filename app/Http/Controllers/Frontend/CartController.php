@@ -24,7 +24,7 @@ class CartController extends Controller
 
     public function index(Request $request): View
     {
-        $items = Cart::with(['product.game.defaultStore', 'product.store', 'variant'])
+        $items = Cart::with(['product.game.defaultStore', 'product.store', 'variant.attributeValues.attribute'])
             ->where('user_id', $request->user()->id)
             ->latest()
             ->get()
