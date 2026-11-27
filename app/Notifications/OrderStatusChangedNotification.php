@@ -10,6 +10,9 @@ use Illuminate\Notifications\Notification;
 
 class OrderStatusChangedNotification extends Notification
 {
+    /** Kode template email (konsistensi email_logs.template_code). */
+    public string $emailTemplateCode = 'order_status_changed';
+
     use Queueable;
 
     public function __construct(

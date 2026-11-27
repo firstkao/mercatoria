@@ -2,6 +2,7 @@
 
 namespace App\Services\Cart;
 
+use App\Models\ActivityLog;
 use App\Models\Cart;
 use App\Notifications\OrderCreatedNotification;
 use App\Models\Order;

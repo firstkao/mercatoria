@@ -15,6 +15,9 @@ class VerifyEmailNotification extends BaseVerifyEmail
 {
     use Queueable;
 
+    /** Kode template email (konsistensi email_logs.template_code). */
+    public string $emailTemplateCode = 'verify_email';
+
     /**
      * Build the mail representation of the notification (PRD 7.4).
      *

@@ -9,6 +9,9 @@ use Illuminate\Notifications\Notification;
 
 class UserGiftNotification extends Notification
 {
+    /** Kode template email (konsistensi email_logs.template_code). */
+    public string $emailTemplateCode = 'user_gift_notification';
+
     use Queueable;
 
     public function via(object $notifiable): array

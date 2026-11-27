@@ -25,10 +25,15 @@ class LogSentNotification
             return;
         }
 
+        // Konsisten dengan jalur suppressed: template_code = kode template.
+        // Kelas Notification yang memakai EmailTemplateService::override()
+        // mendeklarasikan properti $emailTemplateCode; lainnya nama kelas.
+        $templateCode = $event->notification->emailTemplateCode ?? class_basename($event->notification);
+
         EmailLog::create([
             'recipient_email' => substr((string) $event->notifiable->routeNotificationFor('mail'), 0, 255),
             'subject' => substr((string) optional($event->notification->toMail($event->notifiable))->subject, 0, 255),
-            'template_code' => class_basename($event->notification),
+            'template_code' => substr((string) $templateCode, 0, 255),
             'status' => 'sent',
             'sent_at' => now(),
         ]);

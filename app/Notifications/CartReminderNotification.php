@@ -9,6 +9,9 @@ use Illuminate\Notifications\Notification;
 
 class CartReminderNotification extends Notification
 {
+    /** Kode template email (konsistensi email_logs.template_code). */
+    public string $emailTemplateCode = 'cart_reminder';
+
     use Queueable;
 
     public function __construct(public int $itemCount) {}

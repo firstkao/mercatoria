@@ -11,6 +11,9 @@ use Illuminate\Notifications\Notification;
 
 class PaymentProofAdminNotification extends Notification
 {
+    /** Kode template email (konsistensi email_logs.template_code). */
+    public string $emailTemplateCode = 'admin_payment_notification';
+
     use Queueable;
 
     public function __construct(

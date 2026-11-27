@@ -349,6 +349,8 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
     Route::get('/reports/export', [AdminReportController::class, 'export'])->name('reports.export');
 
     // ── Split Box ──
+    Route::get('/split-boxes/{split_box}/batches', [AdminSplitBoxBatchController::class, 'batches'])
+        ->name('split-boxes.batches');
     Route::post('/split-box-batches/{split_box_batch}/close-refund', [AdminSplitBoxBatchController::class, 'closeRefund'])
         ->name('split-box-batches.close-refund');
 

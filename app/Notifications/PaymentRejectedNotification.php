@@ -10,6 +10,9 @@ use Illuminate\Notifications\Notification;
 
 class PaymentRejectedNotification extends Notification
 {
+    /** Kode template email (konsistensi email_logs.template_code). */
+    public string $emailTemplateCode = 'payment_rejected';
+
     use Queueable;
 
     public function __construct(

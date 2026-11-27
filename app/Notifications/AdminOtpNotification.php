@@ -9,6 +9,9 @@ use Illuminate\Notifications\Notification;
 
 class AdminOtpNotification extends Notification
 {
+    /** Kode template email (konsistensi email_logs.template_code). */
+    public string $emailTemplateCode = 'admin_otp';
+
     use Queueable;
 
     public function __construct(public string $code) {}
