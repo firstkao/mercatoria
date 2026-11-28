@@ -249,15 +249,7 @@
                     <p class="ord-empty">Belum ada bukti pembayaran. Order lama diinjeksi tanpa bukti bayar.</p>
                 </x-admin.card>
 
-                {{-- 5. CATATAN PESANAN (Admin + Customer) --}}
-                <x-admin.card title="Catatan Pesanan">
-                    <h3 class="ord-col-title">Catatan Admin</h3>
-                    <textarea name="admin_note" id="inject-admin-note" rows="3" maxlength="2000"
-                              placeholder="Catatan internal admin (tidak dikirim ke pembeli)..."
-                              class="ord-inp"></textarea>
-                </x-admin.card>
-
-                {{-- 6. CATAT PELUNASAN & DENDA --}}
+                {{-- 5. CATAT PELUNASAN & DENDA --}}
                 <x-admin.card title="Catat Pelunasan & Denda">
                     <h3 class="ord-col-title">Pelunasan</h3>
                     <p class="ord-empty">Pelunasan dicatat dari halaman detail order.</p>

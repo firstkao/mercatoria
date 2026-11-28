@@ -4,6 +4,18 @@
 import Quill from 'quill';
 import 'quill/dist/quill.snow.css';
 
+// Blok Q&A/FAQ: heading h4 ber-class faq-q — jawaban = node berikutnya.
+// Dirender sebagai accordion <details> di halaman publik (faq_to_details).
+const Header = Quill.import('formats/header');
+class FaqQuestion extends Header {
+    static blotName = 'faq-q';
+    static tagName = 'h4';
+    static className = 'faq-q';
+}
+Quill.register(FaqQuestion);
+
+const QA_ICON = '<svg viewBox="0 0 18 18" width="18" height="18"><path d="M2 3.5C2 2.7 2.7 2 3.5 2h8c.8 0 1.5.7 1.5 1.5v6c0 .8-.7 1.5-1.5 1.5H6l-3 3v-3H3.5C2.7 11 2 10.3 2 9.5v-6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M11.5 16.5h3c.8 0 1.5-.7 1.5-1.5V7.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+
 const container = document.getElementById('editor');
 
 if (container) {
@@ -24,9 +36,10 @@ if (container) {
                     [{ list: 'ordered' }, { list: 'bullet' }],
                     ['blockquote'],
                     ['link', 'image'],
+                    ['qa'],
                     ['clean'],
                 ],
-                handlers: { image: () => pickImage() },
+                handlers: { image: () => pickImage(), qa: () => insertQa() },
             },
         },
     });
@@ -171,6 +184,25 @@ if (container) {
 
         ok.disabled = false;
         ok.textContent = original;
+    }
+
+    // ── Blok Q&A: sisip pertanyaan + jawaban di posisi kursor. ──
+    const QA_QUESTION = 'Pertanyaan baru?';
+
+    function insertQa() {
+        const range = quill.getSelection(true);
+        const index = range ? range.index : quill.getLength();
+        const html = `<h4 class="faq-q">${QA_QUESTION}</h4><p>Tulis jawabannya di sini…</p>`;
+
+        quill.clipboard.dangerouslyPasteHTML(index, html, 'user');
+        quill.setSelection({ index, length: QA_QUESTION.length });
+    }
+
+    const qaButton = container.parentElement?.querySelector('.ql-toolbar .ql-qa');
+    if (qaButton) {
+        qaButton.innerHTML = QA_ICON;
+        qaButton.setAttribute('title', 'Tambah blok Q&A (accordion di halaman)');
+        qaButton.setAttribute('aria-label', 'Tambah blok Q&A (accordion di halaman)');
     }
 
     // Preview — konten + CSS editor, tanpa toolbar.

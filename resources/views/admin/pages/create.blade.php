@@ -13,6 +13,9 @@
     .ql-editor h3 { font-size: 1.1rem; font-weight: 600; margin: 0.75em 0; }
     .ql-editor blockquote { border-left: 3px solid #ddd; padding-left: 1em; color: #757575; margin: 1em 0; }
     .ql-editor pre { background: #F9FAFB; border-radius: 6px; padding: 12px; font-size: 13px; }
+    /* Blok Q&A: pertanyaan tampil sebagai chip supaya jelas bloknya, bukan teks biasa. */
+    .ql-editor h4.faq-q { display: flex; align-items: center; gap: 8px; margin: 1.25em 0 0.5em; padding: 8px 12px; border: 1px solid #C7D2FE; border-radius: 8px; background: #EEF2FF; font-size: 14px; font-weight: 600; color: #312E81; }
+    .ql-editor h4.faq-q::before { content: ''; flex: 0 0 auto; width: 18px; height: 18px; background-color: #4F46E5; -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M2 3.5C2 2.7 2.7 2 3.5 2h8c.8 0 1.5.7 1.5 1.5v6c0 .8-.7 1.5-1.5 1.5H6l-3 3v-3H3.5C2.7 11 2 10.3 2 9.5v-6z' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round'/><path d='M11.5 16.5h3c.8 0 1.5-.7 1.5-1.5V7.5' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'/></svg>") center / contain no-repeat; mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M2 3.5C2 2.7 2.7 2 3.5 2h8c.8 0 1.5.7 1.5 1.5v6c0 .8-.7 1.5-1.5 1.5H6l-3 3v-3H3.5C2.7 11 2 10.3 2 9.5v-6z' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round'/><path d='M11.5 16.5h3c.8 0 1.5-.7 1.5-1.5V7.5' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'/></svg>") center / contain no-repeat; }
 </style>
 
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">

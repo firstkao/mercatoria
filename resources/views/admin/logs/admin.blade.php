@@ -54,7 +54,7 @@
         'default_store_id' => 'Store Default',
         'payment_method_id' => 'Metode Bayar', 'no_order' => 'No. Order',
         'total' => 'Total', 'status' => 'Status',
-        'customer_note' => 'Catatan Pembeli', 'admin_note' => 'Catatan Admin',
+        'customer_note' => 'Catatan Pembeli',
         'ongkir' => 'Ongkir', 'discount' => 'Diskon',
         'coin_used' => 'Koin Dipakai', 'voucher_code' => 'Kode Voucher',
         'spammer_id' => 'Spammer', 'ip_address' => 'IP',

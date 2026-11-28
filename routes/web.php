@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\NotificationController as AdminNotificationContro
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\OrderPaymentController;
 use App\Http\Controllers\Admin\OrderStatusController;
+use App\Http\Controllers\Admin\PageAssetController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PaymentMethodController as AdminPaymentMethodController;
@@ -240,7 +241,6 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
     Route::patch('/orders/{order:no_order}/status', [OrderStatusController::class, 'update'])->name('orders.status');
     Route::patch('/orders/{order:no_order}/date', [AdminOrderController::class, 'updateDate'])->name('orders.date');
     Route::post('/orders/{order:no_order}/pull-address', [AdminOrderController::class, 'pullAddress'])->name('orders.pull-address');
-    Route::post('/orders/{order:no_order}/admin-note', [AdminOrderController::class, 'adminNote'])->name('orders.admin-note');
     Route::delete('/orders/{order:no_order}', [AdminOrderController::class, 'destroy'])->name('orders.destroy');
     Route::post('/orders/{order:no_order}/settlements', [AdminOrderController::class, 'storeSettlement'])->name('orders.settlements');
     Route::post('/orders/{order:no_order}/unlock-penalty', [AdminOrderController::class, 'unlockPenalty'])->name('orders.unlock-penalty');
@@ -316,6 +316,9 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
     Route::get('/pages/{page}/edit', [AdminPageController::class, 'edit'])->name('pages.edit');
     Route::put('/pages/{page}', [AdminPageController::class, 'update'])->name('pages.update');
     Route::delete('/pages/{page}', [AdminPageController::class, 'destroy'])->name('pages.destroy');
+
+    // Gambar untuk editor halaman CMS (Quill) — tanpa base64, disimpan di pages/.
+    Route::post('/pages/assets', [PageAssetController::class, 'upload'])->name('pages.assets');
 
     // ── Preorder Builder ──
     Route::get('/preorder', [AdminPreorderPageController::class, 'index'])->name('preorder.index');

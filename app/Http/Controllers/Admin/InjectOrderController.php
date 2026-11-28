@@ -95,7 +95,6 @@ class InjectOrderController extends Controller
             // PRD 48.2: tanggal order historis (boleh kosong → waktu sekarang).
             'tanggal_order' => ['nullable', 'date', 'before_or_equal:now'],
             'customer_note' => ['nullable', 'string', 'max:'.setting('customer_note_max_chars', 500)],
-            'admin_note' => ['nullable', 'string', 'max:2000'],
             'shipping_address' => ['nullable', 'string', 'max:500'],
             'shipping_phone' => ['nullable', 'string', 'max:30'],
             'shipping_province' => ['nullable', 'string', 'max:100'],
@@ -197,7 +196,6 @@ class InjectOrderController extends Controller
                 'fee_qris' => 0,
                 'tagihan_web' => $total,
                 'customer_note' => $data['customer_note'] ?? null,
-                'admin_note' => $data['admin_note'] ?? null,
                 'shipping_address' => $data['shipping_address'] ?? null,
                 'shipping_phone' => $data['shipping_phone'] ?? null,
                 'shipping_province' => $data['shipping_province'] ?? null,

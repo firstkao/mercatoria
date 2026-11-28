@@ -52,14 +52,17 @@
 
     {{-- HEADER --}}
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; gap:12px; flex-wrap:wrap;">
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">{{ $order->no_order }}</h1>
-            <span style="display:inline-flex; align-items:center; border-radius:9999px; padding:2px 9px; font-size:11px; font-weight:600; background:{{ $bdg['bg'] }}; color:{{ $bdg['fg'] }};">
-                {{ order_status_label($order->status) }}
-            </span>
-            @if ($order->invoice_number)
-                <span class="ord-mono" style="font-size:11px; color:#757575;">{{ $order->invoice_number }}</span>
-            @endif
+        <div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">{{ $order->no_order }}</h1>
+                <span style="display:inline-flex; align-items:center; border-radius:9999px; padding:2px 9px; font-size:11px; font-weight:600; background:{{ $bdg['bg'] }}; color:{{ $bdg['fg'] }};">
+                    {{ order_status_label($order->status) }}
+                </span>
+                @if ($order->invoice_number)
+                    <span class="ord-mono" style="font-size:11px; color:#757575;">{{ $order->invoice_number }}</span>
+                @endif
+            </div>
+            <p style="margin:4px 0 0; font-size:14px; color:#757575;">Detail pesanan, pembayaran &amp; status</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <a href="{{ route('orders.invoice', $order->no_order) }}" target="_blank" class="ord-btn ord-btn-secondary">Invoice PDF</a>
@@ -81,7 +84,7 @@
                             <label class="ord-label" for="order-tanggal">Tanggal Order</label>
                             <form method="POST" action="{{ route('office.orders.date', $order->no_order) }}" style="display:flex; gap:6px;">
                                 @csrf @method('PATCH')
-                                <input type="datetime-local" name="tanggal_order" id="order-tanggal" class="ord-inp"
+                                <input type="datetime-local" name="tanggal_order" id="order-tanggal" class="ord-inp" style="flex:1; min-width:0;"
                                        value="{{ $order->created_at->format('Y-m-d\TH:i') }}" required>
                                 <button type="submit" class="ord-btn ord-btn-secondary ord-btn-sm">Simpan</button>
                             </form>
@@ -353,7 +356,7 @@
                         <tbody>
                             @forelse ($order->payments as $payment)
                                 <tr>
-                                    <td class="ord-td" style="color:#555;">{{ $payment->type }}</td>
+                                    <td class="ord-td" style="color:#555;">{{ ucfirst($payment->type) }}</td>
                                     <td class="ord-td ord-td-num" style="color:#26222f;">{{ format_rp($payment->amount) }}</td>
                                     <td class="ord-td">
                                         @if ($payment->proof_path ?? $payment->file_path ?? null)
@@ -460,17 +463,6 @@
                 @else
                     <p class="ord-empty">Belum ada bukti pembayaran diunggah.</p>
                 @endif
-            </x-admin.card>
-
-            {{-- 5. CATATAN PESANAN --}}
-            <x-admin.card title="Catatan Pesanan">
-                <h3 class="ord-col-title">Catatan Admin</h3>
-                <form method="POST" action="{{ route('office.orders.admin-note', $order->no_order) }}">
-                    @csrf
-                    <textarea name="admin_note" rows="3" maxlength="2000" class="ord-inp"
-                              placeholder="Catatan internal admin (tidak dikirim ke pembeli)...">{{ old('admin_note', $order->admin_note) }}</textarea>
-                    <button type="submit" class="ord-btn ord-btn-primary ord-btn-block" style="margin-top:8px;">Simpan Catatan</button>
-                </form>
             </x-admin.card>
 
             {{-- 6. CATAT PELUNASAN & DENDA --}}

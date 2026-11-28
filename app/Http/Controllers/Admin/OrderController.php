@@ -192,24 +192,6 @@ class OrderController extends Controller
     }
 
     /**
-     * Catatan internal admin — tidak dikirim ke pembeli.
-     */
-    public function adminNote(Request $request, Order $order): RedirectResponse
-    {
-        $data = $request->validate([
-            'admin_note' => ['nullable', 'string', 'max:2000'],
-        ]);
-
-        [$old, $new] = AdminLog::diff($order, ['admin_note'], $data);
-
-        $order->update(['admin_note' => $data['admin_note'] ?? null]);
-
-        AdminLog::record($request->user(), 'admin_note', 'Order', $order->id, $old, $new, 'Ubah catatan admin');
-
-        return redirect()->route('office.orders.show', $order)->with('status', 'Catatan admin disimpan.');
-    }
-
-    /**
      * Hapus pesanan permanen. Item, pembayaran, refund & log ikut terhapus (cascade FK).
      */
     public function destroy(Request $request, Order $order): RedirectResponse

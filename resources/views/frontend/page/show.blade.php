@@ -28,12 +28,23 @@
         .cm-prose a { color: #0C6FA6; }
         .cm-prose a:hover { text-decoration: underline; }
         .cm-prose strong { color: #000; font-weight: 700; }
+
+        .cm-prose blockquote { margin: 0 0 1em; padding: 10px 16px; border-left: 3px solid #ddd; color: #555; }
+
+        .faq-item { margin: 0 0 10px; border: 1px solid #ddd; border-radius: 8px; background: #fff; }
+        .faq-item:last-child { margin-bottom: 0; }
+        .faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; font-size: 15px; font-weight: 600; color: #000; cursor: pointer; }
+        .faq-item summary::-webkit-details-marker { display: none; }
+        .faq-item summary::after { content: ''; flex: 0 0 auto; width: 8px; height: 8px; border-right: 2px solid #555; border-bottom: 2px solid #555; transform: rotate(45deg); transition: transform .2s ease; }
+        .faq-item[open] summary::after { transform: rotate(-135deg); }
+        .faq-item .faq-a { padding: 2px 16px 14px; }
+        .faq-item .faq-a p:last-child { margin-bottom: 0; }
     </style>
 
     <article class="cm cm-wrap">
         <p class="cm-eyebrow">Halaman</p>
         <h1 class="cm-title">{{ $page->title }}</h1>
         <div class="cm-hr"></div>
-        <div class="cm-prose">{!! $page->content !!}</div>
+        <div class="cm-prose">{!! faq_to_details($page->content) !!}</div>
     </article>
 @endsection

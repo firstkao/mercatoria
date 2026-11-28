@@ -279,3 +279,85 @@ if (! function_exists('generate_order_number')) {
         return 'MER-'.str_pad((string) $number, 4, '0', STR_PAD_LEFT);
     }
 }
+
+if (! function_exists('faq_to_details')) {
+    /**
+     * Ubah blok Q&A dari editor halaman CMS menjadi accordion <details>.
+     *
+     * Format tersimpan: <h4 class="faq-q">Pertanyaan</h4> diikuti node jawaban
+     * sampai faq-q berikutnya atau akhir konten. Konten di luar blok Q&A tidak
+     * disentuh — halaman tanpa blok Q&A lolos tanpa proses DOM.
+     */
+    function faq_to_details(?string $html): string
+    {
+        $html = (string) $html;
+
+        if ($html === '' || ! str_contains($html, 'faq-q')) {
+            return $html;
+        }
+
+        libxml_use_internal_errors(true);
+        $doc = new DOMDocument();
+        $doc->loadHTML('<?xml encoding="utf-8" ?><div id="faq-wrap">'.$html.'</div>');
+        libxml_clear_errors();
+
+        $wrap = $doc->getElementById('faq-wrap');
+        if (! $wrap) {
+            return $html;
+        }
+
+        $details = null;
+        $answer = null;
+        $changed = false;
+
+        foreach (iterator_to_array($wrap->childNodes) as $node) {
+            $isQuestion = $node instanceof DOMElement
+                && $node->tagName === 'h4'
+                && str_contains(' '.$node->getAttribute('class').' ', ' faq-q ');
+
+            if ($isQuestion) {
+                if ($details instanceof DOMElement) {
+                    $wrap->insertBefore($details, $node);
+                }
+
+                $details = $doc->createElement('details');
+                $details->setAttribute('class', 'faq-item');
+
+                $summary = $doc->createElement('summary');
+                foreach (iterator_to_array($node->childNodes) as $child) {
+                    $summary->appendChild($child->cloneNode(true));
+                }
+                $details->appendChild($summary);
+
+                $answer = $doc->createElement('div');
+                $answer->setAttribute('class', 'faq-a');
+                $details->appendChild($answer);
+
+                $wrap->removeChild($node);
+                $changed = true;
+
+                continue;
+            }
+
+            if ($details instanceof DOMElement && $answer instanceof DOMElement) {
+                $answer->appendChild($node->cloneNode(true));
+                $wrap->removeChild($node);
+            }
+        }
+
+        if ($details instanceof DOMElement) {
+            $wrap->appendChild($details);
+        }
+
+        if (! $changed) {
+            return $html;
+        }
+
+        $inner = '';
+        foreach ($wrap->childNodes as $node) {
+            $inner .= $doc->saveHTML($node);
+        }
+
+        return $inner;
+    }
+}

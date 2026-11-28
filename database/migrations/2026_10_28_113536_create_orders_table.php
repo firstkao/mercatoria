@@ -30,7 +30,6 @@ return new class extends Migration
             $table->decimal('estimasi_co_marketplace', 14, 2)->nullable();
             $table->decimal('fee_co_marketplace', 14, 2)->nullable();
             $table->text('customer_note')->nullable();
-            $table->text('admin_note')->nullable();
             $table->string('cancel_reason', 32)->nullable();
             $table->text('shipping_address')->nullable();
             $table->string('shipping_phone', 30)->nullable();
