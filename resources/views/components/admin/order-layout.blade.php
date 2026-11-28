@@ -2,7 +2,9 @@
 <style>
     .ord-layout {
         display: grid;
-        grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+        /* Kolom kiri (form) makan sisa lebar; kartu aksi kanan cukup 300-360px —
+           proporsional dengan isi kartunya (keputusan pemilik 29 Nov). */
+        grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
         gap: 24px;
         align-items: start;
     }
