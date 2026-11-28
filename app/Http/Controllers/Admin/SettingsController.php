@@ -367,7 +367,7 @@ class SettingsController extends Controller
             // ── penalty (tambahan ensureDefaultSettings — paritas dengan SettingsSeeder) ──
             ['key' => 'late_penalty_per_day', 'group' => 'penalty', 'type' => 'int', 'value' => '1000', 'description' => 'Denda keterlambatan CO per hari (flat, IDR).'],
             ['key' => 'late_penalty_pay_hours', 'group' => 'penalty', 'type' => 'int', 'value' => '24', 'description' => 'Batas bayar denda setelah Buka Kunci (jam).'],
-            ['key' => 'late_penalty_max_days', 'group' => 'penalty', 'type' => 'int', 'value' => '0', 'description' => 'Batas hari denda; 0 = nonaktif (Hangus Permanen manual).'],
+            ['key' => 'late_penalty_max_days', 'group' => 'penalty', 'type' => 'int', 'value' => '30', 'description' => 'Batas hari denda sebelum Hangus Permanen otomatis (barang dilelang, tidak bisa direfund). 0 = nonaktif.'],
             ['key' => 'late_penalty_pickup_days', 'group' => 'penalty', 'type' => 'int', 'value' => '7', 'description' => 'Timer CO setelah denda lunas (hari).'],
 
             // ── email (tambahan ensureDefaultSettings — paritas dengan SettingsSeeder) ──

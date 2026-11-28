@@ -21,6 +21,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -261,6 +262,12 @@ class ProfileController extends Controller
     /**
      * Klaim voucher publik (Shopee-style) — buat user_voucher aktif dengan masa
      * berlaku dari valid_days template.
+     *
+     * Guard idempotensi serentak: cek exists dilakukan SETELAH lockForUpdate
+     * row user, jadi dobel-klik/klik ganda tab yang masuk bareng tetap
+     * menghasilkan satu user_voucher (tabel user_vouchers tidak punya unique
+     * (user_id, voucher_id) karena admin boleh meng-issue voucher yang sama
+     * lebih dari sekali lewat gift).
      */
     public function claimVoucher(Request $request, Voucher $voucher): RedirectResponse
     {
@@ -270,16 +277,26 @@ class ProfileController extends Controller
             return back()->with('error', 'Voucher tidak tersedia untuk diklaim.');
         }
 
-        if (UserVoucher::where('user_id', $user->id)->where('voucher_id', $voucher->id)->exists()) {
+        $claimed = DB::transaction(function () use ($user, $voucher): bool {
+            User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+
+            if (UserVoucher::query()->where('user_id', $user->id)->where('voucher_id', $voucher->id)->exists()) {
+                return false;
+            }
+
+            UserVoucher::create([
+                'user_id' => $user->id,
+                'voucher_id' => $voucher->id,
+                'status' => UserVoucher::STATUS_ACTIVE,
+                'expires_at' => $voucher->valid_days ? now()->addDays($voucher->valid_days) : null,
+            ]);
+
+            return true;
+        });
+
+        if (! $claimed) {
             return back()->with('error', 'Voucher ini sudah kamu klaim.');
         }
-
-        UserVoucher::create([
-            'user_id' => $user->id,
-            'voucher_id' => $voucher->id,
-            'status' => UserVoucher::STATUS_ACTIVE,
-            'expires_at' => $voucher->valid_days ? now()->addDays($voucher->valid_days) : null,
-        ]);
 
         return back()->with('status', 'Voucher '.$voucher->code.' berhasil diklaim.');
     }

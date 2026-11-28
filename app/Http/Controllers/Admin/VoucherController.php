@@ -77,8 +77,18 @@ class VoucherController extends Controller
         return redirect()->route('office.vouchers.index')->with('status', 'Voucher diterbitkan ke user.');
     }
 
+    /**
+     * Cabut voucher dari user — hanya untuk voucher yang BELUM dipakai di order
+     * (keputusan pemilik 28 Nov: ala "restrict" WooCommerce; voucher yang sudah
+     * dipakai tidak punya apa-apa untuk dicabut, dan barisnya harus tetap ada
+     * supaya refund FP bisa mengembalikannya + riwayat tidak hilang).
+     */
     public function revoke(Request $request, UserVoucher $userVoucher): RedirectResponse
     {
+        if ($userVoucher->order_id !== null) {
+            return back()->with('error', 'Voucher ini sudah dipakai di order dan tidak bisa dicabut.');
+        }
+
         AdminLog::record($request->user(), 'delete', 'UserVoucher', $userVoucher->id, $userVoucher->only(['user_id', 'voucher_id', 'status']), null, 'Cabut user_voucher');
         $userVoucher->delete();
 
