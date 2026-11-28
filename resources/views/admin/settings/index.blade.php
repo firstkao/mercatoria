@@ -102,12 +102,16 @@
                                             <option value="1" @selected($setting->value === '1')>Aktif</option>
                                             <option value="0" @selected($setting->value === '0')>Nonaktif</option>
                                         </select>
+                                    @elseif ($setting->type === 'text')
+                                        {{-- Teks multi-baris (mis. baris robots.txt tambahan). --}}
+                                        <textarea name="settings[{{ $setting->key }}]" id="setting-{{ $setting->key }}" rows="4"
+                                                  style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box; font-family:var(--font-mono, 'Roboto Mono', monospace); resize:vertical;">{{ $setting->value }}</textarea>
                                     @else
                                         <input type="text" name="settings[{{ $setting->key }}]" id="setting-{{ $setting->key }}"
                                                value="{{ $setting->value }}"
                                                style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                                     @endif
-                                    @error('settings.'.$setting->key)<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                                    @error('settings.'.$setting->key)<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                                 </div>
                             </div>
                         @endforeach
@@ -134,13 +138,13 @@
                     @if ($rateLastChange)
                         <p style="margin:4px 0 0; font-size:12px; color:#757575;">Kurs terakhir diubah: {{ $rateLastChange->created_at->format('d M Y H:i') }} oleh {{ $rateLastChange->admin?->name ?? '—' }}</p>
                     @endif
-                    @error('settings.rate_rmb_idr')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                    @error('settings.rate_rmb_idr')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;" for="setting-profit_percent">Profit (%) *</label>
                     <input type="text" name="settings[profit_percent]" id="setting-profit_percent" value="{{ $sv('profit_percent') }}"
                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
-                    @error('settings.profit_percent')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                    @error('settings.profit_percent')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                 </div>
             </div>
 
@@ -222,7 +226,7 @@
                         <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;" for="setting-{{ $key }}">{{ $label }}</label>
                         <input type="number" min="1" required name="settings[{{ $key }}]" id="setting-{{ $key }}" value="{{ $val }}"
                                style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
-                        @error('settings.'.$key)<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                        @error('settings.'.$key)<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                     </div>
                 @endforeach
             </div>
@@ -244,14 +248,14 @@
                         <p style="margin:4px 0 0; font-size:13px; color:#757575;">Global Kill-Switch</p>
                     </div>
                     <label style="display:flex; align-items:center; gap:12px; cursor:pointer;">
-                        <input type="checkbox" name="settings[pause_customer_emails]" value="1" id="kill-switch" {{ $emailPaused ? 'checked' : '' }} style="accent-color:#DC2626; width:18px; height:18px;">
-                        <span id="kill-label-text" style="font-size:14px; font-weight:600; color:{{ $emailPaused ? '#DC2626' : '#167A3D' }};">
+                        <input type="checkbox" name="settings[pause_customer_emails]" value="1" id="kill-switch" {{ $emailPaused ? 'checked' : '' }} style="accent-color:#9E2B25; width:18px; height:18px;">
+                        <span id="kill-label-text" style="font-size:14px; font-weight:600; color:{{ $emailPaused ? '#9E2B25' : '#167A3D' }};">
                             {{ $emailPaused ? 'AKTIF — Email Dihentikan' : 'NONAKTIF — Normal' }}
                         </span>
                     </label>
                 </div>
-                <div id="kill-warning" style="{{ $emailPaused ? '' : 'display:none;' }} margin-top:16px; background:#FEF2F2; border:1px solid #FECACA; border-radius:8px; padding:16px;">
-                    <p style="margin:0; font-size:14px; font-weight:600; color:#DC2626;">Status: Pengiriman Email ke Customer Dihentikan</p>
+                <div id="kill-warning" style="{{ $emailPaused ? '' : 'display:none;' }} margin-top:16px; background:#FFF5F5; border:1px solid #F3C4C4; border-radius:8px; padding:16px;">
+                    <p style="margin:0; font-size:14px; font-weight:600; color:#9E2B25;">Status: Pengiriman Email ke Customer Dihentikan</p>
                     <ul style="margin:12px 0 0; padding-left:20px; font-size:13px; color:#757575;">
                         <li>Sistem web, transaksi, & notifikasi tetap jalan normal.</li>
                         <li>Semua email ke customer TIDAK dikirim.</li>
@@ -307,7 +311,7 @@
                             <div>
                                 <input type="number" min="1" required name="settings[{{ $key }}]" id="setting-{{ $key }}" value="{{ $val }}"
                                        style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
-                                @error('settings.'.$key)<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                                @error('settings.'.$key)<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                             </div>
                         </div>
                     @endforeach
@@ -403,7 +407,7 @@
                                     <input type="number" min="1" required name="settings[{{ $key }}]" id="setting-{{ $key }}" value="{{ $val }}"
                                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                                 @endif
-                                @error('settings.'.$key)<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                                @error('settings.'.$key)<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                             </div>
                         </div>
                     @endforeach
@@ -422,7 +426,7 @@
                         <option value="0" @selected($turnstileVal === '0')>Nonaktif</option>
                     </select>
                 </div>
-                @error('settings.turnstile_required')<p style="margin:8px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                @error('settings.turnstile_required')<p style="margin:8px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
             </div>
 
             <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
@@ -441,7 +445,7 @@
         <p style="margin:0 0 20px; font-size:14px; color:#757575;">Yakin ingin menghentikan sementara pengiriman email ke seluruh customer?</p>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
             <button type="button" id="modal-kill-cancel" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:500; cursor:pointer;">Batal</button>
-            <button type="button" id="modal-kill-confirm" style="background:#DC2626; color:#fff; border:none; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:600; cursor:pointer;">Ya, Hentikan</button>
+            <button type="button" id="modal-kill-confirm" style="background:#9E2B25; color:#fff; border:none; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:600; cursor:pointer;">Ya, Hentikan</button>
         </div>
     </div>
 </div>
@@ -452,7 +456,7 @@
         <p style="margin:0 0 20px; font-size:14px; color:#757575;">Email test akan dikirim ke alamat admin yang terdaftar.</p>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
             <button type="button" id="modal-test-cancel" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:500; cursor:pointer;">Batal</button>
-            <button type="button" id="modal-test-confirm" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:600; cursor:pointer;">Kirim Sekarang</button>
+            <button type="button" id="modal-test-confirm" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">Kirim Sekarang</button>
         </div>
     </div>
 </div>
@@ -462,7 +466,7 @@
         <h3 id="modal-info-title" style="margin:0 0 12px; font-size:18px; font-weight:600; color:#26222f;">Informasi</h3>
         <p id="modal-info-message" style="margin:0 0 20px; font-size:14px; color:#757575;"></p>
         <div style="display:flex; justify-content:flex-end;">
-            <button type="button" id="modal-info-close" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:600; cursor:pointer;">Mengerti</button>
+            <button type="button" id="modal-info-close" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">Mengerti</button>
         </div>
     </div>
 </div>
@@ -508,7 +512,7 @@
         var checked = killSwitch.checked;
         if (killLabel) {
             killLabel.textContent = checked ? 'AKTIF — Email Dihentikan' : 'NONAKTIF — Normal';
-            killLabel.style.color = checked ? '#DC2626' : '#167A3D';
+            killLabel.style.color = checked ? '#9E2B25' : '#167A3D';
         }
         if (killWarning) {
             killWarning.style.display = checked ? '' : 'none';

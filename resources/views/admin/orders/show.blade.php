@@ -17,7 +17,7 @@
         'bea_cukai' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
         'sampai_wh_indonesia' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
         'menunggu_pelunasan_pengambilan' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
-        'selesai' => ['bg' => '#D1FAE5', 'fg' => '#065F46'],
+        'selesai' => ['bg' => '#CDE8D4', 'fg' => '#167A3D'],
         'pembayaran_gagal' => ['bg' => '#FEE2E2', 'fg' => '#991B1B'],
         'hangus' => ['bg' => '#FEE2E2', 'fg' => '#991B1B'],
         'hangus_permanen' => ['bg' => '#FEE2E2', 'fg' => '#991B1B'],
@@ -30,6 +30,17 @@
     $orderRefunded = (float) $order->refunds()->where('status', \App\Models\Refund::STATUS_COMPLETED)->sum('amount');
     $orderNetPaid = max(0, (float) $order->total - $orderRefunded);
 
+    // Sisa pelunasan (DP): total barang − yang sudah dibayar (DP + settlement + full)
+    // − refund tercatat (termasuk refund yang dikredit ke pelunasan).
+    $paidVerified = (float) $order->payments->where('status', \App\Models\Payment::STATUS_VERIFIED)
+        ->whereIn('type', [\App\Models\Payment::TYPE_DP, \App\Models\Payment::TYPE_SETTLEMENT, \App\Models\Payment::TYPE_FULL])
+        ->sum('amount');
+    $sisaPelunasan = max(0, (float) $order->total - $paidVerified - $orderRefunded);
+
+    // Nilai refund per baris item (hasil RefundItem — sudah termasuk share diskon).
+    $refundedLineByItem = \App\Models\RefundItem::whereIn('order_item_id', $order->items->pluck('id'))
+        ->get()->groupBy('order_item_id')->map(fn ($g) => (float) $g->sum('amount'));
+
     $refundableItems = $order->items->filter(fn ($item) => $item->refundableQty() > 0);
     $proofPayment = $order->payments->sortByDesc('id')->first(fn ($p) => filled($p->file_path));
     $proofUrl = $proofPayment ? route('office.payment-proofs.show', ['path' => basename($proofPayment->file_path)]) : null;
@@ -37,12 +48,12 @@
     $statusList = ['menunggu_pembayaran', 'ditahan', 'pembayaran_diterima', 'sedang_diproses', 'sampai_wh_china', 'dikirim_ke_indonesia', 'bea_cukai', 'sampai_wh_indonesia', 'menunggu_pelunasan_pengambilan', 'sedang_dikemas', 'sedang_dikirim', 'selesai', 'pembayaran_gagal', 'dana_dikembalikan', 'hangus', 'hangus_permanen', 'menunggu_denda'];
 @endphp
 
-<div style="background:#F8F9FA; min-height:100vh; padding:20px;">
+<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
 
     {{-- HEADER --}}
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:12px; flex-wrap:wrap;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; gap:12px; flex-wrap:wrap;">
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <h1 style="margin:0; font-size:20px; font-weight:700; color:#26222f;">{{ $order->no_order }}</h1>
+            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">{{ $order->no_order }}</h1>
             <span style="display:inline-flex; align-items:center; border-radius:9999px; padding:2px 9px; font-size:11px; font-weight:600; background:{{ $bdg['bg'] }}; color:{{ $bdg['fg'] }};">
                 {{ order_status_label($order->status) }}
             </span>
@@ -74,7 +85,7 @@
                                        value="{{ $order->created_at->format('Y-m-d\TH:i') }}" required>
                                 <button type="submit" class="ord-btn ord-btn-secondary ord-btn-sm">Simpan</button>
                             </form>
-                            @error('tanggal_order')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                            @error('tanggal_order')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                         </div>
                         <div class="ord-field">
                             <label class="ord-label" for="order-status">Status Order</label>
@@ -175,20 +186,25 @@
                                     <td class="ord-td" style="text-align:center; color:#555; font-weight:600;">
                                         {{ $snapQty }}
                                         @if ($item->refunded_qty > 0)
-                                            <del style="color:#DC2626; margin-left:3px;">−{{ $item->refunded_qty }}</del>
+                                            <del style="color:#9E2B25; margin-left:3px;">−{{ $item->refunded_qty }}</del>
                                         @endif
                                     </td>
                                     <td class="ord-td ord-td-num">
                                         @if ($lineDiscount > 0)
                                             <div style="font-size:11px; color:#757575; text-decoration:line-through;">{{ format_rp($basePrice * $snapQty) }}</div>
-                                            <div style="font-size:11px; color:#DC2626;">− {{ format_rp($lineDiscount) }}</div>
+                                            <div style="font-size:11px; color:#9E2B25;">− {{ format_rp($lineDiscount) }}</div>
                                         @endif
                                         <div style="font-weight:600; color:#26222f;">{{ format_rp($item->snapshot->subtotal) }}</div>
+                                        @if ($item->refunded_qty > 0 && ($refundedLineByItem[$item->id] ?? 0) > 0)
+                                            {{-- Ala WooCommerce (#321): total baris dicoret + refund di bawahnya. --}}
+                                            <div style="font-size:11px; color:#9E2B25;">− {{ format_rp($refundedLineByItem[$item->id]) }} (direfund)</div>
+                                            <div style="font-size:11px; color:#757575; text-decoration:line-through;">{{ format_rp($item->snapshot->subtotal) }}</div>
+                                        @endif
                                     </td>
                                 </tr>
                                 <tr>
                                     <td colspan="5" style="padding:0 10px 8px;">
-                                        <details style="border:1px solid #c3c4c7; border-radius:3px; background:#f6f7f7;">
+                                        <details style="border:1px solid #ddd; border-radius:8px; background:#F9FAFB;">
                                             <summary class="ord-mono" style="cursor:pointer; padding:5px 10px; font-size:10px; font-weight:600; text-transform:uppercase; color:#757575;">
                                                 Detail Ongkir &amp; Harga
                                             </summary>
@@ -218,7 +234,7 @@
                         <form method="POST" action="{{ route('office.orders.refund.items', $order) }}" style="margin-top:10px;">
                             @csrf
                             @if ($errors->any())
-                                <p style="margin:0 0 8px; font-size:12.5px; color:#DC2626;">{{ $errors->first() }}</p>
+                                <p style="margin:0 0 8px; font-size:12.5px; color:#9E2B25;">{{ $errors->first() }}</p>
                             @endif
                             <table class="ord-table">
                                 <thead>
@@ -258,8 +274,8 @@
                         </tr>
                         @if ((float) $order->discount_amount > 0)
                             <tr>
-                                <td class="label" style="color:#DC2626;">Diskon {{ $order->discount_type === 'coin' ? 'Koin' : ($order->discount_type === 'voucher' ? 'Voucher' : 'Manual') }}</td>
-                                <td class="val" style="color:#DC2626;">− {{ format_rp($order->discount_amount) }}</td>
+                                <td class="label" style="color:#9E2B25;">Diskon {{ $order->discount_type === 'coin' ? 'Koin' : ($order->discount_type === 'voucher' ? 'Voucher' : 'Manual') }}</td>
+                                <td class="val" style="color:#9E2B25;">− {{ format_rp($order->discount_amount) }}</td>
                             </tr>
                             @if ($order->discount_type === 'coin')
                                 <tr>
@@ -285,8 +301,8 @@
                         </tr>
                         @if ($orderRefunded > 0)
                             <tr>
-                                <td class="label" style="color:#B45309;">Dana Dikembalikan</td>
-                                <td class="val" style="color:#B45309;">− {{ format_rp($orderRefunded) }}</td>
+                                <td class="label" style="color:#92400E;">Dana Dikembalikan</td>
+                                <td class="val" style="color:#92400E;">− {{ format_rp($orderRefunded) }}</td>
                             </tr>
                         @endif
                         <tr>
@@ -307,6 +323,16 @@
                             <td class="label" style="font-weight:700; color:#26222f;">Tagihan Web</td>
                             <td class="val" style="font-weight:700;">{{ format_rp($order->tagihan_web) }}</td>
                         </tr>
+                        @if ($order->scheme === 'dp')
+                            <tr>
+                                <td class="label">Sudah Dibayar</td>
+                                <td class="val">{{ format_rp($paidVerified) }}</td>
+                            </tr>
+                            <tr>
+                                <td class="label" style="font-weight:700; color:#26222f;">Sisa Pelunasan</td>
+                                <td class="val" style="font-weight:700;">{{ format_rp($sisaPelunasan) }}</td>
+                            </tr>
+                        @endif
                     </table>
                 </div>
             </x-admin.card>
@@ -411,7 +437,7 @@
             {{-- 4. BUKTI PEMBAYARAN --}}
             <x-admin.card title="Bukti Pembayaran">
                 @if ($proofPayment)
-                    <a href="{{ $proofUrl }}" target="_blank" style="display:block; border:1px solid #c3c4c7; border-radius:3px; overflow:hidden; background:#f6f7f7;">
+                    <a href="{{ $proofUrl }}" target="_blank" style="display:block; border:1px solid #ddd; border-radius:8px; overflow:hidden; background:#F9FAFB;">
                         <img src="{{ $proofUrl }}" alt="Bukti pembayaran {{ $order->no_order }}"
                              style="display:block; width:100%; max-height:220px; object-fit:contain;">
                     </a>

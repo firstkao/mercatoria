@@ -12,7 +12,7 @@
             <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola halaman konten website</p>
         </div>
         <a href="{{ route('office.pages.create') }}" 
-           style="background:#26222f; color:#fff; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+           style="background:#26222f; color:#fff; padding:10px 20px; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
             + Buat Halaman Baru
         </a>
     </div>
@@ -31,7 +31,7 @@
                     </div>
                     <div style="display:flex; align-items:center; gap:12px;">
                         @if ($page->status === 'publish')
-                            <span style="background:#D1FAE5; color:#065F46; font-size:11px; font-weight:600; padding:4px 10px; border-radius:9999px;">PUBLISH</span>
+                            <span style="background:#CDE8D4; color:#167A3D; font-size:11px; font-weight:600; padding:4px 10px; border-radius:9999px;">PUBLISH</span>
                         @else
                             <span style="background:#F9FAFB; color:#757575; font-size:11px; font-weight:600; padding:4px 10px; border-radius:9999px;">DRAFT</span>
                         @endif
@@ -42,7 +42,7 @@
                             <i class="bi bi-pencil" style="font-size:16px;"></i>
                         </a>
                         <button type="button" onclick="document.getElementById('cms-del-{{ $page->id }}').showModal()"
-                                style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; border-radius:8px; padding:6px 12px; font-size:13px; font-weight:500; cursor:pointer;">
+                                style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; border-radius:8px; padding:6px 12px; font-size:13px; font-weight:500; cursor:pointer;">
                             Hapus
                         </button>
                     </div>
@@ -58,7 +58,7 @@
                                     style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">
                                 Batal
                             </button>
-                            <button type="submit" style="background:#DC2626; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
+                            <button type="submit" style="background:#9E2B25; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
                                 Hapus
                             </button>
                         </div>

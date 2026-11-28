@@ -7,7 +7,7 @@
 @section('content')
     <div class="mx-auto max-w-6xl">
         <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-ink/45">Konten</p>
-        <h1 class="mt-2 font-display text-[1.75rem] font-semibold text-ink">Pre-order Builder</h1>
+        <h1 style="margin:8px 0 0; font-size:24px; line-height:30px; font-weight:700; color:#26222f;">Pre-order Builder</h1>
         <p class="mt-1 text-sm text-ink/55">Satu halaman tetap: <span class="font-mono text-ink/70">/preorder-baru</span></p>
 
         <form method="POST" action="{{ $isEditing ? route('office.preorder.update', $preorderPage) : route('office.preorder.store') }}" id="preorder-form" class="mt-6" novalidate>

@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'MERCATORIA')</title>
+    {{-- Halaman auth tidak punya nilai di hasil pencarian — jangan diindeks. --}}
+    <meta name="robots" content="noindex, follow">
+    <meta name="description" content="Masuk atau daftar akun MERCATORIA untuk belanja merchandise IP favoritmu.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">

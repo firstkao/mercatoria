@@ -19,6 +19,17 @@
                     'ditahan' => 'Bukti pembayaranmu sedang diperiksa admin. Kamu akan diberi tahu begitu sudah diverifikasi.',
                     'menunggu_pelunasan_pengambilan' => 'Barangmu sudah sampai di gudang Indonesia. Selesaikan pelunasan untuk bisa diambil/dikirim.',
                 ];
+
+                // Sisa pelunasan (DP): total barang − yang sudah dibayar − refund tercatat.
+                $paidVerified = (float) $order->payments->where('status', \App\Models\Payment::STATUS_VERIFIED)
+                    ->whereIn('type', [\App\Models\Payment::TYPE_DP, \App\Models\Payment::TYPE_SETTLEMENT, \App\Models\Payment::TYPE_FULL])
+                    ->sum('amount');
+                $refundedTotal = (float) $order->refunds()->where('status', \App\Models\Refund::STATUS_COMPLETED)->sum('amount');
+                $sisaPelunasan = max(0, (float) $order->total - $paidVerified - $refundedTotal);
+
+                // Nilai refund per baris item (termasuk share diskon).
+                $refundedLineByItem = \App\Models\RefundItem::whereIn('order_item_id', $order->items->pluck('id'))
+                    ->get()->groupBy('order_item_id')->map(fn ($g) => (float) $g->sum('amount'));
             @endphp
             @if (isset($statusHints[$order->status]))
                 <p style="margin:8px 0 0;font-size:14px;line-height:22px;color:#6f6a72">{{ $statusHints[$order->status] }}</p>
@@ -77,8 +88,19 @@
                                 @endif
                             </td>
                             <td>{{ format_rp($snapshot->final_price) }}</td>
-                            <td>{{ $snapshot->qty }}</td>
-                            <td>{{ format_rp($snapshot->subtotal) }}</td>
+                            <td>
+                                {{ $snapshot->qty }}
+                                @if ($item->refunded_qty > 0)
+                                    <del style="color:#9E2B25;margin-left:3px">−{{ $item->refunded_qty }}</del>
+                                @endif
+                            </td>
+                            <td>
+                                {{ format_rp($snapshot->subtotal) }}
+                                @if ($item->refunded_qty > 0 && ($refundedLineByItem[$item->id] ?? 0) > 0)
+                                    <div style="font-size:12px;color:#9E2B25">− {{ format_rp($refundedLineByItem[$item->id]) }} (direfund)</div>
+                                    <div style="font-size:12px;color:#757575;text-decoration:line-through">{{ format_rp($snapshot->subtotal) }}</div>
+                                @endif
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -97,6 +119,10 @@
                     <div class="od-sum-row"><dt>Fee QRIS</dt><dd>{{ format_rp($order->fee_qris) }}</dd></div>
                 @endif
                 <div class="od-sum-row is-total"><dt>Bayar di Web</dt><dd>{{ format_rp($order->tagihan_web) }}</dd></div>
+                @if ($order->scheme === 'dp')
+                    <div class="od-sum-row"><dt>Sudah dibayar</dt><dd>{{ format_rp($paidVerified) }}</dd></div>
+                    <div class="od-sum-row"><dt>Sisa pelunasan</dt><dd>{{ format_rp($sisaPelunasan) }}</dd></div>
+                @endif
                 @if ($order->estimasi_co_marketplace)
                     <div class="od-sum-row"><dt>Estimasi CO Marketplace</dt><dd>{{ format_rp($order->estimasi_co_marketplace) }}</dd></div>
                 @endif

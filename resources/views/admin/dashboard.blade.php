@@ -302,7 +302,7 @@
             if (donutEl) {
                 var counts = @json($orderStatusCounts);
                 var statusLabels = @json(collect($orderStatusCounts->keys())->mapWithKeys(fn ($s) => [$s => order_status_label($s)]));
-                var palette = { selesai: '#10B981', menunggu_pembayaran: '#F59E0B', pembayaran_gagal: '#EF4444', hangus: '#757575', hangus_permanen: '#757575', dana_dikembalikan: '#757575' };
+                var palette = { selesai: '#167A3D', menunggu_pembayaran: '#92400E', pembayaran_gagal: '#9E2B25', hangus: '#757575', hangus_permanen: '#757575', dana_dikembalikan: '#757575' };
                 var labels = [], data = [], colors = [], legendHtml = '';
                 
                 Object.keys(counts).forEach(function (k) {

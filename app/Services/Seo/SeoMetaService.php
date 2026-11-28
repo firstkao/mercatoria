@@ -2,12 +2,14 @@
 
 namespace App\Services\Seo;
 
+use App\Models\Developer;
 use App\Models\Game;
 use App\Models\Page;
 use App\Models\PreorderPage;
 use App\Models\Product;
 use App\Services\Image\ImageOptimizerService;
 use App\Services\Order\ShippingCalculatorService;
+use Illuminate\Support\Facades\DB;
 
 class SeoMetaService
 {
@@ -188,36 +190,85 @@ class SeoMetaService
     }
 
     /**
-     * Sitemap URL list (PRD 29: game + produk + halaman statis).
+     * Sitemap URL list (PRD 29: beranda + game + produk + halaman statis).
+     * Tiap entri membawa lastmod (tanggal updated_at) supaya Google tahu
+     * kapan halaman terakhir berubah dan memprioritaskan re-crawl.
+     * Halaman kategori & developer hanya masuk jika memuat produk visible
+     * (halaman katalog kosong tidak layak diindeks).
      *
-     * @return array<int, string>
+     * @return array<string, array{path: string, lastmod: ?string}>
      */
     public function sitemapUrls(): array
     {
-        $urls = ['/'];
+        $entries = [];
+        $add = function (string $path, ?string $lastmod = null) use (&$entries): void {
+            // Entri pertama menang; lastmod diisi bila belum ada.
+            if (! isset($entries[$path]) || ($lastmod !== null && $entries[$path]['lastmod'] === null)) {
+                $entries[$path] = ['path' => $path, 'lastmod' => $lastmod];
+            }
+        };
 
-        foreach (Game::where('is_active', true)->get(['slug']) as $game) {
-            $urls[] = '/'.$game->slug;
-        }
+        $add('/');
 
-        foreach (Product::query()->visible()->with('game')->get(['slug', 'game_id']) as $product) {
-            if ($product->game) {
-                $urls[] = '/'.$product->game->slug.'/'.$product->slug;
+        // Satu pass data produk: membangun entry produk + lastmod game + kategori game.
+        $gameLastmod = [];
+        $categoryLastmod = [];
+        $products = Product::query()->visible()
+            ->with(['game', 'merchCategory'])
+            ->get(['slug', 'game_id', 'merch_category_id', 'updated_at']);
+
+        foreach ($products as $product) {
+            $gameSlug = $product->game?->slug;
+            if ($gameSlug === null) {
+                continue;
+            }
+
+            $lastmod = $product->updated_at?->toDateString();
+            $add('/'.$gameSlug.'/'.$product->slug, $lastmod);
+            $gameLastmod[$gameSlug] = max($gameLastmod[$gameSlug] ?? '', $lastmod ?? '');
+
+            $categorySlug = $product->merchCategory?->slug;
+            if ($categorySlug !== null) {
+                $key = $gameSlug.'|'.$categorySlug;
+                $categoryLastmod[$key] = max($categoryLastmod[$key] ?? '', $lastmod ?? '');
             }
         }
 
+        foreach (Game::where('is_active', true)->get(['slug']) as $game) {
+            $add('/'.$game->slug, ($gameLastmod[$game->slug] ?? '') !== '' ? $gameLastmod[$game->slug] : null);
+        }
+
+        foreach ($categoryLastmod as $key => $lastmod) {
+            [$gameSlug, $categorySlug] = explode('|', $key);
+            $add('/'.$gameSlug.'/kategori/'.$categorySlug, $lastmod ?: null);
+        }
+
+        // Developer punya halaman katalog jika punya produk visible (milik sendiri
+        // atau lewat pivot game↔developer) — selaras kondisi CatalogController.
+        $developerIds = Product::query()->visible()->pluck('developer_id')->filter()->unique()
+            ->merge(DB::table('developer_game')
+                ->whereIn('game_id', Product::query()->visible()->select('game_id'))
+                ->pluck('developer_id'));
+
+        foreach (Developer::query()
+            ->where('is_active', true)
+            ->whereIn('id', $developerIds)
+            ->get(['slug', 'updated_at']) as $developer) {
+            $add('/developer/'.$developer->slug, $developer->updated_at?->toDateString());
+        }
+
         foreach (['tentang-kami', 'faq', 'cara-belanja', 'tnc', 'kebijakan-privasi'] as $slug) {
-            $urls[] = '/'.$slug;
+            $add('/'.$slug);
         }
 
-        foreach (Page::where('status', 'publish')->get(['slug']) as $page) {
-            $urls[] = '/'.$page->slug;
+        foreach (Page::where('status', 'publish')->get(['slug', 'updated_at']) as $page) {
+            $add('/'.$page->slug, $page->updated_at?->toDateString());
         }
 
-        foreach (PreorderPage::where('status', 'publish')->get(['slug']) as $page) {
-            $urls[] = '/'.$page->slug;
+        foreach (PreorderPage::where('status', 'publish')->get(['slug', 'updated_at']) as $page) {
+            $add('/'.$page->slug, $page->updated_at?->toDateString());
         }
 
-        return array_values(array_unique($urls));
+        return $entries;
     }
 }

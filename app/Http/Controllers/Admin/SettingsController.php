@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
+use Closure;
 use Illuminate\View\View;
 
 class SettingsController extends Controller
@@ -64,6 +65,9 @@ class SettingsController extends Controller
         'image_watermark_opacity',
         'invoice_prefix',
         'invoice_watermark_enabled',
+        'seo_home_title',
+        'seo_home_description',
+        'seo_robots_extra',
         'late_penalty_max_days',
         'late_penalty_pay_hours',
         'late_penalty_per_day',
@@ -304,6 +308,9 @@ class SettingsController extends Controller
             ['key' => 'bot_whitelist_social',        'group' => 'security', 'type' => 'bool',   'value' => '1',         'description' => 'Izinkan bot sosial membuat pratinjau tautan'],
 
             // ── SEO ──
+            ['key' => 'seo_home_title',              'group' => 'seo',      'type' => 'string', 'value' => 'MERCATORIA', 'description' => 'Judul beranda (title tag hasil pencarian)'],
+            ['key' => 'seo_home_description',        'group' => 'seo',      'type' => 'string', 'value' => 'MERCATORIA — merchandise resmi IP favoritmu dibeli dari toko Tiongkok dengan harga final dalam Rupiah (ongkir & bea termasuk), dikirim sampai Indonesia.', 'description' => 'Meta description beranda (ideal 120–160 karakter)'],
+            ['key' => 'seo_robots_extra',            'group' => 'seo',      'type' => 'text',   'value' => '',          'description' => 'Baris tambahan robots.txt — satu "Disallow: /path" atau "Allow: /path" per baris'],
             ['key' => 'ga4_measurement_id',          'group' => 'seo',      'type' => 'string', 'value' => '',          'description' => 'Google Analytics 4 Measurement ID'],
             ['key' => 'ga4_api_secret',              'group' => 'seo',      'type' => 'string', 'value' => '',          'description' => 'GA4 API Secret (Measurement Protocol event cron)'],
 
@@ -474,6 +481,25 @@ class SettingsController extends Controller
 
                 // Email stop reason (textarea)
                 $key === 'email_stop_reason' => ['nullable', 'string', 'max:1000'],
+
+                // SEO: judul beranda & meta description — panjang aman untuk SERP.
+                $key === 'seo_home_title' => ['nullable', 'string', 'max:120'],
+                $key === 'seo_home_description' => ['nullable', 'string', 'max:320'],
+
+                // SEO: baris robots.txt — tiap baris non-kosong harus "Disallow: /path" / "Allow: /path".
+                $key === 'seo_robots_extra' => ['nullable', 'string', 'max:2000', function (string $attribute, mixed $value, Closure $fail) {
+                    foreach (preg_split('/\R/', (string) $value) as $line) {
+                        $line = trim((string) $line);
+                        if ($line === '') {
+                            continue;
+                        }
+                        if (preg_match('#^(?:Disallow|Allow): /\S*$#', $line) !== 1) {
+                            $fail('Format baris robots.txt salah. Gunakan "Disallow: /path" atau "Allow: /path", satu per baris.');
+
+                            return;
+                        }
+                    }
+                }],
 
                 // Watermark text
                 $key === 'watermark_text' => ['nullable', 'string', 'max:255'],

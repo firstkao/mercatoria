@@ -20,7 +20,7 @@
             <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola pengguna sistem</p>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
-            <span style="background:#ECFDF5; color:#047857; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">{{ $stats['admin'] }} Admin</span>
+            <span style="background:#E8F5E9; color:#167A3D; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">{{ $stats['admin'] }} Admin</span>
             <span style="background:#F9FAFB; color:#757575; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">{{ $stats['customer'] }} Customer</span>
             <a href="{{ route('office.users.create') }}" style="background:#26222f; color:#fff; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none;">
                 + Tambah User
@@ -117,7 +117,7 @@
                                         @endif
                                         @if (in_array($user->id, $blockedUserIds, true))
                                             <button type="button" onclick="document.getElementById('del-{{ $user->id }}').showModal()"
-                                                    style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; border-radius:6px; padding:4px 10px; font-size:12px; cursor:pointer;">
+                                                    style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; border-radius:6px; padding:4px 10px; font-size:12px; cursor:pointer;">
                                                 Hapus
                                             </button>
                                         @endif
@@ -164,7 +164,7 @@
                        style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; margin-top:12px; box-sizing:border-box;">
                 <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
                     <button type="button" onclick="document.getElementById('del-{{ $user->id }}').close()" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">Batal</button>
-                    <button type="submit" disabled style="background:#DC2626; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">Hapus</button>
+                    <button type="submit" disabled style="background:#9E2B25; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">Hapus</button>
                 </div>
             </form>
         </dialog>
@@ -195,14 +195,14 @@
 <div id="user-modal" style="position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.4); display:none; align-items:center; justify-content:center;">
     <div style="background:#fff; border-radius:16px; padding:28px; width:380px; box-shadow:0 25px 50px rgba(0,0,0,0.15);">
         <div style="display:flex; align-items:center; gap:12px;">
-            <div id="user-modal-icon" style="width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#F0FDF4;"></div>
+            <div id="user-modal-icon" style="width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#E8F5E9;"></div>
             <div>
                 <p id="user-modal-title" style="font-size:15px; font-weight:600; color:#26222f; margin:0;">Berhasil</p>
                 <p id="user-modal-text" style="font-size:13px; color:#757575; margin:4px 0 0;"></p>
             </div>
         </div>
         <div style="margin-top:20px; display:flex; justify-content:flex-end;">
-            <button id="user-modal-ok" style="padding:8px 20px; border-radius:8px; border:none; background:#26222f; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">Mengerti</button>
+            <button id="user-modal-ok" style="padding:8px 16px; border-radius:8px; border:none; background:#26222f; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">Mengerti</button>
         </div>
     </div>
 </div>
@@ -225,14 +225,14 @@
 
     function showUserModal(type, title, text) {
         if (type === 'success') {
-            modalIcon.style.background = '#F0FDF4';
+            modalIcon.style.background = '#E8F5E9';
             modalIcon.innerHTML = '<i class="bi bi-check-lg" style="font-size:1.3rem;color:#167A3D;"></i>';
         } else if (type === 'error') {
-            modalIcon.style.background = '#FEF2F2';
-            modalIcon.innerHTML = '<i class="bi bi-x-lg" style="font-size:1.15rem;color:#DC2626;"></i>';
+            modalIcon.style.background = '#FFF5F5';
+            modalIcon.innerHTML = '<i class="bi bi-x-lg" style="font-size:1.15rem;color:#9E2B25;"></i>';
         } else {
             modalIcon.style.background = '#FFFBEB';
-            modalIcon.innerHTML = '<i class="bi bi-info-lg" style="font-size:1.15rem;color:#D97706;"></i>';
+            modalIcon.innerHTML = '<i class="bi bi-info-lg" style="font-size:1.15rem;color:#92400E;"></i>';
         }
         modalTitle.textContent = title;
         modalText.textContent = text;

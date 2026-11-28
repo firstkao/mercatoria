@@ -15,7 +15,7 @@
             <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Stores</h1>
             <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola toko dan tier ongkir</p>
         </div>
-        <span style="background:#ECFDF5; color:#047857; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
+        <span style="background:#E8F5E9; color:#167A3D; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
             {{ $stats['total'] }} Store
         </span>
     </div>
@@ -30,7 +30,7 @@
             @csrf
 
             @if ($errors->any())
-                <div style="background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:13px;">
+                <div style="background:#FFF5F5; border:1px solid #F3C4C4; color:#991B1B; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:13px;">
                     @foreach ($errors->all() as $error)
                         <div>{{ $error }}</div>
                     @endforeach
@@ -39,20 +39,20 @@
 
             <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px;">
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nama <span style="color:#DC2626;">*</span></label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nama <span style="color:#9E2B25;">*</span></label>
                     <input type="text" name="name" required value="{{ old('name') }}" placeholder="cth: Official Store"
                            style="width:220px; height:38px; border:1px solid #ddd; border-radius:8px; padding:0 12px; font-size:14px; box-sizing:border-box;">
                 </div>
 
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Min Belanja (RMB) <span style="color:#DC2626;">*</span></label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Min Belanja (RMB) <span style="color:#9E2B25;">*</span></label>
                     <input type="text" name="min_belanja_rmb" required value="{{ old('min_belanja_rmb') }}" placeholder="100"
                            inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"
                            style="width:160px; height:38px; border:1px solid #ddd; border-radius:8px; padding:0 12px; font-size:14px; box-sizing:border-box;">
                 </div>
 
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Ongkir Lokal (RMB) <span style="color:#DC2626;">*</span></label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Ongkir Lokal (RMB) <span style="color:#9E2B25;">*</span></label>
                     <input type="number" name="ongkir_rmb" required min="0" step="0.01" value="{{ old('ongkir_rmb', '0') }}" placeholder="7"
                            style="width:160px; height:38px; border:1px solid #ddd; border-radius:8px; padding:0 12px; font-size:14px; box-sizing:border-box;">
                 </div>
@@ -84,7 +84,7 @@
                     Simpan Perubahan
                 </button>
                 <button type="button" id="bulk-delete"
-                        style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
+                        style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
                     Hapus Terpilih
                 </button>
             </div>
@@ -154,7 +154,7 @@
 <div id="store-modal" style="position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.4); display:none; align-items:center; justify-content:center;">
     <div style="background:#fff; border-radius:16px; padding:28px; width:380px; box-shadow:0 25px 50px rgba(0,0,0,0.15);">
         <div style="display:flex; align-items:center; gap:12px;">
-            <div id="store-modal-icon" style="width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#F0FDF4;"></div>
+            <div id="store-modal-icon" style="width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#E8F5E9;"></div>
             <div>
                 <p id="store-modal-title" style="font-size:15px; font-weight:600; color:#26222f; margin:0;">Berhasil</p>
                 <p id="store-modal-text" style="font-size:13px; color:#757575; margin:4px 0 0;"></p>
@@ -162,7 +162,7 @@
         </div>
         <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:8px;">
             <button id="store-modal-cancel" style="display:none; padding:8px 16px; border-radius:8px; border:1px solid #ddd; background:#fff; font-size:13px; font-weight:500; color:#555; cursor:pointer;">Batal</button>
-            <button id="store-modal-ok" style="padding:8px 20px; border-radius:8px; border:none; background:#26222f; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">Mengerti</button>
+            <button id="store-modal-ok" style="padding:8px 16px; border-radius:8px; border:none; background:#26222f; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">Mengerti</button>
         </div>
     </div>
 </div>
@@ -185,14 +185,14 @@
 
     function showStoreModal(type, title, text, onOk, showCancel) {
         if (type === 'success') {
-            modalIcon.style.background = '#F0FDF4';
+            modalIcon.style.background = '#E8F5E9';
             modalIcon.innerHTML = '<i class="bi bi-check-lg" style="font-size:1.3rem;color:#167A3D;"></i>';
         } else if (type === 'error') {
-            modalIcon.style.background = '#FEF2F2';
-            modalIcon.innerHTML = '<i class="bi bi-x-lg" style="font-size:1.15rem;color:#DC2626;"></i>';
+            modalIcon.style.background = '#FFF5F5';
+            modalIcon.innerHTML = '<i class="bi bi-x-lg" style="font-size:1.15rem;color:#9E2B25;"></i>';
         } else {
             modalIcon.style.background = '#FFFBEB';
-            modalIcon.innerHTML = '<i class="bi bi-info-lg" style="font-size:1.15rem;color:#D97706;"></i>';
+            modalIcon.innerHTML = '<i class="bi bi-info-lg" style="font-size:1.15rem;color:#92400E;"></i>';
         }
 
         modalTitle.textContent = title;
@@ -201,7 +201,7 @@
         if (showCancel) {
             modalCancel.style.display = 'inline-block';
             modalOk.textContent = 'Ya, Hapus';
-            modalOk.style.background = '#DC2626';
+            modalOk.style.background = '#9E2B25';
         } else {
             modalCancel.style.display = 'none';
             modalOk.textContent = 'Mengerti';

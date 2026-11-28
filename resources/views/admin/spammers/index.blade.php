@@ -82,7 +82,7 @@
                                 @php($spammerUser = \App\Models\User::where('email', $spammer->email)->first())
                                 @if ($spammerUser && \Illuminate\Support\Facades\Route::has('office.users.forever-delete'))
                                     <button type="button" onclick="document.getElementById('fdel-{{ $spammer->id }}').showModal()"
-                                            style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; border-radius:8px; padding:6px 12px; font-size:13px; font-weight:500; cursor:pointer; margin-left:8px;">
+                                            style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; border-radius:8px; padding:6px 12px; font-size:13px; font-weight:500; cursor:pointer; margin-left:8px;">
                                         Forever Delete
                                     </button>
                                     <dialog id="fdel-{{ $spammer->id }}" style="margin:auto; width:calc(100% - 2rem); max-width:400px; border:1px solid #ddd; border-radius:16px; padding:0; box-shadow:0 25px 50px rgba(0,0,0,0.15);">
@@ -96,7 +96,7 @@
                                             <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
                                                 <button type="button" onclick="document.getElementById('fdel-{{ $spammer->id }}').close()" 
                                                         style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">Batal</button>
-                                                <button type="submit" disabled style="background:#DC2626; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">Hapus Permanen</button>
+                                                <button type="submit" disabled style="background:#9E2B25; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">Hapus Permanen</button>
                                             </div>
                                         </form>
                                     </dialog>

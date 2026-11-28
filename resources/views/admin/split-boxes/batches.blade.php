@@ -30,7 +30,7 @@
                             <td style="padding:14px 20px; font-weight:600; color:#26222f;">#{{ $batch->batch_no }}{{ $batch->is_auto_opened ? ' <span style="font-size:11px;color:#757575;">(auto)</span>' : '' }}</td>
                             <td style="padding:14px 20px;">
                                 @php($statusLabels = ['open' => 'Terbuka', 'full' => 'Penuh', 'closed' => 'Ditutup', 'cancelled' => 'Dibatalkan'])
-                                <span style="font-size:12px; padding:4px 10px; border-radius:999px; background:{{ $isOpen ? '#ECFDF5' : '#F9FAFB' }}; color:{{ $isOpen ? '#047857' : '#757575' }}; font-weight:600;">
+                                <span style="font-size:12px; padding:4px 10px; border-radius:999px; background:{{ $isOpen ? '#E8F5E9' : '#F9FAFB' }}; color:{{ $isOpen ? '#167A3D' : '#757575' }}; font-weight:600;">
                                     {{ $statusLabels[$batch->status] ?? $batch->status }}
                                 </span>
                             </td>
@@ -41,7 +41,7 @@
                                 @if ($isOpen)
                                     <form method="POST" action="{{ route('office.split-box-batches.close-refund', $batch) }}" style="display:inline;" data-confirm="Tutup kloter #{{ $batch->batch_no }} dan buat refund semua order terdampak (transfer manual)?">
                                         @csrf
-                                        <button type="submit" style="background:#B91C1C; color:#fff; border:none; border-radius:8px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer;">Tutup &amp; Refund</button>
+                                        <button type="submit" style="background:#9E2B25; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">Tutup &amp; Refund</button>
                                     </form>
                                 @endif
                             </td>

@@ -31,13 +31,13 @@
 
             <div style="display:flex; flex-direction:column; gap:20px;">
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Judul Halaman <span style="color:#DC2626;">*</span></label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Judul Halaman <span style="color:#9E2B25;">*</span></label>
                     <input type="text" name="title" required maxlength="150" value="{{ old('title') }}" placeholder="Judul halaman"
                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
 
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Slug <span style="color:#DC2626;">*</span></label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Slug <span style="color:#9E2B25;">*</span></label>
                     <input type="text" name="slug" required maxlength="170" value="{{ old('slug') }}" placeholder="slug-halaman"
                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
@@ -63,10 +63,10 @@
                 </div>
 
                 <div style="display:flex; align-items:center; gap:12px; padding-top:8px;">
-                    <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 24px; font-size:14px; font-weight:600; cursor:pointer;">
+                    <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
                         Simpan Halaman
                     </button>
-                    <button type="button" onclick="previewContent()" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:10px 24px; font-size:14px; font-weight:500; cursor:pointer;">
+                    <button type="button" onclick="previewContent()" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
                         Preview
                     </button>
                     <a href="{{ route('office.pages.index') }}" style="margin-left:auto; font-size:14px; color:#26222f; text-decoration:underline;">

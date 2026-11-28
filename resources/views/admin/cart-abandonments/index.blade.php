@@ -16,7 +16,7 @@
             <p style="margin:6px 0 0; font-size:14px; color:#757575;">Cart punya isi tapi gak checkout &gt; {{ $hours }} jam.</p>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
-            <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #A7F3D0; background:#ECFDF5; padding:4px 12px; font-size:12px; font-weight:600; color:#047857;">
+            <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #CDE8D4; background:#E8F5E9; padding:4px 12px; font-size:12px; font-weight:600; color:#167A3D;">
                 {{ $summary['week'] }} minggu ini
             </span>
             <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #ddd; background:#FFFFFF; padding:4px 12px; font-size:12px; font-weight:600; color:#555; box-shadow:0 1px 2px rgba(0,0,0,0.04);">
@@ -118,9 +118,9 @@
                                 </td>
                                 <td style="padding:16px 20px; vertical-align:top;">
                                     @if ($row['followed_up'])
-                                        <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #BFDBFE; background:#E8F0FE; padding:2px 10px; font-size:11px; font-weight:600; color:#1D4ED8;">Follow-up</span>
+                                        <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #BFDBFE; background:#E8F0FE; padding:2px 10px; font-size:11px; font-weight:600; color:#1E40AF;">Follow-up</span>
                                     @else
-                                        <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #FDE68A; background:#FEF3C7; padding:2px 10px; font-size:11px; font-weight:600; color:#92400E;">Abandoned</span>
+                                        <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #F0DCC0; background:#FEF3C7; padding:2px 10px; font-size:11px; font-weight:600; color:#92400E;">Abandoned</span>
                                     @endif
                                 </td>
                                 <td style="padding:16px 20px; vertical-align:top;">
@@ -133,15 +133,15 @@
                                         @if (! $row['followed_up'])
                                             <form method="POST" action="{{ route('office.cart-abandonments.follow-up', $u) }}" style="display:inline;">
                                                 @csrf
-                                                <button type="submit" style="border-radius:8px; border:1px solid #A7F3D0; background:#ECFDF5; padding:6px 12px; font-size:12px; font-weight:600; color:#047857; cursor:pointer;"
-                                                        onmouseover="this.style.background='#D1FAE5'" onmouseout="this.style.background='#ECFDF5'">Follow-up</button>
+                                                <button type="submit" style="border-radius:8px; border:1px solid #CDE8D4; background:#E8F5E9; padding:6px 12px; font-size:12px; font-weight:600; color:#167A3D; cursor:pointer;"
+                                                        onmouseover="this.style.background='#CDE8D4'" onmouseout="this.style.background='#E8F5E9'">Follow-up</button>
                                             </form>
                                         @endif
                                         <form method="POST" action="{{ route('office.cart-abandonments.expire', $u) }}" style="display:inline;"
                                               data-confirm="Hapus keranjang {{ $u->name }}?">
                                             @csrf @method('DELETE')
-                                            <button type="submit" style="border-radius:8px; border:1px solid #FECACA; background:#FEF2F2; padding:6px 12px; font-size:12px; font-weight:600; color:#DC2626; cursor:pointer;"
-                                                    onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">Hapus</button>
+                                            <button type="submit" style="border-radius:8px; border:1px solid #F3C4C4; background:#FFF5F5; padding:6px 12px; font-size:12px; font-weight:600; color:#9E2B25; cursor:pointer;"
+                                                    onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FFF5F5'">Hapus</button>
                                         </form>
                                     </div>
 

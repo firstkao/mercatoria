@@ -49,9 +49,9 @@
                             <td style="padding:14px 20px;">
                                 @php
                                     $badgeStyle = match ($refund->status) {
-                                        'completed' => 'background:#ECFDF5; color:#047857; border:1px solid #A7F3D0;',
-                                        'rejected' => 'background:#FEF2F2; color:#DC2626; border:1px solid #FECACA;',
-                                        default => 'background:#FEF3C7; color:#92400E; border:1px solid #FDE68A;',
+                                        'completed' => 'background:#E8F5E9; color:#167A3D; border:1px solid #CDE8D4;',
+                                        'rejected' => 'background:#FFF5F5; color:#9E2B25; border:1px solid #F3C4C4;',
+                                        default => 'background:#FEF3C7; color:#92400E; border:1px solid #F0DCC0;',
                                     };
                                 @endphp
                                 <span style="display:inline-flex; align-items:center; border-radius:9999px; padding:3px 10px; font-size:11px; font-weight:600; {{ $badgeStyle }}">
@@ -64,11 +64,11 @@
                                     <div style="display:inline-flex; align-items:center; gap:10px;">
                                         <form method="POST" action="{{ route('office.refunds.complete', $refund) }}" style="display:inline;" data-confirm="Proses refund ini?">
                                             @csrf
-                                            <button type="submit" style="background:none; border:none; color:#10B981; font-weight:600; font-size:13px; cursor:pointer; padding:0;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">Proses</button>
+                                            <button type="submit" style="background:none; border:none; color:#167A3D; font-weight:600; font-size:13px; cursor:pointer; padding:0;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">Proses</button>
                                         </form>
                                         <form method="POST" action="{{ route('office.refunds.reject', $refund) }}" style="display:inline;" data-confirm="Tolak refund ini?">
                                             @csrf
-                                            <button type="submit" style="background:none; border:none; color:#DC2626; font-weight:600; font-size:13px; cursor:pointer; padding:0;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">Tolak</button>
+                                            <button type="submit" style="background:none; border:none; color:#9E2B25; font-weight:600; font-size:13px; cursor:pointer; padding:0;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">Tolak</button>
                                         </form>
                                     </div>
                                 @endif

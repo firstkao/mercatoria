@@ -2,7 +2,7 @@
     PRD 30 (modal-only): pengganti confirm()/alert() bawaan browser untuk
     panel admin. Form berbahaya cukup diberi atribut data-confirm="...":
     submit dicegat, modal muncul, dan submit lanjut hanya setelah dikonfirmasi.
-    Ikut bahasa visual admin (Poppins-ish sans, accent #4F46E5, danger #9E2B25).
+    Ikut bahasa visual admin (Poppins-ish sans, accent #26222f, danger #9E2B25).
 --}}
 <div x-data="{ open: false, text: '', danger: false, form: null }"
      x-cloak
@@ -26,12 +26,12 @@
                         Batal
                     </button>
                     <button type="button" x-show="form" @click="open = false; if (form) { form.dataset.confirmed = '1'; form.submit(); }"
-                            :style="danger ? 'background:#9E2B25; border-color:#9E2B25;' : 'background:#4F46E5; border-color:#4F46E5;'"
+                            :style="danger ? 'background:#9E2B25; border-color:#9E2B25;' : 'background:#26222f; border-color:#26222f;'"
                             style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:6px; border:1px solid transparent; color:#fff; cursor:pointer;">
                         Ya, lanjutkan
                     </button>
                     <button type="button" x-show="!form" @click="open = false"
-                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:6px; border:1px solid transparent; background:#4F46E5; color:#fff; cursor:pointer;">
+                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:6px; border:1px solid transparent; background:#26222f; color:#fff; cursor:pointer;">
                         OK
                     </button>
                 </div>

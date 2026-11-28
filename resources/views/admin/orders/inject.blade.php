@@ -3,19 +3,19 @@
 @section('title', 'Input Order')
 
 @section('content')
-<div style="background:#F8F9FA; min-height:100vh; padding:20px;">
+<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
 
     {{-- Header --}}
-    <div style="margin-bottom:16px;">
-        <h1 style="margin:0; font-size:20px; font-weight:700; color:#26222f;">Input Order</h1>
-        <p style="margin:2px 0 0; font-size:12.5px; color:#757575;">Harga snapshot bisa diedit manual, status bebas, tanpa bukti bayar.</p>
+    <div style="margin-bottom:24px;">
+        <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Input Order</h1>
+        <p style="margin:2px 0 0; font-size:14px; color:#757575;">Harga snapshot bisa diedit manual, status bebas, tanpa bukti bayar.</p>
     </div>
 
     <form method="POST" action="{{ route('office.orders.inject.store') }}">
         @csrf
 
         @if ($errors->any())
-            <div style="background:#fcf0f1; border:1px solid #d63638; border-left-width:4px; color:#1d2327; padding:8px 12px; border-radius:3px; margin-bottom:12px; font-size:12.5px;">
+            <div style="background:#FFF5F5; border:1px solid #9E2B25; border-left-width:4px; color:#26222f; padding:8px 12px; border-radius:8px; margin-bottom:12px; font-size:12.5px;">
                 @foreach ($errors->all() as $error)
                     <div>{{ $error }}</div>
                 @endforeach
@@ -42,7 +42,7 @@
                             </div>
 
                             <div class="ord-field">
-                                <label class="ord-label">Status Tujuan <span style="color:#DC2626;">*</span></label>
+                                <label class="ord-label">Status Tujuan <span style="color:#9E2B25;">*</span></label>
                                 <select name="status" required class="ord-inp">
                                     @foreach ($statuses as $status)
                                         <option value="{{ $status }}">{{ ucwords(str_replace('_', ' ', $status)) }}</option>
@@ -51,7 +51,7 @@
                             </div>
 
                             <div class="ord-field">
-                                <label class="ord-label">User <span style="color:#DC2626;">*</span></label>
+                                <label class="ord-label">User <span style="color:#9E2B25;">*</span></label>
                                 <div class="inj-search-wrap" id="user-combo">
                                     <input type="text" id="user-search" placeholder="Ketik nama / email / HP..." autocomplete="off" class="ord-inp">
                                     <input type="hidden" name="user_id" id="user-id" required>
@@ -168,8 +168,8 @@
                                 <td class="val" id="inject-total">Rp 0</td>
                             </tr>
                             <tr id="inject-refund-hint-row" style="display:none;">
-                                <td class="label" style="color:#B45309;">Setelah Refund Qty</td>
-                                <td class="val" style="color:#B45309;" id="inject-total-after-refund">Rp 0</td>
+                                <td class="label" style="color:#92400E;">Setelah Refund Qty</td>
+                                <td class="val" style="color:#92400E;" id="inject-total-after-refund">Rp 0</td>
                             </tr>
                             <tr>
                                 <td class="label"><label for="inject-refund">Dana Dikembalikan</label></td>
@@ -226,8 +226,8 @@
 
                     <div data-customer-body style="display:none;">
                         <p data-customer-name style="margin:0; font-size:13px; font-weight:600; color:#26222f;"></p>
-                        <p data-customer-email style="margin:1px 0 0; font-size:12.5px; color:#757575;"></p>
-                        <p data-customer-phone style="margin:0; font-size:12.5px; color:#757575;"></p>
+                        <p data-customer-email style="margin:1px 0 0; font-size:14px; color:#757575;"></p>
+                        <p data-customer-phone style="margin:0; font-size:14px; color:#757575;"></p>
                         <dl style="margin:8px 0 0; padding-top:8px; border-top:1px solid #F9FAFB;">
                             <div class="ord-kv"><dt>Jumlah pesanan</dt><dd data-customer-orders>0x</dd></div>
                             <div class="ord-kv"><dt>Total belanja</dt><dd data-customer-spent>Rp 0</dd></div>
@@ -311,7 +311,7 @@
         </td>
         <td class="ord-td" style="text-align:center;">
             <input type="number" min="1" step="1" value="1" data-row-qty class="ord-inp ord-inp-sm ord-num" style="max-width:70px;" disabled>
-            <div data-row-qty-note style="font-size:10px; color:#DC2626; margin-top:2px;"></div>
+            <div data-row-qty-note style="font-size:10px; color:#9E2B25; margin-top:2px;"></div>
         </td>
         <td class="ord-td" style="text-align:center;">
             <input type="number" min="0" step="1" value="0" data-row-refunded class="ord-inp ord-inp-sm ord-num" style="max-width:70px;" disabled>

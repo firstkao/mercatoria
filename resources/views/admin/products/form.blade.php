@@ -29,7 +29,7 @@
     </style>
 
     @if ($errors->any())
-        <div style="background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:14px;">
+        <div style="background:#FFF5F5; border:1px solid #F3C4C4; color:#991B1B; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:14px;">
             @foreach ($errors->all() as $error)
                 <div>{{ $error }}</div>
             @endforeach
@@ -67,26 +67,26 @@
                     <div style="padding:20px;">
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
                             <div>
-                                <label for="field-name" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nama Produk <span style="color:#DC2626;">*</span></label>
+                                <label for="field-name" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nama Produk <span style="color:#9E2B25;">*</span></label>
                                 <input type="text" name="name" id="field-name" value="{{ old('name', $product->name === 'Draft tanpa judul' ? '' : $product->name) }}"
                                        style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
-                                @error('name')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                                @error('name')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                             </div>
                             <div>
                                 <label for="field-slug" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Slug</label>
                                 <input type="text" name="slug" id="field-slug" value="{{ old('slug', $product->slug) }}"
                                        style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                 <input type="hidden" name="slug_auto" id="field-slug-auto" value="">
-                                @error('slug')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                                @error('slug')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label for="field-game" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Game <span style="color:#DC2626;">*</span></label>
+                                <label for="field-game" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Game <span style="color:#9E2B25;">*</span></label>
                                 <select name="game_id" id="field-game" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                     @foreach ($games as $game)
                                         <option value="{{ $game->id }}" @selected(old('game_id', $product->game_id) == $game->id)>{{ $game->name }}</option>
                                     @endforeach
                                 </select>
-                                @error('game_id')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                                @error('game_id')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                             </div>
                         </div>
                     </div>
@@ -97,12 +97,12 @@
                     <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                         <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Data Produk</h2>
                         <div>
-                            <label for="input-type" style="display:block; font-size:12px; font-weight:600; color:#757575; margin-bottom:4px; text-transform:uppercase;">Tipe Produk <span style="color:#DC2626;">*</span></label>
+                            <label for="input-type" style="display:block; font-size:12px; font-weight:600; color:#757575; margin-bottom:4px; text-transform:uppercase;">Tipe Produk <span style="color:#9E2B25;">*</span></label>
                             <select name="type" id="input-type" style="border:1px solid #ddd; border-radius:8px; padding:6px 12px; font-size:14px;">
                                 <option value="single" @selected($currentType === 'single')>Produk Simple</option>
                                 <option value="variable" @selected($currentType === 'variable')>Produk Variable</option>
                             </select>
-                            @error('type')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                            @error('type')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                         </div>
                     </div>
 
@@ -127,25 +127,25 @@
                         <div class="pf-panel" data-prod-panel="general">
                             <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px;">
                                 <div>
-                                    <label for="field-sku" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">SKU <span style="color:#DC2626;">*</span></label>
+                                    <label for="field-sku" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">SKU <span style="color:#9E2B25;">*</span></label>
                                     <input type="text" name="sku" id="field-sku" value="{{ old('sku', $product->sku) }}" required
                                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
-                                    @error('sku')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                                    @error('sku')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                                 </div>
                                 <div>
-                                    <label for="field-price-rmb" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Harga RMB <span style="color:#DC2626;">*</span></label>
+                                    <label for="field-price-rmb" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Harga RMB <span style="color:#9E2B25;">*</span></label>
                                     <input type="number" step="0.01" min="0" name="price_rmb" id="field-price-rmb" value="{{ old('price_rmb', $product->price_rmb !== null ? format_rmb($product->price_rmb) : '') }}" data-simple-only required
                                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
-                                    @error('price_rmb')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                                    @error('price_rmb')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                                 </div>
                                 <div>
-                                    <label for="field-weight-gram" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Berat (gram) <span style="color:#DC2626;">*</span></label>
+                                    <label for="field-weight-gram" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Berat (gram) <span style="color:#9E2B25;">*</span></label>
                                     <input type="number" min="1" name="weight_gram" id="field-weight-gram" value="{{ old('weight_gram', $product->weight_gram) }}" data-simple-only required
                                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
-                                    @error('weight_gram')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                                    @error('weight_gram')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                                 </div>
                                 <div>
-                                    <label for="field-availability" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Ketersediaan <span style="color:#DC2626;">*</span></label>
+                                    <label for="field-availability" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Ketersediaan <span style="color:#9E2B25;">*</span></label>
                                     <select name="availability" id="field-availability" data-simple-only
                                             style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                         <option value="tersedia" @selected(old('availability', $product->availability ?: 'tersedia') === 'tersedia')>Tersedia</option>
@@ -153,7 +153,7 @@
                                     </select>
                                     {{-- Variable: stok ditentukan varian, induk selalu dianggap tersedia. --}}
                                     <input type="hidden" name="availability" value="tersedia" data-variable-only disabled>
-                                    @error('availability')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                                    @error('availability')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                                 </div>
                             </div>
 
@@ -165,7 +165,7 @@
                                            value="{{ old('discount_amount', $product->discount_amount !== null ? format_rmb($product->discount_amount) : '') }}"
                                            placeholder="Nominal Diskon (RMB)"
                                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
-                                    @error('discount_amount')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                                    @error('discount_amount')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                                 </div>
                                 <div>
                                     <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Periode Diskon</label>
@@ -183,8 +183,8 @@
                                                    style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px; font-size:12px; box-sizing:border-box;">
                                         </div>
                                     </div>
-                                    @error('discount_start')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
-                                    @error('discount_end')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                                    @error('discount_start')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
+                                    @error('discount_end')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                                 </div>
                             </div>
                         </div>
@@ -209,7 +209,7 @@
                                                        style="flex:1; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
                                                 <input type="hidden" name="attributes[{{ $i }}][id]" value="{{ $attr->id }}">
                                                 <button type="button" data-remove-attr
-                                                        style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; padding:6px 12px; border-radius:8px; font-size:12px; cursor:pointer;">
+                                                        style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; padding:6px 12px; border-radius:8px; font-size:12px; cursor:pointer;">
                                                     Hapus
                                                 </button>
                                             </div>
@@ -260,7 +260,7 @@
                                     </div>
                                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                         <button type="button" id="btn-generate"
-                                                style="background:#26222f; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">
+                                                style="background:#26222f; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">
                                             Buat Variasi Otomatis
                                         </button>
                                         <button type="button" id="btn-add-variant"
@@ -270,7 +270,7 @@
                                         @if ($product->variants->isNotEmpty())
                                             <button type="submit" form="form-variant-del-all"
                                                     data-form-confirm="Hapus SEMUA varian? Atribut akan tetap ada."
-                                                    style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">
+                                                    style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">
                                                 Hapus Semua Varian
                                             </button>
                                         @endif
@@ -310,9 +310,9 @@
                                                 <th style="padding:10px 8px; width:32px;"><input type="checkbox" id="check-all-variants"></th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#757575;">Varian</th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#757575;">SKU</th>
-                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#757575;">Harga RMB <span style="color:#DC2626;">*</span></th>
+                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#757575;">Harga RMB <span style="color:#9E2B25;">*</span></th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#757575;">Diskon (RMB)</th>
-                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#757575;">Berat <span style="color:#DC2626;">*</span></th>
+                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#757575;">Berat <span style="color:#9E2B25;">*</span></th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#757575;">Stok</th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#757575;">Foto</th>
                                                 <th style="padding:10px 8px; text-align:left; font-weight:500; color:#757575;">Aksi</th>
@@ -334,9 +334,9 @@
                                                         @php $vSkuError = $errors->first('variants.'.$variant->id.'.sku'); @endphp
                                                         <input type="text" name="variants[{{ $variant->id }}][sku]" value="{{ $variant->sku }}"
                                                                placeholder="{{ $product->sku }}" data-v-sku
-                                                               style="width:130px; border:1px solid {{ $vSkuError ? '#DC2626' : '#ddd' }}; border-radius:6px; padding:6px 8px; font-size:12px;">
+                                                               style="width:130px; border:1px solid {{ $vSkuError ? '#9E2B25' : '#ddd' }}; border-radius:6px; padding:6px 8px; font-size:12px;">
                                                         @if ($vSkuError)
-                                                            <p style="margin:4px 0 0; font-size:11px; color:#DC2626;">{{ $vSkuError }}</p>
+                                                            <p style="margin:4px 0 0; font-size:11px; color:#9E2B25;">{{ $vSkuError }}</p>
                                                         @endif
                                                     </td>
                                                     @php $vPrice = $variant->price_rmb; $vWeight = $variant->weight_gram; @endphp
@@ -344,9 +344,9 @@
                                                         @php $vPriceError = $errors->first('variants.'.$variant->id.'.price_rmb'); @endphp
                                                         <input type="number" step="0.01" min="0" name="variants[{{ $variant->id }}][price_rmb]"
                                                                value="{{ (float) $vPrice > 0 ? $vPrice : '' }}" data-v-price
-                                                               style="width:110px; border:1px solid {{ $vPriceError ? '#DC2626' : '#ddd' }}; border-radius:6px; padding:6px 8px; font-size:13px;">
+                                                               style="width:110px; border:1px solid {{ $vPriceError ? '#9E2B25' : '#ddd' }}; border-radius:6px; padding:6px 8px; font-size:13px;">
                                                         @if ($vPriceError)
-                                                            <p style="margin:4px 0 0; font-size:11px; color:#DC2626;">{{ $vPriceError }}</p>
+                                                            <p style="margin:4px 0 0; font-size:11px; color:#9E2B25;">{{ $vPriceError }}</p>
                                                         @endif
                                                     </td>
                                                     <td style="padding:10px 8px;">
@@ -354,18 +354,18 @@
                                                         <input type="number" step="0.01" min="0" name="variants[{{ $variant->id }}][discount_amount]"
                                                                value="{{ $variant->discount_amount !== null ? format_rmb($variant->discount_amount) : '' }}" data-v-discount
                                                                placeholder="0"
-                                                               style="width:100px; border:1px solid {{ $vDiscountError ? '#DC2626' : '#ddd' }}; border-radius:6px; padding:6px 8px; font-size:13px;">
+                                                               style="width:100px; border:1px solid {{ $vDiscountError ? '#9E2B25' : '#ddd' }}; border-radius:6px; padding:6px 8px; font-size:13px;">
                                                         @if ($vDiscountError)
-                                                            <p style="margin:4px 0 0; font-size:11px; color:#DC2626;">{{ $vDiscountError }}</p>
+                                                            <p style="margin:4px 0 0; font-size:11px; color:#9E2B25;">{{ $vDiscountError }}</p>
                                                         @endif
                                                     </td>
                                                     <td style="padding:10px 8px;">
                                                         @php $vWeightError = $errors->first('variants.'.$variant->id.'.weight_gram'); @endphp
                                                         <input type="number" min="1" name="variants[{{ $variant->id }}][weight_gram]"
                                                                value="{{ (int) $vWeight > 0 ? $vWeight : '' }}" data-v-weight
-                                                               style="width:100px; border:1px solid {{ $vWeightError ? '#DC2626' : '#ddd' }}; border-radius:6px; padding:6px 8px; font-size:13px;">
+                                                               style="width:100px; border:1px solid {{ $vWeightError ? '#9E2B25' : '#ddd' }}; border-radius:6px; padding:6px 8px; font-size:13px;">
                                                         @if ($vWeightError)
-                                                            <p style="margin:4px 0 0; font-size:11px; color:#DC2626;">{{ $vWeightError }}</p>
+                                                            <p style="margin:4px 0 0; font-size:11px; color:#9E2B25;">{{ $vWeightError }}</p>
                                                         @endif
                                                     </td>
                                                     <td style="padding:10px 8px;">
@@ -394,18 +394,18 @@
                                                                        class="pf-up-input" data-up-input>
                                                             </label>
                                                             <p class="pf-up-name" data-up-name hidden style="margin:4px 0 0; font-size:10px; color:#555; word-break:break-all;"></p>
-                                                            <p class="pf-up-err" data-up-err hidden style="margin:4px 0 0; font-size:10px; color:#DC2626;"></p>
+                                                            <p class="pf-up-err" data-up-err hidden style="margin:4px 0 0; font-size:10px; color:#9E2B25;"></p>
                                                             @if ($variant->image_path)
                                                                 <input type="checkbox" name="variants[{{ $variant->id }}][remove_image]" value="1" data-up-remove hidden>
                                                                 <button type="button" data-up-clear title="Hapus foto varian ini"
-                                                                        style="position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:9999px; border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; font-size:12px; line-height:1; cursor:pointer;">&times;</button>
+                                                                        style="position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:9999px; border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; font-size:12px; line-height:1; cursor:pointer;">&times;</button>
                                                             @endif
                                                         </div>
                                                     </td>
                                                     <td style="padding:10px 8px;">
                                                         <button type="submit" form="form-variant-del-{{ $variant->id }}"
                                                                 data-form-confirm="Hapus varian ini?"
-                                                                style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; padding:6px 10px; border-radius:6px; font-size:12px; cursor:pointer;">
+                                                                style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; padding:6px 10px; border-radius:6px; font-size:12px; cursor:pointer;">
                                                             Hapus
                                                         </button>
                                                     </td>
@@ -507,10 +507,10 @@
                                 </div>
                             @endif
                             <p class="pf-up-name" data-up-name hidden style="margin:8px 0 0; font-size:12px; color:#555;"></p>
-                            <p class="pf-up-err" data-up-err hidden style="margin:6px 0 0; font-size:12px; color:#DC2626;"></p>
+                            <p class="pf-up-err" data-up-err hidden style="margin:6px 0 0; font-size:12px; color:#9E2B25;"></p>
                             <p style="margin:6px 0 0; font-size:12px; color:#757575;">JPG, PNG, atau WebP · maks 10 MB</p>
                             @if ($product->description_image_path)
-                                <label style="display:inline-flex; align-items:center; gap:6px; margin-top:10px; font-size:13px; color:#DC2626; cursor:pointer;">
+                                <label style="display:inline-flex; align-items:center; gap:6px; margin-top:10px; font-size:13px; color:#9E2B25; cursor:pointer;">
                                     <input type="checkbox" name="remove_description_image" value="1" data-up-remove> Hapus gambar saat disimpan
                                 </label>
                             @endif
@@ -535,12 +535,12 @@
                             <option value="published" @selected($currentStatus === 'published')>Terbit</option>
                             <option value="hidden" @selected($currentStatus === 'hidden')>Sembunyikan</option>
                         </select>
-                        @error('status')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                        @error('status')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                         <p style="margin:6px 0 0; font-size:12px; color:#757575;">Draf &amp; Sembunyikan tidak tampil di katalog.</p>
 
                         <div style="display:flex; flex-direction:column; gap:8px; margin-top:16px; padding-top:16px; border-top:1px solid #F9FAFB;">
                             <button type="submit"
-                                    style="width:100%; background:#26222f; color:#fff; border:none; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
+                                    style="width:100%; background:#26222f; color:#fff; border:none; padding:10px 20px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
                                 {{ $product->exists ? 'Simpan Perubahan' : 'Simpan Produk' }}
                             </button>
 
@@ -567,7 +567,7 @@
                                 <button type="submit" form="form-delete"
                                         title="{{ $product->exists ? 'Hapus produk ini' : 'Simpan produk terlebih dahulu' }}"
                                         @disabled(! $product->exists)
-                                        style="flex:1; border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
+                                        style="flex:1; border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
                                     <i class="bi bi-trash"></i> Hapus
                                 </button>
                             </div>
@@ -616,7 +616,7 @@
                 {{-- 3. Foto Utama --}}
                 <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
-                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Foto Utama <span style="color:#DC2626;">*</span></h2>
+                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Foto Utama <span style="color:#9E2B25;">*</span></h2>
                     </div>
                     <div style="padding:16px 20px;">
                         <div data-up data-has-image="{{ $product->image_path ? '1' : '0' }}" data-label-new="Pilih Foto" data-label-change="Ganti Foto">
@@ -632,10 +632,10 @@
                                 <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input" data-up-input>
                             </label>
                             <p class="pf-up-name" data-up-name hidden style="margin:8px 0 0; font-size:12px; color:#555;"></p>
-                            <p class="pf-up-err" data-up-err hidden style="margin:6px 0 0; font-size:12px; color:#DC2626;"></p>
+                            <p class="pf-up-err" data-up-err hidden style="margin:6px 0 0; font-size:12px; color:#9E2B25;"></p>
                             <p style="margin:6px 0 0; font-size:12px; color:#757575;">JPG, PNG, atau WebP · maks 6 MB</p>
                             @if ($product->image_path)
-                                <label style="display:inline-flex; align-items:center; gap:6px; margin-top:10px; font-size:13px; color:#DC2626; cursor:pointer;">
+                                <label style="display:inline-flex; align-items:center; gap:6px; margin-top:10px; font-size:13px; color:#9E2B25; cursor:pointer;">
                                     <input type="checkbox" name="remove_image" value="1" data-up-remove> Hapus foto saat disimpan
                                 </label>
                             @endif
@@ -715,9 +715,9 @@
 
     function flash(kind, text) {
         msg.style.display = 'block';
-        msg.style.background = kind === 'error' ? '#FEF2F2' : '#F0FDF4';
-        msg.style.border = kind === 'error' ? '1px solid #FECACA' : '1px solid #BBF7D0';
-        msg.style.color = kind === 'error' ? '#991B1B' : '#166534';
+        msg.style.background = kind === 'error' ? '#FFF5F5' : '#E8F5E9';
+        msg.style.border = kind === 'error' ? '1px solid #F3C4C4' : '1px solid #BBF7D0';
+        msg.style.color = kind === 'error' ? '#991B1B' : '#167A3D';
         msg.innerHTML = '';
         (Array.isArray(text) ? text : [text]).forEach(function (t) {
             var d = document.createElement('div'); d.textContent = t; msg.appendChild(d);
@@ -800,7 +800,7 @@
             '<div class="pf-attr" data-attr="' + i + '" data-next="0" style="border:1px solid #ddd;border-radius:12px;margin-bottom:12px;background:#fff;">'
             + '<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #F9FAFB;background:#F9FAFB;">'
             + '<input type="text" name="attributes[' + i + '][name]" style="flex:1;border:1px solid #ddd;border-radius:8px;padding:8px 12px;font-size:14px;" placeholder="Nama atribut">'
-            + '<button type="button" data-remove-attr style="border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;">Hapus</button>'
+            + '<button type="button" data-remove-attr style="border:1px solid #F3C4C4;background:#FFF5F5;color:#9E2B25;padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;">Hapus</button>'
             + '</div>'
             + '<div style="padding:12px 16px;"><div class="pf-vals" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">'
             + '<input type="text" class="pf-val-add" data-val-add placeholder="Tambah nilai, tekan Enter" style="border:1px dashed #ddd;border-radius:6px;padding:6px 10px;font-size:13px;min-width:160px;">'
@@ -1050,7 +1050,7 @@
             if (removeBox) removeBox.checked = false;
             label.textContent = box.getAttribute('data-label-change');
             // Nama file tidak ditampilkan — cukup preview gambar + tombol Batal.
-            nameElUp.innerHTML = '<button type="button" data-up-cancel style="border:none;background:none;padding:0;color:#DC2626;cursor:pointer;text-decoration:underline;font-size:11px;">Batal</button>';
+            nameElUp.innerHTML = '<button type="button" data-up-cancel style="border:none;background:none;padding:0;color:#9E2B25;cursor:pointer;text-decoration:underline;font-size:11px;">Batal</button>';
             nameElUp.hidden = false;
             nameElUp.querySelector('[data-up-cancel]').addEventListener('click', reset);
         }

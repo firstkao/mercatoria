@@ -39,7 +39,7 @@
                                 </div>
                                 <input type="file" id="logo_input" name="logo" accept=".jpg,.jpeg,.png,.webp" style="display:none;">
                                 <label for="logo_input" 
-                                       style="display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #ddd; color:#555; border-radius:8px; padding:8px 14px; font-size:13px; font-weight:500; cursor:pointer;">
+                                       style="display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #ddd; color:#555; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">
                                     <i class="bi bi-upload"></i> Pilih Logo
                                 </label>
                             </div>
@@ -96,6 +96,34 @@
                     </div>
                 </div>
 
+                {{-- Kanal Sosial --}}
+                <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                    <p style="margin:0 0 16px; font-size:13px; font-weight:600; color:#26222f;">Kanal Sosial</p>
+                    <p style="margin:-6px 0 12px; font-size:12px; color:#757575;">Tampil di footer invoice. Kosongkan untuk menyembunyikan.</p>
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div>
+                            <label for="social_ig" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Instagram</label>
+                            <input type="text" id="social_ig" name="social_ig" value="{{ $design['doc_social_ig'] }}" maxlength="60" placeholder="@mercatoria_id"
+                                   style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label for="social_threads" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Threads</label>
+                            <input type="text" id="social_threads" name="social_threads" value="{{ $design['doc_social_threads'] }}" maxlength="60" placeholder="@mercatoria_id"
+                                   style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label for="social_x" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">X / Twitter</label>
+                            <input type="text" id="social_x" name="social_x" value="{{ $design['doc_social_x'] }}" maxlength="60" placeholder="@mercatoria_id2"
+                                   style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label for="social_fb" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Facebook</label>
+                            <input type="text" id="social_fb" name="social_fb" value="{{ $design['doc_social_fb'] }}" maxlength="60" placeholder="Mercatoria"
+                                   style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                        </div>
+                    </div>
+                </div>
+
                 {{-- Watermark --}}
                 <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <p style="margin:0 0 16px; font-size:13px; font-weight:600; color:#26222f;">Watermark</p>
@@ -118,46 +146,79 @@
             <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                 <p style="margin:0 0 16px; font-size:13px; font-weight:600; color:#26222f;">Preview Invoice</p>
                 <div style="background:#F9FAFB; padding:24px; border-radius:12px; display:flex; justify-content:center;">
-                    <div style="width:100%; max-width:620px; background:#fff; box-shadow:0 4px 12px rgba(0,0,0,0.08); aspect-ratio:210/297; max-height:760px; padding:32px 36px; overflow:hidden; font-size:11px; color:#333; position:relative;">
-                        <div id="pv_watermark" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-30deg); font-size:64px; font-weight:700; letter-spacing:6px; color:#000; opacity:0.05; pointer-events:none; display:none; white-space:nowrap;">MERCATORIA</div>
-                        
-                        <div id="pv_header" style="border-bottom:2px solid #26222f; padding-bottom:12px;">
-                            <div id="pv_brand" style="font-size:20px; font-weight:800; letter-spacing:2px; color:#26222f;">MERCATORIA</div>
-                            <img id="pv_logo" src="{{ $logoDataUri }}" alt="" style="display: {{ $logoDataUri ? 'block' : 'none' }}; max-height:40px;">
-                            <div id="pv_meta" style="margin-top:6px; color:#555; line-height:1.5; font-size:11px;">mercatoria.id · CS: info@mercatoria.id<br>Invoice = Bukti Pembayaran</div>
+                    <div style="width:100%; max-width:620px; background:#fff; box-shadow:0 4px 12px rgba(0,0,0,0.08); aspect-ratio:210/297; max-height:760px; padding:0 0 20px; overflow:hidden; font-size:11px; color:#333; position:relative;">
+                        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; height:5px;">
+                            <div style="background:#202585;"></div><div style="background:#635EE2;"></div><div style="background:#67CCF7;"></div>
                         </div>
-                        
-                        <div style="margin-top:16px;">
-                            <div style="font-size:14px; font-weight:700; color:#26222f;">Invoice</div>
-                            <div style="font-size:13px; font-weight:700; letter-spacing:1px;">MER-ABCD-0001</div>
-                            <div style="margin-top:4px; color:#555;">Tanggal: 12/11/2026 10:30<br>Pembeli: Nama Pembeli</div>
+
+                        <div id="pv_watermark" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-30deg); font-size:58px; font-weight:700; letter-spacing:8px; color:#000; opacity:0.05; pointer-events:none; display:none; white-space:nowrap;">MERCATORIA</div>
+
+                        <div style="padding:20px 28px 0;">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px;">
+                                <div>
+                                    <img id="pv_logo" src="{{ $logoDataUri }}" alt="" style="display: {{ $logoDataUri ? 'block' : 'none' }}; max-height:44px;">
+                                    <div id="pv_brand" style="font-size:17px; font-weight:800; letter-spacing:2.5px; color:#202585;">MERCATORIA</div>
+                                    <div id="pv_meta" style="margin-top:6px; color:#757575; line-height:1.6; font-size:9.5px;">mercatoria.id · CS: info@mercatoria.id</div>
+                                </div>
+                                <div style="text-align:right;">
+                                    <span id="pv_stamp" style="display:inline-block; border:2px solid #059669; color:#059669; background:#ECFDF5; padding:3px 10px; font-size:9px; font-weight:800; letter-spacing:2.5px; text-transform:uppercase; transform:rotate(-5deg); border-radius:2px;">LUNAS</span>
+                                    <div style="font-size:19px; font-weight:800; text-transform:uppercase; color:#202585; margin-top:6px;">Invoice / Receipt</div>
+                                    <div id="pv_no" style="margin-top:5px; font-size:10px; color:#555;">Invoice No. <span class="mono">INV-MER-0001</span></div>
+                                </div>
+                            </div>
+
+                            <div style="display:flex; justify-content:space-between; margin-top:14px; gap:16px;">
+                                <div>
+                                    <div style="font-size:8.5px; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:#9aa1ab;">Billed To</div>
+                                    <div style="font-size:12px; font-weight:700; color:#26222f; margin-top:2px;">Nama Pembeli</div>
+                                    <div style="font-size:9.5px; color:#757575; margin-top:2px;">pembeli@example.com</div>
+                                </div>
+                                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:10px 12px; width:46%; font-size:9.5px;">
+                                    <div style="font-size:8.5px; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:#9aa1ab; margin-bottom:4px;">Payment &amp; Fulfillment</div>
+                                    <div style="display:flex; justify-content:space-between;"><span style="color:#757575;">Metode</span><span style="font-weight:700; color:#26222f;">QRIS</span></div>
+                                    <div style="display:flex; justify-content:space-between;"><span style="color:#757575;">Skema</span><span style="font-weight:700; color:#202585;">PENUH</span></div>
+                                    <div style="display:flex; justify-content:space-between;"><span style="color:#757575;">Platform</span><span style="font-weight:700; color:#26222f;">Web</span></div>
+                                </div>
+                            </div>
+
+                            <table style="width:100%; border-collapse:collapse; margin-top:14px;">
+                                <thead>
+                                    <tr>
+                                        <th id="pv_th1" style="text-align:left; padding:5px 6px; border-bottom:1px solid #e5e7eb; font-size:9px; letter-spacing:0.9px; text-transform:uppercase; color:#9aa1ab;">Item &amp; IP</th>
+                                        <th style="text-align:left; padding:5px 6px; border-bottom:1px solid #e5e7eb; font-size:9px; letter-spacing:0.9px; text-transform:uppercase; color:#9aa1ab;">Varian</th>
+                                        <th style="text-align:center; padding:5px 6px; border-bottom:1px solid #e5e7eb; font-size:9px; letter-spacing:0.9px; text-transform:uppercase; color:#9aa1ab;">Qty</th>
+                                        <th style="text-align:right; padding:5px 6px; border-bottom:1px solid #e5e7eb; font-size:9px; letter-spacing:0.9px; text-transform:uppercase; color:#9aa1ab;">Harga</th>
+                                        <th style="text-align:right; padding:5px 6px; border-bottom:1px solid #e5e7eb; font-size:9px; letter-spacing:0.9px; text-transform:uppercase; color:#9aa1ab;">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="padding:7px 6px; border-bottom:1px solid #f0f0f0;"><span style="font-weight:700; color:#26222f;">Contoh Produk Merchandise</span></td>
+                                        <td style="padding:7px 6px; border-bottom:1px solid #f0f0f0; color:#757575; font-size:9.5px;">Standar</td>
+                                        <td style="padding:7px 6px; border-bottom:1px solid #f0f0f0; text-align:center;">1</td>
+                                        <td style="padding:7px 6px; border-bottom:1px solid #f0f0f0; text-align:right;">Rp255.000</td>
+                                        <td style="padding:7px 6px; border-bottom:1px solid #f0f0f0; text-align:right; font-weight:700; color:#26222f;">Rp255.000</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div style="display:flex; justify-content:space-between; margin-top:14px; gap:16px;">
+                                <div style="flex:1;"></div>
+                                <div style="width:48%;">
+                                    <div style="display:flex; justify-content:space-between; padding:3px 0; font-size:10.5px;">Subtotal<span>Rp255.000</span></div>
+                                    <div id="pv_grandcard" style="background:#EEF1FB; border:1px solid #DBE2F8; border-radius:8px; padding:10px 12px; margin-top:6px;">
+                                        <div id="pv_grand" style="display:flex; justify-content:space-between; font-weight:800; font-size:13px; color:#202585;">Total<span>Rp255.000</span></div>
+                                        <div style="display:flex; justify-content:space-between; font-size:10.5px; margin-top:4px;">Tagihan Web<span style="font-weight:700;">Rp255.000</span></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="pv_footer" style="margin-top:18px; padding-top:8px; border-top:1px solid #eee; color:#757575; font-size:9px;">Terima kasih telah berbelanja di Mercatoria.</div>
+                            <div style="display:flex; justify-content:space-between; margin-top:6px; font-size:9px; color:#757575;">
+                                <span id="pv_tagline">Invoice = Bukti Pembayaran</span>
+                                <span id="pv_socials"><strong style="color:#202585;">IG</strong> @mercatoria_id</span>
+                            </div>
                         </div>
-                        
-                        <table style="width:100%; border-collapse:collapse; margin-top:16px;">
-                            <thead>
-                                <tr>
-                                    <th id="pv_th1" style="text-align:left; padding:6px 8px; border:1px solid #ddd; font-size:10px; text-transform:uppercase; background:#f9fafb;">Item</th>
-                                    <th style="text-align:left; padding:6px 8px; border:1px solid #ddd; font-size:10px; background:#f9fafb;">Qty</th>
-                                    <th style="text-align:left; padding:6px 8px; border:1px solid #ddd; font-size:10px; background:#f9fafb;">Harga</th>
-                                    <th style="text-align:left; padding:6px 8px; border:1px solid #ddd; font-size:10px; background:#f9fafb;">Subtotal</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td style="padding:8px; border:1px solid #ddd;">Contoh Produk Merchandise</td>
-                                    <td style="padding:8px; border:1px solid #ddd;">1</td>
-                                    <td style="padding:8px; border:1px solid #ddd;">Rp255.000</td>
-                                    <td style="padding:8px; border:1px solid #ddd;">Rp255.000</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        
-                        <div style="margin-top:16px; width:50%; margin-left:auto;">
-                            <div style="display:flex; justify-content:space-between; padding:4px 0; font-size:11px;">Subtotal<span>Rp255.000</span></div>
-                            <div id="pv_grand" style="display:flex; justify-content:space-between; padding:6px 0; border-top:2px solid #26222f; font-weight:700; color:#26222f; font-size:12px;">Total<span>Rp255.000</span></div>
-                        </div>
-                        
-                        <div id="pv_footer" style="margin-top:24px; padding-top:8px; border-top:1px solid #ddd; color:#888; font-size:9px;">Terima kasih telah berbelanja di Mercatoria.</div>
                     </div>
                 </div>
             </div>
@@ -174,36 +235,48 @@
             var footer = document.getElementById('footer_text');
             var wmOn = document.getElementById('watermark_enabled');
             var wmText = document.getElementById('watermark_text');
+            var socIg = document.getElementById('social_ig');
+            var socThreads = document.getElementById('social_threads');
+            var socX = document.getElementById('social_x');
+            var socFb = document.getElementById('social_fb');
 
             var pvBrand = document.getElementById('pv_brand');
             var pvLogo = document.getElementById('pv_logo');
             var pvMeta = document.getElementById('pv_meta');
-            var pvHeader = document.getElementById('pv_header');
             var pvGrand = document.getElementById('pv_grand');
             var pvFooter = document.getElementById('pv_footer');
             var pvWm = document.getElementById('pv_watermark');
             var pvTh1 = document.getElementById('pv_th1');
+            var pvSocials = document.getElementById('pv_socials');
+            var pvTagline = document.getElementById('pv_tagline');
 
             function accent() {
                 var r = document.querySelector('.accent-radio:checked');
-                return r ? r.value : '#26222f';
+                return r ? r.value : '#202585';
             }
             function contactLine() {
                 var parts = ['mercatoria.id'];
-                if (email.value.trim()) parts.push('CS: ' + email.value.trim());
-                if (wa.value.trim()) parts.push('WA: ' + wa.value.trim());
-                return parts.join(' · ') + '<br>' + (tagline.value.trim() || '&nbsp;');
+                if (email.value.trim()) parts.push(email.value.trim());
+                if (wa.value.trim()) parts.push('WA ' + wa.value.trim());
+                return parts.join(' · ');
+            }
+            function socialLine() {
+                var parts = [];
+                if (socIg.value.trim()) parts.push('<strong style="color:' + accent() + '">IG</strong> ' + socIg.value.trim());
+                if (socThreads.value.trim()) parts.push('<strong style="color:' + accent() + '">Threads</strong> ' + socThreads.value.trim());
+                if (socX.value.trim()) parts.push('<strong style="color:' + accent() + '">X</strong> ' + socX.value.trim());
+                if (socFb.value.trim()) parts.push('<strong style="color:' + accent() + '">FB</strong> ' + socFb.value.trim());
+                return parts.join(' &nbsp;·&nbsp; ') || '&nbsp;';
             }
             function apply() {
                 var a = accent();
-                pvHeader.style.borderColor = a;
                 pvBrand.style.color = a;
                 pvBrand.textContent = brand.value.trim() || 'MERCATORIA';
                 pvMeta.innerHTML = contactLine();
-                pvGrand.style.borderColor = a;
                 pvGrand.style.color = a;
-                pvTh1.style.color = a;
                 pvFooter.textContent = footer.value.trim() || ' ';
+                pvTagline.textContent = tagline.value.trim() || ' ';
+                pvSocials.innerHTML = socialLine();
                 if (wmOn.checked && wmText.value.trim()) {
                     pvWm.textContent = wmText.value.trim();
                     pvWm.style.display = '';
@@ -212,7 +285,7 @@
                 }
             }
 
-            [brand, email, wa, tagline, footer, wmOn, wmText].forEach(function (el) {
+            [brand, email, wa, tagline, footer, wmOn, wmText, socIg, socThreads, socX, socFb].forEach(function (el) {
                 el.addEventListener('input', apply);
                 el.addEventListener('change', apply);
             });

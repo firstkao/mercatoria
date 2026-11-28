@@ -55,11 +55,11 @@
         @php
             $cards = [
                 ['label' => 'Total DP Diterima', 'value' => format_rp($totalDp), 'icon' => 'bi-cash-coin', 'bg' => '#E8F0FE', 'color' => '#0C6FA6'],
-                ['label' => 'Total Pelunasan', 'value' => format_rp($totalSettlement), 'icon' => 'bi-wallet2', 'bg' => '#ECFDF5', 'color' => '#059669'],
+                ['label' => 'Total Pelunasan', 'value' => format_rp($totalSettlement), 'icon' => 'bi-wallet2', 'bg' => '#E8F5E9', 'color' => '#059669'],
                 ['label' => 'Total Penjualan (Selesai)', 'value' => format_rp($totalPenjualan), 'icon' => 'bi-graph-up-arrow', 'bg' => '#DBEAFE', 'color' => '#26222f'],
-                ['label' => 'Outstanding', 'value' => format_rp($outstanding), 'icon' => 'bi-hourglass-split', 'bg' => '#FFFBEB', 'color' => '#D97706'],
-                ['label' => 'Hangus', 'value' => format_rp($hangus), 'icon' => 'bi-x-circle', 'bg' => '#FEF2F2', 'color' => '#DC2626'],
-                ['label' => 'Denda Diterima', 'value' => format_rp($dendaDiterima), 'icon' => 'bi-exclamation-triangle', 'bg' => '#FAF5FF', 'color' => '#9333EA'],
+                ['label' => 'Outstanding', 'value' => format_rp($outstanding), 'icon' => 'bi-hourglass-split', 'bg' => '#FFFBEB', 'color' => '#92400E'],
+                ['label' => 'Hangus', 'value' => format_rp($hangus), 'icon' => 'bi-x-circle', 'bg' => '#FFF5F5', 'color' => '#9E2B25'],
+                ['label' => 'Denda Diterima', 'value' => format_rp($dendaDiterima), 'icon' => 'bi-exclamation-triangle', 'bg' => '#E8F0FE', 'color' => '#0C6FA6'],
             ];
         @endphp
 

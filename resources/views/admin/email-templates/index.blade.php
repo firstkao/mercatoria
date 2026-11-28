@@ -94,7 +94,7 @@
                             </form>
                         </div>
                         <button type="submit" form="delete-template-{{ $template->id }}" 
-                                style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">
+                                style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">
                             Hapus
                         </button>
                     </div>

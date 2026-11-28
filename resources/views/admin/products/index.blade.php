@@ -12,7 +12,7 @@
             <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola daftar produk</p>
         </div>
         <a href="{{ route('office.products.create') }}"
-           style="display:inline-flex; align-items:center; gap:8px; background:#26222f; color:#fff; padding:10px 16px; border-radius:12px; font-size:14px; font-weight:600; text-decoration:none;">
+           style="display:inline-flex; align-items:center; gap:8px; background:#26222f; color:#fff; padding:10px 20px; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none;">
             + Tambah Produk
         </a>
     </div>
@@ -119,7 +119,7 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:8px; margin-top:14px;">
-            <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:600; cursor:pointer;">
+            <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
                 Terapkan
             </button>
             @if (request()->hasAny(['game_id', 'developer_id', 'type', 'availability', 'tag', 'sort', 'q']))
@@ -146,7 +146,7 @@
                     <option value="ubah_tag">Ubah Tag</option>
                     <option value="hapus">Hapus Permanen</option>
                 </select>
-                <button type="submit" style="margin-left:auto; background:#26222f; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:600; cursor:pointer;">
+                <button type="submit" style="margin-left:auto; background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
                     Terapkan
                 </button>
             </div>
@@ -207,7 +207,7 @@
                                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                         <span style="font-weight:500; color:#26222f;">{{ $product->name }}</span>
                                         @if ($product->is_split_box)
-                                            <span style="background:#E8F0FE; color:#1D4ED8; font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px;">
+                                            <span style="background:#E8F0FE; color:#1E40AF; font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px;">
                                                 Split Box
                                             </span>
                                         @endif
@@ -217,7 +217,7 @@
                                 <td style="padding:12px 16px; color:#555;">{{ $product->game->name ?? '—' }}</td>
                                 <td style="padding:12px 16px; color:#555;">{{ $product->developer->name ?? '—' }}</td>
                                 <td style="padding:12px 16px;">@forelse ($product->tags->take(3) as $tag)<span style="display:inline-block; margin:0 4px 2px 0; background:#DBEAFE; color:#3F3A4A; font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px; white-space:nowrap;">{{ $tag->name }}</span>@empty<span style="color:#757575;">-</span>@endforelse@if ($product->tags->count() > 3)<span style="font-size:10px; color:#757575;">+{{ $product->tags->count() - 3 }}</span>@endif</td>
-                                <td style="padding:12px 16px; white-space:nowrap;">@if ($product->isVariable() ? $product->hasBuyableVariant() : $product->availability === 'tersedia')<span style="display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #A7F3D0; color:#047857; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">Tersedia</span>@else<span style="display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #FECACA; color:#B91C1C; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">Kosong</span>@endif</td>
+                                <td style="padding:12px 16px; white-space:nowrap;">@if ($product->isVariable() ? $product->hasBuyableVariant() : $product->availability === 'tersedia')<span style="display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #CDE8D4; color:#167A3D; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">Tersedia</span>@else<span style="display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #F3C4C4; color:#9E2B25; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">Kosong</span>@endif</td>
                                 <td style="padding:12px 16px; color:#26222f; white-space:nowrap;">
                                     @php($range = $priceRanges[$product->id] ?? null)
                                     @if ($range && $range['min'] !== null)
@@ -232,8 +232,8 @@
                                 </td>
                                 <td style="padding:12px 16px;">
                                     @if ($product->status === \App\Models\Product::STATUS_PUBLISHED)
-                                        <span style="display:inline-flex; align-items:center; gap:6px; background:#ECFDF5; color:#047857; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
-                                            <span style="width:6px; height:6px; border-radius:50%; background:#10B981;"></span>
+                                        <span style="display:inline-flex; align-items:center; gap:6px; background:#E8F5E9; color:#167A3D; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
+                                            <span style="width:6px; height:6px; border-radius:50%; background:#167A3D;"></span>
                                             Published
                                         </span>
                                     @elseif ($product->status === \App\Models\Product::STATUS_HIDDEN)
@@ -245,8 +245,8 @@
                                             <div style="margin-top:4px; font-size:10px; color:#757575;">Otomatis: stok kosong</div>
                                         @endif
                                     @else
-                                        <span style="display:inline-flex; align-items:center; gap:6px; background:#FFFBEB; color:#B45309; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
-                                            <span style="width:6px; height:6px; border-radius:50%; background:#F59E0B;"></span>
+                                        <span style="display:inline-flex; align-items:center; gap:6px; background:#FFFBEB; color:#92400E; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
+                                            <span style="width:6px; height:6px; border-radius:50%; background:#92400E;"></span>
                                             Draft
                                         </span>
                                     @endif
@@ -272,7 +272,7 @@
                                     @php($orderCount = (int) ($product->order_items_count ?? 0))
                                     @php($delMsg = 'Hapus produk '.$product->name.'? Tindakan ini tidak bisa dibatalkan.'.($orderCount > 0 ? ' PERHATIAN: '.$orderCount.' order memakai produk ini (invoice & snapshot tetap aman).' : ' Belum ada order yang memakai produk ini.'))
                                     <button type="submit" form="product-del-{{ $product->id }}"
-                                            title="{{ $delMsg }}" style="display:inline-flex; align-items:center; gap:6px; border:1px solid #FEE2E2; padding:6px 12px; border-radius:8px; font-size:12px; color:#DC2626; background:#fff; cursor:pointer; margin-left:6px;">
+                                            title="{{ $delMsg }}" style="display:inline-flex; align-items:center; gap:6px; border:1px solid #FEE2E2; padding:6px 12px; border-radius:8px; font-size:12px; color:#9E2B25; background:#fff; cursor:pointer; margin-left:6px;">
                                         <i class="bi bi-trash"></i> Hapus
                                     </button>
                                 </td>

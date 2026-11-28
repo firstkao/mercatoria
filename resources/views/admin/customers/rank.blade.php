@@ -5,7 +5,7 @@
 @section('content')
 @php
     $stateColors = [
-        'MVP' => ['bg' => '#D1FAE5', 'fg' => '#065F46'],
+        'MVP' => ['bg' => '#CDE8D4', 'fg' => '#167A3D'],
         'Ex' => ['bg' => '#F9FAFB', 'fg' => '#555'],
         'ONS' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
         'Blocked' => ['bg' => '#FEE2E2', 'fg' => '#991B1B'],
@@ -27,13 +27,13 @@
             <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola data peringkat dan hadiah pelanggan</p>
         </div>
         <a href="{{ route('office.customers.rank.export', request()->query()) }}"
-           style="background:#26222f; color:#fff; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+           style="background:#26222f; color:#fff; padding:10px 20px; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
             <i class="bi bi-download"></i> Export CSV
         </a>
     </div>
 
     @if ($errors->any())
-        <div style="background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; padding:12px 16px; border-radius:12px; margin-bottom:20px; font-size:14px;">
+        <div style="background:#FFF5F5; border:1px solid #F3C4C4; color:#991B1B; padding:12px 16px; border-radius:12px; margin-bottom:20px; font-size:14px;">
             {{ $errors->first() }}
         </div>
     @endif
@@ -85,7 +85,7 @@
             </div>
 
             <div>
-                <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:8px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
                     Terapkan
                 </button>
             </div>

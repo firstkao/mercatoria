@@ -71,6 +71,20 @@ class RefundService
      * Baris order_items TIDAK dihapus & qty asli tidak diubah — hanya `refunded_qty`
      * yang bertambah. Nominal memakai harga snapshot saat order dibuat.
      *
+     * Aturan final (diskusi pemilik 28 Nov 2026 — dipatenkan dari kasus nyata WC #321):
+     * - Nilai refund per baris = harga bersih × qty − share diskon level-order
+     *   PROPORSIONAL (koin + voucher digabung satu kuali; dipilih pemilik: proporsional,
+     *   bukan rata per item, sama seperti Shopee/Lazada/Tokopedia).
+     * - FP: uang keluar sebesar nilai refund. Koin/voucher share HANGUS untuk partial
+     *   (kasus WC #321); refund FULL → koin kembali sebagai koin + voucher kembali aktif.
+     * - DP: nilai refund = harga penuh (TANPA share — koin/voucher tidak direfund,
+     *   keputusan pemilik "biar tidak repot"). Refund mengurangi sisa pelunasan dulu:
+     *   sisa = total − refund − yang sudah dibayar. Sisa > 0 → uang TIDAK keluar,
+     *   order lanjut (kasus barang habis); sisa < 0 → kelebihan kembali sebagai uang
+     *   dan status → Dana Dikembalikan. Fee QRIS tidak ikut direfund.
+     * - Total order (subtotal/total/tagihan_web) TIDAK dimutasi — refund tercatat di
+     *   tabel refund; sisa pelunasan dihitung live dari pembayaran − refund.
+     *
      * @param  array<int, int>  $items  [order_item_id => qty yang direfund]
      */
     public function refundItems(Order $order, array $items, string $reason, User $admin): Refund
@@ -79,7 +93,6 @@ class RefundService
             $locked = $order->items()->with('snapshot')->lockForUpdate()->get()->keyBy('id');
 
             $rows = [];
-            $amountTotal = 0.0;
 
             foreach ($items as $itemId => $qty) {
                 $qty = (int) $qty;
@@ -103,44 +116,71 @@ class RefundService
                 $amount = $unitPrice * $qty;
 
                 $rows[] = ['item' => $item, 'qty' => $qty, 'amount' => $amount];
-                $amountTotal += $amount;
             }
 
             if ($rows === []) {
                 throw ValidationException::withMessages(['items' => 'Pilih minimal satu item untuk direfund.']);
             }
 
+            // Subtotal ASLI (semua item, qty penuh) — basis share yang stabil.
+            $originalSubtotal = $locked->sum(
+                fn (OrderItem $item): float => (float) ($item->snapshot?->final_price) * (int) $item->qty
+            );
+            $orderDiscount = (float) $order->discount_amount;
+            $isDp = $order->scheme === 'dp';
+
+            foreach ($rows as $i => $row) {
+                // DP: tanpa share — harga penuh (pemilik: koin/voucher tidak direfund di DP).
+                // FP: harga bersih − share diskon proporsional.
+                $share = (! $isDp && $originalSubtotal > 0 && $orderDiscount > 0)
+                    ? $orderDiscount * ($row['amount'] / $originalSubtotal)
+                    : 0.0;
+
+                $rows[$i]['refund_amount'] = max(0.0, round($row['amount'] - $share, 2));
+            }
+
+            $refundValue = (float) array_sum(array_column($rows, 'refund_amount'));
+
             foreach ($rows as $row) {
                 $row['item']->increment('refunded_qty', $row['qty']);
             }
 
             $itemsAfter = $order->items()->with('snapshot')->get();
-            $subtotal = $itemsAfter->sum(
-                fn (OrderItem $item): float => (float) ($item->snapshot?->final_price) * $item->refundableQty()
-            );
-
-            $oldTotal = (float) $order->total;
-            $total = max(0, $subtotal - (float) $order->discount_amount);
-            $tagihan = $oldTotal > 0 ? round((float) $order->tagihan_web * ($total / $oldTotal), 2) : 0.0;
-
-            $order->update([
-                'subtotal' => $subtotal,
-                'total' => $total,
-                'tagihan_web' => min($tagihan, $total),
-            ]);
-
             $fullyRefunded = $itemsAfter->every(fn (OrderItem $item): bool => $item->refundableQty() === 0);
 
-            if ($fullyRefunded) {
+            // Uang yang benar-benar keluar:
+            // - FP: penuh sebesar nilai refund.
+            // - DP: dikredit ke sisa pelunasan dulu; kelebihan barulah uang kembali.
+            $cash = $refundValue;
+
+            if ($isDp) {
+                $paid = (float) $order->payments()
+                    ->whereIn('status', [Payment::STATUS_VERIFIED])
+                    ->whereIn('type', [Payment::TYPE_DP, Payment::TYPE_SETTLEMENT, Payment::TYPE_FULL])
+                    ->sum('amount');
+                $sisa = max(0.0, (float) $order->total - $paid);
+                $cash = max(0.0, $refundValue - $sisa);
+            }
+
+            // Refund FULL di FP → koin kembali sebagai koin + voucher kembali aktif.
+            // DP → koin/voucher hangus (tidak pernah direfund, keputusan pemilik).
+            if ($fullyRefunded && ! $isDp) {
                 $this->returnDiscounts($order);
+            }
+
+            $note = $reason;
+
+            if ($isDp && $cash < $refundValue) {
+                $note = $reason.' — dikredit ke sisa pelunasan'.
+                    ($cash > 0 ? ', kelebihan Rp '.number_format($cash, 0, ',', '.').' dikembalikan' : ' (tanpa uang keluar)');
             }
 
             $refund = Refund::create([
                 'order_id' => $order->id,
                 'type' => $fullyRefunded ? Refund::TYPE_FULL : Refund::TYPE_PARTIAL,
                 'method' => 'manual',
-                'amount' => $amountTotal,
-                'reason' => $reason,
+                'amount' => $refundValue,
+                'reason' => $note,
                 'status' => Refund::STATUS_COMPLETED,
                 'requested_by' => $admin->id,
                 'handled_by' => $admin->id,
@@ -152,7 +192,7 @@ class RefundService
                     'refund_id' => $refund->id,
                     'order_item_id' => $row['item']->id,
                     'qty' => $row['qty'],
-                    'amount' => $row['amount'],
+                    'amount' => $row['refund_amount'],
                 ]);
             }
 
@@ -163,7 +203,12 @@ class RefundService
             $canMoveToRefunded = OrderStatus::tryFrom($order->status)
                 ?->canTransitionTo(OrderStatus::DanaDikembalikan->value) ?? false;
 
-            if ($fullyRefunded && $canMoveToRefunded) {
+            // Status → Dana Dikembalikan hanya kalau (1) semua item habis direfund, atau
+            // (2) DP dan uang benar-benar keluar (sisa pelunasan jebol). Partial lain:
+            // status tetap (kasus WC #321 — "Sedang diproses" tidak berubah).
+            $moveToRefunded = ($fullyRefunded || ($isDp && $cash > 0)) && $canMoveToRefunded;
+
+            if ($moveToRefunded) {
                 app(OrderStatusService::class)->changeStatus(
                     $order,
                     OrderStatus::DanaDikembalikan->value,
@@ -171,7 +216,7 @@ class RefundService
                     $reason
                 );
             } else {
-                app(UserTierService::class)->uncount($order, $fullyRefunded ? null : $amountTotal);
+                app(UserTierService::class)->uncount($order, $fullyRefunded ? null : $refundValue);
             }
 
             return $refund;
@@ -184,8 +229,6 @@ class RefundService
     public function directRefund(Order $order, float $amount, string $method, string $reason, User $admin): Refund
     {
         return DB::transaction(function () use ($order, $amount, $method, $reason, $admin) {
-            $this->assertWithinPaidCap($order, $amount);
-
             $full = $amount >= (float) $order->tagihan_web;
 
             if ($full) {
@@ -245,11 +288,6 @@ class RefundService
             }
 
             $order = $refund->order;
-
-            // Cap diecek ulang saat diproses: dua partial yang di-complete bersamaan
-            // tidak boleh melewati total yang dibayar (dirinya sendiri dikecualikan
-            // karena masih berstatus REQUESTED saat dihitung).
-            $this->assertWithinPaidCap($order, (float) $refund->amount, $refund->id);
 
             // PRD 9.3/34: hanya Full Refund yang mengembalikan koin/voucher; Partial Refund → hangus.
             // Dikembalikan SEBELUM status dana_dikembalikan (jalur terpisah dari DiscountForfeitureService).
@@ -353,8 +391,6 @@ class RefundService
     private function request(Order $order, string $type, float $amount, string $reason, User $admin): Refund
     {
         return DB::transaction(function () use ($order, $type, $amount, $reason, $admin): Refund {
-            $this->assertWithinPaidCap($order, $amount);
-
             $refund = Refund::create([
                 'order_id' => $order->id,
                 'type' => $type,
@@ -380,38 +416,6 @@ class RefundService
 
             return $refund;
         });
-    }
-
-    /**
-     * Cap refundable: total refund (requested + completed) tidak boleh melebihi
-     * total pembayaran terverifikasi. Cek dijalankan SETELAH row lock order —
-     * dua refund serentak terserialisasi, yang kedua melihat angka yang sudah
-     * terisi. Order tanpa pembayaran terverifikasi (mis. refund kloter sebelum
-     * bukti diverifikasi) dilewati: tidak ada uang yang bisa berlebih.
-     */
-    private function assertWithinPaidCap(Order $order, float $amount, ?int $exceptRefundId = null): void
-    {
-        Order::query()->whereKey($order->id)->lockForUpdate()->first();
-
-        $paid = (float) $order->payments()
-            ->where('status', Payment::STATUS_VERIFIED)
-            ->where('type', '!=', Payment::TYPE_REFUND)
-            ->sum('amount');
-
-        if ($paid <= 0) {
-            return;
-        }
-
-        $alreadyRefunded = (float) $order->refunds()
-            ->whereIn('status', [Refund::STATUS_REQUESTED, Refund::STATUS_COMPLETED])
-            ->when($exceptRefundId !== null, fn ($q) => $q->where('id', '!=', $exceptRefundId))
-            ->sum('amount');
-
-        if ($amount > max(0, $paid - $alreadyRefunded)) {
-            throw ValidationException::withMessages([
-                'amount' => 'Nominal refund melebihi sisa pembayaran terverifikasi (Rp '.number_format(max(0, $paid - $alreadyRefunded), 0, ',', '.').').',
-            ]);
-        }
     }
 
     /**

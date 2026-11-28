@@ -17,7 +17,7 @@
         'bea_cukai' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
         'sampai_wh_indonesia' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
         'menunggu_pelunasan_pengambilan' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
-        'selesai' => ['bg' => '#D1FAE5', 'fg' => '#065F46'],
+        'selesai' => ['bg' => '#CDE8D4', 'fg' => '#167A3D'],
         'pembayaran_gagal' => ['bg' => '#FEE2E2', 'fg' => '#991B1B'],
         'hangus' => ['bg' => '#FEE2E2', 'fg' => '#991B1B'],
         'hangus_permanen' => ['bg' => '#FEE2E2', 'fg' => '#991B1B'],
@@ -141,7 +141,7 @@
         <button type="submit" class="or-btn or-btn-primary" style="height:38px;">Terapkan</button>
         <span style="font-size:13px; color:#757575;">Hanya transisi status yang sah yang tersedia.</span>
         @if ($errors->any())
-            <span style="font-size:13px; color:#B91C1C;">{{ $errors->first() }}</span>
+            <span style="font-size:13px; color:#9E2B25;">{{ $errors->first() }}</span>
         @endif
     </form>
 

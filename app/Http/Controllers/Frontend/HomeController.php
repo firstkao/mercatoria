@@ -83,7 +83,12 @@ class HomeController extends Controller
             'products' => $products,
             'bestOffers' => $bestOffers,
             'heroSlides' => $heroSlides,
-            'seo' => $this->seo->meta('MERCATORIA'),
+            // SEO: judul & deskripsi beranda diatur admin (Settings → SEO), biar
+            // copy hasil pencarian bisa dipoles tanpa ganti kode.
+            'seo' => $this->seo->meta(
+                setting('seo_home_title') ?: 'MERCATORIA',
+                setting('seo_home_description') ?: 'MERCATORIA — merchandise resmi IP favoritmu dibeli dari toko Tiongkok dengan harga final dalam Rupiah (ongkir & bea termasuk), dikirim sampai Indonesia.'
+            ),
             'jsonLd' => $this->seo->jsonLd(),
         ]);
     }
@@ -91,7 +96,9 @@ class HomeController extends Controller
     public function sitemap(): Response
     {
         $urls = collect($this->seo->sitemapUrls())
-            ->map(fn (string $path) => '<url><loc>'.e(url($path)).'</loc></url>')
+            ->map(fn (array $entry) => '<url><loc>'.e(url($entry['path'])).'</loc>'
+                .($entry['lastmod'] !== null && $entry['lastmod'] !== '' ? '<lastmod>'.e($entry['lastmod']).'</lastmod>' : '')
+                .'</url>')
             ->implode('');
 
         return response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.$urls.'</urlset>', 200)
@@ -100,13 +107,21 @@ class HomeController extends Controller
 
     public function robots(): Response
     {
-        $content = "User-agent: *\n".
-            "Disallow: /office\n".
-            "Disallow: /cart\n".
-            "Disallow: /checkout\n".
-            "Disallow: /profile\n".
-            "Disallow: /orders\n\n".
-            'Sitemap: '.url('/sitemap.xml')."\n";
+        // Area privat + halaman tanpa nilai hasil pencarian (login, reset, 2FA, pencarian tipis).
+        $disallow = ['/office', '/cart', '/checkout', '/profile', '/orders', '/search', '/login', '/register', '/password', '/2fa', '/verify-email'];
+
+        $content = "User-agent: *\n"
+            .collect($disallow)->map(fn (string $path) => 'Disallow: '.$path)->implode("\n")."\n";
+
+        // Baris tambahan dari admin (Settings → SEO, satu "Disallow: /path" per baris).
+        foreach (preg_split('/\R/', (string) setting('seo_robots_extra', '')) as $line) {
+            $line = trim((string) $line);
+            if ($line !== '' && preg_match('#^(?:Disallow|Allow): /\S*$#', $line) === 1) {
+                $content .= $line."\n";
+            }
+        }
+
+        $content .= "\n".'Sitemap: '.url('/sitemap.xml')."\n";
 
         return response($content, 200)->header('Content-Type', 'text/plain');
     }

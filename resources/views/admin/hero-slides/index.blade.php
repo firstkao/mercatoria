@@ -32,7 +32,7 @@
                     <span style="font-size:12px; color:#757575;">JPG, PNG, atau WebP · maks 5 MB</span>
                 </label>
                 <input type="file" name="image" id="hero-image-new" accept=".jpg,.jpeg,.png,.webp" required data-up-input style="display:none;">
-                @error('image')<p style="margin-top:4px; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
+                @error('image')<p style="margin-top:4px; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
             </div>
 
             <div style="display:grid; gap:12px;">
@@ -107,7 +107,7 @@
                             Simpan
                         </button>
                         <button type="submit" form="hero-delete-{{ $slide->id }}"
-                                style="border:1px solid #FECACA; background:#FEF2F2; color:#DC2626; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:500; cursor:pointer; white-space:nowrap;"
+                                style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:500; cursor:pointer; white-space:nowrap;"
                                 data-confirm="Hapus hero slide ini?">
                             Hapus
                         </button>

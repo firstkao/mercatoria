@@ -444,7 +444,7 @@ class ProductController extends Controller
             }
 
             if (! empty($attrData['id'])) {
-                $attr = $product->attributes()->find($attrData['id']);
+                $attr = $product->attributes()->firstWhere('id', $attrData['id']);
                 if ($attr) {
                     $attr->update(['name' => $attrData['name']]);
                 }
@@ -464,7 +464,7 @@ class ProductController extends Controller
                 }
 
                 if (! empty($valData['id'])) {
-                    $val = $attr->values()->find($valData['id']);
+                    $val = $attr->values()->firstWhere('id', $valData['id']);
                     if ($val) {
                         $val->update([
                             'value' => $valData['value'],
@@ -900,6 +900,7 @@ class ProductController extends Controller
             'draf' => 'dijadikan draft',
             'sembunyikan' => 'disembunyikan',
             'ubah_tag' => 'tag-nya diperbarui',
+            default => throw new \LogicException("Aksi bulk tidak dikenal: {$data['action']}"),
         };
 
         $affected = $data['action'] === 'publikasikan' ? $activated : count($data['ids']);

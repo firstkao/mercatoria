@@ -31,6 +31,7 @@ class ProductAttribute extends Model
         return $this->belongsTo(Product::class);
     }
 
+    /** @return HasMany<ProductAttributeValue, $this> */
     public function values(): HasMany
     {
         return $this->hasMany(ProductAttributeValue::class)->orderBy('position');

@@ -16,9 +16,9 @@
             @php
                 $order = $payment->order;
                 $statusMeta = match ($payment->status) {
-                    'pending' => ['label' => 'Menunggu Verifikasi', 'bg' => '#FEF3C7', 'fg' => '#92400E', 'border' => '#FDE68A'],
-                    'verified' => ['label' => 'Terverifikasi', 'bg' => '#D1FAE5', 'fg' => '#065F46', 'border' => '#A7F3D0'],
-                    default => ['label' => 'Ditolak', 'bg' => '#FEE2E2', 'fg' => '#991B1B', 'border' => '#FECACA'],
+                    'pending' => ['label' => 'Menunggu Verifikasi', 'bg' => '#FEF3C7', 'fg' => '#92400E', 'border' => '#F0DCC0'],
+                    'verified' => ['label' => 'Terverifikasi', 'bg' => '#CDE8D4', 'fg' => '#167A3D', 'border' => '#CDE8D4'],
+                    default => ['label' => 'Ditolak', 'bg' => '#FEE2E2', 'fg' => '#991B1B', 'border' => '#F3C4C4'],
                 };
                 $proof = $payment->proof_path ?? $payment->file_path ?? null;
             @endphp
@@ -105,7 +105,7 @@
                             <form method="POST" action="{{ route('office.payments.verify', [$order->no_order, $payment->id]) }}"
                                   data-confirm="Terima pembayaran ini?">
                                 @csrf
-                                <button type="submit" style="display:inline-flex; height:38px; align-items:center; justify-content:center; border-radius:8px; background:#10B981; padding:0 20px; font-size:13px; font-weight:600; color:#fff; border:none; cursor:pointer;">
+                                <button type="submit" style="display:inline-flex; height:38px; align-items:center; justify-content:center; border-radius:8px; background:#167A3D; padding:0 20px; font-size:13px; font-weight:600; color:#fff; border:none; cursor:pointer;">
                                     <i class="bi bi-check2-circle" style="margin-right:6px;"></i> Terima Pembayaran
                                 </button>
                             </form>
@@ -119,7 +119,7 @@
                                            placeholder="cth: nominal tidak sesuai"
                                            style="height:38px; width:240px; border-radius:8px; border:1px solid #ddd; padding:0 12px; font-size:13px; color:#555; box-sizing:border-box;" />
                                 </div>
-                                <button type="submit" style="display:inline-flex; height:38px; align-items:center; justify-content:center; border-radius:8px; background:#DC2626; padding:0 20px; font-size:13px; font-weight:600; color:#fff; border:none; cursor:pointer;">
+                                <button type="submit" style="display:inline-flex; height:38px; align-items:center; justify-content:center; border-radius:8px; background:#9E2B25; padding:0 20px; font-size:13px; font-weight:600; color:#fff; border:none; cursor:pointer;">
                                     <i class="bi bi-x-circle" style="margin-right:6px;"></i> Tolak
                                 </button>
                             </form>

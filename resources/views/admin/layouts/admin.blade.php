@@ -353,12 +353,12 @@
                     {{-- Email Kill-Switch Pill --}}
                     @php($emailPaused = !empty($customerEmailsPaused))
                     @if($emailPaused)
-                        <div class="flex shrink-0 items-center gap-1.5 rounded-full border border-[#9E2B25]/30 bg-[#FDECEA] px-2.5 py-1">
+                        <div class="flex shrink-0 items-center gap-1.5 rounded-full border border-[#9E2B25]/30 bg-[#FFF5F5] px-2.5 py-1">
                             <i class="bi bi-megaphone-fill text-[#9E2B25]" style="font-size:0.8rem;"></i>
                             <span class="hidden font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[#9E2B25] sm:inline">
                                 Email Customer: OFF
                             </span>
-                            <span class="rounded-full bg-[#FF8B00] px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-white">
+                            <span class="rounded-full bg-[#92400E] px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-white">
                                 Mode Testing
                             </span>
                             @if(Route::has('office.settings.update'))

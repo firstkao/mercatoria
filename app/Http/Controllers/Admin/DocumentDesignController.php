@@ -17,6 +17,7 @@ class DocumentDesignController extends Controller
      * formal: tinta, navy, biru link, hijau, bata.
      */
     public const ACCENTS = [
+        '#202585' => 'Royal',
         '#141B22' => 'Tinta',
         '#1a4d8f' => 'Navy',
         '#0C6FA6' => 'Biru',
@@ -33,6 +34,10 @@ class DocumentDesignController extends Controller
         'doc_invoice_tagline' => 'Invoice = Bukti Pembayaran',
         'doc_footer_text' => 'Terima kasih telah berbelanja di Mercatoria. Dengan melanjutkan transaksi Anda menyetujui Syarat & Ketentuan yang berlaku di mercatoria.id.',
         'doc_watermark_text' => 'MERCATORIA',
+        'doc_social_ig' => '@mercatoria_id',
+        'doc_social_threads' => '',
+        'doc_social_x' => '',
+        'doc_social_fb' => '',
     ];
 
     public function index(): View
@@ -61,6 +66,10 @@ class DocumentDesignController extends Controller
             'footer_text' => ['nullable', 'string', 'max:300'],
             'watermark_text' => ['nullable', 'string', 'max:60'],
             'watermark_enabled' => ['nullable', 'boolean'],
+            'social_ig' => ['nullable', 'string', 'max:60'],
+            'social_threads' => ['nullable', 'string', 'max:60'],
+            'social_x' => ['nullable', 'string', 'max:60'],
+            'social_fb' => ['nullable', 'string', 'max:60'],
             'logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
@@ -84,6 +93,10 @@ class DocumentDesignController extends Controller
             'doc_invoice_tagline' => $data['invoice_tagline'] ?? '',
             'doc_footer_text' => $data['footer_text'] ?? '',
             'doc_watermark_text' => $data['watermark_text'] ?? '',
+            'doc_social_ig' => $data['social_ig'] ?? '',
+            'doc_social_threads' => $data['social_threads'] ?? '',
+            'doc_social_x' => $data['social_x'] ?? '',
+            'doc_social_fb' => $data['social_fb'] ?? '',
         ];
         if (isset($data['doc_logo_path'])) {
             $pairs['doc_logo_path'] = $data['doc_logo_path'];

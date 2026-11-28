@@ -82,11 +82,11 @@
     ];
 
     $colorMap = [
-        'green' => 'background:#E8F5E9;color:#2E7D32;border-color:#C8E6C9;',
-        'red'   => 'background:#FDECEA;color:#9E2B25;border-color:#F5C6C2;',
-        'amber' => 'background:#FFF8E1;color:#8D6E00;border-color:#F5E6A3;',
+        'green' => 'background:#E8F5E9;color:#167A3D;border-color:#CDE8D4;',
+        'red'   => 'background:#FFF5F5;color:#9E2B25;border-color:#F3C4C4;',
+        'amber' => 'background:#FFF3E0;color:#92400E;border-color:#F0DCC0;',
         'blue'  => 'background:#E8F0FE;color:#0C6FA6;border-color:#DBEAFE;',
-        'gray'  => 'background:#F5F2EC;color:#57534E;border-color:#ddd;',
+        'gray'  => 'background:#F9FAFB;color:#555;border-color:#ddd;',
     ];
 
     $fmtVal = function ($v) {
@@ -186,7 +186,7 @@
                 <option value="month" {{ request('date') === 'month' ? 'selected' : '' }}>30 Hari</option>
             </select>
 
-            <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:600; cursor:pointer;">
+            <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
                 Filter
             </button>
 
@@ -224,7 +224,7 @@
                             $modelLabel = $modelLabels[$log->model] ?? $log->model;
                             $isFailed = str_contains($log->action, 'failed') || str_contains($log->description ?? '', 'gagal');
                         @endphp
-                        <tr style="border-bottom:1px solid #F9FAFB; {{ $isFailed ? 'background:#FEF2F2;' : '' }}">
+                        <tr style="border-bottom:1px solid #F9FAFB; {{ $isFailed ? 'background:#FFF5F5;' : '' }}">
                             <td style="padding:12px 16px; white-space:nowrap;">
                                 <div style="font-weight:500; color:#26222f;">{{ $log->created_at->translatedFormat('d M Y') }}</div>
                                 <div style="font-size:12px; color:#757575;">{{ $log->created_at->format('H:i') }} WIB</div>
@@ -253,15 +253,15 @@
                             </td>
                             <td style="padding:12px 16px; max-width:320px;">
                                 @if ($diff['type'] === 'created')
-                                    <span style="color:#166534; font-size:12px; font-weight:500;">+ Data baru dibuat</span>
+                                    <span style="color:#167A3D; font-size:12px; font-weight:500;">+ Data baru dibuat</span>
                                 @elseif ($diff['type'] === 'deleted')
                                     <span style="color:#991B1B; font-size:12px; font-weight:500;">− Data dihapus</span>
                                 @elseif ($diff['type'] === 'changed')
                                     <div style="font-size:11px; line-height:1.4;">
-                                        <div style="color:#991B1B; background:#FEF2F2; padding:2px 6px; border-radius:4px; display:inline-block; margin-bottom:4px; max-width:100%; overflow:hidden; text-overflow:ellipsis;">
+                                        <div style="color:#991B1B; background:#FFF5F5; padding:2px 6px; border-radius:4px; display:inline-block; margin-bottom:4px; max-width:100%; overflow:hidden; text-overflow:ellipsis;">
                                             {{ \Illuminate\Support\Str::limit($diff['old'], 80) }}
                                         </div>
-                                        <div style="color:#166534; background:#F0FDF4; padding:2px 6px; border-radius:4px; display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis;">
+                                        <div style="color:#167A3D; background:#E8F5E9; padding:2px 6px; border-radius:4px; display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis;">
                                             {{ \Illuminate\Support\Str::limit($diff['new'], 80) }}
                                         </div>
                                     </div>
