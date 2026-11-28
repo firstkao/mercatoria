@@ -12,9 +12,7 @@
         </div>
 
         @if ($orders->isEmpty())
-            <div class="ol-empty">
-                Belum ada pesanan. <a href="/" class="ol-link">Mulai belanja</a>
-            </div>
+            <x-empty class="ol-empty" message="Belum ada pesanan." action="Mulai belanja" action-url="/" />
         @else
             <div class="ol-table-wrap">
                 <table class="ol-table">

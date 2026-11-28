@@ -220,9 +220,7 @@
                 </div>
 
                 @if ($products->isEmpty())
-                    <div class="cg-empty">
-                        Tidak ada produk ditemukan.
-                    </div>
+                    <x-empty class="cg-empty" message="Tidak ada produk ditemukan." />
                 @else
                     <div class="cg-grid">
                         @foreach ($products as $product)

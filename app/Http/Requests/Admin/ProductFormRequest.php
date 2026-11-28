@@ -52,6 +52,7 @@ class ProductFormRequest extends FormRequest
 
         return null;
     }
+
     /**
      * True bila produk akan diterbitkan: pakai `status`, fallback `is_active` untuk pemanggil lama.
      */
@@ -65,6 +66,7 @@ class ProductFormRequest extends FormRequest
 
         return $this->boolean('is_active');
     }
+
     public function authorize(): bool
     {
         return true;

@@ -27,10 +27,7 @@
         @enderror
 
         @if ($items->isEmpty())
-            <div class="cart-empty">
-                Keranjang kamu masih kosong.
-                <a href="/semua-produk">Mulai belanja</a>
-            </div>
+            <x-empty class="cart-empty" message="Keranjang kamu masih kosong." action="Mulai belanja" action-url="/semua-produk" />
         @else
             <form id="checkout-form" action="{{ route('checkout.show') }}" method="GET">
 

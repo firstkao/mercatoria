@@ -21,6 +21,7 @@ use App\Services\Image\ImageOptimizerService;
 use App\Services\Image\ImageWatermarkService;
 use App\Services\Image\UploadError;
 use App\Services\Order\ShippingCalculatorService;
+use App\Services\Seo\Ga4EventService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -1155,6 +1156,7 @@ class ProductController extends Controller
 
         return $request->boolean('is_active') ? Product::STATUS_PUBLISHED : Product::STATUS_DRAFT;
     }
+
     private function deleteProductWithFiles(Product $product, $user, string $logMessage): void
     {
         $snapshotCount = OrderItem::where('product_id', $product->id)->count();
@@ -1164,7 +1166,7 @@ class ProductController extends Controller
             "{$logMessage} ({$snapshotCount} order_item terdampak)");
 
         // PRD 38: admin event + forever_delete_used (hapus permanen bersama file).
-        $ga4 = app(\App\Services\Seo\Ga4EventService::class);
+        $ga4 = app(Ga4EventService::class);
         $ga4->track('admin_delete_product', ['sku' => $product->sku]);
 
         if (str_contains($logMessage, 'permanen')) {

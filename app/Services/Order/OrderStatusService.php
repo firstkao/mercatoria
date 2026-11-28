@@ -393,9 +393,9 @@ class OrderStatusService
             }
 
             $this->coins->credit(
-            $referee,
-            (int) setting('coin_referral_referee', 1000),
-            $order,
+                $referee,
+                (int) setting('coin_referral_referee', 1000),
+                $order,
                 CoinTransaction::TYPE_EARNED_REFERRAL_REFEREE,
                 "Bonus referee — pembayaran pertama order {$order->no_order} (PRD 9.2)"
             );
@@ -471,8 +471,8 @@ class OrderStatusService
             }
 
             $this->coins->credit(
-            $order->user,
-            $amount,
+                $order->user,
+                $amount,
                 $order,
                 CoinTransaction::TYPE_EARNED_ORDER,
                 "Koin order selesai {$order->no_order} (PRD 9.2)"
