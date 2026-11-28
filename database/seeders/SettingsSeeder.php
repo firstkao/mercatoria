@@ -66,7 +66,7 @@ class SettingsSeeder extends Seeder
         // Late penalty / split box
         ['key' => 'late_penalty_per_day', 'value' => '1000', 'type' => 'int', 'group' => 'penalty', 'description' => 'Denda keterlambatan CO per hari (flat, IDR).'],
         ['key' => 'late_penalty_pay_hours', 'value' => '24', 'type' => 'int', 'group' => 'penalty', 'description' => 'Batas bayar denda setelah Buka Kunci (jam).'],
-        ['key' => 'late_penalty_max_days', 'value' => '0', 'type' => 'int', 'group' => 'penalty', 'description' => 'Batas hari denda; 0 = nonaktif (Hangus Permanen manual).'],
+        ['key' => 'late_penalty_max_days', 'value' => '30', 'type' => 'int', 'group' => 'penalty', 'description' => 'Batas hari denda sebelum Hangus Permanen otomatis (barang dilelang, tidak bisa direfund). 0 = nonaktif.'],
         ['key' => 'late_penalty_pickup_days', 'value' => '7', 'type' => 'int', 'group' => 'penalty', 'description' => 'Timer CO setelah denda lunas (hari).'],
 
         // Email & notification
