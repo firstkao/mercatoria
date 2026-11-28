@@ -1,4 +1,4 @@
-@props(['product', 'shipping', 'matchedVariant' => null, 'simple' => false])
+@props(['product', 'shipping', 'matchedVariant' => null])
 
 @php
     $pricing = $shipping->calculateItemShipping($product, $matchedVariant);
@@ -55,16 +55,6 @@
         }
 
         .pc-body { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 12px; }
-        .pc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; }
-        .pc-game {
-            margin: 0; font-size: 11px; line-height: 16px; font-weight: 500;
-            letter-spacing: .12em; text-transform: uppercase; color: #757575;
-        }
-        .pc-dev {
-            display: inline-block; padding: 1px 6px; border: 1px solid #ddd; background: #fff;
-            font-size: 9px; line-height: 14px; font-weight: 700; letter-spacing: .04em;
-            text-transform: uppercase; color: #757575;
-        }
 
         .pc-name {
             margin: 0; font-size: 14px; line-height: 21px; font-weight: 500; color: #26222f;
@@ -105,16 +95,9 @@
         @endif
     </div>
 
+    {{-- Nama produk sudah diawali [GAME] (paritas katalog.txt) — chip game/developer
+         di atas nama hanya mengulang info yang sama, jadi tidak dirender. --}}
     <div class="pc-body">
-        @unless ($simple)
-            <div class="pc-meta">
-                <p class="pc-game">[{{ $product->game->name }}]</p>
-                @if ($product->developer)
-                    <span class="pc-dev">{{ $product->developer->name }}</span>
-                @endif
-            </div>
-        @endunless
-
         <p class="pc-name">{{ $product->name }}</p>
 
         @if ($matchedVariant)

@@ -107,8 +107,6 @@
                     <div class="ord-cols-2">
                         <div>
                             <h3 class="ord-col-title">Informasi Customer</h3>
-                            <p data-customer-empty class="ord-empty" style="margin:0;">Pilih user dulu untuk melihat ringkasannya.</p>
-
                             <div data-customer-body style="display:none;">
                                 <p data-customer-name style="margin:0; font-size:13px; font-weight:600; color:#26222f;"></p>
                                 <p data-customer-email style="margin:1px 0 0; font-size:12.5px; color:#757575;"></p>
@@ -125,7 +123,6 @@
                                 <div class="ord-kv"><dt>Sumber</dt><dd>Langsung</dd></div>
                                 <div class="ord-kv"><dt>Landing Page</dt><dd style="font-weight:500; font-size:11.5px; max-width:220px;">—</dd></div>
                             </dl>
-                            <p class="ord-hint">Atribusi kunjungan terisi otomatis dari data visitor tracking customer.</p>
                         </div>
                     </div>
                 </x-admin.card>
@@ -212,10 +209,7 @@
                             </tr>
                         </table>
 
-                        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; flex-wrap:wrap;">
-                            <p class="ord-hint" style="margin:0;">
-                                Refund Qty per baris dicatat otomatis ke modul Refund saat order disimpan.
-                            </p>
+                        <div style="display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-top:10px; flex-wrap:wrap;">
                             <a href="{{ route('office.refunds.index') }}" class="ord-btn ord-btn-secondary ord-btn-sm">
                                 <i class="bi bi-arrow-counterclockwise"></i> Pengembalian Dana
                             </a>
@@ -239,9 +233,6 @@
             <x-slot:right>
                 {{-- 1. AKSI ORDER --}}
                 <x-admin.card title="Aksi Order">
-                    <p class="ord-hint" style="margin:0 0 10px;">
-                        Pastikan user, status tujuan, dan item pesanan sudah benar sebelum menyimpan.
-                    </p>
                     <button type="submit" class="ord-btn ord-btn-primary ord-btn-block">
                         Simpan Order Lama
                     </button>
@@ -253,7 +244,7 @@
                 </x-admin.card>
 
                 {{-- 3. CATAT PELUNASAN & DENDA --}}
-                <x-admin.card title="Catat Pelunasan & Denda">
+                <x-admin.card title="Pelunasan & Denda">
                     <h3 class="ord-col-title">Pelunasan</h3>
                     <p class="ord-empty">Pelunasan dicatat dari halaman detail order.</p>
 
@@ -397,14 +388,12 @@
     // Kartu "Informasi Customer" di sidebar — data agregat ikut user yang dipilih.
     function syncCustomerCard(uid) {
         var body = document.querySelector('[data-customer-body]');
-        var empty = document.querySelector('[data-customer-empty]');
-        if (!body || !empty) return;
+        if (!body) return;
 
         var u = users.filter(function (x) { return String(x.id) === String(uid); })[0];
 
         if (!u) {
             body.style.display = 'none';
-            empty.style.display = 'block';
             return;
         }
 
@@ -414,7 +403,6 @@
         document.querySelector('[data-customer-orders]').textContent = (u.orders_count || 0) + 'x';
         document.querySelector('[data-customer-spent]').textContent = 'Rp ' + Math.round(u.total_spent || 0).toLocaleString('id-ID');
 
-        empty.style.display = 'none';
         body.style.display = 'block';
     }
 

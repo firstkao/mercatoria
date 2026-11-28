@@ -465,29 +465,55 @@
             </x-admin.card>
 
             {{-- 3. CATAT PELUNASAN & DENDA --}}
-            <x-admin.card title="Catat Pelunasan & Denda">
+            {{-- 3. PELUNASAN & DENDA (nominal turunan — alur marketplace) --}}
+            @php
+                $paidVerified = (float) $order->payments()->where('status', \App\Models\Payment::STATUS_VERIFIED)->sum('amount');
+                $sisaPelunasan = max(0, (float) $order->total - $paidVerified);
+                $penalty = app(\App\Services\Order\LatePenaltyService::class);
+            @endphp
+            <x-admin.card title="Pelunasan & Denda">
                 <h3 class="ord-col-title">Pelunasan</h3>
-                <form method="POST" action="{{ route('office.orders.settlements', $order->no_order) }}" style="display:flex; gap:8px;">
-                    @csrf
-                    <input type="number" step="0.01" name="amount" required placeholder="Nominal" class="ord-inp ord-num">
-                    <button type="submit" class="ord-btn ord-btn-secondary">Catat</button>
-                </form>
+                <dl style="margin:0;">
+                    <div class="ord-kv"><dt>Pembayaran (Web)</dt><dd class="ord-mono">{{ format_rp($paidVerified) }}</dd></div>
+                    <div class="ord-kv"><dt>Pelunasan · {{ ucfirst($order->platform) }} (di marketplace)</dt><dd class="ord-mono">{{ format_rp($sisaPelunasan) }}</dd></div>
+                </dl>
+                @if ($sisaPelunasan > 0)
+                    <form method="POST" action="{{ route('office.orders.settlements', $order->no_order) }}" style="margin-top:10px;">
+                        @csrf
+                        <button type="submit" class="ord-btn ord-btn-primary ord-btn-block"
+                                data-confirm="Tandai pelunasan {{ format_rp($sisaPelunasan) }} diterima di {{ ucfirst($order->platform) }}?">
+                            Tandai Pelunasan Diterima
+                        </button>
+                    </form>
+                @else
+                    <p class="ord-empty" style="margin-top:8px; color:#167A3D;">Pelunasan diterima — order lunas.</p>
+                @endif
 
                 <h3 class="ord-subhead">Denda &amp; Hangus</h3>
-                @if (in_array($order->status, ['hangus', 'menunggu_denda'], true))
+                @if ($order->status === 'hangus')
+                    <dl style="margin:0 0 8px;">
+                        <div class="ord-kv"><dt>Denda berjalan</dt><dd class="ord-mono" style="color:#92400E;">{{ format_rp($penalty->calculate($order)) }}</dd></div>
+                        <div class="ord-kv"><dt>Hitungan</dt><dd style="font-weight:500;">{{ $penalty->days($order) }} hari × {{ format_rp($penalty->perDay()) }}</dd></div>
+                    </dl>
                     <div class="ord-stack-sm">
-                        @if ($order->status === 'hangus')
-                            <form method="POST" action="{{ route('office.orders.unlock-penalty', $order->no_order) }}" style="display:flex; gap:8px;">
-                                @csrf
-                                <input type="number" name="penalty_amount" min="0" placeholder="Nominal denda" class="ord-inp ord-num">
-                                <button type="submit" class="ord-btn ord-btn-primary">Buka</button>
-                            </form>
-                        @endif
+                        <form method="POST" action="{{ route('office.orders.unlock-penalty', $order->no_order) }}">
+                            @csrf
+                            <button type="submit" class="ord-btn ord-btn-primary ord-btn-block"
+                                    data-confirm="Customer mau ambil kembali barang? Denda {{ format_rp($penalty->calculate($order)) }} dibekukan, customer punya {{ setting('late_penalty_pay_hours', 24) }} jam untuk bayar.">
+                                Customer Ambil Kembali — Tebus via Denda
+                            </button>
+                        </form>
                         <form method="POST" action="{{ route('office.orders.hangus-permanent', $order->no_order) }}" data-confirm="Tetapkan Hangus Permanen? Tidak dapat dibuka lagi.">
                             @csrf
                             <button type="submit" class="ord-btn ord-btn-danger ord-btn-block">Hangus Permanen</button>
                         </form>
                     </div>
+                @elseif ($order->status === 'menunggu_denda')
+                    <dl style="margin:0 0 8px;">
+                        <div class="ord-kv"><dt>Denda dibekukan</dt><dd class="ord-mono" style="color:#92400E;">{{ format_rp($order->penalty_amount ?? 0) }}</dd></div>
+                        <div class="ord-kv"><dt>Batas bayar</dt><dd style="font-weight:500;">{{ $order->penalty_deadline_at?->format('d M Y, H:i') ?? '—' }}</dd></div>
+                    </dl>
+                    <p class="ord-empty">Customer upload bukti denda di web; lewat batas, sistem otomatis balik ke Hangus.</p>
                 @else
                     <p class="ord-empty">Tidak ada denda aktif untuk status pesanan ini.</p>
                 @endif

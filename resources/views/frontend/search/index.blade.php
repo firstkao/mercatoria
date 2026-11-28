@@ -97,7 +97,6 @@
                         :product="$product"
                         :shipping="$shipping"
                         :matched-variant="$matchedVariants[$product->id] ?? null"
-                        :simple="true"
                     />
                 @endforeach
             </div>

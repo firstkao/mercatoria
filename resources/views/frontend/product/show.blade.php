@@ -278,7 +278,7 @@
                 <h2 class="pp-rel-h">Produk Terkait</h2>
                 <div class="pp-rel">
                     @foreach ($related as $relatedProduct)
-                        <x-product-card :product="$relatedProduct" :shipping="$shipping" :simple="true" />
+                        <x-product-card :product="$relatedProduct" :shipping="$shipping" />
                     @endforeach
                 </div>
             @endif
