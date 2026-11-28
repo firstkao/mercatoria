@@ -14,8 +14,8 @@
 <style>
     .dev-toggle { position:relative; display:inline-flex; align-items:center; cursor:pointer; }
     .dev-toggle input { position:absolute; opacity:0; width:0; height:0; }
-    .dev-toggle-track { width:40px; height:22px; border-radius:9999px; background:#D1D5DB; transition:background .15s; display:inline-block; }
-    .dev-toggle input:checked + .dev-toggle-track { background:#4F46E5; }
+    .dev-toggle-track { width:40px; height:22px; border-radius:9999px; background:#ddd; transition:background .15s; display:inline-block; }
+    .dev-toggle input:checked + .dev-toggle-track { background:#26222f; }
     .dev-toggle-knob { position:absolute; left:3px; top:3px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,0.2); transition:transform .15s; }
     .dev-toggle input:checked ~ .dev-toggle-knob { transform:translateX(18px); }
 </style>
@@ -25,15 +25,15 @@
     {{-- Header --}}
     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
         <div>
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#111827;">Developer</h1>
-            <p style="margin:4px 0 0; font-size:14px; color:#6B7280;">Kelola developer game</p>
+            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Developer</h1>
+            <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola developer game</p>
         </div>
         <div style="display:flex; gap:8px;">
             <span style="background:#ECFDF5; color:#047857; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
                 {{ $stats['active'] }} Aktif
             </span>
             @if ($stats['inactive'] > 0)
-                <span style="background:#F3F4F6; color:#6B7280; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
+                <span style="background:#F9FAFB; color:#757575; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
                     {{ $stats['inactive'] }} Nonaktif
                 </span>
             @endif
@@ -41,9 +41,9 @@
     </div>
 
     {{-- Form Tambah --}}
-    <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-        <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6;">
-            <h2 style="margin:0; font-size:16px; font-weight:600; color:#111827;">Tambah Developer</h2>
+    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+        <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
+            <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Tambah Developer</h2>
         </div>
 
         <form method="POST" action="{{ route('office.developers.store') }}" enctype="multipart/form-data" style="padding:20px;">
@@ -59,10 +59,10 @@
 
             <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px;">
                 <div style="display:flex; align-items:center; gap:8px;">
-                    <div id="dev-add-preview" style="width:40px; height:40px; border:1px solid #E5E7EB; border-radius:8px; background:#F9FAFB; display:flex; align-items:center; justify-content:center; overflow:hidden;">
-                        <i class="bi bi-code-slash" style="color:#9CA3AF;"></i>
+                    <div id="dev-add-preview" style="width:40px; height:40px; border:1px solid #ddd; border-radius:8px; background:#F9FAFB; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                        <i class="bi bi-code-slash" style="color:#757575;"></i>
                     </div>
-                    <label style="display:inline-flex; align-items:center; gap:6px; border:1px solid #E5E7EB; background:#fff; padding:8px 12px; border-radius:8px; font-size:13px; color:#374151; cursor:pointer;">
+                    <label style="display:inline-flex; align-items:center; gap:6px; border:1px solid #ddd; background:#fff; padding:8px 12px; border-radius:8px; font-size:13px; color:#555; cursor:pointer;">
                         <i class="bi bi-cloud-arrow-up"></i>
                         <span class="dev-add-file-label">Logo</span>
                         <input type="file" name="logo" accept=".jpg,.jpeg,.png,.webp" style="display:none;" onchange="previewDevAdd(this)">
@@ -70,48 +70,48 @@
                 </div>
 
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Nama <span style="color:#DC2626;">*</span></label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nama <span style="color:#DC2626;">*</span></label>
                     <input type="text" name="name" id="dev-name-input" required value="{{ old('name') }}" placeholder="cth: miHoYo"
-                           style="width:220px; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
+                           style="width:220px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
                 </div>
 
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Slug</label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Slug</label>
                     <input type="text" name="slug" id="dev-slug-input" value="{{ old('slug') }}" placeholder="mihoyo"
-                           style="width:160px; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:13px; font-family:monospace;">
+                           style="width:160px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:13px; font-family:monospace;">
                 </div>
 
                 <div style="display:flex; align-items:center; height:40px;">
-                    <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#374151;">
-                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) style="accent-color:#4F46E5; width:16px; height:16px;">
+                    <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#555;">
+                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) style="accent-color:#26222f; width:16px; height:16px;">
                         Aktif
                     </label>
                 </div>
 
-                <button type="submit" style="align-self:flex-end; height:40px; padding:0 20px; display:inline-flex; align-items:center; background:#4F46E5; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
+                <button type="submit" style="align-self:flex-end; height:40px; padding:0 20px; display:inline-flex; align-items:center; background:#26222f; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
                     + Tambah
                 </button>
             </div>
 
-            <p style="margin:12px 0 0; font-size:12px; color:#9CA3AF;">
+            <p style="margin:12px 0 0; font-size:12px; color:#757575;">
                 JPG, PNG, WebP — Maks 5 MB · Developer otomatis tampil di navigasi & katalog
             </p>
         </form>
     </div>
 
     {{-- Tabel + Bulk --}}
-    <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #F3F4F6; flex-wrap:wrap; gap:12px;">
+    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #F9FAFB; flex-wrap:wrap; gap:12px;">
             <div style="display:flex; align-items:center; gap:12px;">
-                <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#374151;">
-                    <input type="checkbox" id="dev-select-all" style="accent-color:#4F46E5; width:16px; height:16px;">
+                <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#555;">
+                    <input type="checkbox" id="dev-select-all" style="accent-color:#26222f; width:16px; height:16px;">
                     Pilih Semua
                 </label>
-                <span id="dev-selected-info" style="font-size:13px; color:#6B7280;">0 terpilih</span>
+                <span id="dev-selected-info" style="font-size:13px; color:#757575;">0 terpilih</span>
             </div>
             <div style="display:flex; gap:8px;">
                 <button type="button" id="dev-bulk-save"
-                        style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
+                        style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
                     Simpan Perubahan
                 </button>
                 <button type="button" id="dev-bulk-delete"
@@ -125,48 +125,48 @@
             <div style="overflow-x:auto;">
                 <table style="width:100%; font-size:14px; border-collapse:collapse;">
                     <thead>
-                        <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
+                        <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB;">
                             <th style="padding:12px 16px; width:40px;"></th>
                             <th style="padding:12px 16px; width:50px;"></th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:26%;">Nama</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:22%;">Slug</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:160px;">Logo</th>
-                            <th style="padding:12px 16px; text-align:center; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase; width:90px;">Aktif</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:26%;">Nama</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:22%;">Slug</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:160px;">Logo</th>
+                            <th style="padding:12px 16px; text-align:center; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:90px;">Aktif</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($developers as $developer)
-                            <tr data-dev-row style="border-bottom:1px solid #F3F4F6;">
+                            <tr data-dev-row style="border-bottom:1px solid #F9FAFB;">
                                 <td style="padding:12px 16px; text-align:center;">
-                                    <input type="checkbox" class="dev-checkbox" data-id="{{ $developer->id }}" style="accent-color:#4F46E5; width:16px; height:16px;">
+                                    <input type="checkbox" class="dev-checkbox" data-id="{{ $developer->id }}" style="accent-color:#26222f; width:16px; height:16px;">
                                 </td>
                                 <td style="padding:12px 16px;">
-                                    <div style="width:36px; height:36px; border-radius:8px; overflow:hidden; border:1px solid #E5E7EB; background:#F9FAFB; display:flex; align-items:center; justify-content:center;">
+                                    <div style="width:36px; height:36px; border-radius:8px; overflow:hidden; border:1px solid #ddd; background:#F9FAFB; display:flex; align-items:center; justify-content:center;">
                                         @if ($developer->logo_path)
                                             <img src="{{ \Illuminate\Support\Facades\Storage::url($developer->logo_path) }}" alt="" style="width:100%; height:100%; object-fit:cover;">
                                         @else
-                                            <i class="bi bi-code-slash" style="color:#9CA3AF;"></i>
+                                            <i class="bi bi-code-slash" style="color:#757575;"></i>
                                         @endif
                                     </div>
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $developer->name }}" data-field="name" data-orig="{{ $developer->name }}"
-                                           style="width:100%; max-width:320px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                           style="width:100%; max-width:320px; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $developer->slug }}" data-field="slug" data-orig="{{ $developer->slug }}"
-                                           style="width:100%; max-width:240px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
+                                           style="width:100%; max-width:240px; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <div style="display:flex; align-items:center; gap:8px;">
-                                        <div class="dev-row-preview" style="width:28px; height:28px; border-radius:6px; overflow:hidden; border:1px solid #E5E7EB; background:#F9FAFB; display:flex; align-items:center; justify-content:center;">
+                                        <div class="dev-row-preview" style="width:28px; height:28px; border-radius:6px; overflow:hidden; border:1px solid #ddd; background:#F9FAFB; display:flex; align-items:center; justify-content:center;">
                                             @if ($developer->logo_path)
                                                 <img src="{{ \Illuminate\Support\Facades\Storage::url($developer->logo_path) }}" alt="" style="width:100%; height:100%; object-fit:cover;">
                                             @else
-                                                <i class="bi bi-image" style="color:#9CA3AF; font-size:12px;"></i>
+                                                <i class="bi bi-image" style="color:#757575; font-size:12px;"></i>
                                             @endif
                                         </div>
-                                        <label style="display:inline-flex; align-items:center; gap:4px; border:1px solid #E5E7EB; background:#fff; padding:4px 8px; border-radius:6px; font-size:11px; color:#6B7280; cursor:pointer;">
+                                        <label style="display:inline-flex; align-items:center; gap:4px; border:1px solid #ddd; background:#fff; padding:4px 8px; border-radius:6px; font-size:11px; color:#757575; cursor:pointer;">
                                             <i class="bi bi-cloud-arrow-up"></i>
                                             <span class="dev-row-file-label">Ganti</span>
                                             <input type="file" data-field="logo" accept=".jpg,.jpeg,.png,.webp" class="dev-row-file-input" style="display:none;">
@@ -186,20 +186,20 @@
                 </table>
             </div>
 
-            <div style="padding:16px 20px; border-top:1px solid #F3F4F6; display:flex; justify-content:space-between; align-items:center;">
-                <p style="margin:0; font-size:13px; color:#6B7280;"><strong style="color:#111827;">{{ $developers->count() }}</strong> developer</p>
-                <p style="margin:0; font-size:12px; color:#9CA3AF;">Edit langsung di baris → Simpan Perubahan</p>
+            <div style="padding:16px 20px; border-top:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center;">
+                <p style="margin:0; font-size:13px; color:#757575;"><strong style="color:#26222f;">{{ $developers->count() }}</strong> developer</p>
+                <p style="margin:0; font-size:12px; color:#757575;">Edit langsung di baris → Simpan Perubahan</p>
             </div>
         @else
-            <div style="padding:48px 20px; text-align:center; color:#6B7280;">
-                <i class="bi bi-code-slash" style="font-size:40px; display:block; margin-bottom:8px; color:#D1D5DB;"></i>
+            <div style="padding:48px 20px; text-align:center; color:#757575;">
+                <i class="bi bi-code-slash" style="font-size:40px; display:block; margin-bottom:8px; color:#ddd;"></i>
                 <p style="margin:0; font-size:14px;">Belum ada developer</p>
             </div>
         @endif
     </div>
 
-    <div style="margin-top:20px; background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px; padding:16px; font-size:13px; color:#6B7280;">
-        <i class="bi bi-info-circle" style="color:#4F46E5; margin-right:6px;"></i>
+    <div style="margin-top:20px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px; font-size:13px; color:#757575;">
+        <i class="bi bi-info-circle" style="color:#26222f; margin-right:6px;"></i>
         Developer terhubung ke <strong>products.developer_id</strong> dan <strong>developer_game</strong> pivot.
         Developer yang masih terpakai tidak bisa dihapus.
     </div>
@@ -212,13 +212,13 @@
         <div style="display:flex; align-items:center; gap:12px;">
             <div id="dev-modal-icon" style="width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#F0FDF4;"></div>
             <div>
-                <p id="dev-modal-title" style="font-size:15px; font-weight:600; color:#111827; margin:0;">Berhasil</p>
-                <p id="dev-modal-text" style="font-size:13px; color:#6B7280; margin:4px 0 0;"></p>
+                <p id="dev-modal-title" style="font-size:15px; font-weight:600; color:#26222f; margin:0;">Berhasil</p>
+                <p id="dev-modal-text" style="font-size:13px; color:#757575; margin:4px 0 0;"></p>
             </div>
         </div>
         <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:8px;">
-            <button id="dev-modal-cancel" style="display:none; padding:8px 16px; border-radius:8px; border:1px solid #E5E7EB; background:#fff; font-size:13px; font-weight:500; color:#374151; cursor:pointer;">Batal</button>
-            <button id="dev-modal-ok" style="padding:8px 20px; border-radius:8px; border:none; background:#4F46E5; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">Mengerti</button>
+            <button id="dev-modal-cancel" style="display:none; padding:8px 16px; border-radius:8px; border:1px solid #ddd; background:#fff; font-size:13px; font-weight:500; color:#555; cursor:pointer;">Batal</button>
+            <button id="dev-modal-ok" style="padding:8px 20px; border-radius:8px; border:none; background:#26222f; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">Mengerti</button>
         </div>
     </div>
 </div>
@@ -250,7 +250,7 @@
             reader.onload = function (e) { preview.innerHTML = '<img src="' + e.target.result + '" style="width:100%;height:100%;object-fit:cover;">'; };
             reader.readAsDataURL(input.files[0]);
         } else {
-            preview.innerHTML = '<i class="bi bi-code-slash" style="color:#9CA3AF;"></i>';
+            preview.innerHTML = '<i class="bi bi-code-slash" style="color:#757575;"></i>';
             if (label) label.textContent = 'Logo';
         }
     };
@@ -316,7 +316,7 @@
     function showDevModal(type, title, text, onOk, showCancel) {
         if (type === 'success') {
             modalIcon.style.background = '#F0FDF4';
-            modalIcon.innerHTML = '<i class="bi bi-check-lg" style="font-size:1.3rem;color:#16A34A;"></i>';
+            modalIcon.innerHTML = '<i class="bi bi-check-lg" style="font-size:1.3rem;color:#167A3D;"></i>';
         } else if (type === 'error') {
             modalIcon.style.background = '#FEF2F2';
             modalIcon.innerHTML = '<i class="bi bi-x-lg" style="font-size:1.15rem;color:#DC2626;"></i>';
@@ -335,7 +335,7 @@
         } else {
             modalCancel.style.display = 'none';
             modalOk.textContent = 'Mengerti';
-            modalOk.style.background = '#4F46E5';
+            modalOk.style.background = '#26222f';
         }
 
         modalOk.onclick = function () {

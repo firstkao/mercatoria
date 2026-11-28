@@ -11,18 +11,19 @@
         'pembayaran_diterima' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
         'sedang_diproses' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
         'sedang_dikemas' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
-        'sampai_wh_china' => ['bg' => '#E0E7FF', 'fg' => '#3730A3'],
-        'dikirim_ke_indonesia' => ['bg' => '#E0E7FF', 'fg' => '#3730A3'],
-        'bea_cukai' => ['bg' => '#E0E7FF', 'fg' => '#3730A3'],
-        'sampai_wh_indonesia' => ['bg' => '#E0E7FF', 'fg' => '#3730A3'],
-        'menunggu_pelunasan_pengambilan' => ['bg' => '#E0E7FF', 'fg' => '#3730A3'],
+        'sedang_dikirim' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
+        'sampai_wh_china' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
+        'dikirim_ke_indonesia' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
+        'bea_cukai' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
+        'sampai_wh_indonesia' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
+        'menunggu_pelunasan_pengambilan' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
         'selesai' => ['bg' => '#D1FAE5', 'fg' => '#065F46'],
         'pembayaran_gagal' => ['bg' => '#FEE2E2', 'fg' => '#991B1B'],
         'hangus' => ['bg' => '#FEE2E2', 'fg' => '#991B1B'],
         'hangus_permanen' => ['bg' => '#FEE2E2', 'fg' => '#991B1B'],
         'dana_dikembalikan' => ['bg' => '#FCE7F3', 'fg' => '#9D174D'],
     ];
-    $badge = fn ($status) => $badgeStyles[$status] ?? ['bg' => '#F3F4F6', 'fg' => '#374151'];
+    $badge = fn ($status) => $badgeStyles[$status] ?? ['bg' => '#F9FAFB', 'fg' => '#555'];
     $bdg = $badge($order->status);
 
     $orderOngkir = (float) $order->items->sum(fn ($item) => (float) ($item->snapshot?->ongkir_total_idr ?? 0));
@@ -33,7 +34,7 @@
     $proofPayment = $order->payments->sortByDesc('id')->first(fn ($p) => filled($p->file_path));
     $proofUrl = $proofPayment ? route('office.payment-proofs.show', ['path' => basename($proofPayment->file_path)]) : null;
 
-    $statusList = ['menunggu_pembayaran', 'ditahan', 'pembayaran_diterima', 'sedang_diproses', 'sampai_wh_china', 'dikirim_ke_indonesia', 'bea_cukai', 'sampai_wh_indonesia', 'menunggu_pelunasan_pengambilan', 'sedang_dikemas', 'selesai', 'pembayaran_gagal', 'dana_dikembalikan', 'hangus', 'hangus_permanen', 'menunggu_denda'];
+    $statusList = ['menunggu_pembayaran', 'ditahan', 'pembayaran_diterima', 'sedang_diproses', 'sampai_wh_china', 'dikirim_ke_indonesia', 'bea_cukai', 'sampai_wh_indonesia', 'menunggu_pelunasan_pengambilan', 'sedang_dikemas', 'sedang_dikirim', 'selesai', 'pembayaran_gagal', 'dana_dikembalikan', 'hangus', 'hangus_permanen', 'menunggu_denda'];
 @endphp
 
 <div style="background:#F8F9FA; min-height:100vh; padding:20px;">
@@ -41,12 +42,12 @@
     {{-- HEADER --}}
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:12px; flex-wrap:wrap;">
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <h1 style="margin:0; font-size:20px; font-weight:700; color:#111827;">{{ $order->no_order }}</h1>
+            <h1 style="margin:0; font-size:20px; font-weight:700; color:#26222f;">{{ $order->no_order }}</h1>
             <span style="display:inline-flex; align-items:center; border-radius:9999px; padding:2px 9px; font-size:11px; font-weight:600; background:{{ $bdg['bg'] }}; color:{{ $bdg['fg'] }};">
                 {{ order_status_label($order->status) }}
             </span>
             @if ($order->invoice_number)
-                <span class="ord-mono" style="font-size:11px; color:#9CA3AF;">{{ $order->invoice_number }}</span>
+                <span class="ord-mono" style="font-size:11px; color:#757575;">{{ $order->invoice_number }}</span>
             @endif
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -154,24 +155,24 @@
                                         @endif
                                     </td>
                                     <td class="ord-td">
-                                        <p style="margin:0; font-size:13px; font-weight:600; color:#111827;">{{ $item->snapshot->product_name }}</p>
+                                        <p style="margin:0; font-size:13px; font-weight:600; color:#26222f;">{{ $item->snapshot->product_name }}</p>
                                         @if ($item->snapshot->variant_name)
-                                            <p style="margin:1px 0 0; font-size:11.5px; color:#6B7280;">{{ $item->snapshot->variant_name }}</p>
+                                            <p style="margin:1px 0 0; font-size:11.5px; color:#757575;">{{ $item->snapshot->variant_name }}</p>
                                         @endif
-                                        <p class="ord-mono" style="margin:1px 0 0; font-size:10px; color:#9CA3AF;">
+                                        <p class="ord-mono" style="margin:1px 0 0; font-size:10px; color:#757575;">
                                             SKU: {{ $item->snapshot->variant_sku ?: ($item->snapshot->product_sku ?: '—') }}
                                         </p>
                                         @if ($item->snapshot->store_name)
-                                            <p class="ord-mono" style="margin:0; font-size:10px; color:#9CA3AF;">Store: {{ $item->snapshot->store_name }}</p>
+                                            <p class="ord-mono" style="margin:0; font-size:10px; color:#757575;">Store: {{ $item->snapshot->store_name }}</p>
                                         @endif
                                     </td>
-                                    <td class="ord-td ord-td-num" style="color:#374151;">
+                                    <td class="ord-td ord-td-num" style="color:#555;">
                                         @if ($basePrice > $finalPrice)
-                                            <div style="font-size:11px; color:#9CA3AF; text-decoration:line-through;">{{ format_rp($basePrice) }}</div>
+                                            <div style="font-size:11px; color:#757575; text-decoration:line-through;">{{ format_rp($basePrice) }}</div>
                                         @endif
                                         <div>{{ format_rp($finalPrice) }}</div>
                                     </td>
-                                    <td class="ord-td" style="text-align:center; color:#374151; font-weight:600;">
+                                    <td class="ord-td" style="text-align:center; color:#555; font-weight:600;">
                                         {{ $snapQty }}
                                         @if ($item->refunded_qty > 0)
                                             <del style="color:#DC2626; margin-left:3px;">−{{ $item->refunded_qty }}</del>
@@ -179,25 +180,25 @@
                                     </td>
                                     <td class="ord-td ord-td-num">
                                         @if ($lineDiscount > 0)
-                                            <div style="font-size:11px; color:#9CA3AF; text-decoration:line-through;">{{ format_rp($basePrice * $snapQty) }}</div>
+                                            <div style="font-size:11px; color:#757575; text-decoration:line-through;">{{ format_rp($basePrice * $snapQty) }}</div>
                                             <div style="font-size:11px; color:#DC2626;">− {{ format_rp($lineDiscount) }}</div>
                                         @endif
-                                        <div style="font-weight:600; color:#111827;">{{ format_rp($item->snapshot->subtotal) }}</div>
+                                        <div style="font-weight:600; color:#26222f;">{{ format_rp($item->snapshot->subtotal) }}</div>
                                     </td>
                                 </tr>
                                 <tr>
                                     <td colspan="5" style="padding:0 10px 8px;">
                                         <details style="border:1px solid #c3c4c7; border-radius:3px; background:#f6f7f7;">
-                                            <summary class="ord-mono" style="cursor:pointer; padding:5px 10px; font-size:10px; font-weight:600; text-transform:uppercase; color:#6B7280;">
+                                            <summary class="ord-mono" style="cursor:pointer; padding:5px 10px; font-size:10px; font-weight:600; text-transform:uppercase; color:#757575;">
                                                 Detail Ongkir &amp; Harga
                                             </summary>
-                                            <div style="border-top:1px solid #E5E7EB; background:#fff; padding:8px 12px;">
+                                            <div style="border-top:1px solid #ddd; background:#fff; padding:8px 12px;">
                                                 <dl class="ord-mono" style="margin:0; display:flex; flex-direction:column; gap:3px; font-size:11px;">
-                                                    <div style="display:flex; justify-content:space-between;"><dt style="color:#6B7280;">Berat</dt><dd style="margin:0; color:#111827;">{{ number_format($item->snapshot->weight_gram ?? 0) }} gram</dd></div>
-                                                    <div style="display:flex; justify-content:space-between;"><dt style="color:#6B7280;">Ongkir Lokal CN</dt><dd style="margin:0; color:#111827;">{{ $item->snapshot->ongkir_lokal_cn_idr ? format_rp($item->snapshot->ongkir_lokal_cn_idr) : '—' }}</dd></div>
-                                                    <div style="display:flex; justify-content:space-between;"><dt style="color:#6B7280;">Ongkir CN-BTM</dt><dd style="margin:0; color:#111827;">{{ $item->snapshot->ongkir_cn_btm_idr ? format_rp($item->snapshot->ongkir_cn_btm_idr) : '—' }}</dd></div>
-                                                    <div style="display:flex; justify-content:space-between;"><dt style="color:#6B7280;">Ongkir BTM-JKT</dt><dd style="margin:0; color:#111827;">{{ $item->snapshot->ongkir_btm_jkt_idr ? format_rp($item->snapshot->ongkir_btm_jkt_idr) : '—' }}</dd></div>
-                                                    <div style="display:flex; justify-content:space-between; border-top:1px solid #E5E7EB; padding-top:3px; font-weight:700;"><dt style="color:#111827;">Total Ongkir</dt><dd style="margin:0; color:#111827;">{{ $item->snapshot->ongkir_total_idr ? format_rp($item->snapshot->ongkir_total_idr) : '—' }}</dd></div>
+                                                    <div style="display:flex; justify-content:space-between;"><dt style="color:#757575;">Berat</dt><dd style="margin:0; color:#26222f;">{{ number_format($item->snapshot->weight_gram ?? 0) }} gram</dd></div>
+                                                    <div style="display:flex; justify-content:space-between;"><dt style="color:#757575;">Ongkir Lokal CN</dt><dd style="margin:0; color:#26222f;">{{ $item->snapshot->ongkir_lokal_cn_idr ? format_rp($item->snapshot->ongkir_lokal_cn_idr) : '—' }}</dd></div>
+                                                    <div style="display:flex; justify-content:space-between;"><dt style="color:#757575;">Ongkir CN-BTM</dt><dd style="margin:0; color:#26222f;">{{ $item->snapshot->ongkir_cn_btm_idr ? format_rp($item->snapshot->ongkir_cn_btm_idr) : '—' }}</dd></div>
+                                                    <div style="display:flex; justify-content:space-between;"><dt style="color:#757575;">Ongkir BTM-JKT</dt><dd style="margin:0; color:#26222f;">{{ $item->snapshot->ongkir_btm_jkt_idr ? format_rp($item->snapshot->ongkir_btm_jkt_idr) : '—' }}</dd></div>
+                                                    <div style="display:flex; justify-content:space-between; border-top:1px solid #ddd; padding-top:3px; font-weight:700;"><dt style="color:#26222f;">Total Ongkir</dt><dd style="margin:0; color:#26222f;">{{ $item->snapshot->ongkir_total_idr ? format_rp($item->snapshot->ongkir_total_idr) : '—' }}</dd></div>
                                                 </dl>
                                             </div>
                                         </details>
@@ -249,7 +250,7 @@
                 @endif
 
                 {{-- Ringkasan Biaya --}}
-                <div style="margin-top:12px; border-top:1px solid #F3F4F6; padding-top:10px;">
+                <div style="margin-top:12px; border-top:1px solid #F9FAFB; padding-top:10px;">
                     <table class="ord-totals">
                         <tr>
                             <td class="label">Subtotal</td>
@@ -279,7 +280,7 @@
                             </tr>
                         @endif
                         <tr class="grand-total">
-                            <td class="label" style="color:#111827;">Total Pesanan</td>
+                            <td class="label" style="color:#26222f;">Total Pesanan</td>
                             <td class="val">{{ format_rp($order->total) }}</td>
                         </tr>
                         @if ($orderRefunded > 0)
@@ -289,7 +290,7 @@
                             </tr>
                         @endif
                         <tr>
-                            <td class="label" style="font-weight:700; color:#111827;">Pembayaran Bersih</td>
+                            <td class="label" style="font-weight:700; color:#26222f;">Pembayaran Bersih</td>
                             <td class="val" style="font-weight:700;">{{ format_rp($orderNetPaid) }}</td>
                         </tr>
                         <tr>
@@ -303,7 +304,7 @@
                             </tr>
                         @endif
                         <tr>
-                            <td class="label" style="font-weight:700; color:#111827;">Tagihan Web</td>
+                            <td class="label" style="font-weight:700; color:#26222f;">Tagihan Web</td>
                             <td class="val" style="font-weight:700;">{{ format_rp($order->tagihan_web) }}</td>
                         </tr>
                     </table>
@@ -326,30 +327,30 @@
                         <tbody>
                             @forelse ($order->payments as $payment)
                                 <tr>
-                                    <td class="ord-td" style="color:#374151;">{{ $payment->type }}</td>
-                                    <td class="ord-td ord-td-num" style="color:#111827;">{{ format_rp($payment->amount) }}</td>
+                                    <td class="ord-td" style="color:#555;">{{ $payment->type }}</td>
+                                    <td class="ord-td ord-td-num" style="color:#26222f;">{{ format_rp($payment->amount) }}</td>
                                     <td class="ord-td">
                                         @if ($payment->proof_path ?? $payment->file_path ?? null)
-                                            <a href="{{ route('office.payment-proofs.show', ['path' => basename($payment->proof_path ?? $payment->file_path)]) }}" target="_blank" style="color:#4F46E5; text-decoration:underline; font-size:12.5px;">Lihat Bukti</a>
+                                            <a href="{{ route('office.payment-proofs.show', ['path' => basename($payment->proof_path ?? $payment->file_path)]) }}" target="_blank" style="color:#26222f; text-decoration:underline; font-size:12.5px;">Lihat Bukti</a>
                                         @else
-                                            <span style="color:#9CA3AF;">—</span>
+                                            <span style="color:#757575;">—</span>
                                         @endif
                                     </td>
                                     <td class="ord-td"><x-order-status-badge :status="$payment->status === 'verified' ? 'selesai' : ($payment->status === 'rejected' ? 'pembayaran_gagal' : 'menunggu_pembayaran')" /></td>
                                 </tr>
                             @empty
-                                <tr><td colspan="4" class="ord-td" style="text-align:center; color:#9CA3AF;">Belum ada pembayaran.</td></tr>
+                                <tr><td colspan="4" class="ord-td" style="text-align:center; color:#757575;">Belum ada pembayaran.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
 
                 <h3 class="ord-subhead">Perubahan Status</h3>
-                <ol style="margin:0; padding-left:14px; border-left:2px solid #E5E7EB; display:flex; flex-direction:column; gap:10px;">
+                <ol style="margin:0; padding-left:14px; border-left:2px solid #ddd; display:flex; flex-direction:column; gap:10px;">
                     @forelse ($order->statusLogs as $log)
                         <x-order-timeline-row :log="$log" variant="admin" :is-last="$loop->last" />
                     @empty
-                        <li style="color:#9CA3AF; font-size:12.5px;">Belum ada perubahan status.</li>
+                        <li style="color:#757575; font-size:12.5px;">Belum ada perubahan status.</li>
                     @endforelse
                 </ol>
             </x-admin.card>
@@ -379,14 +380,14 @@
 
             {{-- 2. INFORMASI CUSTOMER --}}
             <x-admin.card title="Informasi Customer">
-                <p style="margin:0; font-size:13px; font-weight:600; color:#111827;">{{ $order->user->name ?? '-' }}</p>
+                <p style="margin:0; font-size:13px; font-weight:600; color:#26222f;">{{ $order->user->name ?? '-' }}</p>
                 @if ($order->user?->email)
-                    <p style="margin:1px 0 0; font-size:12.5px; color:#6B7280;">{{ $order->user->email }}</p>
+                    <p style="margin:1px 0 0; font-size:12.5px; color:#757575;">{{ $order->user->email }}</p>
                 @endif
                 @if ($order->user?->no_hp)
-                    <p style="margin:0; font-size:12.5px; color:#6B7280;">{{ $order->user->no_hp }}</p>
+                    <p style="margin:0; font-size:12.5px; color:#757575;">{{ $order->user->no_hp }}</p>
                 @endif
-                <dl style="margin:8px 0 0; padding-top:8px; border-top:1px solid #F3F4F6;">
+                <dl style="margin:8px 0 0; padding-top:8px; border-top:1px solid #F9FAFB;">
                     <div class="ord-kv"><dt>Jumlah pesanan</dt><dd>{{ $customerStats['orders_count'] }}x</dd></div>
                     <div class="ord-kv"><dt>Total belanja</dt><dd>{{ format_rp($customerStats['total_spent']) }}</dd></div>
                 </dl>
@@ -414,14 +415,14 @@
                         <img src="{{ $proofUrl }}" alt="Bukti pembayaran {{ $order->no_order }}"
                              style="display:block; width:100%; max-height:220px; object-fit:contain;">
                     </a>
-                    <p style="margin:6px 0 0; font-size:11.5px; color:#6B7280;">
+                    <p style="margin:6px 0 0; font-size:11.5px; color:#757575;">
                         {{ format_rp($proofPayment->amount ?? 0) }} · {{ ucfirst($proofPayment->status) }}
                     </p>
                     @if ($proofPayment->status === 'pending')
                         <div style="display:flex; gap:8px; margin-top:10px;">
                             <form method="POST" action="{{ route('office.payments.verify', [$order->no_order, $proofPayment->id]) }}" style="flex:1;" data-confirm="Verifikasi pembayaran ini?">
                                 @csrf
-                                <button type="submit" class="ord-btn ord-btn-block" style="background:#16A34A; border-color:#16A34A; color:#fff;">Verifikasi</button>
+                                <button type="submit" class="ord-btn ord-btn-block" style="background:#167A3D; border-color:#167A3D; color:#fff;">Verifikasi</button>
                             </form>
                             <form method="POST" action="{{ route('office.payments.reject', [$order->no_order, $proofPayment->id]) }}" style="flex:1;" data-confirm="Tolak pembayaran ini?">
                                 @csrf

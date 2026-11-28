@@ -184,6 +184,8 @@ class RefundService
     public function directRefund(Order $order, float $amount, string $method, string $reason, User $admin): Refund
     {
         return DB::transaction(function () use ($order, $amount, $method, $reason, $admin) {
+            $this->assertWithinPaidCap($order, $amount);
+
             $full = $amount >= (float) $order->tagihan_web;
 
             if ($full) {
@@ -243,6 +245,11 @@ class RefundService
             }
 
             $order = $refund->order;
+
+            // Cap diecek ulang saat diproses: dua partial yang di-complete bersamaan
+            // tidak boleh melewati total yang dibayar (dirinya sendiri dikecualikan
+            // karena masih berstatus REQUESTED saat dihitung).
+            $this->assertWithinPaidCap($order, (float) $refund->amount, $refund->id);
 
             // PRD 9.3/34: hanya Full Refund yang mengembalikan koin/voucher; Partial Refund → hangus.
             // Dikembalikan SEBELUM status dana_dikembalikan (jalur terpisah dari DiscountForfeitureService).
@@ -345,30 +352,66 @@ class RefundService
 
     private function request(Order $order, string $type, float $amount, string $reason, User $admin): Refund
     {
-        $refund = Refund::create([
-            'order_id' => $order->id,
-            'type' => $type,
-            'amount' => $amount,
-            'reason' => $reason,
-            'status' => Refund::STATUS_REQUESTED,
-            'requested_by' => $admin->id,
-        ]);
+        return DB::transaction(function () use ($order, $type, $amount, $reason, $admin): Refund {
+            $this->assertWithinPaidCap($order, $amount);
 
-        // PRD 41.1: bell admin — refund request.
-        app(AdminNotificationService::class)->notify(
-            'refund_request',
-            'Refund #'.$order->no_order.' diminta',
-            '/office/orders/'.$order->no_order
-        );
+            $refund = Refund::create([
+                'order_id' => $order->id,
+                'type' => $type,
+                'amount' => $amount,
+                'reason' => $reason,
+                'status' => Refund::STATUS_REQUESTED,
+                'requested_by' => $admin->id,
+            ]);
 
-        $this->notifications->notify(
-            $order->user,
-            'refund_requested',
-            'Refund pesanan #'.$order->no_order.' sedang diproses.',
-            '/orders/'.$order->no_order
-        );
+            // PRD 41.1: bell admin — refund request.
+            app(AdminNotificationService::class)->notify(
+                'refund_request',
+                'Refund #'.$order->no_order.' diminta',
+                '/office/orders/'.$order->no_order
+            );
 
-        return $refund;
+            $this->notifications->notify(
+                $order->user,
+                'refund_requested',
+                'Refund pesanan #'.$order->no_order.' sedang diproses.',
+                '/orders/'.$order->no_order
+            );
+
+            return $refund;
+        });
+    }
+
+    /**
+     * Cap refundable: total refund (requested + completed) tidak boleh melebihi
+     * total pembayaran terverifikasi. Cek dijalankan SETELAH row lock order —
+     * dua refund serentak terserialisasi, yang kedua melihat angka yang sudah
+     * terisi. Order tanpa pembayaran terverifikasi (mis. refund kloter sebelum
+     * bukti diverifikasi) dilewati: tidak ada uang yang bisa berlebih.
+     */
+    private function assertWithinPaidCap(Order $order, float $amount, ?int $exceptRefundId = null): void
+    {
+        Order::query()->whereKey($order->id)->lockForUpdate()->first();
+
+        $paid = (float) $order->payments()
+            ->where('status', Payment::STATUS_VERIFIED)
+            ->where('type', '!=', Payment::TYPE_REFUND)
+            ->sum('amount');
+
+        if ($paid <= 0) {
+            return;
+        }
+
+        $alreadyRefunded = (float) $order->refunds()
+            ->whereIn('status', [Refund::STATUS_REQUESTED, Refund::STATUS_COMPLETED])
+            ->when($exceptRefundId !== null, fn ($q) => $q->where('id', '!=', $exceptRefundId))
+            ->sum('amount');
+
+        if ($amount > max(0, $paid - $alreadyRefunded)) {
+            throw ValidationException::withMessages([
+                'amount' => 'Nominal refund melebihi sisa pembayaran terverifikasi (Rp '.number_format(max(0, $paid - $alreadyRefunded), 0, ',', '.').').',
+            ]);
+        }
     }
 
     /**

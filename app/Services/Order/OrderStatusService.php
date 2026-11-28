@@ -378,22 +378,28 @@ class OrderStatusService
             return;
         }
 
-        $alreadyCredited = CoinTransaction::query()
-            ->where('user_id', $referee->id)
-            ->where('type', CoinTransaction::TYPE_EARNED_REFERRAL_REFEREE)
-            ->exists();
+        // Cek "sudah pernah dikredit" dijalankan SETELAH row lock user — dua pembayaran
+        // bersamaan terserialisasi, yang kedua melihat transaksi yang pertama dan berhenti.
+        DB::transaction(function () use ($referee, $order): void {
+            User::query()->whereKey($referee->id)->lockForUpdate()->first();
 
-        if ($alreadyCredited) {
-            return;
-        }
+            $alreadyCredited = CoinTransaction::query()
+                ->where('user_id', $referee->id)
+                ->where('type', CoinTransaction::TYPE_EARNED_REFERRAL_REFEREE)
+                ->exists();
 
-        $this->coins->credit(
+            if ($alreadyCredited) {
+                return;
+            }
+
+            $this->coins->credit(
             $referee,
             (int) setting('coin_referral_referee', 1000),
             $order,
-            CoinTransaction::TYPE_EARNED_REFERRAL_REFEREE,
-            "Bonus referee — pembayaran pertama order {$order->no_order} (PRD 9.2)"
-        );
+                CoinTransaction::TYPE_EARNED_REFERRAL_REFEREE,
+                "Bonus referee — pembayaran pertama order {$order->no_order} (PRD 9.2)"
+            );
+        });
     }
 
     /**
@@ -407,29 +413,35 @@ class OrderStatusService
             return;
         }
 
-        // Hanya order pertama referee yang mencapai Selesai.
-        $completedCount = Order::query()
-            ->where('user_id', $referee->id)
-            ->where('status', OrderStatus::Selesai->value)
-            ->count();
-
-        if ($completedCount !== 1) {
-            return;
-        }
-
+        // Hanya order pertama referee yang mencapai Selesai. Hitung ulang SETELAH row
+        // lock user referrer — dua order referee selesai bersamaan terserialisasi;
+        // yang kedua melihat completedCount = 2 dan berhenti (tidak dobel 3.000).
         $referrer = User::find($referee->referred_by);
 
         if (! $referrer || $this->isSelfReferral($referrer, $referee)) {
             return;
         }
 
-        $this->coins->credit(
-            $referrer,
-            (int) setting('coin_referral_referrer', 3000),
-            $order,
-            CoinTransaction::TYPE_EARNED_REFERRAL_REFERRER,
-            "Bonus referral — referee {$referee->id} selesaikan order pertama (PRD 9.2)"
-        );
+        DB::transaction(function () use ($referrer, $referee, $order): void {
+            User::query()->whereKey($referrer->id)->lockForUpdate()->first();
+
+            $completedCount = Order::query()
+                ->where('user_id', $referee->id)
+                ->where('status', OrderStatus::Selesai->value)
+                ->count();
+
+            if ($completedCount !== 1) {
+                return;
+            }
+
+            $this->coins->credit(
+                $referrer,
+                (int) setting('coin_referral_referrer', 3000),
+                $order,
+                CoinTransaction::TYPE_EARNED_REFERRAL_REFERRER,
+                "Bonus referral — referee {$referee->id} selesaikan order pertama (PRD 9.2)"
+            );
+        });
     }
 
     /**
@@ -438,29 +450,34 @@ class OrderStatusService
      */
     private function creditOrderCompletion(Order $order): void
     {
-        $alreadyCredited = CoinTransaction::query()
-            ->where('order_id', $order->id)
-            ->where('type', CoinTransaction::TYPE_EARNED_ORDER)
-            ->exists();
+        // Sama seperti dua guard referral di atas: lock user dulu, baru cek "sudah ada".
+        DB::transaction(function () use ($order): void {
+            User::query()->whereKey($order->user_id)->lockForUpdate()->first();
 
-        if ($alreadyCredited) {
-            return;
-        }
+            $alreadyCredited = CoinTransaction::query()
+                ->where('order_id', $order->id)
+                ->where('type', CoinTransaction::TYPE_EARNED_ORDER)
+                ->exists();
 
-        $percent = (float) setting('coin_order_percent', 1);
-        $amount = (int) floor((float) $order->total * ($percent / 100));
+            if ($alreadyCredited) {
+                return;
+            }
 
-        if ($amount <= 0) {
-            return;
-        }
+            $percent = (float) setting('coin_order_percent', 1);
+            $amount = (int) floor((float) $order->total * ($percent / 100));
 
-        $this->coins->credit(
+            if ($amount <= 0) {
+                return;
+            }
+
+            $this->coins->credit(
             $order->user,
             $amount,
-            $order,
-            CoinTransaction::TYPE_EARNED_ORDER,
-            "Koin order selesai {$order->no_order} (PRD 9.2)"
-        );
+                $order,
+                CoinTransaction::TYPE_EARNED_ORDER,
+                "Koin order selesai {$order->no_order} (PRD 9.2)"
+            );
+        });
     }
 
     /**

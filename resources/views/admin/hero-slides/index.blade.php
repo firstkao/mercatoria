@@ -8,28 +8,28 @@
     {{-- Header --}}
     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
         <div>
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#111827;">Hero Slides</h1>
-            <p style="margin:4px 0 0; font-size:14px; color:#6B7280;">Slider yang tampil di beranda. Urutan kecil tampil lebih dulu.</p>
+            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Hero Slides</h1>
+            <p style="margin:4px 0 0; font-size:14px; color:#757575;">Slider yang tampil di beranda. Urutan kecil tampil lebih dulu.</p>
         </div>
     </div>
 
     {{-- Tambah Slide --}}
     <form method="POST" action="{{ route('office.hero-slides.store') }}" enctype="multipart/form-data"
-          style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:20px; margin-bottom:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+          style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:20px; margin-bottom:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         @csrf
-        <h2 style="margin:0 0 16px; font-size:16px; font-weight:600; color:#111827;">Tambah Slide</h2>
+        <h2 style="margin:0 0 16px; font-size:16px; font-weight:600; color:#26222f;">Tambah Slide</h2>
 
         <div style="display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:20px; align-items:start;">
             <div data-up>
-                <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Gambar</label>
+                <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Gambar</label>
                 <label for="hero-image-new" data-up-frame
-                       style="display:flex; min-height:140px; cursor:pointer; flex-direction:column; align-items:center; justify-content:center; gap:8px; border:1px dashed #D1D5DB; border-radius:12px; background:#F9FAFB; padding:20px; text-align:center; color:#6B7280;">
+                       style="display:flex; min-height:140px; cursor:pointer; flex-direction:column; align-items:center; justify-content:center; gap:8px; border:1px dashed #ddd; border-radius:12px; background:#F9FAFB; padding:20px; text-align:center; color:#757575;">
                     <img data-up-preview alt="" hidden style="max-height:120px; width:auto; border-radius:8px; object-fit:contain;">
                     <span style="display:flex; align-items:center; gap:6px; font-size:14px; font-weight:500;">
                         <i class="bi bi-cloud-arrow-up"></i>
                         <span data-up-label>Pilih Gambar</span>
                     </span>
-                    <span style="font-size:12px; color:#9CA3AF;">JPG, PNG, atau WebP · maks 5 MB</span>
+                    <span style="font-size:12px; color:#757575;">JPG, PNG, atau WebP · maks 5 MB</span>
                 </label>
                 <input type="file" name="image" id="hero-image-new" accept=".jpg,.jpeg,.png,.webp" required data-up-input style="display:none;">
                 @error('image')<p style="margin-top:4px; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
@@ -37,21 +37,21 @@
 
             <div style="display:grid; gap:12px;">
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Urutan</label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Urutan</label>
                     <input type="number" name="sort_order" min="0" value="0"
-                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
                 <div>
-                    <label style="display:flex; align-items:center; gap:8px; font-size:14px; color:#374151; margin-top:8px;">
-                        <input type="checkbox" name="is_active" value="1" checked style="accent-color:#4F46E5; width:16px; height:16px;">
+                    <label style="display:flex; align-items:center; gap:8px; font-size:14px; color:#555; margin-top:8px;">
+                        <input type="checkbox" name="is_active" value="1" checked style="accent-color:#26222f; width:16px; height:16px;">
                         Aktif
                     </label>
                 </div>
             </div>
         </div>
 
-        <div style="margin-top:20px; display:flex; justify-content:flex-end; border-top:1px solid #F3F4F6; padding-top:16px;">
-            <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+        <div style="margin-top:20px; display:flex; justify-content:flex-end; border-top:1px solid #F9FAFB; padding-top:16px;">
+            <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
                 + Tambah Slide
             </button>
         </div>
@@ -60,7 +60,7 @@
     {{-- Daftar Slide --}}
     <div style="display:flex; flex-direction:column; gap:16px;">
         @forelse ($slides as $slide)
-            <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+            <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                 <form method="POST" action="{{ route('office.hero-slides.update', $slide) }}" enctype="multipart/form-data"
                       style="display:grid; grid-template-columns:200px 1fr auto; gap:20px; align-items:start;">
                     @csrf
@@ -69,7 +69,7 @@
                     {{-- Gambar --}}
                     <div data-up>
                         <label for="hero-image-{{ $slide->id }}" data-up-frame
-                               style="display:flex; min-height:110px; cursor:pointer; flex-direction:column; align-items:center; justify-content:center; gap:6px; border:1px dashed #D1D5DB; border-radius:12px; background:#F9FAFB; padding:12px; text-align:center; color:#6B7280;">
+                               style="display:flex; min-height:110px; cursor:pointer; flex-direction:column; align-items:center; justify-content:center; gap:6px; border:1px dashed #ddd; border-radius:12px; background:#F9FAFB; padding:12px; text-align:center; color:#757575;">
                             @if ($slide->image)
                                 <img src="{{ \Illuminate\Support\Facades\Storage::url($slide->image) }}" alt="Slide"
                                      data-up-preview style="width:100%; aspect-ratio:16/9; border-radius:8px; object-fit:cover;">
@@ -85,17 +85,17 @@
                     {{-- Pengaturan --}}
                     <div style="display:grid; gap:12px; align-content:start;">
                         <div>
-                            <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Urutan</label>
+                            <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Urutan</label>
                             <input type="number" name="sort_order" min="0" value="{{ $slide->sort_order }}"
-                                   style="width:100px; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
+                                   style="width:100px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
                         </div>
                         <div>
-                            <label style="display:flex; align-items:center; gap:8px; font-size:14px; color:#374151;">
-                                <input type="checkbox" name="is_active" value="1" @checked($slide->is_active) style="accent-color:#4F46E5; width:16px; height:16px;">
+                            <label style="display:flex; align-items:center; gap:8px; font-size:14px; color:#555;">
+                                <input type="checkbox" name="is_active" value="1" @checked($slide->is_active) style="accent-color:#26222f; width:16px; height:16px;">
                                 Aktif
                             </label>
                         </div>
-                        <p style="margin:0; font-size:12px; color:#9CA3AF;">
+                        <p style="margin:0; font-size:12px; color:#757575;">
                             #{{ $slide->id }} · {{ $slide->is_active ? 'Aktif' : 'Nonaktif' }}
                         </p>
                     </div>
@@ -103,7 +103,7 @@
                     {{-- Aksi --}}
                     <div style="display:flex; flex-direction:column; gap:8px;">
                         <button type="submit"
-                                style="border:1px solid #E5E7EB; background:#fff; color:#374151; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:500; cursor:pointer; white-space:nowrap;">
+                                style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:500; cursor:pointer; white-space:nowrap;">
                             Simpan
                         </button>
                         <button type="submit" form="hero-delete-{{ $slide->id }}"
@@ -120,8 +120,8 @@
                 </form>
             </div>
         @empty
-            <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:48px 20px; text-align:center; color:#6B7280; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-                <i class="bi bi-image" style="font-size:40px; display:block; margin-bottom:8px; color:#D1D5DB;"></i>
+            <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:48px 20px; text-align:center; color:#757575; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                <i class="bi bi-image" style="font-size:40px; display:block; margin-bottom:8px; color:#ddd;"></i>
                 Belum ada hero slide.
             </div>
         @endforelse
@@ -155,14 +155,14 @@
         if (frame) {
             frame.addEventListener('dragover', function (e) {
                 e.preventDefault();
-                frame.style.borderColor = '#4F46E5';
+                frame.style.borderColor = '#26222f';
             });
             frame.addEventListener('dragleave', function () {
-                frame.style.borderColor = '#D1D5DB';
+                frame.style.borderColor = '#ddd';
             });
             frame.addEventListener('drop', function (e) {
                 e.preventDefault();
-                frame.style.borderColor = '#D1D5DB';
+                frame.style.borderColor = '#ddd';
                 if (e.dataTransfer && e.dataTransfer.files.length) {
                     input.files = e.dataTransfer.files;
                     input.dispatchEvent(new Event('change'));

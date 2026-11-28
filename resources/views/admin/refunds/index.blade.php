@@ -7,18 +7,18 @@
 
     {{-- Header --}}
     <div style="margin-bottom:24px;">
-        <p style="margin:0 0 2px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#6B7280;">Transaksi</p>
-        <h1 style="margin:0; font-size:24px; font-weight:700; color:#111827;">Refund</h1>
-        <p style="margin:4px 0 0; font-size:14px; color:#6B7280;">Kelola dan tinjau permintaan pengembalian dana.</p>
+        <p style="margin:0 0 2px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#757575;">Transaksi</p>
+        <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Refund</h1>
+        <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola dan tinjau permintaan pengembalian dana.</p>
     </div>
 
     {{-- Filter Form --}}
-    <form method="GET" style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <form method="GET" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px;">
             <div>
-                <label for="filter-status" style="display:block; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#6B7280; margin-bottom:6px;">Status</label>
+                <label for="filter-status" style="display:block; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#757575; margin-bottom:6px;">Status</label>
                 <select name="status" id="filter-status" onchange="this.form.submit()"
-                        style="border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; color:#111827; background:#fff; min-width:160px;">
+                        style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; color:#26222f; background:#fff; min-width:160px;">
                     <option value="">Semua</option>
                     <option value="requested" @selected($status === 'requested')>Requested</option>
                     <option value="completed" @selected($status === 'completed')>Completed</option>
@@ -29,23 +29,23 @@
     </form>
 
     {{-- Table Card --}}
-    <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="overflow-x:auto;">
             <table style="width:100%; font-size:14px; border-collapse:collapse;">
                 <thead>
-                    <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6; text-align:left;">
-                        <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#6B7280;">Order</th>
-                        <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#6B7280;">Amount</th>
-                        <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#6B7280;">Status</th>
-                        <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#6B7280;">Reason</th>
+                    <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB; text-align:left;">
+                        <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#757575;">Order</th>
+                        <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#757575;">Amount</th>
+                        <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#757575;">Status</th>
+                        <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#757575;">Reason</th>
                         <th style="padding:12px 20px;"></th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($refunds as $refund)
-                        <tr style="border-bottom:1px solid #F3F4F6;">
-                            <td style="padding:14px 20px; font-weight:500; color:#111827;">{{ $refund->order->no_order ?? '—' }}</td>
-                            <td style="padding:14px 20px; color:#374151;">{{ format_rp($refund->amount) }}</td>
+                        <tr style="border-bottom:1px solid #F9FAFB;">
+                            <td style="padding:14px 20px; font-weight:500; color:#26222f;">{{ $refund->order->no_order ?? '—' }}</td>
+                            <td style="padding:14px 20px; color:#555;">{{ format_rp($refund->amount) }}</td>
                             <td style="padding:14px 20px;">
                                 @php
                                     $badgeStyle = match ($refund->status) {
@@ -58,7 +58,7 @@
                                     {{ ucfirst($refund->status) }}
                                 </span>
                             </td>
-                            <td style="padding:14px 20px; color:#6B7280;">{{ \Illuminate\Support\Str::limit($refund->reason ?? '—', 50) }}</td>
+                            <td style="padding:14px 20px; color:#757575;">{{ \Illuminate\Support\Str::limit($refund->reason ?? '—', 50) }}</td>
                             <td style="padding:14px 20px; text-align:right; white-space:nowrap;">
                                 @if ($refund->status === 'requested')
                                     <div style="display:inline-flex; align-items:center; gap:10px;">
@@ -76,7 +76,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" style="padding:48px 20px; text-align:center; color:#9CA3AF;">
+                            <td colspan="5" style="padding:48px 20px; text-align:center; color:#757575;">
                                 <i class="bi bi-inbox" style="font-size:32px; display:block; margin-bottom:8px;"></i>
                                 Belum ada refund.
                             </td>

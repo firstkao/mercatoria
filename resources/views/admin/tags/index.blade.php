@@ -14,8 +14,8 @@
     {{-- Header --}}
     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
         <div>
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#111827;">Tag</h1>
-            <p style="margin:4px 0 0; font-size:14px; color:#6B7280;">Kelola tag untuk filter produk</p>
+            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Tag</h1>
+            <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola tag untuk filter produk</p>
         </div>
         <span style="background:#ECFDF5; color:#047857; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
             {{ $stats['total'] }} Tag
@@ -23,9 +23,9 @@
     </div>
 
     {{-- Form Tambah --}}
-    <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-        <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6;">
-            <h2 style="margin:0; font-size:16px; font-weight:600; color:#111827;">Tambah Tag</h2>
+    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+        <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
+            <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Tambah Tag</h2>
         </div>
 
         <form method="POST" action="{{ route('office.tags.store') }}" style="padding:20px;">
@@ -41,41 +41,41 @@
 
             <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px;">
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Nama <span style="color:#DC2626;">*</span></label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nama <span style="color:#DC2626;">*</span></label>
                     <input type="text" name="name" id="tag-name-input" required value="{{ old('name') }}" placeholder="cth: PRESALE"
-                           style="width:220px; height:40px; border:1px solid #E5E7EB; border-radius:8px; padding:0 12px; font-size:14px;">
+                           style="width:220px; height:40px; border:1px solid #ddd; border-radius:8px; padding:0 12px; font-size:14px;">
                 </div>
 
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Slug</label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Slug</label>
                     <input type="text" name="slug" id="tag-slug-input" value="{{ old('slug') }}" placeholder="presale"
-                           style="width:180px; height:40px; border:1px solid #E5E7EB; border-radius:8px; padding:0 12px; font-size:13px; font-family:monospace;">
+                           style="width:180px; height:40px; border:1px solid #ddd; border-radius:8px; padding:0 12px; font-size:13px; font-family:monospace;">
                 </div>
 
-                <button type="submit" style="height:40px; padding:0 20px; display:inline-flex; align-items:center; background:#4F46E5; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
+                <button type="submit" style="height:40px; padding:0 20px; display:inline-flex; align-items:center; background:#26222f; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
                     + Tambah
                 </button>
             </div>
 
-            <p style="margin:12px 0 0; font-size:12px; color:#9CA3AF;">
+            <p style="margin:12px 0 0; font-size:12px; color:#757575;">
                 Tag otomatis tampil di filter produk & katalog
             </p>
         </form>
     </div>
 
     {{-- Tabel --}}
-    <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #F3F4F6; flex-wrap:wrap; gap:12px;">
+    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #F9FAFB; flex-wrap:wrap; gap:12px;">
             <div style="display:flex; align-items:center; gap:12px;">
-                <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#374151;">
-                    <input type="checkbox" id="tag-select-all" style="accent-color:#4F46E5; width:16px; height:16px;">
+                <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#555;">
+                    <input type="checkbox" id="tag-select-all" style="accent-color:#26222f; width:16px; height:16px;">
                     Pilih Semua
                 </label>
-                <span id="tag-selected-info" style="font-size:13px; color:#6B7280;">0 terpilih</span>
+                <span id="tag-selected-info" style="font-size:13px; color:#757575;">0 terpilih</span>
             </div>
             <div style="display:flex; gap:8px;">
                 <button type="button" id="tag-bulk-save"
-                        style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
+                        style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
                     Simpan Perubahan
                 </button>
                 <button type="button" id="tag-bulk-delete"
@@ -89,25 +89,25 @@
             <div style="overflow-x:auto;">
                 <table style="width:100%; table-layout:fixed; font-size:14px; border-collapse:collapse;">
                     <thead>
-                        <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
+                        <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB;">
                             <th style="width:56px; padding:12px 16px;"></th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Nama</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Slug</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Nama</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Slug</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($tags as $tag)
-                            <tr data-tag-row style="border-bottom:1px solid #F3F4F6;">
+                            <tr data-tag-row style="border-bottom:1px solid #F9FAFB;">
                                 <td style="width:56px; padding:12px 16px; text-align:left;">
-                                    <input type="checkbox" class="tag-checkbox" data-id="{{ $tag->id }}" style="accent-color:#4F46E5; width:16px; height:16px;">
+                                    <input type="checkbox" class="tag-checkbox" data-id="{{ $tag->id }}" style="accent-color:#26222f; width:16px; height:16px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $tag->name }}" data-field="name" data-orig="{{ $tag->name }}"
-                                           style="width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                           style="width:100%; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $tag->slug }}" data-field="slug" data-orig="{{ $tag->slug }}" placeholder="slug"
-                                           style="width:100%; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
+                                           style="width:100%; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
                                 </td>
                             </tr>
                         @endforeach
@@ -115,20 +115,20 @@
                 </table>
             </div>
 
-            <div style="padding:16px 20px; border-top:1px solid #F3F4F6; display:flex; justify-content:space-between; align-items:center;">
-                <p style="margin:0; font-size:13px; color:#6B7280;"><strong style="color:#111827;">{{ $tags->count() }}</strong> tag</p>
-                <p style="margin:0; font-size:12px; color:#9CA3AF;">Edit langsung di baris → Simpan Perubahan</p>
+            <div style="padding:16px 20px; border-top:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center;">
+                <p style="margin:0; font-size:13px; color:#757575;"><strong style="color:#26222f;">{{ $tags->count() }}</strong> tag</p>
+                <p style="margin:0; font-size:12px; color:#757575;">Edit langsung di baris → Simpan Perubahan</p>
             </div>
         @else
-            <div style="padding:48px 20px; text-align:center; color:#6B7280;">
-                <i class="bi bi-tag" style="font-size:40px; display:block; margin-bottom:8px; color:#D1D5DB;"></i>
+            <div style="padding:48px 20px; text-align:center; color:#757575;">
+                <i class="bi bi-tag" style="font-size:40px; display:block; margin-bottom:8px; color:#ddd;"></i>
                 <p style="margin:0; font-size:14px;">Belum ada tag</p>
             </div>
         @endif
     </div>
 
-    <div style="margin-top:20px; background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px; padding:16px; font-size:13px; color:#6B7280;">
-        <i class="bi bi-info-circle" style="color:#4F46E5; margin-right:6px;"></i>
+    <div style="margin-top:20px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px; font-size:13px; color:#757575;">
+        <i class="bi bi-info-circle" style="color:#26222f; margin-right:6px;"></i>
         Tag terhubung ke <strong>product_tag</strong> pivot.
         Tag yang masih terpakai tidak bisa dihapus.
     </div>
@@ -141,13 +141,13 @@
         <div style="display:flex; align-items:center; gap:12px;">
             <div id="tag-modal-icon" style="width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#F0FDF4;"></div>
             <div>
-                <p id="tag-modal-title" style="font-size:15px; font-weight:600; color:#111827; margin:0;">Berhasil</p>
-                <p id="tag-modal-text" style="font-size:13px; color:#6B7280; margin:4px 0 0;"></p>
+                <p id="tag-modal-title" style="font-size:15px; font-weight:600; color:#26222f; margin:0;">Berhasil</p>
+                <p id="tag-modal-text" style="font-size:13px; color:#757575; margin:4px 0 0;"></p>
             </div>
         </div>
         <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:8px;">
-            <button id="tag-modal-cancel" style="display:none; padding:8px 16px; border-radius:8px; border:1px solid #E5E7EB; background:#fff; font-size:13px; font-weight:500; color:#374151; cursor:pointer;">Batal</button>
-            <button id="tag-modal-ok" style="padding:8px 20px; border-radius:8px; border:none; background:#111827; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">Mengerti</button>
+            <button id="tag-modal-cancel" style="display:none; padding:8px 16px; border-radius:8px; border:1px solid #ddd; background:#fff; font-size:13px; font-weight:500; color:#555; cursor:pointer;">Batal</button>
+            <button id="tag-modal-ok" style="padding:8px 20px; border-radius:8px; border:none; background:#26222f; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">Mengerti</button>
         </div>
     </div>
 </div>
@@ -189,7 +189,7 @@
     function showTagModal(type, title, text, onOk, showCancel) {
         if (type === 'success') {
             modalIcon.style.background = '#F0FDF4';
-            modalIcon.innerHTML = '<i class="bi bi-check-lg" style="font-size:1.3rem;color:#16A34A;"></i>';
+            modalIcon.innerHTML = '<i class="bi bi-check-lg" style="font-size:1.3rem;color:#167A3D;"></i>';
         } else if (type === 'error') {
             modalIcon.style.background = '#FEF2F2';
             modalIcon.innerHTML = '<i class="bi bi-x-lg" style="font-size:1.15rem;color:#DC2626;"></i>';
@@ -208,7 +208,7 @@
         } else {
             modalCancel.style.display = 'none';
             modalOk.textContent = 'Mengerti';
-            modalOk.style.background = '#111827';
+            modalOk.style.background = '#26222f';
         }
 
         modalOk.onclick = function () { closeTagModal(); if (onOk) onOk(); };

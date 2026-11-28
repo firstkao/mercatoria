@@ -6,37 +6,39 @@
     <title>@yield('title', 'Office') — Mercatoria</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="{{ asset('js/app-modal.js') }}" defer></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
-        /* ── DESIGN-ADMIN.md: sans penuh, tanpa serif editorial frontend ── */
-        .font-display { font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif !important; letter-spacing: -0.01em; }
-        /* Token --font-sans global = Roboto (dunia frontend); admin terkunci ke Schibsted. */
-        body.font-sans { font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; }
+        /* ── DESIGN-ADMIN.md: sans penuh (Roboto), tanpa serif editorial frontend ── */
+        /* Angka/kode admin = Roboto Mono (keluarga angka statistik frontend). */
+        .font-mono { font-family: 'Roboto Mono', ui-monospace, monospace !important; }
+        .font-display { font-family: 'Roboto', ui-sans-serif, system-ui, sans-serif !important; letter-spacing: -0.01em; }
+        /* Roboto = satu keluarga huruf seluruh situs (keputusan pemilik 28 Nov 2026). */
+        body.font-sans { font-family: 'Roboto', ui-sans-serif, system-ui, sans-serif; }
 
         /* Tabel data: row hover konsisten (PowerPixel) */
         table tbody tr[data-row] { transition: background-color 0.12s ease; }
-        table tbody tr[data-row]:hover { background: #F2EFE8; }
+        table tbody tr[data-row]:hover { background: #F9FAFB; }
         table tbody tr[data-row]:hover td { background: transparent; }
         table.data-table tbody tr:hover { background: #F9FAFB; }
 
         /* ── Form style global ── */
-        input[type="checkbox"], input[type="radio"] { accent-color: #4F46E5; }
+        input[type="checkbox"], input[type="radio"] { accent-color: #26222f; }
         input[type="text"], input[type="number"], input[type="email"], input[type="password"],
         input[type="date"], select, textarea {
-            border-color: #E5E7EB;
+            border-color: #ddd;
         }
         input[type="text"]:focus, input[type="number"]:focus, input[type="email"]:focus,
         input[type="password"]:focus, input[type="date"]:focus, select:focus, textarea:focus {
-            border-color: #4F46E5;
-            box-shadow: 0 0 0 2px rgba(79,70,229,0.15);
+            border-color: #26222f;
+            box-shadow: 0 0 0 2px rgba(38,34,47,0.12);
             outline: none;
         }
 
         .nav-link-active {
-            background: #4F46E5 !important;
+            background: #26222f !important;
             color: #fff !important;
             font-weight: 600;
         }
@@ -46,7 +48,7 @@
             font-size: 11px;
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            color: #6B7280;
+            color: #757575;
             margin: 24px 0 8px 12px;
         }
         .nav-link {
@@ -64,7 +66,7 @@
 
         /* ── BRAND (Logo Text) ── */
         .sidebar-brand { 
-            font-family: 'Schibsted Grotesk', sans-serif;
+            font-family: 'Roboto', sans-serif;
             font-size: 22px; 
             font-weight: 800; 
             color: #fff; 
@@ -73,7 +75,7 @@
             margin: 0;
         }
         .sidebar-brand-mini { 
-            font-family: 'Schibsted Grotesk', sans-serif;
+            font-family: 'Roboto', sans-serif;
             font-size: 22px; 
             font-weight: 800; 
             color: #fff; 
@@ -168,7 +170,7 @@
     </style>
     <x-ga4 />
 </head>
-<body class="min-h-screen bg-[#F8F9FA] font-sans text-gray-900 antialiased">
+<body class="min-h-screen bg-[#F8F9FA] font-sans text-[#26222f] antialiased">
     <div class="flex min-h-screen w-full">
 
         <div id="sidebar-overlay" onclick="toggleSidebar()"></div>
@@ -308,39 +310,39 @@
         <div class="flex flex-1 flex-col min-w-0">
 
             {{-- ═══ TOPBAR (Sticky) ═══ --}}
-            <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 lg:px-8">
+            <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#ddd] bg-white px-4 lg:px-8">
 
                 {{-- Left --}}
                 <div class="flex items-center gap-2">
                     {{-- Mobile hamburger --}}
                     <button onclick="toggleSidebar()"
-                            class="lg:hidden shrink-0 rounded-lg p-2 text-gray-600 hover:bg-gray-100 hover:text-gray-900">
+                            class="lg:hidden shrink-0 rounded-lg p-2 text-[#555] hover:bg-[#F9FAFB] hover:text-[#26222f]">
                         <i class="bi bi-list" style="font-size:1.35rem;"></i>
                     </button>
 
                     {{-- Desktop collapse toggle --}}
                     <button onclick="toggleSidebarDesktop()"
-                            class="hidden shrink-0 rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 lg:flex"
+                            class="hidden shrink-0 rounded-lg p-2 text-[#757575] transition-colors hover:bg-[#F9FAFB] hover:text-[#26222f] lg:flex"
                             title="Buka/tutup sidebar">
                         <i class="bi bi-layout-sidebar-inset" style="font-size:1.25rem;"></i>
                     </button>
 
                     {{-- Breadcrumb --}}
                     <div class="hidden items-center gap-2 text-[13px] sm:flex">
-                        <span class="text-gray-500">Dashboard</span>
-                        <span class="text-gray-400">/</span>
-                        <span class="font-semibold text-gray-900">@yield('title', 'Office')</span>
+                        <span class="text-[#757575]">Dashboard</span>
+                        <span class="text-[#757575]">/</span>
+                        <span class="font-semibold text-[#26222f]">@yield('title', 'Office')</span>
                     </div>
 
                     {{-- Search --}}
                     @if (\Illuminate\Support\Facades\Route::has('office.search'))
                         <div class="relative ml-2" id="admin-search">
                             <div class="relative">
-                                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" style="font-size:0.85rem;"></i>
+                                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-[#757575]" style="font-size:0.85rem;"></i>
                                 <input type="text" id="admin-search-input" placeholder="Cari Produk/Order/User..."
-                                       class="w-44 rounded-lg border border-gray-200 bg-gray-50/70 py-2 pl-9 pr-3 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/15 sm:w-52 lg:w-64">
+                                       class="w-44 rounded-lg border border-[#ddd] bg-[#F9FAFB]/70 py-2 pl-9 pr-3 text-sm text-[#26222f] placeholder:text-[#757575] focus:bg-white focus:border-[#26222f] focus:outline-none focus:ring-2 focus:ring-indigo-600/15 sm:w-52 lg:w-64">
                             </div>
-                            <div id="admin-search-results" class="absolute left-0 top-full z-30 mt-1.5 hidden w-72 rounded-xl border border-gray-200 bg-white shadow-lg"></div>
+                            <div id="admin-search-results" class="absolute left-0 top-full z-30 mt-1.5 hidden w-72 rounded-xl border border-[#ddd] bg-white shadow-lg"></div>
                         </div>
                     @endif
                 </div>
@@ -351,9 +353,9 @@
                     {{-- Email Kill-Switch Pill --}}
                     @php($emailPaused = !empty($customerEmailsPaused))
                     @if($emailPaused)
-                        <div class="flex shrink-0 items-center gap-1.5 rounded-full border border-[#E53935]/30 bg-[#FDECEA] px-2.5 py-1">
-                            <i class="bi bi-megaphone-fill text-[#E53935]" style="font-size:0.8rem;"></i>
-                            <span class="hidden font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[#E53935] sm:inline">
+                        <div class="flex shrink-0 items-center gap-1.5 rounded-full border border-[#9E2B25]/30 bg-[#FDECEA] px-2.5 py-1">
+                            <i class="bi bi-megaphone-fill text-[#9E2B25]" style="font-size:0.8rem;"></i>
+                            <span class="hidden font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[#9E2B25] sm:inline">
                                 Email Customer: OFF
                             </span>
                             <span class="rounded-full bg-[#FF8B00] px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-white">
@@ -364,7 +366,7 @@
                                     @csrf
                                     <input type="hidden" name="settings[pause_customer_emails]" value="0">
                                     <button type="submit"
-                                            class="rounded-full bg-[#E53935] px-2 py-0.5 text-[9px] font-semibold text-white transition-colors hover:bg-[#C62828] whitespace-nowrap">
+                                            class="rounded-full bg-[#9E2B25] px-2 py-0.5 text-[9px] font-semibold text-white transition-colors hover:bg-[#C62828] whitespace-nowrap">
                                         Aktifkan Kembali
                                     </button>
                                 </form>
@@ -375,27 +377,27 @@
                     {{-- Bell --}}
                     @if (\Illuminate\Support\Facades\Route::has('office.notifications.read-all'))
                         <details class="relative shrink-0" id="admin-bell">
-                            <summary class="flex cursor-pointer list-none items-center rounded-lg p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900" aria-label="Notifikasi">
+                            <summary class="flex cursor-pointer list-none items-center rounded-lg p-2 text-[#555] transition-colors hover:bg-[#F9FAFB] hover:text-[#26222f]" aria-label="Notifikasi">
                                 <i class="bi bi-bell" style="font-size:1.15rem;"></i>
                                 @if (!empty($adminBellUnreadCount) && $adminBellUnreadCount > 0)
-                                    <span class="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#E53935] px-1 text-[9px] font-semibold text-white">
+                                    <span class="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#9E2B25] px-1 text-[9px] font-semibold text-white">
                                         {{ $adminBellUnreadCount > 99 ? '99+' : $adminBellUnreadCount }}
                                     </span>
                                 @endif
                             </summary>
-                            <div class="absolute right-0 top-full z-30 mt-1.5 w-80 rounded-xl border border-gray-200 bg-white shadow-lg">
-                                <div class="flex items-center justify-between border-b border-gray-100 px-4 py-2.5">
-                                    <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-gray-500">Notifikasi</p>
+                            <div class="absolute right-0 top-full z-30 mt-1.5 w-80 rounded-xl border border-[#ddd] bg-white shadow-lg">
+                                <div class="flex items-center justify-between border-b border-[#ddd] px-4 py-2.5">
+                                    <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#757575]">Notifikasi</p>
                                     <form method="POST" action="{{ route('office.notifications.read-all') }}">
                                         @csrf
-                                        <button class="text-xs font-medium text-indigo-600 hover:underline">Tandai semua dibaca</button>
+                                        <button class="text-xs font-medium text-[#0C6FA6] hover:underline">Tandai semua dibaca</button>
                                     </form>
                                 </div>
                                 <ul class="max-h-72 overflow-y-auto">
                                     @forelse ($adminBellNotifications ?? [] as $notif)
-                                        <li class="border-b border-gray-100 px-4 py-2.5 text-sm transition-colors hover:bg-gray-50 {{ ($notif->is_read ?? false) ? 'opacity-60' : '' }}">
+                                        <li class="border-b border-[#ddd] px-4 py-2.5 text-sm transition-colors hover:bg-[#F9FAFB] {{ ($notif->is_read ?? false) ? 'opacity-60' : '' }}">
                                             @php($bellUrl = filled($notif->target_url ?? null) ? $notif->target_url : null)
-                                            <p class="{{ ($notif->is_read ?? false) ? '' : 'font-semibold' }} text-gray-900">
+                                            <p class="{{ ($notif->is_read ?? false) ? '' : 'font-semibold' }} text-[#26222f]">
                                                 @if ($bellUrl)
                                                     <a href="{{ $bellUrl }}" class="hover:underline"
                                                        onclick="window.mtGa4 && mtGa4('admin_notification_clicked', { title: @js($notif->title ?? '') });"
@@ -406,12 +408,12 @@
                                                     {{ $notif->title ?? $notif->message ?? '-' }}
                                                 @endif
                                             </p>
-                                            <p class="mt-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-gray-400">
+                                            <p class="mt-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#757575]">
                                                 {{ isset($notif->created_at) ? $notif->created_at->diffForHumans() : '' }}
                                             </p>
                                         </li>
                                     @empty
-                                        <li class="px-4 py-6 text-center text-sm text-gray-400">Belum ada notifikasi.</li>
+                                        <li class="px-4 py-6 text-center text-sm text-[#757575]">Belum ada notifikasi.</li>
                                     @endforelse
                                 </ul>
                             </div>
@@ -419,7 +421,7 @@
                     @endif
 
                     {{-- Frontend --}}
-                    <a href="/" class="shrink-0 rounded-lg p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900" title="Lihat Frontend">
+                    <a href="/" class="shrink-0 rounded-lg p-2 text-[#555] transition-colors hover:bg-[#F9FAFB] hover:text-[#26222f]" title="Lihat Frontend">
                         <i class="bi bi-globe2" style="font-size:1.15rem;"></i>
                     </a>
 
@@ -433,16 +435,16 @@
                         </div>
 
                         <div class="leading-tight">
-                            <p class="max-w-[130px] truncate text-[13px] font-semibold text-gray-900">
+                            <p class="max-w-[130px] truncate text-[13px] font-semibold text-[#26222f]">
                                 {{ auth()->user()->name ?? 'Admin' }}
                             </p>
-                            <p class="text-[10px] text-gray-400">Admin</p>
+                            <p class="text-[10px] text-[#757575]">Admin</p>
                         </div>
 
                         <form method="POST" action="{{ route('logout') }}" class="shrink-0 ml-1">
                             @csrf
                             <button type="submit"
-                                    class="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                                    class="flex h-8 w-8 items-center justify-center rounded-lg text-[#757575] transition-colors hover:bg-red-50 hover:text-red-600"
                                     title="Keluar">
                                 <i class="bi bi-box-arrow-right" style="font-size:1.15rem;"></i>
                             </button>
@@ -524,19 +526,19 @@
                             var html = '';
                             function sec(label, items, render) {
                                 if (!items || !items.length) return;
-                                html += '<p class="px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-gray-400">' + label + '</p>';
+                                html += '<p class="px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#757575]">' + label + '</p>';
                                 items.forEach(function (x) { html += render(x); });
                             }
                             sec('Produk', d.products, function (x) {
-                                return '<a href="/office/products/' + x.id + '/edit" class="block px-3 py-1.5 text-sm text-gray-900 hover:bg-gray-50">' + (x.name || '') + '</a>';
+                                return '<a href="/office/products/' + x.id + '/edit" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + (x.name || '') + '</a>';
                             });
                             sec('Orders', d.orders, function (x) {
-                                return '<a href="/office/orders/' + (x.no_order || x.id) + '" class="block px-3 py-1.5 text-sm text-gray-900 hover:bg-gray-50">' + (x.no_order || '') + '</a>';
+                                return '<a href="/office/orders/' + (x.no_order || x.id) + '" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + (x.no_order || '') + '</a>';
                             });
                             sec('Users', d.users, function (x) {
-                                return '<a href="/office/users/' + x.id + '/edit" class="block px-3 py-1.5 text-sm text-gray-900 hover:bg-gray-50">' + (x.name || x.email || '') + '</a>';
+                                return '<a href="/office/users/' + x.id + '/edit" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + (x.name || x.email || '') + '</a>';
                             });
-                            if (!html) html = '<p class="px-3 py-4 text-center text-sm text-gray-400">Tidak ada hasil.</p>';
+                            if (!html) html = '<p class="px-3 py-4 text-center text-sm text-[#757575]">Tidak ada hasil.</p>';
                             box.innerHTML = html;
                             box.classList.remove('hidden');
                         })

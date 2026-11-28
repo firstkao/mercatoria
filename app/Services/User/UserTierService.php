@@ -6,25 +6,35 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\Seo\Ga4EventService;
+use Illuminate\Support\Facades\DB;
 
 class UserTierService
 {
     /**
      * Hitung order ke progress tier saat mencapai Sedang Diproses (PRD 50).
-     * Nilai penuh orders.total (termasuk DP 50%). Idempotent via orders.tier_counted_at.
+     * Nilai penuh orders.total (termasuk DP 50%). Idempotent via orders.tier_counted_at,
+     * diperiksa SETELAH row lock order — dua transisi serentak tidak dobel-hitung.
      */
     public function countOrder(Order $order): void
     {
-        if ($order->tier_counted_at !== null) {
+        $amount = DB::transaction(function () use ($order): ?float {
+            $locked = Order::query()->whereKey($order->id)->lockForUpdate()->first();
+
+            if (! $locked || $locked->tier_counted_at !== null) {
+                return null;
+            }
+
+            $locked->update([
+                'tier_counted_at' => now(),
+                'tier_counted_amount' => (float) $locked->total,
+            ]);
+
+            return (float) $locked->total;
+        });
+
+        if ($amount === null) {
             return;
         }
-
-        $amount = (float) $order->total;
-
-        $order->update([
-            'tier_counted_at' => now(),
-            'tier_counted_amount' => $amount,
-        ]);
 
         $customer = $this->customerFor($order->user);
         $customer->increment('total_belanja', $amount);
@@ -66,17 +76,28 @@ class UserTierService
      */
     public function restoreForPaidPenalty(Order $order): void
     {
-        if ($order->tier_counted_at !== null) {
+        // Sama seperti countOrder: cek idempotensi setelah row lock order.
+        $amount = DB::transaction(function () use ($order): ?float {
+            $locked = Order::query()->whereKey($order->id)->lockForUpdate()->first();
+
+            if (! $locked || $locked->tier_counted_at !== null) {
+                return null;
+            }
+
+            $locked->update([
+                'tier_counted_at' => now(),
+                'tier_counted_amount' => (float) $locked->total,
+            ]);
+
+            return (float) $locked->total;
+        });
+
+        if ($amount === null) {
             return;
         }
 
-        $order->update([
-            'tier_counted_at' => now(),
-            'tier_counted_amount' => (float) $order->total,
-        ]);
-
         $customer = $this->customerFor($order->user);
-        $customer->increment('total_belanja', (float) $order->total);
+        $customer->increment('total_belanja', $amount);
 
         $this->applyTier($order->user, (float) $customer->fresh()->total_belanja);
     }

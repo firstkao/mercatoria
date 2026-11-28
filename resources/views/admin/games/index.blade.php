@@ -6,12 +6,12 @@
     <style>
         .gm-switch { position:relative; display:inline-flex; width:40px; height:22px; vertical-align:middle; }
         .gm-switch input { position:absolute; opacity:0; width:0; height:0; }
-        .gm-slider { position:absolute; inset:0; background:#E5E7EB; border-radius:9999px; transition:background .2s; cursor:pointer; }
+        .gm-slider { position:absolute; inset:0; background:#ddd; border-radius:9999px; transition:background .2s; cursor:pointer; }
         .gm-slider::before { content:''; position:absolute; height:18px; width:18px; left:2px; top:2px; background:#fff; border-radius:50%;
                              box-shadow:0 1px 2px rgba(0,0,0,.2); transition:transform .2s; }
-        .gm-switch input:checked + .gm-slider { background:#4F46E5; }
+        .gm-switch input:checked + .gm-slider { background:#26222f; }
         .gm-switch input:checked + .gm-slider::before { transform:translateX(18px); }
-        .gm-switch input:focus-visible + .gm-slider { outline:2px solid #4338CA; outline-offset:2px; }
+        .gm-switch input:focus-visible + .gm-slider { outline:2px solid #3F3A4A; outline-offset:2px; }
     </style>
 @php
     $stats = [
@@ -26,15 +26,15 @@
     {{-- Header --}}
     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
         <div>
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#111827;">Game</h1>
-            <p style="margin:4px 0 0; font-size:14px; color:#6B7280;">Kelola game dan katalog</p>
+            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Game</h1>
+            <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola game dan katalog</p>
         </div>
         <div style="display:flex; gap:8px;">
             <span style="background:#ECFDF5; color:#047857; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
                 {{ $stats['active'] }} Aktif
             </span>
             @if ($stats['inactive'] > 0)
-                <span style="background:#F3F4F6; color:#6B7280; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
+                <span style="background:#F9FAFB; color:#757575; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
                     {{ $stats['inactive'] }} Nonaktif
                 </span>
             @endif
@@ -42,9 +42,9 @@
     </div>
 
     {{-- Form Tambah --}}
-    <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-        <div style="padding:16px 20px; border-bottom:1px solid #F3F4F6;">
-            <h2 style="margin:0; font-size:16px; font-weight:600; color:#111827;">Tambah Game</h2>
+    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+        <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
+            <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Tambah Game</h2>
         </div>
 
         <form method="POST" action="{{ route('office.games.store') }}" enctype="multipart/form-data" style="padding:20px;">
@@ -60,10 +60,10 @@
 
             <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; margin-bottom:16px;">
                 <div style="display:flex; align-items:center; gap:8px;">
-                    <div id="game-add-preview" style="width:40px; height:40px; border:1px solid #E5E7EB; border-radius:8px; background:#F9FAFB; display:flex; align-items:center; justify-content:center; overflow:hidden;">
-                        <i class="bi bi-controller" style="color:#9CA3AF;"></i>
+                    <div id="game-add-preview" style="width:40px; height:40px; border:1px solid #ddd; border-radius:8px; background:#F9FAFB; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                        <i class="bi bi-controller" style="color:#757575;"></i>
                     </div>
-                    <label style="display:inline-flex; align-items:center; gap:6px; border:1px solid #E5E7EB; background:#fff; padding:8px 12px; border-radius:8px; font-size:13px; color:#374151; cursor:pointer;">
+                    <label style="display:inline-flex; align-items:center; gap:6px; border:1px solid #ddd; background:#fff; padding:8px 12px; border-radius:8px; font-size:13px; color:#555; cursor:pointer;">
                         <i class="bi bi-cloud-arrow-up"></i>
                         <span class="game-add-file-label">Logo</span>
                         <input type="file" name="logo" accept=".jpg,.jpeg,.png,.webp" style="display:none;" onchange="previewGameAdd(this)">
@@ -71,33 +71,33 @@
                 </div>
 
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Nama <span style="color:#DC2626;">*</span></label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nama <span style="color:#DC2626;">*</span></label>
                     <input type="text" name="name" id="game-name-input" required value="{{ old('name') }}" placeholder="cth: Genshin Impact"
-                           style="width:220px; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
+                           style="width:220px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
                 </div>
 
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Slug</label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Slug</label>
                     <input type="text" name="slug" id="game-slug-input" value="{{ old('slug') }}" placeholder="genshin-impact"
-                           style="width:160px; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:13px; font-family:monospace;">
+                           style="width:160px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:13px; font-family:monospace;">
                 </div>
 
                 <div style="display:flex; align-items:center; height:40px;">
-                    <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#374151;">
-                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) style="accent-color:#4F46E5; width:16px; height:16px;">
+                    <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#555;">
+                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) style="accent-color:#26222f; width:16px; height:16px;">
                         Aktif
                     </label>
                 </div>
 
-                <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
                     + Tambah
                 </button>
             </div>
 
             <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end;">
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Default Store</label>
-                    <select name="default_store_id" style="border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; min-width:180px;">
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Default Store</label>
+                    <select name="default_store_id" style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; min-width:180px;">
                         <option value="">— ikut game —</option>
                         @foreach ($stores as $store)
                             <option value="{{ $store->id }}" @selected(old('default_store_id') == $store->id)>{{ $store->name }}</option>
@@ -106,41 +106,41 @@
                 </div>
 
                 <div>
-                    <span style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Developer</span>
+                    <span style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Developer</span>
                     <div style="display:flex; flex-wrap:wrap; gap:12px;">
                         @foreach ($developers as $dev)
-                            <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#374151;">
+                            <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#555;">
                                 <input type="checkbox" name="developers[]" value="{{ $dev->id }}"
-                                       @checked(in_array($dev->id, old('developers', []))) style="accent-color:#4F46E5;">
+                                       @checked(in_array($dev->id, old('developers', []))) style="accent-color:#26222f;">
                                 {{ $dev->name }}
                             </label>
                         @endforeach
                         @if ($developers->isEmpty())
-                            <span style="font-size:13px; color:#9CA3AF;">Belum ada developer.</span>
+                            <span style="font-size:13px; color:#757575;">Belum ada developer.</span>
                         @endif
                     </div>
                 </div>
             </div>
 
-            <p style="margin:12px 0 0; font-size:12px; color:#9CA3AF;">
+            <p style="margin:12px 0 0; font-size:12px; color:#757575;">
                 JPG, PNG, WebP — Maks 5 MB · Game otomatis tampil di navigasi & katalog
             </p>
         </form>
     </div>
 
     {{-- Tabel --}}
-    <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #F3F4F6; flex-wrap:wrap; gap:12px;">
+    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #F9FAFB; flex-wrap:wrap; gap:12px;">
             <div style="display:flex; align-items:center; gap:12px;">
-                <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#374151;">
-                    <input type="checkbox" id="game-select-all" style="accent-color:#4F46E5; width:16px; height:16px;">
+                <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#555;">
+                    <input type="checkbox" id="game-select-all" style="accent-color:#26222f; width:16px; height:16px;">
                     Pilih Semua
                 </label>
-                <span id="game-selected-info" style="font-size:13px; color:#6B7280;">0 terpilih</span>
+                <span id="game-selected-info" style="font-size:13px; color:#757575;">0 terpilih</span>
             </div>
             <div style="display:flex; gap:8px;">
                 <button type="button" id="game-bulk-save"
-                        style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
+                        style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
                     Simpan Perubahan
                 </button>
                 <button type="button" id="game-bulk-delete"
@@ -154,43 +154,43 @@
             <div style="overflow-x:auto;">
                 <table style="width:100%; font-size:14px; border-collapse:collapse;">
                     <thead>
-                        <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
+                        <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB;">
                             <th style="padding:12px 16px; width:40px;"></th>
                             <th style="padding:12px 16px; width:50px;"></th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Nama</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Slug</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Store</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Developer</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Logo</th>
-                            <th style="padding:12px 16px; text-align:center; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Aktif</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Nama</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Slug</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Store</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Developer</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Logo</th>
+                            <th style="padding:12px 16px; text-align:center; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Aktif</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($games as $game)
-                            <tr data-game-row style="border-bottom:1px solid #F3F4F6;">
+                            <tr data-game-row style="border-bottom:1px solid #F9FAFB;">
                                 <td style="padding:12px 16px; text-align:center;">
-                                    <input type="checkbox" class="game-checkbox" data-id="{{ $game->id }}" style="accent-color:#4F46E5; width:16px; height:16px;">
+                                    <input type="checkbox" class="game-checkbox" data-id="{{ $game->id }}" style="accent-color:#26222f; width:16px; height:16px;">
                                 </td>
                                 <td style="padding:12px 16px;">
-                                    <div style="width:36px; height:36px; border-radius:8px; overflow:hidden; border:1px solid #E5E7EB; background:#F9FAFB; display:flex; align-items:center; justify-content:center;">
+                                    <div style="width:36px; height:36px; border-radius:8px; overflow:hidden; border:1px solid #ddd; background:#F9FAFB; display:flex; align-items:center; justify-content:center;">
                                         @if ($game->logo_path)
                                             <img src="{{ \Illuminate\Support\Facades\Storage::url($game->logo_path) }}" alt="" style="width:100%; height:100%; object-fit:cover;">
                                         @else
-                                            <i class="bi bi-controller" style="color:#9CA3AF;"></i>
+                                            <i class="bi bi-controller" style="color:#757575;"></i>
                                         @endif
                                     </div>
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $game->name }}" data-field="name" data-orig="{{ $game->name }}"
-                                           style="width:100%; min-width:150px; max-width:240px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                           style="width:100%; min-width:150px; max-width:240px; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $game->slug }}" data-field="slug" data-orig="{{ $game->slug }}"
-                                           style="width:100%; min-width:130px; max-width:200px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
+                                           style="width:100%; min-width:130px; max-width:200px; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <select data-field="default_store_id" data-orig="{{ $game->default_store_id }}"
-                                            style="width:100%; min-width:170px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px;">
+                                            style="width:100%; min-width:170px; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:13px;">
                                         <option value="">—</option>
                                         @foreach ($stores as $store)
                                             <option value="{{ $store->id }}" @selected($game->default_store_id == $store->id)>{{ $store->name }}</option>
@@ -199,21 +199,21 @@
                                 </td>
                                 <td style="padding:12px 16px; position:relative;">
                                     <details class="dev-dropdown" data-orig-devs="{{ $game->developers->pluck('id')->implode(',') }}">
-                                        <summary style="cursor:pointer; list-style:none; min-width:190px; border:1px solid #E5E7EB; border-radius:6px; padding:6px 10px; font-size:13px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                                        <summary style="cursor:pointer; list-style:none; min-width:190px; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:13px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
                                             <span class="dev-badges" style="display:flex; gap:4px; flex-wrap:wrap;">
                                                 @forelse ($game->developers as $dev)
-                                                    <span style="background:#F3F4F6; color:#374151; font-size:11px; padding:2px 8px; border-radius:9999px;">{{ $dev->name }}</span>
+                                                    <span style="background:#F9FAFB; color:#555; font-size:11px; padding:2px 8px; border-radius:9999px;">{{ $dev->name }}</span>
                                                 @empty
-                                                    <span style="color:#9CA3AF; font-size:12px;">Pilih...</span>
+                                                    <span style="color:#757575; font-size:12px;">Pilih...</span>
                                                 @endforelse
                                             </span>
-                                            <i class="bi bi-chevron-down" style="font-size:12px; color:#9CA3AF;"></i>
+                                            <i class="bi bi-chevron-down" style="font-size:12px; color:#757575;"></i>
                                         </summary>
-                                        <div style="position:absolute; left:0; top:100%; z-index:50; margin-top:4px; width:200px; background:#fff; border:1px solid #E5E7EB; border-radius:8px; padding:8px 0; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+                                        <div style="position:absolute; left:0; top:100%; z-index:50; margin-top:4px; width:200px; background:#fff; border:1px solid #ddd; border-radius:8px; padding:8px 0; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
                                             @foreach ($developers as $dev)
                                                 <label style="display:flex; align-items:center; gap:8px; padding:6px 12px; font-size:13px; cursor:pointer;">
                                                     <input type="checkbox" class="dev-check" value="{{ $dev->id }}" data-dev-name="{{ $dev->name }}"
-                                                           @checked($game->developers->pluck('id')->contains($dev->id)) style="accent-color:#4F46E5;">
+                                                           @checked($game->developers->pluck('id')->contains($dev->id)) style="accent-color:#26222f;">
                                                     {{ $dev->name }}
                                                 </label>
                                             @endforeach
@@ -222,14 +222,14 @@
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <div style="display:flex; align-items:center; gap:8px;">
-                                        <div class="game-row-preview" style="width:32px; height:32px; border-radius:8px; overflow:hidden; border:1px solid #E5E7EB; background:#F9FAFB; display:flex; align-items:center; justify-content:center;">
+                                        <div class="game-row-preview" style="width:32px; height:32px; border-radius:8px; overflow:hidden; border:1px solid #ddd; background:#F9FAFB; display:flex; align-items:center; justify-content:center;">
                                             @if ($game->logo_path)
                                                 <img src="{{ \Illuminate\Support\Facades\Storage::url($game->logo_path) }}" alt="" style="width:100%; height:100%; object-fit:cover;">
                                             @else
-                                                <i class="bi bi-image" style="color:#9CA3AF; font-size:12px;"></i>
+                                                <i class="bi bi-image" style="color:#757575; font-size:12px;"></i>
                                             @endif
                                         </div>
-                                        <label style="display:inline-flex; align-items:center; gap:4px; border:1px solid #E5E7EB; background:#fff; padding:4px 8px; border-radius:6px; font-size:11px; color:#6B7280; cursor:pointer;">
+                                        <label style="display:inline-flex; align-items:center; gap:4px; border:1px solid #ddd; background:#fff; padding:4px 8px; border-radius:6px; font-size:11px; color:#757575; cursor:pointer;">
                                             <i class="bi bi-cloud-arrow-up"></i>
                                             <span class="game-row-file-label">Ganti</span>
                                             <input type="file" data-field="logo" accept=".jpg,.jpeg,.png,.webp" class="game-row-file-input" style="display:none;">
@@ -248,20 +248,20 @@
                 </table>
             </div>
 
-            <div style="padding:16px 20px; border-top:1px solid #F3F4F6; display:flex; justify-content:space-between; align-items:center;">
-                <p style="margin:0; font-size:13px; color:#6B7280;"><strong style="color:#111827;">{{ $games->count() }}</strong> game</p>
-                <p style="margin:0; font-size:12px; color:#9CA3AF;">Edit langsung di baris → Simpan Perubahan</p>
+            <div style="padding:16px 20px; border-top:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center;">
+                <p style="margin:0; font-size:13px; color:#757575;"><strong style="color:#26222f;">{{ $games->count() }}</strong> game</p>
+                <p style="margin:0; font-size:12px; color:#757575;">Edit langsung di baris → Simpan Perubahan</p>
             </div>
         @else
-            <div style="padding:48px 20px; text-align:center; color:#6B7280;">
-                <i class="bi bi-controller" style="font-size:40px; display:block; margin-bottom:8px; color:#D1D5DB;"></i>
+            <div style="padding:48px 20px; text-align:center; color:#757575;">
+                <i class="bi bi-controller" style="font-size:40px; display:block; margin-bottom:8px; color:#ddd;"></i>
                 <p style="margin:0; font-size:14px;">Belum ada game</p>
             </div>
         @endif
     </div>
 
-    <div style="margin-top:20px; background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px; padding:16px; font-size:13px; color:#6B7280;">
-        <i class="bi bi-info-circle" style="color:#4F46E5; margin-right:6px;"></i>
+    <div style="margin-top:20px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px; font-size:13px; color:#757575;">
+        <i class="bi bi-info-circle" style="color:#26222f; margin-right:6px;"></i>
         Game terhubung ke <strong>products.game_id</strong> dan <strong>developer_game</strong> pivot.
         Game yang masih punya produk tidak bisa dihapus.
     </div>
@@ -274,13 +274,13 @@
         <div style="display:flex; align-items:center; gap:12px;">
             <div id="game-modal-icon" style="width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#F0FDF4;"></div>
             <div>
-                <p id="game-modal-title" style="font-size:15px; font-weight:600; color:#111827; margin:0;">Berhasil</p>
-                <p id="game-modal-text" style="font-size:13px; color:#6B7280; margin:4px 0 0;"></p>
+                <p id="game-modal-title" style="font-size:15px; font-weight:600; color:#26222f; margin:0;">Berhasil</p>
+                <p id="game-modal-text" style="font-size:13px; color:#757575; margin:4px 0 0;"></p>
             </div>
         </div>
         <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:8px;">
-            <button id="game-modal-cancel" style="display:none; padding:8px 16px; border-radius:8px; border:1px solid #E5E7EB; background:#fff; font-size:13px; font-weight:500; color:#374151; cursor:pointer;">Batal</button>
-            <button id="game-modal-ok" style="padding:8px 20px; border-radius:8px; border:none; background:#4F46E5; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">Mengerti</button>
+            <button id="game-modal-cancel" style="display:none; padding:8px 16px; border-radius:8px; border:1px solid #ddd; background:#fff; font-size:13px; font-weight:500; color:#555; cursor:pointer;">Batal</button>
+            <button id="game-modal-ok" style="padding:8px 20px; border-radius:8px; border:none; background:#26222f; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">Mengerti</button>
         </div>
     </div>
 </div>
@@ -311,7 +311,7 @@
             reader.onload = function (e) { preview.innerHTML = '<img src="' + e.target.result + '" style="width:100%;height:100%;object-fit:cover;">'; };
             reader.readAsDataURL(input.files[0]);
         } else {
-            preview.innerHTML = '<i class="bi bi-controller" style="color:#9CA3AF;"></i>';
+            preview.innerHTML = '<i class="bi bi-controller" style="color:#757575;"></i>';
             if (label) label.textContent = 'Logo';
         }
     };
@@ -347,14 +347,14 @@
         var html = '';
         checked.forEach(function (cb, i) {
             if (i < 2) {
-                html += '<span style="background:#F3F4F6;color:#374151;font-size:11px;padding:2px 8px;border-radius:9999px;">' + cb.getAttribute('data-dev-name') + '</span>';
+                html += '<span style="background:#F9FAFB;color:#555;font-size:11px;padding:2px 8px;border-radius:9999px;">' + cb.getAttribute('data-dev-name') + '</span>';
             }
         });
         if (checked.length > 2) {
-            html += '<span style="background:#F3F4F6;color:#6B7280;font-size:11px;padding:2px 8px;border-radius:9999px;">+' + (checked.length - 2) + '</span>';
+            html += '<span style="background:#F9FAFB;color:#757575;font-size:11px;padding:2px 8px;border-radius:9999px;">+' + (checked.length - 2) + '</span>';
         }
         if (checked.length === 0) {
-            html = '<span style="color:#9CA3AF;font-size:12px;">Pilih...</span>';
+            html = '<span style="color:#757575;font-size:12px;">Pilih...</span>';
         }
         badges.innerHTML = html;
     }
@@ -432,7 +432,7 @@
     function showGameModal(type, title, text, onOk, showCancel) {
         if (type === 'success') {
             modalIcon.style.background = '#F0FDF4';
-            modalIcon.innerHTML = '<i class="bi bi-check-lg" style="font-size:1.3rem;color:#16A34A;"></i>';
+            modalIcon.innerHTML = '<i class="bi bi-check-lg" style="font-size:1.3rem;color:#167A3D;"></i>';
         } else if (type === 'error') {
             modalIcon.style.background = '#FEF2F2';
             modalIcon.innerHTML = '<i class="bi bi-x-lg" style="font-size:1.15rem;color:#DC2626;"></i>';
@@ -451,7 +451,7 @@
         } else {
             modalCancel.style.display = 'none';
             modalOk.textContent = 'Mengerti';
-            modalOk.style.background = '#4F46E5';
+            modalOk.style.background = '#26222f';
         }
 
         modalOk.onclick = function () { closeGameModal(); if (onOk) onOk(); };

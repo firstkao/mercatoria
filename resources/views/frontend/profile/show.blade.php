@@ -5,34 +5,6 @@
 @section('content')
     @include('frontend.partials._account-style')
 
-    <style>
-        /* Absen Harian — scoped ke kartu ini (dipakai di /dashboard & modal-nya). */
-        .ci-desc { margin: 0 0 12px; font-size: 13px; color: #555; }
-        .ci-track { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-        .ci-day {
-            border: 1px solid #ddd; border-radius: 8px; background: #fbfbfb;
-            padding: 8px 4px; text-align: center; display: flex; flex-direction: column; gap: 2px;
-        }
-        .ci-day-n { font-size: 11px; color: #777; font-weight: 600; }
-        .ci-day-r { font-size: 12px; color: #999; }
-        .ci-day.is-on { border-color: #26222f; background: #26222f; }
-        .ci-day.is-on .ci-day-n { color: rgba(255, 255, 255, 0.7); }
-        .ci-day.is-on .ci-day-r { color: #fff; }
-        .ci-day.is-bonus:not(.is-on) { border-color: #D4A017; }
-        .ci-day.is-bonus.is-on { border-color: #D4A017; background: #D4A017; }
-        .ci-day.is-bonus.is-on .ci-day-r { color: #26222f; font-weight: 700; }
-        .ci-day.is-bonus.is-on .ci-day-n { color: rgba(38, 34, 47, 0.75); }
-        .ci-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
-        .ci-streak { margin: 0; font-size: 13px; font-weight: 600; color: #26222f; }
-        .ci-done { font-size: 13px; color: #1A7A3C; font-weight: 600; }
-        .ci-flash { margin: 10px 0 0; font-size: 13px; color: #1A7A3C; font-weight: 600; }
-        .ci-modal-text { margin: 0 0 16px; font-size: 14px; color: #555; }
-        @media (max-width: 480px) {
-            .ci-day-n { font-size: 10px; }
-            .ci-day-r { font-size: 11px; }
-        }
-    </style>
-
     <div class="ac-box">
 
         <div class="ac-head">

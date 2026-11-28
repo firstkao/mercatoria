@@ -12,6 +12,7 @@
         'sampai_wh_indonesia' => ['#E0E7FF', '#3730A3'],
         'menunggu_pelunasan_pengambilan' => ['#FEF3C7', '#92400E'],
         'sedang_dikemas' => ['#DBEAFE', '#1E40AF'],
+        'sedang_dikirim' => ['#E0E7FF', '#3730A3'],
         'selesai' => ['#D1FAE5', '#065F46'],
         'pembayaran_gagal' => ['#FEE2E2', '#991B1B'],
         'dana_dikembalikan' => ['#FCE7F3', '#9D174D'],

@@ -7,8 +7,8 @@
 
     {{-- Header --}}
     <div style="margin-bottom:16px;">
-        <h1 style="margin:0; font-size:20px; font-weight:700; color:#111827;">Input Order</h1>
-        <p style="margin:2px 0 0; font-size:12.5px; color:#6B7280;">Harga snapshot bisa diedit manual, status bebas, tanpa bukti bayar.</p>
+        <h1 style="margin:0; font-size:20px; font-weight:700; color:#26222f;">Input Order</h1>
+        <p style="margin:2px 0 0; font-size:12.5px; color:#757575;">Harga snapshot bisa diedit manual, status bebas, tanpa bukti bayar.</p>
     </div>
 
     <form method="POST" action="{{ route('office.orders.inject.store') }}">
@@ -133,7 +133,7 @@
                     </div>
 
                     {{-- Ringkasan Biaya (menyatu di kartu Item, ala WooCommerce) --}}
-                    <div style="margin-top:12px; border-top:1px solid #F3F4F6; padding-top:10px;">
+                    <div style="margin-top:12px; border-top:1px solid #F9FAFB; padding-top:10px;">
                         <table class="ord-totals">
                             <tr>
                                 <td class="label">Subtotal</td>
@@ -164,7 +164,7 @@
                                 </td>
                             </tr>
                             <tr class="grand-total">
-                                <td class="label" style="color:#111827;">Total Pesanan</td>
+                                <td class="label" style="color:#26222f;">Total Pesanan</td>
                                 <td class="val" id="inject-total">Rp 0</td>
                             </tr>
                             <tr id="inject-refund-hint-row" style="display:none;">
@@ -180,7 +180,7 @@
                                 </td>
                             </tr>
                             <tr>
-                                <td class="label" style="font-weight:700; color:#111827;">Pembayaran Bersih</td>
+                                <td class="label" style="font-weight:700; color:#26222f;">Pembayaran Bersih</td>
                                 <td class="val" id="inject-net-paid" style="font-weight:700;">Rp 0</td>
                             </tr>
                         </table>
@@ -225,10 +225,10 @@
                     <p data-customer-empty class="ord-empty" style="margin:0;">Pilih user dulu untuk melihat ringkasannya.</p>
 
                     <div data-customer-body style="display:none;">
-                        <p data-customer-name style="margin:0; font-size:13px; font-weight:600; color:#111827;"></p>
-                        <p data-customer-email style="margin:1px 0 0; font-size:12.5px; color:#6B7280;"></p>
-                        <p data-customer-phone style="margin:0; font-size:12.5px; color:#6B7280;"></p>
-                        <dl style="margin:8px 0 0; padding-top:8px; border-top:1px solid #F3F4F6;">
+                        <p data-customer-name style="margin:0; font-size:13px; font-weight:600; color:#26222f;"></p>
+                        <p data-customer-email style="margin:1px 0 0; font-size:12.5px; color:#757575;"></p>
+                        <p data-customer-phone style="margin:0; font-size:12.5px; color:#757575;"></p>
+                        <dl style="margin:8px 0 0; padding-top:8px; border-top:1px solid #F9FAFB;">
                             <div class="ord-kv"><dt>Jumlah pesanan</dt><dd data-customer-orders>0x</dd></div>
                             <div class="ord-kv"><dt>Total belanja</dt><dd data-customer-spent>Rp 0</dd></div>
                         </dl>
@@ -283,12 +283,12 @@
         <td class="ord-td">
             <div style="min-width:0;">
                 <div data-row-chosen style="display:none;">
-                    <p data-row-name style="margin:0; font-size:13px; font-weight:600; color:#111827; word-break:break-word;"></p>
-                    <p data-row-variant-name style="margin:1px 0 0; font-size:11.5px; color:#6B7280;"></p>
-                    <p data-row-sku class="ord-mono" style="margin:1px 0 0; font-size:10px; color:#9CA3AF;"></p>
+                    <p data-row-name style="margin:0; font-size:13px; font-weight:600; color:#26222f; word-break:break-word;"></p>
+                    <p data-row-variant-name style="margin:1px 0 0; font-size:11.5px; color:#757575;"></p>
+                    <p data-row-sku class="ord-mono" style="margin:1px 0 0; font-size:10px; color:#757575;"></p>
                     <div data-row-variants style="display:flex; flex-wrap:wrap; gap:6px; margin-top:5px;"></div>
                     <button type="button" data-row-change
-                            style="margin-top:5px; background:none; border:none; padding:0; font-size:11px; color:#4F46E5; cursor:pointer;">Ganti produk</button>
+                            style="margin-top:5px; background:none; border:none; padding:0; font-size:11px; color:#26222f; cursor:pointer;">Ganti produk</button>
                 </div>
                 <div class="inj-search-wrap" data-row-search-wrap>
                     <i class="bi bi-search inj-search-icon"></i>
@@ -317,7 +317,7 @@
             <input type="number" min="0" step="1" value="0" data-row-refunded class="ord-inp ord-inp-sm ord-num" style="max-width:70px;" disabled>
         </td>
         <td class="ord-td ord-td-num" style="vertical-align:middle;">
-            <span data-row-total style="font-size:12.5px; font-weight:600; color:#111827;">Rp 0</span>
+            <span data-row-total style="font-size:12.5px; font-weight:600; color:#26222f;">Rp 0</span>
         </td>
         <td class="ord-td" style="text-align:center; vertical-align:middle;">
             <button type="button" data-row-del title="Hapus baris" class="ord-btn ord-btn-danger ord-btn-sm" style="width:30px; padding:0;">
@@ -384,7 +384,7 @@
             var label = u.name + ' - ' + u.email;
             return '<button type="button" style="display:block; width:100%; padding:8px 12px; text-align:left; font-size:13px; background:none; border:none; cursor:pointer;" data-id="' + u.id + '" data-label="' + label.replace(/"/g, '&quot;') + '" onmouseover="this.style.background=\'#F9FAFB\'" onmouseout="this.style.background=\'none\'">' + label + '</button>';
         }).join('');
-        results.innerHTML = html || '<p style="padding:8px 12px; font-size:13px; color:#6B7280;">Tidak ditemukan.</p>';
+        results.innerHTML = html || '<p style="padding:8px 12px; font-size:13px; color:#757575;">Tidak ditemukan.</p>';
         results.style.display = 'block';
     });
 
@@ -694,7 +694,7 @@
 
         if (!matches.length) {
             var empty = document.createElement('p');
-            empty.style.cssText = 'margin:0; padding:8px 10px; font-size:12px; color:#6B7280;';
+            empty.style.cssText = 'margin:0; padding:8px 10px; font-size:12px; color:#757575;';
             empty.textContent = 'Produk tidak ditemukan.';
             p.results.appendChild(empty);
             p.results.style.display = 'block';
@@ -781,7 +781,7 @@
         noteEdit.addEventListener('click', function () {
             noteEl.readOnly = !noteEl.readOnly;
             noteEl.style.background = noteEl.readOnly ? '#F9FAFB' : '#fff';
-            noteEl.style.color = noteEl.readOnly ? '#6B7280' : '#111827';
+            noteEl.style.color = noteEl.readOnly ? '#757575' : '#26222f';
             noteEl.style.cursor = noteEl.readOnly ? 'not-allowed' : 'text';
             if (!noteEl.readOnly) noteEl.focus();
         });

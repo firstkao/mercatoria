@@ -62,16 +62,16 @@
 
     {{-- Header --}}
     <div style="margin-bottom:24px;">
-        <h1 style="margin:0; font-size:24px; font-weight:700; color:#111827;">Settings</h1>
-        <p style="margin:4px 0 0; font-size:14px; color:#6B7280;">Pengaturan sistem dan konfigurasi</p>
+        <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Settings</h1>
+        <p style="margin:4px 0 0; font-size:14px; color:#757575;">Pengaturan sistem dan konfigurasi</p>
     </div>
 
     {{-- Tab Navigation --}}
-    <div style="display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid #E5E7EB; margin-bottom:20px;" role="tablist">
+    <div style="display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid #ddd; margin-bottom:20px;" role="tablist">
         @foreach (array_keys($sections) as $i => $name)
             <button type="button" data-settings-tab="{{ $name }}"
                     class="settings-tab"
-                    style="padding:10px 16px; font-size:14px; font-weight:{{ $i === 0 ? '600' : '500' }}; color:{{ $i === 0 ? '#111827' : '#6B7280' }}; background:none; border:none; border-bottom:2px solid {{ $i === 0 ? '#4F46E5' : 'transparent' }}; cursor:pointer;">
+                    style="padding:10px 16px; font-size:14px; font-weight:{{ $i === 0 ? '600' : '500' }}; color:{{ $i === 0 ? '#26222f' : '#757575' }}; background:none; border:none; border-bottom:2px solid {{ $i === 0 ? '#26222f' : 'transparent' }}; cursor:pointer;">
                 {{ $name }}
             </button>
         @endforeach
@@ -83,8 +83,8 @@
         {{-- Generic Tabs --}}
         @foreach ($sections as $name => $items)
             @if(in_array($name, ['Umum', 'Koin', 'State', 'SEO', 'Lainnya']))
-                <div class="settings-panel" data-settings-panel="{{ $name }}" style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); {{ !$loop->first ? 'display:none;' : '' }}">
-                    <h2 style="margin:0 0 20px; font-size:16px; font-weight:600; color:#111827;">{{ $name }}</h2>
+                <div class="settings-panel" data-settings-panel="{{ $name }}" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); {{ !$loop->first ? 'display:none;' : '' }}">
+                    <h2 style="margin:0 0 20px; font-size:16px; font-weight:600; color:#26222f;">{{ $name }}</h2>
                     <div style="display:flex; flex-direction:column; gap:16px;">
                         @foreach ($items as $setting)
                             @php
@@ -92,20 +92,20 @@
                                 $label = trim($setting->description ?: str_replace('_', ' ', ucwords($setting->key, '_')), '. ');
                             @endphp
                             <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
-                                <label style="font-size:14px; color:#374151;" for="setting-{{ $setting->key }}">
+                                <label style="font-size:14px; color:#555;" for="setting-{{ $setting->key }}">
                                     {{ $label }}{{ $unit !== '' ? ' (' . $unit . ')' : '' }}
                                 </label>
                                 <div>
                                     @if ($setting->type === 'bool')
                                         <select name="settings[{{ $setting->key }}]" id="setting-{{ $setting->key }}"
-                                                style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
+                                                style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
                                             <option value="1" @selected($setting->value === '1')>Aktif</option>
                                             <option value="0" @selected($setting->value === '0')>Nonaktif</option>
                                         </select>
                                     @else
                                         <input type="text" name="settings[{{ $setting->key }}]" id="setting-{{ $setting->key }}"
                                                value="{{ $setting->value }}"
-                                               style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                                     @endif
                                     @error('settings.'.$setting->key)<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
                                 </div>
@@ -113,7 +113,7 @@
                         @endforeach
                     </div>
                     <div style="margin-top:24px;">
-                        <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                        <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
                             Simpan Pengaturan
                         </button>
                     </div>
@@ -122,96 +122,96 @@
         @endforeach
 
         {{-- TAB: Harga --}}
-        <div class="settings-panel" data-settings-panel="Harga" style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
-            <h2 style="margin:0 0 20px; font-size:16px; font-weight:600; color:#111827;">Harga & Pengiriman</h2>
+        <div class="settings-panel" data-settings-panel="Harga" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
+            <h2 style="margin:0 0 20px; font-size:16px; font-weight:600; color:#26222f;">Harga & Pengiriman</h2>
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px;">
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;" for="setting-rate_rmb_idr">Rate RMB → IDR *</label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;" for="setting-rate_rmb_idr">Rate RMB → IDR *</label>
                     <input type="text" name="settings[rate_rmb_idr]" id="setting-rate_rmb_idr" value="{{ $sv('rate_rmb_idr') }}"
-                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
-                    <p style="margin:4px 0 0; font-size:12px; color:#9CA3AF;">Min 1.000, maks 10.000.</p>
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                    <p style="margin:4px 0 0; font-size:12px; color:#757575;">Min 1.000, maks 10.000.</p>
                     @if ($rateLastChange)
-                        <p style="margin:4px 0 0; font-size:12px; color:#6B7280;">Kurs terakhir diubah: {{ $rateLastChange->created_at->format('d M Y H:i') }} oleh {{ $rateLastChange->admin?->name ?? '—' }}</p>
+                        <p style="margin:4px 0 0; font-size:12px; color:#757575;">Kurs terakhir diubah: {{ $rateLastChange->created_at->format('d M Y H:i') }} oleh {{ $rateLastChange->admin?->name ?? '—' }}</p>
                     @endif
                     @error('settings.rate_rmb_idr')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;" for="setting-profit_percent">Profit (%) *</label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;" for="setting-profit_percent">Profit (%) *</label>
                     <input type="text" name="settings[profit_percent]" id="setting-profit_percent" value="{{ $sv('profit_percent') }}"
-                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                     @error('settings.profit_percent')<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
                 </div>
             </div>
 
-            <div style="background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px; padding:20px; margin-bottom:24px;">
-                <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#111827;">Pengiriman</h3>
+            <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:24px;">
+                <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#26222f;">Pengiriman</h3>
                 <div style="display:flex; flex-direction:column; gap:16px;">
                     <div>
-                        <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Ongkir CN → Batam (per kg) *</label>
+                        <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Ongkir CN → Batam (per kg) *</label>
                         <div style="display:flex; align-items:center; gap:8px;">
                             <input type="text" name="settings[ongkir_cn_btm_per_kg]" value="{{ $sv('ongkir_cn_btm_per_kg') }}"
-                                   style="flex:1; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px;">
-                            <span style="font-size:13px; color:#6B7280;">Rp/kg</span>
+                                   style="flex:1; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px;">
+                            <span style="font-size:13px; color:#757575;">Rp/kg</span>
                         </div>
                     </div>
                     <div>
-                        <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Ongkir Batam → Jakarta (per kg) *</label>
+                        <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Ongkir Batam → Jakarta (per kg) *</label>
                         <div style="display:flex; align-items:center; gap:8px;">
                             <input type="text" name="settings[ongkir_btm_jkt_per_kg]" value="{{ $sv('ongkir_btm_jkt_per_kg') }}"
-                                   style="flex:1; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px;">
-                            <span style="font-size:13px; color:#6B7280;">Rp/kg</span>
+                                   style="flex:1; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px;">
+                            <span style="font-size:13px; color:#757575;">Rp/kg</span>
                         </div>
                     </div>
                     <div>
-                        <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Default Berat Produk (gram)</label>
+                        <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Default Berat Produk (gram)</label>
                         <input type="text" name="settings[default_weight_gram]" value="{{ $sv('default_weight_gram') }}"
-                               style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
-                        <p style="margin:4px 0 0; font-size:12px; color:#9CA3AF;">Set 0 = admin wajib input berat per produk.</p>
+                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                        <p style="margin:4px 0 0; font-size:12px; color:#757575;">Set 0 = admin wajib input berat per produk.</p>
                     </div>
                 </div>
             </div>
 
-            <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#111827;">Fee Marketplace & Pembayaran</h3>
+            <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#26222f;">Fee Marketplace & Pembayaran</h3>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px; margin-bottom:24px;">
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Fee Toco FP</label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Fee Toco FP</label>
                     <input type="text" name="settings[fee_toco_fp]" value="{{ $sv('fee_toco_fp') }}"
-                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Fee Toco DP</label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Fee Toco DP</label>
                     <input type="text" name="settings[fee_toco_dp]" value="{{ $sv('fee_toco_dp') }}"
-                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Fee Shopee FP</label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Fee Shopee FP</label>
                     <input type="text" name="settings[fee_shopee_fp]" value="{{ $sv('fee_shopee_fp') }}"
-                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Fee Shopee DP (%)</label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Fee Shopee DP (%)</label>
                     <input type="text" name="settings[fee_shopee_dp]" value="{{ $sv('fee_shopee_dp') }}"
-                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Fee QRIS (%)</label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Fee QRIS (%)</label>
                     <input type="text" name="settings[fee_qris_percent]" value="{{ $sv('fee_qris_percent') }}"
-                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Threshold QRIS</label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Threshold QRIS</label>
                     <input type="text" name="settings[qris_threshold]" value="{{ $sv('qris_threshold') }}"
-                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">DP Minimum (%)</label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">DP Minimum (%)</label>
                     <input type="text" name="settings[dp_minimum_percent]" value="{{ $sv('dp_minimum_percent') }}"
-                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
             </div>
 
-            <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#111827;">Batas Bayar &amp; Pembulatan</h3>
+            <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#26222f;">Batas Bayar &amp; Pembulatan</h3>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px; margin-bottom:24px;">
                 @foreach ([
                     ['payment_deadline_hours', 'Batas upload bukti bayar (jam)', '24'],
@@ -219,78 +219,78 @@
                 ] as [$key, $label, $default])
                     @php $val = $sv($key) !== '' ? $sv($key) : $default; @endphp
                     <div>
-                        <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;" for="setting-{{ $key }}">{{ $label }}</label>
+                        <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;" for="setting-{{ $key }}">{{ $label }}</label>
                         <input type="number" min="1" required name="settings[{{ $key }}]" id="setting-{{ $key }}" value="{{ $val }}"
-                               style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                         @error('settings.'.$key)<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
                     </div>
                 @endforeach
             </div>
 
-            <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+            <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
                 Simpan Pengaturan
             </button>
         </div>
 
         {{-- TAB: Email --}}
-        <div class="settings-panel" data-settings-panel="Email" style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
-            <h2 style="margin:0 0 20px; font-size:16px; font-weight:600; color:#111827;">Kontrol Pengiriman Email</h2>
+        <div class="settings-panel" data-settings-panel="Email" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
+            <h2 style="margin:0 0 20px; font-size:16px; font-weight:600; color:#26222f;">Kontrol Pengiriman Email</h2>
 
             @php $emailPaused = $sv('pause_customer_emails') === '1'; @endphp
-            <div style="background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px; padding:20px; margin-bottom:20px;">
+            <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:20px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                     <div>
-                        <p style="margin:0; font-size:14px; font-weight:600; color:#111827;">Stop Kirim Email ke Customer</p>
-                        <p style="margin:4px 0 0; font-size:13px; color:#6B7280;">Global Kill-Switch</p>
+                        <p style="margin:0; font-size:14px; font-weight:600; color:#26222f;">Stop Kirim Email ke Customer</p>
+                        <p style="margin:4px 0 0; font-size:13px; color:#757575;">Global Kill-Switch</p>
                     </div>
                     <label style="display:flex; align-items:center; gap:12px; cursor:pointer;">
                         <input type="checkbox" name="settings[pause_customer_emails]" value="1" id="kill-switch" {{ $emailPaused ? 'checked' : '' }} style="accent-color:#DC2626; width:18px; height:18px;">
-                        <span id="kill-label-text" style="font-size:14px; font-weight:600; color:{{ $emailPaused ? '#DC2626' : '#16A34A' }};">
+                        <span id="kill-label-text" style="font-size:14px; font-weight:600; color:{{ $emailPaused ? '#DC2626' : '#167A3D' }};">
                             {{ $emailPaused ? 'AKTIF — Email Dihentikan' : 'NONAKTIF — Normal' }}
                         </span>
                     </label>
                 </div>
                 <div id="kill-warning" style="{{ $emailPaused ? '' : 'display:none;' }} margin-top:16px; background:#FEF2F2; border:1px solid #FECACA; border-radius:8px; padding:16px;">
                     <p style="margin:0; font-size:14px; font-weight:600; color:#DC2626;">Status: Pengiriman Email ke Customer Dihentikan</p>
-                    <ul style="margin:12px 0 0; padding-left:20px; font-size:13px; color:#6B7280;">
+                    <ul style="margin:12px 0 0; padding-left:20px; font-size:13px; color:#757575;">
                         <li>Sistem web, transaksi, & notifikasi tetap jalan normal.</li>
                         <li>Semua email ke customer TIDAK dikirim.</li>
                         <li>Aktivitas tetap tercatat di Email Log sebagai SUPPRESSED.</li>
                         <li>Email 2FA OTP Admin tetap berjalan.</li>
                     </ul>
                     <div style="margin-top:12px;">
-                        <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Catatan / Alasan (Opsional)</label>
-                        <textarea name="settings[email_stop_reason]" rows="2" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">{{ $sv('email_stop_reason') }}</textarea>
+                        <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Catatan / Alasan (Opsional)</label>
+                        <textarea name="settings[email_stop_reason]" rows="2" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">{{ $sv('email_stop_reason') }}</textarea>
                     </div>
                 </div>
             </div>
 
-            <div style="background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px; padding:20px; margin-bottom:20px;">
-                <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#111827;">Pengirim Email (SMTP)</h3>
+            <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:20px;">
+                <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#26222f;">Pengirim Email (SMTP)</h3>
                 <div style="display:flex; flex-direction:column; gap:12px;">
                     @foreach(['email_security' => 'Email Keamanan', 'email_notification' => 'Email Notifikasi', 'email_cs' => 'Email CS'] as $k => $lbl)
                         <div style="display:grid; grid-template-columns:200px 1fr; gap:12px; align-items:center;">
-                            <label style="font-size:14px; color:#374151;">{{ $lbl }}</label>
+                            <label style="font-size:14px; color:#555;">{{ $lbl }}</label>
                             <input type="text" name="settings[{{ $k }}]" value="{{ $sv($k) }}"
-                                   style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                   style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                         </div>
                     @endforeach
                 </div>
             </div>
 
-            <div style="background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px; padding:20px; margin-bottom:20px;">
-                <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#111827;">Notifikasi Admin</h3>
+            <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:20px;">
+                <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#26222f;">Notifikasi Admin</h3>
                 <label style="display:flex; align-items:flex-start; gap:12px; cursor:pointer;">
-                    <input type="checkbox" name="settings[notif_admin_bukti_bayar]" value="1" id="setting-notif_admin_bukti_bayar" @checked($sv('notif_admin_bukti_bayar') === '1') style="accent-color:#4F46E5; width:18px; height:18px; margin-top:2px;">
+                    <input type="checkbox" name="settings[notif_admin_bukti_bayar]" value="1" id="setting-notif_admin_bukti_bayar" @checked($sv('notif_admin_bukti_bayar') === '1') style="accent-color:#26222f; width:18px; height:18px; margin-top:2px;">
                     <div>
-                        <span style="font-size:14px; font-weight:600; color:#111827;">Email admin saat bukti bayar masuk</span>
-                        <p style="margin:4px 0 0; font-size:13px; color:#6B7280;">Kirim pemberitahuan ke email admin tiap pembeli mengunggah bukti transfer.</p>
+                        <span style="font-size:14px; font-weight:600; color:#26222f;">Email admin saat bukti bayar masuk</span>
+                        <p style="margin:4px 0 0; font-size:13px; color:#757575;">Kirim pemberitahuan ke email admin tiap pembeli mengunggah bukti transfer.</p>
                     </div>
                 </label>
             </div>
 
-            <div style="background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px; padding:20px; margin-bottom:20px;">
-                <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#111827;">Notifikasi Bell &amp; Batas Karakter</h3>
+            <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:20px;">
+                <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#26222f;">Notifikasi Bell &amp; Batas Karakter</h3>
                 <div style="display:flex; flex-direction:column; gap:14px;">
                     @foreach ([
                         ['bell_dropdown_limit', 'Item dropdown bell', '10', 'Maksimal notifikasi di dropdown bell.'],
@@ -301,12 +301,12 @@
                         @php $val = $sv($key) !== '' ? $sv($key) : $default; @endphp
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:center;">
                             <div>
-                                <label style="font-size:14px; color:#374151;" for="setting-{{ $key }}">{{ $label }}</label>
-                                <p style="margin:2px 0 0; font-size:12px; color:#9CA3AF;">{{ $hint }}</p>
+                                <label style="font-size:14px; color:#555;" for="setting-{{ $key }}">{{ $label }}</label>
+                                <p style="margin:2px 0 0; font-size:12px; color:#757575;">{{ $hint }}</p>
                             </div>
                             <div>
                                 <input type="number" min="1" required name="settings[{{ $key }}]" id="setting-{{ $key }}" value="{{ $val }}"
-                                       style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                       style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                                 @error('settings.'.$key)<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
                             </div>
                         </div>
@@ -315,46 +315,46 @@
             </div>
 
             <div style="display:flex; gap:12px;">
-                <button type="button" id="btn-test-email" style="border:1px solid #E5E7EB; background:#fff; color:#374151; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:500; cursor:pointer;">
+                <button type="button" id="btn-test-email" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:500; cursor:pointer;">
                     Kirim Email Test
                 </button>
-                <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
                     Simpan Pengaturan
                 </button>
             </div>
         </div>
 
         {{-- TAB: Security --}}
-        <div class="settings-panel" data-settings-panel="Security" style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
-            <h2 style="margin:0 0 8px; font-size:16px; font-weight:600; color:#111827;">Proteksi Foto & Watermark</h2>
-            <p style="margin:0 0 20px; font-size:13px; color:#6B7280;">Bebas copy teks — hanya gambar yang dilindungi.</p>
+        <div class="settings-panel" data-settings-panel="Security" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
+            <h2 style="margin:0 0 8px; font-size:16px; font-weight:600; color:#26222f;">Proteksi Foto & Watermark</h2>
+            <p style="margin:0 0 20px; font-size:13px; color:#757575;">Bebas copy teks — hanya gambar yang dilindungi.</p>
 
             <div style="display:flex; flex-direction:column; gap:16px; margin-bottom:24px;">
-                <label style="display:flex; align-items:flex-start; gap:12px; background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px; padding:16px; cursor:pointer;">
-                    <input type="checkbox" name="settings[image_watermark_enabled]" value="1" @checked($sv('image_watermark_enabled') === '1') style="accent-color:#4F46E5; width:18px; height:18px; margin-top:2px;">
+                <label style="display:flex; align-items:flex-start; gap:12px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px; cursor:pointer;">
+                    <input type="checkbox" name="settings[image_watermark_enabled]" value="1" @checked($sv('image_watermark_enabled') === '1') style="accent-color:#26222f; width:18px; height:18px; margin-top:2px;">
                     <div>
-                        <span style="font-size:14px; font-weight:600; color:#111827;">Aktifkan Server-Side Auto-Watermark</span>
-                        <p style="margin:4px 0 0; font-size:13px; color:#6B7280;">Menempatkan watermark langsung ke file gambar publik.</p>
+                        <span style="font-size:14px; font-weight:600; color:#26222f;">Aktifkan Server-Side Auto-Watermark</span>
+                        <p style="margin:4px 0 0; font-size:13px; color:#757575;">Menempatkan watermark langsung ke file gambar publik.</p>
                     </div>
                 </label>
-                <label style="display:flex; align-items:flex-start; gap:12px; background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px; padding:16px; cursor:pointer;">
-                    <input type="checkbox" name="settings[bot_verify_dns]" value="1" @checked($sv('bot_verify_dns') === '1') style="accent-color:#4F46E5; width:18px; height:18px; margin-top:2px;">
+                <label style="display:flex; align-items:flex-start; gap:12px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px; cursor:pointer;">
+                    <input type="checkbox" name="settings[bot_verify_dns]" value="1" @checked($sv('bot_verify_dns') === '1') style="accent-color:#26222f; width:18px; height:18px; margin-top:2px;">
                     <div>
-                        <span style="font-size:14px; font-weight:600; color:#111827;">Verifikasi crawler lewat DNS</span>
-                        <p style="margin:4px 0 0; font-size:13px; color:#6B7280;">Bot mesin pencari hanya dipercaya kalau reverse DNS cocok.</p>
+                        <span style="font-size:14px; font-weight:600; color:#26222f;">Verifikasi crawler lewat DNS</span>
+                        <p style="margin:4px 0 0; font-size:13px; color:#757575;">Bot mesin pencari hanya dipercaya kalau reverse DNS cocok.</p>
                     </div>
                 </label>
             </div>
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px;">
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Teks Watermark</label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Teks Watermark</label>
                     <input type="text" name="settings[watermark_text]" value="{{ $sv('watermark_text') ?: 'MERCATORIA · mercatoria.id' }}"
-                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Pola Watermark</label>
-                    <select name="settings[watermark_pattern]" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Pola Watermark</label>
+                    <select name="settings[watermark_pattern]" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
                         <option value="diagonal_tiled" @selected($sv('watermark_pattern') === 'diagonal_tiled')>Diagonal Tiled</option>
                         <option value="center" @selected($sv('watermark_pattern') === 'center')>Center</option>
                         <option value="bottom_right" @selected($sv('watermark_pattern') === 'bottom_right')>Bottom Right</option>
@@ -362,20 +362,20 @@
                     </select>
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#374151; margin-bottom:6px;">Opacity Watermark (%)</label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Opacity Watermark (%)</label>
                     <input type="text" name="settings[image_watermark_opacity]" value="{{ $sv('image_watermark_opacity') ?: '25' }}"
-                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
                 <div style="display:flex; align-items:flex-end; padding-bottom:8px;">
-                    <label style="display:flex; align-items:center; gap:8px; font-size:14px; color:#374151; cursor:pointer;">
-                        <input type="checkbox" name="settings[heavy_watermark]" value="1" @checked($sv('heavy_watermark') === '1') style="accent-color:#4F46E5; width:16px; height:16px;">
+                    <label style="display:flex; align-items:center; gap:8px; font-size:14px; color:#555; cursor:pointer;">
+                        <input type="checkbox" name="settings[heavy_watermark]" value="1" @checked($sv('heavy_watermark') === '1') style="accent-color:#26222f; width:16px; height:16px;">
                         Heavy watermark jika URL dibuka langsung
                     </label>
                 </div>
             </div>
 
-            <div style="background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px; padding:20px; margin-bottom:24px;">
-                <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#111827;">Proteksi Akses &amp; Crawler</h3>
+            <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:24px;">
+                <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#26222f;">Proteksi Akses &amp; Crawler</h3>
                 <div style="display:flex; flex-direction:column; gap:14px;">
                     @foreach ([
                         ['bot_whitelist_search', 'Izinkan bot mesin pencari', 'bool', '1', 'Katalog boleh dibaca Google/Bing.'],
@@ -390,18 +390,18 @@
                         @php $val = $sv($key) !== '' ? $sv($key) : $default; @endphp
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:center;">
                             <div>
-                                <label style="font-size:14px; color:#374151;" for="setting-{{ $key }}">{{ $label }}</label>
-                                <p style="margin:2px 0 0; font-size:12px; color:#9CA3AF;">{{ $hint }}</p>
+                                <label style="font-size:14px; color:#555;" for="setting-{{ $key }}">{{ $label }}</label>
+                                <p style="margin:2px 0 0; font-size:12px; color:#757575;">{{ $hint }}</p>
                             </div>
                             <div>
                                 @if ($type === 'bool')
-                                    <select name="settings[{{ $key }}]" id="setting-{{ $key }}" style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
+                                    <select name="settings[{{ $key }}]" id="setting-{{ $key }}" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
                                         <option value="1" @selected($val === '1')>Aktif</option>
                                         <option value="0" @selected($val === '0')>Nonaktif</option>
                                     </select>
                                 @else
                                     <input type="number" min="1" required name="settings[{{ $key }}]" id="setting-{{ $key }}" value="{{ $val }}"
-                                           style="width:100%; border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                                 @endif
                                 @error('settings.'.$key)<p style="margin:4px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
                             </div>
@@ -410,14 +410,14 @@
                 </div>
             </div>
 
-            <div style="background:#F9FAFB; border:1px solid #F3F4F6; border-radius:12px; padding:20px; margin-bottom:24px;">
+            <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:24px;">
                 @php $turnstileVal = $sv('turnstile_required') !== '' ? $sv('turnstile_required') : '1'; @endphp
                 <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                     <div style="flex:1; min-width:220px;">
-                        <label style="font-size:14px; font-weight:600; color:#111827;" for="setting-turnstile_required">Wajib Turnstile di production</label>
-                        <p style="margin:4px 0 0; font-size:13px; color:#6B7280;">Kontrol harian ada di sini. Env <code>TURNSTILE_REQUIRED</code> adalah override darurat dan menang atas nilai ini.</p>
+                        <label style="font-size:14px; font-weight:600; color:#26222f;" for="setting-turnstile_required">Wajib Turnstile di production</label>
+                        <p style="margin:4px 0 0; font-size:13px; color:#757575;">Kontrol harian ada di sini. Env <code>TURNSTILE_REQUIRED</code> adalah override darurat dan menang atas nilai ini.</p>
                     </div>
-                    <select name="settings[turnstile_required]" id="setting-turnstile_required" style="border:1px solid #E5E7EB; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
+                    <select name="settings[turnstile_required]" id="setting-turnstile_required" style="border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
                         <option value="1" @selected($turnstileVal === '1')>Aktif</option>
                         <option value="0" @selected($turnstileVal === '0')>Nonaktif</option>
                     </select>
@@ -425,7 +425,7 @@
                 @error('settings.turnstile_required')<p style="margin:8px 0 0; font-size:12px; color:#DC2626;">{{ $message }}</p>@enderror
             </div>
 
-            <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+            <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
                 Simpan Pengaturan
             </button>
         </div>
@@ -437,10 +437,10 @@
 {{-- Modals --}}
 <div id="modal-kill-switch" style="position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.5); padding:16px;">
     <div style="background:#fff; border-radius:16px; padding:24px; width:100%; max-width:480px; box-shadow:0 25px 50px rgba(0,0,0,0.15);">
-        <h3 style="margin:0 0 12px; font-size:18px; font-weight:600; color:#111827;">Hentikan Pengiriman Email?</h3>
-        <p style="margin:0 0 20px; font-size:14px; color:#6B7280;">Yakin ingin menghentikan sementara pengiriman email ke seluruh customer?</p>
+        <h3 style="margin:0 0 12px; font-size:18px; font-weight:600; color:#26222f;">Hentikan Pengiriman Email?</h3>
+        <p style="margin:0 0 20px; font-size:14px; color:#757575;">Yakin ingin menghentikan sementara pengiriman email ke seluruh customer?</p>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
-            <button type="button" id="modal-kill-cancel" style="border:1px solid #E5E7EB; background:#fff; color:#374151; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:500; cursor:pointer;">Batal</button>
+            <button type="button" id="modal-kill-cancel" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:500; cursor:pointer;">Batal</button>
             <button type="button" id="modal-kill-confirm" style="background:#DC2626; color:#fff; border:none; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:600; cursor:pointer;">Ya, Hentikan</button>
         </div>
     </div>
@@ -448,21 +448,21 @@
 
 <div id="modal-test-email" style="position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.5); padding:16px;">
     <div style="background:#fff; border-radius:16px; padding:24px; width:100%; max-width:480px; box-shadow:0 25px 50px rgba(0,0,0,0.15);">
-        <h3 style="margin:0 0 12px; font-size:18px; font-weight:600; color:#111827;">Kirim Email Test</h3>
-        <p style="margin:0 0 20px; font-size:14px; color:#6B7280;">Email test akan dikirim ke alamat admin yang terdaftar.</p>
+        <h3 style="margin:0 0 12px; font-size:18px; font-weight:600; color:#26222f;">Kirim Email Test</h3>
+        <p style="margin:0 0 20px; font-size:14px; color:#757575;">Email test akan dikirim ke alamat admin yang terdaftar.</p>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
-            <button type="button" id="modal-test-cancel" style="border:1px solid #E5E7EB; background:#fff; color:#374151; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:500; cursor:pointer;">Batal</button>
-            <button type="button" id="modal-test-confirm" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:600; cursor:pointer;">Kirim Sekarang</button>
+            <button type="button" id="modal-test-cancel" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:500; cursor:pointer;">Batal</button>
+            <button type="button" id="modal-test-confirm" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:600; cursor:pointer;">Kirim Sekarang</button>
         </div>
     </div>
 </div>
 
 <div id="modal-info" style="position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.5); padding:16px;">
     <div style="background:#fff; border-radius:16px; padding:24px; width:100%; max-width:400px; box-shadow:0 25px 50px rgba(0,0,0,0.15);">
-        <h3 id="modal-info-title" style="margin:0 0 12px; font-size:18px; font-weight:600; color:#111827;">Informasi</h3>
-        <p id="modal-info-message" style="margin:0 0 20px; font-size:14px; color:#6B7280;"></p>
+        <h3 id="modal-info-title" style="margin:0 0 12px; font-size:18px; font-weight:600; color:#26222f;">Informasi</h3>
+        <p id="modal-info-message" style="margin:0 0 20px; font-size:14px; color:#757575;"></p>
         <div style="display:flex; justify-content:flex-end;">
-            <button type="button" id="modal-info-close" style="background:#111827; color:#fff; border:none; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:600; cursor:pointer;">Mengerti</button>
+            <button type="button" id="modal-info-close" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:600; cursor:pointer;">Mengerti</button>
         </div>
     </div>
 </div>
@@ -476,12 +476,12 @@
         tab.addEventListener('click', function () {
             tabs.forEach(function (t) {
                 t.style.fontWeight = '500';
-                t.style.color = '#6B7280';
+                t.style.color = '#757575';
                 t.style.borderBottomColor = 'transparent';
             });
             tab.style.fontWeight = '600';
-            tab.style.color = '#111827';
-            tab.style.borderBottomColor = '#4F46E5';
+            tab.style.color = '#26222f';
+            tab.style.borderBottomColor = '#26222f';
             
             var key = tab.getAttribute('data-settings-tab');
             panels.forEach(function (p) {
@@ -508,7 +508,7 @@
         var checked = killSwitch.checked;
         if (killLabel) {
             killLabel.textContent = checked ? 'AKTIF — Email Dihentikan' : 'NONAKTIF — Normal';
-            killLabel.style.color = checked ? '#DC2626' : '#16A34A';
+            killLabel.style.color = checked ? '#DC2626' : '#167A3D';
         }
         if (killWarning) {
             killWarning.style.display = checked ? '' : 'none';

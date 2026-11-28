@@ -166,7 +166,7 @@
                 <div class="cg-toolbar">
                     <p class="cg-count">
                         Menampilkan
-                        {{ $products->total() > 0 ? ($products->firstItem()).'&ndash;'.($products->lastItem()) : 0 }}
+                        {{ $products->total() > 0 ? ($products->firstItem()).'–'.($products->lastItem()) : 0 }}
                         dari {{ $products->total() }} hasil
                     </p>
 

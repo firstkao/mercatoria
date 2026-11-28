@@ -1,5 +1,5 @@
 @php
-    $accent = setting('doc_accent_color', '#141B22');
+    $accent = setting('doc_accent_color', '#26222f');
     $brandName = setting('doc_brand_name', 'MERCATORIA');
     $emailCs = setting('doc_email_cs', 'info@mercatoria.id');
     $whatsapp = setting('doc_whatsapp', '');

@@ -4,13 +4,13 @@
 
 @section('content')
     <style>
-        .lg-export { display:inline-flex; align-items:center; gap:8px; height:38px; padding:0 16px; background:#4F46E5; color:#fff;
-                     border:1px solid #4F46E5; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; }
-        .lg-export:hover { background:#4338CA; border-color:#4338CA; }
-        .lg-page { display:inline-flex; align-items:center; height:36px; padding:0 16px; border:1px solid #E5E7EB; border-radius:8px;
-                   background:#fff; color:#374151; font-size:13px; font-weight:500; text-decoration:none; }
-        .lg-page:hover { background:#F9FAFB; border-color:#9CA3AF; }
-        .lg-page.is-disabled { color:#D1D5DB; background:#fff; pointer-events:none; }
+        .lg-export { display:inline-flex; align-items:center; gap:8px; height:38px; padding:0 16px; background:#26222f; color:#fff;
+                     border:1px solid #26222f; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; }
+        .lg-export:hover { background:#3F3A4A; border-color:#3F3A4A; }
+        .lg-page { display:inline-flex; align-items:center; height:36px; padding:0 16px; border:1px solid #ddd; border-radius:8px;
+                   background:#fff; color:#555; font-size:13px; font-weight:500; text-decoration:none; }
+        .lg-page:hover { background:#F9FAFB; border-color:#757575; }
+        .lg-page.is-disabled { color:#ddd; background:#fff; pointer-events:none; }
     </style>
 @php
     $routeName = request()->route()->getName();
@@ -53,8 +53,8 @@
         'green' => 'background:#E8F5E9;color:#2E7D32;border-color:#C8E6C9;',
         'red'   => 'background:#FDECEA;color:#9E2B25;border-color:#F5C6C2;',
         'amber' => 'background:#FFF8E1;color:#8D6E00;border-color:#F5E6A3;',
-        'blue'  => 'background:#E8F0FE;color:#1A56A8;border-color:#C5D9F7;',
-        'gray'  => 'background:#F5F2EC;color:#57534E;border-color:#D8D2C4;',
+        'blue'  => 'background:#E8F0FE;color:#0C6FA6;border-color:#DBEAFE;',
+        'gray'  => 'background:#F5F2EC;color:#57534E;border-color:#ddd;',
     ];
 @endphp
 
@@ -63,8 +63,8 @@
     {{-- Header --}}
     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
         <div>
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#111827;">Log Sistem</h1>
-            <p style="margin:4px 0 0; font-size:14px; color:#6B7280;">Retensi otomatis 30 hari — Cron 03:00 WIB</p>
+            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Log Sistem</h1>
+            <p style="margin:4px 0 0; font-size:14px; color:#757575;">Retensi otomatis 30 hari — Cron 03:00 WIB</p>
         </div>
         @if(Route::has('office.logs.export'))
             <a href="{{ route('office.logs.export', ['tab' => $currentTab]) }}"
@@ -75,53 +75,53 @@
     </div>
 
     {{-- Tabs --}}
-    <div style="display:flex; gap:4px; background:#fff; border:1px solid #F3F4F6; border-radius:12px; padding:4px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <div style="display:flex; gap:4px; background:#fff; border:1px solid #F9FAFB; border-radius:12px; padding:4px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         @if(Route::has('office.activity-logs'))
             <a href="{{ route('office.activity-logs') }}"
-               style="flex:1; text-align:center; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:500; text-decoration:none; {{ $currentTab === 'activity-logs' ? 'background:#111827; color:#fff;' : 'color:#6B7280;' }}">
+               style="flex:1; text-align:center; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:500; text-decoration:none; {{ $currentTab === 'activity-logs' ? 'background:#26222f; color:#fff;' : 'color:#757575;' }}">
                 <i class="bi bi-activity"></i> Activity Log
             </a>
         @endif
         @if(Route::has('office.auth-logs'))
             <a href="{{ route('office.auth-logs') }}"
-               style="flex:1; text-align:center; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:500; text-decoration:none; {{ $currentTab === 'auth-logs' ? 'background:#111827; color:#fff;' : 'color:#6B7280;' }}">
+               style="flex:1; text-align:center; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:500; text-decoration:none; {{ $currentTab === 'auth-logs' ? 'background:#26222f; color:#fff;' : 'color:#757575;' }}">
                 <i class="bi bi-shield-lock"></i> Auth Log
             </a>
         @endif
         @if(Route::has('office.admin-logs'))
             <a href="{{ route('office.admin-logs') }}"
-               style="flex:1; text-align:center; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:500; text-decoration:none; {{ $currentTab === 'admin-logs' ? 'background:#111827; color:#fff;' : 'color:#6B7280;' }}">
+               style="flex:1; text-align:center; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:500; text-decoration:none; {{ $currentTab === 'admin-logs' ? 'background:#26222f; color:#fff;' : 'color:#757575;' }}">
                 <i class="bi bi-person-gear"></i> Admin Log
             </a>
         @endif
     </div>
 
     {{-- Filter --}}
-    <form method="GET" action="{{ route($currentRoute) }}" style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; padding:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <form method="GET" action="{{ route($currentRoute) }}" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
             <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari email / IP / alasan..."
-                   style="border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px; width:220px;">
+                   style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; width:220px;">
 
-            <select name="action" style="border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
+            <select name="action" style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
                 <option value="">Semua Aksi</option>
                 @foreach ($actionLabels as $key => $a)
                     <option value="{{ $key }}" {{ request('action') === $key ? 'selected' : '' }}>{{ $a['label'] }}</option>
                 @endforeach
             </select>
 
-            <select name="date" style="border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:14px;">
+            <select name="date" style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
                 <option value="">Semua Waktu</option>
                 <option value="today" {{ request('date') === 'today' ? 'selected' : '' }}>Hari Ini</option>
                 <option value="week" {{ request('date') === 'week' ? 'selected' : '' }}>7 Hari</option>
                 <option value="month" {{ request('date') === 'month' ? 'selected' : '' }}>30 Hari</option>
             </select>
 
-            <button type="submit" style="background:#4F46E5; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:600; cursor:pointer;">
+            <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:600; cursor:pointer;">
                 Filter
             </button>
 
             @if(request()->hasAny(['search', 'action', 'date']))
-                <a href="{{ route($currentRoute) }}" style="border:1px solid #E5E7EB; background:#fff; color:#374151; border-radius:8px; padding:8px 16px; font-size:14px; text-decoration:none;">
+                <a href="{{ route($currentRoute) }}" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:8px 16px; font-size:14px; text-decoration:none;">
                     Reset
                 </a>
             @endif
@@ -129,16 +129,16 @@
     </form>
 
     {{-- Tabel --}}
-    <div style="background:#fff; border:1px solid #F3F4F6; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="overflow-x:auto;">
             <table style="width:100%; font-size:14px; border-collapse:collapse;">
                 <thead>
-                    <tr style="background:#F9FAFB; border-bottom:1px solid #F3F4F6;">
-                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Waktu</th>
-                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Email</th>
-                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Aksi</th>
-                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">Alasan</th>
-                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#6B7280; text-transform:uppercase;">IP</th>
+                    <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB;">
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Waktu</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Email</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Aksi</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Alasan</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">IP</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -159,19 +159,19 @@
 
                             $isFailed = str_contains($log->action, 'failed');
                         @endphp
-                        <tr style="border-bottom:1px solid #F3F4F6; {{ $isFailed ? 'background:#FEF2F2;' : '' }}">
+                        <tr style="border-bottom:1px solid #F9FAFB; {{ $isFailed ? 'background:#FEF2F2;' : '' }}">
                             <td style="padding:12px 16px; white-space:nowrap;">
-                                <div style="font-weight:500; color:#111827;">{{ $log->created_at->translatedFormat('d M Y') }}</div>
-                                <div style="font-size:12px; color:#9CA3AF;">{{ $log->created_at->format('H:i') }} WIB</div>
+                                <div style="font-weight:500; color:#26222f;">{{ $log->created_at->translatedFormat('d M Y') }}</div>
+                                <div style="font-size:12px; color:#757575;">{{ $log->created_at->format('H:i') }} WIB</div>
                             </td>
                             <td style="padding:12px 16px;">
                                 @if($log->email_attempt)
-                                    <code style="background:#F3F4F6; padding:2px 6px; border-radius:4px; font-size:12px; color:#4B5563;">{{ $log->email_attempt }}</code>
+                                    <code style="background:#F9FAFB; padding:2px 6px; border-radius:4px; font-size:12px; color:#555;">{{ $log->email_attempt }}</code>
                                 @elseif($log->user ?? null)
-                                    <div style="font-weight:500; color:#111827;">{{ $log->user->name }}</div>
-                                    <div style="font-size:12px; color:#9CA3AF;">{{ $log->user->email }}</div>
+                                    <div style="font-weight:500; color:#26222f;">{{ $log->user->name }}</div>
+                                    <div style="font-size:12px; color:#757575;">{{ $log->user->email }}</div>
                                 @else
-                                    <span style="font-size:12px; color:#9CA3AF;">Tamu</span>
+                                    <span style="font-size:12px; color:#757575;">Tamu</span>
                                 @endif
                             </td>
                             <td style="padding:12px 16px;">
@@ -180,16 +180,16 @@
                                     {{ $action['label'] }}
                                 </span>
                             </td>
-                            <td style="padding:12px 16px; color:#4B5563;">
+                            <td style="padding:12px 16px; color:#555;">
                                 {{ $reasonText ?? '—' }}
                             </td>
                             <td style="padding:12px 16px;">
-                                <code style="background:#F3F4F6; padding:2px 6px; border-radius:4px; font-size:12px; color:#4B5563;">{{ $log->ip_address ?? '—' }}</code>
+                                <code style="background:#F9FAFB; padding:2px 6px; border-radius:4px; font-size:12px; color:#555;">{{ $log->ip_address ?? '—' }}</code>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" style="padding:48px 16px; text-align:center; color:#9CA3AF;">
+                            <td colspan="5" style="padding:48px 16px; text-align:center; color:#757575;">
                                 <i class="bi bi-shield-lock" style="font-size:40px; display:block; margin-bottom:8px;"></i>
                                 Belum ada aktivitas autentikasi tercatat.
                             </td>
@@ -205,7 +205,7 @@
         <div style="margin-top:20px;">
                         @if ($logs->hasPages())
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:16px; flex-wrap:wrap;">
-                    <span style="font-size:13px; color:#6B7280;">
+                    <span style="font-size:13px; color:#757575;">
                         {{ $logs->firstItem() }}&ndash;{{ $logs->lastItem() }} dari {{ $logs->total() }} baris
                     </span>
                     <div style="display:flex; gap:8px;">
