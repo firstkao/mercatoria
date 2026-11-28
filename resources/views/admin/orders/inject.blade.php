@@ -101,6 +101,33 @@
                             <input type="hidden" name="shipping_postal_code" id="inject-shipping-postal-code">
                         </div>
                     </div>
+
+                    {{-- Info customer & atribusi (alur WooCommerce: digabung di detail) --}}
+                    <hr class="ord-divider" style="margin:16px 0;">
+                    <div class="ord-cols-2">
+                        <div>
+                            <h3 class="ord-col-title">Informasi Customer</h3>
+                            <p data-customer-empty class="ord-empty" style="margin:0;">Pilih user dulu untuk melihat ringkasannya.</p>
+
+                            <div data-customer-body style="display:none;">
+                                <p data-customer-name style="margin:0; font-size:13px; font-weight:600; color:#26222f;"></p>
+                                <p data-customer-email style="margin:1px 0 0; font-size:12.5px; color:#757575;"></p>
+                                <p data-customer-phone style="margin:0; font-size:12.5px; color:#757575;"></p>
+                                <dl style="margin:8px 0 0;">
+                                    <div class="ord-kv"><dt>Jumlah pesanan</dt><dd data-customer-orders>0x</dd></div>
+                                    <div class="ord-kv"><dt>Total belanja</dt><dd data-customer-spent>Rp 0</dd></div>
+                                </dl>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="ord-col-title">Atribusi / Asal</h3>
+                            <dl style="margin:0;">
+                                <div class="ord-kv"><dt>Sumber</dt><dd>Langsung</dd></div>
+                                <div class="ord-kv"><dt>Landing Page</dt><dd style="font-weight:500; font-size:11.5px; max-width:220px;">—</dd></div>
+                            </dl>
+                            <p class="ord-hint">Atribusi kunjungan terisi otomatis dari data visitor tracking customer.</p>
+                        </div>
+                    </div>
                 </x-admin.card>
 
                 {{-- 2. Item Pesanan (+ Ringkasan Biaya) --}}
@@ -220,36 +247,12 @@
                     </button>
                 </x-admin.card>
 
-                {{-- 2. INFORMASI CUSTOMER --}}
-                <x-admin.card title="Informasi Customer">
-                    <p data-customer-empty class="ord-empty" style="margin:0;">Pilih user dulu untuk melihat ringkasannya.</p>
-
-                    <div data-customer-body style="display:none;">
-                        <p data-customer-name style="margin:0; font-size:13px; font-weight:600; color:#26222f;"></p>
-                        <p data-customer-email style="margin:1px 0 0; font-size:14px; color:#757575;"></p>
-                        <p data-customer-phone style="margin:0; font-size:14px; color:#757575;"></p>
-                        <dl style="margin:8px 0 0; padding-top:8px; border-top:1px solid #F9FAFB;">
-                            <div class="ord-kv"><dt>Jumlah pesanan</dt><dd data-customer-orders>0x</dd></div>
-                            <div class="ord-kv"><dt>Total belanja</dt><dd data-customer-spent>Rp 0</dd></div>
-                        </dl>
-                    </div>
-                </x-admin.card>
-
-                {{-- 3. ATRIBUSI / ASAL --}}
-                <x-admin.card title="Atribusi / Asal">
-                    <dl style="margin:0;">
-                        <div class="ord-kv"><dt>Sumber</dt><dd>Langsung</dd></div>
-                        <div class="ord-kv"><dt>Landing Page</dt><dd style="font-weight:500; font-size:11.5px;">—</dd></div>
-                    </dl>
-                    <p class="ord-hint">Atribusi kunjungan terisi otomatis dari data visitor tracking customer.</p>
-                </x-admin.card>
-
-                {{-- 4. BUKTI PEMBAYARAN --}}
+                {{-- 2. BUKTI PEMBAYARAN --}}
                 <x-admin.card title="Bukti Pembayaran">
                     <p class="ord-empty">Belum ada bukti pembayaran. Order lama diinjeksi tanpa bukti bayar.</p>
                 </x-admin.card>
 
-                {{-- 5. CATAT PELUNASAN & DENDA --}}
+                {{-- 3. CATAT PELUNASAN & DENDA --}}
                 <x-admin.card title="Catat Pelunasan & Denda">
                     <h3 class="ord-col-title">Pelunasan</h3>
                     <p class="ord-empty">Pelunasan dicatat dari halaman detail order.</p>

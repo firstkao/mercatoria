@@ -19,6 +19,15 @@
         .ord-cols-3 { grid-template-columns: minmax(0, 1fr); gap: 12px; }
     }
 
+    .ord-cols-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+    @media (max-width: 900px) {
+        .ord-cols-2 { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    }
+
     /* ── Kartu: selaras halaman admin lain (radius 12px, shadow halus) ── */
     .ord-card {
         background: #fff;

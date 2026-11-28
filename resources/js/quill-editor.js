@@ -167,8 +167,7 @@ if (container) {
                 throw new Error(message);
             }
 
-            const json = await res.json();
-            const src = json.data.src;
+            const { src } = (await res.json()).data;
             const range = quill.getSelection(true);
             const index = range ? range.index : quill.getLength();
             quill.insertEmbed(index, 'image', src, 'user');

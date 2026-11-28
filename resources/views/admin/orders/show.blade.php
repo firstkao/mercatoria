@@ -135,6 +135,35 @@
                         </form>
                     </div>
                 </div>
+
+                {{-- Info customer & atribusi (alur WooCommerce: digabung di detail) --}}
+                <hr class="ord-divider" style="margin:16px 0;">
+                <div class="ord-cols-2">
+                    <div>
+                        <h3 class="ord-col-title">Informasi Customer</h3>
+                        <dl style="margin:0;">
+                            @if ($order->user?->email)
+                                <div class="ord-kv"><dt>Email</dt><dd style="font-weight:500;">{{ $order->user->email }}</dd></div>
+                            @endif
+                            <div class="ord-kv"><dt>Jumlah pesanan</dt><dd>{{ $customerStats['orders_count'] }}x</dd></div>
+                            <div class="ord-kv"><dt>Total belanja</dt><dd>{{ format_rp($customerStats['total_spent']) }}</dd></div>
+                        </dl>
+                        {{-- PRD 18.2: tombol WA kontekstual per status barang (logika di OrderController). --}}
+                        @if ($waAction ?? null)
+                            <a href="https://wa.me/{{ $waAction['digits'] }}?text={{ rawurlencode($waAction['text']) }}" target="_blank" rel="noopener"
+                               class="ord-btn ord-btn-primary" style="margin-top:10px;">
+                                <i class="bi bi-whatsapp"></i> {{ $waAction['label'] }}
+                            </a>
+                        @endif
+                    </div>
+                    <div>
+                        <h3 class="ord-col-title">Atribusi / Asal</h3>
+                        <dl style="margin:0;">
+                            <div class="ord-kv"><dt>Sumber</dt><dd>{{ $visit['source'] ?: 'Langsung' }}</dd></div>
+                            <div class="ord-kv"><dt>Landing Page</dt><dd style="font-weight:500; font-size:11.5px; max-width:220px;">{{ $visit['landing_page'] ?: '—' }}</dd></div>
+                        </dl>
+                    </div>
+                </div>
             </x-admin.card>
 
             {{-- 2. ITEM PESANAN + RINGKASAN BIAYA --}}
@@ -407,37 +436,7 @@
                 </form>
             </x-admin.card>
 
-            {{-- 2. INFORMASI CUSTOMER --}}
-            <x-admin.card title="Informasi Customer">
-                <p style="margin:0; font-size:13px; font-weight:600; color:#26222f;">{{ $order->user->name ?? '-' }}</p>
-                @if ($order->user?->email)
-                    <p style="margin:1px 0 0; font-size:12.5px; color:#757575;">{{ $order->user->email }}</p>
-                @endif
-                @if ($order->user?->no_hp)
-                    <p style="margin:0; font-size:12.5px; color:#757575;">{{ $order->user->no_hp }}</p>
-                @endif
-                <dl style="margin:8px 0 0; padding-top:8px; border-top:1px solid #F9FAFB;">
-                    <div class="ord-kv"><dt>Jumlah pesanan</dt><dd>{{ $customerStats['orders_count'] }}x</dd></div>
-                    <div class="ord-kv"><dt>Total belanja</dt><dd>{{ format_rp($customerStats['total_spent']) }}</dd></div>
-                </dl>
-                {{-- PRD 18.2: tombol WA kontekstual per status barang (logika di OrderController). --}}
-                @if ($waAction ?? null)
-                    <a href="https://wa.me/{{ $waAction['digits'] }}?text={{ rawurlencode($waAction['text']) }}" target="_blank" rel="noopener"
-                       class="ord-btn ord-btn-primary ord-btn-block" style="margin-top:8px; text-align:center;">
-                        {{ $waAction['label'] }}
-                    </a>
-                @endif
-            </x-admin.card>
-
-            {{-- 3. ATRIBUSI / ASAL --}}
-            <x-admin.card title="Atribusi / Asal">
-                <dl style="margin:0;">
-                    <div class="ord-kv"><dt>Sumber</dt><dd>{{ $visit['source'] ?: 'Langsung' }}</dd></div>
-                    <div class="ord-kv"><dt>Landing Page</dt><dd style="font-weight:500; font-size:11.5px;">{{ $visit['landing_page'] ?: '—' }}</dd></div>
-                </dl>
-            </x-admin.card>
-
-            {{-- 4. BUKTI PEMBAYARAN --}}
+            {{-- 2. BUKTI PEMBAYARAN --}}
             <x-admin.card title="Bukti Pembayaran">
                 @if ($proofPayment)
                     <a href="{{ $proofUrl }}" target="_blank" style="display:block; border:1px solid #ddd; border-radius:8px; overflow:hidden; background:#F9FAFB;">
@@ -465,7 +464,7 @@
                 @endif
             </x-admin.card>
 
-            {{-- 6. CATAT PELUNASAN & DENDA --}}
+            {{-- 3. CATAT PELUNASAN & DENDA --}}
             <x-admin.card title="Catat Pelunasan & Denda">
                 <h3 class="ord-col-title">Pelunasan</h3>
                 <form method="POST" action="{{ route('office.orders.settlements', $order->no_order) }}" style="display:flex; gap:8px;">
