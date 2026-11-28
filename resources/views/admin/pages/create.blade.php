@@ -3,8 +3,7 @@
 @section('title', 'Buat Halaman')
 
 @section('content')
-<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+
 <style>
     .ql-toolbar.ql-snow { border-color: #ddd; border-radius: 8px 8px 0 0; background: #F9FAFB; }
     .ql-container.ql-snow { border-color: #ddd; border-radius: 0 0 8px 8px; font-size: 14px; color: #26222f; }
@@ -51,7 +50,7 @@
                 <div>
                     <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Konten</label>
                     <input type="hidden" name="content" id="content-field" value="{{ old('content') }}">
-                    <div id="editor"></div>
+                    <div id="editor" data-pages-editor data-upload-url="{{ route('office.pages.assets') }}" data-csrf="{{ csrf_token() }}"></div>
                 </div>
 
                 <div>
@@ -87,31 +86,4 @@
         </div>
     </div>
 </dialog>
-
-<script>
-(function () {
-    window._quill = new Quill('#editor', {
-        theme: 'snow',
-        modules: {
-            toolbar: [
-                [{ header: [1, 2, 3, 4, false] }],
-                ['bold', 'italic', 'underline', 'strike'],
-                ['blockquote', 'code-block'],
-                [{ list: 'ordered' }, { list: 'bullet' }],
-                ['link', 'image'],
-                [{ align: [] }],
-                ['clean']
-            ]
-        }
-    });
-    window._quill.root.innerHTML = document.getElementById('content-field').value;
-    document.getElementById('page-form').addEventListener('submit', function () {
-        document.getElementById('content-field').value = window._quill.root.innerHTML;
-    });
-    window.previewContent = function () {
-        document.getElementById('preview-body').innerHTML = window._quill.root.innerHTML;
-        document.getElementById('preview-dialog').showModal();
-    };
-})();
-</script>
 @endsection
