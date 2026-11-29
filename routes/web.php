@@ -184,6 +184,7 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
     Route::get('/products/{product}/preview', [AdminProductController::class, 'preview'])->name('products.preview');
 
     // Attribute
+    Route::post('/products/{product}/attributes', [AdminProductController::class, 'saveAttributes'])->name('products.attributes');
     Route::post('/products/{product}/generate-variations', [AdminProductController::class, 'generateVariations'])
         ->name('products.generate-variations');
 

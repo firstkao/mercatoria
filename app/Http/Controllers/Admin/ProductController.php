@@ -313,6 +313,45 @@ class ProductController extends Controller
         return $blocked ? $redirect->with('warning', $blocked) : $redirect;
     }
 
+    /**
+     * Simpan atribut saja (AJAX tombol "Simpan Atribut" di form produk) — tanpa
+     * menyentuh field lain, tanpa reload. Diikuti swap daftar atribut di sisi JS.
+     */
+    public function saveAttributes(Request $request, Product $product): JsonResponse
+    {
+        $request->validate([
+            'attributes' => ['present', 'array'],
+            'attributes.*.id' => ['nullable', 'integer'],
+            'attributes.*.name' => ['nullable', 'string', 'max:150'],
+            'attributes.*.values' => ['nullable', 'array'],
+            'attributes.*.values.*.id' => ['nullable', 'integer'],
+            'attributes.*.values.*.value' => ['nullable', 'string', 'max:255'],
+            'attributes.*.values.*.modifier' => ['nullable', 'integer', 'between:0,99'],
+        ]);
+
+        try {
+            DB::transaction(function () use ($request, $product): void {
+                $this->syncAttributes($request, $product);
+            });
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => implode(' ', collect($e->errors())->flatten()->all()),
+            ], 422);
+        }
+
+        $product->load('attributes.values');
+
+        return response()->json([
+            'success' => true,
+            'html' => view('admin.products.partials.attributes', [
+                'product' => $product,
+                'isSplitBox' => $product->is_split_box,
+            ])->render(),
+            'attrCount' => $product->attributes->count(),
+        ]);
+    }
+
     public function destroy(Request $request, Product $product): RedirectResponse
     {
         $this->deleteProductWithFiles($product, $request->user(), 'Hapus permanen');

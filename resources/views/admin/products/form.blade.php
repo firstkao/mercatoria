@@ -89,6 +89,55 @@
                                 @error('game_id')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                             </div>
                         </div>
+
+                        {{-- Kategori & Toko + Tag (perintah pemilik 29 Nov: gabung ke Informasi Produk) --}}
+                        <div style="margin-top:16px; padding-top:16px; border-top:1px solid #F9FAFB; display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                            <div>
+                                <h3 style="margin:0 0 10px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#757575;">Kategori &amp; Toko</h3>
+                                <div style="display:flex; flex-direction:column; gap:10px;">
+                                    <div>
+                                        <label for="field-merch-category" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Kategori</label>
+                                        <select name="merch_category_id" id="field-merch-category" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                            <option value="">— Otomatis (AI/Nama) —</option>
+                                            @foreach ($categories as $category)
+                                                <option value="{{ $category->id }}" @selected(old('merch_category_id', $product->merch_category_id) == $category->id)>{{ $category->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="field-developer" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Developer</label>
+                                        <select name="developer_id" id="field-developer" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                            <option value="">— tanpa developer —</option>
+                                            @foreach ($developerList as $dev)
+                                                <option value="{{ $dev->id }}" @selected(old('developer_id', $product->developer_id) == $dev->id)>{{ $dev->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="field-store" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Store</label>
+                                        <select name="store_id" id="field-store" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                            <option value="">— default game —</option>
+                                            @foreach ($stores as $store)
+                                                <option value="{{ $store->id }}" @selected(old('store_id', $product->store_id) == $store->id)>{{ $store->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 style="margin:0 0 10px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#757575;">Tag Produk</h3>
+                                <div style="max-height:160px; overflow-y:auto; border:1px solid #F0F0F0; border-radius:8px; padding:6px 12px;">
+                                    @forelse ($tags as $tag)
+                                        <label style="display:flex; align-items:center; gap:8px; margin:6px 0; font-size:13px; cursor:pointer;">
+                                            <input type="checkbox" name="tags[]" value="{{ $tag->id }}" @checked(in_array($tag->id, $productTags))>
+                                            {{ $tag->name }}
+                                        </label>
+                                    @empty
+                                        <p style="margin:6px 0; font-size:12.5px; color:#757575;">Belum ada tag — buat di menu Tag.</p>
+                                    @endforelse
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -200,49 +249,12 @@
                             </div>
 
                             <div id="attributes-list" data-attr-count="{{ $attrCount }}">
-                                @if ($product->exists)
-                                    @foreach ($product->attributes as $i => $attr)
-                                        <div class="pf-attr" data-attr="{{ $i }}" data-next="{{ $attr->values->count() }}"
-                                             style="border:1px solid #ddd; border-radius:12px; margin-bottom:12px; background:#fff;">
-                                            <div style="display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid #F9FAFB; background:#F9FAFB;">
-                                                <input type="text" name="attributes[{{ $i }}][name]" value="{{ $attr->name }}"
-                                                       style="flex:1; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
-                                                <input type="hidden" name="attributes[{{ $i }}][id]" value="{{ $attr->id }}">
-                                                <button type="button" data-remove-attr
-                                                        style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; padding:6px 12px; border-radius:8px; font-size:12px; cursor:pointer;">
-                                                    Hapus
-                                                </button>
-                                            </div>
-                                            <div style="padding:12px 16px;">
-                                                <div class="pf-vals" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-                                                    @foreach ($attr->values as $j => $val)
-                                                        <span class="pf-val" data-val style="display:inline-flex; align-items:center; gap:4px; border:1px solid #ddd; border-radius:6px; padding:2px 6px; background:#F9FAFB;">
-                                                            <input type="hidden" name="attributes[{{ $i }}][values][{{ $j }}][id]" value="{{ $val->id }}">
-                                                            <input type="text" name="attributes[{{ $i }}][values][{{ $j }}][value]" value="{{ $val->value }}"
-                                                                   style="border:none; background:transparent; font-size:13px; width:{{ max(60, mb_strlen($val->value) * 8) }}px;">
-                                                            @if ($isSplitBox)
-                                                                <select name="attributes[{{ $i }}][values][{{ $j }}][modifier]" style="border:none; background:transparent; font-size:12px;">
-                                                                    <option value="0" @selected($val->modifier == 0)>—</option>
-                                                                    <option value="1" @selected($val->modifier == 1)>+1</option>
-                                                                    <option value="2" @selected($val->modifier == 2)>+2</option>
-                                                                </select>
-                                                            @else
-                                                                <input type="hidden" name="attributes[{{ $i }}][values][{{ $j }}][modifier]" value="0">
-                                                            @endif
-                                                            <button type="button" class="pf-val-x" data-remove-val style="border:none; background:none; color:#757575; cursor:pointer; font-size:16px;">&times;</button>
-                                                        </span>
-                                                    @endforeach
-                                                    <input type="text" class="pf-val-add" data-val-add placeholder="Tambah nilai, tekan Enter"
-                                                           style="border:1px dashed #ddd; border-radius:6px; padding:6px 10px; font-size:13px; min-width:160px;">
-                                                </div>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                @endif
+                                @include('admin.products.partials.attributes')
                             </div>
 
                             <div style="margin-top:16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                                <button type="submit"
+                                {{-- AJAX: mode edit simpan atribut di tempat; mode create auto-draft lalu pindah ke edit. --}}
+                                <button type="button" id="btn-save-attrs"
                                         style="background:#26222f; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
                                     Simpan Atribut
                                 </button>
@@ -575,45 +587,7 @@
                     </div>
                 </div>
 
-                {{-- 2. Kategori & Toko --}}
-                <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-                    <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
-                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Kategori &amp; Toko</h2>
-                    </div>
-                    <div style="padding:16px 20px; display:flex; flex-direction:column; gap:14px;">
-                        <div>
-                            <label for="field-merch-category" style="display:block; font-size:12px; font-weight:600; color:#757575; margin-bottom:6px; text-transform:uppercase;">Kategori</label>
-                            <select name="merch_category_id" id="field-merch-category" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
-                                <option value="">— Otomatis (AI/Nama) —</option>
-                                @foreach ($categories as $category)
-                                    <option value="{{ $category->id }}" @selected(old('merch_category_id', $product->merch_category_id) == $category->id)>{{ $category->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="field-developer" style="display:block; font-size:12px; font-weight:600; color:#757575; margin-bottom:6px; text-transform:uppercase;">Developer</label>
-                            <select name="developer_id" id="field-developer" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
-                                <option value="">— tanpa developer —</option>
-                                @foreach ($developerList as $dev)
-                                    <option value="{{ $dev->id }}" @selected(old('developer_id', $product->developer_id) == $dev->id)>{{ $dev->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="field-store" style="display:block; font-size:12px; font-weight:600; color:#757575; margin-bottom:6px; text-transform:uppercase;">Store</label>
-                            <select name="store_id" id="field-store" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
-                                <option value="">— default game —</option>
-                                @foreach ($stores as $store)
-                                    <option value="{{ $store->id }}" @selected(old('store_id', $product->store_id) == $store->id)>{{ $store->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- 3. Foto Utama --}}
+                {{-- 2. Foto Utama --}}
                 <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
                         <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Foto Utama <span style="color:#9E2B25;">*</span></h2>
@@ -639,23 +613,6 @@
                                     <input type="checkbox" name="remove_image" value="1" data-up-remove> Hapus foto saat disimpan
                                 </label>
                             @endif
-                        </div>
-                    </div>
-                </div>
-
-                {{-- 4. Tag Produk --}}
-                <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-                    <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
-                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Tag Produk</h2>
-                    </div>
-                    <div style="padding:16px 20px;">
-                        <div style="max-height:160px; overflow-y:auto;">
-                            @foreach ($tags as $tag)
-                                <label style="display:flex; align-items:center; gap:8px; margin:6px 0; font-size:13px; cursor:pointer;">
-                                    <input type="checkbox" name="tags[]" value="{{ $tag->id }}" @checked(in_array($tag->id, $productTags))>
-                                    {{ $tag->name }}
-                                </label>
-                            @endforeach
                         </div>
                     </div>
                 </div>
@@ -811,6 +768,69 @@
     }
 
     document.getElementById('btn-add-attr').addEventListener('click', addAttribute);
+
+    // ── Simpan Atribut (AJAX, ala WooCommerce): tanpa reload & tanpa flash "Produk berhasil dibuat". ──
+    // Mode edit: POST office.products.attributes → swap daftar in-place.
+    // Mode create: produk belum punya id → silent store (draft + atribut ikut), lalu pindah ke halaman edit.
+    var saveAttrsUrl = '{{ $product->exists ? route('office.products.attributes', $product) : '' }}';
+    var storeUrl = '{{ route('office.products.store') }}';
+    var editUrlTemplate = "{{ route('office.products.edit', '__ID__') }}";
+    var productExists = {{ $product->exists ? 'true' : 'false' }};
+
+    function attributeFormData() {
+        var fd = new FormData();
+        form.querySelectorAll('[name^="attributes["]').forEach(function (el) {
+            if (el.type === 'file') return;
+            fd.append(el.name, el.value);
+        });
+        fd.append('attributes_present', '1');
+        return fd;
+    }
+
+    function showJsonErrors(e) {
+        var list = e.list;
+        if (!list && e && e.errors) {
+            list = Object.values(e.errors).flat();
+        }
+        flash('error', list && list.length ? list : (e && e.message ? [e.message] : ['Gagal menyimpan. Coba lagi.']));
+    }
+
+    document.getElementById('btn-save-attrs').addEventListener('click', function () {
+        clearFlash();
+        var btn = this;
+        var label = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan…';
+
+        var finish = function () { btn.disabled = false; btn.textContent = label; };
+
+        if (productExists) {
+            fetch(saveAttrsUrl, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                body: attributeFormData(),
+            }).then(function (res) { return res.json(); }).then(function (data) {
+                if (!data.success) throw { message: data.message, errors: data.errors };
+                attrList.innerHTML = data.html;
+                attrList.setAttribute('data-attr-count', String(data.attrCount));
+                attrIndex = data.attrCount;
+                attrsAtLoad = attributesFingerprint();
+                updateHint();
+                flash('success', 'Atribut tersimpan.');
+            }).catch(showJsonErrors).finally(finish);
+            return;
+        }
+
+        fetch(storeUrl, {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            body: new FormData(form),
+        }).then(function (res) { return res.json(); }).then(function (data) {
+            if (!data.success) throw { message: data.message, errors: data.errors };
+            try { sessionStorage.setItem('pf-attr-msg', 'Produk draft dibuat & atribut tersimpan. Lanjut ke tab Varian untuk membuat variasi.'); } catch (e) {}
+            window.location.href = editUrlTemplate.replace('__ID__', data.product_id) + '#atribut';
+        }).catch(showJsonErrors).finally(finish);
+    });
 
     attrList.addEventListener('click', function (e) {
         var rmVal = e.target.closest('[data-remove-val]');
@@ -1085,6 +1105,15 @@
         if (genMsg) {
             sessionStorage.removeItem('pf-gen-msg');
             flash('success', genMsg);
+        }
+    } catch (e) {}
+
+    try {
+        // Pesan hasil simpan-atribut mode create (redirect ke edit tanpa flash "berhasil dibuat").
+        var attrMsg = sessionStorage.getItem('pf-attr-msg');
+        if (attrMsg) {
+            sessionStorage.removeItem('pf-attr-msg');
+            flash('success', attrMsg);
         }
     } catch (e) {}
 
