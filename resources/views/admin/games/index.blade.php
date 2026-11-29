@@ -58,16 +58,16 @@
                 </div>
             @endif
 
-            <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; margin-bottom:16px;">
-                <div style="display:flex; align-items:center; gap:8px;">
-                    <div id="game-add-preview" style="width:40px; height:40px; border:1px solid #ddd; border-radius:8px; background:#F9FAFB; display:flex; align-items:center; justify-content:center; overflow:hidden;">
-                        <i class="bi bi-controller" style="color:#757575;"></i>
+            <div style="display:flex; flex-wrap:wrap; align-items:flex-start; gap:12px; margin-bottom:16px;">
+                <div data-up data-label-new="Pilih Logo" data-label-change="Ganti Logo" style="flex:none;">
+                    <div class="pf-up-frame" data-up-frame style="width:120px; aspect-ratio:1; border:1px dashed #ddd; border-radius:12px; display:flex; align-items:center; justify-content:center; background:#F9FAFB; color:#757575; text-align:center; font-size:12px;">
+                        <span>Belum ada logo<br>Seret &amp; lepas di sini</span>
                     </div>
-                    <label style="display:inline-flex; align-items:center; gap:6px; border:1px solid #ddd; background:#fff; padding:8px 12px; border-radius:8px; font-size:13px; color:#555; cursor:pointer;">
-                        <i class="bi bi-cloud-arrow-up"></i>
-                        <span class="game-add-file-label">Logo</span>
-                        <input type="file" name="logo" accept=".jpg,.jpeg,.png,.webp" style="display:none;" onchange="previewGameAdd(this)">
+                    <label style="display:block; margin-top:10px; width:120px; border:1px solid #ddd; background:#fff; padding:8px; border-radius:8px; font-size:13px; text-align:center; cursor:pointer;">
+                        <span data-up-label>Pilih Logo</span>
+                        <input type="file" name="logo" accept=".jpg,.jpeg,.png,.webp" data-up-input hidden>
                     </label>
+                    <p data-up-err hidden style="margin:6px 0 0; max-width:120px; font-size:12px; color:#9E2B25;"></p>
                 </div>
 
                 <div>
@@ -123,7 +123,7 @@
             </div>
 
             <p style="margin:12px 0 0; font-size:12px; color:#757575;">
-                JPG, PNG, WebP — Maks 5 MB · Game otomatis tampil di navigasi & katalog
+                JPG, PNG, atau WebP · maks 5 MB · Game otomatis tampil di navigasi & katalog
             </p>
         </form>
     </div>
@@ -156,7 +156,6 @@
                     <thead>
                         <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB;">
                             <th style="padding:12px 16px; width:40px;"></th>
-                            <th style="padding:12px 16px; width:50px;"></th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Nama</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Slug</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Store</th>
@@ -170,15 +169,6 @@
                             <tr data-game-row style="border-bottom:1px solid #F9FAFB;">
                                 <td style="padding:12px 16px; text-align:center;">
                                     <input type="checkbox" class="game-checkbox" data-id="{{ $game->id }}" style="accent-color:#26222f; width:16px; height:16px;">
-                                </td>
-                                <td style="padding:12px 16px;">
-                                    <div style="width:36px; height:36px; border-radius:8px; overflow:hidden; border:1px solid #ddd; background:#F9FAFB; display:flex; align-items:center; justify-content:center;">
-                                        @if ($game->logo_path)
-                                            <img src="{{ \Illuminate\Support\Facades\Storage::url($game->logo_path) }}" alt="" style="width:100%; height:100%; object-fit:cover;">
-                                        @else
-                                            <i class="bi bi-controller" style="color:#757575;"></i>
-                                        @endif
-                                    </div>
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $game->name }}" data-field="name" data-orig="{{ $game->name }}"
@@ -221,19 +211,16 @@
                                     </details>
                                 </td>
                                 <td style="padding:12px 16px;">
-                                    <div style="display:flex; align-items:center; gap:8px;">
-                                        <div class="game-row-preview" style="width:32px; height:32px; border-radius:8px; overflow:hidden; border:1px solid #ddd; background:#F9FAFB; display:flex; align-items:center; justify-content:center;">
+                                    <div data-up style="display:inline-block;">
+                                        <label data-up-frame title="Klik atau seret gambar ke sini untuk ganti logo"
+                                               style="width:44px; height:44px; border:1px dashed #ddd; border-radius:8px; background:#F9FAFB; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer;">
                                             @if ($game->logo_path)
                                                 <img src="{{ \Illuminate\Support\Facades\Storage::url($game->logo_path) }}" alt="" style="width:100%; height:100%; object-fit:cover;">
                                             @else
-                                                <i class="bi bi-image" style="color:#757575; font-size:12px;"></i>
+                                                <i class="bi bi-image" style="color:#757575; font-size:14px;"></i>
                                             @endif
-                                        </div>
-                                        <label style="display:inline-flex; align-items:center; gap:4px; border:1px solid #ddd; background:#fff; padding:4px 8px; border-radius:6px; font-size:11px; color:#757575; cursor:pointer;">
-                                            <i class="bi bi-cloud-arrow-up"></i>
-                                            <span class="game-row-file-label">Ganti</span>
-                                            <input type="file" data-field="logo" accept=".jpg,.jpeg,.png,.webp" class="game-row-file-input" style="display:none;">
                                         </label>
+                                        <input type="file" data-field="logo" accept=".jpg,.jpeg,.png,.webp" class="game-row-file-input" data-up-input hidden>
                                     </div>
                                 </td>
                                 <td style="padding:12px 16px; text-align:center;">
@@ -303,18 +290,66 @@
         });
     }
 
-    window.previewGameAdd = function (input) {
-        var preview = document.getElementById('game-add-preview');
-        var label = input.closest('label').querySelector('.game-add-file-label');
-        if (input.files && input.files[0]) {
-            var reader = new FileReader();
-            reader.onload = function (e) { preview.innerHTML = '<img src="' + e.target.result + '" style="width:100%;height:100%;object-fit:cover;">'; };
-            reader.readAsDataURL(input.files[0]);
-        } else {
-            preview.innerHTML = '<i class="bi bi-controller" style="color:#757575;"></i>';
-            if (label) label.textContent = 'Logo';
+    // ===== Kotak upload gambar (selaras form produk) =====
+    var OK_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+    var MAX_BYTES = 5 * 1024 * 1024;
+    function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+
+    function initUpBox(box, onChange) {
+        var input = box.querySelector('[data-up-input]');
+        var frame = box.querySelector('[data-up-frame]');
+        var errEl = box.querySelector('[data-up-err]');
+        var label = box.querySelector('[data-up-label]');
+        var labelNew = box.getAttribute('data-label-new') || 'Pilih Gambar';
+        var labelChange = box.getAttribute('data-label-change') || labelNew;
+        var hadImage = box.getAttribute('data-has-image') === '1';
+        var original = frame.innerHTML;
+        var objUrl = null;
+
+        function showError(text) { if (errEl) { errEl.textContent = text; errEl.hidden = false; } }
+
+        function reset() {
+            input.value = '';
+            if (objUrl) { URL.revokeObjectURL(objUrl); objUrl = null; }
+            frame.innerHTML = original;
+            if (errEl) errEl.hidden = true;
+            if (label) label.textContent = hadImage ? labelChange : labelNew;
         }
-    };
+
+        function choose(file) {
+            if (errEl) errEl.hidden = true;
+            if (!file) { reset(); if (onChange) onChange(null, null); return; }
+            if (OK_TYPES.indexOf(file.type) === -1) { reset(); showError('Format harus JPG, PNG, atau WebP.'); if (onChange) onChange(null, null); return; }
+            if (file.size > MAX_BYTES) { reset(); showError('Ukuran file ' + fmtSize(file.size) + ' melebihi batas 5 MB.'); if (onChange) onChange(null, null); return; }
+            if (objUrl) URL.revokeObjectURL(objUrl);
+            objUrl = URL.createObjectURL(file);
+            frame.innerHTML = '';
+            var img = document.createElement('img');
+            img.src = objUrl;
+            img.alt = '';
+            img.style.maxWidth = '100%';
+            img.style.maxHeight = '100%';
+            img.style.objectFit = 'cover';
+            frame.appendChild(img);
+            if (label) label.textContent = labelChange;
+            if (onChange) onChange(file, reset);
+        }
+
+        input.addEventListener('change', function () { choose(input.files && input.files[0]); });
+
+        ['dragenter', 'dragover'].forEach(function (ev) {
+            frame.addEventListener(ev, function (e) { e.preventDefault(); frame.style.borderColor = '#26222f'; });
+        });
+        ['dragleave', 'drop'].forEach(function (ev) {
+            frame.addEventListener(ev, function (e) { e.preventDefault(); frame.style.borderColor = ''; });
+        });
+        frame.addEventListener('drop', function (e) {
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+                input.files = e.dataTransfer.files;
+                choose(input.files[0]);
+            }
+        });
+    }
 
     document.querySelectorAll('[data-game-row]').forEach(function (row) {
         var nameEl = row.querySelector('[data-field="name"]');
@@ -382,45 +417,51 @@
         });
     });
 
-    document.querySelectorAll('.game-row-file-input').forEach(function (input) {
-        input.addEventListener('change', function () {
-            var row = this.closest('[data-game-row]');
-            if (!row) return;
-            var preview = row.querySelector('.game-row-preview');
-            var label = row.querySelector('.game-row-file-label');
-            var checkbox = row.querySelector('.game-checkbox');
-            var id = checkbox ? checkbox.dataset.id : null;
-            var file = this.files[0];
-            if (!file || !id) return;
-
-            var reader = new FileReader();
-            reader.onload = function (e) {
-                preview.innerHTML = '<img src="' + e.target.result + '" style="width:100%;height:100%;object-fit:cover;">';
-            };
-            reader.readAsDataURL(file);
-
-            var fd = new FormData();
-            fd.append('_method', 'PUT');
-            fd.append('_token', config.csrf);
-            fd.append('name', row.querySelector('[data-field="name"]').value || 'temp');
-            fd.append('default_store_id', row.querySelector('[data-field="default_store_id"]').value || '');
-            fd.append('is_active', row.querySelector('[data-field="is_active"]').checked ? '1' : '0');
-            fd.append('logo', file);
-            getRowDevIds(row).forEach(function (did) { fd.append('developers[]', did); });
-
-            fetch(config.baseUrl + '/' + id, {
-                method: 'POST', body: fd,
-                headers: { 'X-CSRF-TOKEN': config.csrf, 'Accept': 'application/json' }
-            })
-            .then(function (r) {
-                if (r.ok && label) label.textContent = '✓ Logo';
-                else if (label) label.textContent = '✗ Gagal';
-            })
-            .catch(function () {
-                if (label) label.textContent = '✗ Gagal';
-            });
+    // Semua kotak upload: baris = upload instan (AJAX), form tambah = preview + Batal.
+    document.querySelectorAll('[data-up]').forEach(function (box) {
+        var row = box.closest('[data-game-row]');
+        initUpBox(box, function (file, reset) {
+            if (row) return rowUpload(box, row, file, reset);
         });
     });
+
+    function rowUpload(box, row, file, reset) {
+        if (!file) return;
+        var checkbox = row.querySelector('.game-checkbox');
+        var id = checkbox ? checkbox.dataset.id : null;
+        if (!id) return;
+
+        var fd = new FormData();
+        fd.append('_method', 'PUT');
+        fd.append('_token', config.csrf);
+        fd.append('name', row.querySelector('[data-field="name"]').value || 'temp');
+        fd.append('default_store_id', row.querySelector('[data-field="default_store_id"]').value || '');
+        fd.append('is_active', row.querySelector('[data-field="is_active"]').checked ? '1' : '0');
+        fd.append('logo', file);
+        getRowDevIds(row).forEach(function (did) { fd.append('developers[]', did); });
+
+        fetch(config.baseUrl + '/' + id, {
+            method: 'POST', body: fd,
+            headers: { 'X-CSRF-TOKEN': config.csrf, 'Accept': 'application/json' }
+        })
+        .then(function (r) {
+            if (r.ok) {
+                input_clear(box);
+            } else {
+                showGameModal('error', 'Gagal upload', 'Logo tidak tersimpan. Coba lagi.');
+                reset();
+            }
+        })
+        .catch(function () {
+            showGameModal('error', 'Gagal upload', 'Logo tidak tersimpan. Coba lagi.');
+            reset();
+        });
+    }
+
+    function input_clear(box) {
+        var input = box.querySelector('[data-up-input]');
+        if (input) input.value = '';
+    }
 
     var modalEl = document.getElementById('game-modal');
     var modalIcon = document.getElementById('game-modal-icon');

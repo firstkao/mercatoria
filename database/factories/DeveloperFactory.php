@@ -18,7 +18,6 @@ class DeveloperFactory extends Factory
         return [
             'name' => $name,
             'slug' => Str::slug($name).'-'.fake()->unique()->numberBetween(1, 99999),
-            'logo_path' => null,
             'is_active' => true,
         ];
     }

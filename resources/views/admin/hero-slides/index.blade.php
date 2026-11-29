@@ -33,6 +33,7 @@
                 </label>
                 <input type="file" name="image" id="hero-image-new" accept=".jpg,.jpeg,.png,.webp" required data-up-input style="display:none;">
                 @error('image')<p style="margin-top:4px; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
+                <p data-up-err hidden style="margin:6px 0 0; font-size:12px; color:#9E2B25;"></p>
             </div>
 
             <div style="display:grid; gap:12px;">
@@ -80,6 +81,7 @@
                             <span style="font-size:11px; font-weight:500;" data-up-label>Ganti</span>
                         </label>
                         <input type="file" name="image" id="hero-image-{{ $slide->id }}" accept=".jpg,.jpeg,.png,.webp" data-up-input style="display:none;">
+                        <p data-up-err hidden style="margin:6px 0 0; font-size:12px; color:#9E2B25;"></p>
                     </div>
 
                     {{-- Pengaturan --}}
@@ -131,11 +133,17 @@
 
 <script>
 (function () {
+    // Validasi selaras form produk: tipe & ukuran (server: maks 5 MB).
+    var OK_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+    var MAX_BYTES = 5 * 1024 * 1024;
+    function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+
     document.querySelectorAll('[data-up]').forEach(function (box) {
         var input = box.querySelector('[data-up-input]');
         var frame = box.querySelector('[data-up-frame]');
         var preview = box.querySelector('[data-up-preview]');
         var label = box.querySelector('[data-up-label]');
+        var errEl = box.querySelector('[data-up-err]');
         if (!input || !preview) return;
 
         var objUrl = null;
@@ -143,6 +151,18 @@
         input.addEventListener('change', function () {
             var file = this.files && this.files[0];
             if (!file) return;
+
+            if (errEl) errEl.hidden = true;
+            if (OK_TYPES.indexOf(file.type) === -1) {
+                this.value = '';
+                if (errEl) { errEl.textContent = 'Format harus JPG, PNG, atau WebP.'; errEl.hidden = false; }
+                return;
+            }
+            if (file.size > MAX_BYTES) {
+                this.value = '';
+                if (errEl) { errEl.textContent = 'Ukuran file ' + fmtSize(file.size) + ' melebihi batas 5 MB. Perkecil dulu, lalu coba lagi.'; errEl.hidden = false; }
+                return;
+            }
 
             if (objUrl) URL.revokeObjectURL(objUrl);
             objUrl = URL.createObjectURL(file);

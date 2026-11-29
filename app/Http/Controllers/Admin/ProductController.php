@@ -352,6 +352,69 @@ class ProductController extends Controller
         ]);
     }
 
+    // ──────────────────────────────────────
+    // VARIANT TABLE (AJAX ala WooCommerce)
+    // ──────────────────────────────────────
+
+    /** Jumlah varian per halaman di tabel Varian (ala WooCommerce). */
+    public const VARIANTS_PER_PAGE = 15;
+
+    /**
+     * Partial tabel varian dengan pagination. Logika pagination hidup di partial
+     * (sumber tunggal): render awal form, AJAX navigasi, dan hasil Simpan Varians
+     * memakai cara yang sama — jadi tampilannya konsisten.
+     */
+    private function renderVariantsPartial(Product $product): View
+    {
+        return view('admin.products.partials.variants', ['product' => $product]);
+    }
+
+    /**
+     * GET: partial tabel varian (pagination ala WooCommerce). Response HTML
+     * langsung ditukar ke #variants-list oleh JS di form produk.
+     */
+    public function variantsTable(Product $product): View
+    {
+        return $this->renderVariantsPartial($product);
+    }
+
+    /**
+     * POST: tombol "Simpan Varians" — simpan baris tabel varian secara terpisah
+     * dari tombol Simpan produk utama (request keputusan pemilik, ala WooCommerce).
+     * Validasi gagal -> 422 + daftar pesan; sukses -> JSON dengan HTML partial baru.
+     */
+    public function saveVariants(Request $request, Product $product): JsonResponse
+    {
+        try {
+            DB::transaction(function () use ($request, $product): void {
+                $this->syncVariants($request, $product);
+
+                if ($error = $this->splitBoxProductUniformError($product->refresh(), [])) {
+                    throw ValidationException::withMessages(['price_rmb' => $error]);
+                }
+            });
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => implode(' ', collect($e->errors())->flatten()->all()),
+                'errors' => $e->errors(),
+            ], 422);
+        }
+
+        // P1 audit (§13.4): harga/berat yang dikosongkan lewat tabel bisa membuat
+        // produk tidak layak terbit — jalankan ulang aturan terbit.
+        $publishReason = $this->enforcePublishRules($product);
+
+        AdminLog::record($request->user(), 'update', 'Product', $product->id, null, null, 'Simpan varian (tabel)');
+
+        return response()->json([
+            'success' => true,
+            'html' => $this->renderVariantsPartial($product)->render(),
+            'variantCount' => $product->variants()->count(),
+            'message' => 'Varians tersimpan.'.($publishReason ? ' '.$publishReason : ''),
+        ]);
+    }
+
     public function destroy(Request $request, Product $product): RedirectResponse
     {
         $this->deleteProductWithFiles($product, $request->user(), 'Hapus permanen');
@@ -1031,7 +1094,7 @@ class ProductController extends Controller
 
         AdminLog::record($request->user(), 'create', 'ProductVariant', $variant->id, null, $data, 'Tambah varian');
 
-        return redirect()->route('office.products.edit', $product)
+        return redirect($this->editBackUrl($product))
             ->with('status', 'Varian dibuat.'.($publishReason ? ' '.$publishReason : ''));
     }
 
@@ -1063,11 +1126,11 @@ class ProductController extends Controller
 
         AdminLog::record($request->user(), 'update', 'ProductVariant', $variant->id, $old, $data, 'Edit varian');
 
-        return redirect()->route('office.products.edit', $product)
+        return redirect($this->editBackUrl($product))
             ->with('status', 'Varian diperbarui.'.($publishReason ? ' '.$publishReason : ''));
     }
 
-    public function destroyVariant(Request $request, Product $product, ProductVariant $variant): RedirectResponse
+    public function destroyVariant(Request $request, Product $product, ProductVariant $variant): RedirectResponse|JsonResponse
     {
         abort_unless($variant->product_id === $product->id, 404);
 
@@ -1076,19 +1139,43 @@ class ProductController extends Controller
         $this->deleteVariantWithFiles($variant);
         $variant->delete();
 
-        return redirect()->route('office.products.edit', $product)->with('status', 'Varian dihapus.');
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'html' => $this->renderVariantsPartial($product)->render(),
+                'variantCount' => $product->variants()->count(),
+                'message' => 'Varian dihapus.',
+            ]);
+        }
+
+        return redirect($this->editBackUrl($product))->with('status', 'Varian dihapus.');
+    }
+
+    /**
+     * URL edit produk, plus pagination tabel varian (vpage) supaya redirect
+     * setelah tambah/hapus/bulk kembali ke halaman yang sedang dibuka.
+     */
+    private function editBackUrl(Product $product): string
+    {
+        $url = route('office.products.edit', $product);
+
+        if ($vpage = (int) request()->input('vpage', 0)) {
+            $url .= '?vpage='.$vpage;
+        }
+
+        return $url;
     }
 
     /**
      * Hapus seluruh varian produk (atribut & nilainya TIDAK dihapus).
      * Dipakai admin untuk membersihkan kombinasi salah sebelum mengubah atribut.
      */
-    public function destroyAllVariants(Request $request, Product $product): RedirectResponse
+    public function destroyAllVariants(Request $request, Product $product): RedirectResponse|JsonResponse
     {
         $variants = $product->variants()->get();
 
         if ($variants->isEmpty()) {
-            return redirect()->route('office.products.edit', $product)
+            return redirect($this->editBackUrl($product))
                 ->with('status', 'Tidak ada varian untuk dihapus.');
         }
 
@@ -1103,7 +1190,16 @@ class ProductController extends Controller
             'variants' => $variants->pluck('name')->all(),
         ], null, "Hapus semua varian ({$variants->count()})");
 
-        return redirect()->route('office.products.edit', $product)
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'html' => $this->renderVariantsPartial($product)->render(),
+                'variantCount' => 0,
+                'message' => $variants->count().' varian dihapus. Atribut & nilainya tetap ada, silakan ubah lalu generate ulang.',
+            ]);
+        }
+
+        return redirect($this->editBackUrl($product))
             ->with('status', $variants->count().' varian dihapus. Atribut & nilainya tetap ada, silakan ubah lalu generate ulang.');
     }
 
@@ -1179,7 +1275,7 @@ class ProductController extends Controller
             return response()->json(['success' => false, 'message' => $error], 422);
         }
 
-        return redirect()->route('office.products.edit', $product)->withErrors(['bulk' => $error]);
+        return redirect($this->editBackUrl($product))->withErrors(['bulk' => $error]);
     }
 
     /**

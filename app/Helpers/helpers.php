@@ -47,7 +47,9 @@ if (! function_exists('format_rp')) {
 
 if (! function_exists('format_rmb')) {
     /**
-     * Format angka RMB tanpa trailing zero yang gak perlu: 45.00 → 45, 45.50 → 45.50.
+     * Format angka RMB apa adanya: angka bulat tampil tanpa desimal (45.00 → 45),
+     * desimal tampil tanpa trailing zero (45.50 → 45.5, 45.55 → 45.55).
+     * Sesuai keputusan pemilik: yang di-input itulah yang tampil balik.
      */
     function format_rmb(float|int|string|null $amount): string
     {
@@ -56,7 +58,8 @@ if (! function_exists('format_rmb')) {
             return (string) (int) $value;
         }
 
-        return number_format($value, 2, '.', '');
+        // Desimal: buang nol di belakang (45.50 → 45.5), maksimal 2 angka di belakang koma.
+        return rtrim(rtrim(number_format($value, 2, '.', ''), '0'), '.');
     }
 }
 

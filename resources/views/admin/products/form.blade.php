@@ -109,7 +109,7 @@
                             <div>
                                 <label for="field-merch-category" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Kategori</label>
                                 <select name="merch_category_id" id="field-merch-category" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
-                                    <option value="">— Otomatis (AI/Nama) —</option>
+                                    <option value="">— Otomatis —</option>
                                     @foreach ($categories as $category)
                                         <option value="{{ $category->id }}" @selected(old('merch_category_id', $product->merch_category_id) == $category->id)>{{ $category->name }}</option>
                                     @endforeach
@@ -257,211 +257,8 @@
                         {{-- Varian --}}
                         <div class="pf-panel" data-prod-panel="varian" hidden>
                             @if ($product->exists && $product->type === 'variable')
-                                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; flex-wrap:wrap; gap:12px;">
-                                    <div>
-                                        <p style="margin:0; font-size:15px; font-weight:600; color:#26222f;">Variasi ({{ $product->variants->count() }})</p>
-                                        <p style="margin:4px 0 0; font-size:12px; color:#757575;">Harga &amp; berat diisi per varian. SKU kosong = ikut SKU induk.</p>
-                                    </div>
-                                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                                        <button type="button" id="btn-generate"
-                                                style="background:#26222f; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">
-                                            Buat Variasi Otomatis
-                                        </button>
-                                        <button type="button" id="btn-add-variant"
-                                                style="border:1px solid #ddd; background:#fff; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">
-                                            Tambah Manual
-                                        </button>
-                                        @if ($product->variants->isNotEmpty())
-                                            <button type="submit" form="form-variant-del-all"
-                                                    data-form-confirm="Hapus SEMUA varian? Atribut akan tetap ada."
-                                                    style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">
-                                                Hapus Semua Varian
-                                            </button>
-                                        @endif
-                                    </div>
-                                </div>
-                                <p id="gen-hint" style="margin:0 0 12px; font-size:12px; color:#757575;"></p>
-
-                                @if ($product->variants->count())
-
-                                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:16px; padding:12px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px;">
-                                    <select id="bulk-action" style="border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px;">
-                                        <option value="price">Set Harga RMB</option>
-                                        <option value="weight">Set Berat (gram)</option>
-                                        <option value="availability">Set Ketersediaan</option>
-                                    </select>
-                                    <input type="number" step="0.01" min="0" id="bulk-value" placeholder="Nilai"
-                                           style="border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px; width:120px;">
-                                    <select id="bulk-avail" hidden style="border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px;">
-                                        <option value="tersedia">Tersedia</option>
-                                        <option value="kosong">Kosong</option>
-                                    </select>
-                                    <button type="button" id="btn-bulk" style="border:1px solid #ddd; background:#fff; padding:6px 12px; border-radius:8px; font-size:13px; cursor:pointer;">
-                                        Terapkan
-                                    </button>
-                                </div>
-                            @else
-                                <div style="padding:24px 20px; margin-bottom:12px; text-align:center; color:#757575; border:1px dashed #ddd; border-radius:12px;">
-                                    <p style="margin:0;">Belum ada variasi.</p>
-                                    <p style="margin:6px 0 0; font-size:13px;">Simpan atribut di tab Atribut, lalu klik <b>Buat Variasi Otomatis</b> — atau tambah satu variasi manual.</p>
-                                </div>
-                            @endif
-
-                                <div style="overflow-x:auto;">
-                                    <table style="width:100%; font-size:13px; border-collapse:collapse;">
-                                        <thead>
-                                            <tr style="background:#F9FAFB;">
-                                                <th style="padding:10px 8px; width:32px;"><input type="checkbox" id="check-all-variants"></th>
-                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#757575;">Varian</th>
-                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#757575;">SKU</th>
-                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#757575;">Harga RMB <span style="color:#9E2B25;">*</span></th>
-                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#757575;">Diskon (RMB)</th>
-                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#757575;">Berat <span style="color:#9E2B25;">*</span></th>
-                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#757575;">Stok</th>
-                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#757575;">Foto</th>
-                                                <th style="padding:10px 8px; text-align:left; font-weight:500; color:#757575;">Aksi</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach ($product->variants as $variant)
-                                                <tr data-variant-row style="border-bottom:1px solid #F9FAFB;">
-                                                    <td style="padding:10px 8px;"><input type="checkbox" class="variant-check" value="{{ $variant->id }}"></td>
-                                                    <td style="padding:10px 8px;">
-                                                        <div style="font-weight:500; color:#26222f;">{{ $variant->name }}</div>
-                                                        <div style="font-size:12px; color:#757575; margin-top:2px;">
-                                                            @foreach ($variant->attributeValues as $av)
-                                                                {{ $av->attribute->name }}: {{ $av->value }}@if (!$loop->last), @endif
-                                                            @endforeach
-                                                        </div>
-                                                    </td>
-                                                    <td style="padding:10px 8px;">
-                                                        @php $vSkuError = $errors->first('variants.'.$variant->id.'.sku'); @endphp
-                                                        <input type="text" name="variants[{{ $variant->id }}][sku]" value="{{ $variant->sku }}"
-                                                               placeholder="{{ $product->sku }}" data-v-sku
-                                                               style="width:130px; border:1px solid {{ $vSkuError ? '#9E2B25' : '#ddd' }}; border-radius:6px; padding:6px 8px; font-size:12px;">
-                                                        @if ($vSkuError)
-                                                            <p style="margin:4px 0 0; font-size:11px; color:#9E2B25;">{{ $vSkuError }}</p>
-                                                        @endif
-                                                    </td>
-                                                    @php $vPrice = $variant->price_rmb; $vWeight = $variant->weight_gram; @endphp
-                                                    <td style="padding:10px 8px;">
-                                                        @php $vPriceError = $errors->first('variants.'.$variant->id.'.price_rmb'); @endphp
-                                                        <input type="number" step="0.01" min="0" name="variants[{{ $variant->id }}][price_rmb]"
-                                                               value="{{ (float) $vPrice > 0 ? $vPrice : '' }}" data-v-price
-                                                               style="width:110px; border:1px solid {{ $vPriceError ? '#9E2B25' : '#ddd' }}; border-radius:6px; padding:6px 8px; font-size:13px;">
-                                                        @if ($vPriceError)
-                                                            <p style="margin:4px 0 0; font-size:11px; color:#9E2B25;">{{ $vPriceError }}</p>
-                                                        @endif
-                                                    </td>
-                                                    <td style="padding:10px 8px;">
-                                                        @php $vDiscountError = $errors->first('variants.'.$variant->id.'.discount_amount'); @endphp
-                                                        <input type="number" step="0.01" min="0" name="variants[{{ $variant->id }}][discount_amount]"
-                                                               value="{{ $variant->discount_amount !== null ? format_rmb($variant->discount_amount) : '' }}" data-v-discount
-                                                               placeholder="0"
-                                                               style="width:100px; border:1px solid {{ $vDiscountError ? '#9E2B25' : '#ddd' }}; border-radius:6px; padding:6px 8px; font-size:13px;">
-                                                        @if ($vDiscountError)
-                                                            <p style="margin:4px 0 0; font-size:11px; color:#9E2B25;">{{ $vDiscountError }}</p>
-                                                        @endif
-                                                    </td>
-                                                    <td style="padding:10px 8px;">
-                                                        @php $vWeightError = $errors->first('variants.'.$variant->id.'.weight_gram'); @endphp
-                                                        <input type="number" min="1" name="variants[{{ $variant->id }}][weight_gram]"
-                                                               value="{{ (int) $vWeight > 0 ? $vWeight : '' }}" data-v-weight
-                                                               style="width:100px; border:1px solid {{ $vWeightError ? '#9E2B25' : '#ddd' }}; border-radius:6px; padding:6px 8px; font-size:13px;">
-                                                        @if ($vWeightError)
-                                                            <p style="margin:4px 0 0; font-size:11px; color:#9E2B25;">{{ $vWeightError }}</p>
-                                                        @endif
-                                                    </td>
-                                                    <td style="padding:10px 8px;">
-                                                        <select name="variants[{{ $variant->id }}][availability]" data-v-avail
-                                                                style="border:1px solid #ddd; border-radius:6px; padding:6px 8px; font-size:13px;">
-                                                            <option value="tersedia" @selected($variant->availability === 'tersedia')>Tersedia</option>
-                                                            <option value="kosong" @selected($variant->availability === 'kosong')>Kosong</option>
-                                                        </select>
-                                                    </td>
-                                                    <td style="padding:10px 8px;">
-                                                        <div data-up data-has-image="{{ $variant->image_path ? '1' : '0' }}"
-                                                             data-label-new="Pilih" data-label-change="Ganti"
-                                                             style="position:relative; width:64px;">
-                                                            <div class="pf-up-frame is-square" data-up-frame
-                                                                 style="width:64px; height:64px; border:1px dashed #ddd; border-radius:10px; display:flex; align-items:center; justify-content:center; background:#F9FAFB; color:#757575; overflow:hidden; text-align:center;">
-                                                                @if ($variant->image_path)
-                                                                    <img src="{{ asset('storage/'.$variant->image_path) }}" alt=""
-                                                                         style="width:100%; height:100%; object-fit:cover;">
-                                                                @else
-                                                                    <span style="font-size:10px; line-height:1.2;">+ Foto</span>
-                                                                @endif
-                                                            </div>
-                                                            <label style="display:block; margin-top:4px; border:1px solid #ddd; background:#fff; padding:3px 4px; border-radius:6px; font-size:10px; text-align:center; cursor:pointer;">
-                                                                <span data-up-label>{{ $variant->image_path ? 'Ganti' : 'Pilih' }}</span>
-                                                                <input type="file" name="variants[{{ $variant->id }}][image]" accept=".jpg,.jpeg,.png,.webp"
-                                                                       class="pf-up-input" data-up-input>
-                                                            </label>
-                                                            <p class="pf-up-name" data-up-name hidden style="margin:4px 0 0; font-size:10px; color:#555; word-break:break-all;"></p>
-                                                            <p class="pf-up-err" data-up-err hidden style="margin:4px 0 0; font-size:10px; color:#9E2B25;"></p>
-                                                            @if ($variant->image_path)
-                                                                <input type="checkbox" name="variants[{{ $variant->id }}][remove_image]" value="1" data-up-remove hidden>
-                                                                <button type="button" data-up-clear title="Hapus foto varian ini"
-                                                                        style="position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:9999px; border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; font-size:12px; line-height:1; cursor:pointer;">&times;</button>
-                                                            @endif
-                                                        </div>
-                                                    </td>
-                                                    <td style="padding:10px 8px;">
-                                                        <button type="submit" form="form-variant-del-{{ $variant->id }}"
-                                                                data-form-confirm="Hapus varian ini?"
-                                                                style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; padding:6px 10px; border-radius:6px; font-size:12px; cursor:pointer;">
-                                                            Hapus
-                                                        </button>
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                            {{-- Baris tambah variasi manual (tersembunyi, dibuka tombol Tambah Manual). --}}
-                                            <tr id="variant-new-row" hidden style="border-bottom:1px solid #F9FAFB; background:#F9FAFB;">
-                                                <td style="padding:10px 8px;"></td>
-                                                <td style="padding:10px 8px;">
-                                                    <input type="text" name="name" form="form-variant-new" placeholder="Nama variasi" required
-                                                           style="width:130px; border:1px solid #ddd; border-radius:6px; padding:6px 8px; font-size:12px;">
-                                                </td>
-                                                <td style="padding:10px 8px;">
-                                                    <input type="text" name="sku" form="form-variant-new" placeholder="{{ $product->sku }}"
-                                                           style="width:120px; border:1px solid #ddd; border-radius:6px; padding:6px 8px; font-size:12px;">
-                                                </td>
-                                                <td style="padding:10px 8px;">
-                                                    <input type="number" step="0.01" min="0" name="price_rmb" form="form-variant-new" placeholder="Harga" required
-                                                           style="width:100px; border:1px solid #ddd; border-radius:6px; padding:6px 8px; font-size:12px;">
-                                                </td>
-                                                <td style="padding:10px 8px;">
-                                                    <input type="number" step="0.01" min="0" name="discount_amount" form="form-variant-new" placeholder="0"
-                                                           style="width:90px; border:1px solid #ddd; border-radius:6px; padding:6px 8px; font-size:12px;">
-                                                </td>
-                                                <td style="padding:10px 8px;">
-                                                    <input type="number" min="1" name="weight_gram" form="form-variant-new" placeholder="gram" required
-                                                           style="width:90px; border:1px solid #ddd; border-radius:6px; padding:6px 8px; font-size:12px;">
-                                                </td>
-                                                <td style="padding:10px 8px;">
-                                                    <select name="availability" form="form-variant-new"
-                                                            style="border:1px solid #ddd; border-radius:6px; padding:6px 8px; font-size:12px;">
-                                                        <option value="tersedia">Tersedia</option>
-                                                        <option value="kosong">Kosong</option>
-                                                    </select>
-                                                </td>
-                                                <td style="padding:10px 8px;">
-                                                    <input type="file" name="image" form="form-variant-new" accept=".jpg,.jpeg,.png,.webp"
-                                                           style="width:110px; font-size:11px;">
-                                                </td>
-                                                <td style="padding:10px 8px; white-space:nowrap;">
-                                                    <button type="submit" form="form-variant-new"
-                                                            style="background:#26222f; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-size:12px; cursor:pointer;">
-                                                        Simpan
-                                                    </button>
-                                                    <button type="button" id="variant-new-cancel"
-                                                            style="border:1px solid #ddd; background:#fff; padding:6px 10px; border-radius:6px; font-size:12px; cursor:pointer;">
-                                                        Batal
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                                <div id="variants-list" data-variant-count="{{ $product->variants->count() }}">
+                                    @include('admin.products.partials.variants', ['product' => $product])
                                 </div>
                             @endif
                         </div>
@@ -630,22 +427,17 @@
         <form id="form-variant-new" method="POST" enctype="multipart/form-data"
               action="{{ route('office.products.variants.store', $product) }}" style="display:none">
             @csrf
+            <input type="hidden" name="vpage" value="{{ max(1, (int) request('vpage', 1)) }}" data-new-variant-vpage>
         </form>
 
-        {{-- Form hapus varian: berada di luar form produk supaya tidak bersarang. --}}
-        @if ($product->variants->isNotEmpty())
-            <form id="form-variant-del-all" method="POST"
-                  action="{{ route('office.products.variants.destroy-all', $product) }}" style="display:none">
-                @csrf @method('DELETE')
+        {{-- Form Simpan Varians (AJAX, terpisah dari Simpan produk utama):
+             input-input tabel varian di partial memakai atribut form="" ke sini. --}}
+        @if ($product->exists && $product->type === 'variable')
+            <form id="form-variants-save" method="POST" enctype="multipart/form-data"
+                  action="{{ route('office.products.variants-save', $product) }}" style="display:none">
+                @csrf
             </form>
         @endif
-
-        @foreach ($product->variants as $variant)
-            <form id="form-variant-del-{{ $variant->id }}" method="POST"
-                  action="{{ route('office.products.variants.destroy', ['product' => $product, 'variant' => $variant]) }}" style="display:none">
-                @csrf @method('DELETE')
-            </form>
-        @endforeach
     @endif
 
 </div>
@@ -657,6 +449,12 @@
     var generateUrl = '{{ $product->exists ? route('office.products.generate-variations', $product) : '' }}';
     var csrf = '{{ csrf_token() }}';
     var weightRequired = {{ $weightRequired ? 'true' : 'false' }};
+
+    // ── Tabel varian (partial AJAX): referensi + state pagination ──
+    var variantsList = document.getElementById('variants-list');
+    var saveVariantsForm = document.getElementById('form-variants-save');
+    var saveVariantsUrl = saveVariantsForm ? saveVariantsForm.getAttribute('action') : '';
+    var variantsNavPage = parseInt((variantsList && variantsList.querySelector('input[name="vpage"]') || {}).value || '1', 10) || 1;
     var typeSel = document.getElementById('input-type');
     var msg = document.getElementById('pf-msg');
     var attrList = document.getElementById('attributes-list');
@@ -897,8 +695,9 @@
     }
     var attrsAtLoad = attributesFingerprint();
 
-    var btnGen = document.getElementById('btn-generate');
-    if (btnGen) {
+    function bindGenerateButton() {
+        var btnGen = document.getElementById('btn-generate');
+        if (!btnGen) return;
         btnGen.addEventListener('click', function () {
             clearFlash();
 
@@ -927,78 +726,172 @@
         });
     }
 
-    // Tambah variasi manual: buka baris kosong di bawah tabel.
-    var newRow = document.getElementById('variant-new-row');
-    var btnAddVariant = document.getElementById('btn-add-variant');
-    var btnCancelVariant = document.getElementById('variant-new-cancel');
+    /**
+     * Semua binding yang hidup di partial varian (#variants-list) — dipanggil
+     * ulang tiap kali partial ditukar (Simpan Varians / navigasi halaman),
+     * karena elemen lamanya ikut terganti.
+     */
+    function bindVariantsArea() {
+        // Tambah variasi manual: buka baris kosong di bawah tabel.
+        var newRow = document.getElementById('variant-new-row');
+        var btnAddVariant = document.getElementById('btn-add-variant');
+        var btnCancelVariant = document.getElementById('variant-new-cancel');
 
-    if (btnAddVariant && newRow) {
-        btnAddVariant.addEventListener('click', function () {
-            newRow.hidden = false;
-            var nameInput = newRow.querySelector('input[name="name"]');
-            if (nameInput) nameInput.focus();
-        });
-    }
-
-    if (btnCancelVariant && newRow) {
-        btnCancelVariant.addEventListener('click', function () {
-            newRow.querySelectorAll('input').forEach(function (el) {
-                if (el.type !== 'file') el.value = '';
+        if (btnAddVariant && newRow) {
+            btnAddVariant.addEventListener('click', function () {
+                newRow.hidden = false;
+                var nameInput = newRow.querySelector('input[name="name"]');
+                if (nameInput) nameInput.focus();
             });
-            newRow.hidden = true;
+        }
+
+        if (btnCancelVariant && newRow) {
+            btnCancelVariant.addEventListener('click', function () {
+                newRow.querySelectorAll('input').forEach(function (el) {
+                    if (el.type !== 'file') el.value = '';
+                });
+                newRow.hidden = true;
+            });
+        }
+
+        // Tombol X pada foto varian: tandai untuk dihapus saat disimpan.
+        if (variantsList) {
+            variantsList.querySelectorAll('[data-up-clear]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var box = btn.closest('[data-up]');
+                    var checkbox = box.querySelector('[data-up-remove]');
+                    var frame = box.querySelector('[data-up-frame]');
+                    var label = box.querySelector('[data-up-label]');
+
+                    if (checkbox) checkbox.checked = true;
+                    if (frame) frame.style.opacity = '0.35';
+                    if (label) label.textContent = 'Dihapus';
+                    btn.hidden = true;
+                });
+            });
+        }
+
+        var bulkAction = document.getElementById('bulk-action');
+        if (bulkAction) {
+            var bulkValue = document.getElementById('bulk-value');
+            var bulkAvail = document.getElementById('bulk-avail');
+            bulkAction.addEventListener('change', function () {
+                var isAvail = bulkAction.value === 'availability';
+                bulkValue.hidden = isAvail; bulkAvail.hidden = !isAvail;
+                bulkValue.step = bulkAction.value === 'weight' ? '1' : '0.01';
+            });
+            document.getElementById('btn-bulk').addEventListener('click', function () {
+                var rows = Array.prototype.slice.call(document.querySelectorAll('[data-variant-row]'));
+                var picked = rows.filter(function (r) { return r.querySelector('.variant-check').checked; });
+                if (picked.length) rows = picked;
+                var action = bulkAction.value;
+                if (action !== 'availability' && bulkValue.value === '') { flash('error', 'Isi nilai terlebih dahulu.'); return; }
+                clearFlash();
+                rows.forEach(function (r) {
+                    if (action === 'price') r.querySelector('[data-v-price]').value = bulkValue.value;
+                    if (action === 'weight') r.querySelector('[data-v-weight]').value = bulkValue.value;
+                    if (action === 'availability') r.querySelector('[data-v-avail]').value = bulkAvail.value;
+                });
+                flash('success', 'Nilai diterapkan ke baris. Klik Simpan Varians untuk menyimpan.');
+            });
+        }
+        var checkAll = document.getElementById('check-all-variants');
+        if (checkAll) {
+            checkAll.addEventListener('change', function () {
+                document.querySelectorAll('.variant-check').forEach(function (c) { c.checked = checkAll.checked; });
+            });
+        }
+
+        // Upload foto varian (hanya kotak yang belum di-init).
+        if (variantsList) {
+            variantsList.querySelectorAll('[data-up]').forEach(initUploadBox);
+        }
+
+        // Tombol Simpan Varians + Buat Variasi Otomatis hidup di partial.
+        bindGenerateButton();
+        bindSaveVariantsButton();
+    }
+
+    /** Tukar isi #variants-list dengan HTML partial baru, lalu bind ulang. */
+    function refreshVariantsList(html) {
+        if (!variantsList) return;
+        variantsList.innerHTML = html;
+        var vp = variantsList.querySelector('input[name="vpage"]');
+        if (vp) variantsNavPage = parseInt(vp.value, 10) || 1;
+        // Sinkronkan pagination untuk aksi yang full-reload (tambah varian manual).
+        var newVp = document.querySelector('[data-new-variant-vpage]');
+        if (newVp) newVp.value = String(variantsNavPage);
+        bindVariantsArea();
+        updateHint();
+    }
+
+    /** Tombol Simpan Varians: AJAX terpisah dari Simpan produk utama. */
+    function bindSaveVariantsButton() {
+        var btn = document.getElementById('btn-save-variants');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+            clearFlash();
+            var label = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan…';
+
+            fetch(saveVariantsUrl, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                body: new FormData(saveVariantsForm),
+            }).then(function (res) { return res.json(); }).then(function (data) {
+                if (!data.success) throw { message: data.message, errors: data.errors };
+                refreshVariantsList(data.html);
+                if (data.variantCount !== undefined) variantsList.setAttribute('data-variant-count', String(data.variantCount));
+                flash('success', data.message || 'Varians tersimpan.');
+            }).catch(showJsonErrors).finally(function () {
+                btn.disabled = false;
+                btn.textContent = label;
+            });
         });
     }
 
-    // Tombol X pada foto varian: tandai untuk dihapus saat disimpan.
-    document.querySelectorAll('[data-up-clear]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var box = btn.closest('[data-up]');
-            var checkbox = box.querySelector('[data-up-remove]');
-            var frame = box.querySelector('[data-up-frame]');
-            var label = box.querySelector('[data-up-label]');
-
-            if (checkbox) checkbox.checked = true;
-            if (frame) frame.style.opacity = '0.35';
-            if (label) label.textContent = 'Dihapus';
-            btn.hidden = true;
-        });
+    // Navigasi halaman tabel varian (‹ › dan Tampilkan Semua) — delegated, selamat terhadap swap.
+    document.addEventListener('click', function (e) {
+        var nav = e.target.closest('[data-variants-nav]');
+        if (!nav || !variantsList) return;
+        e.preventDefault();
+        nav.disabled = true;
+        fetch(nav.getAttribute('data-variants-nav'), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
+            .then(function (html) { refreshVariantsList(html); })
+            .catch(function () { flash('error', ['Gagal memuat halaman varian.']); })
+            .finally(function () { nav.disabled = false; });
     });
 
-    var bulkAction = document.getElementById('bulk-action');
-    if (bulkAction) {
-        var bulkValue = document.getElementById('bulk-value');
-        var bulkAvail = document.getElementById('bulk-avail');
-        bulkAction.addEventListener('change', function () {
-            var isAvail = bulkAction.value === 'availability';
-            bulkValue.hidden = isAvail; bulkAvail.hidden = !isAvail;
-            bulkValue.step = bulkAction.value === 'weight' ? '1' : '0.01';
+    // Hapus varian (tunggal/semua) — AJAX DELETE, lalu partial dimuat ulang.
+    // Konfirmasi dikawal AppModal lewat data-confirm (klik pertama dihentikan modal,
+    // klik kedua dari modal yang lolos sampai sini).
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-variant-delete]');
+        if (!btn) return;
+        e.preventDefault();
+        btn.disabled = true;
+        fetch(btn.getAttribute('data-variant-delete'), {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            body: new URLSearchParams({ _method: 'DELETE', vpage: String(variantsNavPage) }),
+        }).then(function (res) { return res.json(); }).then(function (data) {
+            if (!data.success) throw { message: data.message };
+            refreshVariantsList(data.html);
+            flash('success', data.message || 'Varian dihapus.');
+        }).catch(showJsonErrors).finally(function () {
+            btn.disabled = false;
         });
-        document.getElementById('btn-bulk').addEventListener('click', function () {
-            var rows = Array.prototype.slice.call(document.querySelectorAll('[data-variant-row]'));
-            var picked = rows.filter(function (r) { return r.querySelector('.variant-check').checked; });
-            if (picked.length) rows = picked;
-            var action = bulkAction.value;
-            if (action !== 'availability' && bulkValue.value === '') { flash('error', 'Isi nilai terlebih dahulu.'); return; }
-            clearFlash();
-            rows.forEach(function (r) {
-                if (action === 'price') r.querySelector('[data-v-price]').value = bulkValue.value;
-                if (action === 'weight') r.querySelector('[data-v-weight]').value = bulkValue.value;
-                if (action === 'availability') r.querySelector('[data-v-avail]').value = bulkAvail.value;
-            });
-        });
-    }
-    var checkAll = document.getElementById('check-all-variants');
-    if (checkAll) {
-        checkAll.addEventListener('change', function () {
-            document.querySelectorAll('.variant-check').forEach(function (c) { c.checked = checkAll.checked; });
-        });
-    }
+    });
 
     form.addEventListener('submit', function () {
         // Validasi diserahkan ke backend. Kesiapan publish (foto/stok/harga/berat)
         // ditangani publishBlockedReason() -> status diturunkan ke draft + flash warning.
         clearFlash();
     });
+
+    bindVariantsArea();
 
     var nameEl = document.getElementById('field-name');
     var slugEl = document.getElementById('field-slug');
@@ -1020,7 +913,13 @@
     var MAX_BYTES_DEFAULT = 6 * 1024 * 1024;   // D6 (deviasi PRD 13.6): foto utama/varian 6 MB
     var MAX_BYTES_DESC = 10 * 1024 * 1024;     // D6 (deviasi PRD 13.6): gambar deskripsi 10 MB
 
-    document.querySelectorAll('[data-up]').forEach(function (box) {
+    /**
+     * Init satu kotak upload (foto produk/varian/deskripsi). Dipakai render awal
+     * dan ulang untuk partial varian yang baru ditukar (marker data-up-init).
+     */
+    function initUploadBox(box) {
+        if (box.getAttribute('data-up-init')) return;
+        box.setAttribute('data-up-init', '1');
         var input = box.querySelector('[data-up-input]');
         var frame = box.querySelector('[data-up-frame]');
         var nameElUp = box.querySelector('[data-up-name]');
@@ -1087,7 +986,8 @@
                 frame.style.opacity = removeBox.checked ? '0.4' : '1';
             });
         }
-    });
+    }
+    document.querySelectorAll('[data-up]').forEach(initUploadBox);
 
     applyType();
 

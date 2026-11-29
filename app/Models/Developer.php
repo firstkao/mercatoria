@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Cache;
 /**
  * @property string $name
  * @property string $slug
- * @property string|null $logo_path
  * @property bool $is_active
  */
 class Developer extends Model
@@ -33,7 +32,6 @@ class Developer extends Model
     protected $fillable = [
         'name',
         'slug',
-        'logo_path',
         'is_active',
     ];
 

@@ -41,10 +41,6 @@
         @elseif ($developer)
             {{-- Header Developer --}}
             <div class="cg-head">
-                @if ($developer->logo_path)
-                    <img src="{{ \App\Services\Image\ImageOptimizerService::url($developer->logo_path, 'thumb') }}" alt="{{ $developer->name }}"
-                         class="cg-logo">
-                @endif
                 <h1 class="au-title cg-title is-head">{{ $developer->name }}</h1>
                 <p class="au-eyebrow">Developer</p>
             </div>

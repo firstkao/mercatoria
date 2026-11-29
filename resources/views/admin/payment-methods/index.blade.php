@@ -98,15 +98,16 @@
 
             {{-- QR fields --}}
             <div id="pm-qr-fields" style="display:none; gap:12px; margin-bottom:12px;">
-                <div style="display:flex; align-items:center; gap:12px;">
-                    <div id="pm-add-qr-preview" style="width:72px; height:72px; border:1px dashed #ddd; border-radius:8px; background:#F9FAFB; display:flex; align-items:center; justify-content:center; overflow:hidden;">
-                        <i class="bi bi-qr-code" style="color:#757575; font-size:24px;"></i>
+                <div data-up data-label-new="Upload QR" data-label-change="Ganti QR">
+                    <div class="pf-up-frame" data-up-frame style="width:96px; aspect-ratio:1; border:1px dashed #ddd; border-radius:12px; display:flex; align-items:center; justify-content:center; background:#F9FAFB; color:#757575; text-align:center; font-size:12px;">
+                        <span>Belum ada QR<br>Seret &amp; lepas di sini</span>
                     </div>
-                    <label style="display:inline-flex; align-items:center; gap:6px; border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">
-                        <i class="bi bi-upload"></i>
-                        <span class="pm-add-qr-label">Upload QR</span>
-                        <input type="file" name="qr_image_path" accept=".jpg,.jpeg,.png,.webp" style="display:none;" onchange="previewPmQr(this)">
+                    <label style="display:block; margin-top:10px; width:96px; border:1px solid #ddd; background:#fff; padding:8px; border-radius:8px; font-size:13px; text-align:center; cursor:pointer;">
+                        <span data-up-label>Upload QR</span>
+                        <input type="file" name="qr_image_path" accept=".jpg,.jpeg,.png,.webp" data-up-input hidden>
                     </label>
+                    <p data-up-err hidden style="margin:6px 0 0; max-width:96px; font-size:12px; color:#9E2B25;"></p>
+                    <p style="margin:6px 0 0; max-width:96px; font-size:12px; color:#757575;">JPG, PNG, atau WebP · maks 2 MB</p>
                 </div>
                 <div style="flex:1; min-width:200px;">
                     <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Instruksi</label>
@@ -189,18 +190,17 @@
                                                    style="width:100%; border:1px solid #ddd; border-radius:4px; padding:4px 8px; font-size:12px;">
                                         </div>
                                     @else
-                                        <div style="display:flex; align-items:center; gap:8px;">
-                                            <div style="width:40px; height:40px; border:1px solid #ddd; border-radius:6px; background:#F9FAFB; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                                        <div data-up data-label-change="Ganti QR" style="display:inline-block;">
+                                            <label data-up-frame title="Klik atau seret gambar ke sini untuk ganti QR"
+                                                   style="width:44px; height:44px; border:1px dashed #ddd; border-radius:8px; background:#F9FAFB; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer;">
                                                 @if ($method->qr_image_path)
                                                     <img src="{{ \Illuminate\Support\Facades\Storage::url($method->qr_image_path) }}" alt="QR" style="width:100%; height:100%; object-fit:cover;">
                                                 @else
-                                                    <i class="bi bi-qr-code" style="color:#757575; font-size:16px;"></i>
+                                                    <i class="bi bi-qr-code" style="color:#757575; font-size:18px;"></i>
                                                 @endif
-                                            </div>
-                                            <label style="display:inline-flex; align-items:center; gap:4px; border:1px solid #ddd; background:#fff; color:#757575; border-radius:6px; padding:4px 8px; font-size:11px; cursor:pointer;">
-                                                <i class="bi bi-upload"></i> Ganti QR
-                                                <input type="file" data-field="qr_image_path" accept=".jpg,.jpeg,.png,.webp" style="display:none;" class="pm-row-qr-input">
                                             </label>
+                                            <input type="file" data-field="qr_image_path" accept=".jpg,.jpeg,.png,.webp" style="display:none;" class="pm-row-qr-input" data-up-input>
+                                            <p data-up-err hidden style="margin:4px 0 0; max-width:44px; font-size:11px; color:#9E2B25;"></p>
                                         </div>
                                     @endif
                                 </td>
@@ -278,16 +278,69 @@
         });
     }
 
-    window.previewPmQr = function (input) {
-        var preview = document.getElementById('pm-add-qr-preview');
-        if (input.files && input.files[0]) {
-            var reader = new FileReader();
-            reader.onload = function (e) {
-                preview.innerHTML = '<img src="' + e.target.result + '" style="width:100%; height:100%; object-fit:cover;">';
-            };
-            reader.readAsDataURL(input.files[0]);
+    // ===== Kotak upload QR (selaras form produk) =====
+    var OK_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+    var MAX_BYTES = 2 * 1024 * 1024;
+    function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+
+    function initUpBox(box) {
+        if (box.getAttribute('data-up-init')) return;
+        box.setAttribute('data-up-init', '1');
+        var input = box.querySelector('[data-up-input]');
+        var frame = box.querySelector('[data-up-frame]');
+        var errEl = box.querySelector('[data-up-err]');
+        var label = box.querySelector('[data-up-label]');
+        var labelNew = box.getAttribute('data-label-new') || 'Upload QR';
+        var labelChange = box.getAttribute('data-label-change') || labelNew;
+        var hadImage = box.getAttribute('data-has-image') === '1';
+        var original = frame.innerHTML;
+        var objUrl = null;
+
+        function showError(text) { if (errEl) { errEl.textContent = text; errEl.hidden = false; } }
+
+        function reset() {
+            input.value = '';
+            if (objUrl) { URL.revokeObjectURL(objUrl); objUrl = null; }
+            frame.innerHTML = original;
+            if (errEl) errEl.hidden = true;
+            if (label) label.textContent = hadImage ? labelChange : labelNew;
         }
-    };
+
+        function choose(file) {
+            if (errEl) errEl.hidden = true;
+            if (!file) { reset(); return; }
+            if (OK_TYPES.indexOf(file.type) === -1) { reset(); showError('Format harus JPG, PNG, atau WebP.'); return; }
+            if (file.size > MAX_BYTES) { reset(); showError('Ukuran file ' + fmtSize(file.size) + ' melebihi batas 2 MB.'); return; }
+            if (objUrl) URL.revokeObjectURL(objUrl);
+            objUrl = URL.createObjectURL(file);
+            frame.innerHTML = '';
+            var img = document.createElement('img');
+            img.src = objUrl;
+            img.alt = '';
+            img.style.maxWidth = '100%';
+            img.style.maxHeight = '100%';
+            img.style.objectFit = 'cover';
+            frame.appendChild(img);
+            if (label) label.textContent = labelChange;
+        }
+
+        input.addEventListener('change', function () { choose(input.files && input.files[0]); });
+
+        ['dragenter', 'dragover'].forEach(function (ev) {
+            frame.addEventListener(ev, function (e) { e.preventDefault(); frame.style.borderColor = '#26222f'; });
+        });
+        ['dragleave', 'drop'].forEach(function (ev) {
+            frame.addEventListener(ev, function (e) { e.preventDefault(); frame.style.borderColor = ''; });
+        });
+        frame.addEventListener('drop', function (e) {
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+                input.files = e.dataTransfer.files;
+                choose(input.files[0]);
+            }
+        });
+    }
+
+    document.querySelectorAll('[data-up]').forEach(initUpBox);
 
     window.togglePmRowFields = function (select) {
         var row = select.closest('[data-pm-row]');
@@ -302,12 +355,14 @@
                 '<input type="text" data-field="account_name" data-orig="" placeholder="Nama Pemilik" style="width:100%; border:1px solid #ddd; border-radius:4px; padding:4px 8px; font-size:12px;">' +
                 '</div>';
         } else {
-            detailCell.innerHTML = '<div style="display:flex; align-items:center; gap:8px;">' +
-                '<div style="width:40px; height:40px; border:1px solid #ddd; border-radius:6px; background:#F9FAFB; display:flex; align-items:center; justify-content:center;"><i class="bi bi-qr-code" style="color:#757575; font-size:16px;"></i></div>' +
-                '<label style="display:inline-flex; align-items:center; gap:4px; border:1px solid #ddd; background:#fff; color:#757575; border-radius:6px; padding:4px 8px; font-size:11px; cursor:pointer;">' +
-                '<i class="bi bi-upload"></i> Ganti QR' +
-                '<input type="file" data-field="qr_image_path" accept=".jpg,.jpeg,.png,.webp" style="display:none;" class="pm-row-qr-input">' +
-                '</label></div>';
+            detailCell.innerHTML = '<div data-up data-label-change="Ganti QR" style="display:inline-block;">' +
+                '<label data-up-frame title="Klik atau seret gambar ke sini untuk ganti QR" style="width:44px; height:44px; border:1px dashed #ddd; border-radius:8px; background:#F9FAFB; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer;">' +
+                '<i class="bi bi-qr-code" style="color:#757575; font-size:18px;"></i></label>' +
+                '<input type="file" data-field="qr_image_path" accept=".jpg,.jpeg,.png,.webp" style="display:none;" class="pm-row-qr-input" data-up-input>' +
+                '<p data-up-err hidden style="margin:4px 0 0; max-width:44px; font-size:11px; color:#9E2B25;"></p>' +
+                '</div>';
+            var newBox = detailCell.querySelector('[data-up]');
+            if (newBox) initUpBox(newBox);
         }
     };
 

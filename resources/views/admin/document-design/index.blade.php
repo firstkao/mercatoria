@@ -29,21 +29,21 @@
                         
                         <div>
                             <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Logo (opsional)</label>
-                            <div style="display:flex; align-items:center; gap:12px;">
-                                <div id="logo-preview-box" style="width:48px; height:48px; border-radius:8px; border:1px dashed #ddd; display:flex; align-items:center; justify-content:center; overflow:hidden; background:#F9FAFB;">
+                            <div data-up data-label-new="Pilih Logo" data-label-change="Ganti Logo">
+                                <div class="pf-up-frame" data-up-frame style="width:96px; aspect-ratio:1; border:1px dashed #ddd; border-radius:12px; display:flex; align-items:center; justify-content:center; background:#F9FAFB; color:#757575; text-align:center; font-size:12px;">
                                     @if($logoDataUri)
                                         <img src="{{ $logoDataUri }}" style="max-width:100%; max-height:100%; object-fit:contain;">
                                     @else
-                                        <i class="bi bi-image" style="color:#757575; font-size:18px;"></i>
+                                        <span>Belum ada logo<br>Seret &amp; lepas di sini</span>
                                     @endif
                                 </div>
-                                <input type="file" id="logo_input" name="logo" accept=".jpg,.jpeg,.png,.webp" style="display:none;">
-                                <label for="logo_input" 
-                                       style="display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #ddd; color:#555; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">
-                                    <i class="bi bi-upload"></i> Pilih Logo
+                                <label style="display:block; margin-top:10px; width:96px; border:1px solid #ddd; background:#fff; padding:8px; border-radius:8px; font-size:13px; text-align:center; cursor:pointer;">
+                                    <span data-up-label>Pilih Logo</span>
+                                    <input type="file" id="logo_input" name="logo" accept=".jpg,.jpeg,.png,.webp" data-up-input hidden>
                                 </label>
+                                <p data-up-err hidden style="margin:6px 0 0; max-width:96px; font-size:12px; color:#9E2B25;"></p>
+                                <p style="margin:6px 0 0; max-width:220px; font-size:12px; color:#757575;">JPG, PNG, atau WebP · maks 2 MB · kosongkan = pakai nama toko</p>
                             </div>
-                            <p style="margin:8px 0 0; font-size:12px; color:#757575;">Kosongkan = pakai nama toko. JPG/PNG/WebP, maks 2 MB.</p>
                         </div>
                     </div>
                 </div>
@@ -226,6 +226,70 @@
     </form>
 
     <script>
+        // ===== Kotak upload logo (selaras form produk) — daftar SEBELUM listener preview live =====
+        (function () {
+            var OK_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+            var MAX_BYTES = 2 * 1024 * 1024;
+            function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+
+            document.querySelectorAll('[data-up]').forEach(function (box) {
+                var input = box.querySelector('[data-up-input]');
+                var frame = box.querySelector('[data-up-frame]');
+                var errEl = box.querySelector('[data-up-err]');
+                var label = box.querySelector('[data-up-label]');
+                var labelNew = box.getAttribute('data-label-new') || 'Pilih Logo';
+                var labelChange = box.getAttribute('data-label-change') || labelNew;
+                var hadImage = box.getAttribute('data-has-image') === '1';
+                var original = frame.innerHTML;
+                var objUrl = null;
+
+                function showError(text) { errEl.textContent = text; errEl.hidden = false; }
+
+                function reset() {
+                    input.value = '';
+                    if (objUrl) { URL.revokeObjectURL(objUrl); objUrl = null; }
+                    frame.innerHTML = original;
+                    if (errEl) errEl.hidden = true;
+                    if (label) label.textContent = hadImage ? labelChange : labelNew;
+                }
+
+                function choose(file) {
+                    if (errEl) errEl.hidden = true;
+                    if (!file) { reset(); return; }
+                    if (OK_TYPES.indexOf(file.type) === -1) { reset(); showError('Format harus JPG, PNG, atau WebP.'); return; }
+                    if (file.size > MAX_BYTES) { reset(); showError('Ukuran file ' + fmtSize(file.size) + ' melebihi batas 2 MB.'); return; }
+                    if (objUrl) URL.revokeObjectURL(objUrl);
+                    objUrl = URL.createObjectURL(file);
+                    frame.innerHTML = '';
+                    var img = document.createElement('img');
+                    img.src = objUrl;
+                    img.alt = '';
+                    img.style.maxWidth = '100%';
+                    img.style.maxHeight = '100%';
+                    img.style.objectFit = 'contain';
+                    frame.appendChild(img);
+                    if (label) label.textContent = labelChange;
+                }
+
+                input.addEventListener('change', function () { choose(input.files && input.files[0]); });
+
+                ['dragenter', 'dragover'].forEach(function (ev) {
+                    frame.addEventListener(ev, function (e) { e.preventDefault(); frame.style.borderColor = '#26222f'; });
+                });
+                ['dragleave', 'drop'].forEach(function (ev) {
+                    frame.addEventListener(ev, function (e) { e.preventDefault(); frame.style.borderColor = ''; });
+                });
+                frame.addEventListener('drop', function (e) {
+                    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+                        input.files = e.dataTransfer.files;
+                        choose(input.files[0]);
+                    }
+                });
+            });
+        })();
+    </script>
+
+    <script>
         (function () {
             var brand = document.getElementById('brand_name');
             var logoInput = document.getElementById('logo_input');
@@ -291,22 +355,15 @@
             });
             document.querySelectorAll('.accent-radio').forEach(function (r) { r.addEventListener('change', apply); });
 
+            // Preview live invoice: frame upload sudah ditangani widget data-up di atas.
             logoInput.addEventListener('change', function () {
-                var previewBox = document.getElementById('logo-preview-box');
                 if (this.files && this.files.length) {
-                    var fileUrl = URL.createObjectURL(this.files[0]);
-                    pvLogo.src = fileUrl;
+                    pvLogo.src = URL.createObjectURL(this.files[0]);
                     pvLogo.style.display = 'block';
                     pvBrand.style.display = 'none';
-                    if (previewBox) {
-                        previewBox.innerHTML = '<img src="' + fileUrl + '" style="max-width:100%; max-height:100%; object-fit:contain;">';
-                    }
                 } else {
                     pvLogo.style.display = 'none';
                     pvBrand.style.display = '';
-                    if (previewBox) {
-                        previewBox.innerHTML = '<i class="bi bi-image" style="color:#757575; font-size:18px;"></i>';
-                    }
                 }
             });
 

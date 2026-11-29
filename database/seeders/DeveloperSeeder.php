@@ -64,7 +64,6 @@ class DeveloperSeeder extends Seeder
                 [
                     'name' => $dev['name'],
                     'slug' => $slug,
-                    'logo_path' => null, // Bisa diisi path dummy jika ada
                     'is_active' => $dev['is_active'],
                 ]
             );

@@ -46,7 +46,7 @@
             <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Tambah Developer</h2>
         </div>
 
-        <form method="POST" action="{{ route('office.developers.store') }}" enctype="multipart/form-data" style="padding:20px;">
+        <form method="POST" action="{{ route('office.developers.store') }}" style="padding:20px;">
             @csrf
 
             @if ($errors->any())
@@ -58,17 +58,6 @@
             @endif
 
             <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px;">
-                <div style="display:flex; align-items:center; gap:8px;">
-                    <div id="dev-add-preview" style="width:40px; height:40px; border:1px solid #ddd; border-radius:8px; background:#F9FAFB; display:flex; align-items:center; justify-content:center; overflow:hidden;">
-                        <i class="bi bi-code-slash" style="color:#757575;"></i>
-                    </div>
-                    <label style="display:inline-flex; align-items:center; gap:6px; border:1px solid #ddd; background:#fff; padding:8px 12px; border-radius:8px; font-size:13px; color:#555; cursor:pointer;">
-                        <i class="bi bi-cloud-arrow-up"></i>
-                        <span class="dev-add-file-label">Logo</span>
-                        <input type="file" name="logo" accept=".jpg,.jpeg,.png,.webp" style="display:none;" onchange="previewDevAdd(this)">
-                    </label>
-                </div>
-
                 <div>
                     <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nama <span style="color:#9E2B25;">*</span></label>
                     <input type="text" name="name" id="dev-name-input" required value="{{ old('name') }}" placeholder="cth: miHoYo"
@@ -94,7 +83,7 @@
             </div>
 
             <p style="margin:12px 0 0; font-size:12px; color:#757575;">
-                JPG, PNG, WebP — Maks 5 MB · Developer otomatis tampil di navigasi & katalog
+                Developer otomatis tampil di navigasi & katalog
             </p>
         </form>
     </div>
@@ -127,7 +116,6 @@
                     <thead>
                         <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB;">
                             <th style="padding:12px 16px; width:40px;"></th>
-                            <th style="padding:12px 16px; width:50px;"></th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:26%;">Nama</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:22%;">Slug</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:160px;">Logo</th>
@@ -141,37 +129,12 @@
                                     <input type="checkbox" class="dev-checkbox" data-id="{{ $developer->id }}" style="accent-color:#26222f; width:16px; height:16px;">
                                 </td>
                                 <td style="padding:12px 16px;">
-                                    <div style="width:36px; height:36px; border-radius:8px; overflow:hidden; border:1px solid #ddd; background:#F9FAFB; display:flex; align-items:center; justify-content:center;">
-                                        @if ($developer->logo_path)
-                                            <img src="{{ \Illuminate\Support\Facades\Storage::url($developer->logo_path) }}" alt="" style="width:100%; height:100%; object-fit:cover;">
-                                        @else
-                                            <i class="bi bi-code-slash" style="color:#757575;"></i>
-                                        @endif
-                                    </div>
-                                </td>
-                                <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $developer->name }}" data-field="name" data-orig="{{ $developer->name }}"
                                            style="width:100%; max-width:320px; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $developer->slug }}" data-field="slug" data-orig="{{ $developer->slug }}"
                                            style="width:100%; max-width:240px; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
-                                </td>
-                                <td style="padding:12px 16px;">
-                                    <div style="display:flex; align-items:center; gap:8px;">
-                                        <div class="dev-row-preview" style="width:28px; height:28px; border-radius:6px; overflow:hidden; border:1px solid #ddd; background:#F9FAFB; display:flex; align-items:center; justify-content:center;">
-                                            @if ($developer->logo_path)
-                                                <img src="{{ \Illuminate\Support\Facades\Storage::url($developer->logo_path) }}" alt="" style="width:100%; height:100%; object-fit:cover;">
-                                            @else
-                                                <i class="bi bi-image" style="color:#757575; font-size:12px;"></i>
-                                            @endif
-                                        </div>
-                                        <label style="display:inline-flex; align-items:center; gap:4px; border:1px solid #ddd; background:#fff; padding:4px 8px; border-radius:6px; font-size:11px; color:#757575; cursor:pointer;">
-                                            <i class="bi bi-cloud-arrow-up"></i>
-                                            <span class="dev-row-file-label">Ganti</span>
-                                            <input type="file" data-field="logo" accept=".jpg,.jpeg,.png,.webp" class="dev-row-file-input" style="display:none;">
-                                        </label>
-                                    </div>
                                 </td>
                                 <td style="padding:12px 16px; text-align:center;">
                                     <label class="dev-toggle">
@@ -241,20 +204,6 @@
         });
     }
 
-    // Preview logo form tambah
-    window.previewDevAdd = function (input) {
-        var preview = document.getElementById('dev-add-preview');
-        var label = input.closest('label').querySelector('.dev-add-file-label');
-        if (input.files && input.files[0]) {
-            var reader = new FileReader();
-            reader.onload = function (e) { preview.innerHTML = '<img src="' + e.target.result + '" style="width:100%;height:100%;object-fit:cover;">'; };
-            reader.readAsDataURL(input.files[0]);
-        } else {
-            preview.innerHTML = '<i class="bi bi-code-slash" style="color:#757575;"></i>';
-            if (label) label.textContent = 'Logo';
-        }
-    };
-
     // Auto-slug per row
     document.querySelectorAll('[data-dev-row]').forEach(function (row) {
         var nameEl = row.querySelector('[data-field="name"]');
@@ -264,45 +213,6 @@
                 slugEl.value = this.value.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
             });
         }
-    });
-
-    // Instant upload logo
-    document.querySelectorAll('.dev-row-file-input').forEach(function (input) {
-        input.addEventListener('change', function () {
-            var row = this.closest('[data-dev-row]');
-            if (!row) return;
-            var preview = row.querySelector('.dev-row-preview');
-            var label = row.querySelector('.dev-row-file-label');
-            var checkbox = row.querySelector('.dev-checkbox');
-            var id = checkbox ? checkbox.dataset.id : null;
-            var file = this.files[0];
-            if (!file || !id) return;
-
-            var reader = new FileReader();
-            reader.onload = function (e) {
-                preview.innerHTML = '<img src="' + e.target.result + '" style="width:100%;height:100%;object-fit:cover;">';
-            };
-            reader.readAsDataURL(file);
-
-            var fd = new FormData();
-            fd.append('_method', 'PUT');
-            fd.append('_token', config.csrf);
-            fd.append('name', row.querySelector('[data-field="name"]').value || 'temp');
-            fd.append('is_active', row.querySelector('[data-field="is_active"]').checked ? '1' : '0');
-            fd.append('logo', file);
-
-            fetch(config.baseUrl + '/' + id, {
-                method: 'POST', body: fd,
-                headers: { 'X-CSRF-TOKEN': config.csrf, 'Accept': 'application/json' }
-            })
-            .then(function (r) {
-                if (r.ok && label) label.textContent = '✓ Logo';
-                else if (label) label.textContent = '✗ Gagal';
-            })
-            .catch(function () {
-                if (label) label.textContent = '✗ Gagal';
-            });
-        });
     });
 
     // Modal
@@ -387,7 +297,6 @@
             rows.forEach(function (row) {
                 var fields = {}; var changed = false;
                 row.querySelectorAll('[data-field]').forEach(function (el) {
-                    if (el.type === 'file') { if (el.files && el.files.length) changed = true; return; }
                     var val = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value;
                     if (val !== el.getAttribute('data-orig')) changed = true;
                     fields[el.getAttribute('data-field')] = val;
@@ -414,9 +323,6 @@
                 form.append('slug', item.fields.slug || '');
                 form.append('is_active', item.fields.is_active);
 
-                var logoInput = item.row.querySelector('input[data-field="logo"]');
-                if (logoInput && logoInput.files && logoInput.files.length) form.append('logo', logoInput.files[0]);
-
                 fetch(config.baseUrl + '/' + item.id, {
                     method: 'POST', body: form, headers: { 'X-CSRF-TOKEN': config.csrf }
                 })
@@ -424,7 +330,6 @@
                     if (r.ok) {
                         success++;
                         item.row.querySelectorAll('[data-field]').forEach(function (el) {
-                            if (el.type === 'file') { el.value = ''; return; }
                             el.setAttribute('data-orig', el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value);
                         });
                     } else {
