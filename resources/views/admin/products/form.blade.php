@@ -90,10 +90,9 @@
                             </div>
                         </div>
 
-                        {{-- Kategori & Toko + Tag (perintah pemilik 29 Nov: gabung ke Informasi Produk) --}}
+                        {{-- Kategori & Toko + Tag (perintah pemilik 29 Nov: gabung ke Informasi Produk, tanpa subjudul) --}}
                         <div style="margin-top:16px; padding-top:16px; border-top:1px solid #F9FAFB; display:grid; grid-template-columns:1fr 1fr; gap:16px;">
                             <div>
-                                <h3 style="margin:0 0 10px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#757575;">Kategori &amp; Toko</h3>
                                 <div style="display:flex; flex-direction:column; gap:10px;">
                                     <div>
                                         <label for="field-merch-category" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Kategori</label>
@@ -125,7 +124,6 @@
                                 </div>
                             </div>
                             <div>
-                                <h3 style="margin:0 0 10px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#757575;">Tag Produk</h3>
                                 <div style="max-height:160px; overflow-y:auto; border:1px solid #F0F0F0; border-radius:8px; padding:6px 12px;">
                                     @forelse ($tags as $tag)
                                         <label style="display:flex; align-items:center; gap:8px; margin:6px 0; font-size:13px; cursor:pointer;">
