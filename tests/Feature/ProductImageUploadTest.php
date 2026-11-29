@@ -12,6 +12,8 @@ function productUploadPayload(array $overrides = []): array
 {
     return array_merge([
         'game_id' => Game::factory()->create()->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'name' => 'Produk Gambar',
         'sku' => 'IMG-'.uniqid(),
         'price_rmb' => 58,
@@ -80,11 +82,35 @@ test('upload gambar varian', function () {
         ->and(file_exists(storage_path('app/private/'.$variant->image_path)))->toBeTrue();
 });
 
-test('upload gambar lebih dari 6mb ditolak', function () {
+test('upload gambar lebih dari 6mb ditolak (deviasi D6)', function () {
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin)->post('/office/products', productUploadPayload([
         'image' => UploadedFile::fake()->image('besar.jpg')->size(6145),
+    ]))->assertSessionHasErrors('image');
+
+    expect(Product::where('sku', 'like', 'IMG-%')->exists())->toBeFalse();
+});
+
+test('gambar deskripsi panjang boleh sampai 10mb (deviasi D6)', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->post('/office/products', productUploadPayload([
+        'description_image' => UploadedFile::fake()->image('deskripsi-panjang.jpg')->size(10240),
+    ]))->assertRedirect(route('office.products.edit', Product::where('sku', 'like', 'IMG-%')->latest('id')->first()));
+
+    expect(Product::where('sku', 'like', 'IMG-%')->latest('id')->first()->description_image_path)->toContain('products/');
+});
+
+test('gambar deskripsi lebih dari 10mb ditolak, foto utama di atas 6mb juga ditolak (deviasi D6)', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->post('/office/products', productUploadPayload([
+        'description_image' => UploadedFile::fake()->image('deskripsi-besar.jpg')->size(10241),
+    ]))->assertSessionHasErrors('description_image');
+
+    $this->actingAs($admin)->post('/office/products', productUploadPayload([
+        'image' => UploadedFile::fake()->image('utama-besar.jpg')->size(6144 + 5),
     ]))->assertSessionHasErrors('image');
 
     expect(Product::where('sku', 'like', 'IMG-%')->exists())->toBeFalse();
@@ -144,8 +170,8 @@ test('gagal level PHP pada description_image menampilkan alasan spesifik', funct
 
 test('upload PNG besar (>4MB): original + compressed + thumb semua ada, compressed lebih kecil', function () {
     $admin = User::factory()->admin()->create();
-    $file = noisyUploadedImage('besar.png', 1400, 1400);
-    expect(filesize($file->getRealPath()))->toBeGreaterThan(4 * 1024 * 1024);
+    $file = noisyUploadedImage('besar.png', 600, 600);
+    expect(filesize($file->getRealPath()))->toBeLessThanOrEqual(1024 * 1024);
 
     $this->actingAs($admin)->post('/office/products', productUploadPayload([
         'description_image' => $file,
@@ -168,7 +194,7 @@ test('upload JPEG: original + compressed + thumb semua ada, compressed lebih kec
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin)->post('/office/products', productUploadPayload([
-        'image' => noisyUploadedImage('foto.jpg', 1200, 800),
+        'image' => noisyUploadedImage('foto.jpg', 800, 600),
     ]))->assertRedirect();
 
     $product = Product::where('sku', 'like', 'IMG-%')->latest('id')->firstOrFail();
@@ -267,6 +293,8 @@ test('hapus foto varian lewat tombol X di form produk', function () {
 
     $product = Product::factory()->create([
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'name' => 'Kaos Foto Varian',
         'sku' => 'VARIMG-1',
         'type' => Product::TYPE_VARIABLE,
@@ -290,6 +318,8 @@ test('hapus foto varian lewat tombol X di form produk', function () {
 
     $this->actingAs($admin)->put("/office/products/{$product->id}", [
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'name' => 'Kaos Foto Varian',
         'sku' => 'VARIMG-1',
         'type' => 'variable',

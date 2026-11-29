@@ -479,10 +479,11 @@ test('inject order mencatat refund qty per item lewat modul refund', function ()
     $item = $order->items()->firstOrFail();
     $refund = \App\Models\Refund::where('order_id', $order->id)->firstOrFail();
 
-    // Qty 3, 1 direfund → subtotal & total ikut turun ke 2 x 100.000.
+    // Qty 3, 1 direfund → refunded_qty bertambah; total order BEKU (refund tercatat
+    // di tabel refund, aturan baru 28 Nov — subtotal/total tidak dimutasi).
     expect($item->refunded_qty)->toBe(1)
-        ->and((float) $order->subtotal)->toBe(200000.0)
-        ->and((float) $order->total)->toBe(200000.0)
+        ->and((float) $order->subtotal)->toBe(300000.0)
+        ->and((float) $order->total)->toBe(300000.0)
         ->and($refund->status)->toBe(\App\Models\Refund::STATUS_COMPLETED)
         ->and($refund->type)->toBe(\App\Models\Refund::TYPE_PARTIAL)
         ->and((float) $refund->amount)->toBe(100000.0);

@@ -24,10 +24,11 @@ class ImageWatermarkService
         $target = str_replace('\\', '/', $relativeTarget);
         $target = preg_replace('/\.[^.]+$/', '.webp', $target);
 
-        $manager = ImageManager::gd();
+        // Intervention v4: konstraktor dengan nama driver (static ::gd() sudah tidak ada).
+        $manager = new ImageManager('gd');
         // Lebar maks 2000px saja — gambar "panjang" (deskripsi) tetap tinggi,
         // tidak di-runtuhkan oleh batas tinggi.
-        $image = $manager->read($sourcePath)->scaleDown(width: self::MAX_DIMENSION);
+        $image = $manager->decode($sourcePath)->scaleDown(width: self::MAX_DIMENSION);
 
         // Master privat (originals/) — resize + WebP, tanpa watermark.
         $originalDir = storage_path('app/private/originals/'.dirname($target));

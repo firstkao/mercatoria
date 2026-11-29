@@ -25,7 +25,7 @@ test('button merender 4 variant, disabled, dan type submit', function () {
     foreach ($variants as $variant => $class) {
         $html = (string) $this->blade('<x-button variant="'.$variant.'">Simpan</x-button>');
 
-        expect($html)->toContain('rounded-md')
+        expect($html)->toContain('rounded-lg')
             ->and($html)->toContain($class)
             ->and($html)->toContain('Simpan');
     }
@@ -39,46 +39,6 @@ test('button merender 4 variant, disabled, dan type submit', function () {
 
     $submit = firstElement((string) $this->blade('<x-button type="submit">Bayar</x-button>'), 'button');
     expect($submit->getAttribute('type'))->toBe('submit');
-});
-
-test('card merender header, body, footer sesuai slot dan padding', function () {
-    // Format natural multi-baris. Teks tidak boleh menempel tepat setelah tag
-    // penutup slot (bug framework #61992), dan format ini memenuhinya.
-    $html = (string) $this->blade(
-        "<x-card padding=\"lg\">\n<x-slot name=\"header\">Judul Kartu</x-slot>\nIsi Kartu\n<x-slot name=\"footer\">Kaki Kartu</x-slot>\n</x-card>"
-    );
-
-    expect($html)->toContain('Judul Kartu')
-        ->and($html)->toContain('Isi Kartu')
-        ->and($html)->toContain('Kaki Kartu')
-        ->and($html)->toContain('p-8')
-        ->and($html)->toContain('border-rule')
-        ->and($html)->not->toContain('@endslot')
-        ->and(strpos($html, 'Judul Kartu'))->toBeLessThan(strpos($html, 'Isi Kartu'));
-
-    $plain = (string) $this->blade('<x-card>Hanya Isi</x-card>');
-
-    expect($plain)->toContain('Hanya Isi')
-        ->and($plain)->toContain('p-5')
-        ->and($plain)->not->toContain('border-b')
-        ->and($plain)->not->toContain('border-t');
-});
-
-test('card mendukung header dan footer lewat atribut', function () {
-    $html = (string) $this->blade('<x-card header="Kepala Atribut" footer="Kaki Atribut">Isi Atribut</x-card>');
-
-    expect($html)->toContain('Kepala Atribut')
-        ->and($html)->toContain('Isi Atribut')
-        ->and($html)->toContain('Kaki Atribut')
-        ->and($html)->not->toContain('@endslot');
-
-    // Slot menang atas atribut saat dua-duanya diisi.
-    $both = (string) $this->blade(
-        "<x-card header=\"Dari Atribut\">\nIsi Keduanya\n<x-slot name=\"header\">Dari Slot</x-slot>\n</x-card>"
-    );
-
-    expect($both)->toContain('Dari Slot')
-        ->and($both)->not->toContain('Dari Atribut');
 });
 
 test('input merender label, hint, error, dan membaca $errors otomatis', function () {
@@ -108,27 +68,23 @@ test('input merender label, hint, error, dan membaca $errors otomatis', function
         ->and($fromBag)->toContain('border-danger');
 });
 
-test('alert merender 4 variant dan tombol tutup saat dismissible', function () {
-    $variants = [
-        'error' => 'bg-red-50',
-        'warning' => 'bg-amber-50',
-        'info' => 'bg-sky-50',
-        'success' => 'bg-emerald-50',
-    ];
-
-    foreach ($variants as $variant => $class) {
-        $html = (string) $this->blade('<x-alert variant="'.$variant.'">Pesan '.$variant.'</x-alert>');
-
-        expect($html)->toContain($class)
-            ->and($html)->toContain('Pesan '.$variant)
-            ->and($html)->toContain('role="alert"');
+test('tidak ada teks menempel langsung setelah </x-slot> (bug Blade 13 #61992)', function () {
+    // Bug framework laravel/framework#61992 (ditutup tanpa di-merge): teks
+    // non-whitespace tepat setelah tag penutup slot membuat `@endslot` bocor
+    // ke output dan slot jadi kosong. Guard ini gagal bila pola itu muncul
+    // lagi — tulis selalu multi-baris (newline setelah `</x-slot...>`).
+    $bad = [];
+    foreach (glob(resource_path('views').'/**/*.blade.php', GLOB_BRACE | GLOB_NOSORT) as $file) {
+        $path = str_replace(chr(92), '/', $file);
+        if (! str_contains($path, '/views/')) {
+            continue;
+        }
+        // Buang komentar Blade dulu — dokumentasi pola bug tidak dihitung.
+        $source = preg_replace('/\{\{--[\s\S]*?--\}\}/', '', (string) file_get_contents($file));
+        if (preg_match('/<\/x-slot[^>]*>\S/', $source)) {
+            $bad[] = $path;
+        }
     }
 
-    $plain = (string) $this->blade('<x-alert>Tanpa tombol</x-alert>');
-    expect($plain)->toContain('Tanpa tombol')
-        ->and($plain)->not->toContain('aria-label="Tutup"');
-
-    $dismissible = (string) $this->blade('<x-alert dismissible>Bisa ditutup</x-alert>');
-    expect($dismissible)->toContain('Bisa ditutup')
-        ->and($dismissible)->toContain('aria-label="Tutup"');
+    expect($bad)->toBe([]);
 });

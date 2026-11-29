@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\InvalidOrderTransitionException;
 use App\Models\OrderStatusLog;
 use App\Models\Payment;
 use App\Models\User;
@@ -24,6 +25,7 @@ test('transisi valid berantai sampai selesai', function () {
         'sampai_wh_indonesia',
         'menunggu_pelunasan_pengambilan',
         'sedang_dikemas',
+        'sedang_dikirim',
         'selesai',
     ];
 
@@ -62,7 +64,7 @@ test('setiap transisi menulis order status log', function () {
         ->and($log->changed_by)->toBe('user');
 });
 
-test('admin menolak bukti â†’ kembali menunggu pembayaran dan deadline direset', function () {
+test('admin menolak bukti → kembali menunggu pembayaran dan deadline direset', function () {
     $admin = User::factory()->admin()->create();
     [$user, $order] = placeTestOrder();
 
@@ -87,7 +89,7 @@ test('admin menolak bukti â†’ kembali menunggu pembayaran dan deadline dire
         ->and($order->payment_deadline_at->greaterThan($oldDeadline))->toBeTrue();
 });
 
-test('admin verifikasi bukti â†’ pembayaran diterima', function () {
+test('admin verifikasi bukti → pembayaran diterima', function () {
     $admin = User::factory()->admin()->create();
     [$user, $order] = placeTestOrder();
 
@@ -129,4 +131,48 @@ test('refund ke dana dikembalikan hanya dari status yang sah', function () {
     statusService()->changeStatus($order, 'dana_dikembalikan', 'admin');
 
     expect($order->fresh()->status)->toBe('dana_dikembalikan');
+});
+
+test('K1: admin bisa langsung set Selesai dari Menunggu Pelunasan tanpa lewat Sedang Dikemas', function () {
+    [$user, $order] = placeTestOrder();
+
+    foreach (['ditahan', 'pembayaran_diterima', 'sedang_diproses', 'sampai_wh_china', 'dikirim_ke_indonesia', 'bea_cukai', 'sampai_wh_indonesia', 'menunggu_pelunasan_pengambilan'] as $s) {
+        statusService()->changeStatus($order, $s, 'admin');
+    }
+
+    // Jalur pendek: pelunasan → selesai (K1, disetujui pemilik 27 Nov 2026).
+    statusService()->changeStatus($order, 'selesai', 'admin');
+
+    expect($order->fresh()->status)->toBe('selesai');
+});
+
+test('jalur pengiriman baru: Sedang Dikemas → Sedang Dikirim → Selesai', function () {
+    [$user, $order] = placeTestOrder();
+
+    foreach (['ditahan', 'pembayaran_diterima', 'sedang_diproses', 'sampai_wh_china', 'dikirim_ke_indonesia', 'bea_cukai', 'sampai_wh_indonesia', 'menunggu_pelunasan_pengambilan', 'sedang_dikemas'] as $s) {
+        statusService()->changeStatus($order, $s, 'admin');
+    }
+
+    // Diserahkan ke kurir, lalu selesai.
+    statusService()->changeStatus($order, 'sedang_dikirim', 'admin');
+    expect($order->fresh()->status)->toBe('sedang_dikirim')
+        ->and(order_status_label('sedang_dikirim'))->toBe('Sedang Dikirim');
+
+    statusService()->changeStatus($order, 'selesai', 'admin');
+    expect($order->fresh()->status)->toBe('selesai');
+});
+
+test('Sedang Dikemas tidak boleh langsung Selesai — wajib lewat Sedang Dikirim (keputusan pemilik 27 Nov)', function () {
+    [$user, $order] = placeTestOrder();
+
+    foreach (['ditahan', 'pembayaran_diterima', 'sedang_diproses', 'sampai_wh_china', 'dikirim_ke_indonesia', 'bea_cukai', 'sampai_wh_indonesia', 'menunggu_pelunasan_pengambilan', 'sedang_dikemas'] as $s) {
+        statusService()->changeStatus($order, $s, 'admin');
+    }
+
+    expect(fn () => statusService()->changeStatus($order, 'selesai', 'admin'))
+        ->toThrow(InvalidOrderTransitionException::class);
+
+    // Satu-satunya jalan: lewat Sedang Dikirim.
+    statusService()->changeStatus($order, 'sedang_dikirim', 'admin');
+    expect($order->fresh()->status)->toBe('sedang_dikirim');
 });

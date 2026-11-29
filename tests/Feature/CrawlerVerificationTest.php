@@ -84,6 +84,31 @@ test('Googlebot palsu tetap kena ban IP', function () {
         ->assertRedirect('/');
 });
 
+test('Googlebot palsu tanpa ban tetap masuk dinding login (guest barrier)', function () {
+    // P0 #5: UA `Googlebot` palsu tidak boleh membaca katalog anonim —
+    // PTR tidak berakhiran domain resmi Google = gagal verifikasi.
+    $this->app->instance(HostResolver::class, fakeHosts([
+        '198.51.100.7' => ['host.evil.test'],
+        'host.evil.test' => ['198.51.100.7'],
+    ]));
+
+    $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.7'])
+        ->withHeaders(['User-Agent' => 'Mozilla/5.0 (compatible; Googlebot/2.1)'])
+        ->get(route('catalog.all'))
+        ->assertRedirect(route('login'));
+});
+
+test('bot AI dan sosial tetap boleh membaca katalog lewat UA', function () {
+    // Desain CrawlerVerifier: AI/sosial tidak diverifikasi DNS, tetapi tetap
+    // diizinkan membaca katalog — tanpa pengecualian ban IP.
+    foreach (['GPTBot/1.0', 'facebookexternalhit/1.1'] as $agent) {
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.7'])
+            ->withHeaders(['User-Agent' => $agent])
+            ->get(route('catalog.all'))
+            ->assertOk();
+    }
+});
+
 test('admin tidak terkunci oleh ban IP', function () {
     banIp('203.0.113.9');
     $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);

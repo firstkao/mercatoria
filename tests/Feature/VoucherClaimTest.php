@@ -69,6 +69,32 @@ test('double claim ditolak — hanya satu user_voucher', function () {
     expect(UserVoucher::where('user_id', $user->id)->where('voucher_id', $voucher->id)->count())->toBe(1);
 });
 
+test('voucher yang belum dipakai bisa dicabut admin — user kehilangan akses', function () {
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->create();
+    $voucher = Voucher::factory()->create();
+    $uv = UserVoucher::factory()->create(['user_id' => $user->id, 'voucher_id' => $voucher->id, 'status' => 'active', 'order_id' => null]);
+
+    $this->actingAs($admin)->delete("/office/user-vouchers/{$uv->id}")
+        ->assertRedirect()
+        ->assertSessionHas('status');
+
+    expect(UserVoucher::where('id', $uv->id)->exists())->toBeFalse();
+});
+
+test('voucher yang sudah dipakai di order tidak bisa dicabut — baris tetap ada untuk refund', function () {
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->create();
+    $voucher = Voucher::factory()->create();
+    $uv = UserVoucher::factory()->create(['user_id' => $user->id, 'voucher_id' => $voucher->id, 'status' => 'used_at_checkout', 'order_id' => Order::factory()->create(['user_id' => $user->id])->id]);
+
+    $this->actingAs($admin)->delete("/office/user-vouchers/{$uv->id}")
+        ->assertRedirect()
+        ->assertSessionHas('error');
+
+    expect(UserVoucher::where('id', $uv->id)->exists())->toBeTrue();
+});
+
 test('voucher private dan nonaktif tidak bisa diklaim dan tidak muncul', function () {
     $user = User::factory()->create();
     $private = Voucher::factory()->create(['code' => 'PRIV-1', 'is_public' => false, 'is_active' => true]);

@@ -49,7 +49,7 @@ test('perjalanan penuh — lock, kredit koin, tier, selesai', function () {
 
     // 3) Sampai Selesai → referrer 3.000 + pembeli 1% (dari orders.total 417.250) + tier terhitung
     $statuses = app(OrderStatusService::class);
-    foreach (['sedang_diproses', 'sampai_wh_china', 'dikirim_ke_indonesia', 'bea_cukai', 'sampai_wh_indonesia', 'menunggu_pelunasan_pengambilan', 'sedang_dikemas', 'selesai'] as $s) {
+    foreach (['sedang_diproses', 'sampai_wh_china', 'dikirim_ke_indonesia', 'bea_cukai', 'sampai_wh_indonesia', 'menunggu_pelunasan_pengambilan', 'sedang_dikemas', 'sedang_dikirim', 'selesai'] as $s) {
         $statuses->changeStatus($order, $s, 'admin');
     }
 

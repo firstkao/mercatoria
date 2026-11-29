@@ -58,6 +58,10 @@ test('order lama format MER-XXXX-NNNN tetap valid dan invoice-nya jalan', functi
     expect(generate_order_number())->toBe('MER-0001');
 });
 
+// Test ini hanya berjalan bila suite tersambung MySQL (skip otomatis di SQLite:
+// lockForUpdate no-op). Jalankan dengan database TEST terpisah — RefreshDatabase
+// menjalankan migrate:fresh (DROP semua tabel), jadi JANGAN mengarahkan suite ke DB dev:
+//   DB_CONNECTION=mysql DB_DATABASE=mercatoria_test php vendor/bin/pest tests/Feature/OrderNumberTest.php
 test('counter memakai row lock sehingga koneksi lain menunggu (MySQL)', function () {
     if (DB::connection()->getDriverName() !== 'mysql') {
         $this->markTestSkipped('Butuh MySQL: lockForUpdate no-op di SQLite.');

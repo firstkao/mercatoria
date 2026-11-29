@@ -52,13 +52,11 @@ test('reject bukti pada order yang sudah pembayaran_gagal tidak mengirim email',
 
     expect($payment->fresh()->status)->toBe(Payment::STATUS_REJECTED);
 
-    Notification::assertNothingSent();
+    // Order-created saat placeTestOrder sah terkirim; yang tidak boleh adalah email reject.
+    Notification::assertNotSentTo($user, PaymentRejectedNotification::class);
 });
 
 test('kill-switch pause_customer_emails menghentikan email expire', function () {
-    [$user, $order] = placeTestOrder();
-    $order->update(['payment_deadline_at' => now()->subHour()]);
-
     Setting::updateOrCreate(
         ['key' => 'pause_customer_emails'],
         ['value' => '1', 'type' => 'bool', 'group' => 'email', 'description' => 'test']
@@ -66,11 +64,16 @@ test('kill-switch pause_customer_emails menghentikan email expire', function () 
 
     Cache::forget('app_settings_all');
 
+    [$user, $order] = placeTestOrder();
+    $order->update(['payment_deadline_at' => now()->subHour()]);
+
     $this->artisan('orders:expire-unpaid')->assertSuccessful();
 
     $suppressed = EmailLog::where('status', 'suppressed_maintenance')->get();
 
-    expect($suppressed)->toHaveCount(1)
+    // 2 = email order_created (checkout) + email order_status_changed (expire) —
+    // keduanya kini lewat listener kill-switch, bukan gate manual.
+    expect($suppressed)->toHaveCount(2)
         ->and($suppressed->first()->recipient_email)->toBe($user->email)
         ->and(EmailLog::where('status', 'sent')->exists())->toBeFalse();
 });

@@ -41,7 +41,7 @@ test('file bukti transfer tetap untuk order aktif', function () {
     [$user, $order] = placeTestOrder();
     $path = proofFileFixture($order, 'bukti-aktif.jpg');
 
-    // Order tetap Menunggu Pembayaran (aktif) â€” file tidak boleh tersentuh.
+    // Order tetap Menunggu Pembayaran (aktif) — file tidak boleh tersentuh.
     $this->artisan('payments:purge-proofs')->assertSuccessful();
 
     expect($order->fresh()->status)->toBe('menunggu_pembayaran')

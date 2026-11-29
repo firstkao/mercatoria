@@ -12,7 +12,7 @@ use App\Services\SplitBox\SplitBoxService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 
-test('titik a â€” lock gagal: order batal slot_sold, koin dan voucher dikembalikan', function () {
+test('titik a — lock gagal: order batal slot_sold, koin dan voucher dikembalikan', function () {
     $fx = splitBoxFixture();
     $user = $fx['user'];
     Coin::factory()->create(['user_id' => $user->id, 'balance' => 12750]);
@@ -30,7 +30,7 @@ test('titik a â€” lock gagal: order batal slot_sold, koin dan voucher dikem
     [, $otherOrder] = placeSplitBoxOrder($otherUser, $fx['product'], [$fx['hot'], $fx['normalA']]);
     app(SplitBoxService::class)->lockSlotsForOrder($otherOrder);
 
-    // Upload oleh pemilik order pertama â†’ lock gagal â†’ slot_sold
+    // Upload oleh pemilik order pertama → lock gagal → slot_sold
     $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
@@ -43,7 +43,7 @@ test('titik a â€” lock gagal: order batal slot_sold, koin dan voucher dikem
         ->and(Coin::where('user_id', $user->id)->value('balance'))->toBe(12750);
 });
 
-test('titik b â€” stok habis: order lain menunggu pembayaran ikut batal slot_sold', function () {
+test('titik b — stok habis: order lain menunggu pembayaran ikut batal slot_sold', function () {
     $fx = splitBoxFixture();
 
     // Order A (akan lock) & Order B (menunggu pembayaran, memuat slot sama)
@@ -57,7 +57,7 @@ test('titik b â€” stok habis: order lain menunggu pembayaran ikut batal slo
         'coin_amount' => 12750,
     ]);
 
-    // A upload â†’ lock sukses â†’ stok habis â†’ B batal otomatis
+    // A upload → lock sukses → stok habis → B batal otomatis
     $this->actingAs($userA)->post("/orders/{$orderA->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti-a.jpg'),
     ]);

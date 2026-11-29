@@ -287,6 +287,7 @@ function advanceToSelesai(Order $order): void
         'sampai_wh_indonesia',
         'menunggu_pelunasan_pengambilan',
         'sedang_dikemas',
+        'sedang_dikirim',
         'selesai',
     ] as $status) {
         $statuses->changeStatus($order, $status, 'admin');

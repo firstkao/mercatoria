@@ -14,6 +14,8 @@ function variableProductPayload(int $gameId, int $storeId): array
 {
     return [
         'game_id' => $gameId,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'store_id' => $storeId,
         'name' => 'Kaos Variable',
         'sku' => 'VAR-'.uniqid(),
@@ -37,6 +39,7 @@ test('produk single: create via admin, add to cart, checkout lancar', function (
 
     $this->actingAs($admin)->post('/office/products', [
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
         'store_id' => $store->id,
         'name' => 'Kaos Single',
         'sku' => 'SINGLE-'.uniqid(),
@@ -94,6 +97,7 @@ test('produk variable: create, generate variations, harga per varian, checkout',
     // Isi harga & berat per varian (harga beda) → terbitkan.
     $this->actingAs($admin)->put("/office/products/{$product->id}", [
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
         'store_id' => $store->id,
         'name' => 'Kaos Variable',
         'sku' => $product->sku,
@@ -153,17 +157,23 @@ test('SKU wajib (single & variable) dan variable abaikan harga/berat General', f
     // SKU kosong → ditolak, single maupun variable.
     $this->actingAs($admin)->post('/office/products', [
         'game_id' => $game->id, 'name' => 'Tanpa SKU', 'type' => 'single',
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'price_rmb' => 50, 'weight_gram' => 100, 'availability' => 'tersedia',
     ])->assertSessionHasErrors('sku');
 
     $this->actingAs($admin)->post('/office/products', [
         'game_id' => $game->id, 'name' => 'Var Tanpa SKU', 'type' => 'variable',
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'availability' => 'tersedia',
     ])->assertSessionHasErrors('sku');
 
     // Variable: harga/berat yang dikirim di General diabaikan (produk 0/null).
     $this->actingAs($admin)->post('/office/products', [
         'game_id' => $game->id, 'name' => 'Var General', 'sku' => 'VG-'.uniqid(),
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'type' => 'variable', 'price_rmb' => 99, 'weight_gram' => 999,
         'availability' => 'tersedia',
     ])->assertRedirect();
@@ -180,6 +190,7 @@ test('produk variable tidak bisa diterbitkan bila berat varian kosong', function
 
     $product = Product::factory()->create([
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
         'store_id' => $store->id,
         'name' => 'Kaos Tanpa Berat',
         'sku' => 'VAR-'.uniqid(),
@@ -196,6 +207,7 @@ test('produk variable tidak bisa diterbitkan bila berat varian kosong', function
 
     $payload = [
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
         'store_id' => $store->id,
         'name' => 'Kaos Tanpa Berat',
         'sku' => $product->sku,
@@ -232,6 +244,8 @@ test('bulk publikasikan menolak produk variable yang berat variannya kosong', fu
 
     $product = Product::factory()->create([
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'name' => 'Kaos Bulk Berat',
         'type' => Product::TYPE_VARIABLE,
         'price_rmb' => 0,
@@ -266,6 +280,8 @@ test('generate varian 4 x 2 menghasilkan 8 kombinasi', function () {
 
     $this->actingAs($admin)->post('/office/products', [
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'name' => 'Badge Series',
         'sku' => 'VAR8-'.uniqid(),
         'type' => 'variable',
@@ -334,6 +350,7 @@ test('menambah atribut lalu generate menghapus varian yang sudah basi', function
 
     $this->actingAs($admin)->put("/office/products/{$product->id}", [
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
         'store_id' => $store->id,
         'name' => 'Kaos Variable',
         'sku' => $product->sku,
@@ -368,6 +385,7 @@ test('sku varian bisa diisi dari form, kosong jatuh ke sku induk', function () {
 
     $this->actingAs($admin)->put("/office/products/{$product->id}", [
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
         'store_id' => $store->id,
         'name' => 'Kaos Variable',
         'sku' => $product->sku,
@@ -403,6 +421,7 @@ test('sku varian duplikat ditolak', function () {
 
     $this->actingAs($admin)->put("/office/products/{$product->id}", [
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
         'store_id' => $store->id,
         'name' => 'Kaos Variable',
         'sku' => $product->sku,
@@ -434,6 +453,7 @@ test('hapus semua varian membuka jalan untuk mengubah atribut', function () {
 
     $payload = fn () => [
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
         'store_id' => $store->id,
         'name' => 'Kaos Variable',
         'sku' => $product->sku,
@@ -505,6 +525,7 @@ test('produk variable membuang diskon induk dan menyimpan diskon per varian', fu
 
     $this->actingAs($admin)->put("/office/products/{$product->id}", [
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
         'store_id' => $store->id,
         'name' => 'Kaos Variable',
         'sku' => $product->sku,
@@ -549,6 +570,7 @@ test('diskon varian yang melebihi harga varian ditolak', function () {
 
     $this->actingAs($admin)->put("/office/products/{$product->id}", [
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
         'store_id' => $store->id,
         'name' => 'Kaos Variable',
         'sku' => $product->sku,
@@ -581,6 +603,7 @@ test('penerbitan ditolak bila ada varian tanpa harga', function () {
 
     $payload = fn (bool $lengkapi) => [
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
         'store_id' => $store->id,
         'name' => 'Kaos Variable',
         'sku' => $product->sku,
@@ -629,6 +652,7 @@ test('harga varian 0 ditolak walau masih draft', function () {
 
     $this->actingAs($admin)->put("/office/products/{$product->id}", [
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
         'store_id' => $store->id,
         'name' => 'Kaos Variable',
         'sku' => $product->sku,
@@ -647,6 +671,7 @@ test('harga varian 0 ditolak walau masih draft', function () {
     // Draft tanpa harga (kosong) tetap boleh disimpan.
     $this->actingAs($admin)->put("/office/products/{$product->id}", [
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
         'store_id' => $store->id,
         'name' => 'Kaos Variable',
         'sku' => $product->sku,

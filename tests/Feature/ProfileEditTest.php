@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 test('user dapat melihat dan mengubah profil', function () {
     $user = User::factory()->create(['name' => 'Nama Lama', 'kota' => 'Bandung']);
@@ -61,6 +62,19 @@ test('user dapat mengganti password', function () {
     $this->assertAuthenticatedAs($user);
 });
 
+test('ganti password menolak password baru yang sama dengan lama', function () {
+    $user = User::factory()->create(['password' => 'password123']);
+
+    $this->actingAs($user)->post('/profile/password', [
+        'current_password' => 'password123',
+        'password' => 'password123',
+        'password_confirmation' => 'password123',
+    ])->assertSessionHasErrors('password');
+
+    // Password tetap yang lama.
+    expect(Hash::check('password123', $user->fresh()->password))->toBeTrue();
+});
+
 test('ganti password menolak password lama salah', function () {
     $user = User::factory()->create(['password' => 'password123']);
 
@@ -69,6 +83,24 @@ test('ganti password menolak password lama salah', function () {
         'password' => 'password-baru-1',
         'password_confirmation' => 'password-baru-1',
     ])->assertSessionHasErrors('current_password');
+});
+
+test('ganti password memutakhirkan hash sesi perangkat ini (perangkat lain mati via auth.session)', function () {
+    $user = User::factory()->create(['password' => 'password123']);
+
+    $this->actingAs($user)->post('/profile/password', [
+        'current_password' => 'password123',
+        'password' => 'password-baru-1',
+        'password_confirmation' => 'password-baru-1',
+    ])->assertRedirect('/profile/edit');
+
+    // logoutOtherDevices meng-rehash password user; middleware auth.session membandingkan
+    // hash di sesi dengan password terkini. Sesi lain yang masih menyimpan hash lama
+    // dibuang. Nilai sesi yang diharapkan adalah format HMAC milik guard.
+    $hash = session('password_hash_web');
+
+    expect($hash)->not->toBeNull()
+        ->and($hash)->toBe(auth()->guard('web')->hashPasswordForCookie($user->fresh()->getAuthPassword()));
 });
 
 test('form lengkapi profil untuk tgl lahir kosong', function () {

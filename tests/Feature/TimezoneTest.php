@@ -33,7 +33,8 @@ test('invoice menampilkan tanggal dalam wib', function () {
 
     $html = view('frontend.order.invoice', ['order' => $order->load('items.snapshot')])->render();
 
-    expect($html)->toContain($order->created_at->format('d/m/Y H:i'));
+    // Desain invoice baru (28 Nov): "28 Nov 2026, 18:19 WIB" — tetap WIB eksplisit.
+    expect($html)->toContain($order->created_at->format('d M Y, H:i').' WIB');
 });
 
 test('log status order memakai waktu wib', function () {

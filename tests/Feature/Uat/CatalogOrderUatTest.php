@@ -14,6 +14,8 @@ function uatProductPayload(array $o = []): array
 {
     return array_merge([
         'game_id' => Game::factory()->create()->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'name' => 'Figure "Rem" & Ram',
         'sku' => 'UAT-001',
         'price_rmb' => 100,

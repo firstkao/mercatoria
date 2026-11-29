@@ -157,7 +157,8 @@ test('update produk Split Box menolak harga/berat varian yang tidak seragam', fu
     $product->variants()->first()->update(['price_rmb' => 99]);
 
     $this->actingAs($admin)->put(route('office.products.update', $product), [
-        'game_id' => $product->game_id, 'store_id' => $product->store_id, 'name' => $product->name,
+        'game_id' => $product->game_id, 'store_id' => $product->store_id ?? \App\Models\Store::factory()->create()->id, 'name' => $product->name,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
         'sku' => $product->sku, 'slug' => $product->slug, 'price_rmb' => 58, 'weight_gram' => 50,
         'type' => 'variable', 'availability' => 'tersedia', 'is_split_box' => 1,
     ])->assertSessionHasErrors('price_rmb');
@@ -182,7 +183,8 @@ test('produk Split Box otomatis punya SplitBox dan slot per varian', function ()
     $product = Product::factory()->create(['price_rmb' => 10, 'weight_gram' => 10, 'is_split_box' => false]);
 
     $this->actingAs($admin)->put(route('office.products.update', $product), [
-        'game_id' => $product->game_id, 'store_id' => $product->store_id, 'name' => $product->name,
+        'game_id' => $product->game_id, 'store_id' => $product->store_id ?? \App\Models\Store::factory()->create()->id, 'name' => $product->name,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
         'sku' => $product->sku, 'slug' => $product->slug, 'price_rmb' => 10, 'weight_gram' => 10,
         'type' => 'variable', 'availability' => 'tersedia', 'is_split_box' => 1,
     ])->assertSessionHasNoErrors();

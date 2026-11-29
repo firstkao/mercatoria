@@ -103,6 +103,7 @@ test('refund pada order Selesai tidak melempar transisi tidak sah', function () 
         OrderStatus::SampaiWhIndonesia,
         OrderStatus::MenungguPelunasanPengambilan,
         OrderStatus::SedangDikemas,
+        OrderStatus::SedangDikirim,
         OrderStatus::Selesai,
     ]);
 

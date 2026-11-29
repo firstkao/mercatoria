@@ -41,6 +41,9 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            // Durasi cookie "Ingatkan saya" (menit). Default Laravel ~5 tahun terlalu
+            // panjang — keputusan pemilik 29 Nov: 30 hari, selaras retensi sesi.
+            'remember' => 60 * 24 * 30,
         ],
     ],
 

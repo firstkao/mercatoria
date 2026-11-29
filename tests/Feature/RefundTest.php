@@ -237,7 +237,7 @@ test('partial refund TIDAK mengembalikan koin (PRD 9.3), full refund mengembalik
     expect(CoinTransaction::where('order_id', $fullOrder->id)->where('type', CoinTransaction::TYPE_REFUND_RETURNED)->exists())->toBeTrue();
 });
 
-test('refund per item menambah refunded_qty dan menghitung ulang total', function () {
+test('refund per item FP: uang = harga bersih tanpa share diskon, total order beku, partial tidak pindah status', function () {
     $admin = User::factory()->admin()->create();
     $user = User::factory()->create();
 
@@ -257,7 +257,10 @@ test('refund per item menambah refunded_qty dan menghitung ulang total', functio
 
     $item = $order->items()->firstOrFail();
     $unit = (float) $item->snapshot->final_price;
+    $oldSubtotal = (float) $order->subtotal;
     $oldTotal = (float) $order->total;
+    $orderFresh = $order->fresh();
+    $statusBefore = $orderFresh->status;
 
     $refund = app(RefundService::class)->refundItems($order, [$item->id => 1], 'Rusak 1 unit', $admin);
 
@@ -270,17 +273,18 @@ test('refund per item menambah refunded_qty dan menghitung ulang total', functio
         ->and((float) $refund->amount)->toBe($unit)
         ->and($refund->type)->toBe(Refund::TYPE_PARTIAL)
         ->and($refund->items()->count())->toBe(1)
-        ->and((float) $order->subtotal)->toBe($unit)
-        ->and((float) $order->total)->toBeLessThan($oldTotal)
-        ->and((float) $order->tagihan_web)->toBeLessThanOrEqual((float) $order->total);
+        ->and((float) $order->subtotal)->toBe($oldSubtotal)
+        ->and((float) $order->total)->toBe($oldTotal)
+        ->and((float) $order->tagihan_web)->toBe((float) $orderFresh->tagihan_web)
+        ->and($order->fresh()->status)->toBe($statusBefore);
 
-    // Refund sisa 1 unit → full refund, baris tetap ada.
+    // Refund sisa 1 unit → full refund, baris tetap ada, koin 1% kembali sebagai koin.
     $refund2 = app(RefundService::class)->refundItems($order->fresh(), [$item->id => 1], 'Sisa direfund', $admin);
 
     expect($item->fresh()->refunded_qty)->toBe(2)
         ->and($order->fresh()->items()->count())->toBe(1)
         ->and($refund2->type)->toBe(Refund::TYPE_FULL)
-        ->and((float) $order->fresh()->total)->toBe(0.0);
+        ->and((float) $order->fresh()->total)->toBe($oldTotal);
 });
 
 test('refund per item menolak qty melebihi sisa', function () {

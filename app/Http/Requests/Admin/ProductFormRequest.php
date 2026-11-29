@@ -91,13 +91,15 @@ class ProductFormRequest extends FormRequest
 
             return [
                 'game_id' => ['required', 'exists:games,id'],
-                'developer_id' => ['nullable', 'exists:developers,id'],
-                'store_id' => ['nullable', 'exists:stores,id'],
+                // Keputusan pemilik 29 Nov: developer & toko wajib (tidak lagi fallback default game).
+                'developer_id' => ['required', 'exists:developers,id'],
+                'store_id' => ['required', 'exists:stores,id'],
                 'merch_category_id' => ['nullable', 'exists:merch_categories,id'],
                 // Nama wajib hanya saat diterbitkan; draft boleh tanpa nama (seperti auto-draft WooCommerce).
                 'name' => ['nullable', Rule::requiredIf(fn () => $this->wantsPublished()), 'string', 'max:150'],
                 'sku' => ['required', 'string', 'max:64', $sku],
-                // Slug otomatis (dari nama) dibuat unik oleh controller; slug manual tetap dicek unik di sini.
+                // Slug: JS form selalu mengisi (auto dari nama); controller mengisi otomatis bila kosong
+                // (auto-draft WooCommerce). Unik dicek di sini untuk slug manual.
                 'slug' => $this->boolean('slug_auto') ? ['nullable', 'string', 'max:170'] : ['nullable', 'string', 'max:170', $slug],
                 // Produk variable: harga dinamis per varian (0 di induk). Single: harga jual wajib > 0.
                 'price_rmb' => $isVariable

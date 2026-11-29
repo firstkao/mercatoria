@@ -19,7 +19,7 @@ test('tutup kloter dan refund semua mengembalikan status order', function () {
     $fx = splitBoxFixture(stockPerSlot: 2);
     [$userA, $orderA] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']]);
 
-    // Upload â†’ lock slot (status Ditahan)
+    // Upload → lock slot (status Ditahan)
     $this->actingAs($userA)->post("/orders/{$orderA->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
@@ -54,4 +54,32 @@ test('komponen SplitBoxManager dapat dirender dan menutup kloter sebagai permint
         ->assertSet('statusMessage', fn ($message) => str_contains($message, 'Kloter ditutup'));
 
     expect($batch->fresh()->status)->not->toBe(SplitBoxBatch::STATUS_OPEN);
+});
+
+test('setClosesAt memperpanjang dan mengosongkan batas tutup kloter', function () {
+    $admin = User::factory()->admin()->create();
+    $fx = splitBoxFixture(stockPerSlot: 1);
+    $batch = SplitBoxBatch::where('split_box_id', $fx['splitBox']->id)->firstOrFail();
+
+    Livewire::actingAs($admin)
+        ->test(SplitBoxManager::class, ['product' => $fx['product']])
+        ->call('setClosesAt', $batch->id, now()->addDays(3)->format('Y-m-d\TH:i'))
+        ->assertSet('statusMessage', 'Batas tutup kloter diperbarui.');
+
+    expect($batch->fresh()->closes_at)->not->toBeNull();
+
+    Livewire::actingAs($admin)
+        ->test(SplitBoxManager::class, ['product' => $fx['product']])
+        ->call('setClosesAt', $batch->id, null);
+
+    expect($batch->fresh()->closes_at)->toBeNull();
+});
+
+test('form edit produk split box me-mount SplitBoxManager', function () {
+    $fx = splitBoxFixture(stockPerSlot: 1);
+
+    \Pest\Laravel\actingAs(\App\Models\User::factory()->admin()->create(['no_hp' => '628000000002', 'alamat' => 'Jl. Admin 2']))
+        ->get(route('office.products.edit', $fx['product']))
+        ->assertOk()
+        ->assertSee('Split Box — Slot &amp; Kloter', false);
 });

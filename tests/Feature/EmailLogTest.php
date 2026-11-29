@@ -17,7 +17,7 @@ test('email terkirim tercatat di email_logs', function () {
     $log = EmailLog::sole();
 
     expect($log->recipient_email)->toBe($user->email)
-        ->and($log->template_code)->toContain('AdminOtp')
+        ->and($log->template_code)->toBe('admin_otp')
         ->and($log->status)->toBe('sent')
         ->and($log->sent_at)->not->toBeNull();
 });
@@ -31,7 +31,7 @@ test('email on-demand ke cs@ juga tercatat', function () {
     $log = EmailLog::sole();
 
     expect($log->recipient_email)->toBe('cs@mercatoria.id')
-        ->and($log->template_code)->toContain('CartReminder')
+        ->and($log->template_code)->toBe('cart_reminder')
         ->and($log->status)->toBe('sent');
 });
 

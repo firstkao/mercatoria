@@ -9,7 +9,7 @@ test('menghapus satu karakter menghapus seluruh bundle', function () {
     $fx = splitBoxFixture();
     [$user, $order] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']]);
 
-    // Cart sudah terhapus saat placeOrder â€” buat bundle cart baru untuk uji hapus
+    // Cart sudah terhapus saat placeOrder — buat bundle cart baru untuk uji hapus
     $bundleId = (string) Str::uuid();
     $cartHot = Cart::create([
         'user_id' => $fx['user']->id,
@@ -31,7 +31,7 @@ test('menghapus satu karakter menghapus seluruh bundle', function () {
     expect(Cart::where('bundle_group_id', $bundleId)->count())->toBe(0);
 });
 
-test('slot terkunci â†’ cart user lain yang tidak terpenuhi di-purge', function () {
+test('slot terkunci → cart user lain yang tidak terpenuhi di-purge', function () {
     $fx = splitBoxFixture();
 
     // Cart user lain memuat bundle Hot + Normal A
@@ -52,7 +52,7 @@ test('slot terkunci â†’ cart user lain yang tidak terpenuhi di-purge', func
         'bundle_group_id' => $bundleId,
     ]);
 
-    // Order pemilik mengunci stok (stock 1) â†’ cart user lain tak terpenuhi
+    // Order pemilik mengunci stok (stock 1) → cart user lain tak terpenuhi
     [$user, $order] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']]);
     app(SplitBoxService::class)->lockSlotsForOrder($order);
 

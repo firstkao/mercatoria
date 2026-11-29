@@ -26,7 +26,7 @@ test('partial refund membalikkan tier sesuai nominal bukan penuh', function () {
     $refund = app(RefundService::class)->requestPartial($order, 85000.0, '1 dari 2 barang kosong', $admin);
     app(RefundService::class)->complete($refund, $admin);
 
-    // PRD 50: partial refund â†’ kurangi nominal yang di-refund (85.000), bukan seluruh 255.000.
+    // PRD 50: partial refund → kurangi nominal yang di-refund (85.000), bukan seluruh 255.000.
     expect((float) Customer::where('user_id', $user->id)->value('total_belanja'))->toEqual(170000.0)
         ->and((float) Customer::where('user_id', $user->id)->value('total_belanja'))->not->toEqual(0.0);
 });

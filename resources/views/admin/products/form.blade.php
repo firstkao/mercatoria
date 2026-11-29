@@ -73,7 +73,7 @@
                                 @error('name')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label for="field-slug" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Slug</label>
+                                <label for="field-slug" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Slug <span style="color:#9E2B25;">*</span></label>
                                 <input type="text" name="slug" id="field-slug" value="{{ old('slug', $product->slug) }}"
                                        style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                 <input type="hidden" name="slug_auto" id="field-slug-auto" value="">
@@ -88,42 +88,35 @@
                                 </select>
                                 @error('game_id')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                             </div>
-                        </div>
-
-                        {{-- Kategori & Toko + Tag (perintah pemilik 29 Nov: gabung ke Informasi Produk, tanpa subjudul) --}}
-                        <div style="margin-top:16px; padding-top:16px; border-top:1px solid #F9FAFB; display:grid; grid-template-columns:1fr 1fr; gap:16px;">
                             <div>
-                                <div style="display:flex; flex-direction:column; gap:10px;">
-                                    <div>
-                                        <label for="field-merch-category" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Kategori</label>
-                                        <select name="merch_category_id" id="field-merch-category" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
-                                            <option value="">— Otomatis (AI/Nama) —</option>
-                                            @foreach ($categories as $category)
-                                                <option value="{{ $category->id }}" @selected(old('merch_category_id', $product->merch_category_id) == $category->id)>{{ $category->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label for="field-developer" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Developer</label>
-                                        <select name="developer_id" id="field-developer" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
-                                            <option value="">— tanpa developer —</option>
-                                            @foreach ($developerList as $dev)
-                                                <option value="{{ $dev->id }}" @selected(old('developer_id', $product->developer_id) == $dev->id)>{{ $dev->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label for="field-store" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Store</label>
-                                        <select name="store_id" id="field-store" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
-                                            <option value="">— default game —</option>
-                                            @foreach ($stores as $store)
-                                                <option value="{{ $store->id }}" @selected(old('store_id', $product->store_id) == $store->id)>{{ $store->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
+                                <label for="field-developer" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Developer <span style="color:#9E2B25;">*</span></label>
+                                <select name="developer_id" id="field-developer" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                    @foreach ($developerList as $dev)
+                                        <option value="{{ $dev->id }}" @selected(old('developer_id', $product->developer_id) == $dev->id)>{{ $dev->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('developer_id')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                             </div>
                             <div>
+                                <label for="field-store" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Toko <span style="color:#9E2B25;">*</span></label>
+                                <select name="store_id" id="field-store" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                    @foreach ($stores as $store)
+                                        <option value="{{ $store->id }}" @selected(old('store_id', $product->store_id) == $store->id)>{{ $store->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('store_id')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
+                            </div>
+                            <div>
+                                <label for="field-merch-category" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Kategori</label>
+                                <select name="merch_category_id" id="field-merch-category" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                    <option value="">— Otomatis (AI/Nama) —</option>
+                                    @foreach ($categories as $category)
+                                        <option value="{{ $category->id }}" @selected(old('merch_category_id', $product->merch_category_id) == $category->id)>{{ $category->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div style="grid-column:1 / -1;">
+                                <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Tag</label>
                                 <div style="max-height:160px; overflow-y:auto; border:1px solid #F0F0F0; border-radius:8px; padding:6px 12px;">
                                     @forelse ($tags as $tag)
                                         <label style="display:flex; align-items:center; gap:8px; margin:6px 0; font-size:13px; cursor:pointer;">
@@ -136,6 +129,7 @@
                                 </div>
                             </div>
                         </div>
+
                     </div>
                 </div>
 

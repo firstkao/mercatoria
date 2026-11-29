@@ -20,7 +20,7 @@ test('slot tidak terkunci saat buat pesanan, terkunci saat upload bukti', functi
         ->and((int) SplitBoxBatchSlot::where('slot_id', $fx['normalA']->id)->value('qty_taken'))->toBe(1);
 });
 
-test('lock atomik seluruh bundle â€” gagal satu gagal semua', function () {
+test('lock atomik seluruh bundle — gagal satu gagal semua', function () {
     $fx = splitBoxFixture(); // stok 1 per slot
 
     // Orang lain mengunci Normal A lebih dulu
@@ -34,7 +34,7 @@ test('lock atomik seluruh bundle â€” gagal satu gagal semua', function () {
         'proof' => UploadedFile::fake()->image('bukti-other.jpg'),
     ]);
 
-    // Order bundle Hot + Normal A â†’ Normal A habis â†’ seluruh bundle gagal
+    // Order bundle Hot + Normal A → Normal A habis → seluruh bundle gagal
     [, $order] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']]);
 
     $this->actingAs($fx['user'])->post("/orders/{$order->no_order}/payments", [

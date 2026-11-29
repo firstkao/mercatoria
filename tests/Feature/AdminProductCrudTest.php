@@ -19,6 +19,8 @@ test('admin dapat membuat produk baru', function () {
 
     $this->actingAs($admin)->post('/office/products', [
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'name' => 'Cosmic Fragrance',
         'sku' => 'COS-001',
         'slug' => 'cosmic-fragrance',
@@ -40,6 +42,8 @@ test('admin dapat mengubah produk dan varian', function () {
 
     $this->actingAs($admin)->put("/office/products/{$product->id}", [
         'game_id' => $product->game_id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'name' => 'Nama Baru',
         'sku' => $product->sku,
         'slug' => $product->slug,
@@ -259,6 +263,8 @@ test('varian tidak dibuat inline saat buat produk — via generate variations', 
 
     $this->actingAs($admin)->post('/office/products', [
         'game_id' => $game->id, 'name' => 'Inline', 'sku' => 'INL-1', 'slug' => 'inline',
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'price_rmb' => 50, 'weight_gram' => 100, 'type' => 'variable', 'availability' => 'tersedia',
         'variants' => [['name' => 'A', 'price_rmb' => 5]],
     ])->assertRedirect();
@@ -295,6 +301,8 @@ test('produk single tidak bisa disimpan dengan harga 0', function () {
 
     $payload = [
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'name' => 'Produk Gratis',
         'sku' => 'ZERO-1',
         'type' => 'single',
@@ -325,6 +333,8 @@ test('diskon dalam RMB yang melebihi harga jual ditolak', function () {
 
     $payload = [
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'store_id' => $store->id,
         'name' => 'Produk Diskon',
         'sku' => 'DISC-1',
@@ -391,7 +401,7 @@ test('tab atribut & variasi terpisah, tabel variasi punya SKU, foto, & hapus mas
         'periode diskon di general' => str_contains($html, 'Periode Diskon')
             && str_contains($html, 'name="discount_start"')
             && str_contains($html, 'name="discount_end"'),
-        'nominal diskon produk (single)' => str_contains($html, 'name="discount_amount" data-simple-only'),
+        'nominal diskon produk (single)' => str_contains($html, 'name="discount_amount" id="field-discount-amount" data-simple-only'),
         'placeholder sku induk' => str_contains($html, 'placeholder="PRD-SKU-9"'),
         'komponen upload foto varian' => str_contains($html, 'name="variants['.$variant->id.'][image]"')
             && str_contains($html, 'data-up-frame'),

@@ -1,5 +1,6 @@
 <?php
 
+use App\Contracts\HostResolver;
 use App\Models\Developer;
 use App\Models\Game;
 use App\Models\MerchCategory;
@@ -32,14 +33,35 @@ test('guest manusia diarahkan ke login saat membuka detail produk', function () 
     $this->get('/genshin-impact/acrylic-stand-series')->assertRedirect('/login');
 });
 
-test('crawler dapat membuka katalog dan daftar produk', function () {
+test('crawler pencarian terverifikasi DNS dapat membuka katalog dan daftar produk', function () {
+    // PRD 8.8: UA Googlebot saja tidak cukup — butuh reverse + forward DNS cocok.
+    $this->app->instance(HostResolver::class, fakeHosts([
+        '203.0.113.9' => ['crawl-203-0-113-9.googlebot.com'],
+        'crawl-203-0-113-9.googlebot.com' => ['203.0.113.9'],
+    ]));
+
     Game::factory()->create(['slug' => 'genshin-impact', 'is_active' => true]);
 
-    $this->withHeader('User-Agent', GOOGLEBOT_UA)->get('/genshin-impact')->assertOk();
-    $this->withHeader('User-Agent', GOOGLEBOT_UA)->get('/semua-produk')->assertOk();
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
+        ->withHeader('User-Agent', GOOGLEBOT_UA)
+        ->get('/genshin-impact')->assertOk();
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
+        ->withHeader('User-Agent', GOOGLEBOT_UA)
+        ->get('/semua-produk')->assertOk();
 });
 
-test('crawler dapat membuka detail produk', function () {
+test('Googlebot palsu tanpa verifikasi DNS masuk dinding login katalog', function () {
+    Game::factory()->create(['slug' => 'genshin-impact', 'is_active' => true]);
+
+    $this->withHeader('User-Agent', GOOGLEBOT_UA)->get('/genshin-impact')->assertRedirect('/login');
+});
+
+test('crawler pencarian terverifikasi DNS dapat membuka detail produk', function () {
+    $this->app->instance(HostResolver::class, fakeHosts([
+        '203.0.113.9' => ['crawl-203-0-113-9.googlebot.com'],
+        'crawl-203-0-113-9.googlebot.com' => ['203.0.113.9'],
+    ]));
+
     $game = Game::factory()->create(['slug' => 'genshin-impact', 'is_active' => true]);
     Product::factory()->create([
         'game_id' => $game->id,
@@ -49,7 +71,8 @@ test('crawler dapat membuka detail produk', function () {
         'weight_gram' => 200,
     ]);
 
-    $this->withHeader('User-Agent', GOOGLEBOT_UA)
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
+        ->withHeader('User-Agent', GOOGLEBOT_UA)
         ->get('/genshin-impact/acrylic-stand-series')
         ->assertOk();
 });

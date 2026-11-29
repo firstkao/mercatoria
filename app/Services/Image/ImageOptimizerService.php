@@ -27,11 +27,12 @@ class ImageOptimizerService
     public function generate(string $absoluteSource): array
     {
         $extension = strtolower(pathinfo($absoluteSource, PATHINFO_EXTENSION)) ?: 'jpg';
-        $manager = ImageManager::gd();
+        // Intervention v4: konstraktor dengan nama driver (static ::gd() sudah tidak ada).
+        $manager = new ImageManager('gd');
 
         $compressedPath = self::variantPath($absoluteSource, self::COMPRESSED);
         $this->writeCompressed(
-            $manager->read($absoluteSource)->scaleDown(width: self::MAX_WIDTH),
+            $manager->decode($absoluteSource)->scaleDown(width: self::MAX_WIDTH),
             $extension,
             $compressedPath,
             $absoluteSource
@@ -39,7 +40,7 @@ class ImageOptimizerService
 
         $thumbPath = self::variantPath($absoluteSource, self::THUMB);
         $this->encode(
-            $manager->read($absoluteSource)->cover(self::THUMB_SIZE, self::THUMB_SIZE),
+            $manager->decode($absoluteSource)->cover(self::THUMB_SIZE, self::THUMB_SIZE),
             $extension,
             $thumbPath,
             self::QUALITY
@@ -146,7 +147,7 @@ class ImageOptimizerService
             return;
         }
 
-        $image->encodeByExtension($extension, quality: $quality)->save($dest);
+        $image->encodeUsingFileExtension($extension, quality: $quality)->save($dest);
     }
 
     private static function pngLevel(int $quality): int

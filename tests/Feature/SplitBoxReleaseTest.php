@@ -12,7 +12,7 @@ function slotTaken(string $slotId): int
     return (int) SplitBoxBatchSlot::where('slot_id', $slotId)->sum('qty_taken');
 }
 
-test('bukti ditolak â†’ slot dilepas', function () {
+test('bukti ditolak → slot dilepas', function () {
     $fx = splitBoxFixture();
     $admin = User::factory()->admin()->create();
     [$user, $order] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']]);
@@ -30,7 +30,7 @@ test('bukti ditolak â†’ slot dilepas', function () {
         ->and($order->fresh()->status)->toBe('menunggu_pembayaran');
 });
 
-test('pembayaran gagal dan refund â†’ slot dilepas', function () {
+test('pembayaran gagal dan refund → slot dilepas', function () {
     $fx = splitBoxFixture();
     [$user, $order] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']]);
     app(SplitBoxService::class)->lockSlotsForOrder($order);
@@ -43,7 +43,7 @@ test('pembayaran gagal dan refund â†’ slot dilepas', function () {
     expect(slotTaken($fx['hot']->id))->toBe(0);
 });
 
-test('hangus â†’ slot tidak dilepas', function () {
+test('hangus → slot tidak dilepas', function () {
     $fx = splitBoxFixture();
     [$user, $order] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']]);
     app(SplitBoxService::class)->lockSlotsForOrder($order);
@@ -57,7 +57,7 @@ test('hangus â†’ slot tidak dilepas', function () {
     expect(slotTaken($fx['hot']->id))->toBe(1);
 });
 
-test('refund setelah lock â†’ slot dilepas', function () {
+test('refund setelah lock → slot dilepas', function () {
     $fx = splitBoxFixture();
     [$user, $order] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']]);
     app(SplitBoxService::class)->lockSlotsForOrder($order);

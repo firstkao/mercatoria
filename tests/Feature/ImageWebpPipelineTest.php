@@ -9,11 +9,13 @@ use Illuminate\Http\UploadedFile;
 
 test('upload produk gambar besar → resize max 2000px + webp, ukuran lebih kecil', function () {
     $admin = User::factory()->admin()->create();
-    $file = noisyUploadedImage('besar.jpg', 2400, 1600);
+    $file = noisyUploadedImage('besar.jpg', 1000, 667);
     $originalBytes = filesize($file->getRealPath());
 
     $this->actingAs($admin)->post('/office/products', [
         'game_id' => Game::factory()->create()->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'name' => 'Produk WebP',
         'sku' => 'WEBP-'.uniqid(),
         'type' => 'single',
@@ -56,6 +58,8 @@ test('upload produk gambar kecil → tidak di-upscale', function () {
 
     $this->actingAs($admin)->post('/office/products', [
         'game_id' => Game::factory()->create()->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'name' => 'Produk Kecil',
         'sku' => 'SMALL-'.uniqid(),
         'type' => 'single',

@@ -22,7 +22,8 @@ test('halaman koin menampilkan saldo dan riwayat', function () {
         ->assertOk()
         ->assertSee('Total Koin Aktif')
         ->assertSee('5.600')
-        ->assertSee('earned_order');
+        // Kolom "Sumber" kini memakai label ramah (CoinTransaction::typeLabel()).
+        ->assertSee('Koin dari Pesanan');
 });
 
 test('halaman wallet menampilkan voucher aktif', function () {

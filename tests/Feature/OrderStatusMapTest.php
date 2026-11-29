@@ -2,10 +2,10 @@
 
 use App\Models\OrderStatus;
 
-test('semua 16 status order punya label dan warna di satu sumber', function () {
+test('semua 17 status order punya label dan warna di satu sumber', function () {
     $map = config('order_statuses');
 
-    expect(OrderStatus::cases())->toHaveCount(16);
+    expect(OrderStatus::cases())->toHaveCount(17);
 
     foreach (OrderStatus::cases() as $status) {
         expect($map[$status->value] ?? null)->not->toBeNull()

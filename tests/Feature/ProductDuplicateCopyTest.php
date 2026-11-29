@@ -15,6 +15,8 @@ test('duplicate produk variable menyalin atribut, varian, harga, dan relasi atri
 
     $this->actingAs($admin)->post('/office/products', [
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'store_id' => $store->id,
         'name' => 'Kaos Variable',
         'sku' => 'VAR-'.uniqid(),
@@ -38,6 +40,8 @@ test('duplicate produk variable menyalin atribut, varian, harga, dan relasi atri
     $this->flushSession();
     $this->actingAs($admin)->put("/office/products/{$product->id}", [
         'game_id' => $game->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'store_id' => $store->id,
         'name' => 'Kaos Variable',
         'sku' => $product->sku,
@@ -91,6 +95,8 @@ test('duplicate produk single TIDAK menyalin gambar', function () {
 
     $this->actingAs($admin)->post('/office/products', [
         'game_id' => Game::factory()->create()->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'name' => 'Kaos Gambar',
         'sku' => 'IMG-'.uniqid(),
         'type' => 'single',
@@ -124,6 +130,8 @@ test('upload gambar baru ke produk salinan berjalan normal', function () {
     $this->flushSession();
     $this->actingAs($admin)->put("/office/products/{$copy->id}", [
         'game_id' => $copy->game_id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
         'store_id' => $copy->store_id,
         'name' => $copy->name,
         'sku' => $copy->sku,
