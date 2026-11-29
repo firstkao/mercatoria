@@ -123,7 +123,7 @@
             </div>
 
             <p style="margin:12px 0 0; font-size:12px; color:#757575;">
-                JPG, PNG, atau WebP · maks 5 MB · Game otomatis tampil di navigasi & katalog
+                JPG, PNG, atau WebP · maks 5 MB 
             </p>
         </form>
     </div>

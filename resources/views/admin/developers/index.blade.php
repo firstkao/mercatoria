@@ -18,6 +18,7 @@
     .dev-toggle input:checked + .dev-toggle-track { background:#26222f; }
     .dev-toggle-knob { position:absolute; left:3px; top:3px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,0.2); transition:transform .15s; }
     .dev-toggle input:checked ~ .dev-toggle-knob { transform:translateX(18px); }
+    .dev-toggle input:focus-visible + .dev-toggle-track { outline:2px solid #26222f; outline-offset:2px; }
 </style>
 
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
@@ -81,10 +82,6 @@
                     + Tambah
                 </button>
             </div>
-
-            <p style="margin:12px 0 0; font-size:12px; color:#757575;">
-                Developer otomatis tampil di navigasi & katalog
-            </p>
         </form>
     </div>
 
@@ -115,10 +112,11 @@
                 <table style="width:100%; font-size:14px; border-collapse:collapse;">
                     <thead>
                         <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB;">
-                            <th style="padding:12px 16px; width:40px;"></th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:26%;">Nama</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:22%;">Slug</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:160px;">Logo</th>
+                            {{-- Sisa kolom Logo (fitur logo developer sudah dihapus) dibuang: header 5 kolom
+                                 vs body 4 kolom membuat toggle Aktif nyasar ke kolom Logo. --}}
+                            <th style="padding:12px 16px; width:40px;" aria-label="Pilih baris"></th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:38%;">Nama</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:34%;">Slug</th>
                             <th style="padding:12px 16px; text-align:center; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:90px;">Aktif</th>
                         </tr>
                     </thead>
@@ -126,19 +124,23 @@
                         @foreach ($developers as $developer)
                             <tr data-dev-row style="border-bottom:1px solid #F9FAFB;">
                                 <td style="padding:12px 16px; text-align:center;">
-                                    <input type="checkbox" class="dev-checkbox" data-id="{{ $developer->id }}" style="accent-color:#26222f; width:16px; height:16px;">
+                                    <input type="checkbox" class="dev-checkbox" data-id="{{ $developer->id }}" aria-label="Pilih developer {{ $developer->name }}"
+                                           style="accent-color:#26222f; width:16px; height:16px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $developer->name }}" data-field="name" data-orig="{{ $developer->name }}"
+                                           aria-label="Nama developer"
                                            style="width:100%; max-width:320px; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $developer->slug }}" data-field="slug" data-orig="{{ $developer->slug }}"
+                                           aria-label="Slug developer"
                                            style="width:100%; max-width:240px; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
                                 </td>
                                 <td style="padding:12px 16px; text-align:center;">
                                     <label class="dev-toggle">
-                                        <input type="checkbox" data-field="is_active" data-orig="{{ $developer->is_active ? '1' : '0' }}" @checked($developer->is_active)>
+                                        <input type="checkbox" data-field="is_active" data-orig="{{ $developer->is_active ? '1' : '0' }}" @checked($developer->is_active)
+                                               aria-label="Aktifkan {{ $developer->name }}">
                                         <span class="dev-toggle-track"></span>
                                         <span class="dev-toggle-knob"></span>
                                     </label>
@@ -170,7 +172,8 @@
 </div>
 
 {{-- Modal --}}
-<div id="dev-modal" style="position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.4); display:none; align-items:center; justify-content:center;">
+<div id="dev-modal" role="dialog" aria-modal="true" aria-labelledby="dev-modal-title"
+     style="position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.4); display:none; align-items:center; justify-content:center;">
     <div style="background:#fff; border-radius:16px; padding:28px; width:380px; box-shadow:0 25px 50px rgba(0,0,0,0.15);">
         <div style="display:flex; align-items:center; gap:12px;">
             <div id="dev-modal-icon" style="width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#E8F5E9;"></div>
@@ -262,6 +265,13 @@
     window.closeDevModal = function () {
         modalEl.style.display = 'none';
     };
+
+    // Escape menutup dialog (membatalkan konfirmasi hapus bila sedang terbuka).
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modalEl.style.display === 'flex') {
+            modalCancel.onclick();
+        }
+    });
 
     var selectAll = document.getElementById('dev-select-all');
     var info = document.getElementById('dev-selected-info');

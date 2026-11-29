@@ -56,10 +56,6 @@
                     + Tambah
                 </button>
             </div>
-
-            <p style="margin:12px 0 0; font-size:12px; color:#757575;">
-                Tag otomatis tampil di filter produk & katalog
-            </p>
         </form>
     </div>
 
