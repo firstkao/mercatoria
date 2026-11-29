@@ -27,8 +27,8 @@ class ImageOptimizerService
     public function generate(string $absoluteSource): array
     {
         $extension = strtolower(pathinfo($absoluteSource, PATHINFO_EXTENSION)) ?: 'jpg';
-        // Intervention v4: konstraktor dengan nama driver (static ::gd() sudah tidak ada).
-        $manager = new ImageManager('gd');
+        // Intervention v4: konstraktor dengan instance driver (static ::gd() sudah tidak ada).
+        $manager = new ImageManager(new \Intervention\Image\Drivers\Gd\Driver());
 
         $compressedPath = self::variantPath($absoluteSource, self::COMPRESSED);
         $this->writeCompressed(

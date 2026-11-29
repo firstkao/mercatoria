@@ -86,44 +86,46 @@
             </div>
         </div>
 
-        @include('frontend.partials._account-nav', ['active' => 'orders'])
-
         @php $ci = $checkin; @endphp
         <section class="ac-sec" id="ci-card">
             <div class="ac-sec-h">
                 <h2>Absen Harian</h2>
                 <a href="{{ route('profile.coins') }}" class="ac-link">Lihat Koin</a>
             </div>
-            <p class="ci-desc">Absen tiap hari dapat <b>+1 koin</b>. Beruntun sampai hari ke-7 dapat <b>bonus +3 koin</b>.</p>
-            <div class="ci-track" id="ci-track">
-                @for ($i = 1; $i <= 7; $i++)
-                    <div class="ci-day {{ $i <= $ci['day_in_cycle'] ? 'is-on' : '' }} {{ $i === 7 ? 'is-bonus' : '' }}">
-                        <span class="ci-day-n">H{{ $i }}</span>
-                        <span class="ci-day-r">+{{ $i === 7 ? '3' : '1' }}</span>
-                    </div>
-                @endfor
-            </div>
-            <div class="ci-foot">
-                <p class="ci-streak" id="ci-streak">
-                    @if ($ci['streak'] > 0)
-                        🔥 {{ $ci['streak'] }} hari beruntun
+            <div class="ac-body">
+                <p class="ci-desc">Absen tiap hari dapat <b>+1 koin</b>. Beruntun sampai hari ke-7 dapat <b>bonus +3 koin</b>.</p>
+                <div class="ci-track" id="ci-track">
+                    @for ($i = 1; $i <= 7; $i++)
+                        <div class="ci-day {{ $i <= $ci['day_in_cycle'] ? 'is-on' : '' }} {{ $i === 7 ? 'is-bonus' : '' }}">
+                            <span class="ci-day-n">H{{ $i }}</span>
+                            <span class="ci-day-r">+{{ $i === 7 ? '3' : '1' }}</span>
+                        </div>
+                    @endfor
+                </div>
+                <div class="ci-foot">
+                    <p class="ci-streak" id="ci-streak">
+                        @if ($ci['streak'] > 0)
+                            🔥 {{ $ci['streak'] }} hari beruntun
+                        @else
+                            Belum absen hari ini
+                        @endif
+                    </p>
+                    @if ($ci['checked_in_today'])
+                        <span class="ci-done">✓ Sudah absen hari ini</span>
                     @else
-                        Belum absen hari ini
+                        <form method="POST" action="{{ route('checkin.store') }}" id="ci-form">
+                            @csrf
+                            <button type="submit" class="ac-btn is-sm" id="ci-btn">Absen Sekarang</button>
+                        </form>
                     @endif
-                </p>
-                @if ($ci['checked_in_today'])
-                    <span class="ci-done">✓ Sudah absen hari ini</span>
-                @else
-                    <form method="POST" action="{{ route('checkin.store') }}" id="ci-form">
-                        @csrf
-                        <button type="submit" class="ac-btn is-sm" id="ci-btn">Absen Sekarang</button>
-                    </form>
+                </div>
+                @if (session('checkin_flash'))
+                    <p class="ci-flash">{{ session('checkin_flash') }}</p>
                 @endif
             </div>
-            @if (session('checkin_flash'))
-                <p class="ci-flash">{{ session('checkin_flash') }}</p>
-            @endif
         </section>
+
+        @include('frontend.partials._account-nav', ['active' => 'orders'])
 
         <section class="ac-sec">
             <div class="ac-sec-h">

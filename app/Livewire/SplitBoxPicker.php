@@ -129,7 +129,8 @@ class SplitBoxPicker extends Component
             'normalCount' => $normalCount,
             'hotCount' => $hotCount,
             'pairMissing' => max(0, $modifierNeeded - $normalCount),
-            'slots' => optional($this->product->splitBox)->slots?->map(fn ($slot) => [
+            // v4: nama 'slots' terpakai fitur internal Livewire (SlotProxy) — pakai slotRows.
+            'slotRows' => optional($this->product->splitBox)->slots?->map(fn ($slot) => [
                 'id' => $slot->id,
                 'name' => $slot->variant?->name,
                 'modifier' => (int) $slot->variant?->attributeValues->max('modifier'),

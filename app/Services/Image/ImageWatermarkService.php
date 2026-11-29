@@ -11,6 +11,13 @@ class ImageWatermarkService
     public const WEBP_QUALITY = 80;
 
     /**
+     * Font TTF untuk watermark. Intervention v4 tidak lagi fallback ke font bawaan
+     * GD tanpa file — tanpa ini teks tidak digambar sama sekali.
+     * DejaVu Sans (lisensi bebas, ikut repo).
+     */
+    public const FONT_PATH = __DIR__.'/../../../resources/fonts/DejaVuSans.ttf';
+
+    /**
      * PRD 8.10: master privat + versi publik ber-watermark. Pipeline penyimpanan:
      * resize maks 2000px (jaga aspect, tanpa upscale) → encode WebP quality 80.
      * File lama (jpg/png) tetap utuh — hanya upload baru yang masuk pipeline ini.
@@ -24,8 +31,8 @@ class ImageWatermarkService
         $target = str_replace('\\', '/', $relativeTarget);
         $target = preg_replace('/\.[^.]+$/', '.webp', $target);
 
-        // Intervention v4: konstraktor dengan nama driver (static ::gd() sudah tidak ada).
-        $manager = new ImageManager('gd');
+        // Intervention v4: konstraktor dengan instance driver (static ::gd() sudah tidak ada).
+        $manager = new ImageManager(new \Intervention\Image\Drivers\Gd\Driver());
         // Lebar maks 2000px saja — gambar "panjang" (deskripsi) tetap tinggi,
         // tidak di-runtuhkan oleh batas tinggi.
         $image = $manager->decode($sourcePath)->scaleDown(width: self::MAX_DIMENSION);
@@ -88,11 +95,12 @@ class ImageWatermarkService
 
     private function drawText($image, string $text, int $x, int $y, float $opacity, int $angle): void
     {
+        // Intervention v4: align(h, v) menggantikan align()+valign terpisah.
         $image->text($text, $x, $y, function ($font) use ($opacity, $angle): void {
+            $font->filename(self::FONT_PATH);
             $font->size(24);
             $font->color('rgba(255, 255, 255, '.$opacity.')');
-            $font->align('center');
-            $font->valign('middle');
+            $font->align('center', 'center'); // v4: enum 9 titik, vertical 'middle' = 'center'
             $font->angle($angle);
         });
     }

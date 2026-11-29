@@ -2,13 +2,13 @@
     <h2 class="text-sm font-semibold">Pilih Karakter (Split Box)</h2>
     <p class="mt-1 text-xs text-gray-500">Slot terkunci setelah bukti bayar diunggah — bisa diambil orang lain sebelum itu.</p>
 
-    @if (count($slots) === 0)
+    @if (count($slotRows) === 0)
         <div class="mt-3 rounded-lg border border-dashed border-gray-200 p-6 text-center">
             <p class="text-sm text-gray-400">Belum ada karakter tersedia.</p>
         </div>
     @else
         <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            @foreach ($slots as $slot)
+            @foreach ($slotRows as $slot)
                 <div class="rounded-lg border p-3 transition-colors
                             {{ ($selected[$slot['id']] ?? 0) > 0 ? 'border-black bg-gray-50' : 'border-gray-200' }}
                             {{ $slot['available'] <= 0 ? 'opacity-50' : '' }}"
