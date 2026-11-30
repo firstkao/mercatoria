@@ -36,6 +36,40 @@
         /* Ikon aksi di topbar jadi bulat penuh */
         header button.rounded-lg, header a.rounded-lg, header summary.rounded-lg { border-radius: 9999px; }
 
+        /* Pagination default Laravel (links()) → ikut gaya or-page/lg-page:
+           pill Roboto Mono, border #ddd, aktif ink. app.css meng-styling nav
+           pagination dengan palet frontend (IBM Plex Mono, #141B22) — di admin
+           itu salah dunia, jadi ditimpa di sini. */
+        main nav[role='navigation'] a,
+        main nav[role='navigation'] span {
+            min-width: 36px;
+            height: 36px;
+            padding: 0 16px;
+            border: 1px solid #ddd;
+            border-radius: 9999px;
+            background: #fff;
+            font-family: 'Roboto Mono', ui-monospace, monospace;
+            font-size: 13px;
+            color: #555;
+        }
+        main nav[role='navigation'] a:hover {
+            background: #F9FAFB;
+            border-color: #757575;
+            color: #555;
+        }
+        main nav[role='navigation'] span[aria-current='page'] {
+            background: #26222f;
+            border-color: #26222f;
+            color: #fff;
+            font-weight: 600;
+        }
+        main nav[role='navigation'] span[aria-disabled='true'] {
+            color: #ddd;
+            background: #fff;
+            opacity: 1;
+            pointer-events: none;
+        }
+
         /* Kartu: bayangan menguat halus saat hover (tanpa lift — kontainer form ikut
            terangkat itu berisik di area padat data) */
         main .ord-card,

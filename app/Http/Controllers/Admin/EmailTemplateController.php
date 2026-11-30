@@ -14,22 +14,205 @@ use Illuminate\View\View;
 
 class EmailTemplateController extends Controller
 {
-    public function index(): View
+    /**
+     * Tipe email bawaan sistem — katalog PRD 24.2 (EmailTemplateSeeder::TEMPLATES)
+     * plus pemetaan pemakaian Notification::override(). Bentukan ala WooCommerce:
+     * daftar tipe bergrup di kiri, editor + preview di kanan.
+     *
+     * @var array<string, array{label: string, description: string, group: string}>
+     */
+    public const KNOWN_TYPES = [
+        'order_created' => [
+            'label' => 'Pesanan Dibuat',
+            'description' => 'Dikirim ke customer begitu order masuk (FP/DP).',
+            'group' => 'Pesanan',
+        ],
+        'payment_verified' => [
+            'label' => 'Pembayaran Terverifikasi',
+            'description' => 'Bukti transfer disetujui — order lanjut diproses.',
+            'group' => 'Pesanan',
+        ],
+        'payment_rejected' => [
+            'label' => 'Pembayaran Ditolak',
+            'description' => 'Bukti transfer ditolak admin; customer perlu unggah ulang.',
+            'group' => 'Pesanan',
+        ],
+        'order_status_changed' => [
+            'label' => 'Status Pesanan Berubah',
+            'description' => 'Dikirim setiap status order dimajukan (Dikemas, Dikirim, dll).',
+            'group' => 'Pesanan',
+        ],
+        'order_completed' => [
+            'label' => 'Pesanan Selesai',
+            'description' => 'Order tuntas — ucapkan terima kasih ke customer.',
+            'group' => 'Pesanan',
+        ],
+        'settlement_reminder' => [
+            'label' => 'Reminder Pelunasan',
+            'description' => 'Sisa DP belum dibayar — ingatkan sebelum batas waktu.',
+            'group' => 'Pesanan',
+        ],
+        'order_hangus' => [
+            'label' => 'Pesanan Hangus',
+            'description' => 'Batas 7 hari terlewat — pesanan hangus permanen.',
+            'group' => 'Pesanan',
+        ],
+        'welcome' => [
+            'label' => 'Selamat Datang',
+            'description' => 'Sapaan pertama setelah akun dibuat.',
+            'group' => 'Akun',
+        ],
+        'verify_email' => [
+            'label' => 'Verifikasi Email',
+            'description' => 'Email aktivasi akun saat daftar.',
+            'group' => 'Akun',
+        ],
+        'reset_password' => [
+            'label' => 'Reset Password',
+            'description' => 'Tautan atur ulang kata sandi.',
+            'group' => 'Akun',
+        ],
+        'state_warning_h7' => [
+            'label' => 'Peringatan Status Akun (H-7)',
+            'description' => 'Akun akan turun status dalam 7 hari — ingatkan order.',
+            'group' => 'Akun',
+        ],
+        'state_changed' => [
+            'label' => 'Status Akun Berubah',
+            'description' => 'Turun/naik tier (MVP, Crush, dsb).',
+            'group' => 'Akun',
+        ],
+        'crush_deleted' => [
+            'label' => 'Akun Crush Dihapus',
+            'description' => 'Akun lama dihapus otomatis via cron.',
+            'group' => 'Akun',
+        ],
+        'spammer_blocked' => [
+            'label' => 'Akun Diblokir',
+            'description' => 'Email ditandai spammer — akses diblokir.',
+            'group' => 'Akun',
+        ],
+        'coin_earned' => [
+            'label' => 'Koin Bertambah',
+            'description' => 'Koin masuk dari share/referral/bonus.',
+            'group' => 'Koin & Voucher',
+        ],
+        'coin_expiring' => [
+            'label' => 'Koin Akan Kedaluwarsa',
+            'description' => 'Koin segera hangus — ingatkan dipakai.',
+            'group' => 'Koin & Voucher',
+        ],
+        'voucher_received' => [
+            'label' => 'Voucher Diterima',
+            'description' => 'Voucher baru masuk ke akun customer.',
+            'group' => 'Koin & Voucher',
+        ],
+        'voucher_expiring' => [
+            'label' => 'Voucher Akan Kedaluwarsa',
+            'description' => 'Voucher segera expired.',
+            'group' => 'Koin & Voucher',
+        ],
+        'birthday_reward' => [
+            'label' => 'Hadiah Ulang Tahun',
+            'description' => 'Bonus ulang tahun via cron.',
+            'group' => 'Koin & Voucher',
+        ],
+        'referral_reward' => [
+            'label' => 'Bonus Referral',
+            'description' => 'Koin untuk pemilik kode undangan.',
+            'group' => 'Koin & Voucher',
+        ],
+        'referee_reward' => [
+            'label' => 'Bonus Undangan',
+            'description' => 'Koin untuk pengguna kode undangan.',
+            'group' => 'Koin & Voucher',
+        ],
+        'cs_reply' => [
+            'label' => 'Balasan CS',
+            'description' => 'Balasan customer service ke customer.',
+            'group' => 'Layanan Pelanggan',
+        ],
+        'cs_followup' => [
+            'label' => 'Follow-up Pesanan',
+            'description' => 'Tindak lanjut CS untuk pesanan tertentu.',
+            'group' => 'Layanan Pelanggan',
+        ],
+        'cart_reminder' => [
+            'label' => 'Pengingat Keranjang',
+            'description' => 'Keranjang ditinggalkan — dikirim via cron.',
+            'group' => 'Lainnya',
+        ],
+        'user_gift_notification' => [
+            'label' => 'Gift dari Admin',
+            'description' => 'Admin mengirim koin/voucher/gift box ke customer.',
+            'group' => 'Lainnya',
+        ],
+        'admin_otp' => [
+            'label' => 'OTP Admin',
+            'description' => 'Kode 2FA saat kamu login ke /office.',
+            'group' => 'Khusus Admin',
+        ],
+        'admin_payment_notification' => [
+            'label' => 'Notif Admin: Bukti Bayar',
+            'description' => 'Customer mengunggah bukti transfer — perlu verifikasi.',
+            'group' => 'Khusus Admin',
+        ],
+    ];
+
+    public function index(Request $request): View
     {
+        $templates = EmailTemplate::get()->keyBy('code');
+
+        // Tipe bawaan selalu tampil di list; template kustom tanpa kode bawaan ikut di bawah.
+        $items = [];
+        foreach (self::KNOWN_TYPES as $code => $meta) {
+            $items[$code] = $meta + ['template' => $templates->get($code), 'custom' => false];
+        }
+        foreach ($templates as $template) {
+            if (! isset(self::KNOWN_TYPES[$template->code])) {
+                $items[$template->code] = [
+                    'label' => \Illuminate\Support\Str::headline($template->code),
+                    'description' => 'Template kustom (dibuat admin, tanpa tipe bawaan).',
+                    'group' => 'Kustom',
+                    'template' => $template,
+                    'custom' => true,
+                ];
+            }
+        }
+
+        $requested = (string) $request->query('code', '');
+        $selected = $requested !== '' && isset($items[$requested]) ? $requested : array_key_first($items);
+
         return view('admin.email-templates.index', [
-            'templates' => EmailTemplate::orderBy('code')->get(),
+            'items' => $items,
+            'selected' => $selected,
+            'allVars' => EmailTemplateService::VARIABLES,
         ]);
     }
 
+    /**
+     * Preview sisi-simpan (GET, data contoh): email utuh ala yang terkirim.
+     */
     public function preview(EmailTemplate $emailTemplate, EmailTemplateService $templates): Response
     {
         $sample = $templates->renderSample($emailTemplate);
 
-        return response(
-            '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Preview</title></head><body style="font-family:sans-serif;max-width:640px;margin:2rem auto">'
-            .'<p style="color:#666;font-size:12px">Preview dengan data contoh</p>'
-            .'<h2>'.e($sample['subject']).'</h2><div>'.nl2br(e($sample['body'])).'</div></body></html>'
-        );
+        return response(self::emailFrame($sample['subject'], $sample['body']));
+    }
+
+    /**
+     * Preview live (POST): merender draf di editor tanpa harus simpan dulu.
+     */
+    public function previewLive(Request $request, EmailTemplateService $templates): Response
+    {
+        $data = $request->validate([
+            'subject' => ['required', 'string', 'max:255'],
+            'body' => ['required', 'string'],
+        ]);
+
+        $sample = $templates->renderSample(new EmailTemplate($data));
+
+        return response(self::emailFrame($sample['subject'], $sample['body']));
     }
 
     public function testSend(Request $request, EmailTemplate $emailTemplate, EmailTemplateService $templates): RedirectResponse
@@ -40,7 +223,9 @@ class EmailTemplateController extends Controller
         Mail::raw($sample['body'], fn ($message) => $message->to($admin->email)->subject('[TEST] '.$sample['subject']));
         AdminLog::record($admin, 'test_send', 'EmailTemplate', $emailTemplate->id, null, ['to' => $admin->email], 'Test send template email');
 
-        return back()->with('status', 'Email test dikirim ke '.$admin->email.'.');
+        return redirect()
+            ->route('office.email-templates.index', ['code' => $emailTemplate->code])
+            ->with('status', 'Email test dikirim ke '.$admin->email.'.');
     }
 
     public function store(Request $request): RedirectResponse
@@ -51,7 +236,9 @@ class EmailTemplateController extends Controller
         $template = EmailTemplate::create($data);
         AdminLog::record($request->user(), 'create', 'EmailTemplate', $template->id, null, $data, 'Tambah template email');
 
-        return redirect()->route('office.email-templates.index')->with('status', 'Template email dibuat.');
+        return redirect()
+            ->route('office.email-templates.index', ['code' => $template->code])
+            ->with('status', 'Template email dibuat.');
     }
 
     public function update(Request $request, EmailTemplate $emailTemplate): RedirectResponse
@@ -63,7 +250,9 @@ class EmailTemplateController extends Controller
         $emailTemplate->update($data);
         AdminLog::record($request->user(), 'update', 'EmailTemplate', $emailTemplate->id, $old, $new, 'Ubah template email');
 
-        return redirect()->route('office.email-templates.index')->with('status', 'Template email diperbarui.');
+        return redirect()
+            ->route('office.email-templates.index', ['code' => $emailTemplate->code])
+            ->with('status', 'Template email diperbarui.');
     }
 
     public function destroy(Request $request, EmailTemplate $emailTemplate): RedirectResponse
@@ -71,7 +260,7 @@ class EmailTemplateController extends Controller
         AdminLog::record($request->user(), 'delete', 'EmailTemplate', $emailTemplate->id, $emailTemplate->only(['code', 'subject']), null, 'Hapus template email');
         $emailTemplate->delete();
 
-        return redirect()->route('office.email-templates.index')->with('status', 'Template email dihapus.');
+        return redirect()->route('office.email-templates.index')->with('status', 'Template email dihapus — tipe bawaan kembali memakai pesan default.');
     }
 
     /**
@@ -89,5 +278,64 @@ class EmailTemplateController extends Controller
         $data['body'] = clean_html($data['body']);
 
         return $data;
+    }
+
+    /**
+     * Bingkai email utuh ala yang terkirim: kartu putih + header logo + footer,
+     * di atas latar kertas, dengan "amplop" From/To/Subject ala aplikasi email.
+     */
+    private static function emailFrame(string $subject, string $body): string
+    {
+        $logo = asset('logo.png');
+        $body = str_starts_with(trim($body), '<')
+            ? clean_html($body)
+            : nl2br(e($body));
+        $subject = e($subject);
+        $from = e(config('mail.from.address', 'no-reply@mercatoria.id'));
+        $fromName = e(config('mail.from.name', 'Mercatoria'));
+
+        return <<<HTML
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{$subject}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F2EFE8;font-family:Arial,Helvetica,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F2EFE8;">
+<tr><td align="center" style="padding:24px 12px;">
+
+  <table role="presentation" width="620" cellpadding="0" cellspacing="0" style="width:100%;max-width:620px;margin-bottom:12px;">
+    <tr>
+      <td style="background-color:#FFFFFF;border:1px solid #D8D2C4;border-radius:8px;padding:14px 18px;">
+        <p style="margin:0 0 6px;font-size:13px;color:#141B22;"><strong style="font-weight:600;">{$fromName}</strong> <span style="color:#757575;">&lt;{$from}&gt;</span></p>
+        <p style="margin:0;font-size:15px;color:#141B22;"><strong style="font-weight:600;">{$subject}</strong></p>
+      </td>
+    </tr>
+  </table>
+
+  <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background-color:#FFFFFF;border:1px solid #D8D2C4;">
+    <tr>
+      <td align="center" style="padding:24px 28px 16px;border-bottom:1px solid #D8D2C4;">
+        <img src="{$logo}" alt="Mercatoria" width="180" style="display:block;height:auto;max-width:180px;">
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:28px;font-size:14px;line-height:1.6;color:#141B22;">{$body}</td>
+    </tr>
+    <tr>
+      <td style="padding:18px 28px;border-top:1px solid #D8D2C4;">
+        <p style="margin:0;font-size:11px;line-height:1.6;color:#141B22;opacity:0.55;">Salam,<br>Mercatoria</p>
+        <p style="margin:10px 0 0;font-size:11px;color:#141B22;opacity:0.45;">Email ini dikirim otomatis oleh sistem Mercatoria.</p>
+      </td>
+    </tr>
+  </table>
+
+</td></tr>
+</table>
+</body>
+</html>
+HTML;
     }
 }

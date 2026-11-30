@@ -519,7 +519,7 @@
         var mod = isSplitBox
             ? '<select name="attributes[' + i + '][values][' + j + '][modifier]" style="border:none;background:transparent;font-size:12px;"><option value="0">—</option><option value="1">+1</option><option value="2">+2</option></select>'
             : '<input type="hidden" name="attributes[' + i + '][values][' + j + '][modifier]" value="0">';
-        return '<span class="pf-val" data-val style="display:inline-flex;align-items:center;gap:4px;border:1px solid #ddd;border-radius:6px;padding:2px 6px;background:#F9FAFB;">'
+        return '<span class="pf-val" data-val style="display:inline-flex;align-items:center;gap:4px;border:1px solid #ddd;border-radius:9999px;padding:2px 6px;background:#F9FAFB;">'
             + '<input type="text" name="attributes[' + i + '][values][' + j + '][value]" style="border:none;background:transparent;font-size:13px;width:' + Math.max(60, text.length * 8) + 'px;">'
             + mod
             + '<button type="button" class="pf-val-x" data-remove-val style="border:none;background:none;color:#757575;cursor:pointer;font-size:16px;">&times;</button></span>';
@@ -554,7 +554,7 @@
             + '<button type="button" data-remove-attr style="border:1px solid #F3C4C4;background:#FFF5F5;color:#9E2B25;padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;">Hapus</button>'
             + '</div>'
             + '<div style="padding:12px 16px;"><div class="pf-vals" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">'
-            + '<input type="text" class="pf-val-add" data-val-add placeholder="Tambah nilai, tekan Enter" style="border:1px dashed #ddd;border-radius:6px;padding:6px 10px;font-size:13px;min-width:160px;">'
+            + '<input type="text" class="pf-val-add" data-val-add placeholder="Tambah nilai, tekan Enter" style="border:1px dashed #ddd;border-radius: 8px;padding:6px 10px;font-size:13px;min-width:160px;">'
             + '</div></div></div>');
         var box = attrList.lastElementChild;
         box.querySelector('input[type="text"]').focus();

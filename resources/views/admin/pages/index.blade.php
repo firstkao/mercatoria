@@ -1,6 +1,6 @@
 @extends('admin.layouts.admin')
 
-@section('title', 'Halaman CMS')
+@section('title', 'Halaman')
 
 @section('content')
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
@@ -58,7 +58,7 @@
                                     style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">
                                 Batal
                             </button>
-                            <button type="submit" style="background:#9E2B25; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
+                            <button type="submit" style="background:#fff; color:#9E2B25; border:1px solid #F3C4C4; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
                                 Hapus
                             </button>
                         </div>

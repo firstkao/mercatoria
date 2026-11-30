@@ -102,7 +102,7 @@
                             @php $vSkuError = $errors->first('variants.'.$variant->id.'.sku'); @endphp
                             <input type="text" form="form-variants-save" name="variants[{{ $variant->id }}][sku]" value="{{ $variant->sku }}"
                                    placeholder="{{ $product->sku }}" data-v-sku
-                                   style="width:130px; border:1px solid {{ $vSkuError ? '#9E2B25' : '#ddd' }}; border-radius:6px; padding:6px 8px; font-size:12px;">
+                                   style="width:130px; border:1px solid {{ $vSkuError ? '#9E2B25' : '#ddd' }}; border-radius:8px; padding:6px 8px; font-size:12px;">
                             @if ($vSkuError)
                                 <p style="margin:4px 0 0; font-size:11px; color:#9E2B25;">{{ $vSkuError }}</p>
                             @endif
@@ -112,7 +112,7 @@
                             @php $vPriceError = $errors->first('variants.'.$variant->id.'.price_rmb'); @endphp
                             <input type="number" step="0.01" min="0" form="form-variants-save" name="variants[{{ $variant->id }}][price_rmb]"
                                    value="{{ (float) $vPrice > 0 ? format_rmb($vPrice) : '' }}" data-v-price
-                                   style="width:110px; border:1px solid {{ $vPriceError ? '#9E2B25' : '#ddd' }}; border-radius:6px; padding:6px 8px; font-size:13px;">
+                                   style="width:110px; border:1px solid {{ $vPriceError ? '#9E2B25' : '#ddd' }}; border-radius:8px; padding:6px 8px; font-size:13px;">
                             @if ($vPriceError)
                                 <p style="margin:4px 0 0; font-size:11px; color:#9E2B25;">{{ $vPriceError }}</p>
                             @endif
@@ -122,7 +122,7 @@
                             <input type="number" step="0.01" min="0" form="form-variants-save" name="variants[{{ $variant->id }}][discount_amount]"
                                    value="{{ $variant->discount_amount !== null ? format_rmb($variant->discount_amount) : '' }}" data-v-discount
                                    placeholder="0"
-                                   style="width:100px; border:1px solid {{ $vDiscountError ? '#9E2B25' : '#ddd' }}; border-radius:6px; padding:6px 8px; font-size:13px;">
+                                   style="width:100px; border:1px solid {{ $vDiscountError ? '#9E2B25' : '#ddd' }}; border-radius:8px; padding:6px 8px; font-size:13px;">
                             @if ($vDiscountError)
                                 <p style="margin:4px 0 0; font-size:11px; color:#9E2B25;">{{ $vDiscountError }}</p>
                             @endif
@@ -131,14 +131,14 @@
                             @php $vWeightError = $errors->first('variants.'.$variant->id.'.weight_gram'); @endphp
                             <input type="number" min="1" form="form-variants-save" name="variants[{{ $variant->id }}][weight_gram]"
                                    value="{{ (int) $vWeight > 0 ? $vWeight : '' }}" data-v-weight
-                                   style="width:100px; border:1px solid {{ $vWeightError ? '#9E2B25' : '#ddd' }}; border-radius:6px; padding:6px 8px; font-size:13px;">
+                                   style="width:100px; border:1px solid {{ $vWeightError ? '#9E2B25' : '#ddd' }}; border-radius:8px; padding:6px 8px; font-size:13px;">
                             @if ($vWeightError)
                                 <p style="margin:4px 0 0; font-size:11px; color:#9E2B25;">{{ $vWeightError }}</p>
                             @endif
                         </td>
                         <td style="padding:10px 8px;">
                             <select name="variants[{{ $variant->id }}][availability]" form="form-variants-save" data-v-avail
-                                    style="border:1px solid #ddd; border-radius:6px; padding:6px 8px; font-size:13px;">
+                                    style="border:1px solid #ddd; border-radius:8px; padding:6px 8px; font-size:13px;">
                                 <option value="tersedia" @selected($variant->availability === 'tersedia')>Tersedia</option>
                                 <option value="kosong" @selected($variant->availability === 'kosong')>Kosong</option>
                             </select>
@@ -156,7 +156,7 @@
                                         <span style="font-size:10px; line-height:1.2;">+ Foto</span>
                                     @endif
                                 </div>
-                                <label style="display:block; margin-top:4px; border:1px solid #ddd; background:#fff; padding:3px 4px; border-radius:6px; font-size:10px; text-align:center; cursor:pointer;">
+                                <label style="display:block; margin-top:4px; border:1px solid #ddd; background:#fff; padding:3px 4px; border-radius:8px; font-size:10px; text-align:center; cursor:pointer;">
                                     <span data-up-label>{{ $variant->image_path ? 'Ganti' : 'Pilih' }}</span>
                                     <input type="file" form="form-variants-save" name="variants[{{ $variant->id }}][image]" accept=".jpg,.jpeg,.png,.webp"
                                            class="pf-up-input" data-up-input>
@@ -173,7 +173,7 @@
                         <td style="padding:10px 8px;">
                             <button type="button" data-variant-delete="{{ route('office.products.variants.destroy', ['product' => $product, 'variant' => $variant]) }}"
                                     data-confirm="Hapus varian ini?" data-confirm-danger="1"
-                                    style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; padding:6px 10px; border-radius:6px; font-size:12px; cursor:pointer;">
+                                    style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; padding:6px 10px; border-radius:8px; font-size:12px; cursor:pointer;">
                                 Hapus
                             </button>
                         </td>
@@ -184,27 +184,27 @@
                     <td style="padding:10px 8px;"></td>
                     <td style="padding:10px 8px;">
                         <input type="text" name="name" form="form-variant-new" placeholder="Nama variasi" required
-                               style="width:130px; border:1px solid #ddd; border-radius:6px; padding:6px 8px; font-size:12px;">
+                               style="width:130px; border:1px solid #ddd; border-radius:8px; padding:6px 8px; font-size:12px;">
                     </td>
                     <td style="padding:10px 8px;">
                         <input type="text" name="sku" form="form-variant-new" placeholder="{{ $product->sku }}"
-                               style="width:120px; border:1px solid #ddd; border-radius:6px; padding:6px 8px; font-size:12px;">
+                               style="width:120px; border:1px solid #ddd; border-radius:8px; padding:6px 8px; font-size:12px;">
                     </td>
                     <td style="padding:10px 8px;">
                         <input type="number" step="0.01" min="0" name="price_rmb" form="form-variant-new" placeholder="Harga" required
-                               style="width:100px; border:1px solid #ddd; border-radius:6px; padding:6px 8px; font-size:13px;">
+                               style="width:100px; border:1px solid #ddd; border-radius:8px; padding:6px 8px; font-size:13px;">
                     </td>
                     <td style="padding:10px 8px;">
                         <input type="number" step="0.01" min="0" name="discount_amount" form="form-variant-new" placeholder="0"
-                               style="width:90px; border:1px solid #ddd; border-radius:6px; padding:6px 8px; font-size:13px;">
+                               style="width:90px; border:1px solid #ddd; border-radius:8px; padding:6px 8px; font-size:13px;">
                     </td>
                     <td style="padding:10px 8px;">
                         <input type="number" min="1" name="weight_gram" form="form-variant-new" placeholder="gram" required
-                               style="width:90px; border:1px solid #ddd; border-radius:6px; padding:6px 8px; font-size:13px;">
+                               style="width:90px; border:1px solid #ddd; border-radius:8px; padding:6px 8px; font-size:13px;">
                     </td>
                     <td style="padding:10px 8px;">
                         <select name="availability" form="form-variant-new"
-                                style="border:1px solid #ddd; border-radius:6px; padding:6px 8px; font-size:12px;">
+                                style="border:1px solid #ddd; border-radius:8px; padding:6px 8px; font-size:12px;">
                             <option value="tersedia">Tersedia</option>
                             <option value="kosong">Kosong</option>
                         </select>
@@ -214,7 +214,7 @@
                             <div class="pf-up-frame is-square" data-up-frame style="width:64px; height:64px; border:1px dashed #ddd; border-radius:10px; display:flex; align-items:center; justify-content:center; background:#F9FAFB; color:#757575; overflow:hidden; text-align:center;">
                                 <span style="font-size:10px; line-height:1.2;">+ Foto</span>
                             </div>
-                            <label style="display:block; margin-top:4px; border:1px solid #ddd; background:#fff; padding:3px 4px; border-radius:6px; font-size:10px; text-align:center; cursor:pointer;">
+                            <label style="display:block; margin-top:4px; border:1px solid #ddd; background:#fff; padding:3px 4px; border-radius:8px; font-size:10px; text-align:center; cursor:pointer;">
                                 <span data-up-label>Pilih</span>
                                 <input type="file" form="form-variant-new" name="image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input" data-up-input>
                             </label>
@@ -224,11 +224,11 @@
                     </td>
                     <td style="padding:10px 8px; white-space:nowrap;">
                         <button type="submit" form="form-variant-new"
-                                style="background:#26222f; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-size:12px; cursor:pointer;">
+                                style="background:#26222f; color:#fff; border:none; padding:6px 10px; border-radius:8px; font-size:12px; cursor:pointer;">
                             Simpan
                         </button>
                         <button type="button" id="variant-new-cancel"
-                                style="border:1px solid #ddd; background:#fff; padding:6px 10px; border-radius:6px; font-size:12px; cursor:pointer;">
+                                style="border:1px solid #ddd; background:#fff; padding:6px 10px; border-radius:8px; font-size:12px; cursor:pointer;">
                             Batal
                         </button>
                     </td>

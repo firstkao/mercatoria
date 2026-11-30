@@ -120,15 +120,15 @@
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $category->name }}" data-field="name" data-orig="{{ $category->name }}" class="mc-input"
-                                           style="width:100%; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px; width:90px;">
                                     <input type="number" value="{{ $category->priority }}" data-field="priority" data-orig="{{ $category->priority }}" class="mc-input"
-                                           style="width:64px; max-width:100%; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                           style="width:64px; max-width:100%; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ implode(', ', $category->keywords ?? []) }}" data-field="keywords" data-orig="{{ implode(', ', $category->keywords ?? []) }}" placeholder="keyword1, keyword2" class="mc-input"
-                                           style="width:100%; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:14px;">
                                 </td>
                             </tr>
                         @endforeach

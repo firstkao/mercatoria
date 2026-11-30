@@ -118,7 +118,7 @@
                                            placeholder="cth: nominal tidak sesuai"
                                            style="height:38px; width:240px; border-radius:8px; border:1px solid #ddd; padding:0 12px; font-size:13px; color:#555; box-sizing:border-box;" />
                                 </div>
-                                <button type="submit" style="display:inline-flex; height:38px; align-items:center; justify-content:center; border-radius:8px; background:#9E2B25; padding:0 20px; font-size:13px; font-weight:600; color:#fff; border:none; cursor:pointer;">
+                                <button type="submit" style="display:inline-flex; height:38px; align-items:center; justify-content:center; border-radius:8px; background:#fff; padding:0 20px; font-size:13px; font-weight:600; color:#9E2B25; border:1px solid #F3C4C4; cursor:pointer;">
                                     <i class="bi bi-x-circle" style="margin-right:6px;"></i> Tolak
                                 </button>
                             </form>

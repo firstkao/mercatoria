@@ -49,7 +49,7 @@
                 <form method="POST" action="{{ $action }}" style="padding:20px;">
                     @csrf
                     @if ($template) @method('PUT') @endif
-                    @if ($isCustomNew) <input type="hidden" name="code" value="{{ $selected }}"> @endif
+                    <input type="hidden" name="code" value="{{ $selected }}">
 
                     @if ($errors->any())
                         <div style="background:#FFF5F5; border:1px solid #F3C4C4; color:#991B1B; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:13px;">

@@ -13,7 +13,7 @@ class EmailTemplateService
      *
      * @var array<int, string>
      */
-    private const VARIABLES = ['nama_user', 'email', 'no_hp', 'no_order', 'total', 'status', 'state', 'link', 'tanggal', 'nama_toko'];
+    public const VARIABLES = ['nama_user', 'email', 'no_hp', 'no_order', 'total', 'status', 'state', 'link', 'tanggal', 'nama_toko'];
 
     /**
      * Render template aktif: ganti {{var}} dengan nilai. Null bila template tidak ada/nonaktif.

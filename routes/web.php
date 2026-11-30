@@ -277,6 +277,7 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
     Route::get('/email-templates', [AdminEmailTemplateController::class, 'index'])->name('email-templates.index');
     Route::post('/email-templates', [AdminEmailTemplateController::class, 'store'])->name('email-templates.store');
     Route::get('/email-templates/{emailTemplate}/preview', [AdminEmailTemplateController::class, 'preview'])->name('email-templates.preview');
+    Route::post('/email-templates/preview-live', [AdminEmailTemplateController::class, 'previewLive'])->name('email-templates.preview-live');
     Route::post('/email-templates/{emailTemplate}/test-send', [AdminEmailTemplateController::class, 'testSend'])->name('email-templates.test-send');
     Route::put('/email-templates/{emailTemplate}', [AdminEmailTemplateController::class, 'update'])->name('email-templates.update');
     Route::delete('/email-templates/{emailTemplate}', [AdminEmailTemplateController::class, 'destroy'])->name('email-templates.destroy');
@@ -298,7 +299,6 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
     Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
     Route::post('/users/{user}/force-reset-password', [AdminUserController::class, 'forceResetPassword'])->name('users.force-reset-password');
     Route::post('/users/{user}/force-verify-email', [AdminUserController::class, 'forceVerifyEmail'])->name('users.force-verify-email');
-    Route::post('/users/{user}/notify', [AdminUserController::class, 'notify'])->name('users.notify');
     Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
     Route::post('/users/{user}/forever-delete', [AdminUserController::class, 'foreverDelete'])->name('users.forever-delete');
 

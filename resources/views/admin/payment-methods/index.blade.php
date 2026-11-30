@@ -115,10 +115,6 @@
                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
                 </div>
             </div>
-
-            <p style="margin:0; font-size:12px; color:#757575;">
-                Bank Transfer: isi data rekening · QR Code: upload gambar QR
-            </p>
         </form>
     </div>
 
@@ -164,15 +160,15 @@
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $method->code }}" data-field="code" data-orig="{{ $method->code }}"
-                                           style="width:100%; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
+                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px; font-family:monospace;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $method->name }}" data-field="name" data-orig="{{ $method->name }}"
-                                           style="width:100%; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <select data-field="type" data-orig="{{ $method->type }}" onchange="togglePmRowFields(this)"
-                                            style="border:1px solid #ddd; border-radius:6px; padding:6px 8px; font-size:13px;">
+                                            style="border:1px solid #ddd; border-radius:8px; padding:6px 8px; font-size:13px;">
                                         <option value="bank_transfer" @selected($method->type === 'bank_transfer')>Bank Transfer</option>
                                         <option value="qris" @selected($method->type === 'qris')>QR Code</option>
                                         <option value="e_wallet" @selected($method->type === 'e_wallet')>E-Wallet</option>
@@ -206,7 +202,7 @@
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $method->instructions }}" data-field="instructions" data-orig="{{ $method->instructions }}" placeholder="Instruksi..."
-                                           style="width:100%; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:13px;">
+                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px;">
                                 </td>
                                 <td style="padding:12px 16px; text-align:center;">
                                     <input type="checkbox" data-field="is_active" data-orig="{{ $method->is_active ? '1' : '0' }}"
@@ -350,9 +346,9 @@
 
         if (select.value === 'bank_transfer') {
             detailCell.innerHTML = '<div style="display:flex; flex-direction:column; gap:4px;">' +
-                '<input type="text" data-field="bank_name" data-orig="" placeholder="Nama Bank" style="width:100%; border:1px solid #ddd; border-radius:4px; padding:4px 8px; font-size:12px;">' +
-                '<input type="text" data-field="account_number" data-orig="" placeholder="No. Rekening" style="width:100%; border:1px solid #ddd; border-radius:4px; padding:4px 8px; font-size:12px;">' +
-                '<input type="text" data-field="account_name" data-orig="" placeholder="Nama Pemilik" style="width:100%; border:1px solid #ddd; border-radius:4px; padding:4px 8px; font-size:12px;">' +
+                '<input type="text" data-field="bank_name" data-orig="" placeholder="Nama Bank" style="width:100%; border:1px solid #ddd; border-radius: 8px; padding:4px 8px; font-size:12px;">' +
+                '<input type="text" data-field="account_number" data-orig="" placeholder="No. Rekening" style="width:100%; border:1px solid #ddd; border-radius: 8px; padding:4px 8px; font-size:12px;">' +
+                '<input type="text" data-field="account_name" data-orig="" placeholder="Nama Pemilik" style="width:100%; border:1px solid #ddd; border-radius: 8px; padding:4px 8px; font-size:12px;">' +
                 '</div>';
         } else {
             var cid = (row.querySelector('.pm-checkbox') || { getAttribute: function () { return ''; } }).getAttribute('data-id');

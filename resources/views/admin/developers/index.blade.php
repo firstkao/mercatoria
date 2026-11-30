@@ -130,12 +130,12 @@
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $developer->name }}" data-field="name" data-orig="{{ $developer->name }}"
                                            aria-label="Nama developer"
-                                           style="width:100%; max-width:320px; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                           style="width:100%; max-width:320px; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $developer->slug }}" data-field="slug" data-orig="{{ $developer->slug }}"
                                            aria-label="Slug developer"
-                                           style="width:100%; max-width:240px; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
+                                           style="width:100%; max-width:240px; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px; font-family:monospace;">
                                 </td>
                                 <td style="padding:12px 16px; text-align:center;">
                                     <label class="dev-toggle">

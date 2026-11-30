@@ -138,15 +138,15 @@
                 <table style="width:100%; border-collapse:collapse; text-align:left; font-size:13px; white-space:nowrap;">
                     <thead>
                         <tr style="border-bottom:1px solid #ddd; background:#F9FAFB;">
-                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Kode</th>
-                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Nama</th>
-                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Tipe</th>
-                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Nominal</th>
-                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Min Belanja</th>
-                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Masa</th>
-                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Status</th>
-                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Terbit</th>
-                            <th style="padding:12px 20px; text-align:right; font-size:12px; font-weight:500; color:#757575;">Aksi</th>
+                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Kode</th>
+                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Nama</th>
+                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Tipe</th>
+                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Nominal</th>
+                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Min Belanja</th>
+                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Masa</th>
+                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Status</th>
+                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Terbit</th>
+                            <th style="padding:12px 20px; text-align:right; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>

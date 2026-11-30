@@ -99,11 +99,11 @@
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $tag->name }}" data-field="name" data-orig="{{ $tag->name }}"
-                                           style="width:100%; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $tag->slug }}" data-field="slug" data-orig="{{ $tag->slug }}" placeholder="slug"
-                                           style="width:100%; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
+                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px; font-family:monospace;">
                                 </td>
                             </tr>
                         @endforeach

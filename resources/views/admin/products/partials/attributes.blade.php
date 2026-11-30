@@ -16,7 +16,7 @@
             <div style="padding:12px 16px;">
                 <div class="pf-vals" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
                     @foreach ($attr->values as $j => $val)
-                        <span class="pf-val" data-val style="display:inline-flex; align-items:center; gap:4px; border:1px solid #ddd; border-radius:6px; padding:2px 6px; background:#F9FAFB;">
+                        <span class="pf-val" data-val style="display:inline-flex; align-items:center; gap:4px; border:1px solid #ddd; border-radius:9999px; padding:2px 6px; background:#F9FAFB;">
                             <input type="hidden" name="attributes[{{ $i }}][values][{{ $j }}][id]" value="{{ $val->id }}">
                             <input type="text" name="attributes[{{ $i }}][values][{{ $j }}][value]" value="{{ $val->value }}"
                                    style="border:none; background:transparent; font-size:13px; width:{{ max(60, mb_strlen($val->value) * 8) }}px;">
@@ -33,7 +33,7 @@
                         </span>
                     @endforeach
                     <input type="text" class="pf-val-add" data-val-add placeholder="Tambah nilai, tekan Enter"
-                           style="border:1px dashed #ddd; border-radius:6px; padding:6px 10px; font-size:13px; min-width:160px;">
+                           style="border:1px dashed #ddd; border-radius:8px; padding:6px 10px; font-size:13px; min-width:160px;">
                 </div>
             </div>
         </div>

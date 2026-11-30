@@ -445,7 +445,7 @@
         <p style="margin:0 0 20px; font-size:14px; color:#757575;">Yakin ingin menghentikan sementara pengiriman email ke seluruh pelanggan?</p>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
             <button type="button" id="modal-kill-cancel" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:500; cursor:pointer;">Batal</button>
-            <button type="button" id="modal-kill-confirm" style="background:#9E2B25; color:#fff; border:none; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:600; cursor:pointer;">Ya, Hentikan</button>
+            <button type="button" id="modal-kill-confirm" style="background:#fff; color:#9E2B25; border:1px solid #F3C4C4; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:600; cursor:pointer;">Ya, Hentikan</button>
         </div>
     </div>
 </div>

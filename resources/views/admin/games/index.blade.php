@@ -170,15 +170,15 @@
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $game->name }}" data-field="name" data-orig="{{ $game->name }}"
-                                           style="width:100%; min-width:150px; max-width:240px; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                           style="width:100%; min-width:150px; max-width:240px; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $game->slug }}" data-field="slug" data-orig="{{ $game->slug }}"
-                                           style="width:100%; min-width:130px; max-width:200px; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:13px; font-family:monospace;">
+                                           style="width:100%; min-width:130px; max-width:200px; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px; font-family:monospace;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <select data-field="default_store_id" data-orig="{{ $game->default_store_id }}"
-                                            style="width:100%; min-width:170px; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:13px;">
+                                            style="width:100%; min-width:170px; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px;">
                                         <option value="">—</option>
                                         @foreach ($stores as $store)
                                             <option value="{{ $store->id }}" @selected($game->default_store_id == $store->id)>{{ $store->name }}</option>
@@ -187,7 +187,7 @@
                                 </td>
                                 <td style="padding:12px 16px; position:relative;">
                                     <details class="dev-dropdown" data-orig-devs="{{ $game->developers->pluck('id')->implode(',') }}">
-                                        <summary style="cursor:pointer; list-style:none; min-width:190px; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:13px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                                        <summary style="cursor:pointer; list-style:none; min-width:190px; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
                                             <span class="dev-badges" style="display:flex; gap:4px; flex-wrap:wrap;">
                                                 @forelse ($game->developers as $dev)
                                                     <span style="background:#F9FAFB; color:#555; font-size:11px; padding:2px 8px; border-radius:9999px;">{{ $dev->name }}</span>

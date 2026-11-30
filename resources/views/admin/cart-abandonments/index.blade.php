@@ -90,12 +90,12 @@
                 <table style="width:100%; border-collapse:collapse; text-align:left; font-size:13px;">
                     <thead>
                         <tr style="border-bottom:1px solid #ddd; background:#F9FAFB;">
-                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575; width:220px;">Pengguna</th>
-                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575; width:80px;">Item</th>
-                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575; width:130px;">Total</th>
-                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575; width:150px;">Terakhir</th>
-                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575; width:110px;">Status</th>
-                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Aksi</th>
+                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:220px;">Pengguna</th>
+                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:80px;">Item</th>
+                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:130px;">Total</th>
+                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:150px;">Terakhir</th>
+                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:110px;">Status</th>
+                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>

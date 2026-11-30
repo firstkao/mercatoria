@@ -33,11 +33,11 @@
             <table style="width:100%; font-size:14px; border-collapse:collapse;">
                 <thead>
                     <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB; text-align:left;">
-                        <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Order</th>
-                        <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Amount</th>
-                        <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Status</th>
-                        <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Reason</th>
-                        <th style="padding:12px 20px;"></th>
+                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Order</th>
+                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Amount</th>
+                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Status</th>
+                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Reason</th>
+                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;"></th>
                     </tr>
                 </thead>
                 <tbody>

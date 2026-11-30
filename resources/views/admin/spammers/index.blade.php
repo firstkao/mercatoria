@@ -96,7 +96,7 @@
                                             <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
                                                 <button type="button" onclick="document.getElementById('fdel-{{ $spammer->id }}').close()" 
                                                         style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">Batal</button>
-                                                <button type="submit" disabled style="background:#9E2B25; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">Hapus Permanen</button>
+                                                <button type="submit" disabled style="background:#fff; color:#9E2B25; border:1px solid #F3C4C4; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">Hapus Permanen</button>
                                             </div>
                                         </form>
                                     </dialog>

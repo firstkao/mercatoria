@@ -83,17 +83,17 @@
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $user->name }}" data-field="name" data-orig="{{ $user->name }}"
-                                           style="width:100%; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $user->email }}" data-field="email" data-orig="{{ $user->email }}"
-                                           style="width:100%; border:1px solid #ddd; border-radius:6px; padding:6px 10px; font-size:14px;">
+                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:14px;">
                                 </td>
                                 <td style="padding:12px 16px; font-size:13px; color:#757575;">{{ $user->no_hp ?? '—' }}</td>
                                 <td style="padding:12px 16px;">
                                     @if (auth()->user()->can('changeRole', $user))
                                         <select data-field="role" data-orig="{{ $user->role }}"
-                                                style="border:1px solid #ddd; border-radius:6px; padding:6px 8px; font-size:13px;">
+                                                style="border:1px solid #ddd; border-radius:8px; padding:6px 8px; font-size:13px;">
                                             <option value="crush" @selected($user->role === 'crush')>crush</option>
                                             <option value="customer" @selected($user->role === 'customer')>customer</option>
                                             <option value="admin" @selected($user->role === 'admin')>admin</option>
@@ -106,12 +106,12 @@
                                 <td style="padding:12px 16px; text-align:right;">
                                     <div style="display:flex; align-items:center; justify-content:flex-end; gap:6px;">
                                         <a href="{{ route('office.users.edit', $user) }}"
-                                           style="border:1px solid #ddd; background:#fff; color:#555; border-radius:6px; padding:4px 10px; font-size:12px; text-decoration:none;">
+                                           style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:4px 10px; font-size:12px; text-decoration:none;">
                                             Edit
                                         </a>
                                         @if (in_array($user->id, $blockedUserIds, true))
                                             <button type="button" onclick="document.getElementById('del-{{ $user->id }}').showModal()"
-                                                    style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; border-radius:6px; padding:4px 10px; font-size:12px; cursor:pointer;">
+                                                    style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; border-radius:8px; padding:4px 10px; font-size:12px; cursor:pointer;">
                                                 Hapus
                                             </button>
                                         @endif
@@ -158,7 +158,7 @@
                        style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; margin-top:12px; box-sizing:border-box;">
                 <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
                     <button type="button" onclick="document.getElementById('del-{{ $user->id }}').close()" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">Batal</button>
-                    <button type="submit" disabled style="background:#9E2B25; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">Hapus</button>
+                    <button type="submit" disabled style="background:#fff; color:#9E2B25; border:1px solid #F3C4C4; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">Hapus</button>
                 </div>
             </form>
         </dialog>

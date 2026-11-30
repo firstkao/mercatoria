@@ -14,12 +14,12 @@
             <table style="width:100%; font-size:14px; border-collapse:collapse;">
                 <thead>
                     <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB; text-align:left;">
-                        <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Kloter</th>
-                        <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Status</th>
-                        <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Batas Isi</th>
-                        <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Slot</th>
-                        <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Order</th>
-                        <th style="padding:12px 20px;"></th>
+                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Kloter</th>
+                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Status</th>
+                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Batas Isi</th>
+                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Slot</th>
+                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Order</th>
+                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;"></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -40,7 +40,7 @@
                                 @if ($isOpen)
                                     <form method="POST" action="{{ route('office.split-box-batches.close-refund', $batch) }}" style="display:inline;" data-confirm="Tutup kloter #{{ $batch->batch_no }} dan buat refund semua order terdampak (transfer manual)?">
                                         @csrf
-                                        <button type="submit" style="background:#9E2B25; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">Tutup &amp; Refund</button>
+                                        <button type="submit" style="background:#fff; color:#9E2B25; border:1px solid #F3C4C4; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">Tutup &amp; Refund</button>
                                     </form>
                                 @endif
                             </td>
