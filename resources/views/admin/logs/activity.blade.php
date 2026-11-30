@@ -143,7 +143,7 @@
                 <thead>
                     <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB;">
                         <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; letter-spacing:0.05em;">Waktu</th>
-                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; letter-spacing:0.05em;">User</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; letter-spacing:0.05em;">Pengguna</th>
                         <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; letter-spacing:0.05em;">Aksi</th>
                         <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; letter-spacing:0.05em;">Keterangan</th>
                         <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; letter-spacing:0.05em;">IP</th>

@@ -62,7 +62,7 @@
             <!-- User Baru -->
             <div class="flex flex-col rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
                 <div class="flex items-center justify-between">
-                    <p class="text-sm font-medium text-[#757575]">User Baru Mgg Ini</p>
+                    <p class="text-sm font-medium text-[#757575]">Pengguna Baru Mgg Ini</p>
                     <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-pink-50 text-pink-600"><i class="bi bi-people"></i></div>
                 </div>
                 <div class="mt-4">
@@ -172,7 +172,7 @@
                             <thead class="bg-[#F9FAFB]/50 text-[#757575] border-b border-[#ddd]">
                                 <tr>
                                     <th class="px-5 py-2.5 font-medium">No Order</th>
-                                    <th class="px-5 py-2.5 font-medium">Customer</th>
+                                    <th class="px-5 py-2.5 font-medium">Pelanggan</th>
                                     <th class="px-5 py-2.5 font-medium">Total</th>
                                     <th class="px-5 py-2.5 font-medium">Status</th>
                                 </tr>

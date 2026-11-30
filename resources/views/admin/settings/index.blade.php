@@ -244,7 +244,7 @@
             <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:20px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                     <div>
-                        <p style="margin:0; font-size:14px; font-weight:600; color:#26222f;">Stop Kirim Email ke Customer</p>
+                        <p style="margin:0; font-size:14px; font-weight:600; color:#26222f;">Stop Kirim Email ke Pelanggan</p>
                         <p style="margin:4px 0 0; font-size:13px; color:#757575;">Global Kill-Switch</p>
                     </div>
                     <label style="display:flex; align-items:center; gap:12px; cursor:pointer;">
@@ -255,10 +255,10 @@
                     </label>
                 </div>
                 <div id="kill-warning" style="{{ $emailPaused ? '' : 'display:none;' }} margin-top:16px; background:#FFF5F5; border:1px solid #F3C4C4; border-radius:8px; padding:16px;">
-                    <p style="margin:0; font-size:14px; font-weight:600; color:#9E2B25;">Status: Pengiriman Email ke Customer Dihentikan</p>
+                    <p style="margin:0; font-size:14px; font-weight:600; color:#9E2B25;">Status: Pengiriman Email ke Pelanggan Dihentikan</p>
                     <ul style="margin:12px 0 0; padding-left:20px; font-size:13px; color:#757575;">
                         <li>Sistem web, transaksi, & notifikasi tetap jalan normal.</li>
-                        <li>Semua email ke customer TIDAK dikirim.</li>
+                        <li>Semua email ke pelanggan tidak dikirim.</li>
                         <li>Aktivitas tetap tercatat di Email Log sebagai SUPPRESSED.</li>
                         <li>Email 2FA OTP Admin tetap berjalan.</li>
                     </ul>
@@ -442,7 +442,7 @@
 <div id="modal-kill-switch" style="position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.5); padding:16px;">
     <div style="background:#fff; border-radius:16px; padding:24px; width:100%; max-width:480px; box-shadow:0 25px 50px rgba(0,0,0,0.15);">
         <h3 style="margin:0 0 12px; font-size:18px; font-weight:600; color:#26222f;">Hentikan Pengiriman Email?</h3>
-        <p style="margin:0 0 20px; font-size:14px; color:#757575;">Yakin ingin menghentikan sementara pengiriman email ke seluruh customer?</p>
+        <p style="margin:0 0 20px; font-size:14px; color:#757575;">Yakin ingin menghentikan sementara pengiriman email ke seluruh pelanggan?</p>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
             <button type="button" id="modal-kill-cancel" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:500; cursor:pointer;">Batal</button>
             <button type="button" id="modal-kill-confirm" style="background:#9E2B25; color:#fff; border:none; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:600; cursor:pointer;">Ya, Hentikan</button>

@@ -82,6 +82,8 @@
                             <div>
                                 <label for="field-game" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Game <span style="color:#9E2B25;">*</span></label>
                                 <select name="game_id" id="field-game" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                    {{-- Placeholder wajib: tanpa ini browser memilih item pertama seolah sudah terpilih. --}}
+                                    <option value="" @selected(! old('game_id', $product->game_id))>— silahkan pilih —</option>
                                     @foreach ($games as $game)
                                         <option value="{{ $game->id }}" @selected(old('game_id', $product->game_id) == $game->id)>{{ $game->name }}</option>
                                     @endforeach
@@ -91,6 +93,7 @@
                             <div>
                                 <label for="field-developer" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Developer <span style="color:#9E2B25;">*</span></label>
                                 <select name="developer_id" id="field-developer" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                    <option value="" @selected(! old('developer_id', $product->developer_id))>— silahkan pilih —</option>
                                     @foreach ($developerList as $dev)
                                         <option value="{{ $dev->id }}" @selected(old('developer_id', $product->developer_id) == $dev->id)>{{ $dev->name }}</option>
                                     @endforeach
@@ -100,6 +103,7 @@
                             <div>
                                 <label for="field-store" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Toko <span style="color:#9E2B25;">*</span></label>
                                 <select name="store_id" id="field-store" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                    <option value="" @selected(! old('store_id', $product->store_id))>— silahkan pilih —</option>
                                     @foreach ($stores as $store)
                                         <option value="{{ $store->id }}" @selected(old('store_id', $product->store_id) == $store->id)>{{ $store->name }}</option>
                                     @endforeach

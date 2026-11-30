@@ -15,7 +15,7 @@
         @csrf
 
         @if ($errors->any())
-            <div style="background:#FFF5F5; border:1px solid #9E2B25; border-left-width:4px; color:#26222f; padding:8px 12px; border-radius:8px; margin-bottom:12px; font-size:12.5px;">
+            <div style="background:#FFF5F5; border:1px solid #F3C4C4; color:#26222f; padding:8px 12px; border-radius:8px; margin-bottom:12px; font-size:12.5px;">
                 @foreach ($errors->all() as $error)
                     <div>{{ $error }}</div>
                 @endforeach
@@ -51,14 +51,14 @@
                             </div>
 
                             <div class="ord-field">
-                                <label class="ord-label">User <span style="color:#9E2B25;">*</span></label>
+                                <label class="ord-label">Pengguna <span style="color:#9E2B25;">*</span></label>
                                 <div class="inj-search-wrap" id="user-combo">
                                     <input type="text" id="user-search" placeholder="Ketik nama / email / HP..." autocomplete="off" class="ord-inp">
                                     <input type="hidden" name="user_id" id="user-id" required>
                                     <div id="user-results" class="inj-results" style="min-width:100%;"></div>
                                 </div>
                                 <a href="{{ route('office.users.create') }}" class="ord-btn ord-btn-secondary ord-btn-sm" style="margin-top:6px;">
-                                    + User Baru
+                                    + Pengguna Baru
                                 </a>
                             </div>
                         </div>
@@ -86,7 +86,7 @@
                             <div class="ord-field">
                                 <label for="inject-shipping-address" class="ord-label">Alamat</label>
                                 <textarea name="shipping_address" id="inject-shipping-address" rows="3" maxlength="500" readonly
-                                          class="ord-inp" placeholder="Terisi otomatis dari data user">{{ old('shipping_address') }}</textarea>
+                                          class="ord-inp" placeholder="Terisi otomatis dari data pengguna">{{ old('shipping_address') }}</textarea>
                             </div>
 
                             <div class="ord-field">
@@ -106,7 +106,7 @@
                     <hr class="ord-divider" style="margin:16px 0;">
                     <div class="ord-cols-2">
                         <div>
-                            <h3 class="ord-col-title">Informasi Customer</h3>
+                            <h3 class="ord-col-title">Informasi Pelanggan</h3>
                             <div data-customer-body style="display:none;">
                                 <p data-customer-name style="margin:0; font-size:13px; font-weight:600; color:#26222f;"></p>
                                 <p data-customer-email style="margin:1px 0 0; font-size:12.5px; color:#757575;"></p>
@@ -385,7 +385,7 @@
         syncCustomerCard(hidden.value);
     });
 
-    // Kartu "Informasi Customer" di sidebar — data agregat ikut user yang dipilih.
+    // Kartu "Informasi Pelanggan" di sidebar — data agregat ikut user yang dipilih.
     function syncCustomerCard(uid) {
         var body = document.querySelector('[data-customer-body]');
         if (!body) return;
@@ -719,7 +719,7 @@
         row.querySelector('[data-row-change]').addEventListener('click', function () { resetProduct(row); });
         row.querySelector('[data-row-del]').addEventListener('click', function () {
             if (rowsEl.querySelectorAll('[data-inject-row]').length <= 1) {
-                window.adminAlert('Minimal harus ada 1 baris item.');
+                window.adminAlert('Tambah minimal 1 item pesanan.');
                 return;
             }
             row.remove();

@@ -67,7 +67,7 @@
 
     <div style="margin-bottom:24px;">
         <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Daftar Pesanan</h1>
-        <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola semua pesanan customer</p>
+        <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola semua pesanan pelanggan</p>
     </div>
 
     {{-- Tab status --}}
@@ -77,7 +77,7 @@
         </a>
         @foreach ($statusTabs as $value => $label)
             <a href="{{ $tabUrl($value) }}" class="or-chip {{ $activeStatus === $value ? 'is-active' : '' }}">
-                {{ $label }} <span class="or-chip-n">{{ $statusCounts[$value] ?? 0 }}</span>
+                {{ $label }} <span class="or-chip-n">{{ (int) ($statusCounts[$value] ?? 0) }}</span>
             </a>
         @endforeach
     </div>
@@ -118,7 +118,7 @@
             <div style="display:flex; align-items:center; gap:8px;">
                 <a href="{{ route('office.orders.inject') }}" class="or-btn or-btn-primary">
                     <i class="bi bi-plus-lg"></i>
-                    Tambah Order
+                    Tambah Pesanan
                 </a>
                 <a href="{{ route('office.reports.export') }}" class="or-btn or-btn-secondary">
                     <i class="bi bi-download"></i>
@@ -197,7 +197,7 @@
                     @empty
                         <tr>
                             <td colspan="6" style="padding:48px 20px; text-align:center; color:#757575;">
-                                Tidak ada order ditemukan.
+                                Tidak ada pesanan ditemukan.
                             </td>
                         </tr>
                     @endforelse
@@ -263,7 +263,7 @@
 
             if (!picked.length) {
                 event.preventDefault();
-                window.adminAlert('Pilih minimal satu pesanan.');
+                window.adminAlert('Pilih minimal 1 pesanan.');
             }
         });
     })();

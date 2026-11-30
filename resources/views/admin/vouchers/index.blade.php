@@ -15,7 +15,7 @@
     <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:24px;">
         <div>
             <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f; line-height:1.2;">Vouchers</h1>
-            <p style="margin:6px 0 0; font-size:14px; color:#757575;">Template kode diskon. Terbitkan ke user lewat tombol "Issue" — masa berlaku dihitung dari valid_days.</p>
+            <p style="margin:6px 0 0; font-size:14px; color:#757575;">Template kode diskon. Terbitkan ke pengguna lewat tombol "Issue" — masa berlaku dihitung dari valid_days.</p>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
             <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #CDE8D4; background:#E8F5E9; padding:4px 12px; font-size:12px; font-weight:600; color:#167A3D;">
@@ -131,7 +131,7 @@
                     <i class="bi bi-ticket-perforated" style="font-size:22px;"></i>
                 </div>
                 <p style="margin:0; font-size:14px; font-weight:600; color:#555;">Belum ada voucher</p>
-                <p style="margin:4px 0 0; font-size:13px; color:#757575;">Silakan buat template voucher baru melalui form di atas.</p>
+                <p style="margin:4px 0 0; font-size:13px; color:#757575;">Buat template voucher lewat form di atas.</p>
             </div>
         @else
             <div style="overflow-x:auto;">
@@ -268,7 +268,7 @@
                 </div>
 
                 <div style="padding:24px;">
-                    <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#555;">User ID <span style="color:#9E2B25;">*</span></label>
+                    <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#555;">ID Pengguna <span style="color:#9E2B25;">*</span></label>
                     <input type="number" step="1" min="1" name="user_id" required placeholder="ID user penerima"
                            style="height:40px; width:100%; border-radius:8px; border:1px solid #ddd; padding:0 12px; font-size:13px; color:#26222f; box-sizing:border-box;">
                     <p style="margin:10px 0 0; font-size:12px; color:#757575;">

@@ -12,7 +12,7 @@
     <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:24px;">
         <div>
             <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f; line-height:1.2;">Keranjang Ditinggalkan</h1>
-            <p style="margin:6px 0 0; font-size:14px; color:#757575;">Cart punya isi tapi gak checkout &gt; {{ $hours }} jam.</p>
+            <p style="margin:6px 0 0; font-size:14px; color:#757575;">Keranjang berisi produk, tapi belum checkout lebih dari {{ $hours }} jam.</p>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
             <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #CDE8D4; background:#E8F5E9; padding:4px 12px; font-size:12px; font-weight:600; color:#167A3D;">
@@ -31,11 +31,11 @@
             <p style="margin:8px 0 0; font-size:22px; font-weight:700; color:#26222f;">{{ format_rp($summary['value']) }}</p>
         </div>
         <div style="background:#FFFFFF; border:1px solid #ddd; border-radius:16px; padding:20px 24px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
-            <p style="margin:0; font-size:12px; font-weight:500; color:#757575;">Cart Abandoned (Minggu Ini)</p>
+            <p style="margin:0; font-size:12px; font-weight:500; color:#757575;">Keranjang Ditinggalkan (Minggu Ini)</p>
             <p style="margin:8px 0 0; font-size:22px; font-weight:700; color:#26222f;">{{ $summary['week'] }}</p>
         </div>
         <div style="background:#FFFFFF; border:1px solid #ddd; border-radius:16px; padding:20px 24px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
-            <p style="margin:0; font-size:12px; font-weight:500; color:#757575;">Cart Abandoned (Semua)</p>
+            <p style="margin:0; font-size:12px; font-weight:500; color:#757575;">Keranjang Ditinggalkan (Semua)</p>
             <p style="margin:8px 0 0; font-size:22px; font-weight:700; color:#26222f;">{{ $summary['total'] }}</p>
         </div>
     </div>
@@ -54,14 +54,14 @@
             <div>
                 <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#555;">Status</label>
                 <select name="status" style="height:40px; border-radius:8px; border:1px solid #ddd; background:#FFFFFF; padding:0 12px; font-size:13px; color:#26222f;">
-                    @foreach ([['all', 'Semua'], ['abandoned', 'Abandoned'], ['followed_up', 'Follow-up']] as [$val, $label])
+                    @foreach ([['all', 'Semua'], ['abandoned', 'Ditinggalkan'], ['followed_up', 'Sudah follow-up']] as [$val, $label])
                         <option value="{{ $val }}" @selected(($filters['status'] ?? 'all') === $val)>{{ $label }}</option>
                     @endforeach
                 </select>
             </div>
             <div style="flex:1; min-width:200px;">
                 <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#555;">Cari</label>
-                <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Nama / email user"
+                <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Nama / email pengguna"
                        style="height:40px; width:100%; border-radius:8px; border:1px solid #ddd; padding:0 12px; font-size:13px; color:#26222f; box-sizing:border-box;">
             </div>
             <button type="submit" style="display:inline-flex; height:40px; align-items:center; justify-content:center; border-radius:8px; background:#26222f; padding:0 20px; font-size:13px; font-weight:600; color:#FFFFFF; border:none; cursor:pointer;"
@@ -74,7 +74,7 @@
     {{-- TABEL DAFTAR CART --}}
     <div style="background:#FFFFFF; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,0.04); overflow:hidden;">
         <div style="border-bottom:1px solid #F9FAFB; background:#F9FAFB; padding:14px 24px;">
-            <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Daftar Cart</h2>
+            <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Daftar Keranjang</h2>
         </div>
 
         @if ($rows->isEmpty())
@@ -83,14 +83,14 @@
                     <i class="bi bi-cart-x" style="font-size:22px;"></i>
                 </div>
                 <p style="margin:0; font-size:14px; font-weight:600; color:#555;">Tidak ada keranjang yang ditinggalkan</p>
-                <p style="margin:4px 0 0; font-size:13px; color:#757575;">Semua keranjang user aman atau sudah diproses.</p>
+                <p style="margin:4px 0 0; font-size:13px; color:#757575;">Semua keranjang pengguna sudah diproses atau masih dalam batas waktu.</p>
             </div>
         @else
             <div style="overflow-x:auto;">
                 <table style="width:100%; border-collapse:collapse; text-align:left; font-size:13px;">
                     <thead>
                         <tr style="border-bottom:1px solid #ddd; background:#F9FAFB;">
-                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575; width:220px;">User</th>
+                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575; width:220px;">Pengguna</th>
                             <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575; width:80px;">Item</th>
                             <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575; width:130px;">Total</th>
                             <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575; width:150px;">Terakhir</th>
@@ -117,9 +117,9 @@
                                 </td>
                                 <td style="padding:16px 20px; vertical-align:top;">
                                     @if ($row['followed_up'])
-                                        <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #BFDBFE; background:#E8F0FE; padding:2px 10px; font-size:11px; font-weight:600; color:#1E40AF;">Follow-up</span>
+                                        <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #BFDBFE; background:#E8F0FE; padding:2px 10px; font-size:11px; font-weight:600; color:#1E40AF;">Sudah follow-up</span>
                                     @else
-                                        <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #F0DCC0; background:#FEF3C7; padding:2px 10px; font-size:11px; font-weight:600; color:#92400E;">Abandoned</span>
+                                        <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #F0DCC0; background:#FEF3C7; padding:2px 10px; font-size:11px; font-weight:600; color:#92400E;">Ditinggalkan</span>
                                     @endif
                                 </td>
                                 <td style="padding:16px 20px; vertical-align:top;">
@@ -127,7 +127,7 @@
                                         <form method="POST" action="{{ route('office.cart-abandonments.remind', $u) }}" style="display:inline;">
                                             @csrf
                                             <button type="submit" style="border-radius:8px; border:1px solid #ddd; background:#FFFFFF; padding:6px 12px; font-size:12px; font-weight:600; color:#555; cursor:pointer;"
-                                                    onmouseover="this.style.background='#F9FAFB'" onmouseout="this.style.background='#FFFFFF'">Reminder</button>
+                                                    onmouseover="this.style.background='#F9FAFB'" onmouseout="this.style.background='#FFFFFF'">Ingatkan</button>
                                         </form>
                                         @if (! $row['followed_up'])
                                             <form method="POST" action="{{ route('office.cart-abandonments.follow-up', $u) }}" style="display:inline;">

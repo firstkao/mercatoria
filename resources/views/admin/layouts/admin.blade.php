@@ -339,7 +339,7 @@
                         <div class="relative ml-2" id="admin-search">
                             <div class="relative">
                                 <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-[#757575]" style="font-size:0.85rem;"></i>
-                                <input type="text" id="admin-search-input" placeholder="Cari Produk/Order/User..."
+                                <input type="text" id="admin-search-input" placeholder="Cari produk, pesanan, pengguna…"
                                        class="w-44 rounded-lg border border-[#ddd] bg-[#F9FAFB]/70 py-2 pl-9 pr-3 text-sm text-[#26222f] placeholder:text-[#757575] focus:bg-white focus:border-[#26222f] focus:outline-none focus:ring-2 focus:ring-indigo-600/15 sm:w-52 lg:w-64">
                             </div>
                             <div id="admin-search-results" class="absolute left-0 top-full z-30 mt-1.5 hidden w-72 rounded-xl border border-[#ddd] bg-white shadow-lg"></div>
@@ -356,7 +356,7 @@
                         <div class="flex shrink-0 items-center gap-1.5 rounded-full border border-[#9E2B25]/30 bg-[#FFF5F5] px-2.5 py-1">
                             <i class="bi bi-megaphone-fill text-[#9E2B25]" style="font-size:0.8rem;"></i>
                             <span class="hidden font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[#9E2B25] sm:inline">
-                                Email Customer: OFF
+                                Email Pelanggan: OFF
                             </span>
                             <span class="rounded-full bg-[#92400E] px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-white">
                                 Mode Testing

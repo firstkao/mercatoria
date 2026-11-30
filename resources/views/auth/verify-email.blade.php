@@ -8,7 +8,7 @@
     <div class="au" style="max-width:448px;margin:0 auto">
         <div class="au-card">
             <h1 class="au-title" style="font-size:24px;line-height:30px">Verifikasi Email</h1>
-            <p class="au-lead">Silakan cek email Anda untuk verifikasi.</p>
+            <p class="au-lead">Silakan cek email kamu untuk verifikasi.</p>
             <p class="au-lead" style="margin-top:4px;font-size:13px;color:#555">
                 Link dikirim ke <strong style="color:#000">{{ auth()->user()->email }}</strong> dan berlaku 24 jam.
             </p>

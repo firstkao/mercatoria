@@ -21,7 +21,7 @@
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
             <span style="background:#E8F5E9; color:#167A3D; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">{{ $stats['admin'] }} Admin</span>
-            <span style="background:#F9FAFB; color:#757575; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">{{ $stats['customer'] }} Customer</span>
+            <span style="background:#F9FAFB; color:#757575; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">{{ $stats['customer'] }} Pelanggan</span>
             <a href="{{ route('office.users.create') }}" style="background:#26222f; color:#fff; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none;">
                 + Tambah User
             </a>
@@ -129,13 +129,13 @@
                 </table>
             </div>
             <div style="padding:16px 20px; border-top:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center;">
-                <p style="margin:0; font-size:13px; color:#757575;"><strong style="color:#26222f;">{{ $users->count() }}</strong> user di halaman ini</p>
+                <p style="margin:0; font-size:13px; color:#757575;"><strong style="color:#26222f;">{{ $users->count() }}</strong> pengguna di halaman ini</p>
                 <p style="margin:0; font-size:12px; color:#757575;">Edit langsung di baris → Simpan Perubahan</p>
             </div>
         @else
             <div style="padding:48px 20px; text-align:center; color:#757575;">
                 <i class="bi bi-people" style="font-size:40px; display:block; margin-bottom:8px; color:#ddd;"></i>
-                <p style="margin:0; font-size:14px;">Tidak ada user ditemukan</p>
+                <p style="margin:0; font-size:14px;">Tidak ada pengguna ditemukan</p>
             </div>
         @endif
     </div>

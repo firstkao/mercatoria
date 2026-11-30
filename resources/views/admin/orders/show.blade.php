@@ -102,7 +102,7 @@
                             </form>
                         </div>
                         <div class="ord-field">
-                            <label class="ord-label">Customer</label>
+                            <label class="ord-label">Pelanggan</label>
                             <input type="text" readonly class="ord-inp" value="{{ $order->user->name ?? '-' }}">
                         </div>
                     </div>
@@ -125,7 +125,7 @@
                             <input type="text" readonly class="ord-inp" value="{{ $order->shipping_phone ?? ($order->user->no_hp ?? '-') }}">
                         </div>
                         <form method="POST" action="{{ route('office.orders.pull-address', $order->no_order) }}"
-                              data-confirm="Tarik alamat & No HP terbaru dari profil customer ke order ini?"
+                              data-confirm="Tarik alamat & No HP terbaru dari profil pelanggan ke pesanan ini?"
                               style="margin-top:6px;">
                             @csrf
                             <button type="submit" class="ord-btn ord-btn-secondary ord-btn-sm"
@@ -140,7 +140,7 @@
                 <hr class="ord-divider" style="margin:16px 0;">
                 <div class="ord-cols-2">
                     <div>
-                        <h3 class="ord-col-title">Informasi Customer</h3>
+                        <h3 class="ord-col-title">Informasi Pelanggan</h3>
                         <dl style="margin:0;">
                             @if ($order->user?->email)
                                 <div class="ord-kv"><dt>Email</dt><dd style="font-weight:500;">{{ $order->user->email }}</dd></div>
@@ -499,8 +499,8 @@
                         <form method="POST" action="{{ route('office.orders.unlock-penalty', $order->no_order) }}">
                             @csrf
                             <button type="submit" class="ord-btn ord-btn-primary ord-btn-block"
-                                    data-confirm="Customer mau ambil kembali barang? Denda {{ format_rp($penalty->calculate($order)) }} dibekukan, customer punya {{ setting('late_penalty_pay_hours', 24) }} jam untuk bayar.">
-                                Customer Ambil Kembali — Tebus via Denda
+                                    data-confirm="Pelanggan mau ambil kembali barang? Denda {{ format_rp($penalty->calculate($order)) }} dibekukan, pelanggan punya {{ setting('late_penalty_pay_hours', 24) }} jam untuk bayar.">
+                                Pelanggan Ambil Kembali — Tebus via Denda
                             </button>
                         </form>
                         <form method="POST" action="{{ route('office.orders.hangus-permanent', $order->no_order) }}" data-confirm="Tetapkan Hangus Permanen? Tidak dapat dibuka lagi.">
@@ -513,7 +513,7 @@
                         <div class="ord-kv"><dt>Denda dibekukan</dt><dd class="ord-mono" style="color:#92400E;">{{ format_rp($order->penalty_amount ?? 0) }}</dd></div>
                         <div class="ord-kv"><dt>Batas bayar</dt><dd style="font-weight:500;">{{ $order->penalty_deadline_at?->format('d M Y, H:i') ?? '—' }}</dd></div>
                     </dl>
-                    <p class="ord-empty">Customer upload bukti denda di web; lewat batas, sistem otomatis balik ke Hangus.</p>
+                    <p class="ord-empty">Pelanggan unggah bukti denda di web; lewat batas waktu, sistem otomatis mengembalikan status ke Hangus.</p>
                 @else
                     <p class="ord-empty">Tidak ada denda aktif untuk status pesanan ini.</p>
                 @endif
