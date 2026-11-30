@@ -33,6 +33,7 @@ class GameSeeder extends Seeder
 	    'Punishing: Gray Raven',
             'Reverse: 1999',
 	    'Tears of Themis',
+	    'Where Winds Meet',
             'Wuthering Waves',
 	    'Zenless Zone Zero',           
         ];

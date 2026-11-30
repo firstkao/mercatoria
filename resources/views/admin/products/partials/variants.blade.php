@@ -210,8 +210,17 @@
                         </select>
                     </td>
                     <td style="padding:10px 8px;">
-                        <input type="file" name="image" form="form-variant-new" accept=".jpg,.jpeg,.png,.webp"
-                               style="width:110px; font-size:11px;">
+                        <div data-up data-label-new="Pilih" data-label-change="Ganti" style="width:64px;">
+                            <div class="pf-up-frame is-square" data-up-frame style="width:64px; height:64px; border:1px dashed #ddd; border-radius:10px; display:flex; align-items:center; justify-content:center; background:#F9FAFB; color:#757575; overflow:hidden; text-align:center;">
+                                <span style="font-size:10px; line-height:1.2;">+ Foto</span>
+                            </div>
+                            <label style="display:block; margin-top:4px; border:1px solid #ddd; background:#fff; padding:3px 4px; border-radius:6px; font-size:10px; text-align:center; cursor:pointer;">
+                                <span data-up-label>Pilih</span>
+                                <input type="file" form="form-variant-new" name="image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input" data-up-input>
+                            </label>
+                            <p class="pf-up-name" data-up-name hidden style="margin:4px 0 0; font-size:10px; color:#555; word-break:break-all;"></p>
+                            <p class="pf-up-err" data-up-err hidden style="margin:4px 0 0; font-size:10px; color:#9E2B25;"></p>
+                        </div>
                     </td>
                     <td style="padding:10px 8px; white-space:nowrap;">
                         <button type="submit" form="form-variant-new"

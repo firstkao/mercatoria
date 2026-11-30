@@ -38,7 +38,7 @@
                         <p style="margin:2px 0 0; font-size:12px; color:#757575;">{{ $order->user->email ?? '' }}</p>
                     </div>
                     <div style="text-align:right;">
-                        <p style="margin:0; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:#757575;">Total Pembayaran</p>
+                        <p style="margin:0; font-size:12px; font-weight:500; color:#757575;">Total Pembayaran</p>
                         <p style="margin:2px 0 0; font-size:20px; font-weight:700; color:#26222f;">{{ format_rp($payment->amount) }}</p>
                     </div>
                 </div>
@@ -49,11 +49,11 @@
                         <table style="width:100%; font-size:13px; border-collapse:collapse;">
                             <thead>
                                 <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB; text-align:left;">
-                                    <th style="padding:10px 12px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:#757575;">Produk</th>
-                                    <th style="padding:10px 12px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:#757575;">Varian</th>
-                                    <th style="padding:10px 12px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:#757575;">Qty</th>
-                                    <th style="padding:10px 12px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:#757575;">Harga</th>
-                                    <th style="padding:10px 12px; text-align:right; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:#757575;">Subtotal</th>
+                                    <th style="padding:10px 12px; font-size:12px; font-weight:500; color:#757575;">Produk</th>
+                                    <th style="padding:10px 12px; font-size:12px; font-weight:500; color:#757575;">Varian</th>
+                                    <th style="padding:10px 12px; font-size:12px; font-weight:500; color:#757575;">Qty</th>
+                                    <th style="padding:10px 12px; font-size:12px; font-weight:500; color:#757575;">Harga</th>
+                                    <th style="padding:10px 12px; text-align:right; font-size:12px; font-weight:500; color:#757575;">Subtotal</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -89,7 +89,6 @@
                         @endif
 
                         <div style="display:flex; flex-direction:column; gap:6px; font-size:13px; color:#555;">
-                            <p style="margin:0 0 4px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:#757575;">Detail Pembayaran</p>
                             <p style="margin:0;"><span style="color:#757575;">Tanggal upload:</span> {{ $payment->uploaded_at?->format('d/m/Y H:i') ?? '-' }}</p>
                             <p style="margin:0;"><span style="color:#757575;">Metode:</span> {{ strtoupper($payment->method ?? $payment->order->payment_method ?? '-') }}</p>
                             <p style="margin:0;"><span style="color:#757575;">Tipe:</span> {{ ucfirst($payment->type) }}</p>
@@ -114,7 +113,7 @@
                                   style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px;" data-confirm="Tolak pembayaran ini?">
                                 @csrf
                                 <div>
-                                    <label for="reason-{{ $payment->id }}" style="display:block; margin-bottom:6px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:#757575;">Alasan tolak</label>
+                                    <label for="reason-{{ $payment->id }}" style="display:block; margin-bottom:6px; font-size:12px; font-weight:500; color:#757575;">Alasan tolak</label>
                                     <input type="text" name="reason" id="reason-{{ $payment->id }}" required maxlength="500"
                                            placeholder="cth: nominal tidak sesuai"
                                            style="height:38px; width:240px; border-radius:8px; border:1px solid #ddd; padding:0 12px; font-size:13px; color:#555; box-sizing:border-box;" />

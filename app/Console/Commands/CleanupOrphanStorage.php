@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Developer;
+use App\Models\Page;
 use App\Models\Game;
 use App\Models\HeroSlide;
 use App\Models\OrderItemSnapshot;
@@ -76,13 +76,30 @@ class CleanupOrphanStorage extends Command
             [HeroSlide::class, ['image']],
             [Payment::class, ['file_path']],
             [Game::class, ['logo_path']],
-            [Developer::class, ['logo_path']],
             [PaymentMethod::class, ['qr_image_path']],
             [OrderItemSnapshot::class, ['product_image_path', 'variant_image_path']],
         ] as [$model, $columns]) {
             foreach ($columns as $column) {
                 foreach ($model::query()->whereNotNull($column)->pluck($column) as $path) {
                     $refs[$path] = true;
+                }
+            }
+        }
+
+        // developers.logo_path dibuang (fitur logo developer dihapus) — jangan
+        // dikueri lagi, kolomnya sudah tidak ada.
+
+        // Gambar CMS (editor Quill) hidup di dalam body HTML halaman, bukan
+        // kolom path — scan semua src pages/* dan preorder/* di isi halaman.
+        foreach ([
+            \App\Models\Page::class,
+            \App\Models\PreorderPage::class,
+        ] as $model) {
+            foreach ($model::query()->pluck('content') as $body) {
+                if (preg_match_all('/(?:pages|preorder)\/[A-Za-z0-9._-]+\.(?:webp|jpe?g|png)/', (string) $body, $m)) {
+                    foreach ($m[0] as $path) {
+                        $refs[$path] = true;
+                    }
                 }
             }
         }

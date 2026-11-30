@@ -73,6 +73,10 @@ class UserController extends Controller
             'provinsi' => ['required', 'string', 'max:100'],
             'kota' => ['required', 'string', 'max:100'],
             'kecamatan' => ['required', 'string', 'max:100'],
+            // ID region ikut dari dropdown berantai (UX Edit Profil); null saat fallback input manual.
+            'provinsi_id' => ['nullable', 'integer'],
+            'kota_id' => ['nullable', 'integer'],
+            'kecamatan_id' => ['nullable', 'integer'],
             'alamat' => ['required', 'string', 'max:500'],
             'kode_pos' => ['required', 'string', 'max:10'],
         ]);

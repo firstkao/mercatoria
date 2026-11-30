@@ -68,6 +68,7 @@
                         <input type="file" name="logo" accept=".jpg,.jpeg,.png,.webp" data-up-input hidden>
                     </label>
                     <p data-up-err hidden style="margin:6px 0 0; max-width:120px; font-size:12px; color:#9E2B25;"></p>
+                    <p style="margin:6px 0 0; max-width:120px; font-size:12px; color:#757575;">JPG, PNG, atau WebP · maks 5 MB</p>
                 </div>
 
                 <div>
@@ -122,9 +123,6 @@
                 </div>
             </div>
 
-            <p style="margin:12px 0 0; font-size:12px; color:#757575;">
-                JPG, PNG, atau WebP · maks 5 MB 
-            </p>
         </form>
     </div>
 

@@ -5,7 +5,6 @@
 @section('content')
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
     <div style="margin-bottom:24px;">
-        <p style="margin:0 0 2px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#757575;">Katalog</p>
         <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Kloter SplitBox</h1>
         <p style="margin:4px 0 0; font-size:14px; color:#757575;">{{ $product->name }}</p>
     </div>
@@ -15,11 +14,11 @@
             <table style="width:100%; font-size:14px; border-collapse:collapse;">
                 <thead>
                     <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB; text-align:left;">
-                        <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#757575;">Kloter</th>
-                        <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#757575;">Status</th>
-                        <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#757575;">Batas Isi</th>
-                        <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#757575;">Slot</th>
-                        <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#757575;">Order</th>
+                        <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Kloter</th>
+                        <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Status</th>
+                        <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Batas Isi</th>
+                        <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Slot</th>
+                        <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Order</th>
                         <th style="padding:12px 20px;"></th>
                     </tr>
                 </thead>

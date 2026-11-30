@@ -76,3 +76,52 @@ test('storage:cleanup-orphans terjadwal mingguan jam 03:00 WIB', function () {
     expect($event->expression)->toBe('0 3 * * 0')
         ->and($event->timezone)->toBe('Asia/Jakarta');
 });
+
+test('gambar CMS yang masih dipakai body halaman tidak dianggap orphan', function () {
+    Storage::fake('local');
+    $disk = Storage::disk('local');
+
+    $page = \App\Models\Page::factory()->create([
+        'content' => '<p>Intro</p><img src="/storage/pages/pg-dipakai.webp" alt="x"><p>EOF</p>',
+    ]);
+
+    // Dipakai: tetap. Tidak dipakai: orphan. Versi optimizer ikut dilindungi.
+    $disk->put('pages/pg-dipakai.webp', 'x');
+    $disk->put('pages/pg-dipakai-compressed.webp', 'x');
+    $disk->put('pages/pg-pakai-lain.webp', 'x');
+
+    $this->artisan('storage:cleanup-orphans')->assertSuccessful();
+
+    expect($disk->exists('pages/pg-dipakai.webp'))->toBeTrue('gambar CMS terpakai tetap ada')
+        ->and($disk->exists('pages/pg-dipakai-compressed.webp'))->toBeTrue('varian optimizer ikut dilindungi')
+        ->and($disk->exists('orphan-backup/pages/pg-pakai-lain.webp'))->toBeTrue('gambar tak terpakai jadi orphan');
+});
+
+test('referensi kolom developers.logo_path yang sudah di-drop tidak mematikan cleanup', function () {
+    // Regresi: kueri kolom yang sudah di-drop membuat scheduler mingguan crash.
+    Storage::fake('local');
+    Storage::disk('local')->put('products/x.jpg', 'x');
+
+    $this->artisan('storage:cleanup-orphans', ['--dry-run' => true])->assertSuccessful();
+
+    expect(true)->toBeTrue();
+});
+
+test('gambar preorder yang dipakai content preorder page tidak dianggap orphan', function () {
+    Storage::fake('local');
+    $disk = Storage::disk('local');
+
+    \App\Models\PreorderPage::query()->create([
+        'title' => 'Preorder',
+        'slug' => 'preorder-test',
+        'content' => '<img src="/storage/preorder/po-dipakai.webp" alt="x">',
+    ]);
+
+    $disk->put('preorder/po-dipakai.webp', 'x');
+    $disk->put('preorder/po-lupa.webp', 'x');
+
+    $this->artisan('storage:cleanup-orphans')->assertSuccessful();
+
+    expect($disk->exists('preorder/po-dipakai.webp'))->toBeTrue('gambar preorder terpakai tetap ada')
+        ->and($disk->exists('orphan-backup/preorder/po-lupa.webp'))->toBeTrue('gambar preorder tak terpakai jadi orphan');
+});

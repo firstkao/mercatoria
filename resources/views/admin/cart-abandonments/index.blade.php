@@ -11,7 +11,6 @@
     {{-- PAGE HEADER --}}
     <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:24px;">
         <div>
-            <p style="margin:0 0 4px; font-family:monospace; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.14em; color:#757575;">Transaksi</p>
             <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f; line-height:1.2;">Keranjang Ditinggalkan</h1>
             <p style="margin:6px 0 0; font-size:14px; color:#757575;">Cart punya isi tapi gak checkout &gt; {{ $hours }} jam.</p>
         </div>
@@ -28,15 +27,15 @@
     {{-- STATS CARDS --}}
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-bottom:24px;">
         <div style="background:#FFFFFF; border:1px solid #ddd; border-radius:16px; padding:20px 24px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
-            <p style="margin:0; font-family:monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#757575;">Potensi Omzet Hilang</p>
+            <p style="margin:0; font-size:12px; font-weight:500; color:#757575;">Potensi Omzet Hilang</p>
             <p style="margin:8px 0 0; font-size:22px; font-weight:700; color:#26222f;">{{ format_rp($summary['value']) }}</p>
         </div>
         <div style="background:#FFFFFF; border:1px solid #ddd; border-radius:16px; padding:20px 24px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
-            <p style="margin:0; font-family:monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#757575;">Cart Abandoned (Minggu Ini)</p>
+            <p style="margin:0; font-size:12px; font-weight:500; color:#757575;">Cart Abandoned (Minggu Ini)</p>
             <p style="margin:8px 0 0; font-size:22px; font-weight:700; color:#26222f;">{{ $summary['week'] }}</p>
         </div>
         <div style="background:#FFFFFF; border:1px solid #ddd; border-radius:16px; padding:20px 24px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
-            <p style="margin:0; font-family:monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#757575;">Cart Abandoned (Semua)</p>
+            <p style="margin:0; font-size:12px; font-weight:500; color:#757575;">Cart Abandoned (Semua)</p>
             <p style="margin:8px 0 0; font-size:22px; font-weight:700; color:#26222f;">{{ $summary['total'] }}</p>
         </div>
     </div>
@@ -75,7 +74,7 @@
     {{-- TABEL DAFTAR CART --}}
     <div style="background:#FFFFFF; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,0.04); overflow:hidden;">
         <div style="border-bottom:1px solid #F9FAFB; background:#F9FAFB; padding:14px 24px;">
-            <h2 style="margin:0; font-family:monospace; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#555;">Daftar Cart</h2>
+            <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Daftar Cart</h2>
         </div>
 
         @if ($rows->isEmpty())
@@ -91,12 +90,12 @@
                 <table style="width:100%; border-collapse:collapse; text-align:left; font-size:13px;">
                     <thead>
                         <tr style="border-bottom:1px solid #ddd; background:#F9FAFB;">
-                            <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#757575; width:220px;">User</th>
-                            <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#757575; width:80px;">Item</th>
-                            <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#757575; width:130px;">Total</th>
-                            <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#757575; width:150px;">Terakhir</th>
-                            <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#757575; width:110px;">Status</th>
-                            <th style="padding:12px 20px; font-family:monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#757575;">Aksi</th>
+                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575; width:220px;">User</th>
+                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575; width:80px;">Item</th>
+                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575; width:130px;">Total</th>
+                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575; width:150px;">Terakhir</th>
+                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575; width:110px;">Status</th>
+                            <th style="padding:12px 20px; font-size:12px; font-weight:500; color:#757575;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>

@@ -25,15 +25,18 @@
                 <label for="hero-image-new" data-up-frame
                        style="display:flex; min-height:140px; cursor:pointer; flex-direction:column; align-items:center; justify-content:center; gap:8px; border:1px dashed #ddd; border-radius:12px; background:#F9FAFB; padding:20px; text-align:center; color:#757575;">
                     <img data-up-preview alt="" hidden style="max-height:120px; width:auto; border-radius:8px; object-fit:contain;">
-                    <span style="display:flex; align-items:center; gap:6px; font-size:14px; font-weight:500;">
+                    <span data-up-ph style="display:flex; align-items:center; gap:6px; font-size:14px; font-weight:500;">
                         <i class="bi bi-cloud-arrow-up"></i>
-                        <span data-up-label>Pilih Gambar</span>
+                        <span>Seret &amp; lepas di sini</span>
                     </span>
-                    <span style="font-size:12px; color:#757575;">JPG, PNG, atau WebP · maks 5 MB</span>
                 </label>
-                <input type="file" name="image" id="hero-image-new" accept=".jpg,.jpeg,.png,.webp" required data-up-input style="display:none;">
+                <label style="display:block; margin-top:10px; border:1px solid #ddd; background:#fff; padding:8px; border-radius:8px; font-size:13px; text-align:center; cursor:pointer;">
+                    <span data-up-label>Pilih Gambar</span>
+                    <input type="file" name="image" id="hero-image-new" accept=".jpg,.jpeg,.png,.webp" required data-up-input style="display:none;">
+                </label>
                 @error('image')<p style="margin-top:4px; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                 <p data-up-err hidden style="margin:6px 0 0; font-size:12px; color:#9E2B25;"></p>
+                <p style="margin:6px 0 0; font-size:12px; color:#757575;">JPG, PNG, atau WebP · maks 5 MB</p>
             </div>
 
             <div style="display:grid; gap:12px;">
@@ -76,7 +79,7 @@
                                      data-up-preview style="width:100%; aspect-ratio:16/9; border-radius:8px; object-fit:cover;">
                             @else
                                 <img data-up-preview alt="" hidden style="width:100%; aspect-ratio:16/9; border-radius:8px; object-fit:cover;">
-                                <i class="bi bi-image" style="font-size:1.4rem;"></i>
+                                <i class="bi bi-image" data-up-ph style="font-size:1.4rem;"></i>
                             @endif
                             <span style="font-size:11px; font-weight:500;" data-up-label>Ganti</span>
                         </label>
@@ -144,6 +147,7 @@
         var preview = box.querySelector('[data-up-preview]');
         var label = box.querySelector('[data-up-label]');
         var errEl = box.querySelector('[data-up-err]');
+        var phEls = box.querySelectorAll('[data-up-ph]');
         if (!input || !preview) return;
 
         var objUrl = null;
@@ -169,6 +173,7 @@
 
             preview.src = objUrl;
             preview.hidden = false;
+            phEls.forEach(function (el) { el.hidden = true; });
             if (label) label.textContent = 'Ganti';
         });
 

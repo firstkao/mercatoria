@@ -279,7 +279,7 @@
                                     <span>Belum ada gambar deskripsi<br>Seret & lepas di sini</span>
                                 @endif
                             </div>
-                            <label style="display:inline-flex; align-items:center; gap:6px; margin-top:10px; border:1px solid #ddd; background:#fff; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">
+                            <label style="display:block; margin-top:10px; border:1px solid #ddd; background:#fff; padding:8px; border-radius:8px; font-size:13px; text-align:center; cursor:pointer;">
                                 <span data-up-label>{{ $product->description_image_path ? 'Ganti Gambar' : 'Pilih Gambar' }}</span>
                                 <input type="file" name="description_image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input" data-up-input>
                             </label>

@@ -112,29 +112,41 @@
                                    inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"
                                    style="width:180px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
                         </div>
+                        {{-- Dropdown berantai Provinsi → Kota → Kecamatan → Kode Pos,
+                             UX sama dengan halaman Edit Profil (keputusan pemilik 29 Nov). --}}
                         <div>
                             <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Provinsi <span style="color:#9E2B25;">*</span></label>
-                            <input type="text" name="provinsi" value="{{ old('provinsi') }}" required placeholder="cth: DKI Jakarta"
-                                   style="width:170px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
+                            <select name="provinsi" id="admin-provinsi" required class="usr-region"
+                                    style="width:190px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
+                                <option value="">@if(old('provinsi')){{ old('provinsi') }}@else Pilih Provinsi @endif</option>
+                            </select>
+                            <input type="hidden" name="provinsi_id" id="admin-provinsi_id" value="{{ old('provinsi_id') }}">
                         </div>
                         <div>
-                            <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Kota <span style="color:#9E2B25;">*</span></label>
-                            <input type="text" name="kota" value="{{ old('kota') }}" required placeholder="cth: Jakarta Selatan"
-                                   style="width:170px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
+                            <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Kota / Kabupaten <span style="color:#9E2B25;">*</span></label>
+                            <select name="kota" id="admin-kota" required class="usr-region is-dim" disabled
+                                    style="width:190px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
+                                <option value="">{{ old('kota') ?: 'Memuat...' }}</option>
+                            </select>
+                            <input type="hidden" name="kota_id" id="admin-kota_id" value="{{ old('kota_id') }}">
                         </div>
                     </div>
 
                     <div style="display:flex; flex-wrap:wrap; gap:12px;">
                         <div>
                             <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Kecamatan <span style="color:#9E2B25;">*</span></label>
-                            <input type="text" name="kecamatan" value="{{ old('kecamatan') }}" required placeholder="cth: Tebet"
-                                   style="width:170px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
+                            <select name="kecamatan" id="admin-kecamatan" required class="usr-region is-dim" disabled
+                                    style="width:190px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
+                                <option value="">{{ old('kecamatan') ?: 'Memuat...' }}</option>
+                            </select>
+                            <input type="hidden" name="kecamatan_id" id="admin-kecamatan_id" value="{{ old('kecamatan_id') }}">
                         </div>
                         <div>
                             <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Kode Pos <span style="color:#9E2B25;">*</span></label>
-                            <input type="text" name="kode_pos" value="{{ old('kode_pos') }}" required placeholder="12xxx"
-                                   inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"
-                                   style="width:130px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
+                            <select name="kode_pos" id="admin-kode_pos" required class="usr-region is-dim" disabled
+                                    style="width:130px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
+                                <option value="">{{ old('kode_pos') ?: 'Memuat...' }}</option>
+                            </select>
                         </div>
                         <div style="flex:1; min-width:200px;">
                             <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Alamat <span style="color:#9E2B25;">*</span></label>
@@ -143,6 +155,155 @@
                         </div>
                     </div>
                 </div>
+
+                <script>
+                (function () {
+                    var provSel = document.getElementById('admin-provinsi');
+                    if (!provSel) return;
+                    var kotaSel = document.getElementById('admin-kota');
+                    var kecSel = document.getElementById('admin-kecamatan');
+                    var posSel = document.getElementById('admin-kode_pos');
+                    var provId = document.getElementById('admin-provinsi_id');
+                    var kotaId = document.getElementById('admin-kota_id');
+                    var kecId = document.getElementById('admin-kecamatan_id');
+
+                    // Nilai lama (bila validasi gagal) — kembalikan pilihan tersimpan.
+                    var oldProv = @json(old('provinsi'));
+                    var oldKota = @json(old('kota'));
+                    var oldKec = @json(old('kecamatan'));
+                    var oldPos = @json(old('kode_pos'));
+
+                    function fetchJson(url) {
+                        return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function (r) {
+                            if (!r.ok) throw new Error('fetch');
+                            return r.json();
+                        });
+                    }
+
+                    function fillSelect(sel, items, placeholder, valueKey, labelKey, selectVal, idInput) {
+                        sel.innerHTML = '<option value="">' + placeholder + '</option>';
+                        (items || []).forEach(function (item) {
+                            var opt = document.createElement('option');
+                            opt.value = item[valueKey] || item.nama || '';
+                            opt.textContent = item[labelKey] || item.nama || '';
+                            opt.dataset.id = item.id || '';
+                            sel.appendChild(opt);
+                        });
+                        if (selectVal) {
+                            sel.value = selectVal;
+                            var found = sel.options[sel.selectedIndex];
+                            if (found && found.dataset.id && idInput) idInput.value = found.dataset.id;
+                        }
+                    }
+
+                    function enable(sel) {
+                        sel.disabled = false;
+                        sel.classList.remove('is-dim');
+                    }
+
+                    function fallbackInput(sel, val) {
+                        sel.outerHTML = '<input type="text" name="' + sel.name + '" id="' + sel.id + '" value="' + (val || '') + '" required maxlength="100"'
+                            + ' style="width:190px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">';
+                    }
+
+                    function lock(sel, msg) {
+                        sel.disabled = true;
+                        sel.classList.add('is-dim');
+                        sel.innerHTML = '<option value="">' + msg + '</option>';
+                    }
+
+                    function loadKota() {
+                        lock(kecSel, 'Memuat...');
+                        lock(posSel, 'Pilih Kecamatan dulu');
+                        if (!provSel.value) {
+                            lock(kotaSel, 'Pilih Provinsi dulu');
+                            return;
+                        }
+                        fetchJson('{{ route("api.regions.regencies", ["province" => "__ID__"]) }}'.replace('__ID__', provId.value))
+                            .then(function (data) {
+                                fillSelect(kotaSel, data, 'Pilih Kota/Kabupaten', 'nama', 'nama', oldKota, kotaId);
+                                enable(kotaSel);
+                                if (oldKota) loadKecamatan();
+                            })
+                            .catch(function () {
+                                enable(kotaSel); enable(kecSel); enable(posSel);
+                                fallbackInput(kotaSel, oldKota);
+                                fallbackInput(kecSel, oldKec);
+                                fallbackInput(posSel, oldPos);
+                            });
+                    }
+
+                    function loadKecamatan() {
+                        lock(posSel, 'Memuat...');
+                        if (!kotaSel.value) {
+                            lock(kecSel, 'Pilih Kota dulu');
+                            return;
+                        }
+                        fetchJson('{{ route("api.regions.districts", ["regency" => "__ID__"]) }}'.replace('__ID__', kotaId.value))
+                            .then(function (data) {
+                                fillSelect(kecSel, data, 'Pilih Kecamatan', 'nama', 'nama', oldKec, kecId);
+                                enable(kecSel);
+                                if (oldKec) loadKodePos();
+                            })
+                            .catch(function () {
+                                enable(kecSel); enable(posSel);
+                                fallbackInput(kecSel, oldKec);
+                                fallbackInput(posSel, oldPos);
+                            });
+                    }
+
+                    function loadKodePos() {
+                        if (!kecSel.value) {
+                            lock(posSel, 'Pilih Kecamatan dulu');
+                            return;
+                        }
+                        fetchJson('{{ route("api.regions.postalCodes", ["district" => "__ID__"]) }}'.replace('__ID__', kecId.value))
+                            .then(function (data) {
+                                fillSelect(posSel, data, 'Pilih Kode Pos', 'kode', 'kode', oldPos);
+                                enable(posSel);
+                            })
+                            .catch(function () {
+                                enable(posSel);
+                                fallbackInput(posSel, oldPos);
+                            });
+                    }
+
+                    provSel.addEventListener('change', function () {
+                        var opt = provSel.options[provSel.selectedIndex];
+                        provId.value = opt ? (opt.dataset.id || '') : '';
+                        loadKota();
+                    });
+                    kotaSel.addEventListener('change', function () {
+                        var opt = kotaSel.options[kotaSel.selectedIndex];
+                        kotaId.value = opt ? (opt.dataset.id || '') : '';
+                        loadKecamatan();
+                    });
+                    kecSel.addEventListener('change', function () {
+                        var opt = kecSel.options[kecSel.selectedIndex];
+                        kecId.value = opt ? (opt.dataset.id || '') : '';
+                        loadKodePos();
+                    });
+
+                    // Init: isi provinsi; bila ada nilai lama, ikuti rantai sampai kode pos.
+                    fetchJson('{{ route("api.regions.provinces") }}')
+                        .then(function (provinces) {
+                            fillSelect(provSel, provinces, 'Pilih Provinsi', 'nama', 'nama', oldProv, provId);
+                            if (oldProv) {
+                                loadKota();
+                            } else {
+                                lock(kotaSel, 'Pilih Provinsi dulu');
+                                lock(kecSel, 'Pilih Kota dulu');
+                                lock(posSel, 'Pilih Kecamatan dulu');
+                            }
+                        })
+                        .catch(function () {
+                            fallbackInput(provSel, oldProv);
+                            fallbackInput(kotaSel, oldKota);
+                            fallbackInput(kecSel, oldKec);
+                            fallbackInput(posSel, oldPos);
+                        });
+                })();
+                </script>
             @endunless
 
             <div style="border-top:1px solid #F9FAFB; padding-top:20px; display:flex; gap:12px;">
