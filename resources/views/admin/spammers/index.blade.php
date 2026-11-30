@@ -106,7 +106,7 @@
                         @if ($spammer->ips->isNotEmpty())
                             <tr>
                                 <td colspan="6" style="padding:8px 20px 16px; background:#F9FAFB;">
-                                    <div style="font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; letter-spacing:0.02em; margin-bottom:6px;">IP terkait — masih ter-ban</div>
+                                    <div style="font-size:11px; font-weight:600; color:#757575; margin-bottom:6px;">IP terkait — masih ter-ban</div>
                                     <div style="display:flex; flex-wrap:wrap; gap:8px;">
                                         @forelse ($spammer->ips as $linkedIp)
                                             <span style="display:inline-flex; align-items:center; gap:8px; border:1px solid #ddd; background:#fff; border-radius:9999px; padding:4px 6px 4px 12px; font-size:13px; color:#26222f;">

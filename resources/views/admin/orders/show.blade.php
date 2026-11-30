@@ -237,7 +237,7 @@
                                 <tr>
                                     <td colspan="5" style="padding:0 10px 8px;">
                                         <details style="border:1px solid #ddd; border-radius:8px; background:#F9FAFB;">
-                                            <summary class="ord-mono" style="cursor:pointer; padding:5px 10px; font-size:10px; font-weight:600; text-transform:uppercase; color:#757575;">
+                                            <summary class="ord-mono" style="cursor:pointer; padding:5px 10px; font-size:10px; font-weight:600; color:#757575;">
                                                 Detail Ongkir &amp; Harga
                                             </summary>
                                             <div style="border-top:1px solid #ddd; background:#fff; padding:8px 12px;">

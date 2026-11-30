@@ -51,9 +51,9 @@
         .brandcell { vertical-align: top; }
         .brand img { max-height: 44px; }
         .brand-name { font-size: 17px; font-weight: 800; letter-spacing: 2.5px; color: {{ $accent }}; }
-        .brand-tag { font-size: 8px; letter-spacing: 1.6px; text-transform: uppercase; color: #67CCF7; margin-top: 2px; }
+        .brand-tag { font-size: 8px; letter-spacing: 0.8px; color: #67CCF7; margin-top: 2px; }
         .contact { font-size: 9.5px; color: #757575; margin-top: 6px; }
-        h1 { font-size: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #202585; margin: 0; }
+        h1 { font-size: 20px; font-weight: 800; color: #202585; margin: 0; }
         .stamp {
             display: inline-block; border: 2px solid #059669; color: #059669; background: #ECFDF5;
             padding: 3px 10px; font-size: 10px; font-weight: 800; text-transform: uppercase;
@@ -66,7 +66,7 @@
         }
         .meta-label { color: #9aa1ab; font-size: 10px; }
         .meta-val { color: #26222f; font-size: 10px; }
-        .section-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: #9aa1ab; }
+        .section-label { font-size: 9px; font-weight: 700; letter-spacing: 0.4px; color: #9aa1ab; }
         .paycard { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 12px; }
         table.items { width: 100%; border-collapse: collapse; }
         table.items th {
@@ -158,10 +158,10 @@
                 @if ($invState !== '' || $invTier)
                     <div style="margin-top:4px;">
                         @if ($invState !== '')
-                            <span style="display:inline-block; border:1px solid #ddd; border-radius:3px; background:#F8FAFC; padding:1px 6px; font-size:8px; font-weight:700; text-transform:uppercase; color:#555;">{{ $invState }}</span>
+                            <span style="display:inline-block; border:1px solid #ddd; border-radius:3px; background:#F8FAFC; padding:1px 6px; font-size:8px; font-weight:700; color:#555;">{{ $invState }}</span>
                         @endif
                         @if ($invTier)
-                            <span style="display:inline-block; border:1px solid #ddd; border-radius:3px; background:#F8FAFC; padding:1px 6px; font-size:8px; font-weight:700; text-transform:uppercase; color:#555;">{{ $invTier }}</span>
+                            <span style="display:inline-block; border:1px solid #ddd; border-radius:3px; background:#F8FAFC; padding:1px 6px; font-size:8px; font-weight:700; color:#555;">{{ $invTier }}</span>
                         @endif
                     </div>
                 @endif

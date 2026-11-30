@@ -162,19 +162,19 @@
                                 </div>
                                 <div style="text-align:right;">
                                     <span id="pv_stamp" style="display:inline-block; border:2px solid #059669; color:#059669; background:#ECFDF5; padding:3px 10px; font-size:9px; font-weight:800; letter-spacing:2.5px; text-transform:uppercase; transform:rotate(-5deg); border-radius:2px;">LUNAS</span>
-                                    <div style="font-size:19px; font-weight:800; text-transform:uppercase; color:#202585; margin-top:6px;">Invoice / Receipt</div>
+                                    <div style="font-size:19px; font-weight:800; color:#202585; margin-top:6px;">Invoice / Receipt</div>
                                     <div id="pv_no" style="margin-top:5px; font-size:10px; color:#555;">Invoice No. <span class="mono">INV-MER-0001</span></div>
                                 </div>
                             </div>
 
                             <div style="display:flex; justify-content:space-between; margin-top:14px; gap:16px;">
                                 <div>
-                                    <div style="font-size:8.5px; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:#9aa1ab;">Billed To</div>
+                                    <div style="font-size:8.5px; font-weight:700; letter-spacing:0.4px; color:#9aa1ab;">Billed To</div>
                                     <div style="font-size:12px; font-weight:700; color:#26222f; margin-top:2px;">Nama Pembeli</div>
                                     <div style="font-size:9.5px; color:#757575; margin-top:2px;">pembeli@example.com</div>
                                 </div>
                                 <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:10px 12px; width:46%; font-size:9.5px;">
-                                    <div style="font-size:8.5px; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:#9aa1ab; margin-bottom:4px;">Payment &amp; Fulfillment</div>
+                                    <div style="font-size:8.5px; font-weight:700; letter-spacing:0.4px; color:#9aa1ab; margin-bottom:4px;">Payment &amp; Fulfillment</div>
                                     <div style="display:flex; justify-content:space-between;"><span style="color:#757575;">Metode</span><span style="font-weight:700; color:#26222f;">QRIS</span></div>
                                     <div style="display:flex; justify-content:space-between;"><span style="color:#757575;">Skema</span><span style="font-weight:700; color:#202585;">PENUH</span></div>
                                     <div style="display:flex; justify-content:space-between;"><span style="color:#757575;">Platform</span><span style="font-weight:700; color:#26222f;">Web</span></div>
