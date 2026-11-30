@@ -303,13 +303,8 @@
         </form>
     @endforeach
 
-    <div style="margin-top:20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
-        <p style="margin:0; font-size:13px; color:#757575;">
-            Menampilkan <strong style="color:#26222f;">{{ $products->count() }}</strong> dari
-            <strong style="color:#26222f;">{{ $products->total() }}</strong> produk
-        </p>
-        <div>{{ $products->withQueryString()->links() }}</div>
-    </div>
+    {{-- Count "Menampilkan X sampai Y dari Z hasil" disediakan view pagination bawaan (lang/id.json) — jangan dobel di sini. --}}
+    <div style="margin-top:20px; text-align:right;">{{ $products->withQueryString()->links() }}</div>
 
 </div>
 

@@ -16,22 +16,22 @@
              style="position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px;"
              @click.self="open = false">
             <div role="dialog" aria-modal="true" aria-labelledby="admin-confirm-title"
-                 style="width:100%; max-width:380px; background:#fff; border-radius:8px; box-shadow:0 20px 45px rgba(15,23,42,0.25); padding:20px 22px;">
+                 style="width:100%; max-width:380px; background:#fff; border-radius:16px; box-shadow:0 20px 45px rgba(15,23,42,0.25); padding:20px 22px;">
                 <h2 id="admin-confirm-title" style="margin:0; font-size:15px; font-weight:600; color:#111827;" x-text="form ? 'Konfirmasi' : 'Info'"></h2>
                 <p style="margin:8px 0 0; font-size:13px; line-height:1.55; color:#4B5563;" x-text="text"></p>
                 <div style="display:flex; gap:8px; margin-top:18px; justify-content:flex-end;">
                     @if (false){{-- tombol batal hanya untuk konfirmasi --}}@endif
                     <button type="button" x-show="form" @click="open = false"
-                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:6px; border:1px solid #d1d5db; background:#fff; color:#374151; cursor:pointer;">
+                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:9999px; border:1px solid #ddd; background:#fff; color:#555; cursor:pointer;">
                         Batal
                     </button>
                     <button type="button" x-show="form" @click="open = false; if (form) { form.dataset.confirmed = '1'; form.submit(); }"
                             :style="danger ? 'background:#9E2B25; border-color:#9E2B25;' : 'background:#26222f; border-color:#26222f;'"
-                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:6px; border:1px solid transparent; color:#fff; cursor:pointer;">
+                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:9999px; border:1px solid transparent; color:#fff; cursor:pointer;">
                         Ya, lanjutkan
                     </button>
                     <button type="button" x-show="!form" @click="open = false"
-                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:6px; border:1px solid transparent; background:#26222f; color:#fff; cursor:pointer;">
+                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:9999px; border:1px solid transparent; background:#26222f; color:#fff; cursor:pointer;">
                         OK
                     </button>
                 </div>

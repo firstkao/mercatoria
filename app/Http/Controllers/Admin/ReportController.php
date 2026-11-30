@@ -121,7 +121,10 @@ class ReportController extends Controller
             ->selectRaw('DATE(created_at) as date, SUM(total) as revenue')
             ->pluck('revenue', 'date');
 
-        $days = $from->diffInDays($to) + 1;
+        // diffInDays() Carbon 3 mengembalikan float — $to endOfDay (23:59:59.999999)
+        // menghasilkan 0.99999 hari dan range(0, 0.99999, 1) melempar ValueError
+        // (crash tiap tanggal pertama bulan). Bandingkan startOfDay ke startOfDay.
+        $days = (int) $from->startOfDay()->diffInDays($to->copy()->startOfDay()) + 1;
 
         $data = collect(range(0, $days - 1))->map(function ($i) use ($from, $rows) {
             $date = $from->copy()->addDays($i)->toDateString();

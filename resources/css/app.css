@@ -1,5 +1,13 @@
 @import 'tailwindcss';
 
+/* View vendor yang dipakai runtime (pagination Laravel, halaman error framework)
+   tidak ikut auto-detect karena vendor/ di-gitignore — tanpa @source ini class
+   khusus view itu tidak pernah di-generate dan pagination/error tampil setengah
+   rusak (dua pagination sekaligus di admin). */
+@source '../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../vendor/laravel/framework/src/Illuminate/Validation/Invoker.php';
+@source '../vendor/laravel/framework/src/Illuminate/Foundation/Exceptions/views/*.blade.php';
+
 @theme {
     --font-sans: 'Roboto', ui-sans-serif, system-ui, sans-serif;
     --font-display: 'Fraunces', ui-serif, Georgia, serif;
