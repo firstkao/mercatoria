@@ -43,12 +43,12 @@
 
     <style>
         .or-page { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border:1px solid #ddd;
-                   border-radius:8px; background:#fff; color:#555; text-decoration:none; }
+                   border-radius:9999px; background:#fff; color:#555; text-decoration:none; }
         .or-page:hover { background:#F9FAFB; border-color:#757575; }
         .or-page.is-disabled { color:#ddd; pointer-events:none; }
         .or-page.is-active { background:#26222f; border-color:#26222f; color:#fff; font-weight:600; }
         .or-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:38px; padding:0 18px;
-                  border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; cursor:pointer; }
+                  border-radius:9999px; font-size:14px; font-weight:600; text-decoration:none; cursor:pointer; }
         .or-btn-primary { background:#26222f; color:#fff; border:1px solid #26222f; }
         .or-btn-primary:hover { background:#3F3A4A; border-color:#3F3A4A; }
         .or-btn-secondary { background:#fff; color:#555; border:1px solid #ddd; }

@@ -5,9 +5,9 @@
 @section('content')
     <style>
         .lg-export { display:inline-flex; align-items:center; gap:8px; height:38px; padding:0 16px; background:#26222f; color:#fff;
-                     border:1px solid #26222f; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; }
+                     border:1px solid #26222f; border-radius: 9999px; font-size:14px; font-weight:600; text-decoration:none; }
         .lg-export:hover { background:#3F3A4A; border-color:#3F3A4A; }
-        .lg-page { display:inline-flex; align-items:center; height:36px; padding:0 16px; border:1px solid #ddd; border-radius:8px;
+        .lg-page { display:inline-flex; align-items:center; height:36px; padding:0 16px; border:1px solid #ddd; border-radius: 9999px;
                    background:#fff; color:#555; font-size:13px; font-weight:500; text-decoration:none; }
         .lg-page:hover { background:#F9FAFB; border-color:#757575; }
         .lg-page.is-disabled { color:#ddd; background:#fff; pointer-events:none; }

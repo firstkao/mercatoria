@@ -1,4 +1,4 @@
-{{-- Layout + design system halaman order — selaras bahasa visual admin (kartu radius 12px, input 8px, mono Roboto Mono). --}}
+{{-- Layout + design system halaman order — selaras bahasa visual admin (kartu radius 16px, tombol pill, input 8px, mono Roboto Mono). --}}
 <style>
     .ord-layout {
         display: grid;
@@ -30,11 +30,11 @@
         .ord-cols-2 { grid-template-columns: minmax(0, 1fr); gap: 12px; }
     }
 
-    /* ── Kartu: selaras halaman admin lain (radius 12px, shadow halus) ── */
+    /* ── Kartu: selaras halaman admin lain (radius 16px, shadow halus) ── */
     .ord-card {
         background: #fff;
         border: 1px solid #F0F0F0;
-        border-radius: 12px;
+        border-radius: 16px;
         box-shadow: 0 1px 2px rgba(38, 34, 47, 0.06);
         margin-bottom: 16px;
     }
@@ -119,7 +119,7 @@
     .ord-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .ord-num { -moz-appearance: textfield; appearance: textfield; }
 
-    /* ── Tombol (radius 8px, keluarga ink) ── */
+    /* ── Tombol (pill, keluarga ink) ── */
     .ord-btn {
         display: inline-flex;
         align-items: center;
@@ -127,7 +127,7 @@
         gap: 5px;
         min-height: 32px;
         padding: 0 14px;
-        border-radius: 8px;
+        border-radius: 9999px;
         font-size: 13px;
         font-weight: 600;
         line-height: 1.6;

@@ -26,7 +26,7 @@ test('homepage logged-in tampil sesuai desain', function () {
 
     $response->assertSee('Jelajahi Game Favoritmu')
         ->assertSee('Temukan merchandise eksklusif dari game favoritmu dan lihat koleksi lengkapnya di setiap kategori!')
-        ->assertSee('MERCH BARU')
+        ->assertSee('Merch Baru')
         ->assertSee('Zenless Zone Zero')
         ->assertSee('Flint Workshop Series Chibi Acrylic Keychain')
         ->assertSee('PRESALE')

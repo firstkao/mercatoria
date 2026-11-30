@@ -13,7 +13,7 @@ test('landing menampilkan section prd 40', function () {
     expect($html)->toContain('promo-bar')
         ->toContain('hero')
         ->toContain('Jelajahi Game')
-        ->toContain('MERCH BARU')
+        ->toContain('Merch Baru')
         ->toContain('Genshin Impact')
         ->toContain('Cosmic Fragrance')
         ->toContain('footer');

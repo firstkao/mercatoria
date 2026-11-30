@@ -18,6 +18,37 @@
         /* Roboto = satu keluarga huruf seluruh situs (keputusan pemilik 28 Nov 2026). */
         body.font-sans { font-family: 'Roboto', ui-sans-serif, system-ui, sans-serif; }
 
+        /* ── Skin modern admin (kalibrasi Devault/Inspora/Saaspo, 30 Nov 2026) ──
+           Tombol pill + judul tracking rapat + hover kartu halus.
+           Input, tabel & dropdown sengaja tetap radius 8px: area padat data
+           butuh kotak yang tenang; pill khusus untuk elemen aksi. */
+        main h1 { letter-spacing: -0.02em; }
+
+        /* Tombol jadi pill — meng-override inline border-radius:8px/6px di semua halaman
+           (8px = tombol utama, 6px = aksi kecil di baris tabel) */
+        main button[style*="border-radius:8px"], main button[style*="border-radius:6px"] { border-radius: 9999px !important; }
+        main a[style*="border-radius:8px"][style*="padding"],
+        main a[style*="border-radius:6px"][style*="padding"] { border-radius: 9999px !important; }
+        /* Label pilih-file (bukan frame upload: frame dashed tidak punya text-align:center) */
+        main label[style*="border-radius:8px"][style*="text-align:center"][style*="cursor:pointer"] { border-radius: 9999px !important; }
+        main button.rounded-lg, main button.rounded-md { border-radius: 9999px; }
+
+        /* Ikon aksi di topbar jadi bulat penuh */
+        header button.rounded-lg, header a.rounded-lg, header summary.rounded-lg { border-radius: 9999px; }
+
+        /* Kartu: bayangan menguat halus saat hover (tanpa lift — kontainer form ikut
+           terangkat itu berisik di area padat data) */
+        main .ord-card,
+        main div[class*="rounded-2xl"][class*="bg-white"],
+        main div[style*="border-radius:16px"][style*="box-shadow"] {
+            transition: box-shadow .18s ease;
+        }
+        main .ord-card:hover,
+        main div[class*="rounded-2xl"][class*="bg-white"]:hover,
+        main div[style*="border-radius:16px"][style*="box-shadow"]:hover {
+            box-shadow: 0 4px 14px rgba(38, 34, 47, 0.10) !important;
+        }
+
         /* Tabel data: row hover konsisten (PowerPixel) */
         table tbody tr[data-row] { transition: background-color 0.12s ease; }
         table tbody tr[data-row]:hover { background: #F9FAFB; }

@@ -12,7 +12,7 @@ test('homepage guest tampil dengan navbar footer dan tanpa menu konfirmasi pemba
     $response->assertSee('Login')
         ->assertSee('Daftar')
         ->assertSee('Jelajahi Game Favoritmu')
-        ->assertSee('MERCH BARU')
+        ->assertSee('Merch Baru')
         ->assertSee('id="footer"', false)
         ->assertSee('Produk Terpopuler')
         ->assertDontSee('Konfirmasi Pembayaran');
@@ -33,7 +33,7 @@ test('homepage bot ringan tetap memuat konten utama untuk seo', function () {
         ->assertOk();
 
     $response->assertSee('Jelajahi Game Favoritmu')
-        ->assertSee('MERCH BARU')
+        ->assertSee('Merch Baru')
         ->assertSee('Acrylic Keychain')
         ->assertSee('id="footer"', false)
         ->assertDontSee('hero-carousel');

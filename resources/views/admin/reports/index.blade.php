@@ -8,7 +8,7 @@
     @media (max-width: 1024px) { .rp-cards { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 640px)  { .rp-cards { grid-template-columns:1fr; } }
     .rp-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:38px; padding:0 20px;
-              border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; cursor:pointer; }
+              border-radius:9999px; font-size:14px; font-weight:600; text-decoration:none; cursor:pointer; }
     .rp-btn-primary { background:#26222f; color:#fff; border:1px solid #26222f; }
     .rp-btn-primary:hover { background:#3F3A4A; border-color:#3F3A4A; }
     .rp-btn-ghost { background:#fff; color:#555; border:1px solid #ddd; font-weight:500; }
