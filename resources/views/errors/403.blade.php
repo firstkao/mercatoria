@@ -16,7 +16,6 @@
     <main style="flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:64px 16px">
         <div class="au" style="width:100%;max-width:448px">
             <div class="au-card" style="padding:48px 32px 40px;text-align:center">
-                <p class="au-eyebrow">Error 403</p>
                 <h1 class="au-title">Akses ditolak</h1>
                 <p class="au-lead">
                     Kamu tidak memiliki izin untuk membuka halaman ini.

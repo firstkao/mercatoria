@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Halaman — Mercatoria</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="preload" as="style" href="http://localhost:8000/build/assets/app-DXE6mYND.css" /><link rel="modulepreload" as="script" href="http://localhost:8000/build/assets/app-BOfA39-H.js" /><link rel="stylesheet" href="http://localhost:8000/build/assets/app-DXE6mYND.css" data-navigate-track="reload" /><script type="module" src="http://localhost:8000/build/assets/app-BOfA39-H.js" data-navigate-track="reload"></script>    <script src="http://localhost:8000/js/app-modal.js" defer></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        /* ── DESIGN-ADMIN.md: sans penuh (Roboto), tanpa serif editorial frontend ── */
+        /* Angka/kode admin = Roboto Mono (keluarga angka statistik frontend). */
+        .font-mono { font-family: 'Roboto Mono', ui-monospace, monospace !important; }
+        .font-display { font-family: 'Roboto', ui-sans-serif, system-ui, sans-serif !important; letter-spacing: -0.01em; }
+        /* Roboto = satu keluarga huruf seluruh situs (keputusan pemilik 28 Nov 2026). */
+        body.font-sans { font-family: 'Roboto', ui-sans-serif, system-ui, sans-serif; }
+
+        /* Tabel data: row hover konsisten (PowerPixel) */
+        table tbody tr[data-row] { transition: background-color 0.12s ease; }
+        table tbody tr[data-row]:hover { background: #F9FAFB; }
+        table tbody tr[data-row]:hover td { background: transparent; }
+        table.data-table tbody tr:hover { background: #F9FAFB; }
+
+        /* ── Form style global ── */
+        input[type="checkbox"], input[type="radio"] { accent-color: #26222f; }
+        input[type="text"], input[type="number"], input[type="email"], input[type="password"],
+        input[type="date"], select, textarea {
+            border-color: #ddd;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, input[type="email"]:focus,
+        input[type="password"]:focus, input[type="date"]:focus, select:focus, textarea:focus {
+            border-color: #26222f;
+            box-shadow: 0 0 0 2px rgba(38,34,47,0.12);
+            outline: none;
+        }
+
+        .nav-link-active {
+            background: #26222f !important;
+            color: #fff !important;
+            font-weight: 600;
+        }
+
+        /* ── Sidebar spec (final) ── */
+        .nav-section-label {
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #757575;
+            margin: 24px 0 8px 12px;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #9CA3AF;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .nav-link:hover { background: #2D2D3F; color: #fff; }
+        .nav-link i { font-size: 18px; flex-shrink: 0; }
+
+        /* ── BRAND (Logo Text) ── */
+        .sidebar-brand { 
+            font-family: 'Roboto', sans-serif;
+            font-size: 22px; 
+            font-weight: 800; 
+            color: #fff; 
+            letter-spacing: 0.05em;
+            line-height: 1;
+            margin: 0;
+        }
+        .sidebar-brand-mini { 
+            font-family: 'Roboto', sans-serif;
+            font-size: 22px; 
+            font-weight: 800; 
+            color: #fff; 
+            line-height: 1;
+            margin: 0;
+        }
+        
+        .sidebar-bottom { margin-top: auto; border-top: 1px solid #2D2D3F; padding-top: 16px; }
+
+        /* Sembunyikan scrollbar bawaan di sidebar tapi tetap bisa di-scroll */
+        #sidebar-nav::-webkit-scrollbar { display: none; }
+        #sidebar-nav { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* ── SIDEBAR ── */
+        #sidebar-desktop {
+            width: 256px !important;
+            min-width: 256px !important;
+            overflow: hidden;
+            transition: width 0.25s ease, min-width 0.25s ease;
+        }
+        #sidebar-desktop .nav-text {
+            transition: opacity 0.15s ease;
+            white-space: nowrap;
+        }
+        #sidebar-desktop .nav-section-label {
+            overflow: hidden; white-space: nowrap;
+        }
+        #sidebar-desktop .sidebar-brand-full { display: block; }
+        #sidebar-desktop .sidebar-brand-mini { display: none; }
+
+        /* ── COLLAPSED ── */
+        #sidebar-desktop.collapsed {
+            width: 68px !important;
+            min-width: 68px !important;
+        }
+        #sidebar-desktop.collapsed .nav-text { opacity: 0; width: 0; overflow: hidden; }
+        #sidebar-desktop.collapsed .nav-section-label {
+            opacity: 0; height: 12px; padding-top: 0; padding-bottom: 0;
+        }
+        #sidebar-desktop.collapsed .nav-link {
+            justify-content: center;
+            gap: 0 !important;
+            padding-left: 0 !important; padding-right: 0 !important;
+        }
+        #sidebar-desktop.collapsed .nav-link i { margin: 0 !important; }
+        #sidebar-desktop.collapsed .sidebar-brand-full { display: none; }
+        #sidebar-desktop.collapsed .sidebar-brand-mini { display: block; text-align: center; }
+
+        /* Tooltip collapsed */
+        #sidebar-desktop.collapsed .nav-link { position: relative; }
+        #sidebar-desktop.collapsed .nav-link:hover .nav-text {
+            opacity: 1; width: auto; gap: 0;
+            position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%);
+            background: #2A2A3D; color: #fff; padding: 5px 14px;
+            border-radius: 6px; font-size: 12px; z-index: 60;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+            pointer-events: none;
+        }
+
+        /* ── MOBILE ── */
+        #sidebar-overlay { display: none; }
+        #sidebar-overlay.active { display: block; }
+        @media (max-width: 1023px) {
+            #sidebar-desktop {
+                position: fixed; left: -280px; top: 0; bottom: 0; z-index: 50;
+                width: 280px !important; min-width: 280px !important;
+                transition: left 0.25s ease;
+                height: 100vh !important;
+            }
+            #sidebar-desktop.open { left: 0; }
+            #sidebar-overlay.active {
+                display: block; position: fixed; inset: 0;
+                background: rgba(0,0,0,0.4); z-index: 40;
+            }
+            #sidebar-desktop .nav-text {
+                opacity: 1 !important; width: auto !important;
+                position: static !important; background: none !important;
+                padding: 0 !important; box-shadow: none !important;
+                transform: none !important;
+            }
+            #sidebar-desktop .nav-section-label {
+                opacity: 1 !important; height: auto !important;
+            }
+            #sidebar-desktop .nav-link {
+                justify-content: flex-start !important;
+                gap: 12px !important;
+                padding-left: 12px !important; padding-right: 12px !important;
+            }
+            #sidebar-desktop .sidebar-brand-full { display: block !important; }
+            #sidebar-desktop .sidebar-brand-mini { display: none !important; }
+        }
+    </style>
+    </head>
+<body class="min-h-screen bg-[#F8F9FA] font-sans text-[#26222f] antialiased">
+    <div class="flex min-h-screen w-full">
+
+        <div id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        
+        
+        
+        <aside id="sidebar-desktop" class="flex h-screen sticky top-0 shrink-0 flex-col text-white" style="background-color:#1E1E2D;">
+
+            
+            <div class="px-5 flex items-center justify-between shrink-0 h-[72px] border-b border-[#2D2D3F]/50">
+                <div class="sidebar-brand-full min-w-0">
+                    <p class="sidebar-brand">MERCATORIA</p>
+                </div>
+                <div class="sidebar-brand-mini flex-1 text-center">
+                    <p class="sidebar-brand-mini">M</p>
+                </div>
+                <button onclick="toggleSidebar()"
+                        class="shrink-0 rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white lg:hidden"
+                        title="Tutup">
+                    <i class="bi bi-chevron-left" style="font-size:1.15rem;"></i>
+                </button>
+            </div>
+
+            
+            <nav id="sidebar-nav" class="flex-1 overflow-y-auto px-4 pb-4 mt-4">
+                
+                
+                                                            <p class="nav-section-label">Dashboard</p>
+                                                                                <a href="http://localhost:8000/office"
+                           class="nav-link ">
+                            <i class="bi bi-speedometer2"></i>
+                            <span class="nav-text">Dashboard</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/reports"
+                           class="nav-link ">
+                            <i class="bi bi-bar-chart"></i>
+                            <span class="nav-text">Laporan</span>
+                        </a>
+                                                                                <p class="nav-section-label">Log Sistem</p>
+                                                                                <a href="http://localhost:8000/office/activity-logs"
+                           class="nav-link ">
+                            <i class="bi bi-activity"></i>
+                            <span class="nav-text">Log Aktivitas</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/auth-logs"
+                           class="nav-link ">
+                            <i class="bi bi-shield-lock"></i>
+                            <span class="nav-text">Log Autentikasi</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/admin-logs"
+                           class="nav-link ">
+                            <i class="bi bi-person-gear"></i>
+                            <span class="nav-text">Log Admin</span>
+                        </a>
+                                                                                <p class="nav-section-label">Produk</p>
+                                                                                <a href="http://localhost:8000/office/products"
+                           class="nav-link ">
+                            <i class="bi bi-box-seam"></i>
+                            <span class="nav-text">Semua Produk</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/merch-categories"
+                           class="nav-link ">
+                            <i class="bi bi-grid"></i>
+                            <span class="nav-text">Kategori Merch</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/games"
+                           class="nav-link ">
+                            <i class="bi bi-controller"></i>
+                            <span class="nav-text">Game</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/developers"
+                           class="nav-link ">
+                            <i class="bi bi-buildings"></i>
+                            <span class="nav-text">Developer</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/tags"
+                           class="nav-link ">
+                            <i class="bi bi-tags"></i>
+                            <span class="nav-text">Tag</span>
+                        </a>
+                                                                                <p class="nav-section-label">Toko</p>
+                                                                                <a href="http://localhost:8000/office/stores"
+                           class="nav-link ">
+                            <i class="bi bi-shop"></i>
+                            <span class="nav-text">Daftar Toko</span>
+                        </a>
+                                                                                <p class="nav-section-label">Transaksi</p>
+                                                                                <a href="http://localhost:8000/office/orders"
+                           class="nav-link ">
+                            <i class="bi bi-receipt"></i>
+                            <span class="nav-text">Pesanan</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/payments"
+                           class="nav-link ">
+                            <i class="bi bi-credit-card"></i>
+                            <span class="nav-text">Verifikasi Pembayaran</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/refunds"
+                           class="nav-link ">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            <span class="nav-text">Pengembalian Dana</span>
+                        </a>
+                                                                                <p class="nav-section-label">Promosi</p>
+                                                                                <a href="http://localhost:8000/office/vouchers"
+                           class="nav-link ">
+                            <i class="bi bi-ticket-perforated"></i>
+                            <span class="nav-text">Voucher</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/cart-abandonments"
+                           class="nav-link ">
+                            <i class="bi bi-cart-x"></i>
+                            <span class="nav-text">Keranjang Ditinggalkan</span>
+                        </a>
+                                                                                <p class="nav-section-label">Pengguna</p>
+                                                                                <a href="http://localhost:8000/office/users"
+                           class="nav-link ">
+                            <i class="bi bi-people"></i>
+                            <span class="nav-text">Pengguna</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/customers/rank"
+                           class="nav-link ">
+                            <i class="bi bi-trophy"></i>
+                            <span class="nav-text">Peringkat Pelanggan</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/spammers"
+                           class="nav-link ">
+                            <i class="bi bi-shield-exclamation"></i>
+                            <span class="nav-text">Spammer</span>
+                        </a>
+                                                                                <p class="nav-section-label">Konten</p>
+                                                                                <a href="http://localhost:8000/office/hero-slides"
+                           class="nav-link ">
+                            <i class="bi bi-image"></i>
+                            <span class="nav-text">Banner Slider</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/pages"
+                           class="nav-link nav-link-active">
+                            <i class="bi bi-file-text"></i>
+                            <span class="nav-text">Halaman</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/preorder"
+                           class="nav-link ">
+                            <i class="bi bi-layout-text-window-reverse"></i>
+                            <span class="nav-text">Preorder Builder</span>
+                        </a>
+                                                                                <p class="nav-section-label">Pengaturan</p>
+                                                                                <a href="http://localhost:8000/office/email-templates"
+                           class="nav-link ">
+                            <i class="bi bi-envelope-paper"></i>
+                            <span class="nav-text">Template Email</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/payment-methods"
+                           class="nav-link ">
+                            <i class="bi bi-wallet2"></i>
+                            <span class="nav-text">Metode Pembayaran</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/document-design"
+                           class="nav-link ">
+                            <i class="bi bi-palette"></i>
+                            <span class="nav-text">Desain Dokumen</span>
+                        </a>
+                                                </nav>
+
+            
+            <div class="sidebar-bottom px-4 pb-4 shrink-0">
+                <a href="http://localhost:8000/office/settings" class="nav-link ">
+                    <i class="bi bi-gear"></i>
+                    <span class="nav-text">Pengaturan Sistem</span>
+                </a>
+                <form method="POST" action="http://localhost:8000/logout">
+                    <input type="hidden" name="_token" value="zMLqPaHUZk6lY15pzGArBC3LYX6ixl2T0MsU0ZBn" autocomplete="off">                    <button type="submit" class="nav-link w-full">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span class="nav-text">Logout</span>
+                    </button>
+                </form>
+            </div>
+            <script>
+                // Simpan & pulihkan scrollTop sidebar sebelum paint.
+                (function () {
+                    var nav = document.getElementById('sidebar-nav');
+                    if (!nav) return;
+                    var key = 'admin-sidebar-scroll';
+                    try {
+                        var saved = parseInt(sessionStorage.getItem(key), 10);
+                        if (!isNaN(saved)) nav.scrollTop = saved;
+                    } catch (e) {}
+
+                    var active = nav.querySelector('.nav-link-active');
+                    if (active) {
+                        var top = active.offsetTop - nav.offsetTop;
+                        var visible = top >= nav.scrollTop && (top + active.offsetHeight) <= (nav.scrollTop + nav.clientHeight);
+                        if (!visible) {
+                            nav.scrollTop = Math.max(0, top - (nav.clientHeight - active.offsetHeight) / 2);
+                        }
+                    }
+
+                    function save() {
+                        try { sessionStorage.setItem(key, String(nav.scrollTop)); } catch (e) {}
+                    }
+                    save();
+                    nav.addEventListener('scroll', save, { passive: true });
+                    window.addEventListener('pagehide', save);
+                })();
+            </script>
+        </aside>
+
+        
+        
+        
+        <div class="flex flex-1 flex-col min-w-0">
+
+            
+            <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#ddd] bg-white px-4 lg:px-8">
+
+                
+                <div class="flex items-center gap-2">
+                    
+                    <button onclick="toggleSidebar()"
+                            class="lg:hidden shrink-0 rounded-lg p-2 text-[#555] hover:bg-[#F9FAFB] hover:text-[#26222f]">
+                        <i class="bi bi-list" style="font-size:1.35rem;"></i>
+                    </button>
+
+                    
+                    <button onclick="toggleSidebarDesktop()"
+                            class="hidden shrink-0 rounded-lg p-2 text-[#757575] transition-colors hover:bg-[#F9FAFB] hover:text-[#26222f] lg:flex"
+                            title="Buka/tutup sidebar">
+                        <i class="bi bi-layout-sidebar-inset" style="font-size:1.25rem;"></i>
+                    </button>
+
+                    
+                    <div class="hidden items-center gap-2 text-[13px] sm:flex">
+                        <span class="text-[#757575]">Dashboard</span>
+                        <span class="text-[#757575]">/</span>
+                        <span class="font-semibold text-[#26222f]">Edit Halaman</span>
+                    </div>
+
+                    
+                                            <div class="relative ml-2" id="admin-search">
+                            <div class="relative">
+                                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-[#757575]" style="font-size:0.85rem;"></i>
+                                <input type="text" id="admin-search-input" placeholder="Cari Produk/Order/User..."
+                                       class="w-44 rounded-lg border border-[#ddd] bg-[#F9FAFB]/70 py-2 pl-9 pr-3 text-sm text-[#26222f] placeholder:text-[#757575] focus:bg-white focus:border-[#26222f] focus:outline-none focus:ring-2 focus:ring-indigo-600/15 sm:w-52 lg:w-64">
+                            </div>
+                            <div id="admin-search-results" class="absolute left-0 top-full z-30 mt-1.5 hidden w-72 rounded-xl border border-[#ddd] bg-white shadow-lg"></div>
+                        </div>
+                                    </div>
+
+                
+                <div class="flex shrink-0 items-center gap-1.5">
+
+                    
+                                        
+                    
+                                            <details class="relative shrink-0" id="admin-bell">
+                            <summary class="flex cursor-pointer list-none items-center rounded-lg p-2 text-[#555] transition-colors hover:bg-[#F9FAFB] hover:text-[#26222f]" aria-label="Notifikasi">
+                                <i class="bi bi-bell" style="font-size:1.15rem;"></i>
+                                                            </summary>
+                            <div class="absolute right-0 top-full z-30 mt-1.5 w-80 rounded-xl border border-[#ddd] bg-white shadow-lg">
+                                <div class="flex items-center justify-between border-b border-[#ddd] px-4 py-2.5">
+                                    <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#757575]">Notifikasi</p>
+                                    <form method="POST" action="http://localhost:8000/office/notifications/read-all">
+                                        <input type="hidden" name="_token" value="zMLqPaHUZk6lY15pzGArBC3LYX6ixl2T0MsU0ZBn" autocomplete="off">                                        <button class="text-xs font-medium text-[#0C6FA6] hover:underline">Tandai semua dibaca</button>
+                                    </form>
+                                </div>
+                                <ul class="max-h-72 overflow-y-auto">
+                                                                            <li class="px-4 py-6 text-center text-sm text-[#757575]">Belum ada notifikasi.</li>
+                                                                    </ul>
+                            </div>
+                        </details>
+                    
+                    
+                    <a href="/" class="shrink-0 rounded-lg p-2 text-[#555] transition-colors hover:bg-[#F9FAFB] hover:text-[#26222f]" title="Lihat Frontend">
+                        <i class="bi bi-globe2" style="font-size:1.15rem;"></i>
+                    </a>
+
+                    
+                    <div class="mx-1 h-6 w-px bg-gray-200"></div>
+
+                    
+                    <div class="flex items-center gap-2.5">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1E1E2D]">
+                            <span class="text-xs font-bold text-white">D</span>
+                        </div>
+
+                        <div class="leading-tight">
+                            <p class="max-w-[130px] truncate text-[13px] font-semibold text-[#26222f]">
+                                Dr. Lamar Beahan
+                            </p>
+                            <p class="text-[10px] text-[#757575]">Admin</p>
+                        </div>
+
+                        <form method="POST" action="http://localhost:8000/logout" class="shrink-0 ml-1">
+                            <input type="hidden" name="_token" value="zMLqPaHUZk6lY15pzGArBC3LYX6ixl2T0MsU0ZBn" autocomplete="off">                            <button type="submit"
+                                    class="flex h-8 w-8 items-center justify-center rounded-lg text-[#757575] transition-colors hover:bg-red-50 hover:text-red-600"
+                                    title="Keluar">
+                                <i class="bi bi-box-arrow-right" style="font-size:1.15rem;"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </header>
+
+            
+            <main class="flex-1">
+                
+                
+<style>
+    .ql-toolbar.ql-snow { border-color: #ddd; border-radius: 8px 8px 0 0; background: #F9FAFB; }
+    .ql-container.ql-snow { border-color: #ddd; border-radius: 0 0 8px 8px; font-size: 14px; color: #26222f; }
+    .ql-editor { min-height: 320px; padding: 16px; }
+    .ql-editor h1 { font-size: 1.5rem; font-weight: 600; margin: 0.75em 0; }
+    .ql-editor h2 { font-size: 1.25rem; font-weight: 600; margin: 0.75em 0; }
+    .ql-editor h3 { font-size: 1.1rem; font-weight: 600; margin: 0.75em 0; }
+    .ql-editor blockquote { border-left: 3px solid #ddd; padding-left: 1em; color: #757575; margin: 1em 0; }
+    .ql-editor pre { background: #F9FAFB; border-radius: 6px; padding: 12px; font-size: 13px; }
+    /* Blok Q&A: pertanyaan tampil sebagai chip supaya jelas bloknya, bukan teks biasa. */
+    .ql-editor h4.faq-q { display: flex; align-items: center; gap: 8px; margin: 1.25em 0 0.5em; padding: 8px 12px; border: 1px solid #C7D2FE; border-radius: 8px; background: #EEF2FF; font-size: 14px; font-weight: 600; color: #312E81; }
+    .ql-editor h4.faq-q::before { content: ''; flex: 0 0 auto; width: 18px; height: 18px; background-color: #4F46E5; -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M2 3.5C2 2.7 2.7 2 3.5 2h8c.8 0 1.5.7 1.5 1.5v6c0 .8-.7 1.5-1.5 1.5H6l-3 3v-3H3.5C2.7 11 2 10.3 2 9.5v-6z' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round'/><path d='M11.5 16.5h3c.8 0 1.5-.7 1.5-1.5V7.5' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'/></svg>") center / contain no-repeat; mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M2 3.5C2 2.7 2.7 2 3.5 2h8c.8 0 1.5.7 1.5 1.5v6c0 .8-.7 1.5-1.5 1.5H6l-3 3v-3H3.5C2.7 11 2 10.3 2 9.5v-6z' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round'/><path d='M11.5 16.5h3c.8 0 1.5-.7 1.5-1.5V7.5' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'/></svg>") center / contain no-repeat; }
+</style>
+
+<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
+    <div style="max-width:800px; margin:0 auto;">
+
+        
+        <div style="margin-bottom:24px;">
+            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Edit: Natus autem ex.</h1>
+        </div>
+
+        <form method="POST" action="http://localhost:8000/office/pages/1" id="page-form"
+              style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+            <input type="hidden" name="_token" value="zMLqPaHUZk6lY15pzGArBC3LYX6ixl2T0MsU0ZBn" autocomplete="off"> <input type="hidden" name="_method" value="PUT">
+            <div style="display:flex; flex-direction:column; gap:20px;">
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Judul Halaman <span style="color:#9E2B25;">*</span></label>
+                    <input type="text" name="title" required maxlength="150" value="Natus autem ex."
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                </div>
+
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Slug <span style="color:#9E2B25;">*</span></label>
+                    <input type="text" name="slug" required maxlength="170" value="voluptatem-eos-illum"
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                </div>
+
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Meta Deskripsi</label>
+                    <textarea name="meta_description" rows="2" maxlength="300" placeholder="Deskripsi untuk SEO (maks 300 karakter)"
+                              style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box; resize:vertical;">Et voluptatum qui et quidem qui officia quis.</textarea>
+                </div>
+
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Konten</label>
+                    <input type="hidden" name="content" id="content-field" value="Molestias rerum magnam ad saepe sit. Ea accusantium asperiores commodi facere laborum ipsum. Rerum recusandae veniam explicabo quisquam ea.">
+                    <div id="editor" data-pages-editor data-upload-url="http://localhost:8000/office/pages/assets" data-csrf="zMLqPaHUZk6lY15pzGArBC3LYX6ixl2T0MsU0ZBn"></div>
+                </div>
+
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Status</label>
+                    <select name="status" required style="border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
+                        <option value="draft" >Draft</option>
+                        <option value="publish" selected>Publish</option>
+                    </select>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:12px; padding-top:8px;">
+                    <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                        Simpan Perubahan
+                    </button>
+                    <button type="button" onclick="previewContent()" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                        Preview
+                    </button>
+                    <a href="http://localhost:8000/office/pages" style="margin-left:auto; font-size:14px; color:#26222f; text-decoration:underline;">
+                        Kembali ke daftar
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<dialog id="preview-dialog" style="margin:auto; width:calc(100% - 2rem); max-width:640px; max-height:90vh; overflow-y:auto; border:1px solid #ddd; border-radius:16px; padding:0; box-shadow:0 25px 50px rgba(0,0,0,0.15);">
+    <div style="padding:24px;">
+        <p style="margin:0; font-size:14px; font-weight:600; color:#26222f;">Preview</p>
+        <div id="preview-body" style="margin-top:16px; max-height:60vh; overflow-y:auto; border:1px solid #F9FAFB; background:#F9FAFB; border-radius:8px; padding:20px; font-size:14px; line-height:1.6; color:#555;"></div>
+        <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+            <button type="button" onclick="document.getElementById('preview-dialog').close()" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">Tutup</button>
+        </div>
+    </div>
+</dialog>
+            </main>
+        </div>
+    </div>
+
+    
+    <div x-data="{ open: false, text: '', danger: false, form: null }"
+     x-cloak
+     @admin-confirm.window="open = true; text = $event.detail.text; danger = !!$event.detail.danger; form = $event.detail.form"
+     @admin-alert.window="open = true; text = $event.detail.text; danger = false; form = null"
+     style="display:none;">
+    <div x-show="open" x-transition.opacity style="position:fixed; inset:0; z-index:9998; background:rgba(15,23,42,0.45);">
+        <div x-show="open"
+             x-transition
+             @keydown.escape.window="open = false"
+             style="position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px;"
+             @click.self="open = false">
+            <div role="dialog" aria-modal="true" aria-labelledby="admin-confirm-title"
+                 style="width:100%; max-width:380px; background:#fff; border-radius:8px; box-shadow:0 20px 45px rgba(15,23,42,0.25); padding:20px 22px;">
+                <h2 id="admin-confirm-title" style="margin:0; font-size:15px; font-weight:600; color:#111827;" x-text="form ? 'Konfirmasi' : 'Info'"></h2>
+                <p style="margin:8px 0 0; font-size:13px; line-height:1.55; color:#4B5563;" x-text="text"></p>
+                <div style="display:flex; gap:8px; margin-top:18px; justify-content:flex-end;">
+                                        <button type="button" x-show="form" @click="open = false"
+                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:6px; border:1px solid #d1d5db; background:#fff; color:#374151; cursor:pointer;">
+                        Batal
+                    </button>
+                    <button type="button" x-show="form" @click="open = false; if (form) { form.dataset.confirmed = '1'; form.submit(); }"
+                            :style="danger ? 'background:#9E2B25; border-color:#9E2B25;' : 'background:#26222f; border-color:#26222f;'"
+                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:6px; border:1px solid transparent; color:#fff; cursor:pointer;">
+                        Ya, lanjutkan
+                    </button>
+                    <button type="button" x-show="!form" @click="open = false"
+                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:6px; border:1px solid transparent; background:#26222f; color:#fff; cursor:pointer;">
+                        OK
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Intersepsi global: form[data-confirm] -> modal (PRD 30, tanpa confirm() browser).
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+
+        if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm')) {
+            return;
+        }
+
+        // Form dengan pesan dinamis (mis. bulk) mengatur modal-nya sendiri
+        // lewat handler onsubmit + dispatch event 'admin-confirm'.
+        if (form.hasAttribute('data-confirm-dynamic')) {
+            return;
+        }
+
+        if (form.dataset.confirmed === '1') {
+            delete form.dataset.confirmed;
+
+            return; // konfirmasi sudah didapat — lanjut submit asli
+        }
+
+        e.preventDefault();
+
+        var danger = /hapus|tolak|permanen|hangus|batalkan/i.test(form.getAttribute('data-confirm') || '');
+
+        window.dispatchEvent(new CustomEvent('admin-confirm', {
+            detail: {
+                text: form.getAttribute('data-confirm'),
+                danger: danger,
+                form: form,
+            },
+        }));
+    }, true);
+
+    // Pengganti alert() browser (PRD 30).
+    window.adminAlert = function (text) {
+        window.dispatchEvent(new CustomEvent('admin-alert', { detail: { text: text } }));
+    };
+</script>
+
+    
+    <script>
+        // Mobile drawer
+        function toggleSidebar() {
+            document.getElementById('sidebar-desktop').classList.toggle('open');
+            document.getElementById('sidebar-overlay').classList.toggle('active');
+        }
+
+        // Desktop collapse
+        function toggleSidebarDesktop() {
+            var el = document.getElementById('sidebar-desktop');
+            if (!el) return;
+            el.classList.toggle('collapsed');
+            try { localStorage.setItem('sidebar-collapsed', el.classList.contains('collapsed') ? '1' : '0'); } catch(e) {}
+        }
+
+        // Restore state
+        (function () {
+            try {
+                if (localStorage.getItem('sidebar-collapsed') === '1') {
+                    document.getElementById('sidebar-desktop').classList.add('collapsed');
+                }
+            } catch(e) {}
+        })();
+    </script>
+
+    
+        <script>
+        (function () {
+            var input = document.getElementById('admin-search-input');
+            var box = document.getElementById('admin-search-results');
+            if (!input || !box) return;
+            var t;
+            input.addEventListener('input', function () {
+                clearTimeout(t);
+                var q = input.value.trim();
+                if (q.length < 2) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+                t = setTimeout(function () {
+                    fetch('http://localhost:8000/office/search?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
+                        .then(function (r) { return r.json(); })
+                        .then(function (d) {
+                            var html = '';
+                            function sec(label, items, render) {
+                                if (!items || !items.length) return;
+                                html += '<p class="px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#757575]">' + label + '</p>';
+                                items.forEach(function (x) { html += render(x); });
+                            }
+                            sec('Produk', d.products, function (x) {
+                                return '<a href="/office/products/' + x.id + '/edit" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + (x.name || '') + '</a>';
+                            });
+                            sec('Orders', d.orders, function (x) {
+                                return '<a href="/office/orders/' + (x.no_order || x.id) + '" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + (x.no_order || '') + '</a>';
+                            });
+                            sec('Users', d.users, function (x) {
+                                return '<a href="/office/users/' + x.id + '/edit" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + (x.name || x.email || '') + '</a>';
+                            });
+                            if (!html) html = '<p class="px-3 py-4 text-center text-sm text-[#757575]">Tidak ada hasil.</p>';
+                            box.innerHTML = html;
+                            box.classList.remove('hidden');
+                        })
+                        .catch(function () { box.classList.add('hidden'); });
+                }, 250);
+            });
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('#admin-search')) box.classList.add('hidden');
+            });
+        })();
+    </script>
+    </body>
+</html>

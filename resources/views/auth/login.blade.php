@@ -7,7 +7,6 @@
 
     <div class="au">
         <div class="au-card">
-            <p class="au-eyebrow">Akun</p>
             <h1 class="au-title">Masuk ke Akun</h1>
 
             <div class="au-hr"></div>

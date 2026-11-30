@@ -1,4 +1,10 @@
 // Entry JS admin (dimuat via @vite di layouts/admin).
+// Alpine.js untuk directive x-data/x-show di admin (modal gift, preview gambar produk).
+import Alpine from 'alpinejs';
+
+window.Alpine = Alpine;
+Alpine.start();
+
 // Editor Quill hanya di form halaman CMS (create/edit) — muat on-demand
 // supaya halaman admin lain tidak membawa bundle editornya.
 if (document.getElementById('editor')) {

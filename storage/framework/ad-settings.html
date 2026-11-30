@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Settings — Mercatoria</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="preload" as="style" href="http://localhost:8000/build/assets/app-DXE6mYND.css" /><link rel="modulepreload" as="script" href="http://localhost:8000/build/assets/app-BOfA39-H.js" /><link rel="stylesheet" href="http://localhost:8000/build/assets/app-DXE6mYND.css" data-navigate-track="reload" /><script type="module" src="http://localhost:8000/build/assets/app-BOfA39-H.js" data-navigate-track="reload"></script>    <script src="http://localhost:8000/js/app-modal.js" defer></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        /* ── DESIGN-ADMIN.md: sans penuh (Roboto), tanpa serif editorial frontend ── */
+        /* Angka/kode admin = Roboto Mono (keluarga angka statistik frontend). */
+        .font-mono { font-family: 'Roboto Mono', ui-monospace, monospace !important; }
+        .font-display { font-family: 'Roboto', ui-sans-serif, system-ui, sans-serif !important; letter-spacing: -0.01em; }
+        /* Roboto = satu keluarga huruf seluruh situs (keputusan pemilik 28 Nov 2026). */
+        body.font-sans { font-family: 'Roboto', ui-sans-serif, system-ui, sans-serif; }
+
+        /* Tabel data: row hover konsisten (PowerPixel) */
+        table tbody tr[data-row] { transition: background-color 0.12s ease; }
+        table tbody tr[data-row]:hover { background: #F9FAFB; }
+        table tbody tr[data-row]:hover td { background: transparent; }
+        table.data-table tbody tr:hover { background: #F9FAFB; }
+
+        /* ── Form style global ── */
+        input[type="checkbox"], input[type="radio"] { accent-color: #26222f; }
+        input[type="text"], input[type="number"], input[type="email"], input[type="password"],
+        input[type="date"], select, textarea {
+            border-color: #ddd;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, input[type="email"]:focus,
+        input[type="password"]:focus, input[type="date"]:focus, select:focus, textarea:focus {
+            border-color: #26222f;
+            box-shadow: 0 0 0 2px rgba(38,34,47,0.12);
+            outline: none;
+        }
+
+        .nav-link-active {
+            background: #26222f !important;
+            color: #fff !important;
+            font-weight: 600;
+        }
+
+        /* ── Sidebar spec (final) ── */
+        .nav-section-label {
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #757575;
+            margin: 24px 0 8px 12px;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #9CA3AF;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .nav-link:hover { background: #2D2D3F; color: #fff; }
+        .nav-link i { font-size: 18px; flex-shrink: 0; }
+
+        /* ── BRAND (Logo Text) ── */
+        .sidebar-brand { 
+            font-family: 'Roboto', sans-serif;
+            font-size: 22px; 
+            font-weight: 800; 
+            color: #fff; 
+            letter-spacing: 0.05em;
+            line-height: 1;
+            margin: 0;
+        }
+        .sidebar-brand-mini { 
+            font-family: 'Roboto', sans-serif;
+            font-size: 22px; 
+            font-weight: 800; 
+            color: #fff; 
+            line-height: 1;
+            margin: 0;
+        }
+        
+        .sidebar-bottom { margin-top: auto; border-top: 1px solid #2D2D3F; padding-top: 16px; }
+
+        /* Sembunyikan scrollbar bawaan di sidebar tapi tetap bisa di-scroll */
+        #sidebar-nav::-webkit-scrollbar { display: none; }
+        #sidebar-nav { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* ── SIDEBAR ── */
+        #sidebar-desktop {
+            width: 256px !important;
+            min-width: 256px !important;
+            overflow: hidden;
+            transition: width 0.25s ease, min-width 0.25s ease;
+        }
+        #sidebar-desktop .nav-text {
+            transition: opacity 0.15s ease;
+            white-space: nowrap;
+        }
+        #sidebar-desktop .nav-section-label {
+            overflow: hidden; white-space: nowrap;
+        }
+        #sidebar-desktop .sidebar-brand-full { display: block; }
+        #sidebar-desktop .sidebar-brand-mini { display: none; }
+
+        /* ── COLLAPSED ── */
+        #sidebar-desktop.collapsed {
+            width: 68px !important;
+            min-width: 68px !important;
+        }
+        #sidebar-desktop.collapsed .nav-text { opacity: 0; width: 0; overflow: hidden; }
+        #sidebar-desktop.collapsed .nav-section-label {
+            opacity: 0; height: 12px; padding-top: 0; padding-bottom: 0;
+        }
+        #sidebar-desktop.collapsed .nav-link {
+            justify-content: center;
+            gap: 0 !important;
+            padding-left: 0 !important; padding-right: 0 !important;
+        }
+        #sidebar-desktop.collapsed .nav-link i { margin: 0 !important; }
+        #sidebar-desktop.collapsed .sidebar-brand-full { display: none; }
+        #sidebar-desktop.collapsed .sidebar-brand-mini { display: block; text-align: center; }
+
+        /* Tooltip collapsed */
+        #sidebar-desktop.collapsed .nav-link { position: relative; }
+        #sidebar-desktop.collapsed .nav-link:hover .nav-text {
+            opacity: 1; width: auto; gap: 0;
+            position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%);
+            background: #2A2A3D; color: #fff; padding: 5px 14px;
+            border-radius: 6px; font-size: 12px; z-index: 60;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+            pointer-events: none;
+        }
+
+        /* ── MOBILE ── */
+        #sidebar-overlay { display: none; }
+        #sidebar-overlay.active { display: block; }
+        @media (max-width: 1023px) {
+            #sidebar-desktop {
+                position: fixed; left: -280px; top: 0; bottom: 0; z-index: 50;
+                width: 280px !important; min-width: 280px !important;
+                transition: left 0.25s ease;
+                height: 100vh !important;
+            }
+            #sidebar-desktop.open { left: 0; }
+            #sidebar-overlay.active {
+                display: block; position: fixed; inset: 0;
+                background: rgba(0,0,0,0.4); z-index: 40;
+            }
+            #sidebar-desktop .nav-text {
+                opacity: 1 !important; width: auto !important;
+                position: static !important; background: none !important;
+                padding: 0 !important; box-shadow: none !important;
+                transform: none !important;
+            }
+            #sidebar-desktop .nav-section-label {
+                opacity: 1 !important; height: auto !important;
+            }
+            #sidebar-desktop .nav-link {
+                justify-content: flex-start !important;
+                gap: 12px !important;
+                padding-left: 12px !important; padding-right: 12px !important;
+            }
+            #sidebar-desktop .sidebar-brand-full { display: block !important; }
+            #sidebar-desktop .sidebar-brand-mini { display: none !important; }
+        }
+    </style>
+    </head>
+<body class="min-h-screen bg-[#F8F9FA] font-sans text-[#26222f] antialiased">
+    <div class="flex min-h-screen w-full">
+
+        <div id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        
+        
+        
+        <aside id="sidebar-desktop" class="flex h-screen sticky top-0 shrink-0 flex-col text-white" style="background-color:#1E1E2D;">
+
+            
+            <div class="px-5 flex items-center justify-between shrink-0 h-[72px] border-b border-[#2D2D3F]/50">
+                <div class="sidebar-brand-full min-w-0">
+                    <p class="sidebar-brand">MERCATORIA</p>
+                </div>
+                <div class="sidebar-brand-mini flex-1 text-center">
+                    <p class="sidebar-brand-mini">M</p>
+                </div>
+                <button onclick="toggleSidebar()"
+                        class="shrink-0 rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white lg:hidden"
+                        title="Tutup">
+                    <i class="bi bi-chevron-left" style="font-size:1.15rem;"></i>
+                </button>
+            </div>
+
+            
+            <nav id="sidebar-nav" class="flex-1 overflow-y-auto px-4 pb-4 mt-4">
+                
+                
+                                                            <p class="nav-section-label">Dashboard</p>
+                                                                                <a href="http://localhost:8000/office"
+                           class="nav-link ">
+                            <i class="bi bi-speedometer2"></i>
+                            <span class="nav-text">Dashboard</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/reports"
+                           class="nav-link ">
+                            <i class="bi bi-bar-chart"></i>
+                            <span class="nav-text">Laporan</span>
+                        </a>
+                                                                                <p class="nav-section-label">Log Sistem</p>
+                                                                                <a href="http://localhost:8000/office/activity-logs"
+                           class="nav-link ">
+                            <i class="bi bi-activity"></i>
+                            <span class="nav-text">Log Aktivitas</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/auth-logs"
+                           class="nav-link ">
+                            <i class="bi bi-shield-lock"></i>
+                            <span class="nav-text">Log Autentikasi</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/admin-logs"
+                           class="nav-link ">
+                            <i class="bi bi-person-gear"></i>
+                            <span class="nav-text">Log Admin</span>
+                        </a>
+                                                                                <p class="nav-section-label">Produk</p>
+                                                                                <a href="http://localhost:8000/office/products"
+                           class="nav-link ">
+                            <i class="bi bi-box-seam"></i>
+                            <span class="nav-text">Semua Produk</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/merch-categories"
+                           class="nav-link ">
+                            <i class="bi bi-grid"></i>
+                            <span class="nav-text">Kategori Merch</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/games"
+                           class="nav-link ">
+                            <i class="bi bi-controller"></i>
+                            <span class="nav-text">Game</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/developers"
+                           class="nav-link ">
+                            <i class="bi bi-buildings"></i>
+                            <span class="nav-text">Developer</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/tags"
+                           class="nav-link ">
+                            <i class="bi bi-tags"></i>
+                            <span class="nav-text">Tag</span>
+                        </a>
+                                                                                <p class="nav-section-label">Toko</p>
+                                                                                <a href="http://localhost:8000/office/stores"
+                           class="nav-link ">
+                            <i class="bi bi-shop"></i>
+                            <span class="nav-text">Daftar Toko</span>
+                        </a>
+                                                                                <p class="nav-section-label">Transaksi</p>
+                                                                                <a href="http://localhost:8000/office/orders"
+                           class="nav-link ">
+                            <i class="bi bi-receipt"></i>
+                            <span class="nav-text">Pesanan</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/payments"
+                           class="nav-link ">
+                            <i class="bi bi-credit-card"></i>
+                            <span class="nav-text">Verifikasi Pembayaran</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/refunds"
+                           class="nav-link ">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            <span class="nav-text">Pengembalian Dana</span>
+                        </a>
+                                                                                <p class="nav-section-label">Promosi</p>
+                                                                                <a href="http://localhost:8000/office/vouchers"
+                           class="nav-link ">
+                            <i class="bi bi-ticket-perforated"></i>
+                            <span class="nav-text">Voucher</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/cart-abandonments"
+                           class="nav-link ">
+                            <i class="bi bi-cart-x"></i>
+                            <span class="nav-text">Keranjang Ditinggalkan</span>
+                        </a>
+                                                                                <p class="nav-section-label">Pengguna</p>
+                                                                                <a href="http://localhost:8000/office/users"
+                           class="nav-link ">
+                            <i class="bi bi-people"></i>
+                            <span class="nav-text">Pengguna</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/customers/rank"
+                           class="nav-link ">
+                            <i class="bi bi-trophy"></i>
+                            <span class="nav-text">Peringkat Pelanggan</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/spammers"
+                           class="nav-link ">
+                            <i class="bi bi-shield-exclamation"></i>
+                            <span class="nav-text">Spammer</span>
+                        </a>
+                                                                                <p class="nav-section-label">Konten</p>
+                                                                                <a href="http://localhost:8000/office/hero-slides"
+                           class="nav-link ">
+                            <i class="bi bi-image"></i>
+                            <span class="nav-text">Banner Slider</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/pages"
+                           class="nav-link ">
+                            <i class="bi bi-file-text"></i>
+                            <span class="nav-text">Halaman</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/preorder"
+                           class="nav-link ">
+                            <i class="bi bi-layout-text-window-reverse"></i>
+                            <span class="nav-text">Preorder Builder</span>
+                        </a>
+                                                                                <p class="nav-section-label">Pengaturan</p>
+                                                                                <a href="http://localhost:8000/office/email-templates"
+                           class="nav-link ">
+                            <i class="bi bi-envelope-paper"></i>
+                            <span class="nav-text">Template Email</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/payment-methods"
+                           class="nav-link ">
+                            <i class="bi bi-wallet2"></i>
+                            <span class="nav-text">Metode Pembayaran</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/document-design"
+                           class="nav-link ">
+                            <i class="bi bi-palette"></i>
+                            <span class="nav-text">Desain Dokumen</span>
+                        </a>
+                                                </nav>
+
+            
+            <div class="sidebar-bottom px-4 pb-4 shrink-0">
+                <a href="http://localhost:8000/office/settings" class="nav-link nav-link-active">
+                    <i class="bi bi-gear"></i>
+                    <span class="nav-text">Pengaturan Sistem</span>
+                </a>
+                <form method="POST" action="http://localhost:8000/logout">
+                    <input type="hidden" name="_token" value="zMLqPaHUZk6lY15pzGArBC3LYX6ixl2T0MsU0ZBn" autocomplete="off">                    <button type="submit" class="nav-link w-full">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span class="nav-text">Logout</span>
+                    </button>
+                </form>
+            </div>
+            <script>
+                // Simpan & pulihkan scrollTop sidebar sebelum paint.
+                (function () {
+                    var nav = document.getElementById('sidebar-nav');
+                    if (!nav) return;
+                    var key = 'admin-sidebar-scroll';
+                    try {
+                        var saved = parseInt(sessionStorage.getItem(key), 10);
+                        if (!isNaN(saved)) nav.scrollTop = saved;
+                    } catch (e) {}
+
+                    var active = nav.querySelector('.nav-link-active');
+                    if (active) {
+                        var top = active.offsetTop - nav.offsetTop;
+                        var visible = top >= nav.scrollTop && (top + active.offsetHeight) <= (nav.scrollTop + nav.clientHeight);
+                        if (!visible) {
+                            nav.scrollTop = Math.max(0, top - (nav.clientHeight - active.offsetHeight) / 2);
+                        }
+                    }
+
+                    function save() {
+                        try { sessionStorage.setItem(key, String(nav.scrollTop)); } catch (e) {}
+                    }
+                    save();
+                    nav.addEventListener('scroll', save, { passive: true });
+                    window.addEventListener('pagehide', save);
+                })();
+            </script>
+        </aside>
+
+        
+        
+        
+        <div class="flex flex-1 flex-col min-w-0">
+
+            
+            <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#ddd] bg-white px-4 lg:px-8">
+
+                
+                <div class="flex items-center gap-2">
+                    
+                    <button onclick="toggleSidebar()"
+                            class="lg:hidden shrink-0 rounded-lg p-2 text-[#555] hover:bg-[#F9FAFB] hover:text-[#26222f]">
+                        <i class="bi bi-list" style="font-size:1.35rem;"></i>
+                    </button>
+
+                    
+                    <button onclick="toggleSidebarDesktop()"
+                            class="hidden shrink-0 rounded-lg p-2 text-[#757575] transition-colors hover:bg-[#F9FAFB] hover:text-[#26222f] lg:flex"
+                            title="Buka/tutup sidebar">
+                        <i class="bi bi-layout-sidebar-inset" style="font-size:1.25rem;"></i>
+                    </button>
+
+                    
+                    <div class="hidden items-center gap-2 text-[13px] sm:flex">
+                        <span class="text-[#757575]">Dashboard</span>
+                        <span class="text-[#757575]">/</span>
+                        <span class="font-semibold text-[#26222f]">Settings</span>
+                    </div>
+
+                    
+                                            <div class="relative ml-2" id="admin-search">
+                            <div class="relative">
+                                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-[#757575]" style="font-size:0.85rem;"></i>
+                                <input type="text" id="admin-search-input" placeholder="Cari Produk/Order/User..."
+                                       class="w-44 rounded-lg border border-[#ddd] bg-[#F9FAFB]/70 py-2 pl-9 pr-3 text-sm text-[#26222f] placeholder:text-[#757575] focus:bg-white focus:border-[#26222f] focus:outline-none focus:ring-2 focus:ring-indigo-600/15 sm:w-52 lg:w-64">
+                            </div>
+                            <div id="admin-search-results" class="absolute left-0 top-full z-30 mt-1.5 hidden w-72 rounded-xl border border-[#ddd] bg-white shadow-lg"></div>
+                        </div>
+                                    </div>
+
+                
+                <div class="flex shrink-0 items-center gap-1.5">
+
+                    
+                                        
+                    
+                                            <details class="relative shrink-0" id="admin-bell">
+                            <summary class="flex cursor-pointer list-none items-center rounded-lg p-2 text-[#555] transition-colors hover:bg-[#F9FAFB] hover:text-[#26222f]" aria-label="Notifikasi">
+                                <i class="bi bi-bell" style="font-size:1.15rem;"></i>
+                                                            </summary>
+                            <div class="absolute right-0 top-full z-30 mt-1.5 w-80 rounded-xl border border-[#ddd] bg-white shadow-lg">
+                                <div class="flex items-center justify-between border-b border-[#ddd] px-4 py-2.5">
+                                    <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#757575]">Notifikasi</p>
+                                    <form method="POST" action="http://localhost:8000/office/notifications/read-all">
+                                        <input type="hidden" name="_token" value="zMLqPaHUZk6lY15pzGArBC3LYX6ixl2T0MsU0ZBn" autocomplete="off">                                        <button class="text-xs font-medium text-[#0C6FA6] hover:underline">Tandai semua dibaca</button>
+                                    </form>
+                                </div>
+                                <ul class="max-h-72 overflow-y-auto">
+                                                                            <li class="px-4 py-6 text-center text-sm text-[#757575]">Belum ada notifikasi.</li>
+                                                                    </ul>
+                            </div>
+                        </details>
+                    
+                    
+                    <a href="/" class="shrink-0 rounded-lg p-2 text-[#555] transition-colors hover:bg-[#F9FAFB] hover:text-[#26222f]" title="Lihat Frontend">
+                        <i class="bi bi-globe2" style="font-size:1.15rem;"></i>
+                    </a>
+
+                    
+                    <div class="mx-1 h-6 w-px bg-gray-200"></div>
+
+                    
+                    <div class="flex items-center gap-2.5">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1E1E2D]">
+                            <span class="text-xs font-bold text-white">D</span>
+                        </div>
+
+                        <div class="leading-tight">
+                            <p class="max-w-[130px] truncate text-[13px] font-semibold text-[#26222f]">
+                                Dr. Lamar Beahan
+                            </p>
+                            <p class="text-[10px] text-[#757575]">Admin</p>
+                        </div>
+
+                        <form method="POST" action="http://localhost:8000/logout" class="shrink-0 ml-1">
+                            <input type="hidden" name="_token" value="zMLqPaHUZk6lY15pzGArBC3LYX6ixl2T0MsU0ZBn" autocomplete="off">                            <button type="submit"
+                                    class="flex h-8 w-8 items-center justify-center rounded-lg text-[#757575] transition-colors hover:bg-red-50 hover:text-red-600"
+                                    title="Keluar">
+                                <i class="bi bi-box-arrow-right" style="font-size:1.15rem;"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </header>
+
+            
+            <main class="flex-1">
+                
+                
+<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
+
+    
+    <div style="margin-bottom:24px;">
+        <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Settings</h1>
+        <p style="margin:4px 0 0; font-size:14px; color:#757575;">Pengaturan sistem dan konfigurasi</p>
+    </div>
+
+    
+    <div style="display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid #ddd; margin-bottom:20px;" role="tablist">
+                    <button type="button" data-settings-tab="Umum"
+                    class="settings-tab"
+                    style="padding:10px 16px; font-size:14px; font-weight:600; color:#26222f; background:none; border:none; border-bottom:2px solid #26222f; cursor:pointer;">
+                Umum
+            </button>
+                    <button type="button" data-settings-tab="Harga"
+                    class="settings-tab"
+                    style="padding:10px 16px; font-size:14px; font-weight:500; color:#757575; background:none; border:none; border-bottom:2px solid transparent; cursor:pointer;">
+                Harga
+            </button>
+                    <button type="button" data-settings-tab="Koin"
+                    class="settings-tab"
+                    style="padding:10px 16px; font-size:14px; font-weight:500; color:#757575; background:none; border:none; border-bottom:2px solid transparent; cursor:pointer;">
+                Koin
+            </button>
+                    <button type="button" data-settings-tab="Email"
+                    class="settings-tab"
+                    style="padding:10px 16px; font-size:14px; font-weight:500; color:#757575; background:none; border:none; border-bottom:2px solid transparent; cursor:pointer;">
+                Email
+            </button>
+                    <button type="button" data-settings-tab="State"
+                    class="settings-tab"
+                    style="padding:10px 16px; font-size:14px; font-weight:500; color:#757575; background:none; border:none; border-bottom:2px solid transparent; cursor:pointer;">
+                State
+            </button>
+                    <button type="button" data-settings-tab="Security"
+                    class="settings-tab"
+                    style="padding:10px 16px; font-size:14px; font-weight:500; color:#757575; background:none; border:none; border-bottom:2px solid transparent; cursor:pointer;">
+                Security
+            </button>
+                    <button type="button" data-settings-tab="SEO"
+                    class="settings-tab"
+                    style="padding:10px 16px; font-size:14px; font-weight:500; color:#757575; background:none; border:none; border-bottom:2px solid transparent; cursor:pointer;">
+                SEO
+            </button>
+                    <button type="button" data-settings-tab="Lainnya"
+                    class="settings-tab"
+                    style="padding:10px 16px; font-size:14px; font-weight:500; color:#757575; background:none; border:none; border-bottom:2px solid transparent; cursor:pointer;">
+                Lainnya
+            </button>
+            </div>
+
+    <form method="POST" action="http://localhost:8000/office/settings" id="settings-form">
+        <input type="hidden" name="_token" value="zMLqPaHUZk6lY15pzGArBC3LYX6ixl2T0MsU0ZBn" autocomplete="off">
+        
+                                    <div class="settings-panel" data-settings-panel="Umum" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); ">
+                    <h2 style="margin:0 0 20px; font-size:16px; font-weight:600; color:#26222f;">Umum</h2>
+                    <div style="display:flex; flex-direction:column; gap:16px;">
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-best_offers_count">
+                                    Jumlah Penawaran Terbaik
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[best_offers_count]" id="setting-best_offers_count"
+                                               value="5"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-catalog_per_page">
+                                    Pagination katalog per halaman
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[catalog_per_page]" id="setting-catalog_per_page"
+                                               value="30"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-footer_position">
+                                    Posisi footer (bottom/top)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[footer_position]" id="setting-footer_position"
+                                               value="bottom"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-promo_code">
+                                    Kode promo yang ditampilkan
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[promo_code]" id="setting-promo_code"
+                                               value="NEWWEB"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-promo_discount">
+                                    Nominal potongan promo (0 = tidak ditampilkan) (Rp)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[promo_discount]" id="setting-promo_discount"
+                                               value="25000"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-promo_min_spend">
+                                    Minimal belanja promo (0 = tidak ditampilkan)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[promo_min_spend]" id="setting-promo_min_spend"
+                                               value="150000"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-promo_text">
+                                    Teks promo bar (kosong = bar disembunyikan)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[promo_text]" id="setting-promo_text"
+                                               value="Gunakan kode promo"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-related_products_count">
+                                    Jumlah produk terkait
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[related_products_count]" id="setting-related_products_count"
+                                               value="6"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-slider_rotate_seconds">
+                                    Interval auto-rotate slider hero (detik) (detik)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[slider_rotate_seconds]" id="setting-slider_rotate_seconds"
+                                               value="5"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-auto_delete_payment_proof">
+                                    Auto-delete file bukti transfer (Selesai/Refunded/Hangus)
+                                </label>
+                                <div>
+                                                                            <select name="settings[auto_delete_payment_proof]" id="setting-auto_delete_payment_proof"
+                                                style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
+                                            <option value="1" selected>Aktif</option>
+                                            <option value="0" >Nonaktif</option>
+                                        </select>
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-customer_note_max_chars">
+                                    Maksimal karakter Catatan Pembelian (karakter)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[customer_note_max_chars]" id="setting-customer_note_max_chars"
+                                               value="500"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-invoice_prefix">
+                                    Prefix nomor invoice
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[invoice_prefix]" id="setting-invoice_prefix"
+                                               value="INV-MER"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-invoice_watermark_enabled">
+                                    Tampilkan watermark MERCATORIA di invoice &amp; packing list
+                                </label>
+                                <div>
+                                                                            <select name="settings[invoice_watermark_enabled]" id="setting-invoice_watermark_enabled"
+                                                style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
+                                            <option value="1" selected>Aktif</option>
+                                            <option value="0" >Nonaktif</option>
+                                        </select>
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-url_facebook">
+                                    Link Facebook
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[url_facebook]" id="setting-url_facebook"
+                                               value="#"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-url_instagram">
+                                    Link Instagram
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[url_instagram]" id="setting-url_instagram"
+                                               value="#"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-url_shopee">
+                                    Link marketplace Shopee
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[url_shopee]" id="setting-url_shopee"
+                                               value="#"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-url_threads">
+                                    Link Threads
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[url_threads]" id="setting-url_threads"
+                                               value="#"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-url_toco">
+                                    Link marketplace Toco
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[url_toco]" id="setting-url_toco"
+                                               value="#"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-url_whatsapp">
+                                    Link WhatsApp
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[url_whatsapp]" id="setting-url_whatsapp"
+                                               value="#"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-url_x">
+                                    Link X (Twitter)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[url_x]" id="setting-url_x"
+                                               value="#"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                            </div>
+                    <div style="margin-top:24px;">
+                        <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                            Simpan Pengaturan
+                        </button>
+                    </div>
+                </div>
+                                                                    <div class="settings-panel" data-settings-panel="Koin" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
+                    <h2 style="margin:0 0 20px; font-size:16px; font-weight:600; color:#26222f;">Koin</h2>
+                    <div style="display:flex; flex-direction:column; gap:16px;">
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-coin_birthday_bonus">
+                                    Bonus koin ulang tahun (koin)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[coin_birthday_bonus]" id="setting-coin_birthday_bonus"
+                                               value="5000"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-coin_expiry_days">
+                                    Masa berlaku koin (hari) (hari)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[coin_expiry_days]" id="setting-coin_expiry_days"
+                                               value="365"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-coin_max_discount_percent">
+                                    Maksimal diskon koin per transaksi (persen) (%)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[coin_max_discount_percent]" id="setting-coin_max_discount_percent"
+                                               value="5"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-coin_order_percent">
+                                    Koin dari order selesai (persen dari total transaksi) (%)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[coin_order_percent]" id="setting-coin_order_percent"
+                                               value="1"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-coin_referral_referee">
+                                    Koin untuk referee saat pembayaran pertama terverifikasi (koin)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[coin_referral_referee]" id="setting-coin_referral_referee"
+                                               value="1000"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-coin_referral_referrer">
+                                    Koin untuk referrer saat referee selesai order pertama (koin)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[coin_referral_referrer]" id="setting-coin_referral_referrer"
+                                               value="3000"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-coin_share">
+                                    Koin share link produk per IP unik (koin)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[coin_share]" id="setting-coin_share"
+                                               value="5"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-voucher_birthday_min_belanja">
+                                    Minimum belanja voucher ulang tahun (IDR) (Rp)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[voucher_birthday_min_belanja]" id="setting-voucher_birthday_min_belanja"
+                                               value="100000"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-voucher_birthday_nominal">
+                                    Nominal voucher ulang tahun (IDR) (Rp)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[voucher_birthday_nominal]" id="setting-voucher_birthday_nominal"
+                                               value="25000"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                            </div>
+                    <div style="margin-top:24px;">
+                        <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                            Simpan Pengaturan
+                        </button>
+                    </div>
+                </div>
+                                                                    <div class="settings-panel" data-settings-panel="State" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
+                    <h2 style="margin:0 0 20px; font-size:16px; font-weight:600; color:#26222f;">State</h2>
+                    <div style="display:flex; flex-direction:column; gap:16px;">
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-tier_gold_threshold">
+                                    Batas total belanja MVP Gold (Rp)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[tier_gold_threshold]" id="setting-tier_gold_threshold"
+                                               value="2000000"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-tier_platinum_threshold">
+                                    Batas total belanja MVP Platinum (Rp)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[tier_platinum_threshold]" id="setting-tier_platinum_threshold"
+                                               value="5000000"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-late_penalty_max_days">
+                                    Batas hari denda sebelum Hangus Permanen otomatis (barang dilelang, tidak bisa direfund). 0 = nonaktif (hari)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[late_penalty_max_days]" id="setting-late_penalty_max_days"
+                                               value="30"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-late_penalty_pay_hours">
+                                    Batas bayar denda setelah Buka Kunci (jam) (jam)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[late_penalty_pay_hours]" id="setting-late_penalty_pay_hours"
+                                               value="24"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-late_penalty_per_day">
+                                    Denda keterlambatan CO per hari (flat, IDR) (Rp)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[late_penalty_per_day]" id="setting-late_penalty_per_day"
+                                               value="1000"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-late_penalty_pickup_days">
+                                    Timer CO setelah denda lunas (hari) (hari)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[late_penalty_pickup_days]" id="setting-late_penalty_pickup_days"
+                                               value="7"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                            </div>
+                    <div style="margin-top:24px;">
+                        <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                            Simpan Pengaturan
+                        </button>
+                    </div>
+                </div>
+                                                                    <div class="settings-panel" data-settings-panel="SEO" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
+                    <h2 style="margin:0 0 20px; font-size:16px; font-weight:600; color:#26222f;">SEO</h2>
+                    <div style="display:flex; flex-direction:column; gap:16px;">
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-ga4_api_secret">
+                                    GA4 API Secret (Measurement Protocol event cron)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[ga4_api_secret]" id="setting-ga4_api_secret"
+                                               value=""
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-ga4_measurement_id">
+                                    Google Analytics 4 Measurement ID
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[ga4_measurement_id]" id="setting-ga4_measurement_id"
+                                               value=""
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-seo_home_description">
+                                    Meta description beranda (ideal 120–160 karakter)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[seo_home_description]" id="setting-seo_home_description"
+                                               value="MERCATORIA — merchandise resmi IP favoritmu dibeli dari toko Tiongkok dengan harga final dalam Rupiah (ongkir &amp; bea termasuk), dikirim sampai Indonesia."
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-seo_home_title">
+                                    Judul beranda (title tag hasil pencarian)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[seo_home_title]" id="setting-seo_home_title"
+                                               value="MERCATORIA"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-seo_robots_extra">
+                                    Baris tambahan robots.txt — satu &quot;Disallow: /path&quot; atau &quot;Allow: /path&quot; per baris
+                                </label>
+                                <div>
+                                                                            
+                                        <textarea name="settings[seo_robots_extra]" id="setting-seo_robots_extra" rows="4"
+                                                  style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box; font-family:var(--font-mono, 'Roboto Mono', monospace); resize:vertical;"></textarea>
+                                                                                                        </div>
+                            </div>
+                                            </div>
+                    <div style="margin-top:24px;">
+                        <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                            Simpan Pengaturan
+                        </button>
+                    </div>
+                </div>
+                                                <div class="settings-panel" data-settings-panel="Lainnya" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
+                    <h2 style="margin:0 0 20px; font-size:16px; font-weight:600; color:#26222f;">Lainnya</h2>
+                    <div style="display:flex; flex-direction:column; gap:16px;">
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-auto_delete_crush_days">
+                                    Auto-delete akun Crush tanpa transaksi (hari) (hari)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[auto_delete_crush_days]" id="setting-auto_delete_crush_days"
+                                               value="30"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-cart_abandoned_hours">
+                                    Batas jam keranjang dianggap ditinggalkan (jam)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[cart_abandoned_hours]" id="setting-cart_abandoned_hours"
+                                               value="24"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-cart_reminder_minutes">
+                                    Interval pengingat keranjang (menit) (menit)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[cart_reminder_minutes]" id="setting-cart_reminder_minutes"
+                                               value="30"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-email_verification_hours">
+                                    Masa berlaku link verifikasi email (jam) (jam)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[email_verification_hours]" id="setting-email_verification_hours"
+                                               value="24"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-state_notify_h7_enabled">
+                                    Notifikasi H-7 sebelum state berubah
+                                </label>
+                                <div>
+                                                                            <select name="settings[state_notify_h7_enabled]" id="setting-state_notify_h7_enabled"
+                                                style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
+                                            <option value="1" selected>Aktif</option>
+                                            <option value="0" >Nonaktif</option>
+                                        </select>
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-state_threshold_ex_days">
+                                    Ambang transisi ke Ex (hari sejak pesanan terakhir keputus) (hari)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[state_threshold_ex_days]" id="setting-state_threshold_ex_days"
+                                               value="30"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-state_threshold_ons_days">
+                                    Ambang transisi ke Blocked (hari sejak pesanan terakhir keputus) (hari)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[state_threshold_ons_days]" id="setting-state_threshold_ons_days"
+                                               value="60"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-unblock_grace_days">
+                                    Grace period setelah unblock (hari) (hari)
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[unblock_grace_days]" id="setting-unblock_grace_days"
+                                               value="7"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                                                                <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
+                                <label style="font-size:14px; color:#555;" for="setting-view_limit">
+                                    View limit detail produk untuk Crush/Ex/ONS
+                                </label>
+                                <div>
+                                                                            <input type="text" name="settings[view_limit]" id="setting-view_limit"
+                                               value="10"
+                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                                        </div>
+                            </div>
+                                            </div>
+                    <div style="margin-top:24px;">
+                        <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                            Simpan Pengaturan
+                        </button>
+                    </div>
+                </div>
+                    
+        
+        <div class="settings-panel" data-settings-panel="Harga" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
+            <h2 style="margin:0 0 20px; font-size:16px; font-weight:600; color:#26222f;">Harga & Pengiriman</h2>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px;">
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;" for="setting-rate_rmb_idr">Rate RMB → IDR *</label>
+                    <input type="text" name="settings[rate_rmb_idr]" id="setting-rate_rmb_idr" value="3000"
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                    <p style="margin:4px 0 0; font-size:12px; color:#757575;">Min 1.000, maks 10.000.</p>
+                                                        </div>
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;" for="setting-profit_percent">Profit (%) *</label>
+                    <input type="text" name="settings[profit_percent]" id="setting-profit_percent" value="11"
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                    </div>
+            </div>
+
+            <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:24px;">
+                <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#26222f;">Pengiriman</h3>
+                <div style="display:flex; flex-direction:column; gap:16px;">
+                    <div>
+                        <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Ongkir CN → Batam (per kg) *</label>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <input type="text" name="settings[ongkir_cn_btm_per_kg]" value="25000"
+                                   style="flex:1; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px;">
+                            <span style="font-size:13px; color:#757575;">Rp/kg</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Ongkir Batam → Jakarta (per kg) *</label>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <input type="text" name="settings[ongkir_btm_jkt_per_kg]" value="60000"
+                                   style="flex:1; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px;">
+                            <span style="font-size:13px; color:#757575;">Rp/kg</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Default Berat Produk (gram)</label>
+                        <input type="text" name="settings[default_weight_gram]" value="0"
+                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                        <p style="margin:4px 0 0; font-size:12px; color:#757575;">Set 0 = admin wajib input berat per produk.</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#26222f;">Fee Marketplace & Pembayaran</h3>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px; margin-bottom:24px;">
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Fee Toco FP</label>
+                    <input type="text" name="settings[fee_toco_fp]" value="1"
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Fee Toco DP</label>
+                    <input type="text" name="settings[fee_toco_dp]" value="0"
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Fee Shopee FP</label>
+                    <input type="text" name="settings[fee_shopee_fp]" value="2000"
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Fee Shopee DP (%)</label>
+                    <input type="text" name="settings[fee_shopee_dp]" value="25"
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Fee QRIS (%)</label>
+                    <input type="text" name="settings[fee_qris_percent]" value="0.03"
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Threshold QRIS</label>
+                    <input type="text" name="settings[qris_threshold]" value="500000"
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">DP Minimum (%)</label>
+                    <input type="text" name="settings[dp_minimum_percent]" value="50"
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                </div>
+            </div>
+
+            <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#26222f;">Batas Bayar &amp; Pembulatan</h3>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px; margin-bottom:24px;">
+                                                        <div>
+                        <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;" for="setting-payment_deadline_hours">Batas upload bukti bayar (jam)</label>
+                        <input type="number" min="1" required name="settings[payment_deadline_hours]" id="setting-payment_deadline_hours" value="24"
+                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                            </div>
+                                                        <div>
+                        <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;" for="setting-price_rounding">Pembulatan harga item (Rp)</label>
+                        <input type="number" min="1" required name="settings[price_rounding]" id="setting-price_rounding" value="5000"
+                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                            </div>
+                            </div>
+
+            <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                Simpan Pengaturan
+            </button>
+        </div>
+
+        
+        <div class="settings-panel" data-settings-panel="Email" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
+            <h2 style="margin:0 0 20px; font-size:16px; font-weight:600; color:#26222f;">Kontrol Pengiriman Email</h2>
+
+                        <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div>
+                        <p style="margin:0; font-size:14px; font-weight:600; color:#26222f;">Stop Kirim Email ke Customer</p>
+                        <p style="margin:4px 0 0; font-size:13px; color:#757575;">Global Kill-Switch</p>
+                    </div>
+                    <label style="display:flex; align-items:center; gap:12px; cursor:pointer;">
+                        <input type="checkbox" name="settings[pause_customer_emails]" value="1" id="kill-switch"  style="accent-color:#9E2B25; width:18px; height:18px;">
+                        <span id="kill-label-text" style="font-size:14px; font-weight:600; color:#167A3D;">
+                            NONAKTIF — Normal
+                        </span>
+                    </label>
+                </div>
+                <div id="kill-warning" style="display:none; margin-top:16px; background:#FFF5F5; border:1px solid #F3C4C4; border-radius:8px; padding:16px;">
+                    <p style="margin:0; font-size:14px; font-weight:600; color:#9E2B25;">Status: Pengiriman Email ke Customer Dihentikan</p>
+                    <ul style="margin:12px 0 0; padding-left:20px; font-size:13px; color:#757575;">
+                        <li>Sistem web, transaksi, & notifikasi tetap jalan normal.</li>
+                        <li>Semua email ke customer TIDAK dikirim.</li>
+                        <li>Aktivitas tetap tercatat di Email Log sebagai SUPPRESSED.</li>
+                        <li>Email 2FA OTP Admin tetap berjalan.</li>
+                    </ul>
+                    <div style="margin-top:12px;">
+                        <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Catatan / Alasan (Opsional)</label>
+                        <textarea name="settings[email_stop_reason]" rows="2" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:20px;">
+                <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#26222f;">Pengirim Email (SMTP)</h3>
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                                            <div style="display:grid; grid-template-columns:200px 1fr; gap:12px; align-items:center;">
+                            <label style="font-size:14px; color:#555;">Email Keamanan</label>
+                            <input type="text" name="settings[email_security]" value="security@mercatoria.id"
+                                   style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                        </div>
+                                            <div style="display:grid; grid-template-columns:200px 1fr; gap:12px; align-items:center;">
+                            <label style="font-size:14px; color:#555;">Email Notifikasi</label>
+                            <input type="text" name="settings[email_notification]" value="info@mercatoria.id"
+                                   style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                        </div>
+                                            <div style="display:grid; grid-template-columns:200px 1fr; gap:12px; align-items:center;">
+                            <label style="font-size:14px; color:#555;">Email CS</label>
+                            <input type="text" name="settings[email_cs]" value="cs@mercatoria.id"
+                                   style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                        </div>
+                                    </div>
+            </div>
+
+            <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:20px;">
+                <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#26222f;">Notifikasi Admin</h3>
+                <label style="display:flex; align-items:flex-start; gap:12px; cursor:pointer;">
+                    <input type="checkbox" name="settings[notif_admin_bukti_bayar]" value="1" id="setting-notif_admin_bukti_bayar" checked style="accent-color:#26222f; width:18px; height:18px; margin-top:2px;">
+                    <div>
+                        <span style="font-size:14px; font-weight:600; color:#26222f;">Email admin saat bukti bayar masuk</span>
+                        <p style="margin:4px 0 0; font-size:13px; color:#757575;">Kirim pemberitahuan ke email admin tiap pembeli mengunggah bukti transfer.</p>
+                    </div>
+                </label>
+            </div>
+
+            <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:20px;">
+                <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#26222f;">Notifikasi Bell &amp; Batas Karakter</h3>
+                <div style="display:flex; flex-direction:column; gap:14px;">
+                                                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:center;">
+                            <div>
+                                <label style="font-size:14px; color:#555;" for="setting-bell_dropdown_limit">Item dropdown bell</label>
+                                <p style="margin:2px 0 0; font-size:12px; color:#757575;">Maksimal notifikasi di dropdown bell.</p>
+                            </div>
+                            <div>
+                                <input type="number" min="1" required name="settings[bell_dropdown_limit]" id="setting-bell_dropdown_limit" value="10"
+                                       style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                            </div>
+                        </div>
+                                                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:center;">
+                            <div>
+                                <label style="font-size:14px; color:#555;" for="setting-bell_per_page">Notifikasi per halaman</label>
+                                <p style="margin:2px 0 0; font-size:12px; color:#757575;">Jumlah item per halaman daftar notifikasi.</p>
+                            </div>
+                            <div>
+                                <input type="number" min="1" required name="settings[bell_per_page]" id="setting-bell_per_page" value="20"
+                                       style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                            </div>
+                        </div>
+                                                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:center;">
+                            <div>
+                                <label style="font-size:14px; color:#555;" for="setting-bell_polling_seconds">Interval polling bell (detik)</label>
+                                <p style="margin:2px 0 0; font-size:12px; color:#757575;">Seberapa sering bell mengecek notifikasi baru.</p>
+                            </div>
+                            <div>
+                                <input type="number" min="1" required name="settings[bell_polling_seconds]" id="setting-bell_polling_seconds" value="60"
+                                       style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                            </div>
+                        </div>
+                                                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:center;">
+                            <div>
+                                <label style="font-size:14px; color:#555;" for="setting-bell_retention_days">Retensi notifikasi (hari)</label>
+                                <p style="margin:2px 0 0; font-size:12px; color:#757575;">Notifikasi lebih tua dari ini dihapus otomatis.</p>
+                            </div>
+                            <div>
+                                <input type="number" min="1" required name="settings[bell_retention_days]" id="setting-bell_retention_days" value="30"
+                                       style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                            </div>
+                        </div>
+                                    </div>
+            </div>
+
+            <div style="display:flex; gap:12px;">
+                <button type="button" id="btn-test-email" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:500; cursor:pointer;">
+                    Kirim Email Test
+                </button>
+                <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                    Simpan Pengaturan
+                </button>
+            </div>
+        </div>
+
+        
+        <div class="settings-panel" data-settings-panel="Security" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
+            <h2 style="margin:0 0 8px; font-size:16px; font-weight:600; color:#26222f;">Proteksi Foto & Watermark</h2>
+            <p style="margin:0 0 20px; font-size:13px; color:#757575;">Bebas copy teks — hanya gambar yang dilindungi.</p>
+
+            <div style="display:flex; flex-direction:column; gap:16px; margin-bottom:24px;">
+                <label style="display:flex; align-items:flex-start; gap:12px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px; cursor:pointer;">
+                    <input type="checkbox" name="settings[image_watermark_enabled]" value="1" checked style="accent-color:#26222f; width:18px; height:18px; margin-top:2px;">
+                    <div>
+                        <span style="font-size:14px; font-weight:600; color:#26222f;">Aktifkan Server-Side Auto-Watermark</span>
+                        <p style="margin:4px 0 0; font-size:13px; color:#757575;">Menempatkan watermark langsung ke file gambar publik.</p>
+                    </div>
+                </label>
+                <label style="display:flex; align-items:flex-start; gap:12px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px; cursor:pointer;">
+                    <input type="checkbox" name="settings[bot_verify_dns]" value="1" checked style="accent-color:#26222f; width:18px; height:18px; margin-top:2px;">
+                    <div>
+                        <span style="font-size:14px; font-weight:600; color:#26222f;">Verifikasi crawler lewat DNS</span>
+                        <p style="margin:4px 0 0; font-size:13px; color:#757575;">Bot mesin pencari hanya dipercaya kalau reverse DNS cocok.</p>
+                    </div>
+                </label>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px;">
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Teks Watermark</label>
+                    <input type="text" name="settings[watermark_text]" value="MERCATORIA · mercatoria.id"
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Pola Watermark</label>
+                    <select name="settings[watermark_pattern]" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
+                        <option value="diagonal_tiled" selected>Diagonal Tiled</option>
+                        <option value="center" >Center</option>
+                        <option value="bottom_right" >Bottom Right</option>
+                        <option value="corner_4" >4 Sudut</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Opacity Watermark (%)</label>
+                    <input type="text" name="settings[image_watermark_opacity]" value="25"
+                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                </div>
+                <div style="display:flex; align-items:flex-end; padding-bottom:8px;">
+                    <label style="display:flex; align-items:center; gap:8px; font-size:14px; color:#555; cursor:pointer;">
+                        <input type="checkbox" name="settings[heavy_watermark]" value="1"  style="accent-color:#26222f; width:16px; height:16px;">
+                        Heavy watermark jika URL dibuka langsung
+                    </label>
+                </div>
+            </div>
+
+            <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:24px;">
+                <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#26222f;">Proteksi Akses &amp; Crawler</h3>
+                <div style="display:flex; flex-direction:column; gap:14px;">
+                                                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:center;">
+                            <div>
+                                <label style="font-size:14px; color:#555;" for="setting-bot_whitelist_search">Izinkan bot mesin pencari</label>
+                                <p style="margin:2px 0 0; font-size:12px; color:#757575;">Katalog boleh dibaca Google/Bing.</p>
+                            </div>
+                            <div>
+                                                                    <select name="settings[bot_whitelist_search]" id="setting-bot_whitelist_search" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
+                                        <option value="1" selected>Aktif</option>
+                                        <option value="0" >Nonaktif</option>
+                                    </select>
+                                                                                            </div>
+                        </div>
+                                                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:center;">
+                            <div>
+                                <label style="font-size:14px; color:#555;" for="setting-bot_whitelist_ai">Izinkan bot AI</label>
+                                <p style="margin:2px 0 0; font-size:12px; color:#757575;">Katalog boleh dibaca crawler AI.</p>
+                            </div>
+                            <div>
+                                                                    <select name="settings[bot_whitelist_ai]" id="setting-bot_whitelist_ai" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
+                                        <option value="1" selected>Aktif</option>
+                                        <option value="0" >Nonaktif</option>
+                                    </select>
+                                                                                            </div>
+                        </div>
+                                                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:center;">
+                            <div>
+                                <label style="font-size:14px; color:#555;" for="setting-bot_whitelist_social">Izinkan bot sosial</label>
+                                <p style="margin:2px 0 0; font-size:12px; color:#757575;">Pratinjau tautan saat dibagikan.</p>
+                            </div>
+                            <div>
+                                                                    <select name="settings[bot_whitelist_social]" id="setting-bot_whitelist_social" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
+                                        <option value="1" selected>Aktif</option>
+                                        <option value="0" >Nonaktif</option>
+                                    </select>
+                                                                                            </div>
+                        </div>
+                                                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:center;">
+                            <div>
+                                <label style="font-size:14px; color:#555;" for="setting-share_restrict_id_only">Koin share hanya IP Indonesia</label>
+                                <p style="margin:2px 0 0; font-size:12px; color:#757575;">Batasi perolehan koin share ke IP Indonesia.</p>
+                            </div>
+                            <div>
+                                                                    <select name="settings[share_restrict_id_only]" id="setting-share_restrict_id_only" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
+                                        <option value="1" selected>Aktif</option>
+                                        <option value="0" >Nonaktif</option>
+                                    </select>
+                                                                                            </div>
+                        </div>
+                                                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:center;">
+                            <div>
+                                <label style="font-size:14px; color:#555;" for="setting-forever_delete_enabled">Forever Delete di daftar spammer</label>
+                                <p style="margin:2px 0 0; font-size:12px; color:#757575;">Aktifkan hapus permanen user spammer.</p>
+                            </div>
+                            <div>
+                                                                    <select name="settings[forever_delete_enabled]" id="setting-forever_delete_enabled" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
+                                        <option value="1" selected>Aktif</option>
+                                        <option value="0" >Nonaktif</option>
+                                    </select>
+                                                                                            </div>
+                        </div>
+                                                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:center;">
+                            <div>
+                                <label style="font-size:14px; color:#555;" for="setting-login_rate_limit_per_minute">Rate limit login (per menit)</label>
+                                <p style="margin:2px 0 0; font-size:12px; color:#757575;">Percobaan login per menit per IP.</p>
+                            </div>
+                            <div>
+                                                                    <input type="number" min="1" required name="settings[login_rate_limit_per_minute]" id="setting-login_rate_limit_per_minute" value="5"
+                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                            </div>
+                        </div>
+                                                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:center;">
+                            <div>
+                                <label style="font-size:14px; color:#555;" for="setting-login_lockout_minutes">Lockout login (menit)</label>
+                                <p style="margin:2px 0 0; font-size:12px; color:#757575;">Durasi terkunci setelah 5 kali gagal.</p>
+                            </div>
+                            <div>
+                                                                    <input type="number" min="1" required name="settings[login_lockout_minutes]" id="setting-login_lockout_minutes" value="15"
+                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                            </div>
+                        </div>
+                                                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:center;">
+                            <div>
+                                <label style="font-size:14px; color:#555;" for="setting-log_retention_days">Retensi log (hari)</label>
+                                <p style="margin:2px 0 0; font-size:12px; color:#757575;">Umur log sebelum dibersihkan.</p>
+                            </div>
+                            <div>
+                                                                    <input type="number" min="1" required name="settings[log_retention_days]" id="setting-log_retention_days" value="3"
+                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                                                                                            </div>
+                        </div>
+                                    </div>
+            </div>
+
+            <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:24px;">
+                                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <div style="flex:1; min-width:220px;">
+                        <label style="font-size:14px; font-weight:600; color:#26222f;" for="setting-turnstile_required">Wajib Turnstile di production</label>
+                        <p style="margin:4px 0 0; font-size:13px; color:#757575;">Kontrol harian ada di sini. Env <code>TURNSTILE_REQUIRED</code> adalah override darurat dan menang atas nilai ini.</p>
+                    </div>
+                    <select name="settings[turnstile_required]" id="setting-turnstile_required" style="border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
+                        <option value="1" selected>Aktif</option>
+                        <option value="0" >Nonaktif</option>
+                    </select>
+                </div>
+                            </div>
+
+            <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+                Simpan Pengaturan
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+
+<div id="modal-kill-switch" style="position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.5); padding:16px;">
+    <div style="background:#fff; border-radius:16px; padding:24px; width:100%; max-width:480px; box-shadow:0 25px 50px rgba(0,0,0,0.15);">
+        <h3 style="margin:0 0 12px; font-size:18px; font-weight:600; color:#26222f;">Hentikan Pengiriman Email?</h3>
+        <p style="margin:0 0 20px; font-size:14px; color:#757575;">Yakin ingin menghentikan sementara pengiriman email ke seluruh customer?</p>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" id="modal-kill-cancel" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:500; cursor:pointer;">Batal</button>
+            <button type="button" id="modal-kill-confirm" style="background:#9E2B25; color:#fff; border:none; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:600; cursor:pointer;">Ya, Hentikan</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-test-email" style="position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.5); padding:16px;">
+    <div style="background:#fff; border-radius:16px; padding:24px; width:100%; max-width:480px; box-shadow:0 25px 50px rgba(0,0,0,0.15);">
+        <h3 style="margin:0 0 12px; font-size:18px; font-weight:600; color:#26222f;">Kirim Email Test</h3>
+        <p style="margin:0 0 20px; font-size:14px; color:#757575;">Email test akan dikirim ke alamat admin yang terdaftar.</p>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" id="modal-test-cancel" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:500; cursor:pointer;">Batal</button>
+            <button type="button" id="modal-test-confirm" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">Kirim Sekarang</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-info" style="position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.5); padding:16px;">
+    <div style="background:#fff; border-radius:16px; padding:24px; width:100%; max-width:400px; box-shadow:0 25px 50px rgba(0,0,0,0.15);">
+        <h3 id="modal-info-title" style="margin:0 0 12px; font-size:18px; font-weight:600; color:#26222f;">Informasi</h3>
+        <p id="modal-info-message" style="margin:0 0 20px; font-size:14px; color:#757575;"></p>
+        <div style="display:flex; justify-content:flex-end;">
+            <button type="button" id="modal-info-close" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">Mengerti</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var tabs = document.querySelectorAll('.settings-tab');
+    var panels = document.querySelectorAll('[data-settings-panel]');
+    
+    tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            tabs.forEach(function (t) {
+                t.style.fontWeight = '500';
+                t.style.color = '#757575';
+                t.style.borderBottomColor = 'transparent';
+            });
+            tab.style.fontWeight = '600';
+            tab.style.color = '#26222f';
+            tab.style.borderBottomColor = '#26222f';
+            
+            var key = tab.getAttribute('data-settings-tab');
+            panels.forEach(function (p) {
+                p.style.display = p.getAttribute('data-settings-panel') === key ? '' : 'none';
+            });
+        });
+    });
+
+    function openModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.style.display = 'flex';
+    }
+    function closeModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+    }
+
+    var killSwitch = document.getElementById('kill-switch');
+    var killLabel = document.getElementById('kill-label-text');
+    var killWarning = document.getElementById('kill-warning');
+
+    function updateKillVisual() {
+        if (!killSwitch) return;
+        var checked = killSwitch.checked;
+        if (killLabel) {
+            killLabel.textContent = checked ? 'AKTIF — Email Dihentikan' : 'NONAKTIF — Normal';
+            killLabel.style.color = checked ? '#9E2B25' : '#167A3D';
+        }
+        if (killWarning) {
+            killWarning.style.display = checked ? '' : 'none';
+        }
+    }
+
+    if (killSwitch) {
+        killSwitch.addEventListener('change', function (e) {
+            if (e.target.checked) {
+                e.target.checked = false;
+                openModal('modal-kill-switch');
+            } else {
+                updateKillVisual();
+            }
+        });
+    }
+
+    document.getElementById('modal-kill-confirm')?.addEventListener('click', function () {
+        if (killSwitch) { killSwitch.checked = true; updateKillVisual(); }
+        closeModal('modal-kill-switch');
+    });
+    document.getElementById('modal-kill-cancel')?.addEventListener('click', function () { closeModal('modal-kill-switch'); });
+
+    document.getElementById('btn-test-email')?.addEventListener('click', function () { openModal('modal-test-email'); });
+    document.getElementById('modal-test-cancel')?.addEventListener('click', function () { closeModal('modal-test-email'); });
+    
+    document.getElementById('modal-test-confirm')?.addEventListener('click', function () {
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = 'Mengirim...';
+        fetch('http://localhost:8000/office/settings/test-email', {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': 'zMLqPaHUZk6lY15pzGArBC3LYX6ixl2T0MsU0ZBn', 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (res) {
+            closeModal('modal-test-email');
+            showInfo(res.ok ? 'Email Test Terkirim' : 'Gagal', res.data.message || (res.ok ? 'Email test telah dikirim.' : 'Gagal mengirim email test.'));
+        })
+        .catch(function () {
+            closeModal('modal-test-email');
+            showInfo('Error', 'Terjadi kesalahan jaringan.');
+        })
+        .finally(function () { btn.disabled = false; btn.textContent = 'Kirim Sekarang'; });
+    });
+
+    function showInfo(title, message) {
+        document.getElementById('modal-info-title').textContent = title;
+        document.getElementById('modal-info-message').textContent = message;
+        openModal('modal-info');
+    }
+    document.getElementById('modal-info-close')?.addEventListener('click', function () { closeModal('modal-info'); });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeModal('modal-kill-switch');
+            closeModal('modal-test-email');
+            closeModal('modal-info');
+        }
+    });
+})();
+</script>
+            </main>
+        </div>
+    </div>
+
+    
+    <div x-data="{ open: false, text: '', danger: false, form: null }"
+     x-cloak
+     @admin-confirm.window="open = true; text = $event.detail.text; danger = !!$event.detail.danger; form = $event.detail.form"
+     @admin-alert.window="open = true; text = $event.detail.text; danger = false; form = null"
+     style="display:none;">
+    <div x-show="open" x-transition.opacity style="position:fixed; inset:0; z-index:9998; background:rgba(15,23,42,0.45);">
+        <div x-show="open"
+             x-transition
+             @keydown.escape.window="open = false"
+             style="position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px;"
+             @click.self="open = false">
+            <div role="dialog" aria-modal="true" aria-labelledby="admin-confirm-title"
+                 style="width:100%; max-width:380px; background:#fff; border-radius:8px; box-shadow:0 20px 45px rgba(15,23,42,0.25); padding:20px 22px;">
+                <h2 id="admin-confirm-title" style="margin:0; font-size:15px; font-weight:600; color:#111827;" x-text="form ? 'Konfirmasi' : 'Info'"></h2>
+                <p style="margin:8px 0 0; font-size:13px; line-height:1.55; color:#4B5563;" x-text="text"></p>
+                <div style="display:flex; gap:8px; margin-top:18px; justify-content:flex-end;">
+                                        <button type="button" x-show="form" @click="open = false"
+                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:6px; border:1px solid #d1d5db; background:#fff; color:#374151; cursor:pointer;">
+                        Batal
+                    </button>
+                    <button type="button" x-show="form" @click="open = false; if (form) { form.dataset.confirmed = '1'; form.submit(); }"
+                            :style="danger ? 'background:#9E2B25; border-color:#9E2B25;' : 'background:#26222f; border-color:#26222f;'"
+                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:6px; border:1px solid transparent; color:#fff; cursor:pointer;">
+                        Ya, lanjutkan
+                    </button>
+                    <button type="button" x-show="!form" @click="open = false"
+                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:6px; border:1px solid transparent; background:#26222f; color:#fff; cursor:pointer;">
+                        OK
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Intersepsi global: form[data-confirm] -> modal (PRD 30, tanpa confirm() browser).
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+
+        if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm')) {
+            return;
+        }
+
+        // Form dengan pesan dinamis (mis. bulk) mengatur modal-nya sendiri
+        // lewat handler onsubmit + dispatch event 'admin-confirm'.
+        if (form.hasAttribute('data-confirm-dynamic')) {
+            return;
+        }
+
+        if (form.dataset.confirmed === '1') {
+            delete form.dataset.confirmed;
+
+            return; // konfirmasi sudah didapat — lanjut submit asli
+        }
+
+        e.preventDefault();
+
+        var danger = /hapus|tolak|permanen|hangus|batalkan/i.test(form.getAttribute('data-confirm') || '');
+
+        window.dispatchEvent(new CustomEvent('admin-confirm', {
+            detail: {
+                text: form.getAttribute('data-confirm'),
+                danger: danger,
+                form: form,
+            },
+        }));
+    }, true);
+
+    // Pengganti alert() browser (PRD 30).
+    window.adminAlert = function (text) {
+        window.dispatchEvent(new CustomEvent('admin-alert', { detail: { text: text } }));
+    };
+</script>
+
+    
+    <script>
+        // Mobile drawer
+        function toggleSidebar() {
+            document.getElementById('sidebar-desktop').classList.toggle('open');
+            document.getElementById('sidebar-overlay').classList.toggle('active');
+        }
+
+        // Desktop collapse
+        function toggleSidebarDesktop() {
+            var el = document.getElementById('sidebar-desktop');
+            if (!el) return;
+            el.classList.toggle('collapsed');
+            try { localStorage.setItem('sidebar-collapsed', el.classList.contains('collapsed') ? '1' : '0'); } catch(e) {}
+        }
+
+        // Restore state
+        (function () {
+            try {
+                if (localStorage.getItem('sidebar-collapsed') === '1') {
+                    document.getElementById('sidebar-desktop').classList.add('collapsed');
+                }
+            } catch(e) {}
+        })();
+    </script>
+
+    
+        <script>
+        (function () {
+            var input = document.getElementById('admin-search-input');
+            var box = document.getElementById('admin-search-results');
+            if (!input || !box) return;
+            var t;
+            input.addEventListener('input', function () {
+                clearTimeout(t);
+                var q = input.value.trim();
+                if (q.length < 2) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+                t = setTimeout(function () {
+                    fetch('http://localhost:8000/office/search?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
+                        .then(function (r) { return r.json(); })
+                        .then(function (d) {
+                            var html = '';
+                            function sec(label, items, render) {
+                                if (!items || !items.length) return;
+                                html += '<p class="px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#757575]">' + label + '</p>';
+                                items.forEach(function (x) { html += render(x); });
+                            }
+                            sec('Produk', d.products, function (x) {
+                                return '<a href="/office/products/' + x.id + '/edit" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + (x.name || '') + '</a>';
+                            });
+                            sec('Orders', d.orders, function (x) {
+                                return '<a href="/office/orders/' + (x.no_order || x.id) + '" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + (x.no_order || '') + '</a>';
+                            });
+                            sec('Users', d.users, function (x) {
+                                return '<a href="/office/users/' + x.id + '/edit" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + (x.name || x.email || '') + '</a>';
+                            });
+                            if (!html) html = '<p class="px-3 py-4 text-center text-sm text-[#757575]">Tidak ada hasil.</p>';
+                            box.innerHTML = html;
+                            box.classList.remove('hidden');
+                        })
+                        .catch(function () { box.classList.add('hidden'); });
+                }, 250);
+            });
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('#admin-search')) box.classList.add('hidden');
+            });
+        })();
+    </script>
+    </body>
+</html>

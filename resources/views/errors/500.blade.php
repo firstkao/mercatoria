@@ -16,7 +16,6 @@
     <main style="flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:64px 16px">
         <div class="au" style="width:100%;max-width:448px">
             <div class="au-card" style="padding:48px 32px 40px;text-align:center">
-                <p class="au-eyebrow">Error 500</p>
                 <h1 class="au-title">Terjadi kesalahan</h1>
                 <p class="au-lead">
                     Server sedang bermasalah. Coba lagi beberapa saat lagi. Pesananmu tidak hilang.

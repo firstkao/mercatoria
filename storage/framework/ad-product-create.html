@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tambah Produk — Mercatoria</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="preload" as="style" href="http://localhost:8000/build/assets/app-DXE6mYND.css" /><link rel="modulepreload" as="script" href="http://localhost:8000/build/assets/app-BOfA39-H.js" /><link rel="stylesheet" href="http://localhost:8000/build/assets/app-DXE6mYND.css" data-navigate-track="reload" /><script type="module" src="http://localhost:8000/build/assets/app-BOfA39-H.js" data-navigate-track="reload"></script>    <script src="http://localhost:8000/js/app-modal.js" defer></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        /* ── DESIGN-ADMIN.md: sans penuh (Roboto), tanpa serif editorial frontend ── */
+        /* Angka/kode admin = Roboto Mono (keluarga angka statistik frontend). */
+        .font-mono { font-family: 'Roboto Mono', ui-monospace, monospace !important; }
+        .font-display { font-family: 'Roboto', ui-sans-serif, system-ui, sans-serif !important; letter-spacing: -0.01em; }
+        /* Roboto = satu keluarga huruf seluruh situs (keputusan pemilik 28 Nov 2026). */
+        body.font-sans { font-family: 'Roboto', ui-sans-serif, system-ui, sans-serif; }
+
+        /* Tabel data: row hover konsisten (PowerPixel) */
+        table tbody tr[data-row] { transition: background-color 0.12s ease; }
+        table tbody tr[data-row]:hover { background: #F9FAFB; }
+        table tbody tr[data-row]:hover td { background: transparent; }
+        table.data-table tbody tr:hover { background: #F9FAFB; }
+
+        /* ── Form style global ── */
+        input[type="checkbox"], input[type="radio"] { accent-color: #26222f; }
+        input[type="text"], input[type="number"], input[type="email"], input[type="password"],
+        input[type="date"], select, textarea {
+            border-color: #ddd;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, input[type="email"]:focus,
+        input[type="password"]:focus, input[type="date"]:focus, select:focus, textarea:focus {
+            border-color: #26222f;
+            box-shadow: 0 0 0 2px rgba(38,34,47,0.12);
+            outline: none;
+        }
+
+        .nav-link-active {
+            background: #26222f !important;
+            color: #fff !important;
+            font-weight: 600;
+        }
+
+        /* ── Sidebar spec (final) ── */
+        .nav-section-label {
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #757575;
+            margin: 24px 0 8px 12px;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #9CA3AF;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .nav-link:hover { background: #2D2D3F; color: #fff; }
+        .nav-link i { font-size: 18px; flex-shrink: 0; }
+
+        /* ── BRAND (Logo Text) ── */
+        .sidebar-brand { 
+            font-family: 'Roboto', sans-serif;
+            font-size: 22px; 
+            font-weight: 800; 
+            color: #fff; 
+            letter-spacing: 0.05em;
+            line-height: 1;
+            margin: 0;
+        }
+        .sidebar-brand-mini { 
+            font-family: 'Roboto', sans-serif;
+            font-size: 22px; 
+            font-weight: 800; 
+            color: #fff; 
+            line-height: 1;
+            margin: 0;
+        }
+        
+        .sidebar-bottom { margin-top: auto; border-top: 1px solid #2D2D3F; padding-top: 16px; }
+
+        /* Sembunyikan scrollbar bawaan di sidebar tapi tetap bisa di-scroll */
+        #sidebar-nav::-webkit-scrollbar { display: none; }
+        #sidebar-nav { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* ── SIDEBAR ── */
+        #sidebar-desktop {
+            width: 256px !important;
+            min-width: 256px !important;
+            overflow: hidden;
+            transition: width 0.25s ease, min-width 0.25s ease;
+        }
+        #sidebar-desktop .nav-text {
+            transition: opacity 0.15s ease;
+            white-space: nowrap;
+        }
+        #sidebar-desktop .nav-section-label {
+            overflow: hidden; white-space: nowrap;
+        }
+        #sidebar-desktop .sidebar-brand-full { display: block; }
+        #sidebar-desktop .sidebar-brand-mini { display: none; }
+
+        /* ── COLLAPSED ── */
+        #sidebar-desktop.collapsed {
+            width: 68px !important;
+            min-width: 68px !important;
+        }
+        #sidebar-desktop.collapsed .nav-text { opacity: 0; width: 0; overflow: hidden; }
+        #sidebar-desktop.collapsed .nav-section-label {
+            opacity: 0; height: 12px; padding-top: 0; padding-bottom: 0;
+        }
+        #sidebar-desktop.collapsed .nav-link {
+            justify-content: center;
+            gap: 0 !important;
+            padding-left: 0 !important; padding-right: 0 !important;
+        }
+        #sidebar-desktop.collapsed .nav-link i { margin: 0 !important; }
+        #sidebar-desktop.collapsed .sidebar-brand-full { display: none; }
+        #sidebar-desktop.collapsed .sidebar-brand-mini { display: block; text-align: center; }
+
+        /* Tooltip collapsed */
+        #sidebar-desktop.collapsed .nav-link { position: relative; }
+        #sidebar-desktop.collapsed .nav-link:hover .nav-text {
+            opacity: 1; width: auto; gap: 0;
+            position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%);
+            background: #2A2A3D; color: #fff; padding: 5px 14px;
+            border-radius: 6px; font-size: 12px; z-index: 60;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+            pointer-events: none;
+        }
+
+        /* ── MOBILE ── */
+        #sidebar-overlay { display: none; }
+        #sidebar-overlay.active { display: block; }
+        @media (max-width: 1023px) {
+            #sidebar-desktop {
+                position: fixed; left: -280px; top: 0; bottom: 0; z-index: 50;
+                width: 280px !important; min-width: 280px !important;
+                transition: left 0.25s ease;
+                height: 100vh !important;
+            }
+            #sidebar-desktop.open { left: 0; }
+            #sidebar-overlay.active {
+                display: block; position: fixed; inset: 0;
+                background: rgba(0,0,0,0.4); z-index: 40;
+            }
+            #sidebar-desktop .nav-text {
+                opacity: 1 !important; width: auto !important;
+                position: static !important; background: none !important;
+                padding: 0 !important; box-shadow: none !important;
+                transform: none !important;
+            }
+            #sidebar-desktop .nav-section-label {
+                opacity: 1 !important; height: auto !important;
+            }
+            #sidebar-desktop .nav-link {
+                justify-content: flex-start !important;
+                gap: 12px !important;
+                padding-left: 12px !important; padding-right: 12px !important;
+            }
+            #sidebar-desktop .sidebar-brand-full { display: block !important; }
+            #sidebar-desktop .sidebar-brand-mini { display: none !important; }
+        }
+    </style>
+    </head>
+<body class="min-h-screen bg-[#F8F9FA] font-sans text-[#26222f] antialiased">
+    <div class="flex min-h-screen w-full">
+
+        <div id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        
+        
+        
+        <aside id="sidebar-desktop" class="flex h-screen sticky top-0 shrink-0 flex-col text-white" style="background-color:#1E1E2D;">
+
+            
+            <div class="px-5 flex items-center justify-between shrink-0 h-[72px] border-b border-[#2D2D3F]/50">
+                <div class="sidebar-brand-full min-w-0">
+                    <p class="sidebar-brand">MERCATORIA</p>
+                </div>
+                <div class="sidebar-brand-mini flex-1 text-center">
+                    <p class="sidebar-brand-mini">M</p>
+                </div>
+                <button onclick="toggleSidebar()"
+                        class="shrink-0 rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white lg:hidden"
+                        title="Tutup">
+                    <i class="bi bi-chevron-left" style="font-size:1.15rem;"></i>
+                </button>
+            </div>
+
+            
+            <nav id="sidebar-nav" class="flex-1 overflow-y-auto px-4 pb-4 mt-4">
+                
+                
+                                                            <p class="nav-section-label">Dashboard</p>
+                                                                                <a href="http://localhost:8000/office"
+                           class="nav-link ">
+                            <i class="bi bi-speedometer2"></i>
+                            <span class="nav-text">Dashboard</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/reports"
+                           class="nav-link ">
+                            <i class="bi bi-bar-chart"></i>
+                            <span class="nav-text">Laporan</span>
+                        </a>
+                                                                                <p class="nav-section-label">Log Sistem</p>
+                                                                                <a href="http://localhost:8000/office/activity-logs"
+                           class="nav-link ">
+                            <i class="bi bi-activity"></i>
+                            <span class="nav-text">Log Aktivitas</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/auth-logs"
+                           class="nav-link ">
+                            <i class="bi bi-shield-lock"></i>
+                            <span class="nav-text">Log Autentikasi</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/admin-logs"
+                           class="nav-link ">
+                            <i class="bi bi-person-gear"></i>
+                            <span class="nav-text">Log Admin</span>
+                        </a>
+                                                                                <p class="nav-section-label">Produk</p>
+                                                                                <a href="http://localhost:8000/office/products"
+                           class="nav-link nav-link-active">
+                            <i class="bi bi-box-seam"></i>
+                            <span class="nav-text">Semua Produk</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/merch-categories"
+                           class="nav-link ">
+                            <i class="bi bi-grid"></i>
+                            <span class="nav-text">Kategori Merch</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/games"
+                           class="nav-link ">
+                            <i class="bi bi-controller"></i>
+                            <span class="nav-text">Game</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/developers"
+                           class="nav-link ">
+                            <i class="bi bi-buildings"></i>
+                            <span class="nav-text">Developer</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/tags"
+                           class="nav-link ">
+                            <i class="bi bi-tags"></i>
+                            <span class="nav-text">Tag</span>
+                        </a>
+                                                                                <p class="nav-section-label">Toko</p>
+                                                                                <a href="http://localhost:8000/office/stores"
+                           class="nav-link ">
+                            <i class="bi bi-shop"></i>
+                            <span class="nav-text">Daftar Toko</span>
+                        </a>
+                                                                                <p class="nav-section-label">Transaksi</p>
+                                                                                <a href="http://localhost:8000/office/orders"
+                           class="nav-link ">
+                            <i class="bi bi-receipt"></i>
+                            <span class="nav-text">Pesanan</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/payments"
+                           class="nav-link ">
+                            <i class="bi bi-credit-card"></i>
+                            <span class="nav-text">Verifikasi Pembayaran</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/refunds"
+                           class="nav-link ">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            <span class="nav-text">Pengembalian Dana</span>
+                        </a>
+                                                                                <p class="nav-section-label">Promosi</p>
+                                                                                <a href="http://localhost:8000/office/vouchers"
+                           class="nav-link ">
+                            <i class="bi bi-ticket-perforated"></i>
+                            <span class="nav-text">Voucher</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/cart-abandonments"
+                           class="nav-link ">
+                            <i class="bi bi-cart-x"></i>
+                            <span class="nav-text">Keranjang Ditinggalkan</span>
+                        </a>
+                                                                                <p class="nav-section-label">Pengguna</p>
+                                                                                <a href="http://localhost:8000/office/users"
+                           class="nav-link ">
+                            <i class="bi bi-people"></i>
+                            <span class="nav-text">Pengguna</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/customers/rank"
+                           class="nav-link ">
+                            <i class="bi bi-trophy"></i>
+                            <span class="nav-text">Peringkat Pelanggan</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/spammers"
+                           class="nav-link ">
+                            <i class="bi bi-shield-exclamation"></i>
+                            <span class="nav-text">Spammer</span>
+                        </a>
+                                                                                <p class="nav-section-label">Konten</p>
+                                                                                <a href="http://localhost:8000/office/hero-slides"
+                           class="nav-link ">
+                            <i class="bi bi-image"></i>
+                            <span class="nav-text">Banner Slider</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/pages"
+                           class="nav-link ">
+                            <i class="bi bi-file-text"></i>
+                            <span class="nav-text">Halaman</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/preorder"
+                           class="nav-link ">
+                            <i class="bi bi-layout-text-window-reverse"></i>
+                            <span class="nav-text">Preorder Builder</span>
+                        </a>
+                                                                                <p class="nav-section-label">Pengaturan</p>
+                                                                                <a href="http://localhost:8000/office/email-templates"
+                           class="nav-link ">
+                            <i class="bi bi-envelope-paper"></i>
+                            <span class="nav-text">Template Email</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/payment-methods"
+                           class="nav-link ">
+                            <i class="bi bi-wallet2"></i>
+                            <span class="nav-text">Metode Pembayaran</span>
+                        </a>
+                                                                                <a href="http://localhost:8000/office/document-design"
+                           class="nav-link ">
+                            <i class="bi bi-palette"></i>
+                            <span class="nav-text">Desain Dokumen</span>
+                        </a>
+                                                </nav>
+
+            
+            <div class="sidebar-bottom px-4 pb-4 shrink-0">
+                <a href="http://localhost:8000/office/settings" class="nav-link ">
+                    <i class="bi bi-gear"></i>
+                    <span class="nav-text">Pengaturan Sistem</span>
+                </a>
+                <form method="POST" action="http://localhost:8000/logout">
+                    <input type="hidden" name="_token" value="zMLqPaHUZk6lY15pzGArBC3LYX6ixl2T0MsU0ZBn" autocomplete="off">                    <button type="submit" class="nav-link w-full">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span class="nav-text">Logout</span>
+                    </button>
+                </form>
+            </div>
+            <script>
+                // Simpan & pulihkan scrollTop sidebar sebelum paint.
+                (function () {
+                    var nav = document.getElementById('sidebar-nav');
+                    if (!nav) return;
+                    var key = 'admin-sidebar-scroll';
+                    try {
+                        var saved = parseInt(sessionStorage.getItem(key), 10);
+                        if (!isNaN(saved)) nav.scrollTop = saved;
+                    } catch (e) {}
+
+                    var active = nav.querySelector('.nav-link-active');
+                    if (active) {
+                        var top = active.offsetTop - nav.offsetTop;
+                        var visible = top >= nav.scrollTop && (top + active.offsetHeight) <= (nav.scrollTop + nav.clientHeight);
+                        if (!visible) {
+                            nav.scrollTop = Math.max(0, top - (nav.clientHeight - active.offsetHeight) / 2);
+                        }
+                    }
+
+                    function save() {
+                        try { sessionStorage.setItem(key, String(nav.scrollTop)); } catch (e) {}
+                    }
+                    save();
+                    nav.addEventListener('scroll', save, { passive: true });
+                    window.addEventListener('pagehide', save);
+                })();
+            </script>
+        </aside>
+
+        
+        
+        
+        <div class="flex flex-1 flex-col min-w-0">
+
+            
+            <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#ddd] bg-white px-4 lg:px-8">
+
+                
+                <div class="flex items-center gap-2">
+                    
+                    <button onclick="toggleSidebar()"
+                            class="lg:hidden shrink-0 rounded-lg p-2 text-[#555] hover:bg-[#F9FAFB] hover:text-[#26222f]">
+                        <i class="bi bi-list" style="font-size:1.35rem;"></i>
+                    </button>
+
+                    
+                    <button onclick="toggleSidebarDesktop()"
+                            class="hidden shrink-0 rounded-lg p-2 text-[#757575] transition-colors hover:bg-[#F9FAFB] hover:text-[#26222f] lg:flex"
+                            title="Buka/tutup sidebar">
+                        <i class="bi bi-layout-sidebar-inset" style="font-size:1.25rem;"></i>
+                    </button>
+
+                    
+                    <div class="hidden items-center gap-2 text-[13px] sm:flex">
+                        <span class="text-[#757575]">Dashboard</span>
+                        <span class="text-[#757575]">/</span>
+                        <span class="font-semibold text-[#26222f]">Tambah Produk</span>
+                    </div>
+
+                    
+                                            <div class="relative ml-2" id="admin-search">
+                            <div class="relative">
+                                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-[#757575]" style="font-size:0.85rem;"></i>
+                                <input type="text" id="admin-search-input" placeholder="Cari Produk/Order/User..."
+                                       class="w-44 rounded-lg border border-[#ddd] bg-[#F9FAFB]/70 py-2 pl-9 pr-3 text-sm text-[#26222f] placeholder:text-[#757575] focus:bg-white focus:border-[#26222f] focus:outline-none focus:ring-2 focus:ring-indigo-600/15 sm:w-52 lg:w-64">
+                            </div>
+                            <div id="admin-search-results" class="absolute left-0 top-full z-30 mt-1.5 hidden w-72 rounded-xl border border-[#ddd] bg-white shadow-lg"></div>
+                        </div>
+                                    </div>
+
+                
+                <div class="flex shrink-0 items-center gap-1.5">
+
+                    
+                                        
+                    
+                                            <details class="relative shrink-0" id="admin-bell">
+                            <summary class="flex cursor-pointer list-none items-center rounded-lg p-2 text-[#555] transition-colors hover:bg-[#F9FAFB] hover:text-[#26222f]" aria-label="Notifikasi">
+                                <i class="bi bi-bell" style="font-size:1.15rem;"></i>
+                                                            </summary>
+                            <div class="absolute right-0 top-full z-30 mt-1.5 w-80 rounded-xl border border-[#ddd] bg-white shadow-lg">
+                                <div class="flex items-center justify-between border-b border-[#ddd] px-4 py-2.5">
+                                    <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#757575]">Notifikasi</p>
+                                    <form method="POST" action="http://localhost:8000/office/notifications/read-all">
+                                        <input type="hidden" name="_token" value="zMLqPaHUZk6lY15pzGArBC3LYX6ixl2T0MsU0ZBn" autocomplete="off">                                        <button class="text-xs font-medium text-[#0C6FA6] hover:underline">Tandai semua dibaca</button>
+                                    </form>
+                                </div>
+                                <ul class="max-h-72 overflow-y-auto">
+                                                                            <li class="px-4 py-6 text-center text-sm text-[#757575]">Belum ada notifikasi.</li>
+                                                                    </ul>
+                            </div>
+                        </details>
+                    
+                    
+                    <a href="/" class="shrink-0 rounded-lg p-2 text-[#555] transition-colors hover:bg-[#F9FAFB] hover:text-[#26222f]" title="Lihat Frontend">
+                        <i class="bi bi-globe2" style="font-size:1.15rem;"></i>
+                    </a>
+
+                    
+                    <div class="mx-1 h-6 w-px bg-gray-200"></div>
+
+                    
+                    <div class="flex items-center gap-2.5">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1E1E2D]">
+                            <span class="text-xs font-bold text-white">D</span>
+                        </div>
+
+                        <div class="leading-tight">
+                            <p class="max-w-[130px] truncate text-[13px] font-semibold text-[#26222f]">
+                                Dr. Lamar Beahan
+                            </p>
+                            <p class="text-[10px] text-[#757575]">Admin</p>
+                        </div>
+
+                        <form method="POST" action="http://localhost:8000/logout" class="shrink-0 ml-1">
+                            <input type="hidden" name="_token" value="zMLqPaHUZk6lY15pzGArBC3LYX6ixl2T0MsU0ZBn" autocomplete="off">                            <button type="submit"
+                                    class="flex h-8 w-8 items-center justify-center rounded-lg text-[#757575] transition-colors hover:bg-red-50 hover:text-red-600"
+                                    title="Keluar">
+                                <i class="bi bi-box-arrow-right" style="font-size:1.15rem;"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </header>
+
+            
+            <main class="flex-1">
+                
+                
+<div id="pf-page" style="background:#F8F9FA; min-height:100vh; padding:24px;">
+
+    
+    <style>
+        #pf-page [data-prod-tab]:hover:not(.is-on) { color:#26222f; }
+        #pf-page button:focus-visible { outline:2px solid #26222f; outline-offset:2px; }
+        #pf-page button[type="submit"]:hover { filter:brightness(0.94); }
+        #pf-page ::placeholder { opacity:0.65; }
+        #pf-page .pf-val-x:hover { color:#9E2B25; }
+        /* File input tetap fokusable keyboard (sr-only), ring fokus tampil di label-nya. */
+        #pf-page .pf-up-input { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
+        #pf-page label:has(.pf-up-input:focus-visible) { outline:2px solid #26222f; outline-offset:2px; }
+    </style>
+
+        <div id="pf-msg" style="display:none; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:14px;"></div>
+
+    <form method="POST" action="http://localhost:8000/office/products" enctype="multipart/form-data" id="product-form" novalidate>
+        <input type="hidden" name="_token" value="zMLqPaHUZk6lY15pzGArBC3LYX6ixl2T0MsU0ZBn" autocomplete="off">        
+        <input type="hidden" name="attributes_present" value="1">
+        <input type="hidden" name="is_split_box" value="0">
+
+        
+        <div style="margin-bottom:24px;">
+            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">
+                Tambah Produk
+            </h1>
+            <p style="margin:4px 0 0; font-size:14px; color:#757575;">
+                Isi data produk baru
+            </p>
+        </div>
+
+        <div style="display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:24px; align-items:start;">
+
+            
+            <div>
+
+                
+                <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                    <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
+                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Informasi Produk</h2>
+                    </div>
+                    <div style="padding:20px;">
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                            <div>
+                                <label for="field-name" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nama Produk <span style="color:#9E2B25;">*</span></label>
+                                <input type="text" name="name" id="field-name" value=""
+                                       style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                                            </div>
+                            <div>
+                                <label for="field-slug" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Slug <span style="color:#9E2B25;">*</span></label>
+                                <input type="text" name="slug" id="field-slug" value=""
+                                       style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                <input type="hidden" name="slug_auto" id="field-slug-auto" value="">
+                                                            </div>
+                            <div>
+                                <label for="field-game" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Game <span style="color:#9E2B25;">*</span></label>
+                                <select name="game_id" id="field-game" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                                                            <option value="2" >Aliquam Exercitationem</option>
+                                                                            <option value="1" >Maiores Sed</option>
+                                                                    </select>
+                                                            </div>
+                            <div>
+                                <label for="field-developer" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Developer <span style="color:#9E2B25;">*</span></label>
+                                <select name="developer_id" id="field-developer" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                                                    </select>
+                                                            </div>
+                            <div>
+                                <label for="field-store" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Toko <span style="color:#9E2B25;">*</span></label>
+                                <select name="store_id" id="field-store" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                                                    </select>
+                                                            </div>
+                            <div>
+                                <label for="field-merch-category" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Kategori</label>
+                                <select name="merch_category_id" id="field-merch-category" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                    <option value="">— Otomatis —</option>
+                                                                    </select>
+                            </div>
+                            <div style="grid-column:1 / -1;">
+                                <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Tag</label>
+                                <div style="max-height:160px; overflow-y:auto; border:1px solid #F0F0F0; border-radius:8px; padding:6px 12px;">
+                                                                            <p style="margin:6px 0; font-size:12.5px; color:#757575;">Belum ada tag — buat di menu Tag.</p>
+                                                                    </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                
+                <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                    <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Data Produk</h2>
+                        <div>
+                            <label for="input-type" style="display:block; font-size:12px; font-weight:600; color:#757575; margin-bottom:4px;">Tipe Produk <span style="color:#9E2B25;">*</span></label>
+                            <select name="type" id="input-type" style="border:1px solid #ddd; border-radius:8px; padding:6px 12px; font-size:14px;">
+                                <option value="single" selected>Produk Simple</option>
+                                <option value="variable" >Produk Variable</option>
+                            </select>
+                                                    </div>
+                    </div>
+
+                    
+                    <div style="display:flex; gap:2px; padding:0 20px; border-bottom:1px solid #F9FAFB; background:#F9FAFB;">
+                        <button type="button" class="pf-tab is-on" data-prod-tab="general" data-for="all"
+                                style="padding:12px 20px; border:none; background:transparent; font-size:14px; font-weight:500; color:#757575; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px;">
+                            General
+                        </button>
+                        <button type="button" class="pf-tab" data-prod-tab="atribut" data-for="variable" hidden
+                                style="padding:12px 20px; border:none; background:transparent; font-size:14px; font-weight:500; color:#757575; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px;">
+                            Atribut
+                        </button>
+                        <button type="button" class="pf-tab" data-prod-tab="varian" data-for="variable" hidden
+                                style="padding:12px 20px; border:none; background:transparent; font-size:14px; font-weight:500; color:#757575; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px;">
+                            Varian
+                        </button>
+                    </div>
+
+                    <div style="padding:20px;">
+                        
+                        <div class="pf-panel" data-prod-panel="general">
+                            <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px;">
+                                <div>
+                                    <label for="field-sku" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">SKU <span style="color:#9E2B25;">*</span></label>
+                                    <input type="text" name="sku" id="field-sku" value="" required
+                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                                                    </div>
+                                <div>
+                                    <label for="field-price-rmb" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Harga RMB <span style="color:#9E2B25;">*</span></label>
+                                    <input type="number" step="0.01" min="0" name="price_rmb" id="field-price-rmb" value="" data-simple-only required
+                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                                                    </div>
+                                <div>
+                                    <label for="field-weight-gram" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Berat (gram) <span style="color:#9E2B25;">*</span></label>
+                                    <input type="number" min="1" name="weight_gram" id="field-weight-gram" value="" data-simple-only required
+                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                                                    </div>
+                                <div>
+                                    <label for="field-availability" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Ketersediaan <span style="color:#9E2B25;">*</span></label>
+                                    <select name="availability" id="field-availability" data-simple-only
+                                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                        <option value="tersedia" selected>Tersedia</option>
+                                        <option value="kosong" >Kosong</option>
+                                    </select>
+                                    
+                                    <input type="hidden" name="availability" value="tersedia" data-variable-only disabled>
+                                                                    </div>
+                            </div>
+
+                            
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; padding-top:16px; border-top:1px solid #F9FAFB;">
+                                <div>
+                                    <label for="field-discount-amount" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Diskon (RMB)</label>
+                                    <input type="number" step="0.01" min="0" name="discount_amount" id="field-discount-amount" data-simple-only
+                                           value=""
+                                           placeholder="Nominal Diskon (RMB)"
+                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                                                    </div>
+                                <div>
+                                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Periode Diskon</label>
+                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                                        <div>
+                                            <label for="field-discount-start" style="display:block; font-size:11px; color:#757575; margin-bottom:4px;">Mulai</label>
+                                            <input type="date" name="discount_start" id="field-discount-start" value=""
+                                                   data-discount-date
+                                                   style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px; font-size:12px; box-sizing:border-box;">
+                                        </div>
+                                        <div>
+                                            <label for="field-discount-end" style="display:block; font-size:11px; color:#757575; margin-bottom:4px;">Berakhir</label>
+                                            <input type="date" name="discount_end" id="field-discount-end" value=""
+                                                   data-discount-date
+                                                   style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px; font-size:12px; box-sizing:border-box;">
+                                        </div>
+                                    </div>
+                                                                                                        </div>
+                            </div>
+                        </div>
+
+                        
+                        <div class="pf-panel" data-prod-panel="atribut" hidden>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:12px;">
+                                <p style="margin:0; font-size:13px; color:#757575;">Tambah atribut (misal: Karakter), lalu isi nilainya.</p>
+                                <button type="button" id="btn-add-attr"
+                                        style="border:1px solid #ddd; background:#fff; padding:6px 12px; border-radius:8px; font-size:13px; cursor:pointer;">
+                                    + Tambah Atribut
+                                </button>
+                            </div>
+
+                            <div id="attributes-list" data-attr-count="0">
+                                                            </div>
+
+                            <div style="margin-top:16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                                
+                                <button type="button" id="btn-save-attrs"
+                                        style="background:#26222f; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
+                                    Simpan Atribut
+                                </button>
+                                <span style="font-size:13px; color:#757575;">Atribut disimpan dulu, varian dibuat di tab Varian.</span>
+                            </div>
+                        </div>
+
+                        
+                        <div class="pf-panel" data-prod-panel="varian" hidden>
+                                                    </div>
+                    </div>
+                </div>
+
+                
+                <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                    <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
+                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Deskripsi Produk (Gambar Panjang)</h2>
+                    </div>
+                    <div style="padding:20px;">
+                        <div data-up data-has-image="0" data-label-new="Pilih Gambar" data-label-change="Ganti Gambar" style="max-width:520px;">
+                            <div class="pf-up-frame" data-up-frame style="border:1px dashed #ddd; border-radius:12px; min-height:140px; display:flex; align-items:center; justify-content:center; background:#F9FAFB; color:#757575; text-align:center;">
+                                                                    <span>Belum ada gambar deskripsi<br>Seret & lepas di sini</span>
+                                                            </div>
+                            <label style="display:block; margin-top:10px; border:1px solid #ddd; background:#fff; padding:8px; border-radius:8px; font-size:13px; text-align:center; cursor:pointer;">
+                                <span data-up-label>Pilih Gambar</span>
+                                <input type="file" name="description_image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input" data-up-input>
+                            </label>
+                                                        <p class="pf-up-name" data-up-name hidden style="margin:8px 0 0; font-size:12px; color:#555;"></p>
+                            <p class="pf-up-err" data-up-err hidden style="margin:6px 0 0; font-size:12px; color:#9E2B25;"></p>
+                            <p style="margin:6px 0 0; font-size:12px; color:#757575;">JPG, PNG, atau WebP · maks 10 MB</p>
+                                                    </div>
+                    </div>
+                </div>
+
+            </div>
+
+            
+            <aside style="display:flex; flex-direction:column; gap:20px;">
+
+                
+                <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                    <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
+                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Terbitkan</h2>
+                    </div>
+                    <div style="padding:16px 20px;">
+                        <label for="input-status" style="display:block; font-size:12px; font-weight:600; color:#757575; margin-bottom:6px;">Status</label>
+                        <select name="status" id="input-status" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box; background:#fff;">
+                            <option value="draft" selected>Draf</option>
+                            <option value="published" >Terbit</option>
+                            <option value="hidden" >Sembunyikan</option>
+                        </select>
+                                                <p style="margin:6px 0 0; font-size:12px; color:#757575;">Draf &amp; Sembunyikan tidak tampil di katalog.</p>
+
+                        <div style="display:flex; flex-direction:column; gap:8px; margin-top:16px; padding-top:16px; border-top:1px solid #F9FAFB;">
+                            <button type="submit"
+                                    style="width:100%; background:#26222f; color:#fff; border:none; padding:10px 20px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
+                                Simpan Produk
+                            </button>
+
+                            <div style="display:flex; gap:8px;">
+                                <button type="submit" onclick="document.getElementById('input-status').value='draft'"
+                                        style="flex:1; border:1px solid #ddd; background:#fff; color:#555; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer;">
+                                    Simpan Draf
+                                </button>
+                                                            </div>
+
+                            <div style="display:flex; gap:8px;">
+                                <button type="submit" form="form-duplicate"
+                                        title="Simpan produk terlebih dahulu"
+                                        disabled                                        style="flex:1; border:1px solid #ddd; background:#fff; color:#555; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; opacity:.5; cursor:not-allowed;">
+                                    <i class="bi bi-files"></i> Salin
+                                </button>
+                                <button type="submit" form="form-delete"
+                                        title="Simpan produk terlebih dahulu"
+                                        disabled                                        style="flex:1; border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; opacity:.5; cursor:not-allowed;">
+                                    <i class="bi bi-trash"></i> Hapus
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                    <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
+                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Foto Utama <span style="color:#9E2B25;">*</span></h2>
+                    </div>
+                    <div style="padding:16px 20px;">
+                        <div data-up data-has-image="0" data-label-new="Pilih Foto" data-label-change="Ganti Foto">
+                            <div class="pf-up-frame is-square" data-up-frame style="border:1px dashed #ddd; border-radius:12px; aspect-ratio:1; display:flex; align-items:center; justify-content:center; background:#F9FAFB; color:#757575; text-align:center;">
+                                                                    <span>Belum ada foto<br>Seret &amp; lepas di sini</span>
+                                                            </div>
+                            <label style="display:block; margin-top:10px; border:1px solid #ddd; background:#fff; padding:8px; border-radius:8px; font-size:13px; text-align:center; cursor:pointer;">
+                                <span data-up-label>Pilih Foto</span>
+                                <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" class="pf-up-input" data-up-input>
+                            </label>
+                            <p class="pf-up-name" data-up-name hidden style="margin:8px 0 0; font-size:12px; color:#555;"></p>
+                            <p class="pf-up-err" data-up-err hidden style="margin:6px 0 0; font-size:12px; color:#9E2B25;"></p>
+                            <p style="margin:6px 0 0; font-size:12px; color:#757575;">JPG, PNG, atau WebP · maks 6 MB</p>
+                                                    </div>
+                    </div>
+                </div>
+
+            </aside>
+
+        </div>
+    </form>
+
+    
+    
+</div>
+
+<script>
+(function () {
+    var form = document.getElementById('product-form');
+    var isSplitBox = false;
+    var generateUrl = '';
+    var csrf = 'zMLqPaHUZk6lY15pzGArBC3LYX6ixl2T0MsU0ZBn';
+    var weightRequired = true;
+
+    // ── Tabel varian (partial AJAX): referensi + state pagination ──
+    var variantsList = document.getElementById('variants-list');
+    var saveVariantsForm = document.getElementById('form-variants-save');
+    var saveVariantsUrl = saveVariantsForm ? saveVariantsForm.getAttribute('action') : '';
+    var variantsNavPage = parseInt((variantsList && variantsList.querySelector('input[name="vpage"]') || {}).value || '1', 10) || 1;
+    var typeSel = document.getElementById('input-type');
+    var msg = document.getElementById('pf-msg');
+    var attrList = document.getElementById('attributes-list');
+    var attrIndex = parseInt(attrList.getAttribute('data-attr-count'), 10) || 0;
+
+    function flash(kind, text) {
+        msg.style.display = 'block';
+        msg.style.background = kind === 'error' ? '#FFF5F5' : '#E8F5E9';
+        msg.style.border = kind === 'error' ? '1px solid #F3C4C4' : '1px solid #BBF7D0';
+        msg.style.color = kind === 'error' ? '#991B1B' : '#167A3D';
+        msg.innerHTML = '';
+        (Array.isArray(text) ? text : [text]).forEach(function (t) {
+            var d = document.createElement('div'); d.textContent = t; msg.appendChild(d);
+        });
+        msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function clearFlash() { msg.style.display = 'none'; }
+
+    var tabs = document.querySelectorAll('[data-prod-tab]');
+    var panels = document.querySelectorAll('[data-prod-panel]');
+
+    function openTab(name) {
+        tabs.forEach(function (t) { 
+            var isActive = t.getAttribute('data-prod-tab') === name;
+            t.classList.toggle('is-on', isActive);
+            t.style.color = isActive ? '#26222f' : '#757575';
+            t.style.fontWeight = isActive ? '600' : '500';
+            t.style.borderBottomColor = isActive ? '#26222f' : 'transparent';
+            t.style.background = isActive ? '#fff' : 'transparent';
+        });
+        panels.forEach(function (p) { 
+            p.hidden = p.getAttribute('data-prod-panel') !== name; 
+        });
+    }
+
+    function applyType() {
+        var variable = typeSel.value === 'variable';
+        tabs.forEach(function (t) { t.hidden = t.getAttribute('data-for') === (variable ? 'single' : 'variable'); });
+        document.querySelectorAll('[data-simple-only]').forEach(function (el) {
+            var cell = el.parentElement;
+            if (cell) cell.style.display = variable ? 'none' : '';
+            el.disabled = variable;
+        });
+        // Variable: ketersediaan induk selalu "tersedia" lewat hidden input.
+        document.querySelectorAll('[data-variable-only]').forEach(function (el) {
+            el.disabled = !variable;
+        });
+        var current = document.querySelector('[data-prod-tab].is-on');
+        if (!current || current.hidden) openTab(variable ? 'atribut' : 'general');
+        else openTab(current.getAttribute('data-prod-tab'));
+        updateHint();
+    }
+
+    tabs.forEach(function (t) { t.addEventListener('click', function () { openTab(t.getAttribute('data-prod-tab')); }); });
+    typeSel.addEventListener('change', applyType);
+
+    function valueHtml(i, j, text) {
+        var mod = isSplitBox
+            ? '<select name="attributes[' + i + '][values][' + j + '][modifier]" style="border:none;background:transparent;font-size:12px;"><option value="0">—</option><option value="1">+1</option><option value="2">+2</option></select>'
+            : '<input type="hidden" name="attributes[' + i + '][values][' + j + '][modifier]" value="0">';
+        return '<span class="pf-val" data-val style="display:inline-flex;align-items:center;gap:4px;border:1px solid #ddd;border-radius:6px;padding:2px 6px;background:#F9FAFB;">'
+            + '<input type="text" name="attributes[' + i + '][values][' + j + '][value]" style="border:none;background:transparent;font-size:13px;width:' + Math.max(60, text.length * 8) + 'px;">'
+            + mod
+            + '<button type="button" class="pf-val-x" data-remove-val style="border:none;background:none;color:#757575;cursor:pointer;font-size:16px;">&times;</button></span>';
+    }
+
+    function addValue(box, raw) {
+        var i = box.getAttribute('data-attr');
+        var added = false;
+        String(raw).split(/[|,\n]/).forEach(function (piece) {
+            var text = piece.trim();
+            if (!text) return;
+            var exists = Array.prototype.some.call(box.querySelectorAll('.pf-val input[type="text"]'), function (inp) {
+                return inp.value.trim().toLowerCase() === text.toLowerCase();
+            });
+            if (exists) return;
+            var j = parseInt(box.getAttribute('data-next'), 10) || 0;
+            box.setAttribute('data-next', j + 1);
+            var adder = box.querySelector('[data-val-add]');
+            adder.insertAdjacentHTML('beforebegin', valueHtml(i, j, text));
+            adder.previousElementSibling.querySelector('input[type="text"]').value = text;
+            added = true;
+        });
+        if (added) updateHint();
+    }
+
+    function addAttribute() {
+        var i = attrIndex++;
+        attrList.insertAdjacentHTML('beforeend',
+            '<div class="pf-attr" data-attr="' + i + '" data-next="0" style="border:1px solid #ddd;border-radius:12px;margin-bottom:12px;background:#fff;">'
+            + '<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #F9FAFB;background:#F9FAFB;">'
+            + '<input type="text" name="attributes[' + i + '][name]" style="flex:1;border:1px solid #ddd;border-radius:8px;padding:8px 12px;font-size:14px;" placeholder="Nama atribut">'
+            + '<button type="button" data-remove-attr style="border:1px solid #F3C4C4;background:#FFF5F5;color:#9E2B25;padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;">Hapus</button>'
+            + '</div>'
+            + '<div style="padding:12px 16px;"><div class="pf-vals" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">'
+            + '<input type="text" class="pf-val-add" data-val-add placeholder="Tambah nilai, tekan Enter" style="border:1px dashed #ddd;border-radius:6px;padding:6px 10px;font-size:13px;min-width:160px;">'
+            + '</div></div></div>');
+        var box = attrList.lastElementChild;
+        box.querySelector('input[type="text"]').focus();
+        updateHint();
+    }
+
+    document.getElementById('btn-add-attr').addEventListener('click', addAttribute);
+
+    // ── Simpan Atribut (AJAX, ala WooCommerce): tanpa reload & tanpa flash "Produk berhasil dibuat". ──
+    // Mode edit: POST office.products.attributes → swap daftar in-place.
+    // Mode create: produk belum punya id → silent store (draft + atribut ikut), lalu pindah ke halaman edit.
+    var saveAttrsUrl = '';
+    var storeUrl = 'http://localhost:8000/office/products';
+    var editUrlTemplate = "http://localhost:8000/office/products/__ID__/edit";
+    var productExists = false;
+
+    function attributeFormData() {
+        var fd = new FormData();
+        form.querySelectorAll('[name^="attributes["]').forEach(function (el) {
+            if (el.type === 'file') return;
+            fd.append(el.name, el.value);
+        });
+        fd.append('attributes_present', '1');
+        return fd;
+    }
+
+    function showJsonErrors(e) {
+        var list = e.list;
+        if (!list && e && e.errors) {
+            list = Object.values(e.errors).flat();
+        }
+        flash('error', list && list.length ? list : (e && e.message ? [e.message] : ['Gagal menyimpan. Coba lagi.']));
+    }
+
+    document.getElementById('btn-save-attrs').addEventListener('click', function () {
+        clearFlash();
+        var btn = this;
+        var label = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan…';
+
+        var finish = function () { btn.disabled = false; btn.textContent = label; };
+
+        if (productExists) {
+            fetch(saveAttrsUrl, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                body: attributeFormData(),
+            }).then(function (res) { return res.json(); }).then(function (data) {
+                if (!data.success) throw { message: data.message, errors: data.errors };
+                attrList.innerHTML = data.html;
+                attrList.setAttribute('data-attr-count', String(data.attrCount));
+                attrIndex = data.attrCount;
+                attrsAtLoad = attributesFingerprint();
+                updateHint();
+                flash('success', 'Atribut tersimpan.');
+            }).catch(showJsonErrors).finally(finish);
+            return;
+        }
+
+        fetch(storeUrl, {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            body: new FormData(form),
+        }).then(function (res) { return res.json(); }).then(function (data) {
+            if (!data.success) throw { message: data.message, errors: data.errors };
+            try { sessionStorage.setItem('pf-attr-msg', 'Produk draft dibuat & atribut tersimpan. Lanjut ke tab Varian untuk membuat variasi.'); } catch (e) {}
+            window.location.href = editUrlTemplate.replace('__ID__', data.product_id) + '#atribut';
+        }).catch(showJsonErrors).finally(finish);
+    });
+
+    attrList.addEventListener('click', function (e) {
+        var rmVal = e.target.closest('[data-remove-val]');
+        if (rmVal) { rmVal.closest('[data-val]').remove(); updateHint(); return; }
+        var rmAttr = e.target.closest('[data-remove-attr]');
+        if (rmAttr) { rmAttr.closest('.pf-attr').remove(); updateHint(); }
+    });
+    attrList.addEventListener('keydown', function (e) {
+        var adder = e.target.closest('[data-val-add]');
+        if (!adder) return;
+        if (e.key === 'Enter' || e.key === ',') {
+            e.preventDefault();
+            addValue(adder.closest('.pf-attr'), adder.value);
+            adder.value = '';
+        }
+    });
+    attrList.addEventListener('blur', function (e) {
+        var adder = e.target.closest && e.target.closest('[data-val-add]');
+        if (adder && adder.value.trim()) { addValue(adder.closest('.pf-attr'), adder.value); adder.value = ''; }
+    }, true);
+
+    function variationSets() {
+        var sets = [];
+        attrList.querySelectorAll('.pf-attr').forEach(function (box) {
+            var nameInput = box.querySelector('input[type="text"]');
+            var vals = Array.prototype.filter.call(box.querySelectorAll('.pf-val input[type="text"]'), function (i) { return i.value.trim(); });
+            if (nameInput && nameInput.value.trim() && vals.length) sets.push(vals.length);
+        });
+        return sets;
+    }
+    function updateHint() {
+        var hint = document.getElementById('gen-hint');
+        if (!hint) return;
+        var sets = variationSets();
+        var total = sets.length ? sets.reduce(function (a, b) { return a * b; }, 1) : 0;
+        hint.textContent = total ? 'Akan membuat ' + total + ' variasi' : 'Isi minimal satu atribut beserta nilainya di tab Atribut.';
+    }
+
+    function runGenerate(url) {
+        return fetch(url, { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' } })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                if (!data.success) throw { list: [data.message || 'Gagal generate varian.'] };
+                return data;
+            });
+    }
+
+    /** Pesan hasil rekonsiliasi: {created, kept, deleted}. */
+    function generateSummary(data) {
+        return 'Berhasil! ' + (data.created || 0) + ' varian baru dibuat, '
+            + (data.kept || 0) + ' dipertahankan, '
+            + (data.deleted || 0) + ' varian basi dihapus.';
+    }
+
+    function goVarian(message) {
+        if (message) {
+            try { sessionStorage.setItem('pf-gen-msg', message); } catch (e) {}
+        }
+        window.location.hash = 'varian';
+        window.location.reload();
+    }
+
+    // Jejak perubahan atribut: generate hanya boleh jalan untuk atribut yang sudah disimpan.
+    function attributesFingerprint() {
+        var parts = [];
+        form.querySelectorAll('[name^="attributes["]').forEach(function (el) {
+            if (el.type === 'file' || el.hidden) return;
+            parts.push(el.name + '=' + (el.value || ''));
+        });
+
+        return parts.join('|');
+    }
+    var attrsAtLoad = attributesFingerprint();
+
+    function bindGenerateButton() {
+        var btnGen = document.getElementById('btn-generate');
+        if (!btnGen) return;
+        btnGen.addEventListener('click', function () {
+            clearFlash();
+
+            if (attributesFingerprint() !== attrsAtLoad) {
+                flash('error', 'Atribut sudah diubah. Klik "Simpan Atribut" dulu sebelum membuat variasi.');
+                return;
+            }
+
+            if (!variationSets().length) {
+                flash('error', 'Belum ada atribut tersimpan. Isi atribut di tab Atribut lalu simpan.');
+                return;
+            }
+
+            var label = btnGen.textContent;
+            btnGen.disabled = true;
+            btnGen.textContent = 'Membuat variasi…';
+
+            runGenerate(generateUrl).then(function (data) {
+                goVarian(generateSummary(data));
+                return data;
+            }).catch(function (err) {
+                flash('error', err && err.list ? err.list : ['Gagal generate varian.']);
+                btnGen.disabled = false;
+                btnGen.textContent = label;
+            });
+        });
+    }
+
+    /**
+     * Semua binding yang hidup di partial varian (#variants-list) — dipanggil
+     * ulang tiap kali partial ditukar (Simpan Varians / navigasi halaman),
+     * karena elemen lamanya ikut terganti.
+     */
+    function bindVariantsArea() {
+        // Tambah variasi manual: buka baris kosong di bawah tabel.
+        var newRow = document.getElementById('variant-new-row');
+        var btnAddVariant = document.getElementById('btn-add-variant');
+        var btnCancelVariant = document.getElementById('variant-new-cancel');
+
+        if (btnAddVariant && newRow) {
+            btnAddVariant.addEventListener('click', function () {
+                newRow.hidden = false;
+                var nameInput = newRow.querySelector('input[name="name"]');
+                if (nameInput) nameInput.focus();
+            });
+        }
+
+        if (btnCancelVariant && newRow) {
+            btnCancelVariant.addEventListener('click', function () {
+                newRow.querySelectorAll('input').forEach(function (el) {
+                    if (el.type !== 'file') el.value = '';
+                });
+                newRow.hidden = true;
+            });
+        }
+
+        // Tombol X pada foto varian: tandai untuk dihapus saat disimpan.
+        if (variantsList) {
+            variantsList.querySelectorAll('[data-up-clear]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var box = btn.closest('[data-up]');
+                    var checkbox = box.querySelector('[data-up-remove]');
+                    var frame = box.querySelector('[data-up-frame]');
+                    var label = box.querySelector('[data-up-label]');
+
+                    if (checkbox) checkbox.checked = true;
+                    if (frame) frame.style.opacity = '0.35';
+                    if (label) label.textContent = 'Dihapus';
+                    btn.hidden = true;
+                });
+            });
+        }
+
+        var bulkAction = document.getElementById('bulk-action');
+        if (bulkAction) {
+            var bulkValue = document.getElementById('bulk-value');
+            var bulkAvail = document.getElementById('bulk-avail');
+            bulkAction.addEventListener('change', function () {
+                var isAvail = bulkAction.value === 'availability';
+                bulkValue.hidden = isAvail; bulkAvail.hidden = !isAvail;
+                bulkValue.step = bulkAction.value === 'weight' ? '1' : '0.01';
+            });
+            document.getElementById('btn-bulk').addEventListener('click', function () {
+                var rows = Array.prototype.slice.call(document.querySelectorAll('[data-variant-row]'));
+                var picked = rows.filter(function (r) { return r.querySelector('.variant-check').checked; });
+                if (picked.length) rows = picked;
+                var action = bulkAction.value;
+                if (action !== 'availability' && bulkValue.value === '') { flash('error', 'Isi nilai terlebih dahulu.'); return; }
+                clearFlash();
+                rows.forEach(function (r) {
+                    if (action === 'price') r.querySelector('[data-v-price]').value = bulkValue.value;
+                    if (action === 'weight') r.querySelector('[data-v-weight]').value = bulkValue.value;
+                    if (action === 'availability') r.querySelector('[data-v-avail]').value = bulkAvail.value;
+                });
+                flash('success', 'Nilai diterapkan ke baris. Klik Simpan Varians untuk menyimpan.');
+            });
+        }
+        var checkAll = document.getElementById('check-all-variants');
+        if (checkAll) {
+            checkAll.addEventListener('change', function () {
+                document.querySelectorAll('.variant-check').forEach(function (c) { c.checked = checkAll.checked; });
+            });
+        }
+
+        // Upload foto varian (hanya kotak yang belum di-init).
+        if (variantsList) {
+            variantsList.querySelectorAll('[data-up]').forEach(initUploadBox);
+        }
+
+        // Tombol Simpan Varians + Buat Variasi Otomatis hidup di partial.
+        bindGenerateButton();
+        bindSaveVariantsButton();
+    }
+
+    /** Tukar isi #variants-list dengan HTML partial baru, lalu bind ulang. */
+    function refreshVariantsList(html) {
+        if (!variantsList) return;
+        variantsList.innerHTML = html;
+        var vp = variantsList.querySelector('input[name="vpage"]');
+        if (vp) variantsNavPage = parseInt(vp.value, 10) || 1;
+        // Sinkronkan pagination untuk aksi yang full-reload (tambah varian manual).
+        var newVp = document.querySelector('[data-new-variant-vpage]');
+        if (newVp) newVp.value = String(variantsNavPage);
+        bindVariantsArea();
+        updateHint();
+    }
+
+    /** Tombol Simpan Varians: AJAX terpisah dari Simpan produk utama. */
+    function bindSaveVariantsButton() {
+        var btn = document.getElementById('btn-save-variants');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+            clearFlash();
+            var label = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan…';
+
+            fetch(saveVariantsUrl, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                body: new FormData(saveVariantsForm),
+            }).then(function (res) { return res.json(); }).then(function (data) {
+                if (!data.success) throw { message: data.message, errors: data.errors };
+                refreshVariantsList(data.html);
+                if (data.variantCount !== undefined) variantsList.setAttribute('data-variant-count', String(data.variantCount));
+                flash('success', data.message || 'Varians tersimpan.');
+            }).catch(showJsonErrors).finally(function () {
+                btn.disabled = false;
+                btn.textContent = label;
+            });
+        });
+    }
+
+    // Navigasi halaman tabel varian (‹ › dan Tampilkan Semua) — delegated, selamat terhadap swap.
+    document.addEventListener('click', function (e) {
+        var nav = e.target.closest('[data-variants-nav]');
+        if (!nav || !variantsList) return;
+        e.preventDefault();
+        nav.disabled = true;
+        fetch(nav.getAttribute('data-variants-nav'), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
+            .then(function (html) { refreshVariantsList(html); })
+            .catch(function () { flash('error', ['Gagal memuat halaman varian.']); })
+            .finally(function () { nav.disabled = false; });
+    });
+
+    // Hapus varian (tunggal/semua) — AJAX DELETE, lalu partial dimuat ulang.
+    // Konfirmasi dikawal AppModal lewat data-confirm (klik pertama dihentikan modal,
+    // klik kedua dari modal yang lolos sampai sini).
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-variant-delete]');
+        if (!btn) return;
+        e.preventDefault();
+        btn.disabled = true;
+        fetch(btn.getAttribute('data-variant-delete'), {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            body: new URLSearchParams({ _method: 'DELETE', vpage: String(variantsNavPage) }),
+        }).then(function (res) { return res.json(); }).then(function (data) {
+            if (!data.success) throw { message: data.message };
+            refreshVariantsList(data.html);
+            flash('success', data.message || 'Varian dihapus.');
+        }).catch(showJsonErrors).finally(function () {
+            btn.disabled = false;
+        });
+    });
+
+    form.addEventListener('submit', function () {
+        // Validasi diserahkan ke backend. Kesiapan publish (foto/stok/harga/berat)
+        // ditangani publishBlockedReason() -> status diturunkan ke draft + flash warning.
+        clearFlash();
+    });
+
+    bindVariantsArea();
+
+    var nameEl = document.getElementById('field-name');
+    var slugEl = document.getElementById('field-slug');
+    var slugAutoEl = document.getElementById('field-slug-auto');
+
+    function slugify(s) {
+        return String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+
+    function syncSlug() {
+        slugAutoEl.value = '1';
+        slugEl.value = slugify(nameEl.value);
+    }
+    nameEl.addEventListener('input', syncSlug);
+    syncSlug();
+
+    var OK_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+    var MAX_BYTES_DEFAULT = 6 * 1024 * 1024;   // D6 (deviasi PRD 13.6): foto utama/varian 6 MB
+    var MAX_BYTES_DESC = 10 * 1024 * 1024;     // D6 (deviasi PRD 13.6): gambar deskripsi 10 MB
+
+    /**
+     * Init satu kotak upload (foto produk/varian/deskripsi). Dipakai render awal
+     * dan ulang untuk partial varian yang baru ditukar (marker data-up-init).
+     */
+    function initUploadBox(box) {
+        if (box.getAttribute('data-up-init')) return;
+        box.setAttribute('data-up-init', '1');
+        var input = box.querySelector('[data-up-input]');
+        var frame = box.querySelector('[data-up-frame]');
+        var nameElUp = box.querySelector('[data-up-name]');
+        var errEl = box.querySelector('[data-up-err]');
+        var label = box.querySelector('[data-up-label]');
+        var removeBox = box.querySelector('[data-up-remove]');
+        var hadImage = box.getAttribute('data-has-image') === '1';
+        var original = frame.innerHTML;
+        var objUrl = null;
+
+        function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+        function showError(text) { errEl.textContent = text; errEl.hidden = false; }
+
+        function reset() {
+            input.value = '';
+            if (objUrl) { URL.revokeObjectURL(objUrl); objUrl = null; }
+            frame.innerHTML = original;
+            nameElUp.hidden = true; errEl.hidden = true;
+            label.textContent = hadImage ? box.getAttribute('data-label-change') : box.getAttribute('data-label-new');
+        }
+
+        function choose(file) {
+            errEl.hidden = true;
+            if (!file) { reset(); return; }
+            if (OK_TYPES.indexOf(file.type) === -1) { input.value = ''; showError('Format harus JPG, PNG, atau WebP.'); return; }
+            var maxBytes = (input.name === 'description_image') ? MAX_BYTES_DESC : MAX_BYTES_DEFAULT;
+            var maxLabel = (maxBytes === MAX_BYTES_DESC) ? '10 MB' : '6 MB';
+            if (file.size > maxBytes) { input.value = ''; showError('Ukuran file ' + fmtSize(file.size) + ' melebihi batas ' + maxLabel + '. Perkecil dulu, lalu coba lagi.'); return; }
+            if (objUrl) URL.revokeObjectURL(objUrl);
+            objUrl = URL.createObjectURL(file);
+            frame.innerHTML = '';
+            var img = document.createElement('img'); 
+            img.src = objUrl; 
+            img.alt = ''; 
+            img.style.maxWidth = '100%'; 
+            img.style.maxHeight = '260px'; 
+            img.style.objectFit = 'contain';
+            frame.appendChild(img);
+            if (removeBox) removeBox.checked = false;
+            label.textContent = box.getAttribute('data-label-change');
+            // Nama file tidak ditampilkan — cukup preview gambar + tombol Batal.
+            nameElUp.innerHTML = '<button type="button" data-up-cancel style="border:none;background:none;padding:0;color:#9E2B25;cursor:pointer;text-decoration:underline;font-size:11px;">Batal</button>';
+            nameElUp.hidden = false;
+            nameElUp.querySelector('[data-up-cancel]').addEventListener('click', reset);
+        }
+
+        input.addEventListener('change', function () { choose(input.files && input.files[0]); });
+
+        ['dragenter', 'dragover'].forEach(function (ev) {
+            frame.addEventListener(ev, function (e) { e.preventDefault(); frame.style.borderColor = '#26222f'; });
+        });
+        ['dragleave', 'drop'].forEach(function (ev) {
+            frame.addEventListener(ev, function (e) { e.preventDefault(); frame.style.borderColor = ''; });
+        });
+        frame.addEventListener('drop', function (e) {
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+                input.files = e.dataTransfer.files;
+                choose(input.files[0]);
+            }
+        });
+
+        if (removeBox) {
+            removeBox.addEventListener('change', function () { 
+                frame.style.opacity = removeBox.checked ? '0.4' : '1';
+            });
+        }
+    }
+    document.querySelectorAll('[data-up]').forEach(initUploadBox);
+
+    applyType();
+
+    // Pesan hasil generate dititipkan lewat sessionStorage karena halaman di-reload setelah generate.
+    try {
+        var genMsg = sessionStorage.getItem('pf-gen-msg');
+        if (genMsg) {
+            sessionStorage.removeItem('pf-gen-msg');
+            flash('success', genMsg);
+        }
+    } catch (e) {}
+
+    try {
+        // Pesan hasil simpan-atribut mode create (redirect ke edit tanpa flash "berhasil dibuat").
+        var attrMsg = sessionStorage.getItem('pf-attr-msg');
+        if (attrMsg) {
+            sessionStorage.removeItem('pf-attr-msg');
+            flash('success', attrMsg);
+        }
+    } catch (e) {}
+
+    var hash = window.location.hash.replace('#', '');
+            if (typeSel.value === 'variable' && (hash === 'varian' || hash === 'atribut')) openTab(hash);
+        else if (typeSel.value === 'variable' && document.querySelector('[data-variant-row]')) openTab('varian');
+    })();
+</script>
+            </main>
+        </div>
+    </div>
+
+    
+    <div x-data="{ open: false, text: '', danger: false, form: null }"
+     x-cloak
+     @admin-confirm.window="open = true; text = $event.detail.text; danger = !!$event.detail.danger; form = $event.detail.form"
+     @admin-alert.window="open = true; text = $event.detail.text; danger = false; form = null"
+     style="display:none;">
+    <div x-show="open" x-transition.opacity style="position:fixed; inset:0; z-index:9998; background:rgba(15,23,42,0.45);">
+        <div x-show="open"
+             x-transition
+             @keydown.escape.window="open = false"
+             style="position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px;"
+             @click.self="open = false">
+            <div role="dialog" aria-modal="true" aria-labelledby="admin-confirm-title"
+                 style="width:100%; max-width:380px; background:#fff; border-radius:8px; box-shadow:0 20px 45px rgba(15,23,42,0.25); padding:20px 22px;">
+                <h2 id="admin-confirm-title" style="margin:0; font-size:15px; font-weight:600; color:#111827;" x-text="form ? 'Konfirmasi' : 'Info'"></h2>
+                <p style="margin:8px 0 0; font-size:13px; line-height:1.55; color:#4B5563;" x-text="text"></p>
+                <div style="display:flex; gap:8px; margin-top:18px; justify-content:flex-end;">
+                                        <button type="button" x-show="form" @click="open = false"
+                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:6px; border:1px solid #d1d5db; background:#fff; color:#374151; cursor:pointer;">
+                        Batal
+                    </button>
+                    <button type="button" x-show="form" @click="open = false; if (form) { form.dataset.confirmed = '1'; form.submit(); }"
+                            :style="danger ? 'background:#9E2B25; border-color:#9E2B25;' : 'background:#26222f; border-color:#26222f;'"
+                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:6px; border:1px solid transparent; color:#fff; cursor:pointer;">
+                        Ya, lanjutkan
+                    </button>
+                    <button type="button" x-show="!form" @click="open = false"
+                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:6px; border:1px solid transparent; background:#26222f; color:#fff; cursor:pointer;">
+                        OK
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Intersepsi global: form[data-confirm] -> modal (PRD 30, tanpa confirm() browser).
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+
+        if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm')) {
+            return;
+        }
+
+        // Form dengan pesan dinamis (mis. bulk) mengatur modal-nya sendiri
+        // lewat handler onsubmit + dispatch event 'admin-confirm'.
+        if (form.hasAttribute('data-confirm-dynamic')) {
+            return;
+        }
+
+        if (form.dataset.confirmed === '1') {
+            delete form.dataset.confirmed;
+
+            return; // konfirmasi sudah didapat — lanjut submit asli
+        }
+
+        e.preventDefault();
+
+        var danger = /hapus|tolak|permanen|hangus|batalkan/i.test(form.getAttribute('data-confirm') || '');
+
+        window.dispatchEvent(new CustomEvent('admin-confirm', {
+            detail: {
+                text: form.getAttribute('data-confirm'),
+                danger: danger,
+                form: form,
+            },
+        }));
+    }, true);
+
+    // Pengganti alert() browser (PRD 30).
+    window.adminAlert = function (text) {
+        window.dispatchEvent(new CustomEvent('admin-alert', { detail: { text: text } }));
+    };
+</script>
+
+    
+    <script>
+        // Mobile drawer
+        function toggleSidebar() {
+            document.getElementById('sidebar-desktop').classList.toggle('open');
+            document.getElementById('sidebar-overlay').classList.toggle('active');
+        }
+
+        // Desktop collapse
+        function toggleSidebarDesktop() {
+            var el = document.getElementById('sidebar-desktop');
+            if (!el) return;
+            el.classList.toggle('collapsed');
+            try { localStorage.setItem('sidebar-collapsed', el.classList.contains('collapsed') ? '1' : '0'); } catch(e) {}
+        }
+
+        // Restore state
+        (function () {
+            try {
+                if (localStorage.getItem('sidebar-collapsed') === '1') {
+                    document.getElementById('sidebar-desktop').classList.add('collapsed');
+                }
+            } catch(e) {}
+        })();
+    </script>
+
+    
+        <script>
+        (function () {
+            var input = document.getElementById('admin-search-input');
+            var box = document.getElementById('admin-search-results');
+            if (!input || !box) return;
+            var t;
+            input.addEventListener('input', function () {
+                clearTimeout(t);
+                var q = input.value.trim();
+                if (q.length < 2) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+                t = setTimeout(function () {
+                    fetch('http://localhost:8000/office/search?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
+                        .then(function (r) { return r.json(); })
+                        .then(function (d) {
+                            var html = '';
+                            function sec(label, items, render) {
+                                if (!items || !items.length) return;
+                                html += '<p class="px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#757575]">' + label + '</p>';
+                                items.forEach(function (x) { html += render(x); });
+                            }
+                            sec('Produk', d.products, function (x) {
+                                return '<a href="/office/products/' + x.id + '/edit" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + (x.name || '') + '</a>';
+                            });
+                            sec('Orders', d.orders, function (x) {
+                                return '<a href="/office/orders/' + (x.no_order || x.id) + '" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + (x.no_order || '') + '</a>';
+                            });
+                            sec('Users', d.users, function (x) {
+                                return '<a href="/office/users/' + x.id + '/edit" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + (x.name || x.email || '') + '</a>';
+                            });
+                            if (!html) html = '<p class="px-3 py-4 text-center text-sm text-[#757575]">Tidak ada hasil.</p>';
+                            box.innerHTML = html;
+                            box.classList.remove('hidden');
+                        })
+                        .catch(function () { box.classList.add('hidden'); });
+                }, 250);
+            });
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('#admin-search')) box.classList.add('hidden');
+            });
+        })();
+    </script>
+    </body>
+</html>

@@ -9,7 +9,6 @@
 
     <div class="au">
         <div class="au-card">
-            <p class="au-eyebrow">Pendaftaran</p>
             <h1 class="au-title">Daftar Akun Baru</h1>
 
             @if (session('buyer_protection'))

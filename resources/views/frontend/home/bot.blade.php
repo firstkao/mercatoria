@@ -54,7 +54,7 @@
 
             {{-- ═══ MERCH BARU ═══ --}}
             <section id="merch-baru">
-                <h2 class="hp-merch-h">MERCH BARU</h2>
+                <h2 class="hp-merch-h">Merch Baru</h2>
 
                 <div class="hp-merch">
                     @forelse (($products ?? collect()) as $product)

@@ -35,14 +35,12 @@
                          class="cg-logo">
                 @endif
                 <h1 class="au-title cg-title is-head">{{ $game->name }}</h1>
-                <p class="au-eyebrow">Game</p>
             </div>
 
         @elseif ($developer)
             {{-- Header Developer --}}
             <div class="cg-head">
                 <h1 class="au-title cg-title is-head">{{ $developer->name }}</h1>
-                <p class="au-eyebrow">Developer</p>
             </div>
 
         @else

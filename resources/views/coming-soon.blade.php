@@ -7,7 +7,6 @@
 
     <div class="au" style="max-width:576px;margin:0 auto">
         <div class="au-card" style="padding:48px 32px 40px;text-align:center">
-            <p class="au-eyebrow">Info</p>
             <h1 class="au-title">Menyusul</h1>
             <p class="au-lead">
                 Halaman ini belum dibangun. Fitur sedang dalam antrean pengembangan —

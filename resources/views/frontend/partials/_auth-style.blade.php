@@ -11,8 +11,7 @@
     .au a { text-decoration: none; }
 
     .au-card { background: #fff; padding: 36px 40px 40px; }
-    .au-eyebrow { margin: 0; font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: #555; }
-    .au-title { margin: 8px 0 0; font-size: 28px; line-height: 34px; font-weight: 700; color: #26222f; }
+    .au-title { margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; color: #26222f; }
     .au-lead { margin: 10px 0 0; font-size: 14px; line-height: 21px; color: #555; }
     .au-lead strong { color: #000; font-weight: 700; }
     .au-hr { height: 0; margin: 24px 0 0; border: 0; border-top: 1px solid #ddd; }

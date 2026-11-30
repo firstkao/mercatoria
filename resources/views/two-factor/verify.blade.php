@@ -11,7 +11,6 @@
 
     <div class="au tf-wrap">
         <div class="au-card">
-            <p class="au-eyebrow">Keamanan</p>
             <h1 class="au-title">Verifikasi OTP Admin</h1>
             <p class="au-lead">Kode 6 digit telah dikirim ke email kamu.</p>
             <p class="au-lead" style="margin-top:4px">

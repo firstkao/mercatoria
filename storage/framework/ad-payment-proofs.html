@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>404 — Mercatoria</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="preload" as="style" href="http://localhost:8000/build/assets/app-DXE6mYND.css" /><link rel="stylesheet" href="http://localhost:8000/build/assets/app-DXE6mYND.css" data-navigate-track="reload" />    <style>
+    /* Background & font = beranda (hanya aktif di halaman yang meng-include file ini).
+       !important diperlukan untuk menang lawan class Tailwind font-sans/bg-* di body layout. */
+    body { background: #f7f7f7 !important; font-family: 'Roboto', system-ui, sans-serif !important; }
+
+    .au, .au *, .au *::before, .au *::after { box-sizing: border-box; }
+    .au { font-family: 'Roboto', system-ui, sans-serif; color: #26222f; -webkit-font-smoothing: antialiased; }
+    .au a { text-decoration: none; }
+
+    .au-card { background: #fff; padding: 36px 40px 40px; }
+    .au-eyebrow { margin: 0; font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: #555; }
+    .au-title { margin: 8px 0 0; font-size: 28px; line-height: 34px; font-weight: 700; color: #26222f; }
+    .au-lead { margin: 10px 0 0; font-size: 14px; line-height: 21px; color: #555; }
+    .au-lead strong { color: #000; font-weight: 700; }
+    .au-hr { height: 0; margin: 24px 0 0; border: 0; border-top: 1px solid #ddd; }
+
+    .au-form { display: flex; flex-direction: column; gap: 20px; margin-top: 24px; }
+    .au-form .cf-turnstile { align-self: center; max-width: 100%; }
+    .au-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+
+    .au-label { display: block; font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #26222f; }
+    .au-label i { font-style: normal; color: #9E2B25; }
+    .au-label small { font-size: 11px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #555; }
+
+    .au-input { display: block; width: 100%; height: 42px; margin-top: 8px; padding: 0 14px; border: 1px solid #ddd; border-radius: 0; background: #fff;
+                font: 400 14px/20px 'Roboto', system-ui, sans-serif; color: #000; outline: 0; transition: border-color .15s; }
+    textarea.au-input { height: auto; padding: 10px 14px; resize: vertical; }
+    .au-input::placeholder { color: #757575; }
+    .au-input:focus { border-color: #000; }
+    .au-input:disabled { opacity: .5; cursor: not-allowed; background: #fafafa; }
+    .au-input[readonly] { background: #f7f7f7; color: #777; }
+
+    .au-err { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: #9E2B25; }
+
+    .au-pw { position: relative; margin-top: 8px; }
+    .au-pw .au-input { margin-top: 0; }
+    .au-pw .au-input { padding-right: 44px; }
+    .au-eye { position: absolute; top: 0; right: 0; width: 44px; height: 42px; display: flex; align-items: center; justify-content: center;
+              border: 0; background: none; color: #757575; cursor: pointer; }
+    .au-eye:hover { color: #000; }
+    .au-eye .on { display: none; }
+    .au-eye[data-shown="1"] .on { display: block; }
+    .au-eye[data-shown="1"] .off { display: none; }
+
+    .au-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .au-check { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 20px; color: #555; }
+    .au-check input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: #000; }
+
+    .au-link { color: #0C6FA6; }
+    .au-link:hover { text-decoration: underline; }
+    .au-center { margin: 0; text-align: center; font-size: 14px; line-height: 21px; color: #555; }
+
+    .au-btn { display: block; width: 100%; height: 46px; padding: 0; border: 1px solid #26222f; border-radius: 8px; background: #26222f; color: #fff; text-align: center;
+              font: 700 13px/44px 'Roboto', system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background .15s, border-color .15s; }
+    .au-btn:hover { background: #3f3a4a; border-color: #3f3a4a; }
+
+    /* Fokus keyboard eksplisit (outline default browser bervariasi antar OS) */
+    .au-btn:focus-visible, .au-link:focus-visible, .au-eye:focus-visible, .au-check input:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+    .au-btn.is-ghost { background: #fff; color: #26222f; border-color: #ddd; }
+    .au-btn.is-ghost:hover { border-color: #26222f; background: #fff; }
+    .au-btn.is-sm { display: inline-block; width: auto; height: 34px; padding: 0 16px; font-size: 12px; line-height: 32px; letter-spacing: .04em; text-transform: none; }
+
+    .au-note { display: flex; align-items: flex-start; gap: 10px; margin-top: 20px; padding: 14px 16px; background: #f7f7f7; font-size: 13px; line-height: 20px; color: #555; }
+    .au-note svg, .au-note .au-ico { flex: none; margin-top: 1px; color: #757575; }
+    .au-note b { color: #000; font-weight: 700; }
+    .au-note-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .au-terms { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: #f7f7f7; }
+
+    @media (max-width: 560px) {
+        .au-card { padding: 28px 20px 32px; }
+        .au-title { font-size: 24px; line-height: 30px; }
+        .au-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<script>
+    // Toggle tampilkan/sembunyikan kata sandi: <button class="au-eye" data-pw-toggle="id-input">
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-pw-toggle]');
+        if (!btn) return;
+        var input = document.getElementById(btn.getAttribute('data-pw-toggle'));
+        if (!input) return;
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.dataset.shown = show ? '1' : '0';
+        btn.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+        btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+    });
+</script></head>
+<body style="display:flex;flex-direction:column;min-height:100vh;margin:0;background:#f7f7f7;font-family:'Roboto',system-ui,sans-serif">
+    <div id="promo-bar" style="position:relative;background:#f7f7f7;padding:10px 40px;min-height:40px;height:auto;display:flex;align-items:center;justify-content:center;text-align:center">
+        <style>
+            /* Teks promo lebih ramping di layar kecil biar bar-nya pendek. */
+            @media (max-width: 560px) {
+                #promo-bar { padding: 6px 14px !important; }
+                #promo-bar p { font-size: 11px !important; line-height: 15px !important; }
+            }
+        </style>
+        <p style="margin:0;font-size:13px;line-height:19px;color:#000">
+            Gunakan kode promo
+                            <strong style="color:#9E2B25">NEWWEB</strong>
+                                        dan nikmati potongan harga sebesar <strong><em>Rp 25.000</em></strong>
+                                        dengan minimal pembelanjaan <strong><em>Rp 150.000</em></strong>
+                        .
+        </p>
+    </div>
+
+
+<header class="border-b border-[#EAEAEA] bg-white">
+    <style>
+    .nav-auth-login {
+        display: inline-block; border: 1px solid #26222f; border-radius: 8px;
+        padding: 6px 16px; font-size: 12px; font-weight: 600; color: #26222f;
+        transition: border-color .15s, color .15s;
+    }
+    .nav-auth-login:hover { border-color: #0C6FA6; color: #0C6FA6; }
+    .nav-auth-register {
+        display: inline-block; border-radius: 8px; padding: 6px 16px;
+        font-size: 12px; font-weight: 600; color: #fff; background: #26222f;
+        transition: background .15s;
+    }
+    .nav-auth-register:hover { background: #3f3a4a; }
+</style>
+<div class="mx-auto hidden min-h-[72px] w-full max-w-[1300px] items-center justify-between gap-3 px-4 lg:grid lg:grid-cols-3">
+    <nav class="flex items-center gap-5" aria-label="Menu utama">
+        <a href="http://localhost:8000" class="text-[13px] font-medium text-[#26222f]">Beranda</a>
+
+        
+        <details class="group relative">
+            <summary class="flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium text-[#26222f] transition-colors hover:text-[#0C6FA6]">
+                Game
+                <span class="text-[10px] transition-transform group-open:rotate-180">&#9662;</span>
+            </summary>
+            <div class="absolute left-0 top-full z-20 mt-2 max-h-80 w-56 overflow-y-auto rounded-lg border border-[#EAEAEA] bg-white py-2 shadow-sm">
+                                    <a href="http://localhost:8000/menyusul" class="block px-3.5 py-1.5 text-[12px] text-[#757575]">Menyusul</a>
+                            </div>
+        </details>
+
+        
+        <details class="group relative">
+            <summary class="flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium text-[#26222f] transition-colors hover:text-[#0C6FA6]">
+                Developer
+                <span class="text-[10px] transition-transform group-open:rotate-180">&#9662;</span>
+            </summary>
+            <div class="absolute left-0 top-full z-20 mt-2 max-h-80 w-56 overflow-y-auto rounded-lg border border-[#EAEAEA] bg-white py-2 shadow-sm">
+                                    <a href="http://localhost:8000/menyusul" class="block px-3.5 py-1.5 text-[12px] text-[#757575]">Menyusul</a>
+                            </div>
+        </details>
+
+        <a href="http://localhost:8000#merch-baru" class="text-[13px] font-medium text-[#26222f] transition-colors hover:text-[#0C6FA6]">Pre-order Baru</a>
+    </nav>
+
+    <a href="http://localhost:8000" class="flex items-center justify-center no-underline">
+        <img src="http://localhost:8000/logo.png" alt="Mercatoria" class="h-12 w-auto lg:h-16" width="1608" height="494">
+    </a>
+
+    <div class="flex items-center justify-end gap-3">
+        <a href="http://localhost:8000/search" class="text-[#26222f] transition-colors hover:text-[#0C6FA6]" aria-label="Cari">
+            <svg class="shrink-0" width="18" height="18" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+</svg>
+        </a>
+        <div class="flex items-center gap-2.5 text-[#26222f]">
+            <a href="#" class="transition-colors hover:text-[#0C6FA6]" aria-label="Instagram"><svg class="shrink-0" width="16" height="16" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334"/>
+</svg>
+</a>
+            <a href="#" class="transition-colors hover:text-[#0C6FA6]" aria-label="Facebook"><svg class="shrink-0" width="16" height="16" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path d="M16 8.049c0-4.446-3.582-8.049-8-8.049S0 3.603 0 8.049C0 12.067 2.925 15.397 6.75 16v-5.624H4.718V8.049H6.75V6.276c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.825-.603 6.75-3.933 6.75-7.951"/>
+</svg>
+</a>
+            <a href="#" class="transition-colors hover:text-[#0C6FA6]" aria-label="X"><svg class="shrink-0" width="16" height="16" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/>
+</svg>
+</a>
+            <a href="#" class="transition-colors hover:text-[#0C6FA6]" aria-label="Threads"><svg class="shrink-0" width="16" height="16" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.166 1.43 1.781 3.631 2.695 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Z"/>
+</svg>
+</a>
+            <a href="#" class="transition-colors hover:text-[#0C6FA6]" aria-label="WhatsApp"><svg class="shrink-0" width="16" height="16" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/>
+</svg>
+</a>
+        </div>
+                    <a href="http://localhost:8000/cart" class="group flex items-center gap-2 text-[#26222f] transition-colors hover:text-[#0C6FA6]" aria-label="Keranjang" >
+                <span data-cart-total class="text-[13px] font-bold"  style="display:none" >Rp 0</span>
+                <span class="relative inline-flex" style="width:18px;height:18px;">
+                    <svg class="shrink-0" width="18" height="18" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="8" cy="21" r="1"/>
+    <circle cx="19" cy="21" r="1"/>
+    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+</svg>                    <span data-cart-count class="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#9E2B25] px-1 text-[9px] font-semibold text-white" style="z-index:1;display:none;">0</span>
+                </span>
+            </a>
+            <details class="notification-bell relative">
+    <summary class="relative list-none cursor-pointer text-[#26222f] transition-colors hover:text-[#0C6FA6]" aria-label="Notifikasi">
+        <svg class="shrink-0" width="18" height="18" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2M8 1.918l-.797.161A4 4 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4 4 0 0 0-3.203-3.92zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5 5 0 0 1 13 6c0 .88.32 4.2 1.22 6"/>
+</svg>
+            </summary>
+
+    <div class="absolute right-0 top-full z-30 mt-2 w-[380px] max-w-[90vw] border border-[#ddd] bg-white">
+        <div class="flex items-center justify-between border-b border-gray-100 px-4 py-3">
+            <div>
+                <p class="text-sm font-semibold">Notifikasi</p>
+                <p class="text-xs text-gray-500">0 belum dibaca</p>
+            </div>
+            <form method="POST" action="http://localhost:8000/profile/notifications/read-all">
+                <input type="hidden" name="_token" value="5Fm2CCc0zFtCi4nybxrSww9UGrILYZbmT4GG8bdx" autocomplete="off">                <button class="text-xs text-[#0C6FA6] hover:underline">Tandai semua dibaca</button>
+            </form>
+        </div>
+
+        <ul class="max-h-80 overflow-y-auto">
+                            <li class="px-4 py-6 text-center text-sm text-ink/45">Belum ada notifikasi.</li>
+                    </ul>
+
+        <a href="http://localhost:8000/profile/notifications" class="block border-t border-gray-100 px-4 py-2.5 text-center text-xs text-gray-500 hover:text-black">
+            Lihat Semua Notifikasi
+        </a>
+    </div>
+</details>
+            <a href="http://localhost:8000/dashboard" class="flex items-center gap-1.5 text-[#26222f] transition-colors hover:text-[#0C6FA6]" aria-label="Akun" ><svg class="shrink-0" width="18" height="18" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>
+</svg>
+</a>
+            </div>
+</div>
+
+
+<div class="mx-auto flex min-h-[64px] w-full max-w-[1300px] items-center justify-between gap-3 px-4 lg:hidden">
+    <details class="relative">
+        <summary class="flex h-10 w-10 cursor-pointer list-none items-center justify-center text-[#26222f]" aria-label="Menu">
+            <svg class="shrink-0" width="22" height="22" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/>
+</svg>
+        </summary>
+        <div class="absolute left-0 top-full z-20 mt-2 w-64 rounded-lg border border-[#EAEAEA] bg-white py-2 shadow-sm">
+            <a href="http://localhost:8000" class="block px-4 py-2.5 text-[13px] font-medium text-[#26222f]">Beranda</a>
+            <a href="http://localhost:8000#merch-baru" class="block px-4 py-2.5 text-[13px] text-[#26222f]">Pre-order Baru</a>
+
+            <details class="group mt-1 border-t border-[#EAEAEA] pt-1">
+                <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-[13px] font-medium text-[#26222f]">
+                    Game
+                    <span class="text-[10px] text-[#757575] transition-transform group-open:rotate-180">&#9662;</span>
+                </summary>
+                <div class="max-h-64 overflow-y-auto">
+                                            <p class="px-4 py-2 text-[12px] text-[#757575]">Menyusul</p>
+                                    </div>
+            </details>
+
+            <details class="group mt-1 border-t border-[#EAEAEA] pt-1">
+                <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-[13px] font-medium text-[#26222f]">
+                    Developer
+                    <span class="text-[10px] text-[#757575] transition-transform group-open:rotate-180">&#9662;</span>
+                </summary>
+                <div class="max-h-64 overflow-y-auto">
+                                            <p class="px-4 py-2 text-[12px] text-[#757575]">Menyusul</p>
+                                    </div>
+            </details>
+
+                            <div class="mt-1 border-t border-[#EAEAEA] pt-1">
+                    <a href="http://localhost:8000/dashboard" class="block px-4 py-2.5 text-[13px] font-medium text-[#26222f]">Akun Saya</a>
+                </div>
+                    </div>
+    </details>
+
+    <a href="http://localhost:8000" class="flex items-center no-underline">
+        <img src="http://localhost:8000/logo.png" alt="Mercatoria" class="h-10 w-auto" width="1608" height="494">
+    </a>
+
+    <div class="flex items-center gap-2">
+        <a href="http://localhost:8000/search" class="flex h-10 w-10 items-center justify-center text-[#26222f] transition-colors hover:text-[#0C6FA6]" aria-label="Cari">
+            <svg class="shrink-0" width="20" height="20" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+</svg>
+        </a>
+                    <a href="http://localhost:8000/cart" class="relative flex h-10 w-10 items-center justify-center text-[#26222f] transition-colors hover:text-[#0C6FA6]" aria-label="Keranjang" >
+                <svg class="shrink-0" width="20" height="20" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="8" cy="21" r="1"/>
+    <circle cx="19" cy="21" r="1"/>
+    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+</svg>                <span data-cart-count class="absolute right-0 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#9E2B25] px-1 text-[9px] font-bold leading-none text-white"  style="display:none" >0</span>
+            </a>
+            <a href="http://localhost:8000/dashboard" class="flex h-10 w-10 items-center justify-center text-[#26222f]" aria-label="Akun" >
+                <svg class="shrink-0" width="20" height="20" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>
+</svg>
+            </a>
+            </div>
+</div>
+</header>
+
+    <main style="flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:64px 16px">
+        <div class="au" style="width:100%;max-width:448px">
+            <div class="au-card" style="padding:48px 32px 40px;text-align:center">
+                <p class="au-eyebrow">Error 404</p>
+                <h1 class="au-title">Halaman tidak ditemukan</h1>
+                <p class="au-lead">
+                    Alamat yang kamu buka tidak ada atau sudah dipindahkan.
+                </p>
+                <a href="http://localhost:8000" class="au-btn" style="display:inline-block;width:auto;margin-top:24px;padding:0 28px">Kembali ke Beranda</a>
+                <div class="au-hr" style="margin-top:28px"></div>
+                <nav style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 20px;margin-top:18px;font-size:14px">
+                    <a href="http://localhost:8000" class="au-link">Beranda</a>
+                                            <a href="http://localhost:8000/dashboard" class="au-link">Dashboard</a>
+                                    </nav>
+            </div>
+        </div>
+    </main>
+
+    <footer id="footer" class="bg-[#1E1E2D] text-white">
+    <style>
+        /* Chevron accordion footer: tertutup tunjuk bawah, terbuka tunjuk atas (mobile/tab saja). */
+        @media (max-width: 1023px) {
+            #footer details .f-chev { rotate: 180deg; transition: rotate .2s; }
+            #footer details[open] .f-chev { rotate: 0deg; }
+        }
+    </style>
+    <div class="mx-auto max-w-[1300px] px-4 py-10 sm:px-8 lg:py-14">
+        <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+            <div class="flex flex-col items-center">
+                <a href="http://localhost:8000" class="inline-flex flex-col items-center no-underline">
+                    <img src="http://localhost:8000/logo.png" alt="Mercatoria" class="h-12 w-auto lg:h-14" width="1608" height="494">
+                </a>
+                <div class="mt-6 flex items-center justify-center gap-4">
+                    <a href="#" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]" aria-label="Instagram"><svg class="shrink-0" width="18" height="18" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334"/>
+</svg>
+</a>
+                    <a href="#" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]" aria-label="Facebook"><svg class="shrink-0" width="18" height="18" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path d="M16 8.049c0-4.446-3.582-8.049-8-8.049S0 3.603 0 8.049C0 12.067 2.925 15.397 6.75 16v-5.624H4.718V8.049H6.75V6.276c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.825-.603 6.75-3.933 6.75-7.951"/>
+</svg>
+</a>
+                    <a href="#" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]" aria-label="X"><svg class="shrink-0" width="18" height="18" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/>
+</svg>
+</a>
+                    <a href="#" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]" aria-label="Threads"><svg class="shrink-0" width="18" height="18" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.166 1.43 1.781 3.631 2.695 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Z"/>
+</svg>
+</a>
+                    <a href="#" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]" aria-label="WhatsApp"><svg class="shrink-0" width="18" height="18" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/>
+</svg>
+</a>
+                </div>
+                <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                    <a href="#" class="inline-flex items-center gap-1.5 rounded-[20px] border border-white/25 px-4 py-1.5 text-[11px] font-bold text-white transition-colors hover:border-white/50">TOCO <svg class="shrink-0" width="12" height="12" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/>
+</svg>
+</a>
+                    <a href="#" class="inline-flex items-center gap-1.5 rounded-[20px] border border-white/25 px-4 py-1.5 text-[11px] font-bold text-white transition-colors hover:border-white/50">SHOPEE <svg class="shrink-0" width="12" height="12" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/>
+</svg>
+</a>
+                </div>
+            </div>
+
+            
+            <details class="group border-b border-white/10 lg:border-0" open>
+                <summary class="flex cursor-pointer list-none items-center justify-between py-3 text-[14px] font-bold text-white marker:hidden lg:pointer-events-none lg:cursor-default lg:py-0">
+                    Game
+                    <span class="f-chev text-[#B0B3C5] lg:hidden"><svg class="shrink-0" width="14" height="14" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path fill-rule="evenodd" d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708z"/>
+</svg>
+</span>
+                </summary>
+                <ul class="mt-3.5 text-[12px] leading-[1.8]">
+                                            <li class="text-[#757575]">Belum ada game</li>
+                                    </ul>
+            </details>
+
+            <div class="space-y-3 lg:space-y-8">
+                
+                <details class="group border-b border-white/10 lg:border-0" open>
+                    <summary class="flex cursor-pointer list-none items-center justify-between py-3 text-[14px] font-bold text-white marker:hidden lg:pointer-events-none lg:cursor-default lg:py-0">
+                        Developer
+                        <span class="f-chev text-[#B0B3C5] lg:hidden"><svg class="shrink-0" width="14" height="14" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path fill-rule="evenodd" d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708z"/>
+</svg>
+</span>
+                    </summary>
+                    <ul class="mt-3.5 text-[12px] leading-[1.8]">
+                                                    <li class="text-[#757575]">Belum ada developer</li>
+                                            </ul>
+                </details>
+
+                
+                <details class="group border-b border-white/10 lg:border-0" open>
+                    <summary class="flex cursor-pointer list-none items-center justify-between py-3 text-[14px] font-bold text-white marker:hidden lg:pointer-events-none lg:cursor-default lg:py-0">
+                        Jelajahi
+                        <span class="f-chev text-[#B0B3C5] lg:hidden"><svg class="shrink-0" width="14" height="14" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path fill-rule="evenodd" d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708z"/>
+</svg>
+</span>
+                    </summary>
+                    <ul class="mt-3.5 text-[12px] leading-[1.8]">
+                        <li><a href="http://localhost:8000/blacklist" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]">Blacklist</a></li>
+                        <li><a href="http://localhost:8000/cara-belanja" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]">Cara Belanja</a></li>
+                        <li><a href="http://localhost:8000/kebijakan-privasi" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]">Kebijakan Privasi</a></li>
+                        <li><a href="http://localhost:8000/reseller" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]">Reseller</a></li>
+                        <li><a href="http://localhost:8000/faq" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]">Tanya Jawab Umum</a></li>
+                        <li><a href="http://localhost:8000/tentang-kami" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]">Tentang Kami</a></li>
+                    </ul>
+                </details>
+            </div>
+
+            
+            <details class="group border-b border-white/10 lg:border-0" open>
+                <summary class="flex cursor-pointer list-none items-center justify-between py-3 text-[14px] font-bold text-white marker:hidden lg:pointer-events-none lg:cursor-default lg:py-0">
+                    Produk Terpopuler
+                    <span class="f-chev text-[#B0B3C5] lg:hidden"><svg class="shrink-0" width="14" height="14" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <path fill-rule="evenodd" d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708z"/>
+</svg>
+</span>
+                </summary>
+                <ul class="mt-3.5 space-y-2 text-[12px]">
+                                                                                </ul>
+            </details>
+        </div>
+    </div>
+
+    <div class="border-t border-white/[0.08]">
+        <div class="mx-auto flex max-w-[1300px] flex-col items-center gap-2 px-4 py-4 text-[11px] text-[#757575] sm:flex-row sm:justify-between sm:gap-3 sm:px-8 sm:py-[18px]">
+            <p>&copy; 2022 MERCATORIA</p>
+            <p>Powered by MERCATORIA</p>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            // Accordion footer: di desktop (lg) tetap terbuka permanen; di mobile/tab bisa dilipat.
+            var mql = window.matchMedia('(min-width: 1024px)');
+            var dds = document.querySelectorAll('#footer details');
+            function apply() { dds.forEach(function (d) { d.open = mql.matches; }); }
+            apply();
+            if (mql.addEventListener) mql.addEventListener('change', apply); else mql.addListener(apply);
+        })();
+    </script>
+</footer>
+</body>
+</html>

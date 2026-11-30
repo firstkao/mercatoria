@@ -7,7 +7,6 @@
 
     <div class="au">
         <div class="au-card">
-            <p class="au-eyebrow">Akun</p>
             <h1 class="au-title">Lupa Kata Sandi?</h1>
             <p class="au-lead">Masukkan email yang terdaftar dan sistem akan mengirimkan tautan untuk mengatur ulang kata sandimu.</p>
 

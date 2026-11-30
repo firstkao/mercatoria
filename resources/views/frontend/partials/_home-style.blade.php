@@ -43,7 +43,7 @@
         .hp-game-label h3 { margin: 0; font-size: 13px; line-height: 22px; font-weight: 700; text-transform: uppercase; color: #222; }
 
         /* Merch baru: 7 kolom × 146px */
-        .hp-merch-h { margin: 66px 0 0; text-align: center; font-size: 32px; line-height: 38px; font-weight: 500; text-transform: uppercase; color: #26222f; }
+        .hp-merch-h { margin: 66px 0 0; text-align: center; font-size: 32px; line-height: 38px; font-weight: 700; color: #26222f; }
         .hp-merch { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: 20px; row-gap: 50px; margin-top: 23px; padding-bottom: 58px; }
         .hp-card { display: block; }
         .hp-card-img { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: #fff; }

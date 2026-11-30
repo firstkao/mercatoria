@@ -46,7 +46,7 @@
     .ac-stats.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .ac-stat { padding: 18px 20px 20px; border: 1px solid #ddd; }
     .ac-stat-l { margin: 0; font-size: 13px; line-height: 18px; color: #555; }
-    .ac-stat-v { margin: 6px 0 0; font-family: 'Roboto Mono', ui-monospace, monospace; font-size: 22px; line-height: 30px; font-weight: 500; color: #26222f; }
+    .ac-stat-v { margin: 6px 0 0; font-size: 22px; line-height: 30px; font-weight: 600; color: #26222f; font-variant-numeric: tabular-nums; }
     .ac-stat-v.is-xl { font-size: 40px; line-height: 48px; }
     .ac-stat-v.is-sm { font-size: 17px; line-height: 26px; }
     .ac-stat-d { margin: 6px 0 0; font-size: 13px; line-height: 19px; color: #555; }
