@@ -138,7 +138,7 @@
                     <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                         <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Data Produk</h2>
                         <div>
-                            <label for="input-type" style="display:block; font-size:12px; font-weight:600; color:#757575; margin-bottom:4px; text-transform:uppercase;">Tipe Produk <span style="color:#9E2B25;">*</span></label>
+                            <label for="input-type" style="display:block; font-size:12px; font-weight:600; color:#757575; margin-bottom:4px;">Tipe Produk <span style="color:#9E2B25;">*</span></label>
                             <select name="type" id="input-type" style="border:1px solid #ddd; border-radius:8px; padding:6px 12px; font-size:14px;">
                                 <option value="single" @selected($currentType === 'single')>Produk Simple</option>
                                 <option value="variable" @selected($currentType === 'variable')>Produk Variable</option>
@@ -330,7 +330,7 @@
                         <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Terbitkan</h2>
                     </div>
                     <div style="padding:16px 20px;">
-                        <label for="input-status" style="display:block; font-size:12px; font-weight:600; color:#757575; margin-bottom:6px; text-transform:uppercase;">Status</label>
+                        <label for="input-status" style="display:block; font-size:12px; font-weight:600; color:#757575; margin-bottom:6px;">Status</label>
                         <select name="status" id="input-status" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box; background:#fff;">
                             <option value="draft" @selected($currentStatus === 'draft')>Draf</option>
                             <option value="published" @selected($currentStatus === 'published')>Terbit</option>

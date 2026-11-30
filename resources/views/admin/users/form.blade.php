@@ -31,7 +31,7 @@
     </div>
 
     {{-- Form --}}
-    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <div style="background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
             <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">
                 {{ $user->exists ? 'Edit Data User' : 'Data User Baru' }}
