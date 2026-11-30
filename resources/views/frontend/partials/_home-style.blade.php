@@ -34,8 +34,8 @@
         .hp-sub { margin: 23px 0 0; text-align: center; font-size: 15px; line-height: 22px; font-weight: 700; color: #597480; }
 
         /* Grid game: 6 kolom × 173px */
-        .hp-games { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 20px; row-gap: 44.7px; margin-top: 27px; }
-        .hp-game { display: block; background: #fff; padding-bottom: 15px; }
+        .hp-games { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 20px; row-gap: 20px; margin-top: 27px; }
+        .hp-game { display: block; }
         .hp-game-img { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: linear-gradient(160deg, #e4e8ef 0%, #cfd5df 100%); }
         .hp-game-img > img { width: 100%; height: 100%; object-fit: cover; }
         .hp-game-ph { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; padding-bottom: 36px; font-size: 64px; line-height: 1; font-weight: 700; color: #6F7885; user-select: none; }

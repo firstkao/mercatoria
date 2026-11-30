@@ -191,7 +191,7 @@
                                         </div>
                                     @else
                                         <div data-up data-label-change="Ganti QR" style="display:inline-block;">
-                                            <label data-up-frame title="Klik atau seret gambar ke sini untuk ganti QR"
+                                            <label for="pm-qr-{{ $method->id }}" data-up-frame title="Klik atau seret gambar ke sini untuk ganti QR"
                                                    style="width:44px; height:44px; border:1px dashed #ddd; border-radius:8px; background:#F9FAFB; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer;">
                                                 @if ($method->qr_image_path)
                                                     <img src="{{ \Illuminate\Support\Facades\Storage::url($method->qr_image_path) }}" alt="QR" style="width:100%; height:100%; object-fit:cover;">
@@ -199,7 +199,7 @@
                                                     <i class="bi bi-qr-code" style="color:#757575; font-size:18px;"></i>
                                                 @endif
                                             </label>
-                                            <input type="file" data-field="qr_image_path" accept=".jpg,.jpeg,.png,.webp" style="display:none;" class="pm-row-qr-input" data-up-input>
+                                            <input type="file" id="pm-qr-{{ $method->id }}" data-field="qr_image_path" accept=".jpg,.jpeg,.png,.webp" style="display:none;" class="pm-row-qr-input" data-up-input>
                                             <p data-up-err hidden style="margin:4px 0 0; max-width:44px; font-size:11px; color:#9E2B25;"></p>
                                         </div>
                                     @endif
@@ -355,10 +355,11 @@
                 '<input type="text" data-field="account_name" data-orig="" placeholder="Nama Pemilik" style="width:100%; border:1px solid #ddd; border-radius:4px; padding:4px 8px; font-size:12px;">' +
                 '</div>';
         } else {
+            var cid = (row.querySelector('.pm-checkbox') || { getAttribute: function () { return ''; } }).getAttribute('data-id');
             detailCell.innerHTML = '<div data-up data-label-change="Ganti QR" style="display:inline-block;">' +
-                '<label data-up-frame title="Klik atau seret gambar ke sini untuk ganti QR" style="width:44px; height:44px; border:1px dashed #ddd; border-radius:8px; background:#F9FAFB; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer;">' +
+                '<label for="pm-qr-' + cid + '" data-up-frame title="Klik atau seret gambar ke sini untuk ganti QR" style="width:44px; height:44px; border:1px dashed #ddd; border-radius:8px; background:#F9FAFB; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer;">' +
                 '<i class="bi bi-qr-code" style="color:#757575; font-size:18px;"></i></label>' +
-                '<input type="file" data-field="qr_image_path" accept=".jpg,.jpeg,.png,.webp" style="display:none;" class="pm-row-qr-input" data-up-input>' +
+                '<input type="file" id="pm-qr-' + cid + '" data-field="qr_image_path" accept=".jpg,.jpeg,.png,.webp" style="display:none;" class="pm-row-qr-input" data-up-input>' +
                 '<p data-up-err hidden style="margin:4px 0 0; max-width:44px; font-size:11px; color:#9E2B25;"></p>' +
                 '</div>';
             var newBox = detailCell.querySelector('[data-up]');

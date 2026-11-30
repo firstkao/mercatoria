@@ -212,7 +212,7 @@
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <div data-up style="display:inline-block;">
-                                        <label data-up-frame title="Klik atau seret gambar ke sini untuk ganti logo"
+                                        <label for="game-logo-{{ $game->id }}" data-up-frame title="Klik atau seret gambar ke sini untuk ganti logo"
                                                style="width:44px; height:44px; border:1px dashed #ddd; border-radius:8px; background:#F9FAFB; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer;">
                                             @if ($game->logo_path)
                                                 <img src="{{ \Illuminate\Support\Facades\Storage::url($game->logo_path) }}" alt="" style="width:100%; height:100%; object-fit:cover;">
@@ -220,7 +220,8 @@
                                                 <i class="bi bi-image" style="color:#757575; font-size:14px;"></i>
                                             @endif
                                         </label>
-                                        <input type="file" data-field="logo" accept=".jpg,.jpeg,.png,.webp" class="game-row-file-input" data-up-input hidden>
+                                        <input type="file" id="game-logo-{{ $game->id }}" data-field="logo" accept=".jpg,.jpeg,.png,.webp" class="game-row-file-input" data-up-input hidden>
+                                        <p data-up-err hidden style="margin:4px 0 0; max-width:44px; font-size:11px; color:#9E2B25;"></p>
                                     </div>
                                 </td>
                                 <td style="padding:12px 16px; text-align:center;">
@@ -318,7 +319,7 @@
 
         function choose(file) {
             if (errEl) errEl.hidden = true;
-            if (!file) { reset(); if (onChange) onChange(null, null); return; }
+            if (!file) { reset(); if (onChange) onChange(null, reset); return; }
             if (OK_TYPES.indexOf(file.type) === -1) { reset(); showError('Format harus JPG, PNG, atau WebP.'); if (onChange) onChange(null, null); return; }
             if (file.size > MAX_BYTES) { reset(); showError('Ukuran file ' + fmtSize(file.size) + ' melebihi batas 5 MB.'); if (onChange) onChange(null, null); return; }
             if (objUrl) URL.revokeObjectURL(objUrl);
