@@ -138,13 +138,20 @@
             </div>
         </div>
 
-        {{-- ── Kolom kanan: daftar tipe email ── --}}
+        {{-- ── Kolom kanan: daftar tipe email (bergrup ala WooCommerce) ── --}}
         <div style="background:#fff; border:1px solid #F0F0F0; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
             <div style="padding:14px 16px; border-bottom:1px solid #F0F0F0;">
                 <h2 style="margin:0; font-size:14px; font-weight:600; color:#26222f;">Tipe Email</h2>
             </div>
-            <ul style="list-style:none; margin:0; padding:0;">
+            @php $lastGroup = null; @endphp
+            <ul style="list-style:none; margin:0; padding:0; max-height:calc(100vh - 140px); overflow-y:auto;">
                 @foreach ($items as $code => $item)
+                    @if ($item['group'] !== $lastGroup)
+                        @php $lastGroup = $item['group']; @endphp
+                        <li style="background:#F9FAFB; padding:8px 16px 4px; position:sticky; top:0;">
+                            <p style="margin:0; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#757575;">{{ $item['group'] }}</p>
+                        </li>
+                    @endif
                     @php
                         $t = $item['template'];
                         $status = $t
@@ -153,7 +160,7 @@
                     @endphp
                     <li style="border-bottom:1px solid #F9FAFB; {{ $code === $selected ? 'box-shadow:inset 3px 0 0 #26222f;' : '' }}">
                         <a href="{{ route('office.email-templates.index', ['code' => $code]) }}"
-                           style="display:block; padding:12px 16px {{ $loop->last ? '16px' : '12px' }}; text-decoration:none; {{ $code === $selected ? 'background:#F9FAFB;' : '' }}">
+                           style="display:block; padding:12px 16px; text-decoration:none; {{ $code === $selected ? 'background:#F9FAFB;' : '' }}">
                             <span style="display:block; font-size:13px; font-weight:600; color:{{ $code === $selected ? '#26222f' : '#555' }};">
                                 {{ $item['label'] }}
                             </span>
@@ -162,6 +169,9 @@
                             </span>
                             <span style="display:inline-block; margin-top:6px; font-size:11px; font-weight:600; background:{{ $status[1] }}; color:{{ $status[2] }}; border-radius:9999px; padding:2px 8px;">
                                 {{ $status[0] }}
+                                @if ($t && $t->is_active)
+                                    {{-- kustom aktif --}}
+                                @endif
                             </span>
                         </a>
                     </li>
