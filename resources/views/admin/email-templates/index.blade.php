@@ -15,13 +15,20 @@
 @endphp
 
 @section('content')
+<style>
+    /* Layout 2 kolom hanya di layar lega; di HP editor dulu, daftar tipe menyusul tanpa scroll internal. */
+    @media (max-width: 960px) {
+        .et-grid { grid-template-columns: minmax(0, 1fr) !important; }
+        .et-list { max-height: none !important; overflow: visible !important; }
+    }
+</style>
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
 
     {{-- Header --}}
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:20px;">
         <div>
             <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Template Email</h1>
-            <p style="margin:4px 0 0; font-size:14px; color:#757575;">Pengaturan ala WooCommerce: pilih tipe email di kiri, sunting di kanan, lihat pratinjau email utuh di bawah.</p>
+            <p style="margin:4px 0 0; font-size:14px; color:#757575;">Pilih tipe email di daftar, sunting subjek &amp; isinya, lalu cek pratinjau email utuh di bawah.</p>
         </div>
     </div>
 
@@ -31,7 +38,7 @@
         </div>
     @endif
 
-    <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,400px); gap:24px; align-items:start;">
+    <div class="et-grid" style="display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,400px); gap:24px; align-items:start;">
 
         {{-- ── Kolom kiri: editor ── --}}
         <div>
@@ -97,12 +104,11 @@
                                 {{ $template ? 'Simpan Perubahan' : 'Aktifkan Kustomisasi' }}
                             </button>
                             @if ($template)
-                                <form method="POST" action="{{ route('office.email-templates.test-send', $template) }}" style="display:inline;">
-                                    @csrf
-                                    <button type="submit" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">
-                                        <i class="bi bi-send"></i> Kirim Test ke Emailku
-                                    </button>
-                                </form>
+                                {{-- form attr (bukan nested form): form di dalam form diabaikan browser,
+                                     tombolnya malah ikut submit form utama. --}}
+                                <button type="submit" form="test-send-form" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">
+                                    <i class="bi bi-send"></i> Kirim Uji ke Email Kamu
+                                </button>
                             @endif
                         </div>
                         @if ($template)
@@ -114,6 +120,9 @@
                     </div>
                 </form>
                 @if ($template)
+                    <form id="test-send-form" method="POST" action="{{ route('office.email-templates.test-send', $template) }}" style="display:none;">
+                        @csrf
+                    </form>
                     <form id="delete-template-{{ $template->id }}" method="POST" action="{{ route('office.email-templates.destroy', $template) }}" style="display:none;">
                         @csrf @method('DELETE')
                     </form>
@@ -123,13 +132,13 @@
             {{-- ── Preview email utuh ── --}}
             <div style="background:#fff; border:1px solid #F0F0F0; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05); margin-top:24px;">
                 <div style="padding:12px 20px; border-bottom:1px solid #F0F0F0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <h2 style="margin:0; font-size:14px; font-weight:600; color:#26222f;">Pratinjau — seperti yang diterima customer</h2>
+                    <h2 style="margin:0; font-size:14px; font-weight:600; color:#26222f;">Pratinjau — seperti yang diterima pelanggan</h2>
                     <button type="button" id="et-preview-refresh"
                             style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:5px 12px; font-size:12px; font-weight:500; cursor:pointer;">
                         <i class="bi bi-arrow-clockwise"></i> Perbarui
                     </button>
                 </div>
-                <div style="background:#F2EFE8; padding:16px;">
+                <div style="background:#F8F9FA; padding:16px;">
                     <iframe id="et-preview" title="Pratinjau email" style="width:100%; height:560px; border:none; background:transparent; display:block;"></iframe>
                 </div>
                 <p style="margin:0; padding:10px 20px; border-top:1px solid #F0F0F0; font-size:12px; color:#757575;">
@@ -144,7 +153,7 @@
                 <h2 style="margin:0; font-size:14px; font-weight:600; color:#26222f;">Tipe Email</h2>
             </div>
             @php $lastGroup = null; @endphp
-            <ul style="list-style:none; margin:0; padding:0; max-height:calc(100vh - 140px); overflow-y:auto;">
+            <ul class="et-list" style="list-style:none; margin:0; padding:0; max-height:calc(100vh - 140px); overflow-y:auto;">
                 @foreach ($items as $code => $item)
                     @if ($item['group'] !== $lastGroup)
                         @php $lastGroup = $item['group']; @endphp
@@ -158,9 +167,10 @@
                             ? ($t->is_active ? ['Kustom aktif', '#E8F5E9', '#167A3D'] : ['Nonaktif — default', '#F9FAFB', '#757575'])
                             : ['Pakai default', '#F9FAFB', '#757575'];
                     @endphp
-                    <li style="border-bottom:1px solid #F9FAFB; {{ $code === $selected ? 'box-shadow:inset 3px 0 0 #26222f;' : '' }}">
+                    <li style="border-bottom:1px solid #F9FAFB; {{ $code === $selected ? 'border:1px solid #26222f;' : '' }}">
                         <a href="{{ route('office.email-templates.index', ['code' => $code]) }}"
-                           style="display:block; padding:12px 16px; text-decoration:none; {{ $code === $selected ? 'background:#F9FAFB;' : '' }}">
+                           style="display:block; padding:12px 16px; text-decoration:none; {{ $code === $selected ? 'background:#F9FAFB;' : '' }}"
+                           {{ $code === $selected ? '' : 'onmouseover="this.style.background=\'#F9FAFB\'" onmouseout="this.style.background=\'transparent\'"' }}>
                             <span style="display:block; font-size:13px; font-weight:600; color:{{ $code === $selected ? '#26222f' : '#555' }};">
                                 {{ $item['label'] }}
                             </span>
@@ -169,9 +179,6 @@
                             </span>
                             <span style="display:inline-block; margin-top:6px; font-size:11px; font-weight:600; background:{{ $status[1] }}; color:{{ $status[2] }}; border-radius:9999px; padding:2px 8px;">
                                 {{ $status[0] }}
-                                @if ($t && $t->is_active)
-                                    {{-- kustom aktif --}}
-                                @endif
                             </span>
                         </a>
                     </li>

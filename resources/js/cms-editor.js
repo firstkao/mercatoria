@@ -1,252 +1,238 @@
-﻿import grapesjs from 'grapesjs';
-import presetWebpage from 'grapesjs-preset-webpage';
-import 'grapesjs/dist/css/grapes.min.css';
+/**
+ * Editor Halaman Preorder — galeri foto sederhana, pengganti GrapesJS.
+ * Struktur konten (JSON v2, disimpan di kolom `content`):
+ *   { v: 2, title: string, banner: string|null, rows: [{ cols: 1..5, images: (string|null)[] }] }
+ * Path gambar selalu relatif 'preorder/<file>' (disk local = storage privat).
+ */
+(function () {
+    const root = document.getElementById('preorder-editor');
+    if (!root) return;
 
-const container = document.getElementById('gjs');
-
-if (container) {
-    const form = document.getElementById('preorder-form');
+    const uploadUrl = root.dataset.uploadUrl;
+    const csrf = root.dataset.csrf;
     const contentField = document.getElementById('content-field');
-    const previewDialog = document.getElementById('preview-dialog');
-    const previewBody = document.getElementById('preview-body');
-    const uploadUrl = container.dataset.uploadUrl || '';
-    const csrf = container.dataset.csrf || '';
-    const template = document.createElement('template');
-    template.innerHTML = contentField.value;
+    const rowsHost = document.getElementById('pe-rows');
 
-    const savedStyles = template.content.querySelector('style[data-cms-editor-style]');
-    const initialStyles = savedStyles?.textContent ?? '';
-    savedStyles?.remove();
+    let state = { v: 2, title: '', banner: null, rows: [] };
 
-    // Placeholder 1:1 untuk sel galeri (data-URI, tidak butuh jaringan).
-    const placeholder = (label) => 'data:image/svg+xml;utf8,'
-        + encodeURIComponent(
-            `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="100%" height="100%" fill="#E5E7EB"/>`
-            + `<text x="50%" y="50%" font-family="sans-serif" font-size="26" fill="#9CA3AF" text-anchor="middle" dominant-baseline="middle">${label}</text></svg>`
-        );
-
-    const galleryHtml = (count) => {
-        const cells = Array.from({ length: count }, (_, i) =>
-            `<img src="${placeholder('Foto ' + (i + 1))}" alt="Foto hadiah ${i + 1}">`
-        ).join('');
-
-        return `<div class="preorder-gallery preorder-gallery--${count}">${cells}</div>`;
-    };
-
-    // Blok final sesuai permintaan Klien: banner, teks, dan baris 3/4/5 foto.
-    const blocks = [
-        {
-            id: 'banner-hero',
-            label: 'Banner Atas',
-            category: 'Layout',
-            content: '<section class="preorder-hero">'
-                + `<img class="preorder-hero__bg" src="${placeholder('Banner')}" alt="Banner pre-order">`
-                + '<div class="preorder-hero__overlay">'
-                + '<h2 class="preorder-hero__title">Judul Pre-Order</h2>'
-                + '<p class="preorder-hero__sub">Tulis subjudul atau info singkat pre-order di sini.</p>'
-                + '</div></section>',
-        },
-        {
-            id: 'text',
-            label: 'Teks',
-            category: 'Layout',
-            content: '<div class="preorder-text"><p>Tulis paragraf keterangan produk di sini.</p></div>',
-        },
-        { id: 'gallery-5', label: 'Baris 5 Foto', category: 'Galeri', content: galleryHtml(5) },
-        { id: 'gallery-4', label: 'Baris 4 Foto', category: 'Galeri', content: galleryHtml(4) },
-        { id: 'gallery-3', label: 'Baris 3 Foto', category: 'Galeri', content: galleryHtml(3) },
-    ];
-
-    const defaultStyles = `
-        .preorder-hero {
-            position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
-            min-height: 380px; padding: 56px 24px; text-align: center; color: #fff; background-color: #111827;
-        }
-        .preorder-hero__bg {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            object-fit: cover; display: block;
-        }
-        .preorder-hero__overlay {
-            position: relative; z-index: 1; display: flex; flex-direction: column;
-            align-items: center; justify-content: center; gap: .75rem; max-width: 820px;
-        }
-        .preorder-hero__title { margin: 0; font-size: 2.25rem; line-height: 1.2; }
-        .preorder-hero__sub { margin: 0; font-size: 1.05rem; opacity: .92; }
-
-        .preorder-text { max-width: 820px; margin: 0 auto; padding: 8px 0; }
-        .preorder-text p { margin: 0 0 .75rem; }
-
-        .preorder-gallery { display: grid; gap: 1rem; }
-        .preorder-gallery--3 { grid-template-columns: repeat(3, 1fr); }
-        .preorder-gallery--4 { grid-template-columns: repeat(4, 1fr); }
-        .preorder-gallery--5 { grid-template-columns: repeat(5, 1fr); }
-        .preorder-gallery img { width: 100%; height: auto; border-radius: 12px; display: block; }
-
-        @media (max-width: 900px) {
-            .preorder-gallery--5 { grid-template-columns: repeat(3, 1fr); }
-            .preorder-gallery--4 { grid-template-columns: repeat(2, 1fr); }
-        }
-        @media (max-width: 640px) {
-            .preorder-gallery--3, .preorder-gallery--4, .preorder-gallery--5 { grid-template-columns: repeat(2, 1fr); }
-        }
-    `;
-
-    // Layout 3 kolom ala Elementor: panel bawaan dimatikan, blok kiri, style kanan.
-    const editor = grapesjs.init({
-        container,
-        height: '100%',
-        storageManager: false,
-        noticeOnUnload: false,
-        panels: { defaults: [] },
-        plugins: [presetWebpage],
-        pluginsOpts: {
-            [presetWebpage]: { blocks: [] },
-        },
-        deviceManager: {
-            devices: [
-                { id: 'desktop', name: 'Desktop', width: '' },
-                { id: 'tablet', name: 'Tablet', width: '768px', widthMedia: '992px' },
-                { id: 'mobile', name: 'Mobile', width: '375px', widthMedia: '480px' },
-            ],
-        },
-        canvas: {
-            frameBorder: 0,
-        },
-        assetManager: {
-            uploadName: 'files[]',
-            multiUpload: true,
-            autoAdd: true,
-            // Upload langsung ke storage privat lewat endpoint admin (bukan CDN).
-            uploadFile: async (e) => {
-                const files = e.dataTransfer ? e.dataTransfer.files : e.target.files;
-
-                if (!files || !files.length || !uploadUrl) {
-                    return;
-                }
-
-                const body = new FormData();
-                Array.from(files).forEach((file) => body.append('files[]', file));
-
-                try {
-                    const response = await fetch(uploadUrl, {
-                        method: 'POST',
-                        body,
-                        headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json' },
-                    });
-
-                    const json = await response.json();
-                    (json.data || []).forEach((asset) => editor.AssetManager.add(asset));
-                } catch (error) {
-                    console.error('Upload gambar gagal', error);
-                }
-            },
-        },
-        blockManager: {
-            appendTo: '#gjs-blocks',
-            blocks,
-        },
-        styleManager: {
-            appendTo: '#gjs-styles',
-            sectors: [
-                {
-                    name: 'Ukuran',
-                    open: true,
-                    buildProps: ['width', 'min-height', 'padding', 'margin'],
-                },
-                {
-                    name: 'Tipografi',
-                    open: false,
-                    buildProps: ['font-size', 'font-weight', 'line-height', 'letter-spacing', 'color', 'text-align'],
-                },
-                {
-                    name: 'Dekorasi',
-                    open: false,
-                    buildProps: ['background-color', 'background', 'border-radius', 'opacity'],
-                },
-            ],
-        },
-        traitManager: {
-            // Trait Manager tidak dipakai di UI (hanya properti style).
-            appendTo: null,
-        },
-    });
-
-    editor.setComponents(template.innerHTML);
-    editor.setStyle(initialStyles || defaultStyles);
-
-    // ── Top bar custom (menggantikan panel bawaan GrapesJS) ──
-    const deviceButtons = () => Array.from(document.querySelectorAll('[data-device]'));
-    let currentDevice = 'desktop';
-
-    const syncDeviceButtons = () => {
-        const active = currentDevice;
-
-        deviceButtons().forEach((btn) => {
-            const on = btn.dataset.device === active;
-            btn.classList.toggle('is-on', on);
-            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-    };
-
-    const syncUndoButtons = () => {
-        const undo = document.querySelector('[data-action="undo"]');
-        const redo = document.querySelector('[data-action="redo"]');
-
-        if (undo) undo.disabled = !editor.UndoManager.hasUndo();
-        if (redo) redo.disabled = !editor.UndoManager.hasRedo();
-    };
-
-    window.openPreorderAssets = () => editor.runCommand('open-assets');
-
-    document.querySelectorAll('[data-action]').forEach((btn) => {
-        btn.addEventListener('click', (event) => {
-            event.preventDefault();
-
-            switch (btn.dataset.action) {
-                case 'undo':
-                    editor.UndoManager.undo();
-                    break;
-                case 'redo':
-                    editor.UndoManager.redo();
-                    break;
-                case 'preview':
-                    window.previewContent();
-                    break;
-                case 'media':
-                    window.openPreorderAssets();
-                    break;
-                case 'save':
-                    form.requestSubmit();
-                    break;
+    function initialState() {
+        try {
+            const seed = JSON.parse(contentField.value || 'null');
+            if (seed && seed.v === 2 && Array.isArray(seed.rows)) {
+                state = {
+                    v: 2,
+                    title: String(seed.title || ''),
+                    banner: seed.banner || null,
+                    rows: seed.rows.slice(0, 80).map((r) => ({
+                        cols: Math.min(5, Math.max(1, parseInt(r.cols, 10) || 3)),
+                        images: (r.images || []).slice(0, 5).map((p) => (p || null)),
+                    })),
+                };
             }
+        } catch (e) { /* konten legacy HTML — mulai dari kosong */ }
+        if (!state.rows.length) state.rows.push(newRow(3));
+    }
 
-            syncUndoButtons();
+    function newRow(cols) {
+        const n = Math.min(5, Math.max(1, cols || 3));
+        return { cols: n, images: Array.from({ length: n }, () => null) };
+    }
+
+    function syncField() {
+        contentField.value = JSON.stringify(state);
+    }
+
+    function imageSrc(path) {
+        return path ? root.dataset.storagePrefix + path : null;
+    }
+
+    function el(tag, attrs, children) {
+        const node = document.createElement(tag);
+        Object.entries(attrs || {}).forEach(([k, v]) => {
+            if (k === 'class') node.className = v;
+            else if (k === 'text') node.textContent = v;
+            else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+            else node.setAttribute(k, v);
         });
-    });
+        (children || []).forEach((c) => c && node.appendChild(c));
+        return node;
+    }
 
-    deviceButtons().forEach((btn) => {
-        btn.addEventListener('click', () => {
-            currentDevice = btn.dataset.device;
-            editor.setDevice(currentDevice);
-            syncDeviceButtons();
+    function uploadOne(file, cb) {
+        const body = new FormData();
+        body.append('files[]', file);
+        fetch(uploadUrl, {
+            method: 'POST',
+            body,
+            headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json' },
+        }).then((r) => r.json()).then((json) => {
+            const asset = (json.data || [])[0];
+            if (!asset || !asset.name) throw new Error('upload gagal');
+            cb('preorder/' + asset.name);
+        }).catch(() => alert('Upload gagal. Coba lagi.'));
+    }
+
+    // ── Banner ──
+    function renderBanner() {
+        const host = document.getElementById('pe-banner');
+        host.innerHTML = '';
+        const frame = el('div', { class: 'pe-frame pe-banner-frame' + (state.banner ? ' has-img' : '') });
+        if (state.banner) {
+            frame.appendChild(el('img', { src: imageSrc(state.banner), alt: '' }));
+        } else {
+            frame.appendChild(el('span', { text: 'Banner besar (lebar penuh)' }));
+        }
+        const input = el('input', { type: 'file', accept: '.jpg,.jpeg,.png,.webp', hidden: '' });
+        input.addEventListener('change', () => {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            input.disabled = true;
+            uploadOne(file, (path) => {
+                state.banner = path;
+                input.disabled = false;
+                render();
+            });
         });
+        const pick = el('button', { type: 'button', class: 'pe-btn pe-btn-dark', text: state.banner ? 'Ganti Banner' : 'Pilih Banner' });
+        pick.addEventListener('click', () => input.click());
+        host.appendChild(frame);
+        const actions = el('div', { class: 'pe-row-actions' });
+        actions.appendChild(pick);
+        if (state.banner) {
+            const clear = el('button', { type: 'button', class: 'pe-btn pe-btn-danger', text: 'Hapus Banner' });
+            clear.addEventListener('click', () => { state.banner = null; render(); });
+            actions.appendChild(clear);
+        }
+        host.appendChild(actions);
+        host.appendChild(input);
+    }
+
+    // ── Baris ──
+    function moveRow(from, to) {
+        if (to < 0 || to >= state.rows.length) return;
+        const [row] = state.rows.splice(from, 1);
+        state.rows.splice(to, 0, row);
+        render();
+    }
+
+    function moveImage(row, from, to) {
+        if (to < 0 || to >= row.images.length) return;
+        const [img] = row.images.splice(from, 1);
+        row.images.splice(to, 0, img);
+        render();
+    }
+
+    function renderRow(row, index) {
+        const card = el('div', { class: 'pe-row-card' });
+
+        // Bar atas: label + jumlah kolom + kontrol urutan/hapus
+        const bar = el('div', { class: 'pe-row-bar' });
+        const label = el('span', { class: 'pe-row-label', text: 'Baris ' + (index + 1) });
+        bar.appendChild(label);
+
+        const colsWrap = el('div', { class: 'pe-cols' });
+        for (let n = 1; n <= 5; n++) {
+            const b = el('button', {
+                type: 'button',
+                class: 'pe-col-btn' + (row.cols === n ? ' is-on' : ''),
+                text: String(n),
+                title: n + ' foto sebaris',
+                onclick: () => {
+                    row.cols = n;
+                    while (row.images.length < n) row.images.push(null);
+                    row.images = row.images.slice(0, n);
+                    render();
+                },
+            });
+            colsWrap.appendChild(b);
+        }
+        bar.appendChild(colsWrap);
+
+        const nav = el('div', { class: 'pe-row-actions' });
+        if (index > 0) {
+            nav.appendChild(el('button', { type: 'button', class: 'pe-btn', text: '↑', title: 'Naikkan baris', onclick: () => moveRow(index, index - 1) }));
+        }
+        if (index < state.rows.length - 1) {
+            nav.appendChild(el('button', { type: 'button', class: 'pe-btn', text: '↓', title: 'Turunkan baris', onclick: () => moveRow(index, index + 1) }));
+        }
+        nav.appendChild(el('button', {
+            type: 'button', class: 'pe-btn pe-btn-danger', text: 'Hapus Baris',
+            onclick: () => {
+                state.rows.splice(index, 1);
+                if (!state.rows.length) state.rows.push(newRow(3));
+                render();
+            },
+        }));
+        bar.appendChild(nav);
+        card.appendChild(bar);
+
+        // Grid slot foto — tampilan sama dengan hasil akhir
+        const grid = el('div', { class: 'pe-grid', style: 'grid-template-columns:repeat(' + row.cols + ',1fr)' });
+        row.images.forEach((path, slot) => {
+            const cell = el('div', { class: 'pe-cell' });
+            const frame = el('div', { class: 'pe-frame' + (path ? ' has-img' : '') });
+            if (path) frame.appendChild(el('img', { src: imageSrc(path), alt: '' }));
+            else frame.appendChild(el('span', { text: '+ Foto' }));
+            cell.appendChild(frame);
+
+            const fileInput = el('input', { type: 'file', accept: '.jpg,.jpeg,.png,.webp', hidden: '' });
+            fileInput.addEventListener('change', () => {
+                const file = fileInput.files && fileInput.files[0];
+                if (!file) return;
+                fileInput.disabled = true;
+                uploadOne(file, (p) => {
+                    row.images[slot] = p;
+                    fileInput.disabled = false;
+                    render();
+                });
+            });
+
+            const pick = el('button', {
+                type: 'button', class: 'pe-btn pe-btn-small', text: path ? 'Ganti' : 'Pilih',
+                onclick: () => fileInput.click(),
+            });
+            cell.appendChild(pick);
+            cell.appendChild(fileInput);
+
+            const cellActions = el('div', { class: 'pe-slot-actions' });
+            if (slot > 0) {
+                cellActions.appendChild(el('button', { type: 'button', class: 'pe-btn pe-btn-tiny', text: '←', title: 'Geser kiri', onclick: () => moveImage(row, slot, slot - 1) }));
+            }
+            if (slot < row.images.length - 1) {
+                cellActions.appendChild(el('button', { type: 'button', class: 'pe-btn pe-btn-tiny', text: '→', title: 'Geser kanan', onclick: () => moveImage(row, slot, slot + 1) }));
+            }
+            if (path) {
+                cellActions.appendChild(el('button', {
+                    type: 'button', class: 'pe-btn pe-btn-tiny pe-btn-danger', text: '×', title: 'Kosongkan slot',
+                    onclick: () => { row.images[slot] = null; render(); },
+                }));
+            }
+            if (cellActions.childNodes.length) cell.appendChild(cellActions);
+
+            grid.appendChild(cell);
+        });
+        card.appendChild(grid);
+
+        return card;
+    }
+
+    function render() {
+        const titleInput = document.getElementById('pe-title');
+        state.title = titleInput ? titleInput.value : state.title;
+        rowsHost.innerHTML = '';
+        state.rows.forEach((row, i) => rowsHost.appendChild(renderRow(row, i)));
+        renderBanner();
+        syncField();
+    }
+
+    document.getElementById('pe-add-row').addEventListener('click', () => {
+        state.rows.push(newRow(3));
+        render();
+        rowsHost.scrollIntoView({ behavior: 'smooth', block: 'end' });
     });
 
-    editor.on('undo redo update', syncUndoButtons);
-    editor.on('load', () => {
-        syncUndoButtons();
-        syncDeviceButtons();
-    });
+    document.getElementById('pe-title').addEventListener('input', syncField);
 
-    form.addEventListener('submit', () => {
-        contentField.value = `${editor.getHtml()}<style data-cms-editor-style>${editor.getCss()}</style>`;
-    });
-
-    window.previewContent = () => {
-        previewBody.innerHTML = `${editor.getHtml()}<style>${editor.getCss()}</style>`;
-        previewDialog.showModal();
-    };
-
-    syncDeviceButtons();
-    syncUndoButtons();
-}
+    initialState();
+    render();
+})();

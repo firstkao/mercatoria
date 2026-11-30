@@ -24,7 +24,7 @@ class EmailTemplateController extends Controller
     public const KNOWN_TYPES = [
         'order_created' => [
             'label' => 'Pesanan Dibuat',
-            'description' => 'Dikirim ke customer begitu order masuk (FP/DP).',
+            'description' => 'Dikirim ke pelanggan begitu order masuk (FP/DP).',
             'group' => 'Pesanan',
         ],
         'payment_verified' => [
@@ -34,7 +34,7 @@ class EmailTemplateController extends Controller
         ],
         'payment_rejected' => [
             'label' => 'Pembayaran Ditolak',
-            'description' => 'Bukti transfer ditolak admin; customer perlu unggah ulang.',
+            'description' => 'Bukti transfer ditolak admin; pelanggan perlu unggah ulang.',
             'group' => 'Pesanan',
         ],
         'order_status_changed' => [
@@ -44,7 +44,7 @@ class EmailTemplateController extends Controller
         ],
         'order_completed' => [
             'label' => 'Pesanan Selesai',
-            'description' => 'Order tuntas — ucapkan terima kasih ke customer.',
+            'description' => 'Order tuntas — ucapkan terima kasih ke pelanggan.',
             'group' => 'Pesanan',
         ],
         'settlement_reminder' => [
@@ -104,7 +104,7 @@ class EmailTemplateController extends Controller
         ],
         'voucher_received' => [
             'label' => 'Voucher Diterima',
-            'description' => 'Voucher baru masuk ke akun customer.',
+            'description' => 'Voucher baru masuk ke akun pelanggan.',
             'group' => 'Koin & Voucher',
         ],
         'voucher_expiring' => [
@@ -129,7 +129,7 @@ class EmailTemplateController extends Controller
         ],
         'cs_reply' => [
             'label' => 'Balasan CS',
-            'description' => 'Balasan customer service ke customer.',
+            'description' => 'Balasan tim kami ke pelanggan.',
             'group' => 'Layanan Pelanggan',
         ],
         'cs_followup' => [
@@ -144,7 +144,7 @@ class EmailTemplateController extends Controller
         ],
         'user_gift_notification' => [
             'label' => 'Gift dari Admin',
-            'description' => 'Admin mengirim koin/voucher/gift box ke customer.',
+            'description' => 'Admin mengirim koin/voucher/gift box ke pelanggan.',
             'group' => 'Lainnya',
         ],
         'admin_otp' => [
@@ -154,7 +154,7 @@ class EmailTemplateController extends Controller
         ],
         'admin_payment_notification' => [
             'label' => 'Notif Admin: Bukti Bayar',
-            'description' => 'Customer mengunggah bukti transfer — perlu verifikasi.',
+            'description' => 'Pelanggan mengunggah bukti transfer — perlu verifikasi.',
             'group' => 'Khusus Admin',
         ],
     ];
