@@ -24,6 +24,29 @@
            butuh kotak yang tenang; pill khusus untuk elemen aksi. */
         main h1 { letter-spacing: -0.02em; }
 
+        /* ── Buku Besar Kertas: identitas Mercatoria di office ──
+           Latar konten pakai kertas brand (DESIGN.md: paper #F2EFE8) — dunia
+           frontend menetes ke office; kartu putih mengapung di atasnya.
+           Angka uang/statistik diset Roboto Mono (bahasa invoice & no_order). */
+        main div[style*="background:#F8F9FA; min-height"] { background: #F2EFE8 !important; }
+        main div[class*="bg-[#F8F9FA]"] { background: #F2EFE8 !important; }
+        main table { font-variant-numeric: tabular-nums; }
+        main a { text-underline-offset: 2px; }
+
+        /* Permukaan browser ikut didesain: seleksi teks ink di atas kertas,
+           scrollbar tipis warna rule — tanda halaman "dibangun", bukan dirakit. */
+        ::selection { background: #26222F; color: #F2EFE8; }
+        main { scrollbar-width: thin; scrollbar-color: #D8D2C4 transparent; }
+        main ::-webkit-scrollbar { width: 10px; height: 10px; }
+        main ::-webkit-scrollbar-track { background: transparent; }
+        main ::-webkit-scrollbar-thumb {
+            background: #D8D2C4;
+            background-clip: content-box;
+            border: 2px solid transparent;
+            border-radius: 9999px;
+        }
+        main ::-webkit-scrollbar-thumb:hover { background: #26222F; background-clip: content-box; }
+
         /* Tombol jadi pill — meng-override inline border-radius:8px/6px di semua halaman
            (8px = tombol utama, 6px = aksi kecil di baris tabel) */
         main button[style*="border-radius:8px"], main button[style*="border-radius:6px"] { border-radius: 9999px !important; }
@@ -201,7 +224,7 @@
     </style>
     <x-ga4 />
 </head>
-<body class="min-h-screen bg-[#F8F9FA] font-sans text-[#26222f] antialiased">
+<body class="min-h-screen bg-[#F2EFE8] font-sans text-[#26222f] antialiased">
     <div class="flex min-h-screen w-full">
 
         <div id="sidebar-overlay" onclick="toggleSidebar()"></div>
@@ -371,7 +394,7 @@
                             <div class="relative">
                                 <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-[#757575]" style="font-size:0.85rem;"></i>
                                 <input type="text" id="admin-search-input" placeholder="Cari produk, pesanan, pengguna…"
-                                       class="w-44 rounded-lg border border-[#ddd] bg-[#F9FAFB]/70 py-2 pl-9 pr-3 text-sm text-[#26222f] placeholder:text-[#757575] focus:bg-white focus:border-[#26222f] focus:outline-none focus:ring-2 focus:ring-indigo-600/15 sm:w-52 lg:w-64">
+                                       class="w-44 rounded-lg border border-[#ddd] bg-[#F9FAFB]/70 py-2 pl-9 pr-3 text-sm text-[#26222f] placeholder:text-[#757575] focus:bg-white focus:border-[#26222f] focus:outline-none focus:ring-2 focus:ring-[#26222f]/15 sm:w-52 lg:w-64">
                             </div>
                             <div id="admin-search-results" class="absolute left-0 top-full z-30 mt-1.5 hidden w-72 rounded-xl border border-[#ddd] bg-white shadow-lg"></div>
                         </div>

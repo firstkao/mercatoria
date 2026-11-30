@@ -71,7 +71,7 @@
                     <i class="bi {{ $card['icon'] }}"></i>
                 </div>
             </div>
-            <p style="margin:12px 0 0; font-size:24px; font-weight:700; color:#26222f;">{{ $card['value'] }}</p>
+            <p style="margin:12px 0 0; font-size:24px; font-weight:700; color:#26222f; font-family:'Roboto Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums;">{{ $card['value'] }}</p>
         </div>
         @endforeach
     </div>

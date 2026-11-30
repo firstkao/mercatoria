@@ -47,7 +47,7 @@
         gap: 8px;
         padding: 12px 16px;
         border-bottom: 1px solid #F0F0F0;
-        background: #fff;
+        background: #F9FAFB;
     }
     .ord-card-header h2 {
         margin: 0;
@@ -172,7 +172,7 @@
     .ord-totals { width: 100%; border-collapse: collapse; }
     .ord-totals td { padding: 4px 2px; font-size: 13px; color: #555; }
     .ord-totals td.label { text-align: right; padding-right: 12px; color: #555; }
-    .ord-totals td.val { text-align: right; font-weight: 600; color: #26222f; width: 40%; font-variant-numeric: tabular-nums; }
+    .ord-totals td.val { text-align: right; font-weight: 600; color: #26222f; width: 40%; font-family: 'Roboto Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
     .ord-totals tr.grand-total td {
         border-top: 1px solid #ddd;
         padding-top: 8px;

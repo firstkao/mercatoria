@@ -109,12 +109,6 @@
                                            style="border:1px solid #ddd; background:#fff; color:#555; border-radius:6px; padding:4px 10px; font-size:12px; text-decoration:none;">
                                             Edit
                                         </a>
-                                        @if (\Illuminate\Support\Facades\Route::has('office.users.notify'))
-                                            <button type="button" onclick="document.getElementById('notify-{{ $user->id }}').showModal()"
-                                                    style="border:1px solid #ddd; background:#fff; color:#555; border-radius:6px; padding:4px 10px; font-size:12px; cursor:pointer;">
-                                                Notif
-                                            </button>
-                                        @endif
                                         @if (in_array($user->id, $blockedUserIds, true))
                                             <button type="button" onclick="document.getElementById('del-{{ $user->id }}').showModal()"
                                                     style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; border-radius:6px; padding:4px 10px; font-size:12px; cursor:pointer;">
@@ -170,25 +164,6 @@
         </dialog>
     @endif
 
-    @if (\Illuminate\Support\Facades\Route::has('office.users.notify'))
-        <dialog id="notify-{{ $user->id }}" style="margin:auto; width:calc(100% - 2rem); max-width:400px; border:1px solid #ddd; border-radius:16px; padding:0; box-shadow:0 25px 50px rgba(0,0,0,0.15);">
-            <form method="POST" action="{{ route('office.users.notify', $user) }}" style="padding:24px;">
-                @csrf
-                <p style="margin:0; font-size:15px; font-weight:600; color:#26222f;">Kirim Notifikasi</p>
-                <p style="margin:4px 0 0; font-size:13px; color:#757575;">ke {{ $user->name }}</p>
-                <input type="text" name="title" placeholder="Judul notifikasi" required maxlength="255"
-                       style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; margin-top:12px; box-sizing:border-box;">
-                <textarea name="message" rows="3" required maxlength="1000" placeholder="Pesan..."
-                          style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; margin-top:8px; box-sizing:border-box; resize:vertical;"></textarea>
-                <input type="text" name="link" placeholder="Link (opsional)" maxlength="255"
-                       style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; margin-top:8px; box-sizing:border-box;">
-                <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
-                    <button type="button" onclick="document.getElementById('notify-{{ $user->id }}').close()" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">Batal</button>
-                    <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">Kirim</button>
-                </div>
-            </form>
-        </dialog>
-    @endif
 @endforeach
 
 {{-- Modal --}}
