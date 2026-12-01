@@ -3,45 +3,55 @@
 @section('title', 'Voucher')
 
 @section('content')
-<div style="background:#F8F9FA; min-height:calc(100vh - 64px); padding:28px 32px;">
-    @php
-        $stats = [
-            'total' => $vouchers->count(),
-            'active' => $vouchers->where('is_active', true)->count(),
-        ];
-    @endphp
+<div class="w-full min-h-screen bg-[#F8F9FA] p-4 sm:p-6 lg:p-8">
 
-    {{-- PAGE HEADER --}}
-    <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:24px;">
-        <div>
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f; line-height:1.2;">Voucher</h1>
-            <p style="margin:6px 0 0; font-size:14px; color:#757575;">Kode diskon untuk diterbitkan ke pelanggan — masa berlakunya dihitung sejak diterbitkan.</p>
+    {{-- ─── HEADER ─── --}}
+    <div class="mb-6">
+        <h1 class="text-xl font-bold tracking-[-0.02em] text-[#26222f]">Voucher</h1>
+        <p class="mt-0.5 text-[13px] text-[#757575]">Kode diskon untuk diterbitkan ke pelanggan — masa berlakunya dihitung sejak diterbitkan.</p>
+    </div>
+
+    {{-- ─── BARIS 1: STAT KARTU (ala Dashboard) ─── --}}
+    @php
+        $totalVoucher = $vouchers->count();
+        $aktifVoucher = $vouchers->where('is_active', true)->count();
+        $terbitTotal = $vouchers->sum('user_vouchers_count');
+    @endphp
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="rounded-2xl border border-[#F9FAFB] bg-white p-5 shadow-sm">
+            <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#757575]">Total Template</p>
+            <p class="mt-3 font-mono text-2xl font-semibold tracking-tight text-[#26222f]">{{ number_format($totalVoucher) }}</p>
+            <p class="mt-1 text-xs text-[#757575]">{{ $aktifVoucher }} aktif, {{ $totalVoucher - $aktifVoucher }} nonaktif</p>
         </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-            <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #CDE8D4; background:#E8F5E9; padding:4px 12px; font-size:12px; font-weight:600; color:#167A3D;">
-                {{ $stats['active'] }} Aktif
-            </span>
-            <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #ddd; background:#FFFFFF; padding:4px 12px; font-size:12px; font-weight:600; color:#555; box-shadow:0 1px 2px rgba(0,0,0,0.04);">
-                {{ $stats['total'] }} Total
-            </span>
+        <div class="rounded-2xl border border-[#F9FAFB] bg-white p-5 shadow-sm">
+            <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#757575]">Sudah Diterbitkan</p>
+            <p class="mt-3 font-mono text-2xl font-semibold tracking-tight text-[#26222f]">{{ number_format($terbitTotal) }}</p>
+            <p class="mt-1 text-xs text-[#757575]">Jumlah voucher yang diterima pelanggan</p>
+        </div>
+        <div class="rounded-2xl border border-[#F9FAFB] bg-white p-5 shadow-sm">
+            <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#757575]">Bisa Diklaim (Publik)</p>
+            <p class="mt-3 font-mono text-2xl font-semibold tracking-tight text-[#26222f]">{{ number_format($vouchers->where('is_public', true)->count()) }}</p>
+            <p class="mt-1 text-xs text-[#757575]">Template yang bisa diambil sendiri oleh pelanggan</p>
         </div>
     </div>
 
-    {{-- ═══ FORM TAMBAH VOUCHER ═══ --}}
-    <div style="background:#FFFFFF; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,0.04); margin-bottom:24px; overflow:hidden;">
-        <div style="border-bottom:1px solid #F9FAFB; background:#F9FAFB; padding:14px 24px;">
-            <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Buat Voucher Baru</h2>
-        </div>
+    <div class="mt-6 space-y-6">
 
-        <form method="POST" action="{{ route('office.vouchers.store') }}">
-            @csrf
-            <div style="padding:24px;">
+        {{-- ─── KARTU: BUAT VOUCHER BARU ─── --}}
+        <div class="rounded-2xl border border-[#F9FAFB] bg-white p-5 shadow-sm">
+            <div class="mb-4">
+                <h2 class="text-base font-semibold text-[#26222f]">Buat Voucher Baru</h2>
+                <p class="text-xs text-[#757575]">Template voucher belum punya penerima — kelak diterbitkan per pelanggan.</p>
+            </div>
+
+            <form method="POST" action="{{ route('office.vouchers.store') }}">
+                @csrf
                 @if ($errors->any())
-                    <div style="margin-bottom:20px; border-radius:12px; border:1px solid #F3C4C4; background:#FFF5F5; padding:14px 16px;">
-                        <p style="margin:0; display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#9E2B25;">
+                    <div class="mb-4 rounded-xl border border-[#F3C4C4] bg-[#FFF5F5] p-4">
+                        <p class="m-0 flex items-center gap-1.5 text-xs font-bold text-[#9E2B25]">
                             <i class="bi bi-exclamation-circle"></i> Gagal menyimpan:
                         </p>
-                        <ul style="margin:6px 0 0; padding-left:18px; font-size:12px; color:#9E2B25;">
+                        <ul class="mt-1.5 list-disc pl-5 text-xs text-[#9E2B25]">
                             @foreach ($errors->all() as $error)
                                 <li>{{ $error }}</li>
                             @endforeach
@@ -49,235 +59,230 @@
                     </div>
                 @endif
 
-                {{-- Grid Input 3 Kolom Proporsional --}}
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:16px;">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
                     <div>
-                        <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#555;">Kode Voucher <span style="color:#9E2B25;">*</span></label>
+                        <label class="mb-1.5 block text-xs font-medium text-[#555]">Kode Voucher <span class="text-[#9E2B25]">*</span></label>
                         <input type="text" name="code" required value="{{ old('code') }}" placeholder="cth: MERCH10"
-                               style="height:40px; width:100%; border-radius:8px; border:1px solid #ddd; padding:0 12px; font-size:13px; color:#26222f; background:#FFFFFF; box-sizing:border-box;">
+                               class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-[13px] text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
-
                     <div>
-                        <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#555;">Nama Voucher</label>
+                        <label class="mb-1.5 block text-xs font-medium text-[#555]">Nama Voucher</label>
                         <input type="text" name="name" value="{{ old('name') }}" placeholder="cth: Diskon Merch 10rb"
-                               style="height:40px; width:100%; border-radius:8px; border:1px solid #ddd; padding:0 12px; font-size:13px; color:#26222f; background:#FFFFFF; box-sizing:border-box;">
+                               class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-[13px] text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
-
                     <div>
-                        <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#555;">Tipe Diskon</label>
-                        <select name="type" style="height:40px; width:100%; border-radius:8px; border:1px solid #ddd; padding:0 12px; font-size:13px; color:#26222f; background:#FFFFFF; box-sizing:border-box;">
+                        <label class="mb-1.5 block text-xs font-medium text-[#555]">Tipe Diskon</label>
+                        <select name="type" class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-[13px] text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                             <option value="nominal" @selected(old('type', 'nominal') === 'nominal')>Nominal (Rp)</option>
                         </select>
                     </div>
-
                     <div>
-                        <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#555;">Nominal (Rp) <span style="color:#9E2B25;">*</span></label>
+                        <label class="mb-1.5 block text-xs font-medium text-[#555]">Nominal (Rp) <span class="text-[#9E2B25]">*</span></label>
                         <input type="number" step="1" min="0" name="nominal" required value="{{ old('nominal') }}" placeholder="25000"
-                               style="height:40px; width:100%; border-radius:8px; border:1px solid #ddd; padding:0 12px; font-size:13px; color:#26222f; background:#FFFFFF; box-sizing:border-box;">
+                               class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-[13px] text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
-
                     <div>
-                        <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#555;">Min Belanja (Rp)</label>
+                        <label class="mb-1.5 block text-xs font-medium text-[#555]">Min Belanja (Rp)</label>
                         <input type="number" step="1" min="0" name="min_belanja" value="{{ old('min_belanja', 0) }}" placeholder="0"
-                               style="height:40px; width:100%; border-radius:8px; border:1px solid #ddd; padding:0 12px; font-size:13px; color:#26222f; background:#FFFFFF; box-sizing:border-box;">
+                               class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-[13px] text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
-
                     <div>
-                        <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#555;">Masa Berlaku (Hari)</label>
+                        <label class="mb-1.5 block text-xs font-medium text-[#555]">Masa Berlaku (Hari)</label>
                         <input type="number" step="1" min="1" max="3650" name="valid_days" value="{{ old('valid_days') }}" placeholder="Kosong = tanpa batas"
-                               style="height:40px; width:100%; border-radius:8px; border:1px solid #ddd; padding:0 12px; font-size:13px; color:#26222f; background:#FFFFFF; box-sizing:border-box;">
+                               class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-[13px] text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
                 </div>
 
-                {{-- Baris Opsi Checkbox & Tombol Simpan --}}
-                <div style="margin-top:20px; padding-top:16px; border-top:1px solid #F9FAFB; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
-                    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:20px;">
-                        <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:500; color:#555; cursor:pointer;">
-                            <input type="checkbox" name="is_active" value="1" checked style="width:16px; height:16px; accent-color:#26222f; cursor:pointer;">
+                <div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#F9FAFB] pt-4">
+                    <div class="flex flex-wrap items-center gap-5">
+                        <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#555]">
+                            <input type="checkbox" name="is_active" value="1" checked class="h-4 w-4 cursor-pointer accent-[#26222f]">
                             Aktif
                         </label>
-
-                        <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:500; color:#555; cursor:pointer;">
-                            <input type="checkbox" name="is_public" value="1" @checked(old('is_public')) style="width:16px; height:16px; accent-color:#26222f; cursor:pointer;">
+                        <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#555]">
+                            <input type="checkbox" name="is_public" value="1" @checked(old('is_public')) class="h-4 w-4 cursor-pointer accent-[#26222f]">
                             Bisa diklaim pelanggan
                         </label>
-
-                        <span style="display:inline-flex; align-items:center; gap:5px; font-size:12px; color:#757575;">
-                            <i class="bi bi-info-circle"></i>
-                            Masa (hari) dihitung sejak diterbitkan ke pelanggan.
+                        <span class="inline-flex items-center gap-1.5 text-xs text-[#757575]">
+                            <i class="bi bi-info-circle"></i> Masa (hari) dihitung sejak diterbitkan ke pelanggan.
                         </span>
                     </div>
-
                     <button type="submit"
-                            style="display:inline-flex; height:40px; align-items:center; justify-content:center; gap:6px; border-radius:8px; background:#26222f; padding:0 20px; font-size:13px; font-weight:600; color:#FFFFFF; border:none; cursor:pointer; box-shadow:0 1px 2px rgba(38,34,47,0.25);"
-                            onmouseover="this.style.background='#3F3A4A'"
-                            onmouseout="this.style.background='#26222f'">
+                            class="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-[#26222f] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#3F3A4A]">
                         <i class="bi bi-plus-lg"></i> Tambah Voucher
                     </button>
                 </div>
-            </div>
-        </form>
-    </div>
-
-    {{-- ═══ TABEL DAFTAR VOUCHER ═══ --}}
-    <div style="background:#FFFFFF; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,0.04); overflow:hidden;">
-        <div style="border-bottom:1px solid #F9FAFB; background:#F9FAFB; padding:14px 24px;">
-            <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Daftar Voucher</h2>
+            </form>
         </div>
 
-        @if ($vouchers->isEmpty())
-            <div style="padding:56px 24px; text-align:center;">
-                <div style="display:inline-flex; align-items:center; justify-content:center; width:48px; height:48px; border-radius:12px; background:#F9FAFB; color:#757575; margin-bottom:12px;">
-                    <i class="bi bi-ticket-perforated" style="font-size:22px;"></i>
+        {{-- ─── KARTU: DAFTAR VOUCHER ─── --}}
+        <div class="rounded-2xl border border-[#F9FAFB] bg-white p-5 shadow-sm">
+            <div class="mb-4 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-semibold text-[#26222f]">Daftar Voucher</h2>
+                    <p class="text-xs text-[#757575]">Sunting template, terbitkan ke pelanggan tertentu, atau hapus.</p>
                 </div>
-                <p style="margin:0; font-size:14px; font-weight:600; color:#555;">Belum ada voucher</p>
-                <p style="margin:4px 0 0; font-size:13px; color:#757575;">Buat template voucher lewat form di atas.</p>
+                <span class="rounded-full border border-[#ddd] bg-[#F9FAFB] px-3 py-1 font-mono text-xs font-semibold text-[#555]">{{ $totalVoucher }} template</span>
             </div>
-        @else
-            <div style="overflow-x:auto;">
-                <table style="width:100%; border-collapse:collapse; text-align:left; font-size:13px; white-space:nowrap;">
-                    <thead>
-                        <tr style="border-bottom:1px solid #ddd; background:#F9FAFB;">
-                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Kode</th>
-                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Nama</th>
-                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Tipe</th>
-                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Nominal</th>
-                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Min Belanja</th>
-                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Masa</th>
-                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Status</th>
-                            <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Terbit</th>
-                            <th style="padding:12px 20px; text-align:right; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($vouchers as $voucher)
-                            <tr style="border-bottom:1px solid #F9FAFB;" onmouseover="this.style.background='#F9FAFB'" onmouseout="this.style.background='transparent'">
-                                <td style="padding:14px 20px;">
-                                    <div style="font-family:'Roboto Mono',monospace; font-size:13px; font-weight:700; color:#26222f;">{{ $voucher->code }}</div>
-                                    @if ($voucher->is_public)
-                                        <span style="margin-top:4px; display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #F0DCC0; background:#FEF3C7; padding:1px 8px; font-size:10px; font-weight:600; color:#92400E;">Publik</span>
-                                    @endif
-                                </td>
-                                <td style="padding:14px 20px; color:#555;">{{ $voucher->name ?: '—' }}</td>
-                                <td style="padding:14px 20px; color:#757575;">{{ $voucher->type === 'persen' ? 'Persen' : 'Nominal' }}</td>
-                                <td style="padding:14px 20px; font-weight:600; color:#26222f;">{{ format_rp($voucher->nominal) }}</td>
-                                <td style="padding:14px 20px; color:#757575;">{{ $voucher->min_belanja > 0 ? format_rp($voucher->min_belanja) : '—' }}</td>
-                                <td style="padding:14px 20px; color:#757575;">{{ $voucher->valid_days ? $voucher->valid_days.' hari' : '—' }}</td>
-                                <td style="padding:14px 20px;">
-                                    @if ($voucher->is_active)
-                                        <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #CDE8D4; background:#E8F5E9; padding:2px 10px; font-size:11px; font-weight:600; color:#167A3D;">Aktif</span>
-                                    @else
-                                        <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #ddd; background:#F9FAFB; padding:2px 10px; font-size:11px; font-weight:600; color:#757575;">Nonaktif</span>
-                                    @endif
-                                </td>
-                                <td style="padding:14px 20px; color:#757575;">{{ $voucher->user_vouchers_count }}</td>
-                                <td style="padding:14px 20px; text-align:right;">
-                                    <div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:8px;">
-                                        <button type="button"
-                                                onclick="document.getElementById('voucher-edit-{{ $voucher->id }}').showModal()"
-                                                style="border-radius:8px; border:1px solid #ddd; background:#FFFFFF; padding:6px 12px; font-size:12px; font-weight:600; color:#555; cursor:pointer;"
-                                                onmouseover="this.style.background='#F9FAFB'" onmouseout="this.style.background='#FFFFFF'">
-                                            Sunting
-                                        </button>
-                                        <button type="button"
-                                                onclick="document.getElementById('voucher-issue-{{ $voucher->id }}').showModal()"
-                                                style="border-radius:8px; border:1px solid #CDE8D4; background:#E8F5E9; padding:6px 12px; font-size:12px; font-weight:600; color:#167A3D; cursor:pointer;"
-                                                onmouseover="this.style.background='#CDE8D4'" onmouseout="this.style.background='#E8F5E9'">
-                                            Terbitkan
-                                        </button>
-                                        <form method="POST" action="{{ route('office.vouchers.destroy', $voucher) }}" style="display:inline;"
-                                              data-confirm="Hapus voucher {{ $voucher->code }}?">
-                                            @csrf @method('DELETE')
-                                            <button type="submit"
-                                                    style="border-radius:8px; border:1px solid #F3C4C4; background:#FFF5F5; padding:6px 12px; font-size:12px; font-weight:600; color:#9E2B25; cursor:pointer;"
-                                                    onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FFF5F5'">
-                                                Hapus
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
+
+            @if ($vouchers->isEmpty())
+                <x-empty message="Belum ada voucher. Buat template lewat formulir di atas.">
+                    <div class="flex justify-center py-6 text-[#ddd]"><i class="bi bi-ticket-perforated text-3xl"></i></div>
+                </x-empty>
+            @else
+                <div class="overflow-x-auto">
+                    <table class="w-full whitespace-nowrap text-left text-[13px]">
+                        <thead>
+                            <tr class="border-b border-[#ddd] bg-[#F9FAFB]">
+                                <th class="p-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-[#757575]">Kode</th>
+                                <th class="p-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-[#757575]">Nama</th>
+                                <th class="p-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-[#757575]">Nominal</th>
+                                <th class="p-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-[#757575]">Min Belanja</th>
+                                <th class="p-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-[#757575]">Masa</th>
+                                <th class="p-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-[#757575]">Status</th>
+                                <th class="p-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-[#757575]">Terbit</th>
+                                <th class="p-3 text-right text-[11px] font-semibold uppercase tracking-[0.08em] text-[#757575]">Aksi</th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
+                        </thead>
+                        <tbody>
+                            @foreach ($vouchers as $voucher)
+                                <tr class="border-b border-[#F9FAFB] transition-colors last:border-b-0 hover:bg-[#F9FAFB]">
+                                    <td class="px-3 py-3.5">
+                                        <span class="font-mono text-[13px] font-bold text-[#26222f]">{{ $voucher->code }}</span>
+                                        @if ($voucher->is_public)
+                                            <span class="mt-1 inline-flex items-center rounded-full border border-[#F0DCC0] bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-[#92400E]">Publik</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-3 py-3.5 text-[#555]">{{ $voucher->name ?: '—' }}</td>
+                                    <td class="px-3 py-3.5 font-semibold text-[#26222f]">{{ format_rp($voucher->nominal) }}</td>
+                                    <td class="px-3 py-3.5 text-[#757575]">{{ $voucher->min_belanja > 0 ? format_rp($voucher->min_belanja) : '—' }}</td>
+                                    <td class="px-3 py-3.5 text-[#757575]">{{ $voucher->valid_days ? $voucher->valid_days.' hari' : '—' }}</td>
+                                    <td class="px-3 py-3.5">
+                                        @if ($voucher->is_active)
+                                            <span class="inline-flex items-center rounded-full border border-[#CDE8D4] bg-[#E8F5E9] px-2.5 py-0.5 text-[11px] font-semibold text-[#167A3D]">Aktif</span>
+                                        @else
+                                            <span class="inline-flex items-center rounded-full border border-[#ddd] bg-[#F9FAFB] px-2.5 py-0.5 text-[11px] font-semibold text-[#757575]">Nonaktif</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-3 py-3.5 font-mono text-[#555]">{{ $voucher->user_vouchers_count }}</td>
+                                    <td class="px-3 py-3.5 text-right">
+                                        <div class="inline-flex items-center justify-end gap-2">
+                                            <button type="button"
+                                                    onclick="document.getElementById('voucher-edit-{{ $voucher->id }}').showModal()"
+                                                    class="rounded-lg border border-[#ddd] bg-white px-3 py-1.5 text-xs font-semibold text-[#555] transition-colors hover:bg-[#F9FAFB]">
+                                                Sunting
+                                            </button>
+                                            <button type="button"
+                                                    onclick="document.getElementById('voucher-issue-{{ $voucher->id }}').showModal()"
+                                                    class="rounded-lg border border-[#CDE8D4] bg-[#E8F5E9] px-3 py-1.5 text-xs font-semibold text-[#167A3D] transition-colors hover:bg-[#CDE8D4]">
+                                                Terbitkan
+                                            </button>
+                                            <form method="POST" action="{{ route('office.vouchers.destroy', $voucher) }}"
+                                                  data-confirm="Hapus voucher {{ $voucher->code }}?">
+                                                @csrf @method('DELETE')
+                                                <button type="submit"
+                                                        class="rounded-lg border border-[#F3C4C4] bg-[#FFF5F5] px-3 py-1.5 text-xs font-semibold text-[#9E2B25] transition-colors hover:bg-[#FEE2E2]">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                <p class="mt-3 border-t border-[#F9FAFB] pt-3 text-xs text-[#757575]">
+                    Kolom "Tipe" dihapus karena seluruh voucher memakai satu jenis (Nominal Rp).
+                </p>
+            @endif
+        </div>
+
     </div>
 
-    {{-- ═══ DIALOG EDIT + ISSUE ═══ --}}
+    {{-- ─── DIALOG SUNTING + TERBITKAN ─── --}}
     @foreach ($vouchers as $voucher)
-        <dialog id="voucher-edit-{{ $voucher->id }}" style="width:100%; max-width:520px; border-radius:16px; border:1px solid #ddd; padding:0; box-shadow:0 20px 25px -5px rgba(0,0,0,0.1);">
+        <dialog id="voucher-edit-{{ $voucher->id }}"
+                class="w-full max-w-[520px] rounded-2xl border border-[#ddd] p-0 shadow-2xl">
             <form method="POST" action="{{ route('office.vouchers.update', $voucher) }}">
                 @csrf @method('PUT')
-                <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #F9FAFB; padding:16px 24px;">
-                    <h3 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Sunting Voucher — {{ $voucher->code }}</h3>
-                    <button type="button" onclick="this.closest('dialog').close()" style="border:none; background:none; font-size:20px; color:#757575; cursor:pointer;" aria-label="Tutup">&times;</button>
+                <div class="flex items-center justify-between border-b border-[#F9FAFB] p-4 sm:px-6">
+                    <h3 class="m-0 text-base font-semibold text-[#26222f]">Sunting Voucher — <span class="font-mono">{{ $voucher->code }}</span></h3>
+                    <button type="button" onclick="this.closest('dialog').close()"
+                            class="cursor-pointer border-none bg-none text-xl leading-none text-[#757575] hover:text-[#26222f]" aria-label="Tutup">&times;</button>
                 </div>
 
-                <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:16px; padding:24px;">
+                <div class="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-6">
                     <div>
-                        <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#555;">Kode <span style="color:#9E2B25;">*</span></label>
-                        <input type="text" name="code" required value="{{ $voucher->code }}" style="height:40px; width:100%; border-radius:8px; border:1px solid #ddd; padding:0 12px; font-size:13px; color:#26222f; box-sizing:border-box;">
+                        <label class="mb-1.5 block text-xs font-medium text-[#555]">Kode <span class="text-[#9E2B25]">*</span></label>
+                        <input type="text" name="code" required value="{{ $voucher->code }}"
+                               class="h-10 w-full rounded-lg border border-[#ddd] px-3 text-[13px] text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
                     <div>
-                        <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#555;">Nama</label>
-                        <input type="text" name="name" value="{{ $voucher->name }}" style="height:40px; width:100%; border-radius:8px; border:1px solid #ddd; padding:0 12px; font-size:13px; color:#26222f; box-sizing:border-box;">
+                        <label class="mb-1.5 block text-xs font-medium text-[#555]">Nama</label>
+                        <input type="text" name="name" value="{{ $voucher->name }}"
+                               class="h-10 w-full rounded-lg border border-[#ddd] px-3 text-[13px] text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
                     <div>
-                        <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#555;">Tipe</label>
-                        <select name="type" style="height:40px; width:100%; border-radius:8px; border:1px solid #ddd; padding:0 12px; font-size:13px; color:#26222f; background:#FFFFFF; box-sizing:border-box;">
+                        <label class="mb-1.5 block text-xs font-medium text-[#555]">Tipe</label>
+                        <select name="type" class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-[13px] text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                             <option value="nominal" @selected($voucher->type === 'nominal')>Nominal (Rp)</option>
                         </select>
                     </div>
                     <div>
-                        <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#555;">Nominal (Rp) <span style="color:#9E2B25;">*</span></label>
-                        <input type="number" step="1" min="0" name="nominal" required value="{{ format_rmb($voucher->nominal) }}" style="height:40px; width:100%; border-radius:8px; border:1px solid #ddd; padding:0 12px; font-size:13px; color:#26222f; box-sizing:border-box;">
+                        <label class="mb-1.5 block text-xs font-medium text-[#555]">Nominal (Rp) <span class="text-[#9E2B25]">*</span></label>
+                        <input type="number" step="1" min="0" name="nominal" required value="{{ format_rmb($voucher->nominal) }}"
+                               class="h-10 w-full rounded-lg border border-[#ddd] px-3 text-[13px] text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
                     <div>
-                        <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#555;">Min Belanja (Rp)</label>
-                        <input type="number" step="1" min="0" name="min_belanja" value="{{ format_rmb($voucher->min_belanja) }}" style="height:40px; width:100%; border-radius:8px; border:1px solid #ddd; padding:0 12px; font-size:13px; color:#26222f; box-sizing:border-box;">
+                        <label class="mb-1.5 block text-xs font-medium text-[#555]">Min Belanja (Rp)</label>
+                        <input type="number" step="1" min="0" name="min_belanja" value="{{ format_rmb($voucher->min_belanja) }}"
+                               class="h-10 w-full rounded-lg border border-[#ddd] px-3 text-[13px] text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
                     <div>
-                        <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#555;">Masa (hari)</label>
-                        <input type="number" step="1" min="1" max="3650" name="valid_days" value="{{ $voucher->valid_days }}" style="height:40px; width:100%; border-radius:8px; border:1px solid #ddd; padding:0 12px; font-size:13px; color:#26222f; box-sizing:border-box;">
+                        <label class="mb-1.5 block text-xs font-medium text-[#555]">Masa (hari)</label>
+                        <input type="number" step="1" min="1" max="3650" name="valid_days" value="{{ $voucher->valid_days }}"
+                               class="h-10 w-full rounded-lg border border-[#ddd] px-3 text-[13px] text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
                 </div>
 
-                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; border-top:1px solid #F9FAFB; background:#F9FAFB; padding:16px 24px;">
-                    <div style="display:flex; align-items:center; gap:16px;">
-                        <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; color:#555; cursor:pointer;">
-                            <input type="checkbox" name="is_active" value="1" @checked($voucher->is_active) style="width:16px; height:16px; accent-color:#26222f;">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#F9FAFB] bg-[#F9FAFB] p-4 sm:px-6">
+                    <div class="flex items-center gap-4">
+                        <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] text-[#555]">
+                            <input type="checkbox" name="is_active" value="1" @checked($voucher->is_active) class="h-4 w-4 cursor-pointer accent-[#26222f]">
                             Aktif
                         </label>
-                        <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; color:#555; cursor:pointer;">
-                            <input type="checkbox" name="is_public" value="1" @checked($voucher->is_public) style="width:16px; height:16px; accent-color:#26222f;">
+                        <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] text-[#555]">
+                            <input type="checkbox" name="is_public" value="1" @checked($voucher->is_public) class="h-4 w-4 cursor-pointer accent-[#26222f]">
                             Bisa diklaim pelanggan
                         </label>
                     </div>
-                    <button type="submit" style="border-radius:8px; background:#26222f; padding:8px 16px; font-size:13px; font-weight:600; color:#FFFFFF; border:none; cursor:pointer;">Simpan</button>
+                    <button type="submit" class="rounded-lg bg-[#26222f] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#3F3A4A]">Simpan</button>
                 </div>
             </form>
         </dialog>
 
-        <dialog id="voucher-issue-{{ $voucher->id }}" style="width:100%; max-width:400px; border-radius:16px; border:1px solid #ddd; padding:0; box-shadow:0 20px 25px -5px rgba(0,0,0,0.1);">
+        <dialog id="voucher-issue-{{ $voucher->id }}"
+                class="w-full max-w-[400px] rounded-2xl border border-[#ddd] p-0 shadow-2xl">
             <form method="POST" action="{{ route('office.vouchers.issue', $voucher) }}">
                 @csrf
-                <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #F9FAFB; padding:16px 24px;">
-                    <h3 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Issue — {{ $voucher->code }}</h3>
-                    <button type="button" onclick="this.closest('dialog').close()" style="border:none; background:none; font-size:20px; color:#757575; cursor:pointer;" aria-label="Tutup">&times;</button>
+                <div class="flex items-center justify-between border-b border-[#F9FAFB] p-4 sm:px-6">
+                    <h3 class="m-0 text-base font-semibold text-[#26222f]">Terbitkan — <span class="font-mono">{{ $voucher->code }}</span></h3>
+                    <button type="button" onclick="this.closest('dialog').close()"
+                            class="cursor-pointer border-none bg-none text-xl leading-none text-[#757575] hover:text-[#26222f]" aria-label="Tutup">&times;</button>
                 </div>
 
-                <div style="padding:24px;">
-                    <label style="display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#555;">ID Pengguna <span style="color:#9E2B25;">*</span></label>
+                <div class="p-4 sm:p-6">
+                    <label class="mb-1.5 block text-xs font-medium text-[#555]">ID Pengguna <span class="text-[#9E2B25]">*</span></label>
                     <input type="number" step="1" min="1" name="user_id" required placeholder="ID user penerima"
-                           style="height:40px; width:100%; border-radius:8px; border:1px solid #ddd; padding:0 12px; font-size:13px; color:#26222f; box-sizing:border-box;">
-                    <p style="margin:10px 0 0; font-size:12px; color:#757575;">
+                           class="h-10 w-full rounded-lg border border-[#ddd] px-3 text-[13px] text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
+                    <p class="mt-2.5 text-xs text-[#757575]">
                         Voucher aktif selama {{ $voucher->valid_days ? $voucher->valid_days.' hari' : 'tanpa batas' }} setelah diterbitkan.
                     </p>
                 </div>
 
-                <div style="display:flex; justify-content:flex-end; border-top:1px solid #F9FAFB; background:#F9FAFB; padding:16px 24px;">
-                    <button type="submit" style="border-radius:8px; background:#167A3D; padding:8px 20px; font-size:13px; font-weight:600; color:#FFFFFF; border:none; cursor:pointer;">Terbitkan</button>
+                <div class="flex justify-end border-t border-[#F9FAFB] bg-[#F9FAFB] p-4 sm:px-6">
+                    <button type="submit" class="rounded-lg bg-[#167A3D] px-5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#126431]">Terbitkan</button>
                 </div>
             </form>
         </dialog>

@@ -6,80 +6,70 @@
     <div class="w-full min-h-screen bg-[#F8F9FA] p-4 sm:p-6 lg:p-8">
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
-        {{-- ─── BARIS 1: 4 CARD STATISTIK (4x1) ─── --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <!-- Total Pesanan -->
-            <div class="flex flex-col rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
-                <div class="flex items-center justify-between">
-                    <p class="text-sm font-medium text-[#757575]">Total Pesanan</p>
-                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E8F0FE] text-[#0C6FA6]"><i class="bi bi-receipt"></i></div>
-                </div>
-                <div class="mt-4">
-                    <h3 class="text-2xl font-bold text-[#26222f]">{{ number_format($totalOrders) }}</h3>
-                    <div class="mt-1 text-xs">
-                        @if ($orderGrowthPercent !== null)
-                            <span class="{{ $orderGrowthPercent >= 0 ? 'text-green-600' : 'text-red-600' }} font-semibold">
-                                {{ $orderGrowthPercent >= 0 ? '↑' : '↓' }} {{ abs($orderGrowthPercent) }}%
-                            </span>
-                            <span class="text-[#757575]">vs bulan lalu</span>
-                        @else
-                            <span class="text-[#757575]">Total keseluruhan</span>
-                        @endif
-                    </div>
-                </div>
-            </div>
-            <!-- Pesanan Hari Ini -->
-            <div class="flex flex-col rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
-                <div class="flex items-center justify-between">
-                    <p class="text-sm font-medium text-[#757575]">Pesanan Hari Ini</p>
-                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600"><i class="bi bi-bag-check"></i></div>
-                </div>
-                <div class="mt-4">
-                    <h3 class="text-2xl font-bold text-[#26222f]">{{ number_format($todayOrders) }}</h3>
-                    <p class="mt-1 text-xs text-[#757575]">{{ number_format($weeklyOrders->sum()) }} dalam 7 hari terakhir</p>
-                </div>
-            </div>
-            <!-- Pendapatan -->
-            <div class="flex flex-col rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
-                <div class="flex items-center justify-between">
-                    <p class="text-sm font-medium text-[#757575]">Pendapatan Bln Ini</p>
-                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600"><i class="bi bi-wallet2"></i></div>
-                </div>
-                <div class="mt-4">
-                    <h3 class="text-xl font-bold text-[#26222f] truncate">{{ format_rp($monthRevenue) }}</h3>
-                    <div class="mt-1 text-xs">
-                        @if ($revenueGrowthPercent !== null)
-                            <span class="{{ $revenueGrowthPercent >= 0 ? 'text-green-600' : 'text-red-600' }} font-semibold">
-                                {{ $revenueGrowthPercent >= 0 ? '↑' : '↓' }} {{ abs($revenueGrowthPercent) }}%
-                            </span>
-                            <span class="text-[#757575]">vs bulan lalu</span>
-                        @else
-                            <span class="text-[#757575]">Belum ada data</span>
-                        @endif
-                    </div>
-                </div>
-            </div>
-            <!-- User Baru -->
-            <div class="flex flex-col rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
-                <div class="flex items-center justify-between">
-                    <p class="text-sm font-medium text-[#757575]">Pengguna Baru Mgg Ini</p>
-                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-pink-50 text-pink-600"><i class="bi bi-people"></i></div>
-                </div>
-                <div class="mt-4">
-                    <h3 class="text-2xl font-bold text-[#26222f]">{{ number_format($newUsers) }}</h3>
-                    <p class="mt-1 text-xs text-[#757575]">Pendaftaran 7 hari terakhir</p>
-                </div>
+        {{-- ─── HEADER ─── --}}
+        <div class="flex flex-wrap items-end justify-between gap-2 mb-6">
+            <div>
+                <h1 class="text-xl font-bold tracking-[-0.02em] text-[#26222f]">Dashboard</h1>
+                <p class="mt-0.5 text-[13px] text-[#757575]">Ringkasan toko hari ini.</p>
             </div>
         </div>
 
-        {{-- ─── BARIS 2: LAYOUT BARU ─── --}}
-        <div class="mt-8 space-y-6">
+        {{-- ─── BARIS 1: 4 CARD STATISTIK (4x1) ─── --}}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Total Pesanan -->
+            <div class="flex flex-col rounded-2xl border border-[#F9FAFB] bg-white p-5 shadow-sm">
+                <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#757575]">Total Pesanan</p>
+                <p class="mt-3 font-mono text-2xl font-semibold tracking-tight text-[#26222f]">{{ number_format($totalOrders) }}</p>
+                <div class="mt-1 text-xs">
+                    @if ($orderGrowthPercent !== null)
+                        <span class="{{ $orderGrowthPercent >= 0 ? 'text-[#167A3D]' : 'text-[#9E2B25]' }} font-semibold inline-flex items-center gap-0.5">
+                            <i class="bi {{ $orderGrowthPercent >= 0 ? 'bi-caret-up-fill' : 'bi-caret-down-fill' }}" style="font-size:0.7rem;"></i>
+                            {{ abs($orderGrowthPercent) }}%
+                        </span>
+                        <span class="text-[#757575]">vs bulan lalu</span>
+                    @else
+                        <span class="text-[#757575]">Total keseluruhan</span>
+                    @endif
+                </div>
+            </div>
+            <!-- Pesanan Hari Ini -->
+            <div class="flex flex-col rounded-2xl border border-[#F9FAFB] bg-white p-5 shadow-sm">
+                <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#757575]">Pesanan Hari Ini</p>
+                <p class="mt-3 font-mono text-2xl font-semibold tracking-tight text-[#26222f]">{{ number_format($todayOrders) }}</p>
+                <p class="mt-1 text-xs text-[#757575]"><span class="font-mono">{{ number_format($weeklyOrders->sum()) }}</span> dalam 7 hari terakhir</p>
+            </div>
+            <!-- Pendapatan -->
+            <div class="flex flex-col rounded-2xl border border-[#F9FAFB] bg-white p-5 shadow-sm">
+                <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#757575]">Pendapatan Bln Ini</p>
+                <p class="mt-3 font-mono text-xl font-semibold tracking-tight text-[#26222f] truncate">{{ format_rp($monthRevenue) }}</p>
+                <div class="mt-1 text-xs">
+                    @if ($revenueGrowthPercent !== null)
+                        <span class="{{ $revenueGrowthPercent >= 0 ? 'text-[#167A3D]' : 'text-[#9E2B25]' }} font-semibold inline-flex items-center gap-0.5">
+                            <i class="bi {{ $revenueGrowthPercent >= 0 ? 'bi-caret-up-fill' : 'bi-caret-down-fill' }}" style="font-size:0.7rem;"></i>
+                            {{ abs($revenueGrowthPercent) }}%
+                        </span>
+                        <span class="text-[#757575]">vs bulan lalu</span>
+                    @else
+                        <span class="text-[#757575]">Belum ada data</span>
+                    @endif
+                </div>
+            </div>
+            <!-- Pengguna Baru -->
+            <div class="flex flex-col rounded-2xl border border-[#F9FAFB] bg-white p-5 shadow-sm">
+                <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#757575]">Pengguna Baru Mgg Ini</p>
+                <p class="mt-3 font-mono text-2xl font-semibold tracking-tight text-[#26222f]">{{ number_format($newUsers) }}</p>
+                <p class="mt-1 text-xs text-[#757575]">Pendaftaran 7 hari terakhir</p>
+            </div>
+        </div>
+
+        {{-- ─── BARIS 2 ─── --}}
+        <div class="mt-6 space-y-6">
 
             {{-- Line Chart Pendapatan 30 Hari (Full Width) --}}
-            <div class="rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm flex flex-col">
+            <div class="rounded-2xl border border-[#F9FAFB] bg-white p-5 shadow-sm flex flex-col">
                 <div class="flex items-center justify-between mb-4">
                     <div>
-                        <h2 class="text-lg font-bold text-[#26222f]">Pendapatan 30 Hari</h2>
+                        <h2 class="text-base font-semibold text-[#26222f]">Pendapatan 30 Hari</h2>
                         <p class="text-xs text-[#757575]">Berdasarkan order valid</p>
                     </div>
                     <span class="rounded-full border border-[#ddd] bg-[#F9FAFB] px-3 py-1 text-xs font-semibold text-[#555]">30 Hari</span>
@@ -96,58 +86,48 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 
                 {{-- Butuh Perhatian (termasuk Spammer Baru) --}}
-                <div class="rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
-                    <h2 class="text-base font-bold text-[#26222f] mb-4">Butuh Perhatian</h2>
-                    <div class="space-y-3">
-                        <a href="#" class="flex items-center justify-between p-3 rounded-xl bg-orange-50 hover:bg-orange-100 transition-colors group">
-                            <div class="flex items-center gap-3">
-                                <i class="bi bi-file-earmark-check text-orange-500 text-lg group-hover:scale-110 transition-transform"></i>
-                                <span class="text-sm font-medium text-orange-900">Verifikasi Bukti</span>
-                            </div>
-                            <span class="bg-white text-orange-600 text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['verifikasi_bukti'] }}</span>
+                <div class="rounded-2xl border border-[#F9FAFB] bg-white p-5 shadow-sm">
+                    <h2 class="text-base font-semibold text-[#26222f] mb-4">Butuh Perhatian</h2>
+                    <div class="space-y-2.5">
+                        {{-- Baris = link beneran; warna status hanya di chip ikon + angka (outline, bukan blok) --}}
+                        <a href="{{ route('office.payments.index') }}" class="flex items-center gap-3 rounded-xl border border-[#F9FAFB] bg-[#F9FAFB] p-3 transition-colors hover:border-[#ddd] hover:bg-white">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E8F5FA] text-[#0C6FA6]"><i class="bi bi-file-earmark-check" style="font-size:1rem;"></i></span>
+                            <span class="flex-1 text-sm font-medium text-[#26222f]">Verifikasi Bukti Bayar</span>
+                            <span class="rounded-full border border-[#ddd] bg-white px-2.5 py-0.5 font-mono text-xs font-semibold text-[#0C6FA6]">{{ $pesananMenungguAksi['verifikasi_bukti'] }}</span>
                         </a>
-                        <a href="#" class="flex items-center justify-between p-3 rounded-xl bg-red-50 hover:bg-red-100 transition-colors group">
-                            <div class="flex items-center gap-3">
-                                <i class="bi bi-arrow-return-left text-red-500 text-lg group-hover:scale-110 transition-transform"></i>
-                                <span class="text-sm font-medium text-red-900">Refund Pending</span>
-                            </div>
-                            <span class="bg-white text-red-600 text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['refund_pending'] }}</span>
+                        <a href="{{ route('office.refunds.index') }}" class="flex items-center gap-3 rounded-xl border border-[#F9FAFB] bg-[#F9FAFB] p-3 transition-colors hover:border-[#ddd] hover:bg-white">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFF5F5] text-[#9E2B25]"><i class="bi bi-arrow-return-left" style="font-size:1rem;"></i></span>
+                            <span class="flex-1 text-sm font-medium text-[#26222f]">Pengembalian Dana Menunggu</span>
+                            <span class="rounded-full border border-[#ddd] bg-white px-2.5 py-0.5 font-mono text-xs font-semibold text-[#9E2B25]">{{ $pesananMenungguAksi['refund_pending'] }}</span>
                         </a>
-                        <a href="#" class="flex items-center justify-between p-3 rounded-xl bg-yellow-50 hover:bg-yellow-100 transition-colors group">
-                            <div class="flex items-center gap-3">
-                                <i class="bi bi-hourglass-split text-yellow-600 text-lg group-hover:scale-110 transition-transform"></i>
-                                <span class="text-sm font-medium text-yellow-900">Hampir Hangus</span>
-                            </div>
-                            <span class="bg-white text-yellow-700 text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['hampir_hangus'] }}</span>
+                        <a href="{{ route('office.orders.index', ['status' => 'menunggu_pelunasan_pengambilan']) }}" class="flex items-center gap-3 rounded-xl border border-[#F9FAFB] bg-[#F9FAFB] p-3 transition-colors hover:border-[#ddd] hover:bg-white">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-[#92400E]"><i class="bi bi-hourglass-split" style="font-size:1rem;"></i></span>
+                            <span class="flex-1 text-sm font-medium text-[#26222f]">Hampir Hangus</span>
+                            <span class="rounded-full border border-[#ddd] bg-white px-2.5 py-0.5 font-mono text-xs font-semibold text-[#92400E]">{{ $pesananMenungguAksi['hampir_hangus'] }}</span>
                         </a>
-                        <div class="flex items-center justify-between p-3 rounded-xl bg-[#F9FAFB] border border-[#ddd]">
-                            <div class="flex items-center gap-3">
-                                <i class="bi bi-shield-exclamation text-red-500 text-lg"></i>
-                                <span class="text-sm font-medium text-[#555]">Spammer Baru</span>
-                            </div>
-                            <span class="text-lg font-bold text-red-600">{{ $pesananMenungguAksi['spammer_baru'] }}</span>
-                        </div>
+                        <a href="{{ route('office.spammers.index') }}" class="flex items-center gap-3 rounded-xl border border-[#F9FAFB] bg-[#F9FAFB] p-3 transition-colors hover:border-[#ddd] hover:bg-white">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFF5F5] text-[#9E2B25]"><i class="bi bi-shield-exclamation" style="font-size:1rem;"></i></span>
+                            <span class="flex-1 text-sm font-medium text-[#26222f]">Spammer Baru</span>
+                            <span class="rounded-full border border-[#ddd] bg-white px-2.5 py-0.5 font-mono text-xs font-semibold text-[#9E2B25]">{{ $pesananMenungguAksi['spammer_baru'] }}</span>
+                        </a>
                     </div>
                 </div>
 
                 {{-- Produk Terlaris --}}
-                <div class="rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-base font-bold text-[#26222f]">Produk Terlaris</h2>
-                        <i class="bi bi-fire text-orange-500 text-lg"></i>
-                    </div>
-                    <div class="space-y-3">
+                <div class="rounded-2xl border border-[#F9FAFB] bg-white p-5 shadow-sm">
+                    <h2 class="text-base font-semibold text-[#26222f] mb-4">Produk Terlaris</h2>
+                    <div class="space-y-2.5">
                         @forelse($topProducts as $index => $product)
-                            <div class="flex items-center gap-3 p-2.5 rounded-xl border border-[#ddd] bg-[#F9FAFB]/50">
-                                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white border border-[#ddd] text-xs font-bold text-[#555] shadow-sm">
-                                    #{{ $index + 1 }}
+                            <div class="flex items-center gap-3 p-2.5 rounded-xl border border-[#F9FAFB] bg-[#F9FAFB]">
+                                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white border border-[#ddd] font-mono text-xs font-semibold text-[#555]">
+                                    {{ $index + 1 }}
                                 </div>
                                 <div class="flex-1 min-w-0">
                                     <p class="text-xs font-medium text-[#26222f] truncate" title="{{ $product->name }}">{{ $product->name }}</p>
                                     @if ((int) $product->sold_count === 0)
-                                        <span class="mt-0.5 inline-block rounded-full bg-[#F9FAFB] px-2 py-0.5 text-[10px] font-medium text-[#757575]">Belum ada penjualan</span>
+                                        <span class="mt-0.5 inline-block rounded-full bg-white border border-[#F9FAFB] px-2 py-0.5 text-[10px] font-medium text-[#757575]">Belum ada penjualan</span>
                                     @else
-                                        <p class="text-[10px] text-[#757575]">{{ number_format($product->sold_count) }} terjual</p>
+                                        <p class="mt-0.5 text-[10px] text-[#757575]"><span class="font-mono">{{ number_format($product->sold_count) }}</span> terjual</p>
                                     @endif
                                 </div>
                             </div>
@@ -162,26 +142,26 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 
                 {{-- Tabel Pesanan Terbaru --}}
-                <div class="rounded-2xl border border-[#ddd] bg-white shadow-sm overflow-hidden flex flex-col">
-                    <div class="flex items-center justify-between border-b border-[#ddd] px-5 py-3">
-                        <h2 class="text-base font-bold text-[#26222f]">Pesanan Terbaru</h2>
-                        <a href="{{ route('office.orders.index') }}" class="text-xs font-semibold text-[#0C6FA6] hover:text-[#0C6FA6]">Lihat Semua</a>
+                <div class="rounded-2xl border border-[#F9FAFB] bg-white shadow-sm overflow-hidden flex flex-col">
+                    <div class="flex items-center justify-between border-b border-[#F9FAFB] px-5 py-3">
+                        <h2 class="text-base font-semibold text-[#26222f]">Pesanan Terbaru</h2>
+                        <a href="{{ route('office.orders.index') }}" class="text-xs font-semibold text-[#26222f] hover:underline">Lihat Semua</a>
                     </div>
                     <div class="overflow-x-auto flex-grow">
                         <table class="w-full text-left text-sm whitespace-nowrap">
-                            <thead class="bg-[#F9FAFB]/50 text-[#757575] border-b border-[#ddd]">
+                            <thead class="bg-[#F9FAFB] border-b border-[#F9FAFB]">
                                 <tr>
-                                    <th class="px-5 py-2.5 font-medium">No Order</th>
-                                    <th class="px-5 py-2.5 font-medium">Pelanggan</th>
-                                    <th class="px-5 py-2.5 font-medium">Total</th>
-                                    <th class="px-5 py-2.5 font-medium">Status</th>
+                                    <th class="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">No Order</th>
+                                    <th class="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Pelanggan</th>
+                                    <th class="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Total</th>
+                                    <th class="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Status</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-gray-100">
+                            <tbody class="divide-y divide-[#F9FAFB]">
                                 @forelse ($recentOrders as $order)
                                     <tr class="transition-colors hover:bg-[#F9FAFB]/50">
-                                        <td class="px-5 py-3 font-medium text-[#26222f] text-xs">
-                                            <a href="{{ route('office.orders.show', $order->no_order) }}" class="hover:text-[#0C6FA6] hover:underline">
+                                        <td class="px-5 py-3 text-xs">
+                                            <a href="{{ route('office.orders.show', $order->no_order) }}" class="font-mono font-medium text-[#26222f] hover:underline">
                                                 {{ $order->no_order }}
                                             </a>
                                         </td>
@@ -198,14 +178,14 @@
                 </div>
 
                 {{-- Donut Chart Status Order --}}
-                <div class="rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm flex flex-col justify-between">
+                <div class="rounded-2xl border border-[#F9FAFB] bg-white p-5 shadow-sm flex flex-col justify-between">
                     <div>
-                        <h2 class="text-lg font-bold text-[#26222f]">Status Order</h2>
+                        <h2 class="text-base font-semibold text-[#26222f]">Status Order</h2>
                         <p class="text-xs text-[#757575] mb-4">Distribusi seluruh pesanan</p>
                         <div class="relative flex h-[200px] items-center justify-center">
                             <canvas id="status-donut"></canvas>
                             <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                                <span class="text-3xl font-bold text-[#26222f]">{{ number_format($totalOrders) }}</span>
+                                <span class="font-mono text-3xl font-semibold text-[#26222f]">{{ number_format($totalOrders) }}</span>
                                 <span class="text-[10px] font-semibold uppercase tracking-widest text-[#757575]">Total</span>
                             </div>
                         </div>
@@ -340,7 +320,7 @@
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background:${colors[i]}"></span>
                             <span class="text-xs text-[#555] truncate" title="${lbl}">${lbl}</span>
-                            <span class="text-xs font-bold text-[#26222f] shrink-0">(${Math.round(data[i])})</span>
+                            <span class="text-xs font-mono font-semibold text-[#26222f] shrink-0">(${Math.round(data[i])})</span>
                         </div>
                     `;
                 });
