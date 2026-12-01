@@ -67,8 +67,8 @@ class RegisterRequest extends FormRequest
     {
         return [
             'no_hp.regex' => 'Format nomor HP harus 08xxx atau 628xxx.',
-            'agree_tnc' => 'Anda harus menyetujui Syarat & Ketentuan.',
-            'agree_privacy' => 'Anda harus menyetujui Kebijakan Privasi.',
+            'agree_tnc' => 'Kamu harus menyetujui Syarat & Ketentuan.',
+            'agree_privacy' => 'Kamu harus menyetujui Kebijakan Privasi.',
             'referral_code.exists' => 'Kode undangan tidak ditemukan.',
             // Pesan seragam: jangan bocorkan apakah email sudah jadi akun/pelanggan/diblokir.
             'email.unique' => self::IDENTITY_TAKEN_MESSAGE,

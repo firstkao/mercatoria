@@ -226,7 +226,7 @@ test('produk variable tidak bisa diterbitkan bila berat varian kosong', function
     expect($product->fresh()->is_active)->toBeFalse()
         ->and($product->fresh()->status)->toBe(Product::STATUS_DRAFT)
         ->and($product->variants()->first()->weight_gram)->toBeNull()
-        ->and((string) $res->getSession()->get('warning'))->toContain('Draft');
+        ->and((string) $res->getSession()->get('warning'))->toContain('Draf');
 
     // Setelah berat varian diisi, produk boleh terbit.
     $payload['variants'][$variant->id]['weight_gram'] = 300;
@@ -628,7 +628,7 @@ test('penerbitan ditolak bila ada varian tanpa harga', function () {
     // Harga varian belum lengkap -> otomatis draft + warning.
     expect($product->fresh()->is_active)->toBeFalse()
         ->and($product->fresh()->status)->toBe(Product::STATUS_DRAFT)
-        ->and((string) $res->getSession()->get('warning'))->toContain('Draft');
+        ->and((string) $res->getSession()->get('warning'))->toContain('Draf');
 
     // Setelah semua harga terisi, produk boleh terbit.
     $this->actingAs($admin)->put("/office/products/{$product->id}", $payload(true))
@@ -686,4 +686,72 @@ test('harga varian 0 ditolak walau masih draft', function () {
             $s->id => ['price_rmb' => '', 'weight_gram' => 100],
         ],
     ])->assertSessionHasNoErrors();
+});
+
+test('produk variable lengkap bisa terbit walau form utama tidak mengirim data varian (regresi endpoint AJAX)', function () {
+    $admin = User::factory()->admin()->create();
+    $product = Product::factory()->create([
+        'type' => Product::TYPE_VARIABLE,
+        'name' => 'Bisa Terbit',
+        'slug' => 'bisa-terbit',
+        'sku' => 'TERBIT-1',
+        'price_rmb' => 0,
+        'game_id' => \App\Models\Game::factory()->create()->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
+        // Factory default is_active=true akan mem-publish produk lewat mutator;
+        // set eksplisit biar benar-benar mulai dari draft.
+        'is_active' => false,
+        'status' => Product::STATUS_DRAFT,
+    ]);
+    $product->variants()->create(['name' => 'V1', 'price_rmb' => 10, 'weight_gram' => 100, 'availability' => 'tersedia']);
+
+    // Form utama TIDAK mengirim variants[] (input pindah ke form-variants-save).
+    $this->actingAs($admin)->put("/office/products/{$product->id}", [
+        'status' => Product::STATUS_PUBLISHED,
+        'name' => 'Bisa Terbit',
+        'slug' => 'bisa-terbit',
+        'sku' => 'TERBIT-1',
+        'game_id' => $product->game_id,
+        'developer_id' => $product->developer_id,
+        'store_id' => $product->store_id,
+        'type' => 'variable',
+        'weight_gram' => 100,
+        'price_rmb' => 0,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    expect($product->fresh()->status)->toBe(Product::STATUS_PUBLISHED);
+});
+
+test('produk variable tanpa varian tetap diturunkan ke draft saat diterbitkan', function () {
+    $admin = User::factory()->admin()->create();
+    $product = Product::factory()->create([
+        'type' => Product::TYPE_VARIABLE,
+        'name' => 'Tanpa Varian',
+        'slug' => 'tanpa-varian',
+        'sku' => 'DRAFT-1',
+        'price_rmb' => 0,
+        'game_id' => \App\Models\Game::factory()->create()->id,
+        'developer_id' => \App\Models\Developer::factory()->create()->id,
+        'store_id' => \App\Models\Store::factory()->create()->id,
+        'is_active' => false,
+        'status' => Product::STATUS_DRAFT,
+    ]);
+
+    $this->actingAs($admin)->put("/office/products/{$product->id}", [
+        'status' => Product::STATUS_PUBLISHED,
+        'name' => 'Tanpa Varian',
+        'slug' => 'tanpa-varian',
+        'sku' => 'DRAFT-1',
+        'game_id' => $product->game_id,
+        'developer_id' => $product->developer_id,
+        'store_id' => $product->store_id,
+        'type' => 'variable',
+        'weight_gram' => 100,
+        'price_rmb' => 0,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    expect($product->fresh()->status)->toBe(Product::STATUS_DRAFT);
+    // Gate DB (enforcePublishRules) menurunkan status + pesan kuning.
+    expect(session('warning'))->toContain('varian');
 });

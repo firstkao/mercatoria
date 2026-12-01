@@ -32,7 +32,7 @@ class DocumentDesignController extends Controller
         'doc_email_cs' => 'info@mercatoria.id',
         'doc_whatsapp' => '',
         'doc_invoice_tagline' => 'Invoice = Bukti Pembayaran',
-        'doc_footer_text' => 'Terima kasih telah berbelanja di Mercatoria. Dengan melanjutkan transaksi Anda menyetujui Syarat & Ketentuan yang berlaku di mercatoria.id.',
+        'doc_footer_text' => 'Terima kasih telah berbelanja di Mercatoria. Dengan melanjutkan transaksi kamu menyetujui Syarat & Ketentuan yang berlaku di mercatoria.id.',
         'doc_watermark_text' => 'MERCATORIA',
         'doc_social_ig' => '@mercatoria_id',
         'doc_social_threads' => '',

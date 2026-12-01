@@ -36,7 +36,7 @@ use Illuminate\View\View;
 class ProductController extends Controller
 {
     /** Nama sementara untuk draft yang belum diberi nama (sama dengan yang disembunyikan di form). */
-    private const DRAFT_NAME = 'Draft tanpa judul';
+    private const DRAFT_NAME = 'Draf tanpa judul';
 
     public function __construct(
         private ImageWatermarkService $watermark,
@@ -168,7 +168,7 @@ class ProductController extends Controller
         if ($data['status'] === Product::STATUS_PUBLISHED
             && ($reason = $request->publishBlockedReason()) !== null) {
             $data['status'] = Product::STATUS_DRAFT;
-            $publishBlock = 'Produk disimpan sebagai Draft karena '.$reason.'.';
+            $publishBlock = 'Produk disimpan sebagai Draf karena '.$reason.'.';
         }
 
         unset($data['is_active']);
@@ -247,7 +247,7 @@ class ProductController extends Controller
         if ($data['status'] === Product::STATUS_PUBLISHED
             && ($reason = $request->publishBlockedReason()) !== null) {
             $data['status'] = Product::STATUS_DRAFT;
-            $publishBlock = 'Produk disimpan sebagai Draft karena '.$reason.'.';
+            $publishBlock = 'Produk disimpan sebagai Draf karena '.$reason.'.';
         }
 
         unset($data['is_active']);

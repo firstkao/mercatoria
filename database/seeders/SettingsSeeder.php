@@ -32,23 +32,23 @@ class SettingsSeeder extends Seeder
         // Coin & voucher
         ['key' => 'coin_referral_referrer', 'value' => '3000', 'type' => 'int', 'group' => 'coin', 'description' => 'Koin untuk referrer saat referee selesai order pertama.'],
         ['key' => 'coin_referral_referee', 'value' => '1000', 'type' => 'int', 'group' => 'coin', 'description' => 'Koin untuk referee saat pembayaran pertama terverifikasi.'],
-        ['key' => 'coin_order_percent', 'value' => '1', 'type' => 'int', 'group' => 'coin', 'description' => 'Koin dari order selesai (persen dari total transaksi).'],
+        ['key' => 'coin_order_percent', 'value' => '1', 'type' => 'int', 'group' => 'coin', 'description' => 'Koin dari order selesai, persen dari total transaksi.'],
         ['key' => 'coin_share', 'value' => '5', 'type' => 'int', 'group' => 'coin', 'description' => 'Koin share link produk per IP unik.'],
-        ['key' => 'coin_max_discount_percent', 'value' => '5', 'type' => 'int', 'group' => 'coin', 'description' => 'Maksimal diskon koin per transaksi (persen).'],
-        ['key' => 'coin_expiry_days', 'value' => '365', 'type' => 'int', 'group' => 'coin', 'description' => 'Masa berlaku koin (hari).'],
+        ['key' => 'coin_max_discount_percent', 'value' => '5', 'type' => 'int', 'group' => 'coin', 'description' => 'Maksimal diskon koin per transaksi.'],
+        ['key' => 'coin_expiry_days', 'value' => '365', 'type' => 'int', 'group' => 'coin', 'description' => 'Masa berlaku koin.'],
         ['key' => 'coin_birthday_bonus', 'value' => '5000', 'type' => 'int', 'group' => 'coin', 'description' => 'Bonus koin ulang tahun.'],
-        ['key' => 'voucher_birthday_nominal', 'value' => '25000', 'type' => 'int', 'group' => 'coin', 'description' => 'Nominal voucher ulang tahun (IDR).'],
-        ['key' => 'voucher_birthday_min_belanja', 'value' => '100000', 'type' => 'int', 'group' => 'coin', 'description' => 'Minimum belanja voucher ulang tahun (IDR).'],
+        ['key' => 'voucher_birthday_nominal', 'value' => '25000', 'type' => 'int', 'group' => 'coin', 'description' => 'Nominal voucher ulang tahun.'],
+        ['key' => 'voucher_birthday_min_belanja', 'value' => '100000', 'type' => 'int', 'group' => 'coin', 'description' => 'Minimum belanja voucher ulang tahun.'],
 
         // User state & security
-        ['key' => 'auto_delete_crush_days', 'value' => '30', 'type' => 'int', 'group' => 'user', 'description' => 'Auto-delete akun Crush tanpa transaksi (hari).'],
+        ['key' => 'auto_delete_crush_days', 'value' => '30', 'type' => 'int', 'group' => 'user', 'description' => 'Auto-delete akun Crush tanpa transaksi.'],
         ['key' => 'view_limit', 'value' => '10', 'type' => 'int', 'group' => 'user', 'description' => 'View limit detail produk untuk Crush/Ex/ONS.'],
-        ['key' => 'email_verification_hours', 'value' => '24', 'type' => 'int', 'group' => 'user', 'description' => 'Masa berlaku link verifikasi email (jam).'],
+        ['key' => 'email_verification_hours', 'value' => '24', 'type' => 'int', 'group' => 'user', 'description' => 'Masa berlaku link verifikasi email.'],
         ['key' => 'login_rate_limit_per_minute', 'value' => '5', 'type' => 'int', 'group' => 'security', 'description' => 'Rate limit percobaan login (per menit).'],
         ['key' => 'login_lockout_minutes', 'value' => '15', 'type' => 'int', 'group' => 'security', 'description' => 'Durasi lockout setelah 5 kali gagal login (menit).'],
-        ['key' => 'cart_reminder_minutes', 'value' => '30', 'type' => 'int', 'group' => 'user', 'description' => 'Interval pengingat keranjang (menit).'],
+        ['key' => 'cart_reminder_minutes', 'value' => '30', 'type' => 'int', 'group' => 'user', 'description' => 'Interval pengingat keranjang.'],
         ['key' => 'cart_abandoned_hours', 'value' => '24', 'type' => 'int', 'group' => 'user', 'description' => 'Batas jam keranjang dianggap ditinggalkan.'],
-        ['key' => 'unblock_grace_days', 'value' => '7', 'type' => 'int', 'group' => 'user', 'description' => 'Grace period setelah unblock (hari).'],
+        ['key' => 'unblock_grace_days', 'value' => '7', 'type' => 'int', 'group' => 'user', 'description' => 'Grace period setelah unblock.'],
         ['key' => 'state_threshold_ex_days', 'value' => '30', 'type' => 'int', 'group' => 'user', 'description' => 'Ambang transisi ke Ex (hari sejak pesanan terakhir keputus).'],
         ['key' => 'state_threshold_ons_days', 'value' => '60', 'type' => 'int', 'group' => 'user', 'description' => 'Ambang transisi ke Blocked (hari sejak pesanan terakhir keputus).'],
         ['key' => 'state_notify_h7_enabled', 'value' => '1', 'type' => 'bool', 'group' => 'user', 'description' => 'Notifikasi H-7 sebelum state berubah.'],
@@ -65,13 +65,13 @@ class SettingsSeeder extends Seeder
 
         // Late penalty / split box
         ['key' => 'late_penalty_per_day', 'value' => '1000', 'type' => 'int', 'group' => 'penalty', 'description' => 'Denda keterlambatan CO per hari (flat, IDR).'],
-        ['key' => 'late_penalty_pay_hours', 'value' => '24', 'type' => 'int', 'group' => 'penalty', 'description' => 'Batas bayar denda setelah Buka Kunci (jam).'],
+        ['key' => 'late_penalty_pay_hours', 'value' => '24', 'type' => 'int', 'group' => 'penalty', 'description' => 'Batas bayar denda setelah Buka Kunci.'],
         ['key' => 'late_penalty_max_days', 'value' => '30', 'type' => 'int', 'group' => 'penalty', 'description' => 'Batas hari denda sebelum Hangus Permanen otomatis (barang dilelang, tidak bisa direfund). 0 = nonaktif.'],
-        ['key' => 'late_penalty_pickup_days', 'value' => '7', 'type' => 'int', 'group' => 'penalty', 'description' => 'Timer CO setelah denda lunas (hari).'],
+        ['key' => 'late_penalty_pickup_days', 'value' => '7', 'type' => 'int', 'group' => 'penalty', 'description' => 'Timer CO setelah denda lunas.'],
 
         // Email & notification
         ['key' => 'pause_customer_emails', 'value' => '0', 'type' => 'bool', 'group' => 'email', 'description' => 'Stop kirim semua email ke customer saat maintenance/testing (1 = Stop, 0 = Normal). OTP Admin tetap terkirim.'],
-        ['key' => 'bell_polling_seconds', 'value' => '60', 'type' => 'int', 'group' => 'notification', 'description' => 'Interval polling bell (detik).'],
+        ['key' => 'bell_polling_seconds', 'value' => '60', 'type' => 'int', 'group' => 'notification', 'description' => 'Interval polling bell.'],
         ['key' => 'bell_dropdown_limit', 'value' => '10', 'type' => 'int', 'group' => 'notification', 'description' => 'Maksimal item dropdown bell.'],
         ['key' => 'bell_retention_days', 'value' => '30', 'type' => 'int', 'group' => 'notification', 'description' => 'Retensi notifikasi bell (hari). PRD 41.1: 30 hari.'],
         ['key' => 'bell_per_page', 'value' => '20', 'type' => 'int', 'group' => 'notification', 'description' => 'Jumlah notifikasi per halaman.'],
@@ -88,7 +88,7 @@ class SettingsSeeder extends Seeder
 
         // Display & SEO
         ['key' => 'catalog_per_page', 'value' => '30', 'type' => 'int', 'group' => 'display', 'description' => 'Pagination katalog per halaman.'],
-        ['key' => 'slider_rotate_seconds', 'value' => '5', 'type' => 'int', 'group' => 'display', 'description' => 'Interval auto-rotate slider hero (detik).'],
+        ['key' => 'slider_rotate_seconds', 'value' => '5', 'type' => 'int', 'group' => 'display', 'description' => 'Interval auto-rotate slider hero.'],
         ['key' => 'footer_position', 'value' => 'bottom', 'type' => 'string', 'group' => 'display', 'description' => 'Posisi footer (bottom/top).'],
         ['key' => 'related_products_count', 'value' => '6', 'type' => 'int', 'group' => 'display', 'description' => 'Jumlah produk terkait.'],
         ['key' => 'best_offers_count', 'value' => '5', 'type' => 'int', 'group' => 'display', 'description' => 'Jumlah Penawaran Terbaik.'],

@@ -19,6 +19,20 @@
     .dev-toggle-knob { position:absolute; left:3px; top:3px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,0.2); transition:transform .15s; }
     .dev-toggle input:checked ~ .dev-toggle-knob { transform:translateX(18px); }
     .dev-toggle input:focus-visible + .dev-toggle-track { outline:2px solid #26222f; outline-offset:2px; }
+
+    /* Bahasa halaman Pengaturan: baris label kiri + kontrol kanan, sub-blok abu */
+    .dv-row { display:grid; grid-template-columns:minmax(140px,190px) minmax(0,1fr); gap:8px 20px; align-items:center; }
+    .dv-row + .dv-row { margin-top:14px; }
+    .dv-row > label { font-size:13.5px; color:#555; line-height:1.4; }
+    .dv-row input[type=text] { width:100%; max-width:300px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box; }
+    .dv-row input[type=text].dv-mono { max-width:220px; font-size:13px; font-family:'Roboto Mono',monospace; }
+    .dv-hint { margin:4px 0 0; font-size:12px; color:#757575; }
+    .dv-sub { background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px 20px; }
+    .dv-avatar { width:36px; height:36px; border-radius:10px; background:#F1F0F4; color:#26222f; display:inline-flex; align-items:center; justify-content:center; font-size:14px; font-weight:600; flex:0 0 auto; }
+    @media (max-width:640px) {
+        .dv-row { grid-template-columns:minmax(0,1fr); gap:6px; }
+        .dv-row input[type=text], .dv-row input[type=text].dv-mono { max-width:none; }
+    }
 </style>
 
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
@@ -58,28 +72,36 @@
                 </div>
             @endif
 
-            <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px;">
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nama <span style="color:#9E2B25;">*</span></label>
-                    <input type="text" name="name" id="dev-name-input" required value="{{ old('name') }}" placeholder="cth: miHoYo"
-                           style="width:220px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
+            <div class="dv-sub">
+                <div class="dv-row">
+                    <label for="dev-name-input">Nama <span style="color:#9E2B25;">*</span></label>
+                    <div>
+                        <input type="text" name="name" id="dev-name-input" required value="{{ old('name') }}" placeholder="cth: miHoYo">
+                    </div>
                 </div>
-
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Slug</label>
-                    <input type="text" name="slug" id="dev-slug-input" value="{{ old('slug') }}" placeholder="mihoyo"
-                           style="width:160px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:13px; font-family:'Roboto Mono',monospace;">
+                <div class="dv-row">
+                    <label for="dev-slug-input">Slug</label>
+                    <div>
+                        <input type="text" name="slug" id="dev-slug-input" value="{{ old('slug') }}" placeholder="mihoyo" class="dv-mono">
+                        <p class="dv-hint">Otomatis dibuat dari nama — boleh diubah.</p>
+                    </div>
                 </div>
-
-                <div style="display:flex; align-items:center; height:40px;">
-                    <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#555;">
-                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) style="accent-color:#26222f; width:16px; height:16px;">
-                        Aktif
-                    </label>
+                <div class="dv-row">
+                    <label>Status</label>
+                    <div>
+                        <label class="dev-toggle" style="vertical-align:middle;">
+                            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true))>
+                            <span class="dev-toggle-track"></span>
+                            <span class="dev-toggle-knob"></span>
+                        </label>
+                        <span style="margin-left:10px; font-size:13px; color:#555;">Aktif</span>
+                    </div>
                 </div>
+            </div>
 
-                <button type="submit" style="align-self:flex-end; height:40px; padding:0 20px; display:inline-flex; align-items:center; background:#26222f; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
-                    + Tambah
+            <div style="margin-top:16px;">
+                <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:9999px; padding:10px 20px; font-size:13.5px; font-weight:600; cursor:pointer;">
+                    + Tambah Developer
                 </button>
             </div>
         </form>
@@ -87,7 +109,11 @@
 
     {{-- Tabel + Bulk --}}
     <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #F9FAFB; flex-wrap:wrap; gap:12px;">
+        <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
+            <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Daftar Developer</h2>
+            <p style="margin:2px 0 0; font-size:12.5px; color:#757575;">Sunting langsung di baris, lalu Simpan Perubahan.</p>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 20px; border-bottom:1px solid #F9FAFB; flex-wrap:wrap; gap:12px;">
             <div style="display:flex; align-items:center; gap:12px;">
                 <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#555;">
                     <input type="checkbox" id="dev-select-all" style="accent-color:#26222f; width:16px; height:16px;">
@@ -97,11 +123,11 @@
             </div>
             <div style="display:flex; gap:8px;">
                 <button type="button" id="dev-bulk-save"
-                        style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
+                        style="background:#26222f; color:#fff; border:none; border-radius:9999px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
                     Simpan Perubahan
                 </button>
                 <button type="button" id="dev-bulk-delete"
-                        style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
+                        style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; border-radius:9999px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
                     Hapus Terpilih
                 </button>
             </div>
@@ -128,9 +154,12 @@
                                            style="accent-color:#26222f; width:16px; height:16px;">
                                 </td>
                                 <td style="padding:12px 16px;">
-                                    <input type="text" value="{{ $developer->name }}" data-field="name" data-orig="{{ $developer->name }}"
-                                           aria-label="Nama developer"
-                                           style="width:100%; max-width:320px; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:14px;">
+                                    <div style="display:flex; align-items:center; gap:10px;">
+                                        <span class="dv-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($developer->name, 0, 1)) }}</span>
+                                        <input type="text" value="{{ $developer->name }}" data-field="name" data-orig="{{ $developer->name }}"
+                                               aria-label="Nama developer"
+                                               style="flex:1; min-width:0; max-width:300px; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:14px;">
+                                    </div>
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $developer->slug }}" data-field="slug" data-orig="{{ $developer->slug }}"
@@ -151,9 +180,8 @@
                 </table>
             </div>
 
-            <div style="padding:16px 20px; border-top:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center;">
+            <div style="padding:16px 20px; border-top:1px solid #F9FAFB;">
                 <p style="margin:0; font-size:13px; color:#757575;"><strong style="color:#26222f;">{{ $developers->count() }}</strong> developer</p>
-                <p style="margin:0; font-size:12px; color:#757575;">Edit langsung di baris → Simpan Perubahan</p>
             </div>
         @else
             <div style="padding:48px 20px; text-align:center; color:#757575;">
@@ -165,8 +193,7 @@
 
     <div style="margin-top:20px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px; font-size:13px; color:#757575;">
         <i class="bi bi-info-circle" style="color:#26222f; margin-right:6px;"></i>
-        Developer terhubung ke <strong>products.developer_id</strong> dan <strong>developer_game</strong> pivot.
-        Developer yang masih terpakai tidak bisa dihapus.
+        Nonaktif hanya menyembunyikan developer dari form produk — yang sudah dipakai produk tidak bisa dihapus.
     </div>
 
 </div>

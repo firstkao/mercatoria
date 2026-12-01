@@ -79,9 +79,11 @@
     @media (max-width:960px) {
         .st-grid { grid-template-columns:minmax(0,1fr) !important; }
         .st-nav { position:static; display:flex; overflow-x:auto; gap:6px; padding:6px; }
-        .st-nav-item { flex:0 0 auto; border-radius:9999px; padding:8px 14px; white-space:nowrap; }
+        .st-nav-item { flex:0 0 auto; width:auto; border-radius:9999px; padding:8px 14px; white-space:nowrap; }
         .st-nav-item.is-active { background:#26222f; color:#fff; }
         .st-nav-item.is-active .bi { color:#fff; }
+        .st-row { grid-template-columns:minmax(0,1fr); gap:6px; }
+        .st-row input[type=text], .st-row input[type=number], .st-row select, .st-row textarea { max-width:none; }
     }
 </style>
 

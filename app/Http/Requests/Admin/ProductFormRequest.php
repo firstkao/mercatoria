@@ -23,7 +23,10 @@ class ProductFormRequest extends FormRequest
             $variantRows = (array) $this->input('variants', []);
 
             if ($variantRows === []) {
-                return 'produk variable belum punya varian';
+                // Sejak tabel varian punya endpoint AJAX sendiri (form-variants-save),
+                // form utama TIDAK mengirim data varian. Kelayakan terbit varian dinilai
+                // dari DB oleh enforcePublishRules() di controller — bukan dari request.
+                return null;
             }
 
             // Semua varian wajib punya harga & berat (selaras enforcePublishRules).

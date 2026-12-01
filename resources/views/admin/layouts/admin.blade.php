@@ -6,7 +6,8 @@
     <title>@yield('title', 'Office') — Mercatoria</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    {{-- Admin = dunia sans penuh: Roboto + Roboto Mono. Fraunces/IBM Plex Mono milik frontend editorial — jangan dimuat di sini. --}}
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="{{ asset('js/app-modal.js') }}" defer></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -102,10 +103,13 @@
             outline: none;
         }
 
+        /* Item aktif = "lembar" putih dari dunia konten, bukan ink di atas ink
+           (dua gelap yang kontrasnya nyaris nol). */
         .nav-link-active {
-            background: #26222f !important;
-            color: #fff !important;
+            background: #fff !important;
+            color: #1E1E2D !important;
             font-weight: 600;
+            box-shadow: 0 1px 2px rgba(16,24,40,0.18);
         }
 
         /* ── Sidebar spec (final) ── */
@@ -113,7 +117,7 @@
             font-size: 11px;
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            color: #757575;
+            color: #9CA3AF;
             margin: 24px 0 8px 12px;
         }
         .nav-link {
@@ -126,29 +130,33 @@
             color: #9CA3AF;
             transition: background-color 0.15s ease, color 0.15s ease;
         }
-        .nav-link:hover { background: #2D2D3F; color: #fff; }
+        .nav-link:hover { background: rgba(255,255,255,0.07); color: #fff; }
+        .nav-link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
         .nav-link i { font-size: 18px; flex-shrink: 0; }
 
-        /* ── BRAND (Logo Text) ── */
-        .sidebar-brand { 
-            font-family: 'Roboto', sans-serif;
-            font-size: 22px; 
-            font-weight: 800; 
-            color: #fff; 
-            letter-spacing: 0.05em;
-            line-height: 1;
-            margin: 0;
+        /* ── BRAND (mark + wordmark; word menyusut saat collapse via .nav-text) ── */
+        .brand-mark {
+            width: 28px; height: 28px; flex: 0 0 auto;
+            display: inline-flex; align-items: center; justify-content: center;
+            border-radius: 8px; background: #fff; color: #1E1E2D;
+            font-family: 'Roboto', sans-serif; font-size: 14px; font-weight: 800; line-height: 1;
         }
-        .sidebar-brand-mini { 
+        .brand-word {
             font-family: 'Roboto', sans-serif;
-            font-size: 22px; 
-            font-weight: 800; 
-            color: #fff; 
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.07em;
             line-height: 1;
-            margin: 0;
         }
-        
+
         .sidebar-bottom { margin-top: auto; border-top: 1px solid #2D2D3F; padding-top: 16px; }
+
+        /* ── Scrollbar tipis bertema (tabel overflow-x di mobile ikut rapi) ── */
+        * { scrollbar-width: thin; scrollbar-color: #d5d5dc transparent; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-thumb { background: #d5d5dc; border-radius: 9999px; }
+        ::-webkit-scrollbar-track { background: transparent; }
 
         /* Sembunyikan scrollbar bawaan di sidebar tapi tetap bisa di-scroll */
         #sidebar-nav::-webkit-scrollbar { display: none; }
@@ -186,8 +194,7 @@
             padding-left: 0 !important; padding-right: 0 !important;
         }
         #sidebar-desktop.collapsed .nav-link i { margin: 0 !important; }
-        #sidebar-desktop.collapsed .sidebar-brand-full { display: none; }
-        #sidebar-desktop.collapsed .sidebar-brand-mini { display: block; text-align: center; }
+        #sidebar-desktop.collapsed .brand-mark { margin: 0 auto; }
 
         /* Tooltip collapsed */
         #sidebar-desktop.collapsed .nav-link { position: relative; }
@@ -229,13 +236,15 @@
                 gap: 12px !important;
                 padding-left: 12px !important; padding-right: 12px !important;
             }
-            #sidebar-desktop .sidebar-brand-full { display: block !important; }
-            #sidebar-desktop .sidebar-brand-mini { display: none !important; }
+            #sidebar-desktop .brand-word { opacity: 1 !important; width: auto !important; }
         }
     </style>
     <x-ga4 />
 </head>
 <body class="min-h-screen bg-[#F8F9FA] font-sans text-[#26222f] antialiased">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-[#26222f] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">
+        Langsung ke konten
+    </a>
     <div class="flex min-h-screen w-full">
 
         <div id="sidebar-overlay" onclick="toggleSidebar()"></div>
@@ -245,13 +254,11 @@
         {{-- ═══════════════════════════════════════ --}}
         <aside id="sidebar-desktop" class="flex h-screen sticky top-0 shrink-0 flex-col text-white" style="background-color:#1E1E2D;">
 
-            {{-- Brand --}}
+            {{-- Brand: mark selalu tampil, wordmark menyusut saat collapse --}}
             <div class="px-5 flex items-center justify-between shrink-0 h-[72px] border-b border-[#2D2D3F]/50">
-                <div class="sidebar-brand-full min-w-0">
-                    <p class="sidebar-brand">MERCATORIA</p>
-                </div>
-                <div class="sidebar-brand-mini flex-1 text-center">
-                    <p class="sidebar-brand-mini">M</p>
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="brand-mark" aria-hidden="true">M</span>
+                    <span class="nav-text brand-word">MERCATORIA</span>
                 </div>
                 <button onclick="toggleSidebar()"
                         class="shrink-0 rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white lg:hidden"
@@ -325,19 +332,12 @@
                 @endforeach
             </nav>
 
-            {{-- Bottom section --}}
+            {{-- Bottom: Pengaturan Sistem tersemat. Logout cukup di topbar (identity cluster) --}}
             <div class="sidebar-bottom px-4 pb-4 shrink-0">
                 <a href="{{ route('office.settings.index') }}" class="nav-link {{ $isActive('office.settings') }}">
                     <i class="bi bi-gear"></i>
                     <span class="nav-text">Pengaturan Sistem</span>
                 </a>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="nav-link w-full">
-                        <i class="bi bi-box-arrow-right"></i>
-                        <span class="nav-text">Logout</span>
-                    </button>
-                </form>
             </div>
             <script>
                 // Simpan & pulihkan scrollTop sidebar sebelum paint.
@@ -392,11 +392,29 @@
                         <i class="bi bi-layout-sidebar-inset" style="font-size:1.25rem;"></i>
                     </button>
 
-                    {{-- Breadcrumb --}}
+                    {{-- Breadcrumb: seksi induk sebenarnya dari $navItems (didefinisikan di sidebar) --}}
+                    @php
+                        $crumbTitle = trim($__env->yieldContent('title')) ?: 'Office';
+                        $crumbSection = null;
+                        $lastSectionLabel = null;
+                        foreach ($navItems as $item) {
+                            if ($item[0] === '__SECTION__') { $lastSectionLabel = $item[2]; continue; }
+                            if ($crumbSection === null && str_starts_with($currentRoute, $item[3])) {
+                                $crumbSection = $lastSectionLabel;
+                            }
+                        }
+                        if ($crumbSection === null && str_starts_with($currentRoute, 'office.settings')) {
+                            $crumbSection = 'Pengaturan';
+                        }
+                        $showCrumbSection = $crumbSection !== null
+                            && mb_strtolower($crumbSection) !== mb_strtolower($crumbTitle);
+                    @endphp
                     <div class="hidden items-center gap-2 text-[13px] sm:flex">
-                        <span class="text-[#757575]">Dashboard</span>
-                        <span class="text-[#757575]">/</span>
-                        <span class="font-semibold text-[#26222f]">@yield('title', 'Office')</span>
+                        @if ($showCrumbSection)
+                            <span class="text-[#757575]">{{ $crumbSection }}</span>
+                            <span class="text-[#757575]" aria-hidden="true">/</span>
+                        @endif
+                        <span class="font-semibold text-[#26222f]">{{ $crumbTitle }}</span>
                     </div>
 
                     {{-- Search --}}
@@ -404,8 +422,8 @@
                         <div class="relative ml-2" id="admin-search">
                             <div class="relative">
                                 <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-[#757575]" style="font-size:0.85rem;"></i>
-                                <input type="text" id="admin-search-input" placeholder="Cari produk, pesanan, pengguna…"
-                                       class="w-44 rounded-lg border border-[#ddd] bg-[#F9FAFB]/70 py-2 pl-9 pr-3 text-sm text-[#26222f] placeholder:text-[#757575] focus:bg-white focus:border-[#26222f] focus:outline-none focus:ring-2 focus:ring-indigo-600/15 sm:w-52 lg:w-64">
+                                       <input type="text" id="admin-search-input" placeholder="Cari produk, pesanan, pengguna…"
+                                       class="w-36 rounded-lg border border-[#ddd] bg-[#F9FAFB] py-2 pl-9 pr-3 text-sm text-[#26222f] placeholder:text-[#757575] focus:bg-white focus:border-[#26222f] focus:outline-none focus:ring-2 focus:ring-[#26222f]/15 sm:w-52 lg:w-64">
                             </div>
                             <div id="admin-search-results" class="absolute left-0 top-full z-30 mt-1.5 hidden w-72 rounded-xl border border-[#ddd] bg-white shadow-lg"></div>
                         </div>
@@ -486,12 +504,12 @@
                     @endif
 
                     {{-- Frontend --}}
-                    <a href="/" class="shrink-0 rounded-lg p-2 text-[#555] transition-colors hover:bg-[#F9FAFB] hover:text-[#26222f]" title="Lihat Frontend">
+                    <a href="/" class="hidden sm:inline-flex shrink-0 rounded-lg p-2 text-[#555] transition-colors hover:bg-[#F9FAFB] hover:text-[#26222f]" title="Lihat Frontend">
                         <i class="bi bi-globe2" style="font-size:1.15rem;"></i>
                     </a>
 
                     {{-- Divider --}}
-                    <div class="mx-1 h-6 w-px bg-gray-200"></div>
+                    <div class="mx-1 h-6 w-px bg-[#ddd]"></div>
 
                     {{-- User --}}
                     <div class="flex items-center gap-2.5">
@@ -499,7 +517,7 @@
                             <span class="text-xs font-bold text-white">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</span>
                         </div>
 
-                        <div class="leading-tight">
+                        <div class="hidden leading-tight sm:block">
                             <p class="max-w-[130px] truncate text-[13px] font-semibold text-[#26222f]">
                                 {{ auth()->user()->name ?? 'Admin' }}
                             </p>
@@ -519,18 +537,18 @@
             </header>
 
             {{-- ═══ MAIN CONTENT ═══ --}}
-            <main class="flex-1">
+            <main id="main-content" class="flex-1">
                 @if (session('status') || session('error'))
                     <div class="px-4 pt-4 sm:px-6 lg:px-8">
                         @if (session('status'))
-                            <div class="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+                            <div class="flex items-center gap-2 rounded-xl border border-[#A8D5B9] bg-[#E8F5E9] px-4 py-3 text-sm text-[#167A3D]">
                                 <i class="bi bi-check-circle" style="font-size:1rem;"></i>
                                 {{ session('status') }}
                             </div>
                         @endif
 
                         @if (session('error'))
-                            <div class="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                            <div class="flex items-center gap-2 rounded-xl border border-[#F3C4C4] bg-[#FFF5F5] px-4 py-3 text-sm text-[#9E2B25]">
                                 <i class="bi bi-exclamation-circle" style="font-size:1rem;"></i>
                                 {{ session('error') }}
                             </div>
@@ -597,10 +615,10 @@
                             sec('Produk', d.products, function (x) {
                                 return '<a href="/office/products/' + x.id + '/edit" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + (x.name || '') + '</a>';
                             });
-                            sec('Orders', d.orders, function (x) {
+                            sec('Pesanan', d.orders, function (x) {
                                 return '<a href="/office/orders/' + (x.no_order || x.id) + '" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + (x.no_order || '') + '</a>';
                             });
-                            sec('Users', d.users, function (x) {
+                            sec('Pengguna', d.users, function (x) {
                                 return '<a href="/office/users/' + x.id + '/edit" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + (x.name || x.email || '') + '</a>';
                             });
                             if (!html) html = '<p class="px-3 py-4 text-center text-sm text-[#757575]">Tidak ada hasil.</p>';

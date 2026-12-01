@@ -33,7 +33,7 @@ test('publish produk single dengan stok kosong otomatis disimpan sebagai draft',
 
     expect($product->status)->toBe(Product::STATUS_DRAFT)
         ->and($product->is_active)->toBeFalse()
-        ->and((string) $res->getSession()->get('warning'))->toContain('Draft');
+        ->and((string) $res->getSession()->get('warning'))->toContain('Draf');
 });
 
 test('publish produk variable tanpa varian tersedia otomatis jadi draft', function () {
@@ -58,7 +58,7 @@ test('publish produk variable tanpa varian tersedia otomatis jadi draft', functi
 
     expect($product->status)->toBe(Product::STATUS_DRAFT)
         ->and($product->is_active)->toBeFalse()
-        ->and((string) $res->getSession()->get('warning'))->toContain('Draft');
+        ->and((string) $res->getSession()->get('warning'))->toContain('Draf');
 });
 
 test('draft dengan stok kosong tetap boleh disimpan', function () {
