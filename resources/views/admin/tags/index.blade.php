@@ -9,13 +9,13 @@
     ];
 @endphp
 
-<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
+<div class="p-4 sm:p-6 lg:p-8">
 
     {{-- Header --}}
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:40px; gap:16px; flex-wrap:wrap;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
         <div>
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Tag</h1>
-            <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola tag untuk filter produk</p>
+            <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">Tag</h1>
+            <p style="margin:4px 0 0; font-size:13px; color:#757575;">Kelola tag untuk filter produk.</p>
         </div>
         <span style="background:#E8F5E9; color:#167A3D; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
             {{ $stats['total'] }} Tag
@@ -23,7 +23,7 @@
     </div>
 
     {{-- Form Tambah --}}
-    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
             <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Tambah Tag</h2>
         </div>
@@ -32,7 +32,7 @@
             @csrf
 
             @if ($errors->any())
-                <div style="background:#FFF5F5; border:1px solid #F3C4C4; color:#991B1B; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:13px;">
+                <div style="background:#FFF5F5; border:1px solid #F3C4C4; color:#9E2B25; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:13px;">
                     @foreach ($errors->all() as $error)
                         <div>{{ $error }}</div>
                     @endforeach
@@ -60,7 +60,7 @@
     </div>
 
     {{-- Tabel --}}
-    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <div style="background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #F9FAFB; flex-wrap:wrap; gap:12px;">
             <div style="display:flex; align-items:center; gap:12px;">
                 <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#555;">
@@ -87,8 +87,8 @@
                     <thead>
                         <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB;">
                             <th style="width:56px; padding:12px 16px;"></th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Nama</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Slug</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Nama</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Slug</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -126,7 +126,6 @@
     <div style="margin-top:20px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px; font-size:13px; color:#757575;">
         <i class="bi bi-info-circle" style="color:#26222f; margin-right:6px;"></i>
         Tag yang masih dipakai produk tidak bisa dihapus.
-        Tag yang masih terpakai tidak bisa dihapus.
     </div>
 
 </div>
@@ -190,7 +189,7 @@
             modalIcon.style.background = '#FFF5F5';
             modalIcon.innerHTML = '<i class="bi bi-x-lg" style="font-size:1.15rem;color:#9E2B25;"></i>';
         } else {
-            modalIcon.style.background = '#FFFBEB';
+            modalIcon.style.background = '#FEF3C7';
             modalIcon.innerHTML = '<i class="bi bi-info-lg" style="font-size:1.15rem;color:#92400E;"></i>';
         }
 

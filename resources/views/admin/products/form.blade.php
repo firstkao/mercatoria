@@ -14,7 +14,7 @@
     $weightRequired = (int) setting('default_weight_gram', 0) <= 0;
 @endphp
 
-<div id="pf-page" style="background:#F8F9FA; min-height:100vh; padding:24px;">
+<div id="pf-page" class="p-4 sm:p-6 lg:p-8">
 
     {{-- State interaktif yang tak bisa diekspresikan via inline style (hover/focus/file input). --}}
     <style>
@@ -29,7 +29,7 @@
     </style>
 
     @if ($errors->any())
-        <div style="background:#FFF5F5; border:1px solid #F3C4C4; color:#991B1B; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:14px;">
+        <div style="background:#FFF5F5; border:1px solid #F3C4C4; color:#9E2B25; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:14px;">
             @foreach ($errors->all() as $error)
                 <div>{{ $error }}</div>
             @endforeach
@@ -46,7 +46,7 @@
 
         {{-- Header --}}
         <div style="margin-bottom:40px;">
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">
+            <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">
                 {{ $product->exists ? 'Edit Produk' : 'Tambah Produk' }}
             </h1>
             <p style="margin:4px 0 0; font-size:14px; color:#757575;">
@@ -60,7 +60,7 @@
             <div>
 
                 {{-- Informasi Produk --}}
-                <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
                         <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Informasi Produk</h2>
                     </div>
@@ -138,7 +138,7 @@
                 </div>
 
                 {{-- Data Produk --}}
-                <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                         <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Data Produk</h2>
                         <div>
@@ -155,7 +155,7 @@
                     <div style="display:flex; gap:2px; padding:0 20px; border-bottom:1px solid #F9FAFB; background:#F9FAFB;">
                         <button type="button" class="pf-tab is-on" data-prod-tab="general" data-for="all"
                                 style="padding:12px 20px; border:none; background:transparent; font-size:14px; font-weight:500; color:#757575; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px;">
-                            General
+                            Umum
                         </button>
                         <button type="button" class="pf-tab" data-prod-tab="atribut" data-for="variable" hidden
                                 style="padding:12px 20px; border:none; background:transparent; font-size:14px; font-weight:500; color:#757575; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px;">
@@ -270,7 +270,7 @@
                 </div>
 
                 {{-- Deskripsi --}}
-                <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
                         <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Deskripsi Produk (Gambar Panjang)</h2>
                     </div>
@@ -329,7 +329,7 @@
             <aside style="display:flex; flex-direction:column; gap:20px;">
 
                 {{-- 1. Terbitkan --}}
-                <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                <div style="background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
                         <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Terbitkan</h2>
                     </div>
@@ -381,7 +381,7 @@
                 </div>
 
                 {{-- 2. Foto Utama --}}
-                <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                <div style="background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
                         <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Foto Utama <span style="color:#9E2B25;">*</span></h2>
                     </div>
@@ -468,7 +468,7 @@
         msg.style.display = 'block';
         msg.style.background = kind === 'error' ? '#FFF5F5' : '#E8F5E9';
         msg.style.border = kind === 'error' ? '1px solid #F3C4C4' : '1px solid #BBF7D0';
-        msg.style.color = kind === 'error' ? '#991B1B' : '#167A3D';
+        msg.style.color = kind === 'error' ? '#9E2B25' : '#167A3D';
         msg.innerHTML = '';
         (Array.isArray(text) ? text : [text]).forEach(function (t) {
             var d = document.createElement('div'); d.textContent = t; msg.appendChild(d);

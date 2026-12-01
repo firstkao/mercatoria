@@ -3,13 +3,13 @@
 @section('title', 'Semua Produk')
 
 @section('content')
-<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
+<div class="p-4 sm:p-6 lg:p-8">
 
     {{-- Header --}}
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:40px; gap:16px; flex-wrap:wrap;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
         <div>
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Semua Produk</h1>
-            <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola daftar produk</p>
+            <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">Semua Produk</h1>
+            <p style="margin:4px 0 0; font-size:13px; color:#757575;">Kelola daftar produk.</p>
         </div>
         <a href="{{ route('office.products.create') }}"
            style="display:inline-flex; align-items:center; gap:8px; background:#26222f; color:#fff; padding:10px 20px; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none;">
@@ -39,7 +39,7 @@
             <a href="{{ $tabUrl }}"
                style="display:inline-flex; align-items:center; gap:6px; padding:10px 14px; font-size:13px; text-decoration:none; border-bottom:2px solid {{ $isActive ? '#26222f' : 'transparent' }}; color:{{ $isActive ? '#26222f' : '#757575' }}; font-weight:{{ $isActive ? '600' : '500' }}; margin-bottom:-1px;">
                 {{ $tab['label'] }}
-                <span style="display:inline-block; min-width:20px; text-align:center; background:{{ $isActive ? '#DBEAFE' : '#F9FAFB' }}; color:{{ $isActive ? '#26222f' : '#757575' }}; font-size:11px; font-weight:600; padding:1px 6px; border-radius:9999px;">
+                <span style="display:inline-block; min-width:20px; text-align:center; background:{{ $isActive ? '#F1F0F4' : '#F9FAFB' }}; color:{{ $isActive ? '#26222f' : '#757575' }}; font-size:11px; font-weight:600; padding:1px 6px; border-radius:9999px;">
                     {{ number_format($tab['count'], 0, ',', '.') }}
                 </span>
             </a>
@@ -47,7 +47,7 @@
     </div>
 
     {{-- Filter --}}
-    <form method="GET" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:16px; margin-bottom:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <form method="GET" style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:16px; margin-bottom:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <input type="hidden" name="status" value="{{ request('status') }}">
 
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px;">
@@ -136,7 +136,7 @@
         @csrf
 
         {{-- Bulk Action (di atas tabel) --}}
-        <div style="margin-bottom:16px; background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+        <div style="margin-bottom:16px; background:#fff; border:1px solid #ddd; border-radius:16px; padding:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
                 <span style="font-size:13px; font-weight:600; color:#757575;">Aksi Massal</span>
                 <select name="action" id="bulk-action-select" style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; color:#555; background:#fff; cursor:pointer;">
@@ -166,7 +166,7 @@
             </div>
         </div>
 
-        <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+        <div style="background:#fff; border:1px solid #ddd; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
             <div style="overflow-x:auto;">
                 <table style="width:100%; font-size:14px; border-collapse:collapse;">
                     <thead>
@@ -174,16 +174,16 @@
                             <th style="padding:12px 16px; width:40px;">
                                 <input type="checkbox" id="check-all-products" style="width:16px; height:16px;">
                             </th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:56px;">Gambar</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Nama</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">SKU</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Game</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Developer</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; white-space:nowrap;">Tag</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; white-space:nowrap;">Stok</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Harga</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Status</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; white-space:nowrap;">Tanggal</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em; width:56px;">Gambar</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Nama</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">SKU</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Game</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Developer</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em; white-space:nowrap;">Tag</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em; white-space:nowrap;">Stok</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Harga</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Status</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em; white-space:nowrap;">Tanggal</th>
                             <th style="padding:12px 16px;"></th>
                         </tr>
                     </thead>
@@ -207,7 +207,7 @@
                                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                         <span style="font-weight:500; color:#26222f;">{{ $product->name }}</span>
                                         @if ($product->is_split_box)
-                                            <span style="background:#E8F0FE; color:#1E40AF; font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px;">
+                                            <span style="background:#E8F5FA; color:#0C6FA6; font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px;">
                                                 Split Box
                                             </span>
                                         @endif
@@ -216,7 +216,7 @@
                                 <td style="padding:12px 16px; font-size:12px; color:#757575;">{{ $product->sku }}</td>
                                 <td style="padding:12px 16px; color:#555;">{{ $product->game->name ?? '—' }}</td>
                                 <td style="padding:12px 16px; color:#555;">{{ $product->developer->name ?? '—' }}</td>
-                                <td style="padding:12px 16px;">@forelse ($product->tags->take(3) as $tag)<span style="display:inline-block; margin:0 4px 2px 0; background:#DBEAFE; color:#3F3A4A; font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px; white-space:nowrap;">{{ $tag->name }}</span>@empty<span style="color:#757575;">-</span>@endforelse@if ($product->tags->count() > 3)<span style="font-size:10px; color:#757575;">+{{ $product->tags->count() - 3 }}</span>@endif</td>
+                                <td style="padding:12px 16px;">@forelse ($product->tags->take(3) as $tag)<span style="display:inline-block; margin:0 4px 2px 0; background:#F1F0F4; color:#26222f; font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px; white-space:nowrap;">{{ $tag->name }}</span>@empty<span style="color:#757575;">-</span>@endforelse@if ($product->tags->count() > 3)<span style="font-size:10px; color:#757575;">+{{ $product->tags->count() - 3 }}</span>@endif</td>
                                 <td style="padding:12px 16px; white-space:nowrap;">@if ($product->isVariable() ? $product->hasBuyableVariant() : $product->availability === 'tersedia')<span style="display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #CDE8D4; color:#167A3D; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">Tersedia</span>@else<span style="display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #F3C4C4; color:#9E2B25; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">Kosong</span>@endif</td>
                                 <td style="padding:12px 16px; color:#26222f; white-space:nowrap;">
                                     @php($range = $priceRanges[$product->id] ?? null)
@@ -245,13 +245,13 @@
                                             <div style="margin-top:4px; font-size:10px; color:#757575;">Otomatis: stok kosong</div>
                                         @endif
                                     @else
-                                        <span style="display:inline-flex; align-items:center; gap:6px; background:#FFFBEB; color:#92400E; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
+                                        <span style="display:inline-flex; align-items:center; gap:6px; background:#FEF3C7; color:#92400E; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
                                             <span style="width:6px; height:6px; border-radius:50%; background:#92400E;"></span>
                                             Draf
                                         </span>
                                     @endif
                                 </td>
-                                <td style="padding:12px 16px; color:#757575; font-size:12px; white-space:nowrap;">{{ $product->created_at?->format('d/m/Y') ?? '-' }}</td>
+                                <td style="padding:12px 16px; color:#757575; font-size:12px; white-space:nowrap;">{{ $product->created_at?->translatedFormat('d M Y') ?? '-' }}</td>
                                 <td style="padding:12px 16px; text-align:right; white-space:nowrap;">
                                     <a href="{{ route('office.products.edit', $product) }}"
                                        style="display:inline-flex; align-items:center; gap:6px; border:1px solid #ddd; padding:6px 12px; border-radius:8px; font-size:12px; color:#555; text-decoration:none;">
