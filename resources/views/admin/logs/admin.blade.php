@@ -30,7 +30,15 @@
         'name' => 'Nama', 'email' => 'Email', 'slug' => 'Slug',
         'is_active' => 'Status', 'price' => 'Harga', 'price_rmb' => 'Harga RMB',
         'code' => 'Kode', 'subject' => 'Subjek', 'body' => 'Isi',
-        'description' => 'Deskripsi', 'role' => 'Role', 'title' => 'Judul',
+        'description' => 'Deskripsi', 'role' => 'Peran', 'title' => 'Judul',
+        'document_design' => 'Desain Dokumen', 'email' => 'Email',
+        'to' => 'Tujuan', 'note' => 'Catatan', 'coin_amount' => 'Jumlah Koin',
+        'coin_expiry_days' => 'Masa Berlaku Koin (hari)',
+        'coin_referral_referrer' => 'Koin Referral (Pengundang)',
+        'coin_referral_referee' => 'Koin Referral (Diundang)',
+        'coin_order_percent' => 'Koin per Pesanan (%)',
+        'coin_max_discount_percent' => 'Batas Diskon Koin (%)',
+        'coin_birthday_bonus' => 'Bonus Koin Ulang Tahun',
         'content' => 'Konten', 'image' => 'Gambar', 'image_path' => 'Gambar',
         'logo_path' => 'Logo', 'url' => 'URL', 'type' => 'Tipe',
         'fee' => 'Fee', 'instructions' => 'Instruksi', 'no_hp' => 'No. HP',
@@ -39,10 +47,10 @@
         'meta_description' => 'Meta Deskripsi', 'discount_nominal' => 'Diskon (Rp)',
         'ongkir_lokal_cn' => 'Ongkir Lokal CN', 'ongkir_cn_btm' => 'Ongkir CN-BTM',
         'ongkir_btm_jkt' => 'Ongkir BTM-JKT', 'berat' => 'Berat',
-        'ketersediaan' => 'Ketersediaan', 'store_id' => 'Store',
+        'ketersediaan' => 'Ketersediaan', 'store_id' => 'Toko',
         'game_id' => 'Game', 'developer_id' => 'Developer',
         'category_id' => 'Kategori', 'product_id' => 'Produk',
-        'variant_id' => 'Varian', 'user_id' => 'User', 'admin_id' => 'Admin',
+        'variant_id' => 'Varian', 'user_id' => 'Pengguna', 'admin_id' => 'Admin',
         'order_id' => 'Order', 'max_purchase' => 'Maks. Beli',
         'min_purchase' => 'Min. Beli', 'min_belanja_rmb' => 'Min Belanja RMB',
         'ongkir_rmb' => 'Ongkir RMB', 'start_date' => 'Mulai',
@@ -51,8 +59,8 @@
         'notes' => 'Catatan', 'reason' => 'Alasan',
         'reject_reason' => 'Alasan Tolak',
         'description_image_path' => 'Gambar Deskripsi',
-        'default_store_id' => 'Store Default',
-        'payment_method_id' => 'Metode Bayar', 'no_order' => 'No. Order',
+        'default_store_id' => 'Toko Bawaan',
+        'payment_method_id' => 'Metode Pembayaran', 'no_order' => 'No. Order',
         'total' => 'Total', 'status' => 'Status',
         'customer_note' => 'Catatan Pembeli',
         'ongkir' => 'Ongkir', 'discount' => 'Diskon',
@@ -61,7 +69,7 @@
         'email_attempt' => 'Email', 'value' => 'Nilai',
         'valid_days' => 'Masa Berlaku (hari)', 'nominal' => 'Nominal',
         'min_belanja' => 'Min. Belanja',
-        'keywords' => 'Keyword', 'priority' => 'Prioritas',
+        'keywords' => 'Kata Kunci', 'priority' => 'Prioritas',
     ];
 
     $actionLabels = [
@@ -82,11 +90,11 @@
     ];
 
     $colorMap = [
-        'green' => 'background:#E8F5E9;color:#167A3D;border-color:#CDE8D4;',
-        'red'   => 'background:#FFF5F5;color:#9E2B25;border-color:#F3C4C4;',
-        'amber' => 'background:#FFF3E0;color:#92400E;border-color:#F0DCC0;',
-        'blue'  => 'background:#E8F0FE;color:#0C6FA6;border-color:#DBEAFE;',
-        'gray'  => 'background:#F9FAFB;color:#555;border-color:#ddd;',
+        'green' => 'background:#E8F5E9;color:#167A3D;',
+        'red'   => 'background:#FFF5F5;color:#9E2B25;',
+        'amber' => 'background:#FEF3C7;color:#92400E;',
+        'blue'  => 'background:#E8F5FA;color:#0C6FA6;',
+        'gray'  => 'background:#F9FAFB;color:#555;',
     ];
 
     $fmtVal = function ($v) {
@@ -118,23 +126,23 @@
 
     $modelLabels = [
         'Game' => 'Game', 'Developer' => 'Developer',
-        'Store' => 'Store', 'Product' => 'Produk',
+        'Store' => 'Toko', 'Product' => 'Produk',
         'Setting' => 'Pengaturan', 'Page' => 'Halaman CMS',
-        'Tag' => 'Tag', 'PaymentMethod' => 'Metode Bayar',
-        'User' => 'User', 'Order' => 'Pesanan',
+        'Tag' => 'Tag', 'PaymentMethod' => 'Metode Pembayaran',
+        'User' => 'Pengguna', 'Order' => 'Pesanan',
         'Voucher' => 'Voucher', 'MerchCategory' => 'Kategori Merch',
-        'EmailTemplate' => 'Template Email', 'HeroSlide' => 'Hero Slide',
-        'Spammer' => 'Spammer', 'Refund' => 'Refund',
+        'EmailTemplate' => 'Template Email', 'HeroSlide' => 'Banner Slider',
+        'Spammer' => 'Spammer', 'Refund' => 'Pengembalian Dana',
     ];
 @endphp
 
-<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
+<div class="p-4 sm:p-6 lg:p-8">
 
     {{-- Header --}}
     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
         <div>
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Log Sistem</h1>
-            <p style="margin:4px 0 0; font-size:14px; color:#757575;">Retensi otomatis 30 hari — Cron 03:00 WIB</p>
+            <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">Log Sistem</h1>
+            <p style="margin:4px 0 0; font-size:13px; color:#757575;">Retensi otomatis 30 hari — Cron 03:00 WIB.</p>
         </div>
         @if(Route::has('office.logs.export'))
             <a href="{{ route('office.logs.export', ['tab' => $currentTab]) }}"
@@ -145,7 +153,7 @@
     </div>
 
     {{-- Tabs --}}
-    <div style="display:flex; gap:4px; background:#fff; border:1px solid #F9FAFB; border-radius:12px; padding:4px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <div style="display:flex; gap:4px; background:#fff; border:1px solid #ddd; border-radius:12px; padding:4px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         @if(Route::has('office.activity-logs'))
             <a href="{{ route('office.activity-logs') }}"
                style="flex:1; text-align:center; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:500; text-decoration:none; {{ $currentTab === 'activity-logs' ? 'background:#26222f; color:#fff;' : 'color:#757575;' }}">
@@ -167,7 +175,7 @@
     </div>
 
     {{-- Filter --}}
-    <form method="GET" action="{{ route($currentRoute) }}" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <form method="GET" action="{{ route($currentRoute) }}" style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
             <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari admin / aksi / model..."
                    style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; width:220px;">
@@ -199,17 +207,17 @@
     </form>
 
     {{-- Tabel --}}
-    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <div style="background:#fff; border:1px solid #ddd; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="overflow-x:auto;">
             <table style="width:100%; font-size:14px; border-collapse:collapse;">
                 <thead>
                     <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB;">
-                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Waktu</th>
-                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Admin</th>
-                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Aksi</th>
-                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Model</th>
-                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Keterangan</th>
-                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Perubahan</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Waktu</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Admin</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Aksi</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Model</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Keterangan</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Perubahan</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -238,7 +246,7 @@
                                 @endif
                             </td>
                             <td style="padding:12px 16px;">
-                                <span style="display:inline-flex; align-items:center; border:1px solid; border-radius:9999px; padding:4px 10px; font-size:12px; font-weight:500; {{ $badgeStyle }}">
+                                <span style="display:inline-flex; align-items:center; border-radius:9999px; padding:4px 10px; font-size:12px; font-weight:500; {{ $badgeStyle }}">
                                     {{ $action['label'] }}
                                 </span>
                             </td>
@@ -255,10 +263,10 @@
                                 @if ($diff['type'] === 'created')
                                     <span style="color:#167A3D; font-size:12px; font-weight:500;">+ Data baru dibuat</span>
                                 @elseif ($diff['type'] === 'deleted')
-                                    <span style="color:#991B1B; font-size:12px; font-weight:500;">− Data dihapus</span>
+                                    <span style="color:#9E2B25; font-size:12px; font-weight:500;">− Data dihapus</span>
                                 @elseif ($diff['type'] === 'changed')
                                     <div style="font-size:11px; line-height:1.4;">
-                                        <div style="color:#991B1B; background:#FFF5F5; padding:2px 6px; border-radius:4px; display:inline-block; margin-bottom:4px; max-width:100%; overflow:hidden; text-overflow:ellipsis;">
+                                        <div style="color:#9E2B25; background:#FFF5F5; padding:2px 6px; border-radius:4px; display:inline-block; margin-bottom:4px; max-width:100%; overflow:hidden; text-overflow:ellipsis;">
                                             {{ \Illuminate\Support\Str::limit($diff['old'], 80) }}
                                         </div>
                                         <div style="color:#167A3D; background:#E8F5E9; padding:2px 6px; border-radius:4px; display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis;">
@@ -293,14 +301,14 @@
                     </span>
                     <div style="display:flex; gap:8px;">
                         @if ($logs->onFirstPage())
-                            <span class="lg-page is-disabled">Previous</span>
+                            <span class="lg-page is-disabled">Sebelumnya</span>
                         @else
-                            <a href="{{ $logs->previousPageUrl() }}" class="lg-page">Previous</a>
+                            <a href="{{ $logs->previousPageUrl() }}" class="lg-page">Sebelumnya</a>
                         @endif
                         @if ($logs->hasMorePages())
-                            <a href="{{ $logs->nextPageUrl() }}" class="lg-page">Next</a>
+                            <a href="{{ $logs->nextPageUrl() }}" class="lg-page">Selanjutnya</a>
                         @else
-                            <span class="lg-page is-disabled">Next</span>
+                            <span class="lg-page is-disabled">Selanjutnya</span>
                         @endif
                     </div>
                 </div>

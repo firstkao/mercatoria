@@ -58,21 +58,21 @@
     ];
 
     $colorMap = [
-        'green' => 'background:#E8F5E9;color:#167A3D;border-color:#CDE8D4;',
-        'red'   => 'background:#FFF5F5;color:#9E2B25;border-color:#F3C4C4;',
-        'amber' => 'background:#FFF3E0;color:#92400E;border-color:#F0DCC0;',
-        'blue'  => 'background:#E8F0FE;color:#0C6FA6;border-color:#DBEAFE;',
-        'gray'  => 'background:#F9FAFB;color:#555;border-color:#ddd;',
+        'green' => 'background:#E8F5E9;color:#167A3D;',
+        'red'   => 'background:#FFF5F5;color:#9E2B25;',
+        'amber' => 'background:#FEF3C7;color:#92400E;',
+        'blue'  => 'background:#E8F5FA;color:#0C6FA6;',
+        'gray'  => 'background:#F9FAFB;color:#555;',
     ];
 @endphp
 
-<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
+<div class="p-4 sm:p-6 lg:p-8">
 
     {{-- Header --}}
     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
         <div>
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Log Sistem</h1>
-            <p style="margin:4px 0 0; font-size:14px; color:#757575;">Retensi otomatis 30 hari — Cron 03:00 WIB</p>
+            <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">Log Sistem</h1>
+            <p style="margin:4px 0 0; font-size:13px; color:#757575;">Retensi otomatis 30 hari — Cron 03:00 WIB.</p>
         </div>
         @if(Route::has('office.logs.export'))
             <a href="{{ route('office.logs.export', ['tab' => $currentTab]) }}"
@@ -83,7 +83,7 @@
     </div>
 
     {{-- Tabs --}}
-    <div style="display:flex; gap:4px; background:#fff; border:1px solid #F9FAFB; border-radius:12px; padding:4px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <div style="display:flex; gap:4px; background:#fff; border:1px solid #ddd; border-radius:12px; padding:4px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         @if(Route::has('office.activity-logs'))
             <a href="{{ route('office.activity-logs') }}"
                style="flex:1; text-align:center; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:500; text-decoration:none; {{ $currentTab === 'activity-logs' ? 'background:#26222f; color:#fff;' : 'color:#757575;' }}">
@@ -105,7 +105,7 @@
     </div>
 
     {{-- Filter --}}
-    <form method="GET" action="{{ route($currentRoute) }}" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <form method="GET" action="{{ route($currentRoute) }}" style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
             <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari user / IP / aksi..."
                    style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; width:220px;">
@@ -137,17 +137,17 @@
     </form>
 
     {{-- Tabel --}}
-    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <div style="background:#fff; border:1px solid #ddd; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="overflow-x:auto;">
             <table style="width:100%; font-size:14px; border-collapse:collapse;">
                 <thead>
                     <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB;">
-                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; letter-spacing:0.05em;">Waktu</th>
-                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; letter-spacing:0.05em;">Pengguna</th>
-                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; letter-spacing:0.05em;">Aksi</th>
-                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; letter-spacing:0.05em;">Keterangan</th>
-                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; letter-spacing:0.05em;">IP</th>
-                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; letter-spacing:0.05em;">URL</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Waktu</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Pengguna</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Aksi</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Keterangan</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">IP</th>
+                        <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">URL</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -175,7 +175,7 @@
                                 @endif
                             </td>
                             <td style="padding:12px 16px;">
-                                <span style="display:inline-flex; align-items:center; gap:6px; border:1px solid; border-radius:9999px; padding:4px 10px; font-size:12px; font-weight:500; {{ $badgeStyle }}">
+                                <span style="display:inline-flex; align-items:center; gap:6px; border-radius:9999px; padding:4px 10px; font-size:12px; font-weight:500; {{ $badgeStyle }}">
                                     <i class="bi bi-{{ $action['icon'] }}"></i>
                                     {{ $action['label'] }}
                                 </span>
@@ -184,7 +184,7 @@
                                 {{ $log->description ?? '—' }}
                             </td>
                             <td style="padding:12px 16px;">
-                                <code style="background:#F9FAFB; padding:2px 6px; border-radius:4px; font-size:12px; color:#555;">{{ $log->ip_address ?? '—' }}</code>
+                                <code class="font-mono" style="background:#F9FAFB; padding:2px 6px; border-radius:4px; font-size:12px; color:#555;">{{ $log->ip_address ?? '—' }}</code>
                             </td>
                             <td style="padding:12px 16px;">
                                 @if($log->url)
@@ -217,14 +217,14 @@
                     </span>
                     <div style="display:flex; gap:8px;">
                         @if ($logs->onFirstPage())
-                            <span class="lg-page is-disabled">Previous</span>
+                            <span class="lg-page is-disabled">Sebelumnya</span>
                         @else
-                            <a href="{{ $logs->previousPageUrl() }}" class="lg-page">Previous</a>
+                            <a href="{{ $logs->previousPageUrl() }}" class="lg-page">Sebelumnya</a>
                         @endif
                         @if ($logs->hasMorePages())
-                            <a href="{{ $logs->nextPageUrl() }}" class="lg-page">Next</a>
+                            <a href="{{ $logs->nextPageUrl() }}" class="lg-page">Selanjutnya</a>
                         @else
-                            <span class="lg-page is-disabled">Next</span>
+                            <span class="lg-page is-disabled">Selanjutnya</span>
                         @endif
                     </div>
                 </div>

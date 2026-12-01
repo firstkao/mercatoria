@@ -15,13 +15,13 @@
     .rp-btn-ghost:hover { border-color:#757575; }
 </style>
 
-<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
+<div class="p-4 sm:p-6 lg:p-8">
 
     {{-- Header --}}
     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
         <div>
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Laporan Penjualan</h1>
-            <p style="margin:4px 0 0; font-size:14px; color:#757575;">Ringkasan pendapatan & status keuangan</p>
+            <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">Laporan Penjualan</h1>
+            <p style="margin:4px 0 0; font-size:13px; color:#757575;">Ringkasan pendapatan & status keuangan.</p>
         </div>
         <a href="{{ route('office.reports.export', request()->only(['from','to'])) }}" class="rp-btn rp-btn-primary">
             <i class="bi bi-download"></i>Ekspor CSV
@@ -29,7 +29,7 @@
     </div>
 
     {{-- Filter --}}
-    <form method="GET" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:20px; margin-bottom:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <form method="GET" style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:20px; margin-bottom:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:16px;">
             <div>
                 <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Dari Tanggal</label>
@@ -54,33 +54,33 @@
     <div class="rp-cards">
         @php
             $cards = [
-                ['label' => 'Total DP Diterima', 'value' => format_rp($totalDp), 'icon' => 'bi-cash-coin', 'bg' => '#E8F0FE', 'color' => '#0C6FA6'],
-                ['label' => 'Total Pelunasan', 'value' => format_rp($totalSettlement), 'icon' => 'bi-wallet2', 'bg' => '#E8F5E9', 'color' => '#059669'],
-                ['label' => 'Total Penjualan (Selesai)', 'value' => format_rp($totalPenjualan), 'icon' => 'bi-graph-up-arrow', 'bg' => '#DBEAFE', 'color' => '#26222f'],
-                ['label' => 'Outstanding', 'value' => format_rp($outstanding), 'icon' => 'bi-hourglass-split', 'bg' => '#FFFBEB', 'color' => '#92400E'],
+                ['label' => 'Total DP Diterima', 'value' => format_rp($totalDp), 'icon' => 'bi-cash-coin', 'bg' => '#E8F5FA', 'color' => '#0C6FA6'],
+                ['label' => 'Total Pelunasan', 'value' => format_rp($totalSettlement), 'icon' => 'bi-wallet2', 'bg' => '#E8F5E9', 'color' => '#167A3D'],
+                ['label' => 'Total Penjualan (Selesai)', 'value' => format_rp($totalPenjualan), 'icon' => 'bi-graph-up-arrow', 'bg' => '#F1F0F4', 'color' => '#26222f'],
+                ['label' => 'Outstanding', 'value' => format_rp($outstanding), 'icon' => 'bi-hourglass-split', 'bg' => '#FEF3C7', 'color' => '#92400E'],
                 ['label' => 'Hangus', 'value' => format_rp($hangus), 'icon' => 'bi-x-circle', 'bg' => '#FFF5F5', 'color' => '#9E2B25'],
-                ['label' => 'Denda Diterima', 'value' => format_rp($dendaDiterima), 'icon' => 'bi-exclamation-triangle', 'bg' => '#E8F0FE', 'color' => '#0C6FA6'],
+                ['label' => 'Denda Diterima', 'value' => format_rp($dendaDiterima), 'icon' => 'bi-exclamation-triangle', 'bg' => '#E8F5FA', 'color' => '#0C6FA6'],
             ];
         @endphp
 
         @foreach($cards as $card)
-        <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+        <div style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-                <p style="margin:0; font-size:14px; font-weight:500; color:#757575;">{{ $card['label'] }}</p>
+                <p class="font-mono" style="margin:0; font-size:10px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:#757575;">{{ $card['label'] }}</p>
                 <div style="width:36px; height:36px; border-radius:8px; background:{{ $card['bg'] }}; color:{{ $card['color'] }}; display:flex; align-items:center; justify-content:center;">
                     <i class="bi {{ $card['icon'] }}"></i>
                 </div>
             </div>
-            <p style="margin:12px 0 0; font-size:24px; font-weight:700; color:#26222f;">{{ $card['value'] }}</p>
+            <p class="font-mono" style="margin:12px 0 0; font-size:24px; font-weight:700; color:#26222f;">{{ $card['value'] }}</p>
         </div>
         @endforeach
     </div>
 
     {{-- Chart --}}
-    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <div style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
             <div>
-                <h2 style="margin:0; font-size:18px; font-weight:700; color:#26222f;">Pendapatan Periode Terpilih</h2>
+                <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Pendapatan Periode Terpilih</h2>
                 <p style="margin:4px 0 0; font-size:12px; color:#757575;">Berdasarkan order valid</p>
             </div>
             <span style="border:1px solid #ddd; background:#F9FAFB; color:#555; padding:4px 12px; border-radius:9999px; font-size:12px; font-weight:600;">
