@@ -126,48 +126,51 @@
             </div>
 
             @if ($vouchers->isEmpty())
-                <div class="p-5">
-                    <x-empty message="Belum ada voucher. Buat template lewat formulir di atas.">
-                        <div class="flex justify-center py-6 text-[#ddd]"><i class="bi bi-ticket-perforated text-3xl"></i></div>
-                    </x-empty>
-                </div>
+                <p class="px-4 py-12 text-center text-[#757575]">
+                    <i class="bi bi-ticket-perforated mx-auto mb-2 block text-[40px] text-[#ddd]"></i>
+                    Belum ada voucher. Buat template lewat formulir di atas.
+                </p>
             @else
                 <div class="overflow-x-auto">
-                    <table class="w-full whitespace-nowrap text-left text-sm">
-                        <thead class="border-b border-[#ddd] bg-[#F9FAFB]/50 text-[#757575]">
+                    <table class="w-full whitespace-nowrap text-left text-[13px]">
+                        <thead class="border-b border-[#F9FAFB] bg-[#F9FAFB]">
                             <tr>
-                                <th class="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Kode</th>
-                                <th class="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Nama</th>
-                                <th class="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Nominal</th>
-                                <th class="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Min Belanja</th>
-                                <th class="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Masa</th>
-                                <th class="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Status</th>
-                                <th class="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Terbit</th>
-                                <th class="px-5 py-2.5 text-right text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Aksi</th>
+                                <th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Kode</th>
+                                <th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Nama</th>
+                                <th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Nominal</th>
+                                <th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Min Belanja</th>
+                                <th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Masa</th>
+                                <th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Status</th>
+                                <th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Terbit</th>
+                                <th class="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-[#F9FAFB]">
                             @foreach ($vouchers as $voucher)
                                 <tr class="transition-colors hover:bg-[#F9FAFB]/50">
-                                    <td class="px-5 py-3">
-                                        <span class="font-mono text-xs font-bold text-[#26222f]">{{ $voucher->code }}</span>
+                                    <td class="px-4 py-3">
+                                        <span class="font-mono text-[13px] font-semibold text-[#26222f]">{{ $voucher->code }}</span>
                                         @if ($voucher->is_public)
                                             <span class="mt-1 inline-flex items-center rounded-full border border-[#F0DCC0] bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-[#92400E]">Publik</span>
                                         @endif
                                     </td>
-                                    <td class="px-5 py-3 text-xs text-[#555]">{{ $voucher->name ?: '—' }}</td>
-                                    <td class="px-5 py-3 text-xs font-medium text-[#26222f]">{{ format_rp($voucher->nominal) }}</td>
-                                    <td class="px-5 py-3 text-xs text-[#757575]">{{ $voucher->min_belanja > 0 ? format_rp($voucher->min_belanja) : '—' }}</td>
-                                    <td class="px-5 py-3 text-xs text-[#757575]">{{ $voucher->valid_days ? $voucher->valid_days.' hari' : '—' }}</td>
-                                    <td class="px-5 py-3">
+                                    <td class="px-4 py-3 text-[#555]">{{ $voucher->name ?: '—' }}</td>
+                                    <td class="px-4 py-3 font-medium text-[#26222f]">{{ format_rp($voucher->nominal) }}</td>
+                                    <td class="px-4 py-3 text-[#757575]">{{ $voucher->min_belanja > 0 ? format_rp($voucher->min_belanja) : '—' }}</td>
+                                    <td class="px-4 py-3 text-[#757575]">{{ $voucher->valid_days ? $voucher->valid_days.' hari' : '—' }}</td>
+                                    <td class="px-4 py-3">
                                         @if ($voucher->is_active)
-                                            <span class="inline-flex items-center rounded-full border border-[#CDE8D4] bg-[#E8F5E9] px-2.5 py-0.5 text-[11px] font-semibold text-[#167A3D]">Aktif</span>
+                                            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#E8F5E9] px-2.5 py-1 text-xs font-medium text-[#167A3D]">
+                                                <i class="bi bi-check-circle"></i> Aktif
+                                            </span>
                                         @else
-                                            <span class="inline-flex items-center rounded-full border border-[#ddd] bg-[#F9FAFB] px-2.5 py-0.5 text-[11px] font-semibold text-[#757575]">Nonaktif</span>
+                                            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#F9FAFB] px-2.5 py-1 text-xs font-medium text-[#757575]">
+                                                <i class="bi bi-slash-circle"></i> Nonaktif
+                                            </span>
                                         @endif
                                     </td>
-                                    <td class="px-5 py-3 font-mono text-xs text-[#555]">{{ $voucher->user_vouchers_count }}</td>
-                                    <td class="px-5 py-3 text-right">
+                                    <td class="px-4 py-3 font-mono text-[#555]">{{ $voucher->user_vouchers_count }}</td>
+                                    <td class="px-4 py-3 text-right">
                                         <div class="inline-flex items-center justify-end gap-2">
                                             <button type="button"
                                                     onclick="document.getElementById('voucher-edit-{{ $voucher->id }}').showModal()"
@@ -194,7 +197,7 @@
                         </tbody>
                     </table>
                 </div>
-                <p class="mt-3 border-t border-[#F9FAFB] px-5 py-3 text-xs text-[#757575]">
+                <p class="mt-3 border-t border-[#F9FAFB] px-4 py-3 text-xs text-[#757575]">
                     Kolom "Tipe" dihapus karena seluruh voucher memakai satu jenis (Nominal Rp).
                 </p>
             @endif
