@@ -1,6 +1,6 @@
 @extends('admin.layouts.admin')
 
-@section('title', 'Hero Slides')
+@section('title', 'Banner Slider')
 
 @section('content')
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
@@ -8,7 +8,7 @@
     {{-- Header --}}
     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
         <div>
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Hero Slides</h1>
+            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Banner Slider</h1>
             <p style="margin:4px 0 0; font-size:14px; color:#757575;">Slider yang tampil di beranda. Urutan kecil tampil lebih dulu.</p>
         </div>
     </div>

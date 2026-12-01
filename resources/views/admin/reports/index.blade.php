@@ -24,7 +24,7 @@
             <p style="margin:4px 0 0; font-size:14px; color:#757575;">Ringkasan pendapatan & status keuangan</p>
         </div>
         <a href="{{ route('office.reports.export', request()->only(['from','to'])) }}" class="rp-btn rp-btn-primary">
-            <i class="bi bi-download"></i> Export CSV
+            <i class="bi bi-download"></i>Ekspor CSV
         </a>
     </div>
 
@@ -84,7 +84,7 @@
                 <p style="margin:4px 0 0; font-size:12px; color:#757575;">Berdasarkan order valid</p>
             </div>
             <span style="border:1px solid #ddd; background:#F9FAFB; color:#555; padding:4px 12px; border-radius:9999px; font-size:12px; font-weight:600;">
-                {{ \Carbon\Carbon::parse($from)->format('d M') }} – {{ \Carbon\Carbon::parse($to)->format('d M Y') }}
+                {{ \Carbon\Carbon::parse($from)->translatedFormat('d M') }} – {{ \Carbon\Carbon::parse($to)->translatedFormat('d M Y') }}
             </span>
         </div>
         <div style="position:relative; height:320px;">

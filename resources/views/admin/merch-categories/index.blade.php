@@ -57,7 +57,7 @@
                 </div>
 
                 <div style="flex:1; min-width:200px;">
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Keywords</label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Kata Kunci</label>
                     <input type="text" name="keywords" value="{{ old('keywords') }}" placeholder="hoodie, sweater, jacket"
                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
                 </div>
@@ -109,7 +109,7 @@
                             <th style="padding:12px 16px; width:40px;"></th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:28%;">Nama</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:90px;">Prioritas</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Keywords</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Kata Kunci</th>
                         </tr>
                     </thead>
                     <tbody>

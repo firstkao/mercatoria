@@ -29,7 +29,7 @@
                 <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:16px; padding:20px 24px; border-bottom:1px solid #F9FAFB;">
                     <div>
                         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-                            <span style="font-family:monospace; font-size:16px; font-weight:700; color:#26222f;">{{ $order->no_order ?? '-' }}</span>
+                            <span style="font-family:'Roboto Mono',monospace; font-size:16px; font-weight:700; color:#26222f;">{{ $order->no_order ?? '-' }}</span>
                             <span style="display:inline-flex; align-items:center; border-radius:9999px; padding:3px 10px; font-size:11px; font-weight:600; background:{{ $statusMeta['bg'] }}; color:{{ $statusMeta['fg'] }}; border:1px solid {{ $statusMeta['border'] }};">
                                 {{ $statusMeta['label'] }}
                             </span>

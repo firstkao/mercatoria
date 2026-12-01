@@ -1,13 +1,13 @@
 @extends('admin.layouts.admin')
 
-@section('title', 'Spammers')
+@section('title', 'Spammer')
 
 @section('content')
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
 
     {{-- Header --}}
     <div style="margin-bottom:24px;">
-        <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Spammers</h1>
+        <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Spammer</h1>
         <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola identitas dan IP yang diblokir</p>
     </div>
 
@@ -56,10 +56,10 @@
                         <tr style="border-bottom:1px solid #F9FAFB;">
                             <td style="padding:16px 20px; color:#26222f;">{{ $spammer->email ?? '—' }}</td>
                             <td style="padding:16px 20px; color:#555;">{{ $spammer->no_hp ?? '—' }}</td>
-                            <td style="padding:16px 20px; color:#757575;">{{ $spammer->reason ?? '—' }}</td>
+                            <td style="padding:16px 20px; color:#757575;">{{ ['no_purchase_3x' => 'Tanpa pembelian 3x', 'manual' => 'Manual', 'auto_ban' => 'Blokir otomatis'][$spammer->reason] ?? $spammer->reason ?? '—' }}</td>
                             <td style="padding:16px 20px;">
                                 @if ($spammer->status === 'blocked')
-                                    <span style="background:#FEE2E2; color:#991B1B; font-size:11px; font-weight:600; padding:4px 10px; border-radius:9999px;">Blocked</span>
+                                    <span style="background:#FEE2E2; color:#991B1B; font-size:11px; font-weight:600; padding:4px 10px; border-radius:9999px;">Diblokir</span>
                                 @else
                                     <span style="background:#F9FAFB; color:#757575; font-size:11px; font-weight:600; padding:4px 10px; border-radius:9999px;">{{ ucfirst($spammer->status ?? '-') }}</span>
                                 @endif
@@ -73,7 +73,7 @@
                                     <form method="POST" action="{{ route('office.spammers.unblock', $spammer) }}" style="display:inline;">
                                         @csrf
                                         <button type="submit" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:6px 12px; font-size:13px; font-weight:500; cursor:pointer;">
-                                            Unblock
+                                            Buka Blokir
                                         </button>
                                     </form>
                                 @elseif ($spammer->isPermanent() && $spammer->status === 'blocked')
@@ -161,7 +161,7 @@
                 <tbody>
                     @forelse ($ipBans as $ban)
                         <tr style="border-bottom:1px solid #F9FAFB;">
-                            <td style="padding:16px 20px; font-family:monospace; font-size:13px; color:#26222f;">{{ $ban->ip_address }}</td>
+                            <td style="padding:16px 20px; font-family:'Roboto Mono',monospace; font-size:13px; color:#26222f;">{{ $ban->ip_address }}</td>
                             <td style="padding:16px 20px; color:#555;">{{ $ban->attempt_count }}x</td>
                             <td style="padding:16px 20px; font-size:13px; color:#757575;">{{ $ban->last_attempt_at?->format('d/m/Y H:i') ?? '—' }}</td>
                             <td style="padding:16px 20px; font-size:13px; color:#757575;">{{ $ban->expires_at?->format('d/m/Y H:i') ?? 'Tanpa batas' }}</td>

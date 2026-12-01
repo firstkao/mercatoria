@@ -1,6 +1,6 @@
 @extends('admin.layouts.admin')
 
-@section('title', 'Vouchers')
+@section('title', 'Voucher')
 
 @section('content')
 <div style="background:#F8F9FA; min-height:calc(100vh - 64px); padding:28px 32px;">
@@ -14,8 +14,8 @@
     {{-- PAGE HEADER --}}
     <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:24px;">
         <div>
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f; line-height:1.2;">Vouchers</h1>
-            <p style="margin:6px 0 0; font-size:14px; color:#757575;">Template kode diskon. Terbitkan ke pengguna lewat tombol "Issue" — masa berlaku dihitung dari valid_days.</p>
+            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f; line-height:1.2;">Voucher</h1>
+            <p style="margin:6px 0 0; font-size:14px; color:#757575;">Kode diskon untuk diterbitkan ke pelanggan — masa berlakunya dihitung sejak diterbitkan.</p>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
             <span style="display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #CDE8D4; background:#E8F5E9; padding:4px 12px; font-size:12px; font-weight:600; color:#167A3D;">
@@ -99,12 +99,12 @@
 
                         <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:500; color:#555; cursor:pointer;">
                             <input type="checkbox" name="is_public" value="1" @checked(old('is_public')) style="width:16px; height:16px; accent-color:#26222f; cursor:pointer;">
-                            Bisa diklaim user
+                            Bisa diklaim pelanggan
                         </label>
 
                         <span style="display:inline-flex; align-items:center; gap:5px; font-size:12px; color:#757575;">
                             <i class="bi bi-info-circle"></i>
-                            Masa (hari) dihitung sejak diterbitkan ke user.
+                            Masa (hari) dihitung sejak diterbitkan ke pelanggan.
                         </span>
                     </div>
 
@@ -153,7 +153,7 @@
                         @foreach ($vouchers as $voucher)
                             <tr style="border-bottom:1px solid #F9FAFB;" onmouseover="this.style.background='#F9FAFB'" onmouseout="this.style.background='transparent'">
                                 <td style="padding:14px 20px;">
-                                    <div style="font-family:monospace; font-size:13px; font-weight:700; color:#26222f;">{{ $voucher->code }}</div>
+                                    <div style="font-family:'Roboto Mono',monospace; font-size:13px; font-weight:700; color:#26222f;">{{ $voucher->code }}</div>
                                     @if ($voucher->is_public)
                                         <span style="margin-top:4px; display:inline-flex; align-items:center; border-radius:9999px; border:1px solid #F0DCC0; background:#FEF3C7; padding:1px 8px; font-size:10px; font-weight:600; color:#92400E;">Publik</span>
                                     @endif
@@ -177,13 +177,13 @@
                                                 onclick="document.getElementById('voucher-edit-{{ $voucher->id }}').showModal()"
                                                 style="border-radius:8px; border:1px solid #ddd; background:#FFFFFF; padding:6px 12px; font-size:12px; font-weight:600; color:#555; cursor:pointer;"
                                                 onmouseover="this.style.background='#F9FAFB'" onmouseout="this.style.background='#FFFFFF'">
-                                            Edit
+                                            Sunting
                                         </button>
                                         <button type="button"
                                                 onclick="document.getElementById('voucher-issue-{{ $voucher->id }}').showModal()"
                                                 style="border-radius:8px; border:1px solid #CDE8D4; background:#E8F5E9; padding:6px 12px; font-size:12px; font-weight:600; color:#167A3D; cursor:pointer;"
                                                 onmouseover="this.style.background='#CDE8D4'" onmouseout="this.style.background='#E8F5E9'">
-                                            Issue
+                                            Terbitkan
                                         </button>
                                         <form method="POST" action="{{ route('office.vouchers.destroy', $voucher) }}" style="display:inline;"
                                               data-confirm="Hapus voucher {{ $voucher->code }}?">
@@ -210,7 +210,7 @@
             <form method="POST" action="{{ route('office.vouchers.update', $voucher) }}">
                 @csrf @method('PUT')
                 <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #F9FAFB; padding:16px 24px;">
-                    <h3 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Edit Voucher — {{ $voucher->code }}</h3>
+                    <h3 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Sunting Voucher — {{ $voucher->code }}</h3>
                     <button type="button" onclick="this.closest('dialog').close()" style="border:none; background:none; font-size:20px; color:#757575; cursor:pointer;" aria-label="Tutup">&times;</button>
                 </div>
 
@@ -251,7 +251,7 @@
                         </label>
                         <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; color:#555; cursor:pointer;">
                             <input type="checkbox" name="is_public" value="1" @checked($voucher->is_public) style="width:16px; height:16px; accent-color:#26222f;">
-                            Bisa diklaim user
+                            Bisa diklaim pelanggan
                         </label>
                     </div>
                     <button type="submit" style="border-radius:8px; background:#26222f; padding:8px 16px; font-size:13px; font-weight:600; color:#FFFFFF; border:none; cursor:pointer;">Simpan</button>

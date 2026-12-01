@@ -28,7 +28,7 @@
         </div>
         <a href="{{ route('office.customers.rank.export', request()->query()) }}"
            style="background:#26222f; color:#fff; padding:10px 20px; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
-            <i class="bi bi-download"></i> Export CSV
+            <i class="bi bi-download"></i>Ekspor CSV
         </a>
     </div>
 
@@ -100,10 +100,10 @@
                     <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB;">
                         <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:60px;">#</th>
                         <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Pelanggan</th>
-                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Badge</th>
-                        <th style="padding:12px 20px; text-align:right; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Total Order</th>
+                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Lencana</th>
+                        <th style="padding:12px 20px; text-align:right; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Total Pesanan</th>
                         <th style="padding:12px 20px; text-align:right; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Total Belanja</th>
-                        <th style="padding:12px 20px; text-align:right; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">AOV</th>
+                        <th style="padding:12px 20px; text-align:right; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Rata-rata Belanja</th>
                         <th style="padding:12px 20px; text-align:center; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:100px;"></th>
                     </tr>
                 </thead>

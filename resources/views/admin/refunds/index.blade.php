@@ -1,13 +1,13 @@
 @extends('admin.layouts.admin')
 
-@section('title', 'Refund')
+@section('title', 'Pengembalian Dana')
 
 @section('content')
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
 
     {{-- Header --}}
     <div style="margin-bottom:24px;">
-        <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Refund</h1>
+        <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Pengembalian Dana</h1>
         <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola dan tinjau permintaan pengembalian dana.</p>
     </div>
 
@@ -33,10 +33,10 @@
             <table style="width:100%; font-size:14px; border-collapse:collapse;">
                 <thead>
                     <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB; text-align:left;">
-                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Order</th>
-                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Amount</th>
+                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Pesanan</th>
+                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Nominal</th>
                         <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Status</th>
-                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Reason</th>
+                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Alasan</th>
                         <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;"></th>
                     </tr>
                 </thead>
@@ -77,7 +77,7 @@
                         <tr>
                             <td colspan="5" style="padding:48px 20px; text-align:center; color:#757575;">
                                 <i class="bi bi-inbox" style="font-size:32px; display:block; margin-bottom:8px;"></i>
-                                Belum ada refund.
+                                Belum ada permintaan pengembalian dana.
                             </td>
                         </tr>
                     @endforelse

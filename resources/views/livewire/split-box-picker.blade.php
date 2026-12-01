@@ -20,7 +20,7 @@
                         @elseif ($slot['modifier'] === 1)
                             <span class="rounded bg-orange-100 px-1.5 py-0.5 text-[10px] text-orange-700"><i class="bi bi-fire"></i> Wajib Pair +1</span>
                         @elseif ($slot['modifier'] === 2)
-                            <span class="rounded bg-red-100 px-1.5 py-0.5 text-[10px] text-red-700"><i class="bi bi-fire-double"></i> Wajib Pair +2</span>
+                            <span class="rounded bg-red-100 px-1.5 py-0.5 text-[10px] text-red-700"><i class="bi bi-fire"></i><i class="bi bi-fire"></i> Wajib Pair +2</span>
                         @else
                             <span class="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] text-emerald-700"><i class="bi bi-handshake"></i> Normal / Pairable</span>
                         @endif

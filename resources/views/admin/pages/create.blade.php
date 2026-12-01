@@ -59,8 +59,8 @@
                 <div>
                     <label for="status" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Status</label>
                     <select id="status" name="status" required style="border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
-                        <option value="draft" @selected(old('status', 'draft') === 'draft')>Draft</option>
-                        <option value="publish" @selected(old('status') === 'publish')>Publish</option>
+                        <option value="draft" @selected(old('status', 'draft') === 'draft')Draf</option>
+                        <option value="publish" @selected(old('status') === 'publish')Terbit</option>
                     </select>
                 </div>
 

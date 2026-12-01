@@ -77,7 +77,7 @@
         @if(Route::has('office.logs.export'))
             <a href="{{ route('office.logs.export', ['tab' => $currentTab]) }}"
                class="lg-export">
-                <i class="bi bi-download"></i> Export CSV
+                <i class="bi bi-download"></i>Ekspor CSV
             </a>
         @endif
     </div>
@@ -87,19 +87,19 @@
         @if(Route::has('office.activity-logs'))
             <a href="{{ route('office.activity-logs') }}"
                style="flex:1; text-align:center; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:500; text-decoration:none; {{ $currentTab === 'activity-logs' ? 'background:#26222f; color:#fff;' : 'color:#757575;' }}">
-                <i class="bi bi-activity"></i> Activity Log
+                <i class="bi bi-activity"></i> Log Aktivitas
             </a>
         @endif
         @if(Route::has('office.auth-logs'))
             <a href="{{ route('office.auth-logs') }}"
                style="flex:1; text-align:center; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:500; text-decoration:none; {{ $currentTab === 'auth-logs' ? 'background:#26222f; color:#fff;' : 'color:#757575;' }}">
-                <i class="bi bi-shield-lock"></i> Auth Log
+                <i class="bi bi-shield-lock"></i> Log Autentikasi
             </a>
         @endif
         @if(Route::has('office.admin-logs'))
             <a href="{{ route('office.admin-logs') }}"
                style="flex:1; text-align:center; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:500; text-decoration:none; {{ $currentTab === 'admin-logs' ? 'background:#26222f; color:#fff;' : 'color:#757575;' }}">
-                <i class="bi bi-person-gear"></i> Admin Log
+                <i class="bi bi-person-gear"></i> Log Admin
             </a>
         @endif
     </div>

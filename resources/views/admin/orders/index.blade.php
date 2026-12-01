@@ -1,6 +1,6 @@
 @extends('admin.layouts.admin')
 
-@section('title', 'Orders')
+@section('title', 'Daftar Pesanan')
 
 @section('content')
 @php
@@ -82,7 +82,7 @@
         @endforeach
     </div>
 
-    {{-- Filter + Export --}}
+    {{-- Filter + Ekspor --}}
     <form method="GET" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px 16px 0 0; padding:16px 20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
@@ -122,7 +122,7 @@
                 </a>
                 <a href="{{ route('office.reports.export') }}" class="or-btn or-btn-secondary">
                     <i class="bi bi-download"></i>
-                    Export
+                    Ekspor
                 </a>
             </div>
         </div>
@@ -169,7 +169,7 @@
                                 <input type="checkbox" class="or-check" name="no_orders[]" value="{{ $order->no_order }}" form="bulk-form">
                             </td>
                             <td style="padding:16px 20px;">
-                                <div style="font-family:monospace; font-weight:600; color:#26222f;">{{ $order->no_order }}</div>
+                                <div style="font-family:'Roboto Mono',monospace; font-weight:600; color:#26222f;">{{ $order->no_order }}</div>
                                 <div style="font-weight:500; color:#26222f;">{{ $order->user->name ?? '-' }}</div>
                                 <div style="font-size:12px; color:#757575;">{{ $order->user->email ?? '' }}</div>
                             </td>
@@ -184,7 +184,7 @@
                                     {{ order_status_label($order->status) }}
                                 </span>
                             </td>
-                            <td style="padding:16px 20px; color:#555;">{{ $order->created_at->format('d M Y, H:i') }}</td>
+                            <td style="padding:16px 20px; color:#555;">{{ $order->created_at->translatedFormat('d M Y, H:i') }}</td>
                             <td style="padding:16px 20px; text-align:right;">
                                 <a href="{{ route('office.orders.show', $order->no_order) }}"
                                    style="display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; color:#757575; text-decoration:none;"

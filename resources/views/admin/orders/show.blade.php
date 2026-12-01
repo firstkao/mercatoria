@@ -511,7 +511,7 @@
                 @elseif ($order->status === 'menunggu_denda')
                     <dl style="margin:0 0 8px;">
                         <div class="ord-kv"><dt>Denda dibekukan</dt><dd class="ord-mono" style="color:#92400E;">{{ format_rp($order->penalty_amount ?? 0) }}</dd></div>
-                        <div class="ord-kv"><dt>Batas bayar</dt><dd style="font-weight:500;">{{ $order->penalty_deadline_at?->format('d M Y, H:i') ?? '—' }}</dd></div>
+                        <div class="ord-kv"><dt>Batas bayar</dt><dd style="font-weight:500;">{{ $order->penalty_deadline_at?->translatedFormat('d M Y, H:i') ?? '—' }}</dd></div>
                     </dl>
                     <p class="ord-empty">Pelanggan unggah bukti denda di web; lewat batas waktu, sistem otomatis mengembalikan status ke Hangus.</p>
                 @else

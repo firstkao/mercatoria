@@ -68,7 +68,7 @@
                 <div>
                     <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Slug</label>
                     <input type="text" name="slug" id="dev-slug-input" value="{{ old('slug') }}" placeholder="mihoyo"
-                           style="width:160px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:13px; font-family:monospace;">
+                           style="width:160px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:13px; font-family:'Roboto Mono',monospace;">
                 </div>
 
                 <div style="display:flex; align-items:center; height:40px;">
@@ -135,7 +135,7 @@
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $developer->slug }}" data-field="slug" data-orig="{{ $developer->slug }}"
                                            aria-label="Slug developer"
-                                           style="width:100%; max-width:240px; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px; font-family:monospace;">
+                                           style="width:100%; max-width:240px; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px; font-family:'Roboto Mono',monospace;">
                                 </td>
                                 <td style="padding:12px 16px; text-align:center;">
                                     <label class="dev-toggle">

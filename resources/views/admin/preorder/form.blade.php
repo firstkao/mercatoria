@@ -2,7 +2,7 @@
 
 @php($isEditing = isset($preorderPage))
 
-@section('title', $isEditing ? 'Edit Halaman Preorder' : 'Buat Halaman Preorder')
+@section('title', $isEditing ? 'Edit Halaman Pre-order' : 'Buat Halaman Pre-order')
 
 @section('content')
     <div id="preorder-editor" data-upload-url="{{ route('office.preorder.assets') }}" data-csrf="{{ csrf_token() }}" data-storage-prefix="{{ Storage::url('') }}">
@@ -71,8 +71,8 @@
                     <div>
                         <label for="field-status" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Status</label>
                         <select name="status" id="field-status" style="border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px;">
-                            <option value="draft" @selected(old('status', $preorderPage->status ?? 'draft') === 'draft')>Draft</option>
-                            <option value="publish" @selected(old('status', $preorderPage->status ?? 'publish') === 'publish')>Publish</option>
+                            <option value="draft" @selected(old('status', $preorderPage->status ?? 'draft') === 'draft')Draf</option>
+                            <option value="publish" @selected(old('status', $preorderPage->status ?? 'publish') === 'publish')Terbit</option>
                         </select>
                     </div>
                     <button type="submit"
@@ -98,11 +98,11 @@
         .pe-row-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
         .pe-row-label { font-size:13px; font-weight:600; color:#26222f; min-width:64px; }
         .pe-cols { display:flex; gap:4px; }
-        .pe-col-btn { border:1px solid #ddd; background:#fff; border-radius:6px; width:30px; height:28px;
+        .pe-col-btn { border:1px solid #ddd; background:#fff; border-radius:9999px; width:30px; height:28px;
                       font-size:12px; cursor:pointer; color:#555; }
         .pe-col-btn.is-on { background:#26222f; color:#fff; border-color:#26222f; }
         .pe-row-actions { display:flex; gap:6px; margin-left:auto; flex-wrap:wrap; }
-        .pe-btn { border:1px solid #ddd; background:#fff; color:#555; border-radius:6px;
+        .pe-btn { border:1px solid #ddd; background:#fff; color:#555; border-radius:9999px;
                   padding:5px 10px; font-size:12px; cursor:pointer; }
         .pe-btn-dark { background:#26222f; color:#fff; border-color:#26222f; font-weight:600; }
         .pe-btn-danger { border-color:#F3C4C4; background:#FFF5F5; color:#9E2B25; }

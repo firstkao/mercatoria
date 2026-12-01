@@ -121,7 +121,7 @@
                             </div>
                             <div style="grid-column:1 / -1;">
                                 <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Tag</label>
-                                <div style="max-height:160px; overflow-y:auto; border:1px solid #F0F0F0; border-radius:8px; padding:6px 12px;">
+                                <div style="max-height:160px; overflow-y:auto; border:1px solid #F9FAFB; border-radius:8px; padding:6px 12px;">
                                     @forelse ($tags as $tag)
                                         <label style="display:flex; align-items:center; gap:8px; margin:6px 0; font-size:13px; cursor:pointer;">
                                             <input type="checkbox" name="tags[]" value="{{ $tag->id }}" @checked(in_array($tag->id, $productTags))>
@@ -278,7 +278,7 @@
                         <div data-up data-has-image="{{ $product->description_image_path ? '1' : '0' }}" data-label-new="Pilih Gambar" data-label-change="Ganti Gambar" style="max-width:520px;">
                             <div class="pf-up-frame" data-up-frame style="border:1px dashed #ddd; border-radius:12px; min-height:140px; display:flex; align-items:center; justify-content:center; background:#F9FAFB; color:#757575; text-align:center;">
                                 @if ($product->description_image_path)
-                                    <img src="{{ asset('storage/'.$product->description_image_path) }}" alt="" style="max-width:100%; max-height:260px; object-fit:contain;">
+                                    <img src="{{ asset('storage/'.$product->description_image_path) }}" alt="Gambar deskripsi produk" style="max-width:100%; max-height:260px; object-fit:contain;">
                                 @else
                                     <span>Belum ada gambar deskripsi<br>Seret & lepas di sini</span>
                                 @endif

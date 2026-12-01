@@ -113,7 +113,7 @@
                                 <td style="padding:16px 20px; vertical-align:top; font-weight:600; color:#26222f;">{{ format_rp($row['total']) }}</td>
                                 <td style="padding:16px 20px; vertical-align:top;">
                                     <p style="margin:0 0 2px; color:#555;">{{ $row['last_updated']->diffForHumans() }}</p>
-                                    <p style="margin:0; font-size:11px; color:#757575;">{{ $row['last_updated']->format('d M Y H:i') }}</p>
+                                    <p style="margin:0; font-size:11px; color:#757575;">{{ $row['last_updated']->translatedFormat('d M Y H:i') }}</p>
                                 </td>
                                 <td style="padding:16px 20px; vertical-align:top;">
                                     @if ($row['followed_up'])

@@ -234,12 +234,12 @@
                                     @if ($product->status === \App\Models\Product::STATUS_PUBLISHED)
                                         <span style="display:inline-flex; align-items:center; gap:6px; background:#E8F5E9; color:#167A3D; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
                                             <span style="width:6px; height:6px; border-radius:50%; background:#167A3D;"></span>
-                                            Published
+                                            Terbit
                                         </span>
                                     @elseif ($product->status === \App\Models\Product::STATUS_HIDDEN)
                                         <span style="display:inline-flex; align-items:center; gap:6px; background:#F9FAFB; color:#555; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
                                             <span style="width:6px; height:6px; border-radius:50%; background:#757575;"></span>
-                                            Hidden
+                                            Sembunyikan
                                         </span>
                                         @if ($product->isVariable() ? ! $product->hasBuyableVariant() : $product->availability === \App\Models\Product::AVAIL_KOSONG)
                                             <div style="margin-top:4px; font-size:10px; color:#757575;">Otomatis: stok kosong</div>
@@ -247,7 +247,7 @@
                                     @else
                                         <span style="display:inline-flex; align-items:center; gap:6px; background:#FFFBEB; color:#92400E; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
                                             <span style="width:6px; height:6px; border-radius:50%; background:#92400E;"></span>
-                                            Draft
+                                            Draf
                                         </span>
                                     @endif
                                 </td>
@@ -255,13 +255,13 @@
                                 <td style="padding:12px 16px; text-align:right; white-space:nowrap;">
                                     <a href="{{ route('office.products.edit', $product) }}"
                                        style="display:inline-flex; align-items:center; gap:6px; border:1px solid #ddd; padding:6px 12px; border-radius:8px; font-size:12px; color:#555; text-decoration:none;">
-                                        <i class="bi bi-pencil"></i> Edit
+                                        <i class="bi bi-pencil"></i> Sunting
                                     </a>
                                     @if (\Illuminate\Support\Facades\Route::has('office.products.preview'))
                                         <a href="{{ route('office.products.preview', $product) }}" target="_blank"
                                            title="Lihat di toko"
                                            style="display:inline-flex; align-items:center; gap:6px; border:1px solid #ddd; padding:6px 12px; border-radius:8px; font-size:12px; color:#555; text-decoration:none; margin-left:6px;">
-                                            <i class="bi bi-box-arrow-up-right"></i> Preview
+                                            <i class="bi bi-box-arrow-up-right"></i> Pratinjau
                                         </a>
                                     @endif
                                     <button type="submit" form="product-dup-{{ $product->id }}"

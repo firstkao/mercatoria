@@ -80,7 +80,7 @@
                 <div>
                     <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Slug</label>
                     <input type="text" name="slug" id="game-slug-input" value="{{ old('slug') }}" placeholder="genshin-impact"
-                           style="width:160px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:13px; font-family:monospace;">
+                           style="width:160px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:13px; font-family:'Roboto Mono',monospace;">
                 </div>
 
                 <div style="display:flex; align-items:center; height:40px;">
@@ -97,7 +97,7 @@
 
             <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end;">
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Default Store</label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Toko Bawaan</label>
                     <select name="default_store_id" style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; min-width:180px;">
                         <option value="">— ikut game —</option>
                         @foreach ($stores as $store)
@@ -156,7 +156,7 @@
                             <th style="padding:12px 16px; width:40px;"></th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Nama</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Slug</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Store</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Toko</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Developer</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Logo</th>
                             <th style="padding:12px 16px; text-align:center; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Aktif</th>
@@ -174,7 +174,7 @@
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $game->slug }}" data-field="slug" data-orig="{{ $game->slug }}"
-                                           style="width:100%; min-width:130px; max-width:200px; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px; font-family:monospace;">
+                                           style="width:100%; min-width:130px; max-width:200px; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px; font-family:'Roboto Mono',monospace;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <select data-field="default_store_id" data-orig="{{ $game->default_store_id }}"
@@ -236,7 +236,7 @@
 
             <div style="padding:16px 20px; border-top:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center;">
                 <p style="margin:0; font-size:13px; color:#757575;"><strong style="color:#26222f;">{{ $games->count() }}</strong> game</p>
-                <p style="margin:0; font-size:12px; color:#757575;">Edit langsung di baris → Simpan Perubahan</p>
+                <p style="margin:0; font-size:12px; color:#757575;">Sunting langsung di baris → Simpan Perubahan</p>
             </div>
         @else
             <div style="padding:48px 20px; text-align:center; color:#757575;">
@@ -248,7 +248,6 @@
 
     <div style="margin-top:20px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px; font-size:13px; color:#757575;">
         <i class="bi bi-info-circle" style="color:#26222f; margin-right:6px;"></i>
-        Game terhubung ke <strong>products.game_id</strong> dan <strong>developer_game</strong> pivot.
         Game yang masih punya produk tidak bisa dihapus.
     </div>
 

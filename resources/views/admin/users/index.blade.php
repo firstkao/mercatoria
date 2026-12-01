@@ -1,6 +1,6 @@
 @extends('admin.layouts.admin')
 
-@section('title', 'Users')
+@section('title', 'Pengguna')
 
 @section('content')
 @php
@@ -16,14 +16,14 @@
     {{-- Header --}}
     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
         <div>
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Users</h1>
+            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Pengguna</h1>
             <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola pengguna sistem</p>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
             <span style="background:#E8F5E9; color:#167A3D; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">{{ $stats['admin'] }} Admin</span>
             <span style="background:#F9FAFB; color:#757575; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">{{ $stats['customer'] }} Pelanggan</span>
             <a href="{{ route('office.users.create') }}" style="background:#26222f; color:#fff; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none;">
-                + Tambah User
+                + Tambah Pengguna
             </a>
         </div>
     </div>
@@ -71,7 +71,7 @@
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Nama</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Email</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">No HP</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Role</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Peran</th>
                             <th style="padding:12px 16px; text-align:right; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Aksi</th>
                         </tr>
                     </thead>
@@ -94,20 +94,20 @@
                                     @if (auth()->user()->can('changeRole', $user))
                                         <select data-field="role" data-orig="{{ $user->role }}"
                                                 style="border:1px solid #ddd; border-radius:8px; padding:6px 8px; font-size:13px;">
-                                            <option value="crush" @selected($user->role === 'crush')>crush</option>
-                                            <option value="customer" @selected($user->role === 'customer')>customer</option>
-                                            <option value="admin" @selected($user->role === 'admin')>admin</option>
-                                            <option value="super_admin" @selected($user->role === 'super_admin')>super_admin</option>
+                                            <option value="crush" @selected($user->role === 'crush')>Crush</option>
+                                            <option value="customer" @selected($user->role === 'customer')>Pelanggan</option>
+                                            <option value="admin" @selected($user->role === 'admin')>Admin</option>
+                                            <option value="super_admin" @selected($user->role === 'super_admin')>Super Admin</option>
                                         </select>
                                     @else
-                                        <span style="background:#F9FAFB; color:#757575; font-size:11px; font-weight:600; padding:4px 10px; border-radius:9999px;">{{ $user->role }}</span>
+                                        <span style="background:#F9FAFB; color:#757575; font-size:11px; font-weight:600; padding:4px 10px; border-radius:9999px;">{{ ['crush' => 'Crush', 'customer' => 'Pelanggan', 'admin' => 'Admin', 'super_admin' => 'Super Admin'][$user->role] ?? $user->role }}</span>
                                     @endif
                                 </td>
                                 <td style="padding:12px 16px; text-align:right;">
                                     <div style="display:flex; align-items:center; justify-content:flex-end; gap:6px;">
                                         <a href="{{ route('office.users.edit', $user) }}"
                                            style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:4px 10px; font-size:12px; text-decoration:none;">
-                                            Edit
+                                            Sunting
                                         </a>
                                         @if (in_array($user->id, $blockedUserIds, true))
                                             <button type="button" onclick="document.getElementById('del-{{ $user->id }}').showModal()"
@@ -124,7 +124,7 @@
             </div>
             <div style="padding:16px 20px; border-top:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center;">
                 <p style="margin:0; font-size:13px; color:#757575;"><strong style="color:#26222f;">{{ $users->count() }}</strong> pengguna di halaman ini</p>
-                <p style="margin:0; font-size:12px; color:#757575;">Edit langsung di baris → Simpan Perubahan</p>
+                <p style="margin:0; font-size:12px; color:#757575;">Sunting langsung di baris → Simpan Perubahan</p>
             </div>
         @else
             <div style="padding:48px 20px; text-align:center; color:#757575;">
@@ -140,7 +140,7 @@
 
     <div style="margin-top:20px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px; font-size:13px; color:#757575;">
         <i class="bi bi-info-circle" style="color:#26222f; margin-right:6px;"></i>
-        Edit nama, email, dan role langsung di tabel lalu klik Simpan Perubahan.
+        Sunting nama, email, dan peran langsung di tabel lalu klik Simpan Perubahan.
     </div>
 
 </div>

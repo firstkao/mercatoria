@@ -42,15 +42,15 @@
 
         {{-- ── Kolom kiri: editor ── --}}
         <div>
-            <div style="background:#fff; border:1px solid #F0F0F0; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-                <div style="padding:16px 20px; border-bottom:1px solid #F0F0F0; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
                     <div>
                         <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">
                             {{ $items[$selected]['label'] }}
                         </h2>
                         <p style="margin:2px 0 0; font-size:13px; color:#757575;">{{ $items[$selected]['description'] }}</p>
                     </div>
-                    <span style="font-family:'Roboto Mono',monospace; font-size:11px; color:#757575; background:#F9FAFB; border:1px solid #F0F0F0; border-radius:9999px; padding:3px 10px;">{{ $selected }}</span>
+                    <span style="font-family:'Roboto Mono',monospace; font-size:11px; color:#757575; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:9999px; padding:3px 10px;">{{ $selected }}</span>
                 </div>
 
                 <form method="POST" action="{{ $action }}" style="padding:20px;">
@@ -130,8 +130,8 @@
             </div>
 
             {{-- ── Preview email utuh ── --}}
-            <div style="background:#fff; border:1px solid #F0F0F0; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05); margin-top:24px;">
-                <div style="padding:12px 20px; border-bottom:1px solid #F0F0F0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05); margin-top:24px;">
+                <div style="padding:12px 20px; border-bottom:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                     <h2 style="margin:0; font-size:14px; font-weight:600; color:#26222f;">Pratinjau — seperti yang diterima pelanggan</h2>
                     <button type="button" id="et-preview-refresh"
                             style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:5px 12px; font-size:12px; font-weight:500; cursor:pointer;">
@@ -141,15 +141,15 @@
                 <div style="background:#F8F9FA; padding:16px;">
                     <iframe id="et-preview" title="Pratinjau email" style="width:100%; height:560px; border:none; background:transparent; display:block;"></iframe>
                 </div>
-                <p style="margin:0; padding:10px 20px; border-top:1px solid #F0F0F0; font-size:12px; color:#757575;">
+                <p style="margin:0; padding:10px 20px; border-top:1px solid #F9FAFB; font-size:12px; color:#757575;">
                     Subjek + isi dari editor dirender dengan data contoh ({!! $noOrderChip !!} = MER-XXXX-0001, dst) tanpa perlu simpan dulu.
                 </p>
             </div>
         </div>
 
         {{-- ── Kolom kanan: daftar tipe email (bergrup ala WooCommerce) ── --}}
-        <div style="background:#fff; border:1px solid #F0F0F0; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-            <div style="padding:14px 16px; border-bottom:1px solid #F0F0F0;">
+        <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+            <div style="padding:14px 16px; border-bottom:1px solid #F9FAFB;">
                 <h2 style="margin:0; font-size:14px; font-weight:600; color:#26222f;">Tipe Email</h2>
             </div>
             @php $lastGroup = null; @endphp

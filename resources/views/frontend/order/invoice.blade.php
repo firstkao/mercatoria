@@ -7,7 +7,7 @@
     $emailCs = setting('doc_email_cs', 'info@mercatoria.id');
     $whatsapp = setting('doc_whatsapp', '');
     $tagline = setting('doc_invoice_tagline', 'Invoice = Bukti Pembayaran');
-    $footerText = setting('doc_footer_text', 'Terima kasih telah berbelanja di Mercatoria. Dengan melanjutkan transaksi Anda menyetujui Syarat & Ketentuan yang berlaku di mercatoria.id.');
+    $footerText = setting('doc_footer_text', 'Terima kasih telah berbelanja di Mercatoria. Dengan melanjutkan transaksi kamu menyetujui Syarat & Ketentuan yang berlaku di mercatoria.id.');
     $watermarkText = setting('doc_watermark_text', 'MERCATORIA');
     $logoPath = setting('doc_logo_path', '');
     $logoData = '';

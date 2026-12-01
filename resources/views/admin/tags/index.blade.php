@@ -49,7 +49,7 @@
                 <div>
                     <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Slug</label>
                     <input type="text" name="slug" id="tag-slug-input" value="{{ old('slug') }}" placeholder="presale"
-                           style="width:180px; height:40px; border:1px solid #ddd; border-radius:8px; padding:0 12px; font-size:13px; font-family:monospace;">
+                           style="width:180px; height:40px; border:1px solid #ddd; border-radius:8px; padding:0 12px; font-size:13px; font-family:'Roboto Mono',monospace;">
                 </div>
 
                 <button type="submit" style="height:40px; padding:0 20px; display:inline-flex; align-items:center; background:#26222f; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
@@ -103,7 +103,7 @@
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $tag->slug }}" data-field="slug" data-orig="{{ $tag->slug }}" placeholder="slug"
-                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px; font-family:monospace;">
+                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px; font-family:'Roboto Mono',monospace;">
                                 </td>
                             </tr>
                         @endforeach
@@ -125,7 +125,7 @@
 
     <div style="margin-top:20px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px; font-size:13px; color:#757575;">
         <i class="bi bi-info-circle" style="color:#26222f; margin-right:6px;"></i>
-        Tag terhubung ke <strong>product_tag</strong> pivot.
+        Tag yang masih dipakai produk tidak bisa dihapus.
         Tag yang masih terpakai tidak bisa dihapus.
     </div>
 

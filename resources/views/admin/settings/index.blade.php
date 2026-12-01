@@ -1,6 +1,6 @@
 @extends('admin.layouts.admin')
 
-@section('title', 'Settings')
+@section('title', 'Pengaturan Sistem')
 
 @section('content')
 @php
@@ -11,7 +11,7 @@
         'Harga'      => ['pricing'],
         'Koin'       => ['coin'],
         'Email'      => ['email', 'notification'],
-        'State'      => ['tier', 'penalty'],
+        'MVP & Sanksi' => ['tier', 'penalty'],
         'Security'   => ['security'],
         'SEO'        => ['seo'],
         'Lainnya'    => ['user', 'splitbox'],
@@ -59,63 +59,150 @@
 @endphp
 
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
+<style>
+    /* Pengaturan: nav vertikal (desktop) ala daftar tipe email; chip scroll di HP. */
+    .st-grid { display:grid; grid-template-columns:240px minmax(0,1fr); gap:24px; align-items:start; }
+    .st-nav { background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05); padding:8px; position:sticky; top:24px; }
+    .st-nav-item { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:none; border:1px solid transparent; border-radius:10px; padding:10px 14px; font-size:13.5px; font-weight:500; color:#555; cursor:pointer; }
+    .st-nav-item:hover { background:#F9FAFB; }
+    .st-nav-item.is-active { background:#F9FAFB; border-color:#26222f; color:#26222f; font-weight:600; }
+    .st-nav-item .bi { font-size:15px; color:#757575; }
+    .st-nav-item.is-active .bi { color:#26222f; }
+    .st-sub { background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px 20px; }
+    .st-sub + .st-sub { margin-top:16px; }
+    .st-sub h3 { margin:0 0 14px; font-size:13px; font-weight:600; color:#26222f; }
+    .st-row { display:grid; grid-template-columns:minmax(190px,260px) minmax(0,1fr); gap:12px 20px; align-items:center; }
+    .st-row + .st-row { margin-top:12px; }
+    .st-row label { font-size:13.5px; color:#555; line-height:1.4; }
+    .st-row input[type=text], .st-row input[type=number], .st-row select, .st-row textarea { width:100%; max-width:420px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box; background:#fff; }
+    .st-row textarea { max-width:none; }
+    @media (max-width:960px) {
+        .st-grid { grid-template-columns:minmax(0,1fr) !important; }
+        .st-nav { position:static; display:flex; overflow-x:auto; gap:6px; padding:6px; }
+        .st-nav-item { flex:0 0 auto; border-radius:9999px; padding:8px 14px; white-space:nowrap; }
+        .st-nav-item.is-active { background:#26222f; color:#fff; }
+        .st-nav-item.is-active .bi { color:#fff; }
+    }
+</style>
 
     {{-- Header --}}
     <div style="margin-bottom:24px;">
-        <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Settings</h1>
+        <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Pengaturan Sistem</h1>
         <p style="margin:4px 0 0; font-size:14px; color:#757575;">Pengaturan sistem dan konfigurasi</p>
     </div>
 
-    {{-- Tab Navigation --}}
-    <div style="display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid #ddd; margin-bottom:20px;" role="tablist">
-        @foreach (array_keys($sections) as $i => $name)
-            <button type="button" data-settings-tab="{{ $name }}"
-                    class="settings-tab"
-                    style="padding:10px 16px; font-size:14px; font-weight:{{ $i === 0 ? '600' : '500' }}; color:{{ $i === 0 ? '#26222f' : '#757575' }}; background:none; border:none; border-bottom:2px solid {{ $i === 0 ? '#26222f' : 'transparent' }}; cursor:pointer;">
-                {{ $name }}
-            </button>
-        @endforeach
-    </div>
+    {{-- Nav vertikal + panel (ala Pengaturan WooCommerce) --}}
+    <div class="st-grid">
+        <nav class="st-nav" role="tablist" aria-label="Kategori pengaturan">
+            @foreach (array_keys($sections) as $i => $name)
+                @php
+                    $stIcon = [
+                        'Umum' => 'bi-sliders', 'Harga' => 'bi-tags', 'Koin' => 'bi-coin',
+                        'Email' => 'bi-envelope', 'MVP & Sanksi' => 'bi-trophy', 'Security' => 'bi-shield-check',
+                        'SEO' => 'bi-search', 'Lainnya' => 'bi-three-dots',
+                    ][$name] ?? 'bi-gear';
+                @endphp
+                <button type="button" data-settings-tab="{{ $name }}"
+                        class="settings-tab st-nav-item {{ $i === 0 ? 'is-active' : '' }}">
+                    <i class="bi {{ $stIcon }}" aria-hidden="true"></i> {{ $name }}
+                </button>
+            @endforeach
+        </nav>
 
     <form method="POST" action="{{ route('office.settings.update') }}" id="settings-form">
         @csrf
 
-        {{-- Generic Tabs --}}
+        {{-- Generic Tabs — dipecah sub-grup berjudul --}}
+        @php
+            // Judul sub-grup per nama grup + bucket khusus grup 'user' & 'coin'
+            $subTitleFor = function (string $tab, string $group, string $key) {
+                if ($group === 'user') {
+                    if (str_starts_with($key, 'cart_')) return 'Keranjang Ditinggalkan';
+                    if (str_starts_with($key, 'state_') || $key === 'auto_delete_crush_days' || $key === 'view_limit') return 'Crush, Ex & ONS';
+                    return 'Akun & Verifikasi';
+                }
+                if ($group === 'coin') {
+                    if (str_starts_with($key, 'coin_referral')) return 'Referral';
+                    if (str_starts_with($key, 'coin_') && ! str_starts_with($key, 'coin_referral')) return 'Perolehan & Diskon';
+                    return 'Bonus & Masa Berlaku';
+                }
+                if ($group === 'seo') {
+                    if (str_starts_with($key, 'ga4_')) return 'Analytics';
+                    if ($key === 'seo_robots_extra') return 'Teknis';
+                    return 'Beranda';
+                }
+                return [
+                    'display' => 'Beranda & Katalog',
+                    'order' => 'Pesanan & Invoice',
+                    'social' => 'Kanal Sosial & Marketplace',
+                    'tier' => 'Tier MVP',
+                    'penalty' => 'Sanksi Keterlambatan',
+                ][$group] ?? 'Lainnya';
+            };
+            $tabDesc = [
+                'Umum' => 'Preferensi beranda, katalog, pesanan & kanal sosial.',
+                'Koin' => 'Aturan perolehan, diskon & masa berlaku koin.',
+                'MVP & Sanksi' => 'Batas tier MVP & sanksi keterlambatan CO.',
+                'SEO' => 'Judul beranda, robots.txt & analytics.',
+                'Lainnya' => 'State pelanggan, keranjang & pengaturan lain.',
+            ];
+        @endphp
         @foreach ($sections as $name => $items)
-            @if(in_array($name, ['Umum', 'Koin', 'State', 'SEO', 'Lainnya']))
+            @if(in_array($name, ['Umum', 'Koin', 'MVP & Sanksi', 'SEO', 'Lainnya']))
+                @php
+                    $grouped = [];
+                    foreach ($items as $setting) {
+                        $grouped[$subTitleFor($name, $setting->group ?? '', $setting->key)][] = $setting;
+                    }
+                    // urutan sub-grup yang stabil & logis, bukan mengikuti urutan baris DB
+                    $subOrder = [
+                        'Beranda & Katalog', 'Pesanan & Invoice', 'Kanal Sosial & Marketplace',
+                        'Perolehan & Diskon', 'Referral', 'Bonus & Masa Berlaku',
+                        'Tier MVP', 'Sanksi Keterlambatan',
+                        'Beranda', 'Teknis', 'Analytics',
+                        'Keranjang Ditinggalkan', 'Crush, Ex & ONS', 'Akun & Verifikasi', 'Lainnya',
+                    ];
+                    uksort($grouped, function ($a, $b) use ($subOrder) {
+                        return array_search($a, $subOrder) <=> array_search($b, $subOrder);
+                    });
+                @endphp
                 <div class="settings-panel" data-settings-panel="{{ $name }}" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); {{ !$loop->first ? 'display:none;' : '' }}">
-                    <h2 style="margin:0 0 20px; font-size:16px; font-weight:600; color:#26222f;">{{ $name }}</h2>
-                    <div style="display:flex; flex-direction:column; gap:16px;">
-                        @foreach ($items as $setting)
-                            @php
-                                $unit = $unitFor($setting->key);
-                                $label = trim($setting->description ?: str_replace('_', ' ', ucwords($setting->key, '_')), '. ');
-                            @endphp
-                            <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px; align-items:center;">
-                                <label style="font-size:14px; color:#555;" for="setting-{{ $setting->key }}">
-                                    {{ $label }}{{ $unit !== '' ? ' (' . $unit . ')' : '' }}
-                                </label>
-                                <div>
-                                    @if ($setting->type === 'bool')
-                                        <select name="settings[{{ $setting->key }}]" id="setting-{{ $setting->key }}"
-                                                style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
-                                            <option value="1" @selected($setting->value === '1')>Aktif</option>
-                                            <option value="0" @selected($setting->value === '0')>Nonaktif</option>
-                                        </select>
-                                    @elseif ($setting->type === 'text')
-                                        {{-- Teks multi-baris (mis. baris robots.txt tambahan). --}}
-                                        <textarea name="settings[{{ $setting->key }}]" id="setting-{{ $setting->key }}" rows="4"
-                                                  style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box; font-family:var(--font-mono, 'Roboto Mono', monospace); resize:vertical;">{{ $setting->value }}</textarea>
-                                    @else
-                                        <input type="text" name="settings[{{ $setting->key }}]" id="setting-{{ $setting->key }}"
-                                               value="{{ $setting->value }}"
-                                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
-                                    @endif
-                                    @error('settings.'.$setting->key)<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
+                    <h2 style="margin:0 0 4px; font-size:16px; font-weight:600; color:#26222f;">{{ $name }}</h2>
+                    <p style="margin:0 0 20px; font-size:13px; color:#757575;">{{ $tabDesc[$name] ?? 'Pengaturan kategori ini.' }}</p>
+
+                    @foreach ($grouped as $subTitle => $subItems)
+                        <div class="st-sub">
+                            <h3>{{ $subTitle }}</h3>
+                            @foreach ($subItems as $setting)
+                                @php
+                                    $unit = $unitFor($setting->key);
+                                    $label = trim($setting->description ?: str_replace('_', ' ', ucwords($setting->key, '_')), '. ');
+                                @endphp
+                                <div class="st-row">
+                                    <label for="setting-{{ $setting->key }}">
+                                        {{ $label }}@if ($unit !== '') <span style="color:#757575;">({{ $unit }})</span>@endif
+                                    </label>
+                                    <div>
+                                        @if ($setting->type === 'bool')
+                                            <select name="settings[{{ $setting->key }}]" id="setting-{{ $setting->key }}">
+                                                <option value="1" @selected($setting->value === '1')>Aktif</option>
+                                                <option value="0" @selected($setting->value === '0')>Nonaktif</option>
+                                            </select>
+                                        @elseif ($setting->type === 'text')
+                                            {{-- Teks multi-baris (mis. baris robots.txt tambahan). --}}
+                                            <textarea name="settings[{{ $setting->key }}]" id="setting-{{ $setting->key }}" rows="4"
+                                                      style="font-family:var(--font-mono, 'Roboto Mono', monospace); resize:vertical;">{{ $setting->value }}</textarea>
+                                        @else
+                                            <input type="text" name="settings[{{ $setting->key }}]" id="setting-{{ $setting->key }}"
+                                                   value="{{ $setting->value }}">
+                                        @endif
+                                        @error('settings.'.$setting->key)<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
+                                    </div>
                                 </div>
-                            </div>
-                        @endforeach
-                    </div>
+                            @endforeach
+                        </div>
+                    @endforeach
+
                     <div style="margin-top:24px;">
                         <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
                             Simpan Pengaturan
@@ -136,7 +223,7 @@
                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                     <p style="margin:4px 0 0; font-size:12px; color:#757575;">Min 1.000, maks 10.000.</p>
                     @if ($rateLastChange)
-                        <p style="margin:4px 0 0; font-size:12px; color:#757575;">Kurs terakhir diubah: {{ $rateLastChange->created_at->format('d M Y H:i') }} oleh {{ $rateLastChange->admin?->name ?? '—' }}</p>
+                        <p style="margin:4px 0 0; font-size:12px; color:#757575;">Kurs terakhir diubah: {{ $rateLastChange->created_at->translatedFormat('d M Y H:i') }} oleh {{ $rateLastChange->admin?->name ?? '—' }}</p>
                     @endif
                     @error('settings.rate_rmb_idr')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                 </div>
@@ -435,6 +522,7 @@
         </div>
 
     </form>
+    </div><!-- /st-grid -->
 
 </div>
 
@@ -475,18 +563,12 @@
 (function () {
     var tabs = document.querySelectorAll('.settings-tab');
     var panels = document.querySelectorAll('[data-settings-panel]');
-    
+
     tabs.forEach(function (tab) {
         tab.addEventListener('click', function () {
-            tabs.forEach(function (t) {
-                t.style.fontWeight = '500';
-                t.style.color = '#757575';
-                t.style.borderBottomColor = 'transparent';
-            });
-            tab.style.fontWeight = '600';
-            tab.style.color = '#26222f';
-            tab.style.borderBottomColor = '#26222f';
-            
+            tabs.forEach(function (t) { t.classList.remove('is-active'); });
+            tab.classList.add('is-active');
+
             var key = tab.getAttribute('data-settings-tab');
             panels.forEach(function (p) {
                 p.style.display = p.getAttribute('data-settings-panel') === key ? '' : 'none';

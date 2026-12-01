@@ -32,7 +32,7 @@
                             <div data-up data-label-new="Pilih Logo" data-label-change="Ganti Logo">
                                 <div class="pf-up-frame" data-up-frame style="width:96px; aspect-ratio:1; border:1px dashed #ddd; border-radius:12px; display:flex; align-items:center; justify-content:center; background:#F9FAFB; color:#757575; text-align:center; font-size:12px;">
                                     @if($logoDataUri)
-                                        <img src="{{ $logoDataUri }}" style="max-width:100%; max-height:100%; object-fit:contain;">
+                                        <img src="{{ $logoDataUri }}" alt="Logo dokumen" style="max-width:100%; max-height:100%; object-fit:contain;">
                                     @else
                                         <span>Belum ada logo<br>Seret &amp; lepas di sini</span>
                                     @endif

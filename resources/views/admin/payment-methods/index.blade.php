@@ -1,8 +1,18 @@
 @extends('admin.layouts.admin')
 
-@section('title', 'Metode Bayar')
+@section('title', 'Metode Pembayaran')
 
 @section('content')
+<style>
+    /* Toggle status baris — desain identik dev-toggle (developers) & gm-switch (games) */
+    .pm-toggle { position:relative; display:inline-flex; align-items:center; cursor:pointer; }
+    .pm-toggle input { position:absolute; opacity:0; width:0; height:0; }
+    .pm-toggle-track { width:40px; height:22px; border-radius:9999px; background:#ddd; transition:background .15s; display:inline-block; }
+    .pm-toggle input:checked + .pm-toggle-track { background:#26222f; }
+    .pm-toggle-knob { position:absolute; left:3px; top:3px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,0.2); transition:transform .15s; }
+    .pm-toggle input:checked ~ .pm-toggle-knob { transform:translateX(18px); }
+    .pm-toggle input:focus-visible + .pm-toggle-track { outline:2px solid #26222f; outline-offset:2px; }
+</style>
 @php
     $stats = [
         'total' => $methods->count(),
@@ -16,7 +26,7 @@
     {{-- Header --}}
     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
         <div>
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Metode Bayar</h1>
+            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Metode Pembayaran</h1>
             <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola metode pembayaran yang tersedia di checkout</p>
         </div>
         <div style="display:flex; gap:8px;">
@@ -46,9 +56,9 @@
 
             <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; margin-bottom:16px;">
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Code <span style="color:#9E2B25;">*</span></label>
+                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Kode <span style="color:#9E2B25;">*</span></label>
                     <input type="text" name="code" required value="{{ old('code') }}" placeholder="bca"
-                           style="width:120px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:13px; font-family:monospace;">
+                           style="width:120px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:13px; font-family:'Roboto Mono',monospace;">
                 </div>
                 <div>
                     <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nama <span style="color:#9E2B25;">*</span></label>
@@ -144,7 +154,7 @@
                     <thead>
                         <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB;">
                             <th style="padding:12px 16px; width:40px;"></th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Code</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Kode</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Nama</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Tipe</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Detail</th>
@@ -160,7 +170,7 @@
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $method->code }}" data-field="code" data-orig="{{ $method->code }}"
-                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px; font-family:monospace;">
+                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px; font-family:'Roboto Mono',monospace;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $method->name }}" data-field="name" data-orig="{{ $method->name }}"
@@ -178,12 +188,12 @@
                                     @if ($method->type === 'bank_transfer')
                                         <div style="display:flex; flex-direction:column; gap:4px;">
                                             <input type="text" value="{{ $method->bank_name }}" data-field="bank_name" data-orig="{{ $method->bank_name }}" placeholder="Nama Bank"
-                                                   style="width:100%; border:1px solid #ddd; border-radius:4px; padding:4px 8px; font-size:12px;">
+                                                   style="width:100%; border:1px solid #ddd; border-radius:8px; padding:4px 8px; font-size:12px;">
                                             <input type="text" value="{{ $method->account_number }}" data-field="account_number" data-orig="{{ $method->account_number }}" placeholder="No. Rekening"
                                                    inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"
-                                                   style="width:100%; border:1px solid #ddd; border-radius:4px; padding:4px 8px; font-size:12px;">
+                                                   style="width:100%; border:1px solid #ddd; border-radius:8px; padding:4px 8px; font-size:12px;">
                                             <input type="text" value="{{ $method->account_name }}" data-field="account_name" data-orig="{{ $method->account_name }}" placeholder="Nama Pemilik"
-                                                   style="width:100%; border:1px solid #ddd; border-radius:4px; padding:4px 8px; font-size:12px;">
+                                                   style="width:100%; border:1px solid #ddd; border-radius:8px; padding:4px 8px; font-size:12px;">
                                         </div>
                                     @else
                                         <div data-up data-label-change="Ganti QR" style="display:inline-block;">
@@ -205,8 +215,12 @@
                                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px;">
                                 </td>
                                 <td style="padding:12px 16px; text-align:center;">
-                                    <input type="checkbox" data-field="is_active" data-orig="{{ $method->is_active ? '1' : '0' }}"
-                                           @checked($method->is_active) style="accent-color:#26222f; width:16px; height:16px;">
+                                    <label class="pm-toggle" title="Aktif / Nonaktif">
+                                        <input type="checkbox" data-field="is_active" data-orig="{{ $method->is_active ? '1' : '0' }}"
+                                               @checked($method->is_active)>
+                                        <span class="pm-toggle-track"></span>
+                                        <span class="pm-toggle-knob"></span>
+                                    </label>
                                 </td>
                             </tr>
                         @endforeach

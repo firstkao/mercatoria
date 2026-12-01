@@ -1,6 +1,6 @@
 @extends('admin.layouts.admin')
 
-@section('title', 'Stores')
+@section('title', 'Toko')
 
 @section('content')
 @php
@@ -12,7 +12,7 @@
     {{-- Header --}}
     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
         <div>
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Stores</h1>
+            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Toko</h1>
             <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola toko dan tier ongkir</p>
         </div>
         <span style="background:#E8F5E9; color:#167A3D; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
@@ -23,7 +23,7 @@
     {{-- Form Tambah --}}
     <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
-            <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Tambah Store</h2>
+            <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Tambah Toko</h2>
         </div>
 
         <form method="POST" action="{{ route('office.stores.store') }}" style="padding:20px;">
@@ -63,7 +63,7 @@
             </div>
 
             <p style="margin:12px 0 0; font-size:12px; color:#757575;">
-                Store digunakan sebagai tier ongkir di produk & game
+                Toko digunakan sebagai tier ongkir di produk & game
             </p>
         </form>
     </div>

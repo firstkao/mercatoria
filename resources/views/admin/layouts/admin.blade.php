@@ -304,7 +304,7 @@
                         ['__SECTION__','','Konten'],
                         ['office.hero-slides.index','bi-image','Banner Slider','office.hero-slides'],
                         ['office.pages.index','bi-file-text','Halaman','office.pages'],
-                        ['office.preorder.index','bi-layout-text-window-reverse','Preorder Builder','office.preorder'],
+                        ['office.preorder.index','bi-layout-text-window-reverse','Pre-order Builder','office.preorder'],
                     
                         ['__SECTION__','','Pengaturan'],
                         ['office.email-templates.index','bi-envelope-paper','Template Email','office.email-templates'],
