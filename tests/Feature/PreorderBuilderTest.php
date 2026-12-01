@@ -73,7 +73,7 @@ test('upload gambar preorder menolak file bukan gambar', function () {
     ])->assertUnprocessable();
 });
 
-test('form builder memakai layout 3 kolom & tombol media berbasis data-action', function () {
+test('form editor galeri: banner, baris foto, tanpa editor teks', function () {
     $admin = User::factory()->admin()->create();
     $page = PreorderPage::create([
         'title' => 'Pre-order Baru',
@@ -84,15 +84,61 @@ test('form builder memakai layout 3 kolom & tombol media berbasis data-action', 
 
     $html = $this->actingAs($admin)->get("/office/preorder/{$page->id}/edit")->assertOk()->getContent();
 
-    expect(str_contains($html, 'id="gjs-blocks"'))->toBeTrue()
-        ->and(str_contains($html, 'id="gjs"'))->toBeTrue()
-        ->and(str_contains($html, 'id="gjs-styles"'))->toBeTrue()
-        ->and(str_contains($html, 'data-action="media"'))->toBeTrue()
-        ->and(str_contains($html, 'data-action="save"'))->toBeTrue()
-        ->and(str_contains($html, 'data-device="mobile"'))->toBeTrue()
-        // Tombol media tidak lagi memakai onclick global (sumber bug tombol mati).
-        ->and(str_contains($html, 'onclick="openPreorderAssets'))->toBeFalse()
+    expect(str_contains($html, 'id="pe-banner"'))->toBeTrue()
+        ->and(str_contains($html, 'id="pe-rows"'))->toBeTrue()
+        ->and(str_contains($html, 'id="pe-add-row"'))->toBeTrue()
+        ->and(str_contains($html, 'id="pe-title"'))->toBeTrue()
+        ->and(str_contains($html, 'Banner Besar'))->toBeTrue()
+        ->and(str_contains($html, 'Baris Foto'))->toBeTrue()
+        // Tidak ada lagi editor teks/blok GrapesJS.
+        ->and(str_contains($html, 'id="gjs"'))->toBeFalse()
+        ->and(str_contains($html, 'id="gjs-blocks"'))->toBeFalse()
         ->and(str_contains($html, 'data-upload-url="'))->toBeTrue()
         ->and(str_contains($html, 'name="title"'))->toBeFalse()
         ->and(str_contains($html, 'name="slug"'))->toBeFalse();
+});
+
+test('simpan galeri preorder: JSON dikanonikalisasi, path di luar preorder/ ditolak', function () {
+    $admin = User::factory()->admin()->create();
+
+    $payload = [
+        'status' => 'publish',
+        'content' => json_encode([
+            'v' => 2,
+            'title' => 'PREORDER AKTIF',
+            'banner' => 'preorder/po-banner.webp',
+            'rows' => [
+                ['cols' => 4, 'images' => ['preorder/po-1.webp', 'preorder/po-2.webp', 'preorder/po-3.webp', 'preorder/po-4.webp']],
+                ['cols' => 2, 'images' => ['preorder/po-5.webp']],
+            ],
+        ]),
+    ];
+
+    $this->actingAs($admin)->post('/office/preorder', $payload)->assertRedirect();
+
+    $page = PreorderPage::firstOrFail();
+    $decoded = json_decode((string) $page->content, true);
+
+    expect(($decoded['v'] ?? 0))->toBe(2)
+        ->and($decoded['title'])->toBe('PREORDER AKTIF')
+        ->and($decoded['banner'])->toBe('preorder/po-banner.webp')
+        ->and(count($decoded['rows']))->toBe(2)
+        ->and(count($decoded['rows'][0]['images']))->toBe(4)
+        // Baris kedua: 1 gambar diisi, sisanya slot kosong tetap dibuat rapi.
+        ->and(count($decoded['rows'][1]['images']))->toBe(2);
+});
+
+test('path gambar di luar preorder/ ditolak', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->post('/office/preorder', [
+        'status' => 'draft',
+        'content' => json_encode([
+            'v' => 2,
+            'banner' => 'payment-proofs/rahasia.jpg',
+            'rows' => [],
+        ]),
+    ])->assertSessionHasErrors('content');
+
+    expect(str_contains((string) PreorderPage::firstOrFail()->content, 'payment-proofs'))->toBeFalse();
 });

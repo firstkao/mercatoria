@@ -122,3 +122,47 @@ test('konten preorder dengan css grid tidak memicu error 500', function () {
     expect($page->content)->toContain('grid-template-columns')
         ->and($page->content)->not->toContain('style="display:grid');
 });
+test('halaman preorder galeri (JSON v2) tampil: banner + baris foto, judul kecil', function () {
+    PreorderPage::create([
+        'title' => 'Pre-order Baru',
+        'slug' => 'preorder-baru',
+        'status' => 'publish',
+        'content' => json_encode([
+            'v' => 2,
+            'title' => 'PREORDER AKTIF',
+            'banner' => 'preorder/po-banner.webp',
+            'rows' => [
+                ['cols' => 4, 'images' => ['preorder/a.webp', 'preorder/b.webp', null, 'preorder/c.webp']],
+                ['cols' => 5, 'images' => ['preorder/d.webp', 'preorder/e.webp', 'preorder/f.webp', 'preorder/g.webp', 'preorder/h.webp']],
+            ],
+        ]),
+    ]);
+
+    $html = $this->get('/preorder-baru')->assertOk()->getContent();
+
+    expect(str_contains($html, 'PREORDER AKTIF'))->toBeTrue()
+        ->and(str_contains($html, 'preorder-banner'))->toBeTrue()
+        ->and(str_contains($html, 'storage/preorder/po-banner.webp'))->toBeTrue()
+        ->and(str_contains($html, 'data-cols="4"'))->toBeTrue()
+        ->and(str_contains($html, 'data-cols="5"'))->toBeTrue()
+        // Slot kosong tidak dirender, sisanya tetap.
+        ->and(substr_count($html, 'preorder/a.webp'))->toBe(1)
+        ->and(str_contains($html, 'preorder/d.webp'))->toBeTrue()
+        // Grid collapsing di HP via media query.
+        ->and(str_contains($html, 'repeat(2, 1fr) !important'))->toBeTrue();
+});
+
+test('konten galeri JSON tidak lolos lewat clean_html (tetap valid JSON)', function () {
+    PreorderPage::create([
+        'title' => 'Pre-order Baru',
+        'slug' => 'preorder-baru',
+        'status' => 'publish',
+        'content' => json_encode(['v' => 2, 'title' => 'X', 'banner' => 'preorder/b.webp', 'rows' => []]),
+    ]);
+
+    $html = $this->get('/preorder-baru')->assertOk()->getContent();
+
+    // Legacy renderer tidak mem-parse JSON — pastikan jalur galeri yang dipakai.
+    expect(str_contains($html, 'preorder-banner'))->toBeTrue()
+        ->and(str_contains($html, 'preorder-content'))->toBeFalse();
+});

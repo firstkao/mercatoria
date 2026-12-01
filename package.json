@@ -10,8 +10,6 @@
         "@tailwindcss/vite": "^4.0.0",
         "alpinejs": "^3.17.5",
         "concurrently": "^10.0.3",
-        "grapesjs": "^0.21.13",
-        "grapesjs-preset-webpage": "^1.0.3",
         "laravel-vite-plugin": "^1.3.0",
         "tailwindcss": "^4.0.0",
         "vite": "^6.4.5"
@@ -20,7 +18,7 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "overrides": {
-        "esbuild": "0.28.2"
+        "underscore": "^1.13.8"
     },
     "dependencies": {
         "quill": "^2.0.3"
