@@ -4,7 +4,7 @@
 
 @section('content')
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
-    <div style="margin-bottom:24px;">
+    <div style="margin-bottom:40px;">
         <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Kloter SplitBox</h1>
         <p style="margin:4px 0 0; font-size:14px; color:#757575;">{{ $product->name }}</p>
     </div>

@@ -296,7 +296,7 @@ Template terbaru CloudPanel v2 sudah menyertakan PHP 8.5. Jika kebetulan image O
   <tr><td><code>memory_limit</code></td><td><code>256M</code></td><td>Ideal untuk proses <code>intervention/image:^3.11</code> (burn-in watermark gambar deskripsi 5000px) &amp; <code>dompdf:^3.1</code> tanpa menguras RAM 4 GB KVM 1.</td></tr>
   <tr><td><code>max_execution_time</code></td><td><code>120</code></td><td>Mencegah timeout saat upload &amp; proses watermark gambar deskripsi panjang atau export Excel.</td></tr>
   <tr><td><code>max_input_time</code></td><td><code>120</code></td><td>Mendukung form produk dengan 30–50 kombinasi varian sekaligus.</td></tr>
-  <tr><td><code>upload_max_filesize</code></td><td><code>10M</code></td><td>Melebihi batas maksimal PRD 13.6 (Deskripsi panjang 2 MB, Foto produk/varian/bukti bayar 1 MB).</td></tr>
+  <tr><td><code>upload_max_filesize</code></td><td><code>10M</code></td><td>Kebutuhan deviasi D6 (gambar deskripsi panjang 10 MB, foto produk/varian 6 MB — PRD 13.6 bilang 1/2 MB).</td></tr>
   <tr><td><code>post_max_size</code></td><td><code>12M</code></td><td>Mendukung submit form multi-file di Admin Panel <code>/office</code>.</td></tr>
   <tr><td><code>Additional Configuration Directives</code></td><td><pre style="margin:0;padding:6px;font-size:8.5pt;">date.timezone = Asia/Jakarta
 max_input_vars = 5000
@@ -1005,6 +1005,14 @@ mkdir -p app/Console/Commands app/Enums app/Events app/Exceptions app/Helpers \
 
 
 <p>Pastikan Domain Name berisi mercatoria.id dan www.mercatoria.id → klik Create and Install.</p>
+
+<h2>Langkah 9.1b — Redirect www &amp; HTTP ke HTTPS (SEO)</h2>
+
+<p>Google melihat <code>www.mercatoria.id</code> dan <code>mercatoria.id</code> sebagai dua host berbeda — tanpa 301, dua-duanya dihitung duplikat. Di tab SSL/TLS CloudPanel, aktifkan <strong>Force HTTPS</strong> (semua trafik HTTP diarahkan ke HTTPS). Lalu di tab Vhost, sisipkan satu baris ini di blok <code>server { ... }</code> (tepat di atas <code>location /</code>) supaya <strong>www → domain apex</strong> redirect permanen:</p>
+
+<pre><code>if ($host != "mercatoria.id") { return 301 https://mercatoria.id$request_uri; }</code></pre>
+
+<p>Baris ini meng-cover <code>www.mercatoria.id</code> (http maupun https) — semua dibawa 301 ke <code>https://mercatoria.id/...</code>. Canonical di kode sudah menunjuk domain apex, jadi kombinasi keduanya membuat host duplicate hilang sepenuhnya.</p>
 
 <h2>Langkah 9.2 — Tambahkan Aturan Anti-Hotlink Gambar &amp; Limit Upload di Tab Vhost CloudPanel (Task 8.2)</h2>
 

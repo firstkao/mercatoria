@@ -88,7 +88,7 @@
 </style>
 
     {{-- Header --}}
-    <div style="margin-bottom:24px;">
+    <div style="margin-bottom:40px;">
         <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Pengaturan Sistem</h1>
         <p style="margin:4px 0 0; font-size:14px; color:#757575;">Pengaturan sistem dan konfigurasi</p>
     </div>

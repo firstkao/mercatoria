@@ -22,7 +22,7 @@
     <div style="max-width:800px; margin:0 auto;">
 
         {{-- Header --}}
-        <div style="margin-bottom:24px;">
+        <div style="margin-bottom:40px;">
             <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Buat Halaman Baru</h1>
             <p style="margin:4px 0 0; font-size:14px; color:#757575;">Buat laman CMS dengan rich text editor.</p>
         </div>

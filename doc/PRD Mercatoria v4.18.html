@@ -50,11 +50,24 @@
 </head>
 <body>
 
+<div style="border:3px double #B91C1C; background:#FEF2F2; padding:14px 18px; margin:16px 0; border-radius:8px;">
+  <p style="margin:0 0 6px;"><strong style="color:#B91C1C;">ERRATA 27 NOVEMBER 2026 — BACA SEBELUM IMPLEMENTASI.</strong>
+  Sebagian butir di dokumen ini telah <em>disengaja</em> menyimpang dari kode yang berlaku.
+  Daftar keputusan resmi: <code>doc/DEVIASI-PRD.md</code> (A1–A4, D1–D8).
+  Ringkasan: produk tidak kembali ke soft-delete (A1); transisi status 16-state via OrderStatusService (A2);
+  export CSV streaming, bukan XLSX (A3); form produk 3 tab (A4); diskon nominal produk = RMB (D1);
+  fee QRIS dibulatkan rupiah penuh (D5); upload gambar 6 MB &amp; 10 MB (D6);
+  retensi bell 30 hari (D7); <strong>Note to Customer DIHAPUS</strong> (D8);
+  koin share ke pemilik kode ref, 1&times; per IP unik per produk (audit #14).
+  Keputusan pemilik: <code>Selesai</code> boleh langsung dari <code>Menunggu Pelunasan</code> (K1); status baru <strong>Sedang Dikirim</strong> wajib antara <code>Sedang Dikemas</code> dan <code>Selesai</code> (D9 — <code>Sedang Dikemas</code> tidak boleh langsung <code>Selesai</code>; order inject admin bebas status apa pun).
+  Mengubah kode untuk "menyesuaikan PRD" pada butir-butir itu adalah kesalahan.</p>
+</div>
+
 <div class="cover">
   <h1>PRD MERCATORIA</h1>
   <div class="subtitle">Product Requirements Document</div>
   <div class="meta">
-    <p><strong>Versi:</strong> 4.18 (FINAL — REVISI KLARIFIKASI)</p>
+    <p><strong>Versi:</strong> 4.18 (FINAL — REVISI KLARIFIKASI) · <strong>Errata 27 Nov 2026:</strong> lihat kotak ERRATA di bawah &amp; <code>doc/DEVIASI-PRD.md</code></p>
     <p><strong>Tanggal:</strong> 1 November 2026 · <strong>Riwayat:</strong> v4.9 = AMANDEMEN (Bootstrap Icons, Tailwind 4/Vite 6, package sesuai repo); <strong>v4.10–v4.18 = revisi klarifikasi, penyelarasan &amp; pemadatan</strong> (aturan koin/voucher refund &amp; slot_sold, state Grace, cron 15 menit, fee QRIS nominal tagihan, timer 7 hari, auto-delete bukti 5 status, Menunggu Denda di Tagihan Menunggu, format nomor order, larangan hard-delete Customer, denda dihitung ulang, Crush→MVP saat Pembayaran Diterima, tier badge none di Rp0) — detail di changelog.</p>
     <p><strong>Referensi Selaras:</strong> Design Spec v3.2 · Skema DB v1.6 · Backlog v1.7 · Struktur Folder v1.3 · Tutorial Sprint 0 v1.1</p>
     <p><strong>Status:</strong> Siap Development</p>
@@ -501,7 +514,7 @@ Blocked (Hanya akses Dashboard)
   <li><strong>Dropdown:</strong> 10 notifikasi terbaru + tombol "Tandai semua dibaca" + link "Lihat Semua"</li>
   <li><strong>Halaman lengkap:</strong> <code>/profile/notifications</code></li>
   <li><strong>Channel:</strong> In-web (bell + toast) + Email (info@) untuk event kritikal</li>
-  <li><strong>Retensi:</strong> 90 hari (auto-purge)</li>
+  <li><strong>Retensi:</strong> 30 hari (auto-purge) — D7</li>
   <li>Detail lengkap: lihat <strong>Section 43</strong></li>
 </ul>
 
@@ -888,9 +901,9 @@ Blocked (Hanya akses Dashboard)
 <h3>13.6 Gambar Produk &amp; Varian</h3>
 <table>
   <tr><th>Jenis</th><th>Jumlah</th><th>Max</th><th>Format</th></tr>
-  <tr><td>Foto produk utama</td><td>1</td><td>1 MB</td><td>JPG/PNG/WebP</td></tr>
-  <tr><td>Foto varian</td><td>1 per varian</td><td>1 MB</td><td>JPG/PNG/WebP</td></tr>
-  <tr><td>Deskripsi (panjang)</td><td>1</td><td>2 MB</td><td>JPG/PNG/WebP</td></tr>
+  <tr><td>Foto produk utama</td><td>1</td><td>6 MB — D6</td><td>JPG/PNG/WebP</td></tr>
+  <tr><td>Foto varian</td><td>1 per varian</td><td>6 MB — D6</td><td>JPG/PNG/WebP</td></tr>
+  <tr><td>Deskripsi (panjang)</td><td>1</td><td>10 MB — D6</td><td>JPG/PNG/WebP</td></tr>
   <tr><td>Logo game / developer</td><td>1</td><td>500 KB</td><td>PNG/WebP</td></tr>
   <tr><td>Bukti bayar</td><td>1</td><td>1 MB</td><td>JPG/PNG</td></tr>
   <tr><td><strong>Snapshot produk (copy)</strong></td><td>1 per order item</td><td>~200 KB</td><td>JPG (copy dari produk)</td></tr>
@@ -1118,7 +1131,7 @@ Blocked (Hanya akses Dashboard)
 
 <h3>17.4 Fee QRIS</h3>
 <ul>
-  <li>0,03% × <strong>nominal tagihan web yang sebenarnya dibayar</strong> (FP = 100% total barang setelah diskon; DP = 50% total barang setelah diskon). Threshold ≥ Rp 500.000 juga dari nominal tagihan web tersebut. Hanya metode QRIS.</li>
+  <li>0,03% × <strong>nominal tagihan web yang sebenarnya dibayar</strong> — <strong>dibulatkan ke rupiah penuh (D5)</strong> (FP = 100% total barang setelah diskon; DP = 50% total barang setelah diskon). Threshold ≥ Rp 500.000 juga dari nominal tagihan web tersebut. Hanya metode QRIS.</li>
 </ul>
 
 <h3>17.5 Alur Logistik Marketplace (DP 50% &amp; FP 100%) &amp; Timer 7 Hari <span class="rev">REV v4.8</span></h3>
@@ -1399,10 +1412,11 @@ subtotal_order = sum(harga_tayang_item × qty)
 # 2. Diskon Koin (maks 5% dari subtotal_order) ATAU Voucher (pilih salah satu; HANGUS jika gagal bayar)
 #    Langsung dikurangkan, TANPA CEILING
 total_harga_barang = subtotal_order - diskon_koin_atau_voucher
+#    D1: diskon nominal produk disimpan RMB, dikonversi ke Rupiah sekali saat snapshot order
 
 # 3. Fee QRIS = 0,03% × NOMINAL TAGIHAN WEB YANG SEBENARNYA DIBAR (FP=100% total_barang; DP=50% total_barang); threshold ≥Rp500rb & perhitungan dari nominal itu. Hanya QRIS.
-# 4A. FP: tagihan_web_fp = total_harga_barang + fee_qris_fp (fee_qris_fp=0,03%×total_harga_barang jika ≥500rb). CO marketplace: Toco +Rp1 / Shopee +Rp109.
-# 4B. DP: nominal_dp_web = 0.50×total_harga_barang + fee_qris_dp (fee_qris_dp=0,03%×(0.50×total_harga_barang) jika ≥500rb; boleh pecahan, tanpa fee marketplace di awal).
+# 4A. FP: tagihan_web_fp = total_harga_barang + fee_qris_fp (fee_qris_fp=0,03%×total_harga_barang jika ≥500rb, dibulatkan rupiah penuh (D5)). CO marketplace: Toco +Rp1 / Shopee +Rp109.
+# 4B. DP: nominal_dp_web = 0.50×total_harga_barang + fee_qris_dp (fee_qris_dp=0,03%×(0.50×total_harga_barang) jika ≥500rb, dibulatkan rupiah penuh (D5); tanpa fee marketplace di awal).
 sisa_pokok_pelunasan      = 0.50 × total_harga_barang
 estimasi_pelunasan_toco   = sisa_pokok_pelunasan + 0
 estimasi_pelunasan_shopee = sisa_pokok_pelunasan + (0.25 × sisa_pokok_pelunasan)</pre>
@@ -1618,7 +1632,7 @@ Alasan: audit trail lengkap. Kalau ada komplain "kenapa ongkir gede?", admin bis
   <tr><td><strong>Default berat produk (gram)</strong> <span class="new">v4.4</span></td><td><strong>0 (admin harus input)</strong></td></tr>
   <tr><td>Fee Toco FP / DP</td><td>Rp 1 / Rp 0</td></tr>
   <tr><td>Fee Shopee FP / DP</td><td>Rp 109 / 25%</td></tr>
-  <tr><td>Fee QRIS</td><td>0,03%</td></tr>
+  <tr><td>Fee QRIS</td><td>0,03% (pembulatan rupiah penuh — D5)</td></tr>
   <tr><td>Threshold QRIS</td><td>Rp 500.000</td></tr>
   <tr><td>DP minimum</td><td>50%</td></tr>
   <tr><td>Auto-cancel DP</td><td>7 hari setelah status Menunggu Pelunasan &amp; Pengambilan</td></tr>
@@ -1668,7 +1682,7 @@ Alasan: audit trail lengkap. Kalau ada komplain "kenapa ongkir gede?", admin bis
   <tr><td>Bell Notifikasi User — aktif</td><td>Ya</td></tr>
   <tr><td>Bell User — polling interval</td><td>60 detik</td></tr>
   <tr><td>Bell User — max dropdown tampil</td><td>10 item</td></tr>
-  <tr><td>Bell User — retention notifikasi</td><td>90 hari</td></tr>
+  <tr><td>Bell User — retention notifikasi</td><td>30 hari — D7</td></tr>
   <tr><td>Bell User — auto-delete setelah dibaca</td><td>Tidak</td></tr>
   <tr><td>Bell User — toast in-web aktif</td><td>Ya</td></tr>
   <tr><td>Bell User — halaman semua notifikasi per halaman</td><td>20</td></tr>
@@ -1908,7 +1922,7 @@ Alasan: audit trail lengkap. Kalau ada komplain "kenapa ongkir gede?", admin bis
   <li><strong>Kebijakan Retensi Data &amp; Disk 50 GB NVMe:</strong>
     <ul>
       <li><code>activity_logs</code>, <code>auth_logs</code>, <code>admin_logs</code>: retensi <strong>30 hari</strong> (auto-purge harian 03:00 WIB).</li>
-      <li><code>user_notifications</code>: retensi <strong>90 hari</strong> (auto-purge harian 03:30 WIB).</li>
+      <li><code>user_notifications</code>: retensi <strong>30 hari</strong> (auto-purge harian 03:30 WIB) — D7.</li>
       <li>File bukti transfer (<code>storage/app/public/payments/</code>): otomatis dihapus saat order berstatus <code>Selesai</code>, <code>Dana Dikembalikan</code>, atau <code>Hangus</code>.</li>
       <li>Snapshot order item (<code>storage/app/public/order-snapshots/</code>): retensi <strong>PERMANEN</strong> (~200 KB/item).</li>
     </ul>
@@ -2120,7 +2134,7 @@ numprocs=2
 - user:update-state        → tiap hari 02:00 WIB (Transisi Ex → ONS → Blocked &amp; notif H-7)
 - customer:update-tier     → tiap hari 02:30 WIB (Evaluasi Tier Silver / Gold / Platinum)
 - log:purge                → tiap hari 03:00 WIB (Hapus activity/auth/admin log &gt; 30 hari)
-- notification:purge       → tiap hari 03:30 WIB (Hapus user_notifications &gt; 90 hari)
+- notification:purge       → tiap hari 03:30 WIB (Hapus user_notifications &gt; 30 hari — D7)
 - user:purge-crush         → tiap hari 04:00 WIB (Hard delete akun Crush &gt; 30 hari tanpa order)
 - order:hangus-expired     → tiap 15 menit (presisi 1×24 jam & 7 hari terjaga, delay maks 15 menit; query ringan) (Ubah order Menunggu Pembayaran &gt; 24 jam ke Pembayaran Gagal [Koin/Voucher: hangus, kecuali slot_sold→dikembalikan] &amp; Menunggu Pelunasan &gt; 7 hari ke Hangus; Menunggu Denda lewat batas → Hangus)
 - spammer:recheck-grace    → tiap hari 05:30 WIB (Re-block akun yang gagal bayar dalam 7 hari grace period unblock)
@@ -2194,7 +2208,7 @@ numprocs=2
 
 <h3>39.7 Auto-Purge</h3>
 <p><code>/usr/bin/php8.5 artisan log:purge</code> — hapus log &gt; 30 hari, tiap hari jam 03:00 WIB</p>
-<p><code>/usr/bin/php8.5 artisan notification:purge</code> — hapus notifikasi user &gt; 90 hari, tiap hari jam 03:30 WIB</p>
+<p><code>/usr/bin/php8.5 artisan notification:purge</code> — hapus notifikasi user &gt; 30 hari (D7), tiap hari jam 03:30 WIB</p>
 
 <h3>39.8 Scheduled Job: State Update</h3>
 <p><code>/usr/bin/php8.5 artisan user:update-state</code> — Loop semua Customer, hitung state, update, kirim notif H-7. Tiap hari jam 02:00 WIB.</p>
@@ -2345,7 +2359,7 @@ Detail lengkap Bell Notifikasi User ada di <strong>Section 43</strong>.
   <tr><td>Data source</td><td><code>admin_notifications</code></td><td><code>user_notifications</code></td></tr>
   <tr><td>Event</td><td>Order baru, bukti bayar, refund, spammer, order nearing expiry</td><td>Order status, payment, koin, voucher, state, referral, cart, gift, birthday, system, order_note</td></tr>
   <tr><td>Halaman lengkap</td><td>—</td><td><code>/profile/notifications</code></td></tr>
-  <tr><td>Retention</td><td>30 hari</td><td>90 hari</td></tr>
+  <tr><td>Retention</td><td>30 hari</td><td>30 hari — D7</td></tr>
   <tr><td>Polling</td><td>60 detik</td><td>60 detik</td></tr>
 </table>
 

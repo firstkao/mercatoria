@@ -25,7 +25,7 @@
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
 
     {{-- Header --}}
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:20px;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:40px;">
         <div>
             <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Template Email</h1>
             <p style="margin:4px 0 0; font-size:14px; color:#757575;">Pilih tipe email di daftar, sunting subjek &amp; isinya, lalu cek pratinjau email utuh di bawah.</p>

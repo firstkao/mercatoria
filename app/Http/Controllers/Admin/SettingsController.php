@@ -184,6 +184,10 @@ class SettingsController extends Controller
             if ($oldValue !== $newValue) {
                 $setting->update(['value' => $newValue]);
 
+                // Log pakai deskripsi manusia (kolom settings), bukan key teknis —
+                // admin lain harus langsung paham pengaturan apa yang diubah.
+                $label = strtok((string) $setting->description, '.') ?: $this->guessDescription($key);
+
                 AdminLog::record(
                     $request->user(),
                     'update',
@@ -191,7 +195,7 @@ class SettingsController extends Controller
                     $setting->id,
                     ['value' => $oldValue],
                     ['value' => $newValue],
-                    "Ubah setting {$key}"
+                    "Ubah pengaturan: {$label}"
                 );
             }
         }

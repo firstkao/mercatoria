@@ -6,7 +6,7 @@
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
 
     {{-- Header --}}
-    <div style="margin-bottom:24px;">
+    <div style="margin-bottom:40px;">
         <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Input Order</h1>
         <p style="margin:2px 0 0; font-size:14px; color:#757575;">Harga snapshot bisa diedit manual, status bebas, tanpa bukti bayar.</p>
     </div>

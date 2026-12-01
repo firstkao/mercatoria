@@ -65,7 +65,7 @@
         .or-check { width:16px; height:16px; cursor:pointer; }
     </style>
 
-    <div style="margin-bottom:24px;">
+    <div style="margin-bottom:40px;">
         <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Daftar Pesanan</h1>
         <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola semua pesanan pelanggan</p>
     </div>

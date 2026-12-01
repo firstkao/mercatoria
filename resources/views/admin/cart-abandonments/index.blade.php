@@ -9,7 +9,7 @@
     @endphp
 
     {{-- PAGE HEADER --}}
-    <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:24px;">
+    <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:40px;">
         <div>
             <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f; line-height:1.2;">Keranjang Ditinggalkan</h1>
             <p style="margin:6px 0 0; font-size:14px; color:#757575;">Keranjang berisi produk, tapi belum checkout lebih dari {{ $hours }} jam.</p>

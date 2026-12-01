@@ -38,7 +38,7 @@
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
 
     {{-- Header --}}
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:40px; gap:16px; flex-wrap:wrap;">
         <div>
             <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Developer</h1>
             <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola developer game</p>

@@ -18,7 +18,7 @@
 <div class="p-4 sm:p-6 lg:p-8">
 
     {{-- Header --}}
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:40px; gap:16px; flex-wrap:wrap;">
         <div>
             <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">Laporan Penjualan</h1>
             <p style="margin:4px 0 0; font-size:13px; color:#757575;">Ringkasan pendapatan & status keuangan.</p>

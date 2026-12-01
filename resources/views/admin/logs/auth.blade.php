@@ -61,7 +61,7 @@
 <div class="p-4 sm:p-6 lg:p-8">
 
     {{-- Header --}}
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:40px; gap:16px; flex-wrap:wrap;">
         <div>
             <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">Log Sistem</h1>
             <p style="margin:4px 0 0; font-size:13px; color:#757575;">Retensi otomatis 30 hari — Cron 03:00 WIB.</p>
@@ -116,12 +116,12 @@
                 <option value="month" {{ request('date') === 'month' ? 'selected' : '' }}>30 Hari</option>
             </select>
 
-            <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
+            <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:9999px; height:38px; padding:0 20px; display:inline-flex; align-items:center; justify-content:center; font-size:14px; font-weight:600; cursor:pointer;">
                 Filter
             </button>
 
             @if(request()->hasAny(['search', 'action', 'date']))
-                <a href="{{ route($currentRoute) }}" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:8px 16px; font-size:14px; text-decoration:none;">
+                <a href="{{ route($currentRoute) }}" style="display:inline-flex; align-items:center; justify-content:center; border:1px solid #ddd; background:#fff; color:#555; border-radius:9999px; height:38px; padding:0 16px; font-size:14px; font-weight:500; text-decoration:none;">
                     Reset
                 </a>
             @endif

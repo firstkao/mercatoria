@@ -5,10 +5,10 @@
 @section('content')
 <div class="w-full min-h-screen bg-[#F8F9FA] p-4 sm:p-6 lg:p-8">
 
-    {{-- ─── HEADER ─── --}}
-    <div class="mb-6">
+    {{-- ─── HEADER (jarak ke kartu lebih lega atas permintaan pemilik) ─── --}}
+    <div class="mb-10">
         <h1 class="text-xl font-bold tracking-[-0.02em] text-[#26222f]">Voucher</h1>
-        <p class="mt-0.5 text-[13px] text-[#757575]">Kode diskon untuk diterbitkan ke pelanggan — masa berlakunya dihitung sejak diterbitkan.</p>
+        <p class="mt-1 text-[13px] text-[#757575]">Kode diskon untuk diterbitkan ke pelanggan — masa berlakunya dihitung sejak diterbitkan.</p>
     </div>
 
     {{-- ─── BARIS 1: STAT KARTU (ala Dashboard & Laporan) ─── --}}
@@ -132,7 +132,7 @@
                 </p>
             @else
                 <div class="overflow-x-auto">
-                    <table class="w-full whitespace-nowrap text-left text-[13px]">
+                    <table class="w-full whitespace-nowrap text-left text-sm">
                         <thead class="border-b border-[#F9FAFB] bg-[#F9FAFB]">
                             <tr>
                                 <th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Kode</th>
@@ -149,15 +149,15 @@
                             @foreach ($vouchers as $voucher)
                                 <tr class="transition-colors hover:bg-[#F9FAFB]/50">
                                     <td class="px-4 py-3">
-                                        <span class="font-mono text-[13px] font-semibold text-[#26222f]">{{ $voucher->code }}</span>
+                                        <span class="font-mono font-semibold text-[#26222f]">{{ $voucher->code }}</span>
                                         @if ($voucher->is_public)
                                             <span class="mt-1 inline-flex items-center rounded-full border border-[#F0DCC0] bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-[#92400E]">Publik</span>
                                         @endif
                                     </td>
                                     <td class="px-4 py-3 text-[#555]">{{ $voucher->name ?: '—' }}</td>
                                     <td class="px-4 py-3 font-medium text-[#26222f]">{{ format_rp($voucher->nominal) }}</td>
-                                    <td class="px-4 py-3 text-[#757575]">{{ $voucher->min_belanja > 0 ? format_rp($voucher->min_belanja) : '—' }}</td>
-                                    <td class="px-4 py-3 text-[#757575]">{{ $voucher->valid_days ? $voucher->valid_days.' hari' : '—' }}</td>
+                                    <td class="px-4 py-3 text-[#555]">{{ $voucher->min_belanja > 0 ? format_rp($voucher->min_belanja) : '—' }}</td>
+                                    <td class="px-4 py-3 text-[#555]">{{ $voucher->valid_days ? $voucher->valid_days.' hari' : '—' }}</td>
                                     <td class="px-4 py-3">
                                         @if ($voucher->is_active)
                                             <span class="inline-flex items-center gap-1.5 rounded-full bg-[#E8F5E9] px-2.5 py-1 text-xs font-medium text-[#167A3D]">

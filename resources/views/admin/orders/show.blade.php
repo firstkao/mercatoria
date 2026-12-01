@@ -51,7 +51,7 @@
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
 
     {{-- HEADER --}}
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; gap:12px; flex-wrap:wrap;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:40px; gap:12px; flex-wrap:wrap;">
         <div>
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                 <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">{{ $order->no_order }}</h1>

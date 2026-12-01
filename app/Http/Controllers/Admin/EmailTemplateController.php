@@ -234,7 +234,7 @@ class EmailTemplateController extends Controller
         $data['is_active'] = $request->boolean('is_active');
 
         $template = EmailTemplate::create($data);
-        AdminLog::record($request->user(), 'create', 'EmailTemplate', $template->id, null, $data, 'Tambah template email');
+        AdminLog::record($request->user(), 'create', 'EmailTemplate', $template->id, null, $this->loggable($data), 'Tambah template email');
 
         return redirect()
             ->route('office.email-templates.index', ['code' => $template->code])
@@ -247,8 +247,10 @@ class EmailTemplateController extends Controller
         $data['is_active'] = $request->boolean('is_active');
 
         [$old, $new] = AdminLog::diff($emailTemplate, array_keys($data), $data);
+        $oldLoggable = $this->loggable(is_array($old) ? $old : []);
+        $newLoggable = $this->loggable($data);
         $emailTemplate->update($data);
-        AdminLog::record($request->user(), 'update', 'EmailTemplate', $emailTemplate->id, $old, $new, 'Ubah template email');
+        AdminLog::record($request->user(), 'update', 'EmailTemplate', $emailTemplate->id, $oldLoggable, $newLoggable, 'Ubah template email');
 
         return redirect()
             ->route('office.email-templates.index', ['code' => $emailTemplate->code])
@@ -261,6 +263,23 @@ class EmailTemplateController extends Controller
         $emailTemplate->delete();
 
         return redirect()->route('office.email-templates.index')->with('status', 'Template email dihapus — tipe bawaan kembali memakai pesan default.');
+    }
+
+    /**
+     * Snapshot untuk log: isi HTML tidak ikut dicatat — panjangnya saja —
+     * supaya kolom Perubahan terbaca manusia, bukan deretan tag & placeholder.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function loggable(array $data): array
+    {
+        $loggable = $data;
+        if (array_key_exists('body', $loggable) && is_string($loggable['body'])) {
+            $loggable['body'] = '(isi lengkap di editor — '.mb_strlen($loggable['body']).' karakter)';
+        }
+
+        return $loggable;
     }
 
     /**
