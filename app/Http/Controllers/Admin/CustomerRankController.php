@@ -47,7 +47,7 @@ class CustomerRankController extends Controller
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Nama', 'Email', 'State', 'Tier', 'Total Order', 'Total Belanja', 'AOV']);
+            fputcsv($out, ['Nama', 'Email', 'Status', 'Tier', 'Total Pesanan', 'Total Belanja', 'Rata-rata Belanja']);
             $query->chunk(500, function ($rows) use ($out) {
                 foreach ($rows as $row) {
                     fputcsv($out, [

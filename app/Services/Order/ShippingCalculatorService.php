@@ -8,6 +8,22 @@ use App\Models\ProductVariant;
 class ShippingCalculatorService
 {
     /**
+     * Harga display untuk card (beranda/katalog/footer) — PRD 47.11 customer cuma
+     * lihat harga final. Produk variable: pakai harga varian termurah, karena
+     * kolom price_rmb induk dipaksa 0 oleh admin (harga ada di varian).
+     */
+    public function displayPriceIdr(Product $product): float
+    {
+        if ($product->isVariable() && $product->variants->isNotEmpty()) {
+            return (float) $product->variants
+                ->map(fn (ProductVariant $v) => $this->calculateItemShipping($product, $v)['final_price_bersih'])
+                ->min();
+        }
+
+        return (float) $this->calculateItemShipping($product)['final_price_bersih'];
+    }
+
+    /**
      * Ongkir lokal CN (Rp) per varian/produk (PRD 47.5).
      * Rumus: (harga_rmb × ongkir_store) / min_belanja_rmb × rate.
      */

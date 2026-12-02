@@ -113,11 +113,24 @@
                         @if (($variant?->hasActiveDiscount() ?? false) || $product->hasActiveDiscount())
                             <s>{{ format_rp($pricing['base_price_bersih']) }}</s>
                         @endif
-                        {{ format_rp($pricing['final_price_bersih']) }}
+                        {{-- Produk variable tanpa varian dipilih: harga awal = harga termurah,
+                             atau range bila harga antar varian berbeda. Prefix dihapus JS
+                             begitu varian dipilih supaya tidak misleading. --}}
+                        @if ($product->isVariable() && ! $variant && $product->variants->isNotEmpty())
+                            <span class="pp-price-from">Mulai dari</span>
+                            @if ($priceRange)
+                                {{ format_rp($priceRange[0]) }}
+                                <span class="pp-price-to">– {{ format_rp($priceRange[1]) }}</span>
+                            @else
+                                {{ format_rp($pricing['final_price_bersih']) }}
+                            @endif
+                        @else
+                            {{ format_rp($pricing['final_price_bersih']) }}
+                        @endif
                     </p>
 
                     @if ($coins > 0)
-                        <p class="pp-coins">Dapatkan <b>{{ number_format($coins, 0, ',', '.') }}</b> Koin dari produk ini.</p>
+                        <p class="pp-coins">Dapatkan <b id="pp-coins-b">{{ number_format($coins, 0, ',', '.') }}</b> Koin dari produk ini.</p>
                     @endif
 
                     <div class="pp-meta">
@@ -390,10 +403,16 @@
 
                             var priceEl = document.getElementById('pp-price');
                             if (priceEl) {
+                                var fromEl = priceEl.querySelector('.pp-price-from');
+                                if (fromEl) fromEl.remove();
                                 priceEl.innerHTML = match.has_discount
                                     ? '<s>' + match.base_price + '</s> ' + match.final_price
                                     : match.final_price;
                             }
+
+                            // Koin ikut harga varian yang dipilih (1% harga final).
+                            var coinsEl = document.querySelector('#pp-coins-b, .pp-coins b');
+                            if (coinsEl && match.coins) coinsEl.textContent = match.coins;
 
                             var modalPrice = document.getElementById('pp-modal-price');
                             if (modalPrice) modalPrice.textContent = match.final_price;

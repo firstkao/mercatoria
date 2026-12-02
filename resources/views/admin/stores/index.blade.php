@@ -3,25 +3,41 @@
 @section('title', 'Toko')
 
 @section('content')
+    <style>
+        /* Bahasa halaman Pengaturan: baris label kiri + kontrol kanan, sub-blok abu */
+        .dv-row { display:grid; grid-template-columns:minmax(150px,200px) minmax(0,1fr); gap:8px 20px; align-items:center; }
+        .dv-row + .dv-row { margin-top:14px; }
+        .dv-row > label { font-size:13.5px; color:#555; line-height:1.4; }
+        .dv-row input[type=text], .dv-row input[type=number] { width:100%; max-width:300px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box; }
+        .dv-row input[type=text].dv-mono, .dv-row input[type=number].dv-mono { max-width:180px; font-size:13px; font-family:'Roboto Mono',monospace; }
+        .dv-hint { margin:4px 0 0; font-size:12px; color:#757575; }
+        .dv-sub { background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px 20px; }
+        .dv-avatar { width:36px; height:36px; border-radius:10px; background:#F1F0F4; color:#26222f; display:inline-flex; align-items:center; justify-content:center; font-size:14px; font-weight:600; flex:0 0 auto; }
+        @media (max-width:640px) {
+            .dv-row { grid-template-columns:minmax(0,1fr); gap:6px; }
+            .dv-row input[type=text], .dv-row input[type=number] { max-width:none; }
+        }
+    </style>
+
 @php
     $stats = ['total' => $stores->count()];
 @endphp
 
-<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
+<div class="p-4 sm:p-6 lg:p-8">
 
     {{-- Header --}}
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:40px; gap:16px; flex-wrap:wrap;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
         <div>
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Toko</h1>
-            <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola toko dan tier ongkir</p>
+            <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">Toko</h1>
+            <p style="margin:4px 0 0; font-size:13px; color:#757575;">Kelola toko dan tier ongkir.</p>
         </div>
         <span style="background:#E8F5E9; color:#167A3D; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
-            {{ $stats['total'] }} Store
+            {{ $stats['total'] }} Toko
         </span>
     </div>
 
     {{-- Form Tambah --}}
-    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
             <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Tambah Toko</h2>
         </div>
@@ -30,47 +46,50 @@
             @csrf
 
             @if ($errors->any())
-                <div style="background:#FFF5F5; border:1px solid #F3C4C4; color:#991B1B; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:13px;">
+                <div style="background:#FFF5F5; border:1px solid #F3C4C4; color:#9E2B25; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:13px;">
                     @foreach ($errors->all() as $error)
                         <div>{{ $error }}</div>
                     @endforeach
                 </div>
             @endif
 
-            <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px;">
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nama <span style="color:#9E2B25;">*</span></label>
-                    <input type="text" name="name" required value="{{ old('name') }}" placeholder="cth: Official Store"
-                           style="width:220px; height:38px; border:1px solid #ddd; border-radius:8px; padding:0 12px; font-size:14px; box-sizing:border-box;">
+            <div class="dv-sub">
+                <div class="dv-row">
+                    <label for="store-name-input">Nama <span style="color:#9E2B25;">*</span></label>
+                    <div>
+                        <input type="text" name="name" id="store-name-input" required value="{{ old('name') }}" placeholder="cth: Official Store">
+                    </div>
                 </div>
-
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Min Belanja (RMB) <span style="color:#9E2B25;">*</span></label>
-                    <input type="text" name="min_belanja_rmb" required value="{{ old('min_belanja_rmb') }}" placeholder="100"
-                           inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"
-                           style="width:160px; height:38px; border:1px solid #ddd; border-radius:8px; padding:0 12px; font-size:14px; box-sizing:border-box;">
+                <div class="dv-row">
+                    <label for="store-min-input">Min Belanja (RMB) <span style="color:#9E2B25;">*</span></label>
+                    <div>
+                        <input type="text" name="min_belanja_rmb" id="store-min-input" required value="{{ old('min_belanja_rmb') }}" placeholder="100"
+                               inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="dv-mono">
+                    </div>
                 </div>
-
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Ongkir Lokal (RMB) <span style="color:#9E2B25;">*</span></label>
-                    <input type="number" name="ongkir_rmb" required min="0" step="0.01" value="{{ old('ongkir_rmb', '0') }}" placeholder="7"
-                           style="width:160px; height:38px; border:1px solid #ddd; border-radius:8px; padding:0 12px; font-size:14px; box-sizing:border-box;">
+                <div class="dv-row">
+                    <label for="store-ongkir-input">Ongkir Lokal (RMB) <span style="color:#9E2B25;">*</span></label>
+                    <div>
+                        <input type="number" name="ongkir_rmb" id="store-ongkir-input" required min="0" step="0.01" value="{{ old('ongkir_rmb', '0') }}" placeholder="7" class="dv-mono">
+                    </div>
                 </div>
-
-                <button type="submit" style="display:inline-flex; align-items:center; justify-content:center; height:38px; padding:0 20px; background:#26222f; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
-                    + Tambah
-                </button>
             </div>
 
-            <p style="margin:12px 0 0; font-size:12px; color:#757575;">
-                Toko digunakan sebagai tier ongkir di produk & game
-            </p>
+            <div style="margin-top:16px;">
+                <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:9999px; padding:10px 20px; font-size:13.5px; font-weight:600; cursor:pointer;">
+                    + Tambah Toko
+                </button>
+            </div>
         </form>
     </div>
 
     {{-- Tabel --}}
-    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #F9FAFB; flex-wrap:wrap; gap:12px;">
+    <div style="background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+        <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
+            <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Daftar Toko</h2>
+            <p style="margin:2px 0 0; font-size:12.5px; color:#757575;">Sunting langsung di baris, lalu Simpan Perubahan.</p>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 20px; border-bottom:1px solid #F9FAFB; flex-wrap:wrap; gap:12px;">
             <div style="display:flex; align-items:center; gap:12px;">
                 <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#555;">
                     <input type="checkbox" id="store-select-all" style="accent-color:#26222f; width:16px; height:16px;">
@@ -96,10 +115,10 @@
                     <thead>
                         <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB;">
                             <th style="padding:12px 16px; width:40px;"></th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Nama</th>
-                            <th style="padding:12px 16px; text-align:left; width:160px; white-space:nowrap; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Min Belanja (RMB)</th>
-                            <th style="padding:12px 16px; text-align:left; width:160px; white-space:nowrap; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Ongkir Lokal</th>
-                            <th style="padding:12px 16px; text-align:right; white-space:nowrap; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Info</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Nama</th>
+                            <th style="padding:12px 16px; text-align:left; width:160px; white-space:nowrap; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Min Belanja (RMB)</th>
+                            <th style="padding:12px 16px; text-align:left; width:160px; white-space:nowrap; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Ongkir Lokal</th>
+                            <th style="padding:12px 16px; text-align:right; white-space:nowrap; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Info</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -109,17 +128,20 @@
                                     <input type="checkbox" class="store-checkbox" data-id="{{ $store->id }}" style="accent-color:#26222f; width:16px; height:16px;">
                                 </td>
                                 <td style="padding:12px 16px;">
-                                    <input type="text" value="{{ $store->name }}" data-field="name" data-orig="{{ $store->name }}"
-                                           style="width:100%; max-width:320px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
+                                    <div style="display:flex; align-items:center; gap:10px;">
+                                        <span class="dv-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($store->name, 0, 1)) }}</span>
+                                        <input type="text" value="{{ $store->name }}" data-field="name" data-orig="{{ $store->name }}"
+                                               style="flex:1; min-width:0; max-width:320px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
+                                    </div>
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ (int) $store->min_belanja_rmb }}" data-field="min_belanja_rmb" data-orig="{{ (int) $store->min_belanja_rmb }}"
                                            inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"
-                                           style="width:150px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
+                                           style="width:150px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:13px; font-family:'Roboto Mono',monospace;">
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="number" min="0" step="0.01" value="{{ format_rmb($store->ongkir_rmb) }}" data-field="ongkir_rmb" data-orig="{{ format_rmb($store->ongkir_rmb) }}"
-                                           style="width:150px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
+                                           style="width:150px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:13px; font-family:'Roboto Mono',monospace;">
                                 </td>
                                 <td style="padding:12px 16px; font-size:13px; color:#757575; text-align:right; white-space:nowrap;">
                                     {{ $store->products_count }} produk · {{ $store->games_count }} game
@@ -130,22 +152,21 @@
                 </table>
             </div>
 
-            <div style="padding:16px 20px; border-top:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center;">
-                <p style="margin:0; font-size:13px; color:#757575;"><strong style="color:#26222f;">{{ $stores->count() }}</strong> store</p>
-                <p style="margin:0; font-size:12px; color:#757575;">Edit langsung di baris → Simpan Perubahan</p>
+            <div style="padding:16px 20px; border-top:1px solid #F9FAFB;">
+                <p style="margin:0; font-size:13px; color:#757575;"><strong style="color:#26222f;">{{ $stores->count() }}</strong> toko</p>
             </div>
         @else
             <div style="padding:48px 20px; text-align:center; color:#757575;">
                 <i class="bi bi-shop" style="font-size:40px; display:block; margin-bottom:8px; color:#ddd;"></i>
-                <p style="margin:0; font-size:14px;">Belum ada store</p>
+                <p style="margin:0; font-size:14px;">Belum ada toko</p>
             </div>
         @endif
     </div>
 
     <div style="margin-top:20px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px; font-size:13px; color:#757575;">
         <i class="bi bi-info-circle" style="color:#26222f; margin-right:6px;"></i>
-        Store digunakan sebagai <strong>tier ongkir</strong> di produk & game.
-        Store yang masih punya produk/game tidak bisa dihapus.
+        Toko dipakai sebagai <strong>tier ongkir</strong> di produk & game.
+        Toko yang masih punya produk/game tidak bisa dihapus.
     </div>
 
 </div>
@@ -191,7 +212,7 @@
             modalIcon.style.background = '#FFF5F5';
             modalIcon.innerHTML = '<i class="bi bi-x-lg" style="font-size:1.15rem;color:#9E2B25;"></i>';
         } else {
-            modalIcon.style.background = '#FFFBEB';
+            modalIcon.style.background = '#FEF3C7';
             modalIcon.innerHTML = '<i class="bi bi-info-lg" style="font-size:1.15rem;color:#92400E;"></i>';
         }
 
@@ -296,7 +317,7 @@
                         clearSelections();
 
                         if (fail === 0) {
-                            showStoreModal('success', 'Berhasil disimpan', success + ' store berhasil diperbarui.');
+                            showStoreModal('success', 'Berhasil disimpan', success + ' toko berhasil diperbarui.');
                         } else if (success === 0) {
                             showStoreModal('error', 'Gagal menyimpan', 'Semua gagal disimpan.');
                         } else {
@@ -313,7 +334,7 @@
         delBtn.addEventListener('click', function () {
             var checked = document.querySelectorAll('.store-checkbox:checked');
             if (!checked.length) {
-                showStoreModal('info', 'Belum ada yang dipilih', 'Centang store yang mau dihapus.');
+                showStoreModal('info', 'Belum ada yang dipilih', 'Centang toko yang mau dihapus.');
                 return;
             }
 
@@ -346,9 +367,9 @@
                             clearSelections();
 
                             if (rejected === 0) {
-                                showStoreModal('success', 'Berhasil dihapus', deleted + ' store berhasil dihapus.');
+                                showStoreModal('success', 'Berhasil dihapus', deleted + ' toko berhasil dihapus.');
                             } else if (deleted === 0) {
-                                showStoreModal('error', 'Gagal dihapus', 'Store yang dipilih tidak bisa dihapus.');
+                                showStoreModal('error', 'Gagal dihapus', 'Toko yang dipilih tidak bisa dihapus.');
                             } else {
                                 showStoreModal('info', 'Sebagian terhapus', deleted + ' terhapus, ' + rejected + ' ditolak.');
                             }

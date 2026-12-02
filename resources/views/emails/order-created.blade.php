@@ -5,59 +5,57 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Pesanan {{ $order->no_order }} — Mercatoria</title>
 </head>
-<body style="margin:0;padding:0;background-color:#F2EFE8;font-family:Georgia,'Times New Roman',serif;color:#141B22;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F2EFE8;">
+<body style="margin:0;padding:0;background-color:#F9FAFB;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F9FAFB;">
         <tr>
             <td align="center" style="padding:24px 12px;">
-                <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background-color:#FFFFFF;border:1px solid #D8D2C4;">
+                <table role="presentation" width="620" cellpadding="0" cellspacing="0" style="width:100%;max-width:620px;background-color:#FFFFFF;border:1px solid #DDDDDD;border-radius:12px;">
                     <tr>
-                        <td align="center" style="padding:24px 28px 16px;border-bottom:1px solid #D8D2C4;">
-                            <img src="{{ asset('logo.png') }}" alt="Mercatoria" width="180" style="display:block;height:auto;max-width:180px;">
+                        <td align="center" style="padding:24px 28px 20px;">
+                            <img src="{{ asset('logo.png') }}" alt="Mercatoria" width="150" style="display:block;height:auto;max-width:150px;">
                         </td>
                     </tr>
                     <tr>
-                        <td style="padding:28px;">
-                            <p style="margin:0 0 6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#141B22;opacity:0.5;">
+                        <td style="padding:4px 28px 28px;font-family:Arial,Helvetica,sans-serif;">
+                            <p style="margin:0 0 6px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#757575;">
                                 Pesanan
                             </p>
-                            <h1 style="margin:0 0 16px;font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:600;color:#141B22;">
+                            <h1 style="margin:0 0 16px;font-size:20px;font-weight:700;color:#26222f;">
                                 Pesanan Dibuat
                             </h1>
-                            <p style="margin:0 0 12px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#141B22;">
-                                Halo {{ $order->user->name }},
+                            <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#26222f;">
+                                Halo <strong style="font-weight:600;">{{ $order->user->name }}</strong>,
                             </p>
-                            <p style="margin:0 0 18px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#141B22;">
-                                Pesanan <strong>{{ $order->no_order }}</strong> berhasil dibuat.
+                            <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#26222f;">
+                                Pesanan <strong style="font-weight:600;">{{ $order->no_order }}</strong> berhasil dibuat.
                             </p>
 
-                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #D8D2C4;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F9FAFB;border-radius:8px;">
                                 <tr>
-                                    <td style="padding:10px 14px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#141B22;opacity:0.7;border-bottom:1px solid #D8D2C4;">Total Harga Barang</td>
-                                    <td align="right" style="padding:10px 14px;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:600;color:#141B22;border-bottom:1px solid #D8D2C4;">{{ format_rp($order->total) }}</td>
+                                    <td style="padding:12px 16px;font-size:13px;color:#555555;border-bottom:2px solid #FFFFFF;">Total Harga Barang</td>
+                                    <td align="right" style="padding:12px 16px;font-size:13px;font-weight:600;color:#26222f;border-bottom:2px solid #FFFFFF;">{{ format_rp($order->total) }}</td>
                                 </tr>
                                 <tr>
-                                    <td style="padding:10px 14px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#141B22;opacity:0.7;border-bottom:1px solid #D8D2C4;">Tagihan Web</td>
-                                    <td align="right" style="padding:10px 14px;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:600;color:#141B22;border-bottom:1px solid #D8D2C4;">{{ format_rp($order->tagihan_web) }}</td>
+                                    <td style="padding:12px 16px;font-size:13px;color:#555555;border-bottom:2px solid #FFFFFF;">Tagihan Web</td>
+                                    <td align="right" style="padding:12px 16px;font-size:13px;font-weight:600;color:#26222f;border-bottom:2px solid #FFFFFF;">{{ format_rp($order->tagihan_web) }}</td>
                                 </tr>
                                 <tr>
-                                    <td style="padding:10px 14px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#141B22;opacity:0.7;">Skema &amp; Metode</td>
-                                    <td align="right" style="padding:10px 14px;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:600;color:#141B22;">{{ strtoupper($order->scheme) }} · {{ strtoupper($order->payment_method) }}</td>
+                                    <td style="padding:12px 16px;font-size:13px;color:#555555;">Skema &amp; Metode</td>
+                                    <td align="right" style="padding:12px 16px;font-size:13px;font-weight:600;color:#26222f;">{{ strtoupper($order->scheme) }} · {{ strtoupper($order->payment_method) }}</td>
                                 </tr>
                             </table>
 
-                            <p style="margin:18px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#141B22;">
-                                Silakan unggah bukti pembayaran dalam 1×24 jam.
+                            <p style="margin:18px 0 0;font-size:14px;line-height:1.6;color:#26222f;">
+                                Silakan unggah bukti pembayaran dalam <strong style="font-weight:600;">1×24 jam</strong>.
                             </p>
                         </td>
                     </tr>
                     <tr>
-                        <td style="padding:18px 28px;border-top:1px solid #D8D2C4;">
-                            <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#141B22;opacity:0.55;">
-                                Salam,<br>Mercatoria
+                        <td style="padding:16px 28px 20px;border-top:1px solid #F9FAFB;">
+                            <p style="margin:0;font-size:12px;line-height:1.6;color:#555555;">
+                                Salam,<br><strong style="font-weight:600;color:#26222f;">Tim Mercatoria</strong>
                             </p>
-                            <p style="margin:10px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#141B22;opacity:0.45;">
-                                Email ini dikirim otomatis oleh sistem Mercatoria.
-                            </p>
+                            <p style="margin:8px 0 0;font-size:11px;color:#757575;">Email ini dikirim otomatis oleh sistem Mercatoria.</p>
                         </td>
                     </tr>
                 </table>

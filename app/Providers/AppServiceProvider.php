@@ -113,7 +113,7 @@ class AppServiceProvider extends ServiceProvider
                 $shipping = app(ShippingCalculatorService::class);
 
                 return Product::query()->visible()
-                    ->with(['game.defaultStore', 'store'])
+                    ->with(['game.defaultStore', 'store', 'variants'])
                     ->orderByDesc('sold_count')
                     ->orderByDesc('id')
                     ->limit(5)
@@ -122,7 +122,8 @@ class AppServiceProvider extends ServiceProvider
                         'image' => $product->image_path ? Storage::url($product->image_path) : null,
                         'url' => $product->game ? '/'.$product->game->slug.'/'.$product->slug : null,
                         'name' => $product->name,
-                        'price' => $shipping->calculateItemShipping($product)['final_price_bersih'],
+                        // Variable: harga varian termurah (induk price_rmb = 0).
+                        'price' => $shipping->displayPriceIdr($product),
                     ])
                     ->values();
             }));

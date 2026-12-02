@@ -80,7 +80,23 @@ class ProductController extends Controller
             $variant = $product->variants->firstWhere('id', (int) $request->query('variant'));
         }
 
-        $pricing = $this->shipping->calculateItemShipping($product, $variant);
+        // Produk variable tanpa varian dipilih: harga awal = varian termurah
+        // (harga level produk variable dipaksa 0 oleh admin — jangan dipakai untuk display).
+        $priceRange = null;
+        if ($product->isVariable() && ! $variant && $product->variants->isNotEmpty()) {
+            $variantPricings = $product->variants
+                ->map(fn (ProductVariant $v) => $this->shipping->calculateItemShipping($product, $v));
+            $pricing = $variantPricings->sortBy('final_price_bersih')->first();
+
+            // Range "Mulai dari Rp170.000 – Rp220.000" bila harga antar varian berbeda.
+            $min = $variantPricings->min('final_price_bersih');
+            $max = $variantPricings->max('final_price_bersih');
+            if ((float) $min !== (float) $max) {
+                $priceRange = [(float) $min, (float) $max];
+            }
+        } else {
+            $pricing = $this->shipping->calculateItemShipping($product, $variant);
+        }
 
         $variantOptions = $product->isVariable()
             ? $product->variants->map(function (ProductVariant $v) use ($product): array {
@@ -92,6 +108,8 @@ class ProductController extends Controller
                     'values' => $v->attributeValues->pluck('id')->map(fn ($id) => (int) $id)->all(),
                     'final_price' => format_rp($p['final_price_bersih']),
                     'base_price' => format_rp($p['base_price_bersih']),
+                    // Koin ikut varian (1% harga final, sama dengan rumus saat order selesai).
+                    'coins' => number_format(intdiv((int) $p['final_price_bersih'], 100), 0, ',', '.'),
                     'has_discount' => $v->hasActiveDiscount() || $product->hasActiveDiscount(),
                     'availability' => $v->availability,
                     'image' => $v->image_path ? ImageOptimizerService::fullUrl($v->image_path) : null,
@@ -142,6 +160,7 @@ class ProductController extends Controller
             'buyable' => $buyable,
             'variant' => $variant,
             'pricing' => $pricing,
+            'priceRange' => $priceRange,
             'variantOptions' => $variantOptions,
             'userState' => $userState,
             'kuotaViewUsed' => $viewUsage['used'] ?? null,

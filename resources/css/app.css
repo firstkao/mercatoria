@@ -323,6 +323,13 @@ input[type='number'] {
             display: block; font-size: 13px; line-height: 16px;
             font-weight: 400; color: rgba(0,0,0,.4);
         }
+        .pp-price .pp-price-from {
+            display: block; font-size: 13px; line-height: 16px;
+            font-weight: 400; color: rgba(0,0,0,.45);
+        }
+        .pp-price .pp-price-to {
+            font-size: 20px; font-weight: 500; color: rgba(0,0,0,.55);
+        }
 
         .pp-attrs { margin-top: 12px; }
         .pp-attr { margin-bottom: 10px; }
@@ -761,8 +768,8 @@ input[type='number'] {
         .ck-sum-row.is-muted dt, .ck-sum-row.is-muted dd { font-size: 14px; color: #555; }
         .ck-sum-row.is-total { margin-top: 6px; padding-top: 15px; border-top: 1px solid #ddd; font-size: 18px; line-height: 26px; font-weight: 700; }
         .ck-sum-row.is-total dd { color: #26222f; }
-        .ck-go { display: block; width: calc(100% - 40px); height: 60px; margin: 0 20px 20px; border: 0; border-radius: 8px; background: #26222f; color: #fff; cursor: pointer;
-                 font: 500 17px/60px 'Roboto', system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; text-align: center; }
+        .ck-go { display: flex; align-items: center; justify-content: center; width: calc(100% - 40px); height: 60px; margin: 0 20px 20px; padding: 0; border: 0; border-radius: 8px; background: #26222f; color: #fff; cursor: pointer;
+                 font: 500 17px/1.2 'Roboto', system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; text-align: center; white-space: nowrap; }
         .ck-go:hover { background: #3f3a4a; }
         .ck-go:disabled { background: #9a9a9a; cursor: default; }
 

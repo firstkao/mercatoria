@@ -3,6 +3,58 @@
 @section('title', 'Tag')
 
 @section('content')
+    <style>
+        /* Bahasa halaman Pengaturan: baris label kiri + kontrol kanan, sub-blok abu */
+        .dv-row { display:grid; grid-template-columns:minmax(140px,190px) minmax(0,1fr); gap:8px 20px; align-items:center; }
+        .dv-row + .dv-row { margin-top:14px; }
+        .dv-row > label, .dv-row > span { font-size:13.5px; color:#555; line-height:1.4; }
+        .dv-row input[type=text], .dv-row input[type=number], .dv-row select { width:100%; max-width:300px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box; }
+        .dv-row input[type=text].dv-mono { max-width:220px; font-size:13px; font-family:'Roboto Mono',monospace; }
+        .dv-row .dv-checklist { display:flex; flex-wrap:wrap; gap:12px; }
+        .dv-row .dv-checklist label { display:inline-flex; align-items:center; gap:6px; font-size:14px; color:#555; }
+        .dv-hint { margin:4px 0 0; font-size:12px; color:#757575; }
+        .dv-sub { background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px 20px; }
+        .dv-avatar { width:36px; height:36px; border-radius:10px; background:#F1F0F4; color:#26222f; display:inline-flex; align-items:center; justify-content:center; font-size:14px; font-weight:600; flex:0 0 auto; }
+        /* Toggle switch 40x22 (paritas baris) */
+        .dv-toggle { position:relative; display:inline-flex; align-items:center; cursor:pointer; }
+        .dv-toggle input { position:absolute; opacity:0; width:0; height:0; }
+        .dv-toggle-track { width:40px; height:22px; border-radius:9999px; background:#ddd; transition:background .15s; display:inline-block; }
+        .dv-toggle input:checked + .dv-toggle-track { background:#26222f; }
+        .dv-toggle-knob { position:absolute; left:3px; top:3px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,0.2); transition:transform .15s; }
+        .dv-toggle input:checked ~ .dv-toggle-knob { transform:translateX(18px); }
+        .dv-toggle input:focus-visible + .dv-toggle-track { outline:2px solid #26222f; outline-offset:2px; }
+        @media (max-width:640px) {
+            .dv-row { grid-template-columns:minmax(0,1fr); gap:6px; }
+            .dv-row input[type=text], .dv-row input[type=number], .dv-row select { max-width:none; }
+        }
+    </style>
+
+    <style>
+        /* Bahasa halaman Pengaturan: baris label kiri + kontrol kanan, sub-blok abu */
+        .dv-row { display:grid; grid-template-columns:minmax(140px,190px) minmax(0,1fr); gap:8px 20px; align-items:center; }
+        .dv-row + .dv-row { margin-top:14px; }
+        .dv-row > label, .dv-row > span { font-size:13.5px; color:#555; line-height:1.4; }
+        .dv-row input[type=text], .dv-row input[type=number], .dv-row select { width:100%; max-width:300px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box; }
+        .dv-row input[type=text].dv-mono { max-width:220px; font-size:13px; font-family:'Roboto Mono',monospace; }
+        .dv-row .dv-checklist { display:flex; flex-wrap:wrap; gap:12px; }
+        .dv-row .dv-checklist label { display:inline-flex; align-items:center; gap:6px; font-size:14px; color:#555; }
+        .dv-hint { margin:4px 0 0; font-size:12px; color:#757575; }
+        .dv-sub { background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px 20px; }
+        .dv-avatar { width:36px; height:36px; border-radius:10px; background:#F1F0F4; color:#26222f; display:inline-flex; align-items:center; justify-content:center; font-size:14px; font-weight:600; flex:0 0 auto; }
+        /* Toggle switch 40x22 (paritas baris) */
+        .dv-toggle { position:relative; display:inline-flex; align-items:center; cursor:pointer; }
+        .dv-toggle input { position:absolute; opacity:0; width:0; height:0; }
+        .dv-toggle-track { width:40px; height:22px; border-radius:9999px; background:#ddd; transition:background .15s; display:inline-block; }
+        .dv-toggle input:checked + .dv-toggle-track { background:#26222f; }
+        .dv-toggle-knob { position:absolute; left:3px; top:3px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,0.2); transition:transform .15s; }
+        .dv-toggle input:checked ~ .dv-toggle-knob { transform:translateX(18px); }
+        .dv-toggle input:focus-visible + .dv-toggle-track { outline:2px solid #26222f; outline-offset:2px; }
+        @media (max-width:640px) {
+            .dv-row { grid-template-columns:minmax(0,1fr); gap:6px; }
+            .dv-row input[type=text], .dv-row input[type=number], .dv-row select { max-width:none; }
+        }
+    </style>
+
 @php
     $stats = [
         'total' => $tags->count(),
@@ -39,21 +91,24 @@
                 </div>
             @endif
 
-            <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px;">
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nama <span style="color:#9E2B25;">*</span></label>
-                    <input type="text" name="name" id="tag-name-input" required value="{{ old('name') }}" placeholder="cth: PRESALE"
-                           style="width:220px; height:40px; border:1px solid #ddd; border-radius:8px; padding:0 12px; font-size:14px;">
+            <div class="dv-sub">
+                <div class="dv-row">
+                    <label for="tag-name-input">Nama <span style="color:#9E2B25;">*</span></label>
+                    <div>
+                        <input type="text" name="name" id="tag-name-input" required value="{{ old('name') }}" placeholder="cth: PRESALE">
+                    </div>
                 </div>
-
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Slug</label>
-                    <input type="text" name="slug" id="tag-slug-input" value="{{ old('slug') }}" placeholder="presale"
-                           style="width:180px; height:40px; border:1px solid #ddd; border-radius:8px; padding:0 12px; font-size:13px; font-family:'Roboto Mono',monospace;">
+                <div class="dv-row">
+                    <label for="tag-slug-input">Slug</label>
+                    <div>
+                        <input type="text" name="slug" id="tag-slug-input" value="{{ old('slug') }}" placeholder="presale" class="dv-mono">
+                    </div>
                 </div>
+            </div>
 
-                <button type="submit" style="height:40px; padding:0 20px; display:inline-flex; align-items:center; background:#26222f; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
-                    + Tambah
+            <div style="margin-top:16px;">
+                <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:9999px; padding:10px 20px; font-size:13.5px; font-weight:600; cursor:pointer;">
+                    + Tambah Tag
                 </button>
             </div>
         </form>
@@ -61,7 +116,11 @@
 
     {{-- Tabel --}}
     <div style="background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #F9FAFB; flex-wrap:wrap; gap:12px;">
+        <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
+            <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Daftar Tag</h2>
+            <p style="margin:2px 0 0; font-size:12.5px; color:#757575;">Sunting langsung di baris, lalu Simpan Perubahan.</p>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 20px; border-bottom:1px solid #F9FAFB; flex-wrap:wrap; gap:12px;">
             <div style="display:flex; align-items:center; gap:12px;">
                 <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#555;">
                     <input type="checkbox" id="tag-select-all" style="accent-color:#26222f; width:16px; height:16px;">
@@ -98,8 +157,11 @@
                                     <input type="checkbox" class="tag-checkbox" data-id="{{ $tag->id }}" style="accent-color:#26222f; width:16px; height:16px;">
                                 </td>
                                 <td style="padding:12px 16px;">
-                                    <input type="text" value="{{ $tag->name }}" data-field="name" data-orig="{{ $tag->name }}"
-                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:14px;">
+                                    <div style="display:flex; align-items:center; gap:10px;">
+                                        <span class="dv-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($tag->name, 0, 1)) }}</span>
+                                        <input type="text" value="{{ $tag->name }}" data-field="name" data-orig="{{ $tag->name }}"
+                                               style="flex:1; min-width:0; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:14px;">
+                                    </div>
                                 </td>
                                 <td style="padding:12px 16px;">
                                     <input type="text" value="{{ $tag->slug }}" data-field="slug" data-orig="{{ $tag->slug }}" placeholder="slug"
@@ -111,9 +173,8 @@
                 </table>
             </div>
 
-            <div style="padding:16px 20px; border-top:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center;">
+            <div style="padding:16px 20px; border-top:1px solid #F9FAFB;">
                 <p style="margin:0; font-size:13px; color:#757575;"><strong style="color:#26222f;">{{ $tags->count() }}</strong> tag</p>
-                <p style="margin:0; font-size:12px; color:#757575;">Edit langsung di baris → Simpan Perubahan</p>
             </div>
         @else
             <div style="padding:48px 20px; text-align:center; color:#757575;">

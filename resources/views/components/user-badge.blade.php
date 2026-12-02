@@ -15,7 +15,7 @@
         'MVP Platinum' => ['bg' => '#0277BD', 'text' => '#FFFFFF', 'icon' => 'sparkles'],
     ];
     $map = $type === 'tier' ? $tier : $state;
-    $meta = $map[$value] ?? ['bg' => '#D8D2C4', 'text' => '#141B22', 'icon' => null];
+    $meta = $map[$value] ?? ['bg' => '#F1F0F4', 'text' => '#555555', 'icon' => null];
 @endphp
 
 <span class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold"

@@ -24,12 +24,12 @@ class EmailTemplateController extends Controller
     public const KNOWN_TYPES = [
         'order_created' => [
             'label' => 'Pesanan Dibuat',
-            'description' => 'Dikirim ke pelanggan begitu order masuk (FP/DP).',
+            'description' => 'Dikirim ke pelanggan begitu pesanan dibuat (pembayaran penuh atau DP).',
             'group' => 'Pesanan',
         ],
         'payment_verified' => [
             'label' => 'Pembayaran Terverifikasi',
-            'description' => 'Bukti transfer disetujui — order lanjut diproses.',
+            'description' => 'Bukti transfer disetujui — pesanan lanjut diproses.',
             'group' => 'Pesanan',
         ],
         'payment_rejected' => [
@@ -39,16 +39,16 @@ class EmailTemplateController extends Controller
         ],
         'order_status_changed' => [
             'label' => 'Status Pesanan Berubah',
-            'description' => 'Dikirim setiap status order dimajukan (Dikemas, Dikirim, dll).',
+            'description' => 'Dikirim setiap status pesanan berlanjut (Dikemas, Dikirim, dst.).',
             'group' => 'Pesanan',
         ],
         'order_completed' => [
             'label' => 'Pesanan Selesai',
-            'description' => 'Order tuntas — ucapkan terima kasih ke pelanggan.',
+            'description' => 'Pesanan tuntas — ucapkan terima kasih ke pelanggan.',
             'group' => 'Pesanan',
         ],
         'settlement_reminder' => [
-            'label' => 'Reminder Pelunasan',
+            'label' => 'Pengingat Pelunasan',
             'description' => 'Sisa DP belum dibayar — ingatkan sebelum batas waktu.',
             'group' => 'Pesanan',
         ],
@@ -68,13 +68,13 @@ class EmailTemplateController extends Controller
             'group' => 'Akun',
         ],
         'reset_password' => [
-            'label' => 'Reset Password',
+            'label' => 'Atur Ulang Kata Sandi',
             'description' => 'Tautan atur ulang kata sandi.',
             'group' => 'Akun',
         ],
         'state_warning_h7' => [
             'label' => 'Peringatan Status Akun (H-7)',
-            'description' => 'Akun akan turun status dalam 7 hari — ingatkan order.',
+            'description' => 'Akun akan turun status dalam 7 hari — ingatkan untuk pesan lagi.',
             'group' => 'Akun',
         ],
         'state_changed' => [
@@ -84,7 +84,7 @@ class EmailTemplateController extends Controller
         ],
         'crush_deleted' => [
             'label' => 'Akun Crush Dihapus',
-            'description' => 'Akun lama dihapus otomatis via cron.',
+            'description' => 'Akun lama yang tidak aktif dihapus otomatis oleh sistem.',
             'group' => 'Akun',
         ],
         'spammer_blocked' => [
@@ -109,12 +109,12 @@ class EmailTemplateController extends Controller
         ],
         'voucher_expiring' => [
             'label' => 'Voucher Akan Kedaluwarsa',
-            'description' => 'Voucher segera expired.',
+            'description' => 'Voucher segera kedaluwarsa.',
             'group' => 'Koin & Voucher',
         ],
         'birthday_reward' => [
             'label' => 'Hadiah Ulang Tahun',
-            'description' => 'Bonus ulang tahun via cron.',
+            'description' => 'Bonus ulang tahun dikirim otomatis oleh sistem.',
             'group' => 'Koin & Voucher',
         ],
         'referral_reward' => [
@@ -133,13 +133,13 @@ class EmailTemplateController extends Controller
             'group' => 'Layanan Pelanggan',
         ],
         'cs_followup' => [
-            'label' => 'Follow-up Pesanan',
+            'label' => 'Tindak Lanjut Pesanan',
             'description' => 'Tindak lanjut CS untuk pesanan tertentu.',
             'group' => 'Layanan Pelanggan',
         ],
         'cart_reminder' => [
             'label' => 'Pengingat Keranjang',
-            'description' => 'Keranjang ditinggalkan — dikirim via cron.',
+            'description' => 'Keranjang ditinggalkan — dikirim otomatis oleh sistem.',
             'group' => 'Lainnya',
         ],
         'user_gift_notification' => [
@@ -149,11 +149,11 @@ class EmailTemplateController extends Controller
         ],
         'admin_otp' => [
             'label' => 'OTP Admin',
-            'description' => 'Kode 2FA saat kamu login ke /office.',
+            'description' => 'Kode verifikasi saat kamu login ke /office.',
             'group' => 'Khusus Admin',
         ],
         'admin_payment_notification' => [
-            'label' => 'Notif Admin: Bukti Bayar',
+            'label' => 'Notifikasi Admin: Bukti Bayar',
             'description' => 'Pelanggan mengunggah bukti transfer — perlu verifikasi.',
             'group' => 'Khusus Admin',
         ],
@@ -321,32 +321,34 @@ class EmailTemplateController extends Controller
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{$subject}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#F2EFE8;font-family:Arial,Helvetica,sans-serif;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F2EFE8;">
+<body style="margin:0;padding:0;background-color:#F9FAFB;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F9FAFB;">
 <tr><td align="center" style="padding:24px 12px;">
 
   <table role="presentation" width="620" cellpadding="0" cellspacing="0" style="width:100%;max-width:620px;margin-bottom:12px;">
     <tr>
-      <td style="background-color:#FFFFFF;border:1px solid #D8D2C4;border-radius:8px;padding:14px 18px;">
-        <p style="margin:0 0 6px;font-size:13px;color:#141B22;"><strong style="font-weight:600;">{$fromName}</strong> <span style="color:#757575;">&lt;{$from}&gt;</span></p>
-        <p style="margin:0;font-size:15px;color:#141B22;"><strong style="font-weight:600;">{$subject}</strong></p>
+      <td style="background-color:#FFFFFF;border:1px solid #DDDDDD;border-radius:12px;padding:14px 18px;">
+        <p style="margin:0 0 4px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#757575;">Dari: <strong style="font-weight:600;color:#26222f;">{$fromName}</strong> &lt;{$from}&gt;</p>
+        <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:600;color:#26222f;">{$subject}</p>
       </td>
     </tr>
   </table>
 
-  <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background-color:#FFFFFF;border:1px solid #D8D2C4;">
+  <table role="presentation" width="620" cellpadding="0" cellspacing="0" style="width:100%;max-width:620px;background-color:#FFFFFF;border:1px solid #DDDDDD;border-radius:12px;">
     <tr>
-      <td align="center" style="padding:24px 28px 16px;border-bottom:1px solid #D8D2C4;">
-        <img src="{$logo}" alt="Mercatoria" width="180" style="display:block;height:auto;max-width:180px;">
+      <td align="center" style="padding:24px 28px 20px;">
+        <img src="{$logo}" alt="Mercatoria" width="150" style="display:block;height:auto;max-width:150px;">
       </td>
     </tr>
     <tr>
-      <td style="padding:28px;font-size:14px;line-height:1.6;color:#141B22;">{$body}</td>
+      <td style="padding:4px 28px 28px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#26222f;">{$body}</td>
     </tr>
     <tr>
-      <td style="padding:18px 28px;border-top:1px solid #D8D2C4;">
-        <p style="margin:0;font-size:11px;line-height:1.6;color:#141B22;opacity:0.55;">Salam,<br>Mercatoria</p>
-        <p style="margin:10px 0 0;font-size:11px;color:#141B22;opacity:0.45;">Email ini dikirim otomatis oleh sistem Mercatoria.</p>
+      <td style="padding:16px 28px 20px;border-top:1px solid #F9FAFB;">
+        <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#555555;">
+            Salam,<br><strong style="font-weight:600;color:#26222f;">Tim Mercatoria</strong>
+        </p>
+        <p style="margin:8px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#757575;">Email ini dikirim otomatis oleh sistem Mercatoria.</p>
       </td>
     </tr>
   </table>

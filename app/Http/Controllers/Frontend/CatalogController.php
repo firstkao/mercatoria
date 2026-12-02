@@ -85,7 +85,8 @@ class CatalogController extends Controller
     private function attachPriceIdr($products): void
     {
         foreach ($products->getCollection() as $product) {
-            $product->setAttribute('price_idr', $this->shipping->calculateItemShipping($product)['final_price_bersih']);
+            // Variable: harga varian termurah (induk price_rmb = 0), bukan harga level produk.
+            $product->setAttribute('price_idr', $this->shipping->displayPriceIdr($product));
         }
     }
 

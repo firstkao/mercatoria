@@ -36,13 +36,14 @@ class HomeController extends Controller
             ->whereNotNull('discount_amount')
             ->orderByDesc('discount_amount')
             ->limit((int) setting('best_offers_count', 5))
-            ->with(['game.defaultStore', 'store', 'tags'])
+            ->with(['game.defaultStore', 'store', 'tags', 'variants'])
             ->get();
 
         // PRD 47.11: customer cuma lihat harga final (final_price_bersih).
+        // Variable: harga varian termurah (induk price_rmb = 0), bukan harga level produk.
         foreach ([$products, $bestOffers] as $set) {
             foreach ($set as $product) {
-                $product->setAttribute('price_idr', $this->shipping->calculateItemShipping($product)['final_price_bersih']);
+                $product->setAttribute('price_idr', $this->shipping->displayPriceIdr($product));
             }
         }
 

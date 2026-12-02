@@ -48,7 +48,7 @@ class EmailTemplateService
     public function renderSample(EmailTemplate $template): array
     {
         $variables = [
-            'nama_user' => 'Nama Customer',
+            'nama_user' => 'Nama Pelanggan',
             'email' => 'customer@example.com',
             'no_hp' => '6281234567890',
             'no_order' => 'MER-XXXX-0001',

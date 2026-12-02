@@ -97,7 +97,7 @@
                             <p class="hp-name">{{ $product->name }}</p>
 
                             @if (!empty($product->price_min) && !empty($product->price_max) && $product->price_min != $product->price_max)
-                                <p class="hp-price"><s>{{ format_rp($product->price_min) }}</s> <i>–</i> {{ format_rp($product->price_max) }}</p>
+                                <p class="hp-price">{{ format_rp($product->price_min) }} <i>–</i> {{ format_rp($product->price_max) }}</p>
                             @elseif (!empty($product->price_idr))
                                 <p class="hp-price">{{ format_rp($product->price_idr) }}</p>
                             @elseif (!empty($product->price_max))

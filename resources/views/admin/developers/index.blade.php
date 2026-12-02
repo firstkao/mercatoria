@@ -83,7 +83,6 @@
                     <label for="dev-slug-input">Slug</label>
                     <div>
                         <input type="text" name="slug" id="dev-slug-input" value="{{ old('slug') }}" placeholder="mihoyo" class="dv-mono">
-                        <p class="dv-hint">Otomatis dibuat dari nama — boleh diubah.</p>
                     </div>
                 </div>
                 <div class="dv-row">

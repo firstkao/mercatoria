@@ -13,6 +13,43 @@
         .gm-switch input:checked + .gm-slider::before { transform:translateX(18px); }
         .gm-switch input:focus-visible + .gm-slider { outline:2px solid #3F3A4A; outline-offset:2px; }
     </style>
+    <style>
+        /* Bahasa halaman Pengaturan: baris label kiri + kontrol kanan, sub-blok abu */
+        .dv-row { display:grid; grid-template-columns:minmax(140px,190px) minmax(0,1fr); gap:8px 20px; align-items:center; }
+        .dv-row + .dv-row { margin-top:14px; }
+        .dv-row > label, .dv-row > span { font-size:13.5px; color:#555; line-height:1.4; }
+        .dv-row input[type=text], .dv-row input[type=number], .dv-row select { width:100%; max-width:300px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box; }
+        .dv-row input[type=text].dv-mono { max-width:220px; font-size:13px; font-family:'Roboto Mono',monospace; }
+        .dv-row .dv-checklist, .dv-grid .dv-checklist { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px 16px; }
+        .dv-checklist label { display:flex; align-items:center; gap:8px; font-size:14px; color:#555; min-width:0; }
+        .dv-checklist label > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .dv-check { appearance:none; -webkit-appearance:none; width:16px; height:16px; margin:0; border:1.5px solid #ddd; border-radius:4px; background:#fff; cursor:pointer; flex:0 0 auto; position:relative; }
+        .dv-check:checked { background:#26222f; border-color:#26222f; }
+        .dv-check:checked::after { content:''; position:absolute; left:4px; top:1px; width:4px; height:8px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg); }
+        .dv-check:focus-visible { outline:2px solid #26222f; outline-offset:2px; }
+        .dv-hint { margin:4px 0 0; font-size:12px; color:#757575; }
+        /* Toggle switch 40x22 (paritas baris Developer) */
+        .dv-toggle { position:relative; display:inline-flex; align-items:center; cursor:pointer; }
+        .dv-toggle input { position:absolute; opacity:0; width:0; height:0; }
+        .dv-toggle-track { width:40px; height:22px; border-radius:9999px; background:#ddd; transition:background .15s; display:inline-block; }
+        .dv-toggle input:checked + .dv-toggle-track { background:#26222f; }
+        .dv-toggle-knob { position:absolute; left:3px; top:3px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,0.2); transition:transform .15s; }
+        .dv-toggle input:checked ~ .dv-toggle-knob { transform:translateX(18px); }
+        .dv-toggle input:focus-visible + .dv-toggle-track { outline:2px solid #26222f; outline-offset:2px; }
+        /* Tata letak 3 kolom form Tambah Game */
+        .dv-grid { display:grid; grid-template-columns:150px minmax(0,1fr) minmax(0,1fr); gap:20px 28px; }
+        .dv-col { display:flex; flex-direction:column; gap:18px; min-width:0; }
+        .dv-col > div > label, .dv-col > div > span { display:block; font-size:13.5px; color:#555; margin-bottom:6px; line-height:1.4; }
+        .dv-grid input[type=text], .dv-grid select { width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box; background:#fff; }
+        @media (max-width:900px) {
+            .dv-grid { grid-template-columns:minmax(0,1fr); }
+        }
+        @media (max-width:640px) {
+            .dv-row { grid-template-columns:minmax(0,1fr); gap:6px; }
+            .dv-row input[type=text], .dv-row input[type=number], .dv-row select { max-width:none; }
+            .dv-row .dv-checklist, .dv-grid .dv-checklist { grid-template-columns:minmax(0,1fr); }
+        }
+    </style>
 @php
     $stats = [
         'total' => $games->count(),
@@ -58,69 +95,77 @@
                 </div>
             @endif
 
-            <div style="display:flex; flex-wrap:wrap; align-items:flex-start; gap:12px; margin-bottom:16px;">
-                <div data-up data-label-new="Pilih Logo" data-label-change="Ganti Logo" style="flex:none;">
-                    <div class="pf-up-frame" data-up-frame style="width:120px; aspect-ratio:1; border:1px dashed #ddd; border-radius:12px; display:flex; align-items:center; justify-content:center; background:#F9FAFB; color:#757575; text-align:center; font-size:12px;">
-                        <span>Belum ada logo<br>Seret &amp; lepas di sini</span>
+            <div class="dv-sub dv-grid">
+                <div class="dv-col">
+                    <div>
+                        <span>Logo</span>
+                        <div data-up data-label-new="Pilih Logo" data-label-change="Ganti Logo">
+                            <div class="pf-up-frame" data-up-frame style="width:120px; aspect-ratio:1; border:1px dashed #ddd; border-radius:12px; display:flex; align-items:center; justify-content:center; background:#fff; color:#757575; text-align:center; font-size:12px;">
+                                <span>Belum ada logo<br>Seret &amp; lepas di sini</span>
+                            </div>
+                            <label style="display:block; margin-top:10px; width:120px; border:1px solid #ddd; background:#fff; padding:8px; border-radius:9999px; font-size:13px; text-align:center; cursor:pointer;">
+                                <span data-up-label>Pilih Logo</span>
+                                <input type="file" name="logo" accept=".jpg,.jpeg,.png,.webp" data-up-input hidden>
+                            </label>
+                            <p data-up-err hidden style="margin:6px 0 0; max-width:140px; font-size:12px; color:#9E2B25;"></p>
+                            <p class="dv-hint">JPG, PNG, atau WebP · maks 5 MB.</p>
+                        </div>
                     </div>
-                    <label style="display:block; margin-top:10px; width:120px; border:1px solid #ddd; background:#fff; padding:8px; border-radius:8px; font-size:13px; text-align:center; cursor:pointer;">
-                        <span data-up-label>Pilih Logo</span>
-                        <input type="file" name="logo" accept=".jpg,.jpeg,.png,.webp" data-up-input hidden>
-                    </label>
-                    <p data-up-err hidden style="margin:6px 0 0; max-width:120px; font-size:12px; color:#9E2B25;"></p>
-                    <p style="margin:6px 0 0; max-width:120px; font-size:12px; color:#757575;">JPG, PNG, atau WebP · maks 5 MB</p>
                 </div>
-
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nama <span style="color:#9E2B25;">*</span></label>
-                    <input type="text" name="name" id="game-name-input" required value="{{ old('name') }}" placeholder="cth: Genshin Impact"
-                           style="width:220px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
+                <div class="dv-col">
+                    <div>
+                        <label for="game-name-input">Nama <span style="color:#9E2B25;">*</span></label>
+                        <input type="text" name="name" id="game-name-input" required value="{{ old('name') }}" placeholder="cth: Genshin Impact">
+                    </div>
+                    <div>
+                        <label for="game-slug-input">Slug</label>
+                        <input type="text" name="slug" id="game-slug-input" value="{{ old('slug') }}" placeholder="genshin-impact" style="font-size:13px; font-family:'Roboto Mono',monospace;">
+                    </div>
+                    <div>
+                        <span>Status</span>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <label class="dv-toggle">
+                                <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true))>
+                                <span class="dv-toggle-track"></span>
+                                <span class="dv-toggle-knob"></span>
+                            </label>
+                            <span>Aktif</span>
+                        </div>
+                    </div>
                 </div>
-
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Slug</label>
-                    <input type="text" name="slug" id="game-slug-input" value="{{ old('slug') }}" placeholder="genshin-impact"
-                           style="width:160px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:13px; font-family:'Roboto Mono',monospace;">
+                <div class="dv-col">
+                    <div>
+                        <label for="game-store-select">Toko Bawaan</label>
+                        <select name="default_store_id" id="game-store-select">
+                            <option value="">— ikut game —</option>
+                            @foreach ($stores as $store)
+                                <option value="{{ $store->id }}" @selected(old('default_store_id') == $store->id)>{{ $store->name }}</option>
+                            @endforeach
+                        </select>
+                        <p class="dv-hint">Produk game ini memakai toko ini bila tidak punya toko sendiri.</p>
+                    </div>
+                    <div>
+                        <span>Developer</span>
+                        <div class="dv-checklist">
+                            @foreach ($developers as $dev)
+                                <label>
+                                    <input type="checkbox" name="developers[]" value="{{ $dev->id }}" class="dv-check"
+                                           @checked(in_array($dev->id, old('developers', [])))>
+                                    <span title="{{ $dev->name }}">{{ $dev->name }}</span>
+                                </label>
+                            @endforeach
+                            @if ($developers->isEmpty())
+                                <span style="font-size:13px; color:#757575;">Belum ada developer — buat dulu di menu Developer.</span>
+                            @endif
+                        </div>
+                    </div>
                 </div>
-
-                <div style="display:flex; align-items:center; height:40px;">
-                    <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#555;">
-                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) style="accent-color:#26222f; width:16px; height:16px;">
-                        Aktif
-                    </label>
-                </div>
-
-                <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
-                    + Tambah
-                </button>
             </div>
 
-            <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end;">
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Toko Bawaan</label>
-                    <select name="default_store_id" style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; min-width:180px;">
-                        <option value="">— ikut game —</option>
-                        @foreach ($stores as $store)
-                            <option value="{{ $store->id }}" @selected(old('default_store_id') == $store->id)>{{ $store->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <span style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Developer</span>
-                    <div style="display:flex; flex-wrap:wrap; gap:12px;">
-                        @foreach ($developers as $dev)
-                            <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#555;">
-                                <input type="checkbox" name="developers[]" value="{{ $dev->id }}"
-                                       @checked(in_array($dev->id, old('developers', []))) style="accent-color:#26222f;">
-                                {{ $dev->name }}
-                            </label>
-                        @endforeach
-                        @if ($developers->isEmpty())
-                            <span style="font-size:13px; color:#757575;">Belum ada developer.</span>
-                        @endif
-                    </div>
-                </div>
+            <div style="margin-top:16px;">
+                <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:9999px; padding:10px 20px; font-size:13.5px; font-weight:600; cursor:pointer;">
+                    + Tambah Game
+                </button>
             </div>
 
         </form>
@@ -128,7 +173,11 @@
 
     {{-- Tabel --}}
     <div style="background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #F9FAFB; flex-wrap:wrap; gap:12px;">
+        <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
+            <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Daftar Game</h2>
+            <p style="margin:2px 0 0; font-size:12.5px; color:#757575;">Sunting langsung di baris, lalu Simpan Perubahan.</p>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 20px; border-bottom:1px solid #F9FAFB; flex-wrap:wrap; gap:12px;">
             <div style="display:flex; align-items:center; gap:12px;">
                 <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#555;">
                     <input type="checkbox" id="game-select-all" style="accent-color:#26222f; width:16px; height:16px;">
@@ -234,9 +283,8 @@
                 </table>
             </div>
 
-            <div style="padding:16px 20px; border-top:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center;">
+            <div style="padding:16px 20px; border-top:1px solid #F9FAFB;">
                 <p style="margin:0; font-size:13px; color:#757575;"><strong style="color:#26222f;">{{ $games->count() }}</strong> game</p>
-                <p style="margin:0; font-size:12px; color:#757575;">Sunting langsung di baris → Simpan Perubahan</p>
             </div>
         @else
             <div style="padding:48px 20px; text-align:center; color:#757575;">
