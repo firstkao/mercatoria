@@ -10,6 +10,7 @@ use App\Models\OrderStatus;
 use App\Models\OrderStatusLog;
 use App\Models\Payment;
 use App\Models\VisitorTracking;
+use App\Services\Order\InvoiceDataService;
 use App\Services\Order\LatePenaltyService;
 use App\Services\Order\OrderStatusService;
 use App\Services\Seo\Ga4EventService;
@@ -364,7 +365,8 @@ class OrderController extends Controller
     {
         $order->load(['items.snapshot', 'user']);
 
-        $pdf = Pdf::loadView('frontend.order.invoice', ['order' => $order])
+        $pdf = Pdf::loadView('frontend.order.invoice', ['order' => $order]
+            + app(InvoiceDataService::class)->derived($order))
             ->setPaper('a4');
 
         return response($pdf->output(), 200, [

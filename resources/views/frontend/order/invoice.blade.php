@@ -26,10 +26,9 @@
         ? $verifiedPayment->verified_at->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB'
         : null;
 
-    // ── Refund selesai: total + referensi (skema refunds tidak punya order_item_id/
-    //    refunded_qty, jadi atribusi per item tidak tersedia — refund tampil sebagai
-    //    baris ringkasan "Pengembalian Dana" + badge di header) ──
-    $refunds = $order->refunds()->where('status', 'completed')->get();
+    // ── Refund/pengiriman/status per item: disuplai controller via
+    // InvoiceDataService::derived() (refund_items + snapshot item). ──
+    $refunds = $order->refunds()->where('status', 'completed')->with('items')->get();
     $refundTotal = (float) $refunds->sum('amount');
     $refundRef = $refunds->first()?->id;
     $refundDate = $refunds->first()?->completed_at?->timezone('Asia/Jakarta')?->format('d M Y');
@@ -218,6 +217,20 @@
                                     <td style="padding:4px 0; text-align:right; white-space:nowrap;" class="mono"><strong style="color:#1E293B;">{{ format_rp($coNominal) }}</strong> <span style="font-size:9px; color:#64748B;">(saat tiba di ID)</span></td>
                                 </tr>
                             @endif
+                            @if ($shipStores ?? [])
+                                <tr>
+                                    <td style="padding:4px 0; color:#64748B;">Pengiriman&nbsp;Dari</td>
+                                    <td style="padding:4px 0; text-align:right; font-weight:600; color:#0F172A; white-space:nowrap;">{{ implode(', ', $shipStores) }}</td>
+                                </tr>
+                            @endif
+                            <tr>
+                                <td style="padding:4px 0; color:#64748B;">Rute&nbsp;Pengiriman</td>
+                                <td style="padding:4px 0; text-align:right; font-weight:600; color:#0F172A;">{{ $shipRoute ?? 'China → Indonesia' }}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:4px 0; color:#64748B;">Ongkir</td>
+                                <td style="padding:4px 0; text-align:right; font-weight:600; {{ ($shipOngkir ?? 0) > 0 ? 'color:#0F172A;' : 'color:#059669;' }} white-space:nowrap;">{{ ($shipOngkir ?? 0) > 0 ? format_rp($shipOngkir).' (termasuk di harga)' : 'Gratis Ongkir' }}</td>
+                            </tr>
                         </table>
                     </div>
                 </td>
@@ -239,8 +252,12 @@
                 @foreach ($order->items as $item)
                     @php
                         $snapshot = $item->snapshot;
+                        // Atribusi refund per item (refund_items, fallback refunded_qty).
+                        $itemRefundedQty = $refundedQtyByItem[$item->id] ?? (int) $item->refunded_qty;
+                        $itemRefundAmount = $refundAmountByItem[$item->id] ?? 0.0;
+                        $itemRefunded = $itemRefundedQty > 0;
                     @endphp
-                    <tr>
+                    <tr @class(['refunded' => $itemRefunded])>
                         <td>
                             <span class="item-name">{{ $snapshot->product_name }}</span>
                             @if ($snapshot->variant_name)
@@ -249,11 +266,24 @@
                             @if ($snapshot->product_sku)
                                 <div class="item-sku mono">SKU: {{ $snapshot->product_sku }}</div>
                             @endif
+                            @if (isset($itemStatuses[$item->id]))
+                                <div style="margin-top:3px;"><span class="item-badge">{{ $itemStatuses[$item->id] }}</span></div>
+                            @endif
                         </td>
-                        <td style="text-align:center;">{{ $snapshot->qty }}</td>
+                        <td style="text-align:center;">
+                            {{ $snapshot->qty }}
+                            @if ($itemRefunded)
+                                <div class="refunded-badge" style="margin-top:2px;">REFUNDED {{ $itemRefundedQty }}</div>
+                            @endif
+                        </td>
                         <td class="mono" style="text-align:right; white-space:nowrap;">{{ format_rp($snapshot->final_price) }}</td>
                         <td class="mono" style="text-align:right; color:#059669; white-space:nowrap;">{{ (float) $snapshot->discount_amount > 0 ? '- '.format_rp($snapshot->discount_amount) : '-' }}</td>
-                        <td class="mono" style="text-align:right; white-space:nowrap;"><strong style="color:#0F172A;">{{ format_rp($snapshot->subtotal) }}</strong></td>
+                        <td class="mono" style="text-align:right; white-space:nowrap;">
+                            <strong style="color:#0F172A;">{{ format_rp($snapshot->subtotal) }}</strong>
+                            @if ($itemRefundAmount > 0)
+                                <div style="font-size:10px; color:#E11D48; margin-top:2px;">Dana kembali {{ format_rp($itemRefundAmount) }}</div>
+                            @endif
+                        </td>
                     </tr>
                 @endforeach
             </tbody>

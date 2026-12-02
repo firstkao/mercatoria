@@ -7,6 +7,21 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property int $order_id
+ * @property string $type full|partial
+ * @property string|null $method
+ * @property float $amount
+ * @property string $reason
+ * @property string $status requested|completed|rejected
+ * @property string|null $rejection_reason
+ * @property int $requested_by
+ * @property int|null $handled_by
+ * @property \Illuminate\Support\Carbon|null $completed_at
+ * @property \Illuminate\Support\Carbon $created_at
+ * @property \Illuminate\Support\Carbon $updated_at
+ */
 class Refund extends Model
 {
     use HasFactory;
@@ -48,7 +63,11 @@ class Refund extends Model
         return $this->belongsTo(Order::class);
     }
 
-    /** Rincian refund per baris item (refund berbasis qty). @return HasMany<RefundItem, $this> */
+    /**
+     * Rincian refund per baris item (refund berbasis qty).
+     *
+     * @return HasMany<RefundItem, $this>
+     */
     public function items(): HasMany
     {
         return $this->hasMany(RefundItem::class);

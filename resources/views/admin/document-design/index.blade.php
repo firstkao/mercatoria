@@ -58,20 +58,6 @@
                     </div>
                 </div>
 
-                {{-- Warna Aksen --}}
-                <div class="border-t border-[#F9FAFB] p-5">
-                    <p class="{{ $ddSection }}">Warna Aksen</p>
-                    <div id="accent_group" class="mt-4 flex flex-wrap gap-2">
-                        @foreach ($accents as $hex => $label)
-                            <label class="flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#ddd] px-2.5 py-1.5 text-[13px] text-[#555] transition-colors has-[:checked]:border-[#26222f] has-[:checked]:font-semibold has-[:checked]:text-[#26222f]">
-                                <input type="radio" name="accent_color" value="{{ $hex }}" class="accent-radio" @checked($design['doc_accent_color'] === $hex) style="accent-color:#26222f;">
-                                <span class="inline-block h-3.5 w-3.5 rounded-full border border-black/10" style="background:{{ $hex }}"></span>
-                                {{ $label }}
-                            </label>
-                        @endforeach
-                    </div>
-                </div>
-
                 {{-- Kontak --}}
                 <div class="border-t border-[#F9FAFB] p-5">
                     <p class="{{ $ddSection }}">Kontak</p>
@@ -151,7 +137,14 @@
             <div class="flex h-full flex-col overflow-hidden rounded-2xl border border-[#ddd] bg-white shadow-sm">
                 <div class="flex items-center justify-between border-b border-[#ddd] px-5 py-3">
                     <h2 class="text-base font-bold text-[#26222f]">Preview Invoice</h2>
-                    <span class="rounded-full border border-[#ddd] bg-[#F9FAFB] px-3 py-1 text-xs font-semibold text-[#555]">A4 · Live</span>
+                    <div class="flex items-center gap-2">
+                        <div id="pv_scenarios" class="flex items-center gap-1">
+                            <button type="button" data-scenario="clean" class="pv-scen rounded-full border border-[#ddd] bg-white px-3 py-1 text-xs font-medium text-[#555] transition-colors hover:border-[#26222f]">FP Lunas</button>
+                            <button type="button" data-scenario="dp" class="pv-scen rounded-full border border-[#ddd] bg-white px-3 py-1 text-xs font-medium text-[#555] transition-colors hover:border-[#26222f]">DP</button>
+                            <button type="button" data-scenario="refund" class="pv-scen rounded-full border border-transparent bg-[#26222f] px-3 py-1 text-xs font-semibold text-white">Refund</button>
+                        </div>
+                        <span class="rounded-full border border-[#ddd] bg-[#F9FAFB] px-3 py-1 text-xs font-semibold text-[#555]">A4 · Live</span>
+                    </div>
                 </div>
                 <div id="pv-scaler" style="width:100%; display:flex; justify-content:center;">
                     <div id="pv-zoom" style="width:794px; flex-shrink:0; transform-origin:top center;">
@@ -175,7 +168,7 @@
                                 <div style="text-align:right; flex-shrink:0;">
                                     <div style="margin-bottom:8px; display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
                                         <span id="pv_stamp" style="display:inline-block; border:2px solid #059669; color:#059669; background:#ECFDF5; padding:4px 14px; font-size:12px; font-weight:800; letter-spacing:0.16em; text-transform:uppercase; transform:rotate(-5deg); border-radius:8px;">PAID / LUNAS</span>
-                                        <span style="display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:6px; font-size:10px; font-weight:600; background:#FFFBEB; color:#B45309; border:1px solid #FDE68A;"><span style="width:6px; height:6px; border-radius:50%; background:#F59E0B;"></span>Partial Refund Applied</span>
+                                        <span id="pv_refbadge" style="display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:6px; font-size:10px; font-weight:600; background:#FFFBEB; color:#B45309; border:1px solid #FDE68A;"><span style="width:6px; height:6px; border-radius:50%; background:#F59E0B;"></span>Partial Refund Applied</span>
                                     </div>
                                     <h1 id="pv_h1" style="font-family:'Plus Jakarta Sans',Arial,sans-serif; margin:0; font-size:30px; font-weight:700; letter-spacing:-0.02em; text-transform:uppercase; color:#202585; line-height:1.1;">Invoice / Receipt</h1>
                                     <div style="margin-top:14px; font-size:12px;">
@@ -203,8 +196,8 @@
                                 <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:20px; align-self:stretch;">
                                     <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:#94A3B8; margin-bottom:10px;">Payment &amp; Fulfillment</div>
                                     <div style="display:flex; flex-direction:column; gap:8px; font-size:12px;">
-                                        <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:#64748B;">Metode Pembayaran</span><span style="font-weight:600; color:#0F172A;">QRIS</span></div>
-                                        <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:#64748B;">Skema Pembayaran</span><span class="pv-accent" style="font-weight:600; color:#202585;">Full Payment (100%)</span></div>
+                                        <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:#64748B;">Metode Pembayaran</span><span id="pv_method" style="font-weight:600; color:#0F172A;">QRIS</span></div>
+                                        <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:#64748B;">Skema Pembayaran</span><span id="pv_scheme" class="pv-accent" style="font-weight:600; color:#202585;">Full Payment (100%)</span></div>
                                         <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;"><span style="color:#64748B;">Nominal CO Toko</span><span style="font-weight:600; font-family:'Roboto Mono',monospace; color:#1E293B;">Rp 1 <span style="font-weight:400; font-size:10px; color:#64748B;">(saat tiba di ID)</span></span></div>
                                         <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:#64748B;">Pengiriman</span><span style="font-weight:500; color:#047857;">Toco — Gratis Ongkir</span></div>
                                     </div>
@@ -236,19 +229,19 @@
                                         <td style="padding:11px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px; color:#059669;">- Rp 35.464</td>
                                         <td style="padding:11px 0 11px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px; font-weight:600; color:#0F172A;">Rp 134.536</td>
                                     </tr>
-                                    <tr style="background:#FFF1F2; border-bottom:1px solid #F1F5F9;">
+                                    <tr id="pv_refrow" style="background:#FFF1F2; border-bottom:1px solid #F1F5F9;">
                                         <td style="padding:11px 16px 11px 0; vertical-align:top;">
                                             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
                                                 <span style="font-size:13px; font-weight:600; color:#334155; line-height:1.4;">[REVERSE:1999] Sewing Box Series Wristwatch - Random</span>
-                                                <span style="display:inline-flex; align-items:center; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; background:#FFF1F2; color:#E11D48; border:1px solid #FECDD3;">Refunded</span>
+                                                <span id="pv_itembadge" style="display:inline-flex; align-items:center; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; background:#FFF1F2; color:#E11D48; border:1px solid #FECDD3;">Refunded</span>
                                             </div>
                                             <div style="display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; font-size:11px; color:#64748B; margin-top:4px;"><span>Tipe: <strong style="font-weight:500; color:#475569;">Random</strong></span><span style="font-family:'Roboto Mono',monospace;">SKU: *箱中缝缝补*系列腕表</span></div>
-                                            <div style="font-size:10.5px; font-weight:500; color:#E11D48; margin-top:4px;">Dana dikembalikan (-1 qty / -Rp 219.536) pada 15 Nov 2026 (Ref #93813)</div>
+                                            <div id="pv_refnote" style="font-size:10.5px; font-weight:500; color:#E11D48; margin-top:4px;">Dana dikembalikan (-1 qty / -Rp 219.536) pada 15 Nov 2026 (Ref #93813)</div>
                                         </td>
-                                        <td style="padding:11px 8px; vertical-align:top; text-align:center; font-size:13px; font-weight:500; color:#94A3B8;"><span style="text-decoration:line-through;">1</span><span style="display:block; font-size:10px; font-weight:600; color:#E11D48;">0</span></td>
-                                        <td style="padding:11px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px; color:#94A3B8; text-decoration:line-through;">Rp 255.000</td>
-                                        <td style="padding:11px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px; color:#94A3B8; text-decoration:line-through;">- Rp 35.464</td>
-                                        <td style="padding:11px 0 11px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px;"><span style="color:#94A3B8; text-decoration:line-through; display:block;">Rp 219.536</span><span style="font-size:11px; font-weight:600; color:#E11D48;">Rp 0</span></td>
+                                        <td id="pv_refqty" style="padding:11px 8px; vertical-align:top; text-align:center; font-size:13px; font-weight:500; color:#94A3B8;"><span style="text-decoration:line-through;">1</span><span style="display:block; font-size:10px; font-weight:600; color:#E11D48;">0</span></td>
+                                        <td id="pv_refprice" style="padding:11px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px; color:#94A3B8; text-decoration:line-through;">Rp 255.000</td>
+                                        <td id="pv_refdisc" style="padding:11px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px; color:#94A3B8; text-decoration:line-through;">- Rp 35.464</td>
+                                        <td id="pv_refsumitem" style="padding:11px 0 11px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px;"><span style="color:#94A3B8; text-decoration:line-through; display:block;">Rp 219.536</span><span style="font-size:11px; font-weight:600; color:#E11D48;">Rp 0</span></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -266,21 +259,22 @@
                                     </div>
                                     <div style="font-size:12px; color:#64748B; line-height:1.5;">
                                         <div style="font-weight:600; color:#334155;">Catatan Skema Pre-Order:</div>
-                                        <div style="margin-top:4px;">Skema <strong style="font-weight:600;">Full Payment (100%)</strong> telah lunas. <strong style="font-weight:600;">Nominal CO Toko sebesar Rp 1</strong> dibayarkan saat barang tiba di gudang Indonesia sebelum pengiriman domestik via Toco.</div>
+                                        <div id="pv_schemenote" style="margin-top:4px;">Skema <strong style="font-weight:600;">Full Payment (100%)</strong> telah lunas. <strong style="font-weight:600;">Nominal CO Toko sebesar Rp 1</strong> dibayarkan saat barang tiba di gudang Indonesia sebelum pengiriman domestik via Toco.</div>
                                     </div>
                                 </div>
                                 <div style="width:46%; display:flex; flex-direction:column; gap:10px; font-size:12px;">
                                     <div style="display:flex; justify-content:space-between; align-items:center; color:#475569;"><span>Subtotal Item</span><span style="font-weight:500; color:#0F172A; font-family:'Roboto Mono',monospace;">Rp 425.000</span></div>
                                     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; color:#475569;"><span>Diskon <span style="font-size:10px; color:#94A3B8; display:block;">(Kupon "meroyal" &amp; 20.928 Koin)</span></span><span style="font-weight:500; color:#059669; font-family:'Roboto Mono',monospace; flex-shrink:0;">- Rp 70.928</span></div>
                                     <div style="display:flex; justify-content:space-between; align-items:center; color:#475569;"><span>Pengiriman (Toco)</span><span style="font-weight:500; color:#0F172A; font-family:'Roboto Mono',monospace;">Rp 0</span></div>
-                                    <div style="display:flex; justify-content:space-between; align-items:center; color:#334155; padding-top:8px; border-top:1px solid #E2E8F0; font-weight:500;"><span>Total Pesanan Awal (via QRIS)</span><span style="font-weight:600; color:#0F172A; font-family:'Roboto Mono',monospace;">Rp 354.072</span></div>
-                                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; color:#E11D48;"><span>Pengembalian Dana <span style="font-size:10px; color:#FB7185; display:block;">(Ref #93813 &bull; 15 Nov 2026)</span></span><span style="font-weight:500; font-family:'Roboto Mono',monospace; flex-shrink:0;">- Rp 219.536</span></div>
+                                    <div style="display:flex; justify-content:space-between; align-items:center; color:#334155; padding-top:8px; border-top:1px solid #E2E8F0; font-weight:500;"><span id="pv_totalvia">Total Pesanan Awal (via QRIS)</span><span style="font-weight:600; color:#0F172A; font-family:'Roboto Mono',monospace;">Rp 354.072</span></div>
+                                    <div id="pv_refsum" style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; color:#E11D48;"><span>Pengembalian Dana <span style="font-size:10px; color:#FB7185; display:block;">(Ref #93813 &bull; 15 Nov 2026)</span></span><span style="font-weight:500; font-family:'Roboto Mono',monospace; flex-shrink:0;">- Rp 219.536</span></div>
                                     <div id="pv_grandcard" style="padding-top:12px; margin-top:4px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(90deg,#EEF1FB,#E9F8FD); padding:14px; border-radius:12px; border:1px solid #C7D2FE;">
                                         <div>
                                             <span id="pv_grandlabel" class="pv-accent" style="font-family:'Plus Jakarta Sans',Arial,sans-serif; font-weight:700; font-size:14px; color:#202585; display:block;">Pembayaran Bersih</span>
                                             <span id="pv_grandsub" style="font-size:10px; font-weight:600; color:#059669;">Net Paid via QRIS</span>
+                                            <span id="pv_sisa" style="display:none; font-size:10px; font-weight:600; color:#92400E;">Sisa pelunasan Rp 177.036</span>
                                         </div>
-                                        <span id="pv_grand" style="font-family:'Plus Jakarta Sans',Arial,sans-serif; font-weight:700; font-size:20px; color:#202585; font-family:'Roboto Mono',monospace; letter-spacing:-0.02em;">Rp 134.536</span>
+                                        <span id="pv_grand" class="pv-accent" style="font-family:'Plus Jakarta Sans',Arial,sans-serif; font-weight:700; font-size:20px; color:#202585; font-family:'Roboto Mono',monospace; letter-spacing:-0.02em;">Rp 134.536</span>
                                     </div>
                                 </div>
                             </div>
@@ -388,6 +382,7 @@
             var pvLogo = document.getElementById('pv_logo');
             var pvMeta = document.getElementById('pv_meta');
             var pvGrand = document.getElementById('pv_grand');
+            var pvGrandSub = document.getElementById('pv_grandsub');
             var pvFooter = document.getElementById('pv_footer');
             var pvWm = document.getElementById('pv_watermark');
             var pvTh1 = document.getElementById('pv_th1');
@@ -421,9 +416,38 @@
             function ico(name, color) { return ICONS[name].split('COLOR').join(color); }
             function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
-            function accent() {
-                var r = document.querySelector('.accent-radio:checked');
-                return r ? r.value : '#202585';
+            // Aksen mengikuti warna logo: disarikan dari sampel piksel (algoritma sama
+            // dengan doc_extract_accent di BE), fallback Royal comp bila tanpa logo.
+            var baseAccent = '{{ $accent }}';
+            var liveAccent = baseAccent;
+            function accent() { return liveAccent; }
+            function accentFromImage(img, cb) {
+                var s = 50;
+                var c = document.createElement('canvas');
+                c.width = s; c.height = s;
+                var ctx = c.getContext('2d');
+                if (!ctx) { cb(baseAccent); return; }
+                ctx.drawImage(img, 0, 0, s, s);
+                var d;
+                try { d = ctx.getImageData(0, 0, s, s).data; } catch (e) { cb(baseAccent); return; }
+                var counts = {};
+                for (var i = 0; i < d.length; i += 4) {
+                    if (d[i + 3] < 135) continue;
+                    var r = d[i], g = d[i + 1], b = d[i + 2];
+                    var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+                    var sat = mx ? (mx - mn) / mx : 0;
+                    if (mx < 40 || mx > 235 || sat < 0.25) continue;
+                    var key = Math.round(r / 24) + '_' + Math.round(g / 24) + '_' + Math.round(b / 24);
+                    counts[key] = (counts[key] || 0) + 1;
+                }
+                var best = null, bn = -1;
+                for (var k in counts) if (counts[k] > bn) { bn = counts[k]; best = k; }
+                if (!best) { cb(baseAccent); return; }
+                var p = best.split('_').map(Number);
+                var R = Math.min(255, p[0] * 24 + 12), G = Math.min(255, p[1] * 24 + 12), B = Math.min(255, p[2] * 24 + 12);
+                var lum = 0.299 * R + 0.587 * G + 0.114 * B;
+                if (lum > 140) { var f = 110 / Math.max(lum, 1); R = Math.round(R * f); G = Math.round(G * f); B = Math.round(B * f); }
+                cb('rgb(' + R + ',' + G + ',' + B + ')');
             }
             function contactLine() {
                 var a = accent();
@@ -469,21 +493,97 @@
                 el.addEventListener('input', apply);
                 el.addEventListener('change', apply);
             });
-            document.querySelectorAll('.accent-radio').forEach(function (r) { r.addEventListener('change', apply); });
-
             // Preview live invoice: frame upload sudah ditangani widget data-up di atas.
             logoInput.addEventListener('change', function () {
                 if (this.files && this.files.length) {
+                    pvLogo.onload = function () { accentFromImage(pvLogo, function (c) { liveAccent = c; apply(); }); };
                     pvLogo.src = URL.createObjectURL(this.files[0]);
                     pvLogo.style.display = 'block';
                     document.getElementById('pv_brandbox').style.display = 'none';
                 } else {
                     pvLogo.style.display = 'none';
                     document.getElementById('pv_brandbox').style.display = '';
+                    liveAccent = baseAccent;
                 }
             });
 
+            // ── Skenario contoh: FP Lunas / DP / Refund (data demo comp, bukan data nyata) ──
+            var pvStamp = document.getElementById('pv_stamp');
+            var pvRefBadge = document.getElementById('pv_refbadge');
+            var pvMethod = document.getElementById('pv_method');
+            var pvScheme = document.getElementById('pv_scheme');
+            var pvRefRow = document.getElementById('pv_refrow');
+            var pvItemBadge = document.getElementById('pv_itembadge');
+            var pvRefNote = document.getElementById('pv_refnote');
+            var pvRefQty = document.getElementById('pv_refqty');
+            var pvRefPrice = document.getElementById('pv_refprice');
+            var pvRefDisc = document.getElementById('pv_refdisc');
+            var pvRefSumItem = document.getElementById('pv_refsumitem');
+            var pvSchemeNote = document.getElementById('pv_schemenote');
+            var pvTotalVia = document.getElementById('pv_totalvia');
+            var pvRefSum = document.getElementById('pv_refsum');
+            var pvSisa = document.getElementById('pv_sisa');
+
+            var NOTE_DP = 'Skema <strong style="font-weight:600;">DP (Down Payment)</strong> — DP telah dibayar. <strong style="font-weight:600;">Sisa pelunasan + Nominal CO Toko sebesar Rp 1</strong> dibayarkan saat barang tiba di gudang Indonesia sebelum pengiriman domestik via Toco.';
+            var NOTE_FULL = 'Skema <strong style="font-weight:600;">Full Payment (100%)</strong> telah lunas. <strong style="font-weight:600;">Nominal CO Toko sebesar Rp 1</strong> dibayarkan saat barang tiba di gudang Indonesia sebelum pengiriman domestik via Toco.';
+
+            function setScenario(name) {
+                var dp = name === 'dp';
+                var refund = name === 'refund';
+                var method = dp ? 'BCA' : 'QRIS';
+                var a = accent();
+
+                pvStamp.textContent = dp ? 'DP DIBAYAR' : 'PAID / LUNAS';
+                pvStamp.style.borderColor = dp ? a : '#059669';
+                pvStamp.style.color = dp ? a : '#059669';
+                pvStamp.style.backgroundColor = dp ? '#EEF1FB' : '#ECFDF5';
+
+                pvRefBadge.style.display = refund ? 'inline-flex' : 'none';
+                pvMethod.textContent = method;
+                pvScheme.textContent = dp ? 'DP (Down Payment)' : 'Full Payment (100%)';
+                pvSchemeNote.innerHTML = dp ? NOTE_DP : NOTE_FULL;
+                pvTotalVia.textContent = 'Total Pesanan Awal (via ' + method + ')';
+                pvRefSum.style.display = refund ? 'flex' : 'none';
+                pvGrand.textContent = dp ? 'Rp 177.036' : (refund ? 'Rp 134.536' : 'Rp 354.072');
+                pvGrandSub.textContent = 'Net Paid via ' + method;
+                pvSisa.style.display = dp ? 'block' : 'none';
+
+                pvRefRow.style.background = refund ? '#FFF1F2' : 'transparent';
+                if (refund) {
+                    pvItemBadge.textContent = 'Refunded';
+                    pvItemBadge.style.cssText = 'display:inline-flex; align-items:center; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; background:#FFF1F2; color:#E11D48; border:1px solid #FECDD3;';
+                    pvRefNote.style.display = '';
+                    pvRefQty.style.cssText = 'padding:11px 8px; vertical-align:top; text-align:center; font-size:13px; font-weight:500; color:#94A3B8;';
+                    pvRefQty.innerHTML = '<span style="text-decoration:line-through;">1</span><span style="display:block; font-size:10px; font-weight:600; color:#E11D48;">0</span>';
+                    pvRefPrice.style.cssText = 'padding:11px 12px; vertical-align:top; text-align:right; font-family:\'Roboto Mono\',monospace; font-size:12px; color:#94A3B8; text-decoration:line-through;';
+                    pvRefDisc.style.cssText = 'padding:11px 12px; vertical-align:top; text-align:right; font-family:\'Roboto Mono\',monospace; font-size:12px; color:#94A3B8; text-decoration:line-through;';
+                    pvRefSumItem.innerHTML = '<span style="color:#94A3B8; text-decoration:line-through; display:block;">Rp 219.536</span><span style="font-size:11px; font-weight:600; color:#E11D48;">Rp 0</span>';
+                } else {
+                    pvItemBadge.textContent = 'Diproses';
+                    pvItemBadge.style.cssText = 'display:inline-flex; align-items:center; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:600; background:#EEF2FF; color:' + a + '; border:1px solid #E0E7FF;';
+                    pvRefNote.style.display = 'none';
+                    pvRefQty.style.cssText = 'padding:11px 8px; vertical-align:top; text-align:center; font-size:13px; font-weight:500; color:#334155;';
+                    pvRefQty.textContent = '1';
+                    pvRefPrice.style.cssText = 'padding:11px 12px; vertical-align:top; text-align:right; font-family:\'Roboto Mono\',monospace; font-size:12px; color:#475569;';
+                    pvRefDisc.style.cssText = 'padding:11px 12px; vertical-align:top; text-align:right; font-family:\'Roboto Mono\',monospace; font-size:12px; color:#059669;';
+                    pvRefSumItem.innerHTML = '<strong style="color:#0F172A;">Rp 219.536</strong>';
+                }
+            }
+
+            document.querySelectorAll('#pv_scenarios .pv-scen').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.querySelectorAll('#pv_scenarios .pv-scen').forEach(function (b) {
+                        b.classList.remove('bg-[#26222f]', 'text-white', 'font-semibold', 'border-transparent');
+                        b.classList.add('bg-white', 'text-[#555]', 'font-medium', 'border-[#ddd]');
+                    });
+                    btn.classList.remove('bg-white', 'text-[#555]', 'font-medium', 'border-[#ddd]');
+                    btn.classList.add('bg-[#26222f]', 'text-white', 'font-semibold', 'border-transparent');
+                    setScenario(btn.getAttribute('data-scenario'));
+                });
+            });
+
             apply();
+            setScenario('refund');
         })();
     </script>
 </div>

@@ -12,23 +12,10 @@ use Illuminate\View\View;
 
 class DocumentDesignController extends Controller
 {
-    /**
-     * Warna aksen kurasi (bukan color picker bebas) — semua cocok untuk dokumen
-     * formal: tinta, navy, biru link, hijau, bata.
-     */
-    public const ACCENTS = [
-        '#202585' => 'Royal',
-        '#141B22' => 'Tinta',
-        '#1a4d8f' => 'Navy',
-        '#0C6FA6' => 'Biru',
-        '#2E7D32' => 'Hijau',
-        '#9E2B25' => 'Bata',
-    ];
-
     public const KEYS = [
         'doc_brand_name' => 'MERCATORIA',
         'doc_logo_path' => '',
-        'doc_accent_color' => '#141B22',
+        'doc_accent_color' => '#202585',
         'doc_email_cs' => 'info@mercatoria.id',
         'doc_whatsapp' => '',
         'doc_invoice_tagline' => 'Invoice = Bukti Pembayaran',
@@ -49,7 +36,7 @@ class DocumentDesignController extends Controller
 
         return view('admin.document-design.index', [
             'design' => $design,
-            'accents' => self::ACCENTS,
+            'accent' => doc_accent_from_logo(),
             'logoDataUri' => $this->logoDataUri((string) ($design['doc_logo_path'] ?? '')),
             'watermarkEnabled' => (bool) setting('invoice_watermark_enabled', true),
         ]);
@@ -59,7 +46,6 @@ class DocumentDesignController extends Controller
     {
         $data = $request->validate([
             'brand_name' => ['required', 'string', 'max:60'],
-            'accent_color' => ['required', 'string', 'in:'.implode(',', array_keys(self::ACCENTS))],
             'email_cs' => ['nullable', 'string', 'max:100'],
             'whatsapp' => ['nullable', 'string', 'max:30'],
             'invoice_tagline' => ['nullable', 'string', 'max:120'],
@@ -87,7 +73,6 @@ class DocumentDesignController extends Controller
 
         $pairs = [
             'doc_brand_name' => $data['brand_name'],
-            'doc_accent_color' => $data['accent_color'],
             'doc_email_cs' => $data['email_cs'] ?? '',
             'doc_whatsapp' => $data['whatsapp'] ?? '',
             'doc_invoice_tagline' => $data['invoice_tagline'] ?? '',
@@ -100,6 +85,17 @@ class DocumentDesignController extends Controller
         ];
         if (isset($data['doc_logo_path'])) {
             $pairs['doc_logo_path'] = $data['doc_logo_path'];
+        }
+
+        // Warna aksen mengikuti warna logo yang dipakai sekarang (dominan terbaca);
+        // fallback Royal (comp) bila belum ada logo / warna tidak terdeteksi.
+        $logoPath = $pairs['doc_logo_path'] ?? setting('doc_logo_path', '');
+        $pairs['doc_accent_color'] = '#202585';
+        if ($logoPath && str_starts_with($logoPath, 'documents/')) {
+            $absolute = storage_path('app/private/'.$logoPath);
+            if (is_file($absolute)) {
+                $pairs['doc_accent_color'] = doc_extract_accent($absolute) ?? '#202585';
+            }
         }
 
         foreach ($pairs as $key => $value) {

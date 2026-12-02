@@ -9,6 +9,7 @@ use App\Models\ActivityLog;
 use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Services\Cart\CheckoutService;
+use App\Services\Order\InvoiceDataService;
 use App\Services\Order\OrderStatusService;
 use App\Services\Order\PaymentProofService;
 use App\Services\Seo\Ga4EventService;
@@ -108,7 +109,8 @@ class OrderController extends Controller
             'no_order' => $order->no_order,
         ]);
 
-        $pdf = Pdf::loadView('frontend.order.invoice', ['order' => $order])
+        $pdf = Pdf::loadView('frontend.order.invoice', ['order' => $order]
+            + app(InvoiceDataService::class)->derived($order))
             ->setPaper('a4');
 
         return response($pdf->output(), 200, [

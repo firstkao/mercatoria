@@ -7,6 +7,99 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Mews\Purifier\Facades\Purifier;
 
+if (! function_exists('doc_extract_accent')) {
+    /**
+     * Ambil warna aksen dominan dari file logo (untuk dokumen: invoice/packing list).
+     * Sampel piksel, buang warna netral/hampir transparan, ambil bucket warna paling
+     * sering, lalu gelapkan bila terlalu terang agar terbaca sebagai teks.
+     * Return null bila GD tidak tersedia / file tidak terbaca / tidak ada warna cocok.
+     */
+    function doc_extract_accent(string $absolutePath): ?string
+    {
+        if (! function_exists('imagecreatefromstring')) {
+            return null;
+        }
+
+        $data = @file_get_contents($absolutePath);
+        if ($data === false) {
+            return null;
+        }
+
+        $img = @imagecreatefromstring($data);
+        if ($img === false) {
+            return null;
+        }
+
+        $size = 50;
+        $thumb = imagecreatetruecolor($size, $size);
+        imagealphablending($thumb, false);
+        imagesavealpha($thumb, true);
+        imagecopyresampled($thumb, $img, 0, 0, 0, 0, $size, $size, imagesx($img), imagesy($img));
+        imagedestroy($img);
+
+        $counts = [];
+        for ($y = 0; $y < $size; $y++) {
+            for ($x = 0; $x < $size; $x++) {
+                $rgba = imagecolorat($thumb, $x, $y);
+                if ((($rgba >> 24) & 0xFF) > 120) {
+                    continue; // transparan
+                }
+                $r = ($rgba >> 16) & 0xFF;
+                $g = ($rgba >> 8) & 0xFF;
+                $b = $rgba & 0xFF;
+                $max = max($r, $g, $b);
+                $min = min($r, $g, $b);
+                $sat = $max > 0 ? ($max - $min) / $max : 0;
+                if ($max < 40 || $max > 235 || $sat < 0.25) {
+                    continue; // hitam/putih/abu netral
+                }
+                $key = (int) round($r / 24).'_'.(int) round($g / 24).'_'.(int) round($b / 24);
+                $counts[$key] = ($counts[$key] ?? 0) + 1;
+            }
+        }
+        imagedestroy($thumb);
+
+        if ($counts === []) {
+            return null;
+        }
+        arsort($counts);
+
+        [$kr, $kg, $kb] = array_map('intval', explode('_', (string) array_key_first($counts)));
+        $r = min(255, $kr * 24 + 12);
+        $g = min(255, $kg * 24 + 12);
+        $b = min(255, $kb * 24 + 12);
+
+        $lum = 0.299 * $r + 0.587 * $g + 0.114 * $b;
+        if ($lum > 140) {
+            $f = 110 / max($lum, 1);
+            $r = (int) round($r * $f);
+            $g = (int) round($g * $f);
+            $b = (int) round($b * $f);
+        }
+
+        return sprintf('#%02X%02X%02X', $r, $g, $b);
+    }
+}
+
+if (! function_exists('doc_accent_from_logo')) {
+    /**
+     * Warna aksen dokumen mengikuti warna logo (setting doc_logo_path).
+     * Fallback Royal (comp) bila belum ada logo / warna tidak terdeteksi.
+     */
+    function doc_accent_from_logo(): string
+    {
+        $path = (string) setting('doc_logo_path', '');
+        if ($path !== '' && str_starts_with($path, 'documents/')) {
+            $absolute = storage_path('app/private/'.$path);
+            if (is_file($absolute)) {
+                return doc_extract_accent($absolute) ?? '#202585';
+            }
+        }
+
+        return '#202585';
+    }
+}
+
 if (! function_exists('setting')) {
     /**
      * Ambil nilai setting dari database (dengan cache) atau fallback ke default.
