@@ -1,13 +1,14 @@
 @php
-    // ── Dokumen invoice "Official Receipt" — desain baru 28 Nov (mockup pemilik).
-    // Amannya buat Dompdf: layout pakai tabel (bukan grid/flex), tanpa CSS
-    // gradient (bar tanda tangan = 3 sel), radius & rotate didukung.
+    // ── Dokumen invoice "Official Receipt" — mengikuti comp mercatoria_invoice_receipt_v2 (pemilik).
+    // Amannya buat Dompdf: layout pakai tabel (bukan grid/flex), tanpa CSS gradient
+    // (bar tanda tangan = 3 sel), radius & rotate didukung. Ikon SVG tidak didukung
+    // Dompdf — baris kontak memakai label bertitik warna aksen.
     $accent = setting('doc_accent_color', '#202585');
     $brandName = setting('doc_brand_name', 'MERCATORIA');
     $emailCs = setting('doc_email_cs', 'info@mercatoria.id');
     $whatsapp = setting('doc_whatsapp', '');
-    $tagline = setting('doc_invoice_tagline', 'Invoice = Bukti Pembayaran');
-    $footerText = setting('doc_footer_text', 'Terima kasih telah berbelanja di Mercatoria. Dengan melanjutkan transaksi kamu menyetujui Syarat & Ketentuan yang berlaku di mercatoria.id.');
+    $tagline = setting('doc_invoice_tagline', 'Official Chinese IP & Game Merchandise Store');
+    $footerText = setting('doc_footer_text', 'Terima kasih telah berbelanja di Mercatoria. Simpan dokumen ini sebagai bukti pembayaran resmi untuk klaim pesanan maupun layanan pelanggan.');
     $watermarkText = setting('doc_watermark_text', 'MERCATORIA');
     $logoPath = setting('doc_logo_path', '');
     $logoData = '';
@@ -19,77 +20,101 @@
     $socialX = setting('doc_social_x', '');
     $socialFb = setting('doc_social_fb', '');
 
-    // PRD 18.7: 2 badge mini (Role/State + Tier) di samping nama pembeli,
-    // dibaca dari data terkini user (bukan snapshot).
-    $invCustomer = $order->user?->customer;
-    $invState = $invCustomer?->current_state ?? ucfirst((string) ($order->user->role ?? ''));
-    $invTier = ['silver' => 'MVP Silver', 'gold' => 'MVP Gold', 'platinum' => 'MVP Platinum'][$invCustomer?->tier] ?? null;
+    // ── Data pembayaran: tanggal bayar = verifikasi pembayaran terakhir ──
+    $verifiedPayment = $order->payments()->where('status', 'verified')->orderByDesc('verified_at')->first();
+    $paymentDate = $verifiedPayment?->verified_at
+        ? $verifiedPayment->verified_at->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB'
+        : null;
 
-    // Status bayar dari pembayaran terverifikasi: Lunas / DP / Belum ada stempel.
+    // ── Refund selesai: total + referensi (skema refunds tidak punya order_item_id/
+    //    refunded_qty, jadi atribusi per item tidak tersedia — refund tampil sebagai
+    //    baris ringkasan "Pengembalian Dana" + badge di header) ──
+    $refunds = $order->refunds()->where('status', 'completed')->get();
+    $refundTotal = (float) $refunds->sum('amount');
+    $refundRef = $refunds->first()?->id;
+    $refundDate = $refunds->first()?->completed_at?->timezone('Asia/Jakarta')?->format('d M Y');
+
+    // ── Koin per order (transaksi) + kupon ──
+    $coinTx = $order->coinTransactions;
+    $coinEarned = (float) $coinTx->filter(fn ($t) => str_starts_with($t->type, 'earned'))->sum('amount');
+    $coinSpent = (float) ($coinTx->where('type', 'used_at_checkout')->sum('amount') ?: $order->coin_spent);
+    $couponCode = $order->userVoucher?->voucher?->code;
+
+    // ── Skema & CO toko ──
+    $schemeUpper = strtoupper((string) $order->scheme);
+    $schemeLabel = str_contains($schemeUpper, 'FULL') || str_contains($schemeUpper, 'PENUH')
+        ? 'Full Payment (100%)'
+        : 'DP (Down Payment)';
+    $coNominal = (float) $order->fee_co_marketplace;
+
+    // ── Stempel status bayar ──
     $paidVerified = (float) $order->payments()->where('status', 'verified')->sum('amount');
     $orderTotal = (float) $order->total;
     $stampText = null;
     if ($paidVerified >= $orderTotal && $orderTotal > 0) {
-        $stampText = 'LUNAS';
+        $stampText = 'PAID / LUNAS';
     } elseif ($paidVerified > 0) {
         $stampText = 'DP DIBAYAR';
     }
-    $hasPartialRefund = $order->refunds()->where('type', 'partial')->where('status', 'completed')->exists();
+    $netPaid = max(0, $paidVerified - $refundTotal);
     $totalItemsQty = $order->items->sum(fn ($i) => (int) ($i->snapshot->qty ?? 0));
+
+    // Badge status pembeli (data terkini)
+    $invCustomer = $order->user?->customer;
+    $invState = $invCustomer?->current_state ?? ucfirst((string) ($order->user->role ?? ''));
+    $invTier = ['silver' => 'MVP Silver', 'gold' => 'MVP Gold', 'platinum' => 'MVP Platinum'][$invCustomer?->tier] ?? null;
 @endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Invoice {{ $order->no_order }}</title>
+    <title>Invoice {{ $order->no_order }} — Mercatoria</title>
     <style>
-        body { font-family: 'Roboto', 'DejaVu Sans', sans-serif; font-size: 11px; color: #555; margin: 0; }
+        body { font-family: 'Inter', 'Helvetica', 'DejaVu Sans', sans-serif; font-size: 11.5px; color: #0F172A; margin: 0; background-color: #F9FAFB; }
         .mono { font-family: 'Roboto Mono', 'DejaVu Sans Mono', monospace; }
-        /* Bar tanda tangan brand: 3 sel warna (pengganti gradient, aman dompdf). */
-        .sigbar { width: 100%; border-collapse: collapse; table-layout: fixed; }
-        .sigbar td { height: 5px; padding: 0; }
-        .brandcell { vertical-align: top; }
-        .brand img { max-height: 44px; }
-        .brand-name { font-size: 17px; font-weight: 800; letter-spacing: 2.5px; color: {{ $accent }}; }
-        .brand-tag { font-size: 8px; letter-spacing: 0.8px; color: #67CCF7; margin-top: 2px; }
-        .contact { font-size: 9.5px; color: #757575; margin-top: 6px; }
-        h1 { font-size: 20px; font-weight: 800; color: #202585; margin: 0; }
+        .display { font-family: 'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif; }
+        .paper { background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; margin: 12px; padding: 14px 32px 14px; }
+        .sigbar { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; border-radius: 0; }
+        .sigbar td { height: 6px; padding: 0; }
+        .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: #94A3B8; }
+        .muted { color: #64748B; }
+        h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; text-transform: uppercase; color: {{ $accent }}; margin: 0; }
         .stamp {
-            display: inline-block; border: 2px solid #059669; color: #059669; background: #ECFDF5;
-            padding: 3px 10px; font-size: 10px; font-weight: 800; text-transform: uppercase;
-            letter-spacing: 2.5px; transform: rotate(-5deg);
+            display: inline-block; border: 2px solid #059669; color: #059669; background-color: #ECFDF5;
+            padding: 4px 14px; font-size: 12px; font-weight: 800; text-transform: uppercase;
+            letter-spacing: 2px; transform: rotate(-5deg); border-radius: 8px;
         }
-        .stamp-dp { border-color: #202585; color: #202585; background: #EEF1FB; }
+        .stamp-dp { border-color: {{ $accent }}; color: {{ $accent }}; background-color: #EEF1FB; }
         .refund-badge {
-            display: inline-block; border: 1px solid #F0DCC0; background: #FEF3C7; color: #92400E;
-            padding: 1px 8px; font-size: 8.5px; font-weight: 700;
+            display: inline-block; background-color: #FFFBEB; color: #B45309; border: 1px solid #FDE68A;
+            padding: 2px 8px; font-size: 10px; font-weight: 600; border-radius: 6px;
         }
-        .meta-label { color: #9aa1ab; font-size: 10px; }
-        .meta-val { color: #26222f; font-size: 10px; }
-        .section-label { font-size: 9px; font-weight: 700; letter-spacing: 0.4px; color: #9aa1ab; }
-        .paycard { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 12px; }
+        .item-badge {
+            display: inline-block; background-color: #EEF2FF; color: {{ $accent }}; border: 1px solid #E0E7FF;
+            padding: 1px 6px; font-size: 10px; font-weight: 600; border-radius: 4px;
+        }
+        .refunded-badge {
+            display: inline-block; background-color: #FFF1F2; color: #E11D48; border: 1px solid #FECDD3;
+            padding: 1px 6px; font-size: 10px; font-weight: 700; border-radius: 4px; letter-spacing: 0.8px; text-transform: uppercase;
+        }
         table.items { width: 100%; border-collapse: collapse; }
         table.items th {
-            text-align: left; padding: 5px 6px; border-bottom: 1px solid #e5e7eb;
-            font-size: 9px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: #9aa1ab;
+            text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid #E2E8F0;
+            font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: #94A3B8;
         }
-        table.items td { padding: 7px 6px; border-bottom: 1px solid #f0f0f0; font-size: 10.5px; color: #555; vertical-align: top; }
-        .item-name { font-weight: 700; color: #26222f; }
-        .item-ip { font-size: 9px; color: #635EE2; font-weight: 500; margin-top: 1px; }
-        .var { color: #757575; font-size: 9.5px; }
-        .num { text-align: right; }
-        table.totals { width: 100%; border-collapse: collapse; }
-        table.totals td { padding: 3px 0; font-size: 10.5px; color: #555; }
-        table.totals td.r { text-align: right; color: #26222f; }
-        .disc td.r { color: #167A3D; }
-        .grandcard { background: #EEF1FB; border: 1px solid #DBE2F8; border-radius: 8px; padding: 10px 12px; margin-top: 8px; }
-        .grand { font-weight: 800; color: #202585; font-size: 13px; }
-        .note { background: #F8FAFC; border-radius: 8px; padding: 10px 12px; font-size: 10px; color: #757575; }
-        .note strong { color: #26222f; }
-        .footer { margin-top: 18px; padding-top: 8px; border-top: 1px solid #eee; font-size: 9px; color: #757575; }
-        .verified { display: inline-block; border: 1px solid #e2e8f0; background: #F8FAFC; border-radius: 6px; padding: 3px 8px; font-size: 8.5px; color: #555; }
-        .socials { font-size: 9px; color: #757575; }
-        .socials strong { color: {{ $accent }}; }
+        table.items td { padding: 8px 10px 8px 0; border-bottom: 1px solid #F1F5F9; font-size: 12.5px; color: #334155; vertical-align: top; }
+        table.items tr.refunded td { background-color: #FFF1F2; }
+        .item-name { font-weight: 600; color: #0F172A; }
+        .item-sku { font-size: 11px; color: #64748B; margin-top: 3px; }
+        .strike { text-decoration: line-through; color: #94A3B8; }
+        .grandcard { background-color: #EEF1FB; border: 1px solid #C7D2FE; border-radius: 12px; padding: 12px 14px; margin-top: 4px; }
+        .grand-label { font-size: 13px; font-weight: 700; color: {{ $accent }}; }
+        .grand-sub { font-size: 10px; font-weight: 600; color: #059669; }
+        .grand-amount { font-size: 18px; font-weight: 700; color: {{ $accent }}; }
+        .verified { display: inline-block; border: 1px solid #E2E8F0; background-color: #F8FAFC; border-radius: 8px; padding: 6px 12px; font-size: 11px; font-weight: 500; color: #334155; }
+        .footer-note { font-size: 11px; color: #64748B; line-height: 1.5; }
+        .socials { font-size: 11px; color: #475569; }
+        .socials strong { color: #635EE2; }
     </style>
 </head>
 <body>
@@ -97,185 +122,241 @@
         <div style="position:fixed; top:45%; left:12%; transform:rotate(-30deg); font-size:58px; color:rgba(0,0,0,0.05); font-weight:700; letter-spacing:8px;">{{ $watermarkText }}</div>
     @endif
 
-    {{-- Bar identitas brand (pengganti gradient) --}}
-    <table class="sigbar">
-        <tr>
-            <td style="background:#202585;"></td>
-            <td style="background:#635EE2;"></td>
-            <td style="background:#67CCF7;"></td>
-        </tr>
-    </table>
-
-    {{-- Header: brand kiri, judul + stempel kanan --}}
-    <table style="width:100%; border-collapse:collapse; margin-top:14px;">
-        <tr class="brandcell">
-            <td style="width:55%; vertical-align:top;">
-                @if ($logoData)
-                    <div class="brand"><img src="{{ $logoData }}" alt="{{ $brandName }}"></div>
-                @else
-                    <div class="brand-name">{{ $brandName }}</div>
-                    <div class="brand-tag">Merch For Better Future</div>
-                @endif
-                <div class="contact">
-                    mercatoria.id
-                    @if ($emailCs !== '') &nbsp;·&nbsp; {{ $emailCs }} @endif
-                    @if ($whatsapp !== '') &nbsp;·&nbsp; WA {{ $whatsapp }} @endif
-                </div>
-            </td>
-            <td style="width:45%; text-align:right; vertical-align:top;">
-                @if ($stampText)
-                    <div style="margin-bottom:6px;">
-                        <span class="stamp {{ $stampText !== 'LUNAS' ? 'stamp-dp' : '' }}">{{ $stampText }}</span>
-                        @if ($hasPartialRefund)
-                            &nbsp;<span class="refund-badge">Partial Refund</span>
-                        @endif
-                    </div>
-                @elseif ($hasPartialRefund)
-                    <div style="margin-bottom:6px;"><span class="refund-badge">Partial Refund</span></div>
-                @endif
-                <h1>Invoice / Receipt</h1>
-                <div style="margin-top:6px;">
-                    <div><span class="meta-label">Invoice No.</span> &nbsp;<span class="meta-val mono">{{ $order->invoice_number ?? $order->no_order }}</span></div>
-                    <div><span class="meta-label">Order No.</span> &nbsp;<span class="meta-val mono">{{ $order->no_order }}</span></div>
-                    <div><span class="meta-label">Tanggal</span> &nbsp;<span class="meta-val">{{ $order->created_at->format('d M Y, H:i') }} WIB</span></div>
-                </div>
-            </td>
-        </tr>
-    </table>
-
-    {{-- Info: Billed To kiri, Payment & Fulfillment kanan --}}
-    <table style="width:100%; border-collapse:collapse; margin-top:14px;">
-        <tr>
-            <td style="width:55%; vertical-align:top;">
-                <div class="section-label" style="margin-bottom:4px;">Billed To</div>
-                <div style="font-size:12px; font-weight:700; color:#26222f;">{{ $order->user->name }}</div>
-                <div style="margin-top:3px; font-size:9.5px; color:#757575;">
-                    {{ $order->user->email }}
-                    @if ($order->user->no_hp)
-                        <br>{{ $order->user->no_hp }}
-                    @endif
-                </div>
-                @if ($invState !== '' || $invTier)
-                    <div style="margin-top:4px;">
-                        @if ($invState !== '')
-                            <span style="display:inline-block; border:1px solid #ddd; border-radius:3px; background:#F8FAFC; padding:1px 6px; font-size:8px; font-weight:700; color:#555;">{{ $invState }}</span>
-                        @endif
-                        @if ($invTier)
-                            <span style="display:inline-block; border:1px solid #ddd; border-radius:3px; background:#F8FAFC; padding:1px 6px; font-size:8px; font-weight:700; color:#555;">{{ $invTier }}</span>
-                        @endif
-                    </div>
-                @endif
-            </td>
-            <td style="width:45%; vertical-align:top;">
-                <div class="paycard">
-                    <div class="section-label" style="margin-bottom:5px;">Payment &amp; Fulfillment</div>
-                    <table style="width:100%; border-collapse:collapse;">
-                        <tr>
-                            <td style="padding:2px 0; font-size:9.5px; color:#757575;">Metode</td>
-                            <td class="num" style="padding:2px 0; font-size:9.5px; font-weight:700; color:#26222f;">{{ strtoupper($order->payment_method) }}</td>
-                        </tr>
-                        <tr>
-                            <td style="padding:2px 0; font-size:9.5px; color:#757575;">Referensi</td>
-                            <td class="num mono" style="padding:2px 0; font-size:9.5px; color:#26222f;">{{ $order->invoice_number ?? $order->no_order }}</td>
-                        </tr>
-                        <tr>
-                            <td style="padding:2px 0; font-size:9.5px; color:#757575;">Skema</td>
-                            <td class="num" style="padding:2px 0; font-size:9.5px; font-weight:700; color:#202585;">{{ strtoupper($order->scheme) }}</td>
-                        </tr>
-                        <tr>
-                            <td style="padding:2px 0; font-size:9.5px; color:#757575;">Platform</td>
-                            <td class="num" style="padding:2px 0; font-size:9.5px; font-weight:700; color:#26222f;">{{ ucfirst($order->platform) }}</td>
-                        </tr>
-                    </table>
-                </div>
-            </td>
-        </tr>
-    </table>
-
-    {{-- Tabel item --}}
-    <table class="items" style="margin-top:14px;">
-        <thead>
+    <div class="paper">
+        {{-- Bar tanda tangan: 3 sel (aksen → iris → sky) --}}
+        <table class="sigbar">
             <tr>
-                <th style="width:40%;">Item &amp; IP</th>
-                <th style="width:20%;">Varian</th>
-                <th style="width:8%; text-align:center;">Qty</th>
-                <th style="width:16%;" class="num">Harga</th>
-                <th style="width:16%;" class="num">Subtotal</th>
+                <td style="background:{{ $accent }};"></td>
+                <td style="background:#635EE2;"></td>
+                <td style="background:#67CCF7;"></td>
             </tr>
-        </thead>
-        <tbody>
-            @foreach ($order->items as $item)
-                @php $snapshot = $item->snapshot; @endphp
-                <tr>
-                    <td><span class="item-name">{{ $snapshot->product_name }}</span></td>
-                    <td><span class="var">{{ $snapshot->variant_name ?: '—' }}</span></td>
-                    <td style="text-align:center;">{{ $snapshot->qty }}</td>
-                    <td class="num mono">{{ format_rp($snapshot->final_price) }}</td>
-                    <td class="num mono" style="font-weight:700; color:#26222f;">{{ format_rp($snapshot->subtotal) }}</td>
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
+        </table>
 
-    {{-- Catatan + ringkasan --}}
-    <table style="width:100%; border-collapse:collapse; margin-top:14px;">
-        <tr>
-            <td style="width:52%; vertical-align:top;">
-                @if ($order->customer_note)
-                    <div class="note"><strong>Catatan Pembelian:</strong><br>{{ $order->customer_note }}</div>
-                @endif
-            </td>
-            <td style="width:48%; vertical-align:top;">
-                <table class="totals">
-                    <tr><td>Subtotal ({{ $totalItemsQty }} item)</td><td class="r mono">{{ format_rp($order->subtotal) }}</td></tr>
-                    @if ((float) $order->discount_amount > 0)
-                        <tr class="disc"><td>Diskon {{ $order->discount_type === 'coin' ? 'Koin' : 'Voucher' }}</td><td class="r mono">- {{ format_rp($order->discount_amount) }}</td></tr>
-                    @endif
-                    @if ((float) ($order->estimasi_co_marketplace ?? 0) > 0)
-                        <tr><td>Estimasi Biaya Checkout Marketplace (CO)</td><td class="r mono">{{ format_rp($order->estimasi_co_marketplace) }}</td></tr>
-                    @endif
-                    @if ((float) ($order->fee_co_marketplace ?? 0) > 0)
-                        <tr><td>Fee Checkout Marketplace (CO)</td><td class="r mono">{{ format_rp($order->fee_co_marketplace) }}</td></tr>
-                    @endif
-                    @if ((float) $order->fee_qris > 0)
-                        <tr><td>Fee QRIS</td><td class="r mono">{{ format_rp($order->fee_qris) }}</td></tr>
-                    @endif
-                </table>
-                <div class="grandcard">
-                    <table class="totals">
-                        <tr><td class="grand">Total</td><td class="r grand mono">{{ format_rp($order->total) }}</td></tr>
-                        <tr><td style="padding-top:4px;">Tagihan Web</td><td class="r mono" style="padding-top:4px; font-weight:700; color:#26222f;">{{ format_rp($order->tagihan_web) }}</td></tr>
-                        @if ($paidVerified > 0 && $paidVerified < $orderTotal)
-                            <tr><td style="padding-top:4px;">Sudah Dibayar (terverifikasi)</td><td class="r mono" style="padding-top:4px;">{{ format_rp($paidVerified) }}</td></tr>
-                            <tr><td>Sisa Pelunasan</td><td class="r mono" style="font-weight:700; color:#92400E;">{{ format_rp($orderTotal - $paidVerified) }}</td></tr>
-                        @endif
-                    </table>
-                </div>
-            </td>
-        </tr>
-    </table>
-
-    {{-- Footer --}}
-    <div class="footer">
-        {{ $footerText }}
-        <table style="width:100%; border-collapse:collapse; margin-top:8px;">
+        {{-- Header: brand kiri, judul + stempel + metadata kanan --}}
+        <table style="width:100%; border-collapse:collapse; margin-top:8px; padding-bottom:14px; border-bottom:1px solid #F1F5F9;">
             <tr>
-                <td style="vertical-align:top;">
-                    <span class="verified">Dokumen resmi — simpan sebagai bukti pembayaran</span>
+                <td style="width:55%; vertical-align:top;">
+                    @if ($logoData)
+                        <div><img src="{{ $logoData }}" alt="{{ $brandName }}" style="max-height:56px;"></div>
+                    @else
+                        <div style="font-size:26px; font-weight:600; letter-spacing:3px; color:#635EE2;">{{ $brandName }}</div>
+                        <div style="margin-top:6px; font-size:9.5px; letter-spacing:2px; text-transform:uppercase; color:#67CCF7;">Merch For Better Future</div>
+                    @endif
                     @if ($tagline)
-                        <div class="socials" style="margin-top:4px;">{{ $tagline }}</div>
+                        <div class="muted" style="margin-top:14px; font-size:12px;">{{ $tagline }}</div>
+                    @endif
+                    <div style="margin-top:14px; font-size:11px; color:#475569;">
+                        <strong style="color:#202585;">●</strong> mercatoria.id
+                        @if ($emailCs !== '') &nbsp;&nbsp;<strong style="color:#635EE2;">✉</strong> {{ $emailCs }} @endif
+                        @if ($whatsapp !== '') &nbsp;&nbsp;<strong style="color:#635EE2;">☎</strong> {{ $whatsapp }} @endif
+                    </div>
+                </td>
+                <td style="width:45%; text-align:right; vertical-align:top;">
+                    @if ($stampText)
+                        <div style="margin-bottom:8px;"><span class="stamp {{ $stampText !== 'PAID / LUNAS' ? 'stamp-dp' : '' }}">{{ $stampText }}</span></div>
+                    @endif
+                    @if ($refunds->isNotEmpty())
+                        <div style="margin-bottom:8px;"><span class="refund-badge"><span style="display:inline-block; width:6px; height:6px; border-radius:3px; background-color:#F59E0B;"></span> Partial Refund Applied</span></div>
+                    @endif
+                    <h1 class="display">Invoice / Receipt</h1>
+                    <div style="margin-top:14px; font-size:12px;">
+                        <div><span style="color:#94A3B8;">Invoice / Order</span> &nbsp;<span class="mono" style="font-weight:600; color:#0F172A;">#{{ $order->no_order }}</span></div>
+                        <div style="margin-top:6px;"><span style="color:#94A3B8;">Tanggal Order</span> &nbsp;<span style="font-weight:500; color:#334155;">{{ $order->created_at->timezone('Asia/Jakarta')->format('d F Y') }}</span></div>
+                        @if ($paymentDate)
+                            <div style="margin-top:6px;"><span style="color:#94A3B8;">Tanggal Bayar</span> &nbsp;<span style="font-weight:600; color:#059669;">{{ $paymentDate }}</span></div>
+                        @endif
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        {{-- Billed To + Payment & Fulfillment --}}
+        <table style="width:100%; border-collapse:collapse; margin-top:12px; padding-bottom:14px; border-bottom:1px solid #F1F5F9;">
+            <tr>
+                <td style="width:50%; vertical-align:top; padding-right:24px;">
+                    <div class="section-label">Billed To &nbsp;<span class="mono" style="font-size:10px; font-weight:500; background-color:#F1F5F9; color:#475569; padding:2px 6px; border-radius:4px; text-transform:none;">Customer ID #{{ $order->user->id }}</span></div>
+                    <div class="display" style="margin-top:8px; font-size:16px; font-weight:600; color:#0F172A;">{{ $order->user->name }}</div>
+                    <div style="margin-top:10px; font-size:12px; color:#475569; line-height:1.6;">
+                        ✉ {{ $order->user->email }}
+                        @if ($order->user->no_hp)
+                            <br>☎ {{ $order->user->no_hp }}
+                        @endif
+                        @if ($order->shipping_address)
+                            <br><span style="color:#635EE2;">◎</span> {{ $order->shipping_address }}
+                            @if ($order->shipping_district) , {{ $order->shipping_district }} @endif
+                            @if ($order->shipping_city) , {{ $order->shipping_city }} @endif
+                            @if ($order->shipping_province) , {{ $order->shipping_province }} @endif
+                            @if ($order->shipping_postal_code) {{ $order->shipping_postal_code }} @endif
+                        @endif
+                    </div>
+                    @if ($invState !== '' || $invTier)
+                        <div style="margin-top:6px;">
+                            @if ($invState !== '')
+                                <span style="display:inline-block; border:1px solid #ddd; border-radius:4px; background-color:#F8FAFC; padding:1px 6px; font-size:10px; font-weight:600; color:#555;">{{ $invState }}</span>
+                            @endif
+                            @if ($invTier)
+                                <span style="display:inline-block; border:1px solid #ddd; border-radius:4px; background-color:#F8FAFC; padding:1px 6px; font-size:10px; font-weight:600; color:#555;">{{ $invTier }}</span>
+                            @endif
+                        </div>
                     @endif
                 </td>
-                <td class="num" style="vertical-align:top;">
-                    <span class="socials">
+                <td style="width:50%; vertical-align:top;">
+                    <div style="background-color:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:20px;">
+                        <div class="section-label" style="margin-bottom:10px;">Payment &amp; Fulfillment</div>
+                        <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                            <tr>
+                                <td style="padding:4px 0; color:#64748B;">Metode&nbsp;Pembayaran</td>
+                                <td style="padding:4px 0; text-align:right; font-weight:600; color:#0F172A; white-space:nowrap;">{{ strtoupper($order->payment_method) }}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:4px 0; color:#64748B;">Skema&nbsp;Pembayaran</td>
+                                <td style="padding:4px 0; text-align:right; font-weight:600; color:{{ $accent }}; white-space:nowrap;">{{ $schemeLabel }}</td>
+                            </tr>
+                            @if ($coNominal > 0)
+                                <tr>
+                                    <td style="padding:4px 0; color:#64748B;">Nominal&nbsp;CO&nbsp;Toko</td>
+                                    <td style="padding:4px 0; text-align:right; white-space:nowrap;" class="mono"><strong style="color:#1E293B;">{{ format_rp($coNominal) }}</strong> <span style="font-size:9px; color:#64748B;">(saat tiba di ID)</span></td>
+                                </tr>
+                            @endif
+                        </table>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        {{-- Tabel rincian item --}}
+        <table class="items" style="margin-top:10px;">
+            <thead>
+                <tr>
+                    <th style="width:41%;">Item &amp; SKU</th>
+                    <th style="width:7%; text-align:center;">Qty</th>
+                    <th style="width:16%; text-align:right;">Harga Satuan</th>
+                    <th style="width:16%; text-align:right;">Diskon Item</th>
+                    <th style="width:20%; text-align:right;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($order->items as $item)
+                    @php
+                        $snapshot = $item->snapshot;
+                    @endphp
+                    <tr>
+                        <td>
+                            <span class="item-name">{{ $snapshot->product_name }}</span>
+                            @if ($snapshot->variant_name)
+                                <div style="font-size:11px; color:#64748B; margin-top:2px;">Tipe: <strong style="font-weight:500; color:#475569;">{{ $snapshot->variant_name }}</strong></div>
+                            @endif
+                            @if ($snapshot->product_sku)
+                                <div class="item-sku mono">SKU: {{ $snapshot->product_sku }}</div>
+                            @endif
+                        </td>
+                        <td style="text-align:center;">{{ $snapshot->qty }}</td>
+                        <td class="mono" style="text-align:right; white-space:nowrap;">{{ format_rp($snapshot->final_price) }}</td>
+                        <td class="mono" style="text-align:right; color:#059669; white-space:nowrap;">{{ (float) $snapshot->discount_amount > 0 ? '- '.format_rp($snapshot->discount_amount) : '-' }}</td>
+                        <td class="mono" style="text-align:right; white-space:nowrap;"><strong style="color:#0F172A;">{{ format_rp($snapshot->subtotal) }}</strong></td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+
+        {{-- Koin & catatan skema + kalkulasi --}}
+        <table style="width:100%; border-collapse:collapse; margin-top:12px;">
+            <tr>
+                <td style="width:50%; vertical-align:top; padding-right:24px;">
+                    @if ($coinEarned > 0 || $coinSpent > 0 || $couponCode)
+                        <div style="background-color:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:12px;">
+                            <div class="display" style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.8px; color:{{ $accent }};">Koin Mercatoria &amp; Promo</div>
+                            <table style="width:100%; border-collapse:separate; border-spacing:8px 0; margin-top:8px; font-size:11px; margin-left:-8px; margin-right:-8px;">
+                                <tr>
+                                    @if ($coinEarned > 0)
+                                        <td style="background-color:#FFFFFF; border:1px solid #F1F5F9; border-radius:8px; padding:8px; width:50%;"><span style="color:#94A3B8;">Koin Didapatkan</span><br><span class="mono" style="font-weight:600; color:#059669;">+{{ number_format($coinEarned, 0, ',', '.') }} Koin</span></td>
+                                    @endif
+                                    @if ($coinSpent > 0)
+                                        <td style="background-color:#FFFFFF; border:1px solid #F1F5F9; border-radius:8px; padding:8px;"><span style="color:#94A3B8;">Koin Ditukarkan</span><br><span class="mono" style="font-weight:600; color:#635EE2;">{{ number_format($coinSpent, 0, ',', '.') }} Koin</span></td>
+                                    @endif
+                                </tr>
+                            </table>
+                            @if ($couponCode)
+                                <div style="font-size:11px; color:#64748B; margin-top:2px;">Kupon aktif: <span class="mono" style="font-weight:600; color:#334155; background-color:#FFFFFF; padding:1px 6px; border-radius:4px; border:1px solid #E2E8F0;">{{ $couponCode }}</span></div>
+                            @endif
+                        </div>
+                    @endif
+                    @if ($order->customer_note)
+                        <div style="background-color:#F8FAFC; border-radius:12px; padding:12px; margin-top:8px; font-size:11px; color:#64748B;"><strong style="color:#334155;">Catatan Pembelian:</strong><br>{{ $order->customer_note }}</div>
+                    @endif
+                </td>
+                <td style="width:50%; vertical-align:top;">
+                    <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                        <tr><td style="padding:4px 0; color:#475569;">Subtotal Item</td><td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#0F172A; white-space:nowrap;">{{ format_rp($order->subtotal) }}</td></tr>
+                        @if ((float) $order->discount_amount > 0)
+                            <tr>
+                                <td style="padding:4px 0; color:#475569;">Diskon @if ($couponCode || $coinSpent > 0)<br><span style="font-size:10px; color:#94A3B8;">@if ($couponCode)(Kupon "{{ $couponCode }}") @endif @if ($coinSpent > 0){{ $couponCode ? '&' : '' }} {{ number_format($coinSpent, 0, ',', '.') }} Koin @endif</span>@endif</td>
+                                <td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#059669; white-space:nowrap;">- {{ format_rp($order->discount_amount) }}</td>
+                            </tr>
+                        @endif
+                        @if ($coNominal > 0)
+                            <tr><td style="padding:4px 0; color:#475569;">Estimasi CO Marketplace</td><td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#0F172A; white-space:nowrap;">{{ format_rp($order->estimasi_co_marketplace) }}</td></tr>
+                        @endif
+                        @if ((float) $order->fee_qris > 0)
+                            <tr><td style="padding:4px 0; color:#475569;">Fee QRIS</td><td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#0F172A; white-space:nowrap;">{{ format_rp($order->fee_qris) }}</td></tr>
+                        @endif
+                        <tr>
+                            <td style="padding:8px 0 4px; border-top:1px solid #E2E8F0; font-weight:500; color:#334155;">Total Pesanan Awal (via {{ strtoupper($order->payment_method) }})</td>
+                            <td class="mono" style="padding:8px 0 4px; border-top:1px solid #E2E8F0; text-align:right; font-weight:600; color:#0F172A; white-space:nowrap;">{{ format_rp($orderTotal) }}</td>
+                        </tr>
+                        @if ($refundTotal > 0)
+                            <tr>
+                                <td style="padding:4px 0; color:#E11D48;">Pengembalian Dana @if ($refundRef)<br><span style="font-size:10px; color:#FB7185;">(Ref #{{ $refundRef }}@if ($refundDate) • {{ $refundDate }}@endif)</span>@endif</td>
+                                <td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#E11D48; white-space:nowrap;">- {{ format_rp($refundTotal) }}</td>
+                            </tr>
+                        @endif
+                    </table>
+
+                    <div class="grandcard">
+                        <table style="width:100%; border-collapse:collapse;">
+                            <tr>
+                                <td style="width:62%;">
+                                    <div class="grand-label display" style="white-space:nowrap;">Pembayaran Bersih</div>
+                                    <div class="grand-sub">Net Paid via {{ strtoupper($order->payment_method) }}</div>
+                                    @if ($paidVerified > 0 && $paidVerified < $orderTotal)
+                                        <div style="font-size:10px; color:#92400E; font-weight:600; margin-top:2px;">Sisa pelunasan {{ format_rp($orderTotal - $paidVerified) }}</div>
+                                    @endif
+                                </td>
+                                <td class="grand-amount mono" style="text-align:right; white-space:nowrap;">{{ format_rp($refundTotal > 0 ? $netPaid : $paidVerified) }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        {{-- Footer --}}
+        <div style="margin-top:12px; padding-top:12px; border-top:1px solid #F1F5F9;">
+            <table style="width:100%; border-collapse:collapse;">
+                <tr>
+                    <td style="vertical-align:top; width:70%;">
+                        <div class="footer-note">{!! str_replace('Mercatoria', '<strong style="color:'.e($accent).';">Mercatoria</strong>', e($footerText)) !!}</div>
+                    </td>
+                    <td style="vertical-align:top; text-align:right; width:30%;">
+                        <span class="verified">Verified Digital Receipt — No physical signature required</span>
+                    </td>
+                </tr>
+            </table>
+            <table style="width:100%; border-collapse:collapse; margin-top:10px; padding-top:10px; border-top:1px solid #F1F5F9; font-size:10.5px;">
+                <tr>
+                    <td style="color:#475569;">
+                        <strong style="color:#202585;">●</strong> mercatoria.id
+                        @if ($emailCs !== '') &nbsp;&nbsp;<strong style="color:#635EE2;">✉</strong> {{ $emailCs }} @endif
+                    </td>
+                    <td class="socials" style="text-align:right;">
                         @if ($socialIg !== '') <strong>IG</strong> {{ $socialIg }} @endif
                         @if ($socialThreads !== '') &nbsp;·&nbsp; <strong>Threads</strong> {{ $socialThreads }} @endif
                         @if ($socialX !== '') &nbsp;·&nbsp; <strong>X</strong> {{ $socialX }} @endif
                         @if ($socialFb !== '') &nbsp;·&nbsp; <strong>FB</strong> {{ $socialFb }} @endif
-                    </span>
-                </td>
-            </tr>
-        </table>
+                    </td>
+                </tr>
+            </table>
+        </div>
     </div>
 </body>
 </html>
