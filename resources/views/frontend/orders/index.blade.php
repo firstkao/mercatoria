@@ -3,48 +3,63 @@
 @section('title', 'Pesanan Saya — MERCATORIA')
 
 @section('content')
-    @include('frontend.partials._auth-style')
+    {{-- Satu kosakata area akun (ac-*): box, tab nav, section, tabel — selaras dashboard. --}}
+    @include('frontend.partials._account-style')
 
-    <div class="ol">
-        <div class="ol-head">
-            <a href="{{ route('dashboard') }}" class="ol-link" style="display:inline-block;margin-bottom:12px;font-size:13px;">&larr; Profil</a>
-            <h1 class="ol-title">Pesanan Saya</h1>
+    <div class="ac-box">
+
+        <div class="ac-head">
+            <div>
+                <h1 class="ac-title">Pesanan Saya</h1>
+                <p class="ac-lead">Semua pesanan dan status pengirimannya, dari WH China sampai tiba di Indonesia.</p>
+            </div>
         </div>
 
-        @if ($orders->isEmpty())
-            <x-empty class="ol-empty" message="Belum ada pesanan." action="Mulai belanja" action-url="/" />
-        @else
-            <div class="ol-table-wrap">
-                <table class="ol-table">
-                    <thead>
-                        <tr>
-                            <th>No Order</th>
-                            <th>Tanggal</th>
-                            <th>Total</th>
-                            <th>Status</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($orders as $order)
-                            <tr>
-                                <td class="ol-no">{{ $order->no_order }}</td>
-                                <td>{{ $order->created_at->format('d/m/Y H:i') }}</td>
-                                <td class="ol-price">{{ format_rp($order->total) }}</td>
-                                <td><x-order-status-badge :status="$order->status" /></td>
-                                <td style="text-align:right;white-space:nowrap">
-                                    @if (in_array($order->status, ['menunggu_pembayaran', 'menunggu_denda'], true))
-                                        <a href="{{ route('orders.pay', $order->no_order) }}" class="ol-pay" style="margin-right:12px">Bayar</a>
-                                    @endif
-                                    <a href="{{ route('orders.show', $order->no_order) }}" class="ol-link">Detail</a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+        @include('frontend.partials._ac-flash')
+
+        @include('frontend.partials._account-nav', ['active' => 'orders'])
+
+        <section class="ac-sec">
+            <div class="ac-sec-h">
+                <h2>Riwayat Pesanan <span>({{ $orders->total() }})</span></h2>
             </div>
 
-            <div style="margin-top:20px">{{ $orders->links() }}</div>
-        @endif
+            @if ($orders->isEmpty())
+                <div class="ac-empty is-cta">Belum ada pesanan.</div>
+                <div class="ac-empty-cta"><a href="{{ route('catalog.all') }}" class="ac-btn is-ghost is-sm">Mulai Belanja</a></div>
+            @else
+                <div class="ac-table-wrap">
+                    <table class="ac-table">
+                        <thead>
+                            <tr>
+                                <th>No Order</th>
+                                <th>Tanggal</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($orders as $order)
+                                <tr>
+                                    <td style="font-weight:600;color:#26222f">{{ $order->no_order }}</td>
+                                    <td>{{ $order->created_at->format('d/m/Y H:i') }}</td>
+                                    <td style="font-weight:600;color:#26222f">{{ format_rp($order->total) }}</td>
+                                    <td><x-order-status-badge :status="$order->status" /></td>
+                                    <td style="text-align:right;white-space:nowrap">
+                                        @if (in_array($order->status, ['menunggu_pembayaran', 'menunggu_denda'], true))
+                                            <a href="{{ route('orders.pay', $order->no_order) }}" class="ac-link" style="margin-right:14px">Bayar</a>
+                                        @endif
+                                        <a href="{{ route('orders.show', $order->no_order) }}" class="ac-link">Detail</a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="ac-pager" style="padding: 0 22px 20px">{{ $orders->links('vendor.pagination.catalog-pager') }}</div>
+            @endif
+        </section>
     </div>
 @endsection

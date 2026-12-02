@@ -204,7 +204,6 @@
                     @php
                         $snapshot = $item->snapshot;
                         $itemRefundedQty = $refundedQtyByItem[$item->id] ?? (int) $item->refunded_qty;
-                        $itemRefundAmount = $refundAmountByItem[$item->id] ?? 0.0;
                         $itemRefunded = $itemRefundedQty > 0;
                     @endphp
                     <tr @class(['refunded' => $itemRefunded])>
@@ -216,9 +215,6 @@
                             @if ($snapshot->product_sku)
                                 <div class="item-sku">SKU: {{ $snapshot->product_sku }}</div>
                             @endif
-                            @if (isset($itemStatuses[$item->id]))
-                                <div style="margin-top:3px;"><span class="item-badge">{{ $itemStatuses[$item->id] }}</span></div>
-                            @endif
                         </td>
                         <td style="text-align:center;">
                             {{ $snapshot->qty }}
@@ -228,12 +224,7 @@
                         </td>
                         <td class="mono" style="text-align:right; white-space:nowrap;">{{ format_rp($snapshot->final_price) }}</td>
                         <td class="mono" style="text-align:right; color:#059669; white-space:nowrap;">{{ (float) $snapshot->discount_amount > 0 ? '- '.format_rp($snapshot->discount_amount) : '-' }}</td>
-                        <td class="mono" style="text-align:right; white-space:nowrap;">
-                            <strong style="color:#0F172A;">{{ format_rp($snapshot->subtotal) }}</strong>
-                            @if ($itemRefundAmount > 0)
-                                <div style="font-size:10px; color:#E11D48; margin-top:2px;">Dana kembali {{ format_rp($itemRefundAmount) }}</div>
-                            @endif
-                        </td>
+                        <td class="mono" style="text-align:right; white-space:nowrap;"><strong style="color:#0F172A;">{{ format_rp($snapshot->subtotal) }}</strong></td>
                     </tr>
                 @endforeach
             </tbody>
@@ -262,7 +253,7 @@
                         <tr><td style="padding:4px 0; color:#475569;">Subtotal Item</td><td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#0F172A; white-space:nowrap;">{{ format_rp($orderTotal) }}</td></tr>
                         @if ($refundTotal > 0)
                             <tr>
-                                <td style="padding:4px 0; color:#E11D48;">Pengembalian Dana @if ($refundRef)<br><span style="font-size:10px; color:#FB7185;">(Ref #{{ $refundRef }}@if ($refundDate) • {{ $refundDate }}@endif)</span>@endif</td>
+                                <td style="padding:4px 0; color:#E11D48;">Pengembalian Dana @if ($refundDate)<br><span style="font-size:10px; color:#FB7185;">({{ $refundDate }})</span>@endif</td>
                                 <td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#E11D48; white-space:nowrap;">- {{ format_rp($refundTotal) }}</td>
                             </tr>
                         @endif

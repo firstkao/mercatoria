@@ -9,7 +9,8 @@
 
         <div class="ac-head">
             <div>
-                <h1 class="ac-title">Selamat datang, {{ explode(' ', trim($user->name))[0] }}</h1>
+                <h1 class="ac-title">Dashboard</h1>
+                <p class="ac-lead">Selamat datang, {{ $user->name }}</p>
                 <div class="ac-meta">
                     <x-user-badge :value="$stateBadge" type="state" />
                     @if ($tierBadge)
@@ -27,75 +28,74 @@
 
         @if (in_array($userState ?? '', ['crush', 'ex', 'ons']))
             @php $kuotaHabis = ($kuotaViewUsed ?? 0) >= ($kuotaViewTotal ?? 10); @endphp
-            <div class="ac-note {{ $kuotaHabis ? 'is-warn' : '' }}">
+            <div class="ac-note">
                 <span>Kuota View: <b>{{ $kuotaViewUsed ?? 0 }}/{{ $kuotaViewTotal ?? 10 }}</b></span>
                 @if (!empty($countdownState))
                     <span>{{ $countdownState }}</span>
                 @endif
                 @if ($kuotaHabis && !empty($waUrlPrefill))
-                    <a href="{{ $waUrlPrefill }}" target="_blank" rel="noopener" class="ac-btn is-wa is-sm">Hubungi via WA</a>
+                    <a href="{{ $waUrlPrefill }}" target="_blank" rel="noopener" class="ac-btn is-wa is-sm">WA</a>
                 @endif
             </div>
         @endif
 
+        @include('frontend.partials._ac-flash')
+
         @if (($userState ?? '') === 'blocked' && !empty($waUrlPrefill))
-            <div class="ac-note is-warn">
+            <div class="ac-note">
                 <span>Akun kamu sedang diblokir.</span>
                 <a href="{{ $waUrlPrefill }}" target="_blank" rel="noopener" class="ac-btn is-wa is-sm">WA Admin</a>
             </div>
         @endif
 
-        @if (session('error'))
-            <div class="ac-note is-warn">{{ session('error') }}</div>
-        @endif
-
-        {{-- ── Bento kerja: tagihan terutama, satu tugas satu petak ── --}}
-        <div class="ac-bento">
-
-            <section class="ac-tile is-w2">
-                <div class="ac-tile-h">
-                    <h2>Tagihan Menunggu <em>({{ $tagihan->count() }})</em></h2>
-                    <a href="{{ route('orders.index') }}">Semua pesanan</a>
+        @isset($tierProgress)
+            <div class="ac-progress">
+                <div class="ac-progress-top">
+                    <span>Progress Tier</span>
+                    <span>
+                        @if (!empty($tierProgress['current_tier']) && !empty($tierProgress['next_tier']))
+                            {{ $tierProgress['current_tier'] }} → {{ $tierProgress['next_tier'] }}
+                        @else
+                            {{ format_rp($tierProgress['belanja'] ?? 0) }} / {{ format_rp($tierProgress['platinum'] ?? 0) }}
+                        @endif
+                    </span>
                 </div>
-
-                @if ($tagihan->isEmpty())
-                    <div class="ac-empty">Tidak ada tagihan menunggu — semua pesananmu aman.</div>
-                @else
-                    @foreach ($tagihan as $order)
-                        <div class="ac-bill">
-                            <div class="ac-bill-main">
-                                <p class="ac-row-t">{{ $order->no_order }}</p>
-                                @if ($order->status === 'menunggu_pembayaran')
-                                    <p class="ac-row-s">DP 50% · Menunggu pembayaran</p>
-                                @elseif ($order->status === 'menunggu_denda')
-                                    <p class="ac-row-s">Denda keterlambatan · Menunggu denda</p>
-                                @else
-                                    <p class="ac-row-s">Menunggu pelunasan & CO Marketplace</p>
-                                @endif
-                            </div>
-                            @if ($order->status === 'menunggu_pembayaran')
-                                <div class="ac-bill-amt"><p class="ac-row-amt">{{ format_rp($order->tagihan_web) }}</p></div>
-                            @elseif ($order->status === 'menunggu_denda')
-                                <div class="ac-bill-amt"><p class="ac-row-amt">{{ format_rp($order->penalty_amount) }}</p></div>
-                            @endif
-                            @if (in_array($order->status, ['menunggu_pembayaran', 'menunggu_denda'], true))
-                                <a href="{{ route('orders.pay', $order->no_order) }}" class="ac-btn is-sm">Bayar</a>
-                            @else
-                                <a href="{{ route('orders.show', $order->no_order) }}" class="ac-btn is-ghost is-sm">Lihat</a>
-                            @endif
-                        </div>
-                    @endforeach
+                <div class="ac-progress-track">
+                    <div class="ac-progress-fill" style="width: {{ $tierProgress['progress_pct'] ?? 0 }}%"></div>
+                </div>
+                @if (($tierProgress['belanja_sisa'] ?? null) !== null)
+                    <p class="ac-progress-note">Sisa {{ format_rp($tierProgress['belanja_sisa']) }} ke tier berikutnya</p>
                 @endif
-            </section>
+            </div>
+        @endisset
 
-            <section class="ac-tile" id="ci-card">
-                <div class="ac-tile-h">
-                    <h2>Koin &amp; Absen</h2>
-                    <a href="{{ route('profile.coins') }}">Riwayat</a>
-                </div>
-                @php $ci = $checkin; @endphp
-                <p class="ac-stat-v" style="margin-top:0">{{ number_format($coinBalance, 0, ',', '.') }}</p>
-                <p class="ci-desc">Saldo koinmu. Absen tiap hari dapat <b>+1 koin</b>; beruntun sampai hari ke-7 dapat <b>bonus +3 koin</b>.</p>
+        <div class="ac-stats">
+            <div class="ac-stat">
+                <p class="ac-stat-l">Total Pesanan</p>
+                <p class="ac-stat-v">{{ $totalOrders }}</p>
+            </div>
+            <div class="ac-stat">
+                <p class="ac-stat-l">Total Belanja</p>
+                <p class="ac-stat-v">{{ format_rp($totalBelanja) }}</p>
+            </div>
+            <div class="ac-stat">
+                <p class="ac-stat-l">Koin Aktif</p>
+                <p class="ac-stat-v">{{ number_format($coinBalance, 0, ',', '.') }}</p>
+            </div>
+            <div class="ac-stat">
+                <p class="ac-stat-l">Undang Teman</p>
+                <p class="ac-stat-v">{{ $undangBerhasil }} Berhasil</p>
+            </div>
+        </div>
+
+        @php $ci = $checkin; @endphp
+        <section class="ac-sec" id="ci-card">
+            <div class="ac-sec-h">
+                <h2>Absen Harian</h2>
+                <a href="{{ route('profile.coins') }}" class="ac-link">Lihat Koin</a>
+            </div>
+            <div class="ac-body">
+                <p class="ci-desc">Absen tiap hari dapat <b>+1 koin</b>. Beruntun sampai hari ke-7 dapat <b>bonus +3 koin</b>.</p>
                 <div class="ci-track" id="ci-track">
                     @for ($i = 1; $i <= 7; $i++)
                         <div class="ci-day {{ $i <= $ci['day_in_cycle'] ? 'is-on' : '' }} {{ $i === 7 ? 'is-bonus' : '' }}">
@@ -124,122 +124,71 @@
                 @if (session('checkin_flash'))
                     <p class="ci-flash">{{ session('checkin_flash') }}</p>
                 @endif
-            </section>
+            </div>
+        </section>
 
-            @isset($tierProgress)
-                <section class="ac-tile is-w2">
-                    <div class="ac-tile-h">
-                        <h2>Progress Tier</h2>
-                    </div>
-                    <div class="ac-progress-top">
-                        <span>
-                            @if (!empty($tierProgress['current_tier']) && !empty($tierProgress['next_tier']))
-                                <b>{{ $tierProgress['current_tier'] }}</b> → {{ $tierProgress['next_tier'] }}
-                            @else
-                                {{ format_rp($tierProgress['belanja'] ?? 0) }} / {{ format_rp($tierProgress['platinum'] ?? 0) }}
-                            @endif
-                        </span>
-                        <span><b>{{ (int) ($tierProgress['progress_pct'] ?? 0) }}%</b></span>
-                    </div>
-                    <div class="ac-progress-track">
-                        <div class="ac-progress-fill" style="width: {{ $tierProgress['progress_pct'] ?? 0 }}%"></div>
-                    </div>
-                    @if (($tierProgress['belanja_sisa'] ?? null) !== null)
-                        <p class="ac-progress-note">Sisa {{ format_rp($tierProgress['belanja_sisa']) }} ke tier berikutnya</p>
-                    @endif
-                </section>
-            @endisset
+        @include('frontend.partials._account-nav', ['active' => 'orders'])
 
-            <section class="ac-tile">
-                <div class="ac-tile-h">
-                    <h2>Undang Teman</h2>
-                    <a href="{{ route('profile.referral') }}">Riwayat</a>
-                </div>
-                <p class="ac-stat-v">{{ $undangBerhasil }} <span class="ac-stat-d" style="display:inline">teman bergabung</span></p>
-                <p class="ac-progress-note">Kode referralmu <b style="color:#26222f">{{ $user->referral_code }}</b> — kodenya ikut terpasang otomatis di tiap undangan.</p>
-                <div><button type="button" class="ac-btn is-ghost is-sm" data-copy-referral="{{ $user->referral_code }}">Salin Kode</button></div>
-            </section>
+        <section class="ac-sec">
+            <div class="ac-sec-h">
+                <h2>Tagihan Menunggu ({{ $tagihan->count() }})</h2>
+                <a href="{{ route('orders.index') }}" class="ac-link">Lihat Semua</a>
+            </div>
 
-            <section class="ac-tile is-w3">
-                <div class="ac-tile-h">
-                    <h2>Pesanan Terakhir</h2>
-                    <a href="{{ route('orders.index') }}">Semua pesanan</a>
-                </div>
-                @forelse ($orders as $order)
-                    @if ($loop->first)<div class="ac-rows" style="margin:0 -22px -22px">@endif
-                    <div class="ac-row">
-                        <div>
-                            <p class="ac-row-t">{{ $order->no_order }}</p>
-                            <p class="ac-row-s">{{ $order->created_at->format('d M Y') }}</p>
-                        </div>
-                        <p class="ac-row-amt">{{ format_rp($order->total) }}</p>
-                        <div class="ac-row-end">
-                            <x-order-status-badge :status="$order->status" />
+            @if ($tagihan->isEmpty())
+                <div class="ac-empty">Tidak ada tagihan menunggu — semua pesananmu aman.</div>
+            @else
+                <div class="ac-rows">
+                    @foreach ($tagihan as $order)
+                        <div class="ac-row">
+                            <div>
+                                <p class="ac-row-t">{{ $order->no_order }}</p>
+                                @if ($order->status === 'menunggu_pembayaran')
+                                    <p class="ac-row-s">{{ format_rp($order->tagihan_web) }} · Menunggu Pembayaran</p>
+                                @elseif ($order->status === 'menunggu_denda')
+                                    <p class="ac-row-s">Denda {{ format_rp($order->penalty_amount) }} · Menunggu Denda</p>
+                                @else
+                                    <p class="ac-row-s">Menunggu Pelunasan & CO Marketplace</p>
+                                @endif
+                            </div>
                             @if (in_array($order->status, ['menunggu_pembayaran', 'menunggu_denda'], true))
-                                <a href="{{ route('orders.pay', $order->no_order) }}" class="ac-link">Bayar</a>
+                                <a href="{{ route('orders.pay', $order->no_order) }}" class="ac-btn is-sm">Bayar</a>
                             @else
-                                <a href="{{ route('orders.show', $order->no_order) }}" class="ac-link">Detail</a>
+                                <a href="{{ route('orders.show', $order->no_order) }}" class="ac-btn is-sm">Lihat</a>
                             @endif
                         </div>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+
+        <section class="ac-sec">
+            <div class="ac-sec-h">
+                <h2>Daftar Pesanan Saya</h2>
+                <a href="{{ route('orders.index') }}" class="ac-link">Lihat Semua</a>
+            </div>
+            @forelse ($orders as $order)
+                @if ($loop->first)<div class="ac-rows">@endif
+                <div class="ac-row">
+                    <div>
+                        <p class="ac-row-t">{{ $order->no_order }}</p>
+                        <p class="ac-row-s">{{ $order->created_at->format('d M Y') }} · {{ format_rp($order->total) }}</p>
                     </div>
-                    @if ($loop->last)</div>@endif
-                @empty
-                    <div class="ac-empty is-cta">Belum ada pesanan.</div>
-                    <div class="ac-empty-cta"><a href="{{ route('catalog.all') }}" class="ac-btn is-ghost is-sm">Mulai Belanja</a></div>
-                @endforelse
-            </section>
-
-        </div>
-
-        {{-- ── Strip ukur: 4 sel ber-garis menutup viewport bento ── --}}
-        <div class="ac-stats">
-            <div class="ac-stat">
-                <p class="ac-stat-l">Total Pesanan</p>
-                <p class="ac-stat-v">{{ $totalOrders }}</p>
-            </div>
-            <div class="ac-stat">
-                <p class="ac-stat-l">Total Belanja</p>
-                <p class="ac-stat-v">{{ format_rp($totalBelanja) }}</p>
-            </div>
-            <div class="ac-stat">
-                <p class="ac-stat-l">Koin Aktif</p>
-                <p class="ac-stat-v">{{ number_format($coinBalance, 0, ',', '.') }}</p>
-            </div>
-            <div class="ac-stat">
-                <p class="ac-stat-l">Undang Teman</p>
-                <p class="ac-stat-v">{{ $undangBerhasil }}</p>
-            </div>
-        </div>
-
-        <script>
-            // Salin kode referral dari petak Undang Teman (dengan fallback tanpa clipboard API).
-            (function () {
-                var btn = document.querySelector('[data-copy-referral]');
-                if (!btn) return;
-                btn.addEventListener('click', function () {
-                    var code = btn.getAttribute('data-copy-referral');
-                    function done() {
-                        var old = btn.textContent;
-                        btn.textContent = 'Tersalin!';
-                        setTimeout(function () { btn.textContent = old; }, 1600);
-                    }
-                    function fallback() {
-                        var ta = document.createElement('textarea');
-                        ta.value = code;
-                        document.body.appendChild(ta);
-                        ta.select();
-                        try { document.execCommand('copy'); } catch (e) {}
-                        document.body.removeChild(ta);
-                        done();
-                    }
-                    if (navigator.clipboard && navigator.clipboard.writeText) {
-                        navigator.clipboard.writeText(code).then(done, fallback);
-                    } else {
-                        fallback();
-                    }
-                });
-            })();
-        </script>
+                    <div class="ac-row-end">
+                        <x-order-status-badge :status="$order->status" />
+                        @if (in_array($order->status, ['menunggu_pembayaran', 'menunggu_denda'], true))
+                            <a href="{{ route('orders.pay', $order->no_order) }}" class="ac-link">Bayar</a>
+                        @else
+                            <a href="{{ route('orders.show', $order->no_order) }}" class="ac-link">Lihat</a>
+                        @endif
+                    </div>
+                </div>
+                @if ($loop->last)</div>@endif
+            @empty
+                <div class="ac-empty is-cta">Belum ada pesanan.</div>
+                <div class="ac-empty-cta"><a href="{{ route('catalog.all') }}" class="ac-btn is-ghost is-sm">Mulai Belanja</a></div>
+            @endforelse
+        </section>
 
         @if ($showCheckinModal)
             <dialog id="ci-modal" class="ac-modal">
@@ -332,9 +281,9 @@
                     var read = document.getElementById('tour-read');
                     if (read) {
                         read.addEventListener('click', markSeen);
-                        read.addEventListener('auxclick', markSeen); // klik tengah / buka di tab baru
+                        read.addEventListener('auxclick', markSeen);   // klik tengah / buka di tab baru
                     }
-                    modal.addEventListener('close', markSeen); // Esc
+                    modal.addEventListener('close', markSeen);          // Esc
                 })();
             </script>
         @endif

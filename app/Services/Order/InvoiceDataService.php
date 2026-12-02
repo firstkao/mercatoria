@@ -3,17 +3,21 @@
 namespace App\Services\Order;
 
 use App\Models\Order;
-use App\Models\OrderStatus;
 
 /**
- * Data turunan untuk Invoice PDF "Official Receipt" (frontend.order.invoice).
+ * Data turunan untuk Invoice PDF "Official Receipt" (frontend.order.invoice)
+ * dan halaman web receipt (frontend.order.receipt).
  *
  * Menjawab catatan BE di changelog 2026-12-02 (invoice v2):
  *  - (a) atribusi refund per item: sumber = tabel `refund_items` (refund
  *        berbasis qty dari RefundService) + fallback `order_items.refunded_qty`;
- *  - (e) status per item (PRD 18): kolom `order_items.status` sudah ada;
  *  - (b) pengiriman: snapshot item sudah menyimpan store (Toco) + breakdown
  *        ongkir per unit — diagregasi jadi rute & ongkir termasuk.
+ *
+ * Catatan (e) status per item & catatan "Dana kembali" per baris sengaja TIDAK
+ * ditampilkan: umpan pemilik 3 Des (via peer) menyatakan badge status per item
+ * dan catatan dana kembali per item tidak perlu — refund cukup lewat badge
+ * REFUNDED xN + baris ringkasan Pengembalian Dana.
  */
 class InvoiceDataService
 {
@@ -26,11 +30,9 @@ class InvoiceDataService
             ->get();
 
         $refundedQtyByItem = [];
-        $refundAmountByItem = [];
         foreach ($refunds as $refund) {
             foreach ($refund->items as $row) {
                 $refundedQtyByItem[$row->order_item_id] = ($refundedQtyByItem[$row->order_item_id] ?? 0) + (int) $row->qty;
-                $refundAmountByItem[$row->order_item_id] = ($refundAmountByItem[$row->order_item_id] ?? 0) + (float) $row->amount;
             }
         }
 
@@ -50,23 +52,11 @@ class InvoiceDataService
         $tujuan = ($order->shipping_city ?: $order->shipping_province) ?: 'Indonesia';
         $shipRoute = $keJakarta ? 'China → Batam → Jakarta → '.$tujuan : 'China → Indonesia → '.$tujuan;
 
-        // Status per item (PRD 18) untuk badge baris invoice.
-        $itemStatuses = $order->items
-            ->filter(fn ($i) => filled($i->status))
-            ->mapWithKeys(fn ($i) => [
-                $i->id => OrderStatus::tryFrom((string) $i->status)?->label(),
-            ])
-            ->filter()
-            ->all();
-
         return [
             'refunds' => $refunds,
             'refundTotal' => (float) $refunds->sum('amount'),
-            'refundRef' => $refunds->first()?->id,
             'refundDate' => $refunds->first()?->completed_at?->timezone('Asia/Jakarta')?->format('d M Y'),
             'refundedQtyByItem' => $refundedQtyByItem,
-            'refundAmountByItem' => $refundAmountByItem,
-            'itemStatuses' => $itemStatuses,
             'shipStores' => $shipStores,
             'shipOngkir' => $shipOngkir,
             'shipRoute' => $shipRoute,

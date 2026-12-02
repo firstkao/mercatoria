@@ -146,7 +146,7 @@
             <tr>
                 <td style="width:55%; vertical-align:top;">
                     @if ($logoData)
-                        <div><img src="{{ $logoData }}" alt="{{ $brandName }}" style="max-height:56px;"></div>
+                        <div><img src="{{ $logoData }}" alt="{{ $brandName }}" style="max-height:{{ (int) setting('doc_logo_size', 56) }}px;"></div>
                     @else
                         <div style="font-size:26px; font-weight:600; letter-spacing:3px; color:#635EE2;">{{ $brandName }}</div>
                         <div style="margin-top:6px; font-size:9.5px; letter-spacing:2px; text-transform:uppercase; color:#67CCF7;">Merch For Better Future</div>
@@ -276,9 +276,6 @@
                             @if ($snapshot->product_sku)
                                 <div class="item-sku mono">SKU: {{ $snapshot->product_sku }}</div>
                             @endif
-                            @if (isset($itemStatuses[$item->id]))
-                                <div style="margin-top:3px;"><span class="item-badge">{{ $itemStatuses[$item->id] }}</span></div>
-                            @endif
                         </td>
                         <td style="text-align:center;">
                             {{ $snapshot->qty }}
@@ -288,12 +285,7 @@
                         </td>
                         <td class="mono" style="text-align:right; white-space:nowrap;">{{ format_rp($snapshot->final_price) }}</td>
                         <td class="mono" style="text-align:right; color:#059669; white-space:nowrap;">{{ (float) $snapshot->discount_amount > 0 ? '- '.format_rp($snapshot->discount_amount) : '-' }}</td>
-                        <td class="mono" style="text-align:right; white-space:nowrap;">
-                            <strong style="color:#0F172A;">{{ format_rp($snapshot->subtotal) }}</strong>
-                            @if ($itemRefundAmount > 0)
-                                <div style="font-size:10px; color:#E11D48; margin-top:2px;">Dana kembali {{ format_rp($itemRefundAmount) }}</div>
-                            @endif
-                        </td>
+                        <td class="mono" style="text-align:right; white-space:nowrap;"><strong style="color:#0F172A;">{{ format_rp($snapshot->subtotal) }}</strong></td>
                     </tr>
                 @endforeach
             </tbody>

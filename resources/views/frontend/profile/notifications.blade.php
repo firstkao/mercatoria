@@ -7,9 +7,13 @@
 
     <div class="ac-box">
         <div class="ac-head">
-            <h1 class="ac-title">Semua Notifikasi</h1>
+            <div>
+                <h1 class="ac-title">Semua Notifikasi</h1>
+                <p class="ac-lead">Info pesanan, promosi, dan pengumuman dari Mercatoria.</p>
+            </div>
         </div>
 
+        @include('frontend.partials._ac-flash')
         @include('frontend.partials._account-nav', ['active' => 'notifications'])
 
         <section class="ac-sec">

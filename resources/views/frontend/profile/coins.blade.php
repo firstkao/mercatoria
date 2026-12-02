@@ -13,6 +13,7 @@
             </div>
         </div>
 
+        @include('frontend.partials._ac-flash')
         @include('frontend.partials._account-nav', ['active' => 'coins'])
 
         <div class="ac-stats is-1">

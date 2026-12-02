@@ -13,12 +13,9 @@
             </div>
         </div>
 
-        @if (session('error'))
-            <div class="ac-note is-warn">{{ session('error') }}</div>
-        @endif
+    @include('frontend.partials._ac-flash')
 
-        <section class="ac-sec"><div class="ac-body">
-        <form method="POST" action="{{ route('profile.complete.store') }}" class="au-form">
+        <form method="POST" action="{{ route('profile.complete.store') }}" class="au-form" style="margin-top:28px">
             @csrf
 
             <div>
@@ -29,6 +26,5 @@
 
             <div><button type="submit" class="ac-btn">Simpan</button></div>
         </form>
-        </div></section>
     </div>
 @endsection

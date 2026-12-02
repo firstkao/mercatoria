@@ -53,6 +53,10 @@
                                 </label>
                                 <p data-up-err hidden class="mt-1.5 max-w-24 text-xs text-[#9E2B25]"></p>
                                 <p class="mt-1.5 text-xs text-[#757575]">JPG, PNG, atau WebP · maks 2 MB · kosongkan = pakai nama toko</p>
+                                <div>
+                                    <label for="logo_size" class="{{ $ddLabel }}">Ukuran logo <span class="text-[11px] font-normal text-[#757575]">· <span id="logo_size_val">{{ (int) ($design['doc_logo_size'] ?? 56) }}</span>px</span></label>
+                                    <input type="range" id="logo_size" name="logo_size" min="24" max="120" step="2" value="{{ (int) ($design['doc_logo_size'] ?? 56) }}" class="w-full accent-[#26222f]">
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -122,6 +126,10 @@
                 <div class="flex items-center justify-between border-b border-[#ddd] px-5 py-3">
                     <h2 class="text-base font-bold text-[#26222f]">Preview Invoice</h2>
                     <div class="flex items-center gap-2">
+                        <div id="pv_docs" class="flex items-center gap-1">
+                            <button type="button" data-doc="invoice" class="pv-doc rounded-full bg-[#26222f] px-3 py-1 text-xs font-semibold text-white">Invoice</button>
+                            <button type="button" data-doc="packing" class="pv-doc rounded-full border border-[#ddd] bg-white px-3 py-1 text-xs font-medium text-[#555] transition-colors hover:border-[#26222f]">Packing List</button>
+                        </div>
                         <div id="pv_scenarios" class="flex items-center gap-1">
                             <button type="button" data-scenario="clean" class="pv-scen rounded-full border border-[#ddd] bg-white px-3 py-1 text-xs font-medium text-[#555] transition-colors hover:border-[#26222f]">FP Lunas</button>
                             <button type="button" data-scenario="dp" class="pv-scen rounded-full border border-[#ddd] bg-white px-3 py-1 text-xs font-medium text-[#555] transition-colors hover:border-[#26222f]">DP</button>
@@ -130,9 +138,9 @@
                         <span class="rounded-full border border-[#ddd] bg-[#F9FAFB] px-3 py-1 text-xs font-semibold text-[#555]">A4 · Live</span>
                     </div>
                 </div>
-                <div id="pv-scaler" style="width:100%; display:flex; justify-content:center;">
+                <div id="pv-scaler" style="width:100%; display:flex; justify-content:center; align-items:flex-start;">
                     <div id="pv-zoom" style="width:794px; flex-shrink:0; transform-origin:top center;">
-                <div style="width:794px; background:#fff; box-shadow:0 20px 25px -5px rgba(32,37,133,0.06), 0 8px 10px -6px rgba(99,94,226,0.04); border:1px solid #e2e8f0; border-radius:16px; aspect-ratio:210/297; padding:0 0 24px; overflow:hidden; font-family:'Inter',Arial,sans-serif; font-size:12px; color:#0f172a; position:relative; display:flex; flex-direction:column;">
+                <div id="pv_paper_invoice" style="width:794px; background:#fff; box-shadow:0 20px 25px -5px rgba(32,37,133,0.06), 0 8px 10px -6px rgba(99,94,226,0.04); border:1px solid #e2e8f0; border-radius:16px; aspect-ratio:210/297; padding:0 0 24px; overflow:hidden; font-family:'Inter',Arial,sans-serif; font-size:12px; color:#0f172a; position:relative; display:flex; flex-direction:column;">
                         <div id="pv_bar" style="position:absolute; top:0; left:0; right:0; height:6px; background:linear-gradient(90deg,#202585,#635EE2,#67CCF7);"></div>
 
                         <div id="pv_watermark" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-30deg); font-size:58px; font-weight:700; letter-spacing:8px; color:#000; opacity:0.05; pointer-events:none; display:none; white-space:nowrap;">MERCATORIA</div>
@@ -141,7 +149,7 @@
                             {{-- HEADER: brand kiri, judul + stempel + metadata kanan --}}
                             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:32px; padding-bottom:14px; border-bottom:1px solid #F1F5F9;">
                                 <div style="min-width:0;">
-                                    <img id="pv_logo" src="{{ $logoDataUri }}" alt="" style="display: {{ $logoDataUri ? 'block' : 'none' }}; max-height:56px; width:auto;">
+                                    <img id="pv_logo" src="{{ $logoDataUri }}" alt="" style="display: {{ $logoDataUri ? 'block' : 'none' }}; max-height:{{ (int) ($design['doc_logo_size'] ?? 56) }}px; width:auto;">
                                     <div id="pv_brandbox" style="display: {{ $logoDataUri ? 'none' : 'block' }};">
                                         <div id="pv_brand" style="font-family:'Cinzel',serif; font-size:26px; font-weight:600; letter-spacing:0.06em; color:#635EE2; line-height:1;">MERCATORIA</div>
                                         <div style="font-family:'Cinzel',serif; margin-top:6px; font-size:9.5px; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; color:#67CCF7;">Merch For Better Future</div>
@@ -276,6 +284,85 @@
                             </div>
                         </div>
                     </div>
+
+                {{-- ─── PAPER: PACKING LIST (pandu gudang; tanpa alamat pembeli) ─── --}}
+                <div id="pv_paper_packing" style="display:none; width:794px; background:#fff; box-shadow:0 20px 25px -5px rgba(32,37,133,0.06), 0 8px 10px -6px rgba(99,94,226,0.04); border:1px solid #e2e8f0; border-radius:16px; aspect-ratio:210/297; padding:0 0 24px; overflow:hidden; font-family:'Inter',Arial,sans-serif; font-size:12px; color:#0f172a; position:relative; flex-direction:column;">
+                        <div style="position:absolute; top:0; left:0; right:0; height:6px; background:linear-gradient(90deg,#202585,#635EE2,#67CCF7);"></div>
+                        <div style="padding:40px 44px 0; flex:1; min-height:0; display:flex; flex-direction:column;">
+                            {{-- Header: brand kiri, judul + metadata kanan --}}
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:32px; padding-bottom:14px; border-bottom:1px solid #F1F5F9;">
+                                <div style="min-width:0;">
+                                    <img src="{{ $logoDataUri }}" alt="" style="display: {{ $logoDataUri ? 'block' : 'none' }}; max-height:{{ (int) ($design['doc_logo_size'] ?? 56) }}px; width:auto;">
+                                    <div style="display: {{ $logoDataUri ? 'none' : 'block' }};">
+                                        <div style="font-family:'Cinzel',serif; font-size:26px; font-weight:600; letter-spacing:0.06em; color:#635EE2; line-height:1;">MERCATORIA</div>
+                                        <div style="font-family:'Cinzel',serif; margin-top:6px; font-size:9.5px; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; color:#67CCF7;">Merch For Better Future</div>
+                                    </div>
+                                </div>
+                                <div style="text-align:right; flex-shrink:0;">
+                                    <h1 style="font-family:'Plus Jakarta Sans',Arial,sans-serif; margin:0; font-size:28px; font-weight:700; letter-spacing:-0.02em; text-transform:uppercase; color:{{ $accent }}; line-height:1.1;">Packing List</h1>
+                                    <div style="margin-top:10px; font-size:12px;">
+                                        <div style="display:flex; justify-content:flex-end; gap:16px;"><span style="color:#94A3B8; font-weight:500;">No. Order</span><span style="font-weight:600; color:#0F172A; font-family:'Roboto Mono',monospace;">#321</span></div>
+                                        <div style="display:flex; justify-content:flex-end; gap:16px; margin-top:6px;"><span style="color:#94A3B8; font-weight:500;">Tanggal Order</span><span style="font-weight:500; color:#334155;">10 November 2026</span></div>
+                                        <div style="display:flex; justify-content:flex-end; gap:16px; margin-top:6px;"><span style="color:#94A3B8; font-weight:500;">Pembeli</span><span style="font-weight:500; color:#334155;">Pembeli 2</span></div>
+                                        <div style="display:flex; justify-content:flex-end; gap:16px; margin-top:6px;"><span style="color:#94A3B8; font-weight:500;">Platform</span><span style="font-weight:600; color:#047857;">Toco</span></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {{-- Tabel centang isi paket --}}
+                            <table style="width:100%; border-collapse:collapse; margin-top:10px;">
+                                <thead>
+                                    <tr style="border-bottom:1px solid #E2E8F0;">
+                                        <th style="width:6%; padding:9px 8px 9px 0; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#94A3B8; text-align:center;">✓</th>
+                                        <th style="width:54%; padding:9px 12px 9px 0; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#94A3B8; text-align:left;">Produk &amp; SKU</th>
+                                        <th style="width:24%; padding:9px 8px; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#94A3B8; text-align:left;">Varian</th>
+                                        <th style="width:16%; padding:9px 0 9px 8px; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#94A3B8; text-align:center;">Qty</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr style="border-bottom:1px solid #F1F5F9;">
+                                        <td style="padding:10px 8px 10px 0; text-align:center; vertical-align:top;"><span style="display:inline-block; width:15px; height:15px; border:1.5px solid #94A3B8; border-radius:4px;"></span></td>
+                                        <td style="padding:10px 12px 10px 0; vertical-align:top;">
+                                            <div style="font-size:13px; font-weight:600; color:#0F172A; line-height:1.4;">[REVERSE:1999] Burning the Last Tethers Drake Metal Brooch</div>
+                                            <div style="font-size:11px; color:#64748B; margin-top:3px; font-family:'Roboto Mono',monospace;">SKU: *荆棘与烈火*德雷克金属胸针</div>
+                                        </td>
+                                        <td style="padding:10px 8px; vertical-align:top; font-size:12px; color:#475569;">—</td>
+                                        <td style="padding:10px 0 10px 8px; vertical-align:top; text-align:center; font-family:'Roboto Mono',monospace; font-size:13px; font-weight:600; color:#0F172A;">1</td>
+                                    </tr>
+                                    <tr style="border-bottom:1px solid #F1F5F9;">
+                                        <td style="padding:10px 8px 10px 0; text-align:center; vertical-align:top;"><span style="display:inline-block; width:15px; height:15px; border:1.5px solid #94A3B8; border-radius:4px;"></span></td>
+                                        <td style="padding:10px 12px 10px 0; vertical-align:top;">
+                                            <div style="font-size:13px; font-weight:600; color:#0F172A; line-height:1.4;">[REVERSE:1999] Sewing Box Series Wristwatch - Random</div>
+                                            <div style="font-size:11px; color:#64748B; margin-top:3px; font-family:'Roboto Mono',monospace;">SKU: *箱中缝缝补*系列腕表</div>
+                                        </td>
+                                        <td style="padding:10px 8px; vertical-align:top; font-size:12px; color:#475569;">Random</td>
+                                        <td style="padding:10px 0 10px 8px; vertical-align:top; text-align:center; font-family:'Roboto Mono',monospace; font-size:13px; font-weight:600; color:#0F172A;">1</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            {{-- Catatan pembelian --}}
+                            <div style="margin-top:16px; background:#FEF3C7; border:1px solid #FDE68A; border-radius:12px; padding:12px 16px; font-size:12px; color:#92400E; line-height:1.5;">
+                                <strong style="font-weight:600;">Catatan Pembelian:</strong> Bubble wrap ekstra, tolong bungkus aman.
+                            </div>
+                        </div>
+
+                        {{-- Footer: panduan + tanda tangan packer --}}
+                        <div style="margin:auto 44px 0; padding-top:12px; border-top:1px solid #F1F5F9;">
+                            <table style="width:100%; border-collapse:collapse;">
+                                <tr>
+                                    <td style="vertical-align:bottom; font-size:11px; color:#64748B; line-height:1.5; width:60%;">Periksa isi paket sesuai checklist sebelum ditutup.</td>
+                                    <td style="vertical-align:bottom; width:40%; text-align:right;">
+                                        <div style="display:inline-block; width:200px; border-top:1px solid #94A3B8; padding-top:6px; font-size:11px; color:#64748B; text-align:center;">Tanda tangan packer</div>
+                                    </td>
+                                </tr>
+                            </table>
+                            <div style="margin-top:10px; padding-top:10px; border-top:1px solid #F1F5F9; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; font-size:11px; font-weight:500; color:#475569;">
+                                <span style="display:inline-flex; align-items:center; gap:6px;"><svg style="color:#202585; flex-shrink:0;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>mercatoria.id</span>
+                                <span style="display:inline-flex; align-items:center; gap:6px;"><svg style="color:#202585; flex-shrink:0;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>info@mercatoria.id</span>
+                            </div>
+                        </div>
+                    </div>
             </div>
         </div>
     </form>
@@ -348,6 +435,7 @@
         (function () {
             var brand = document.getElementById('brand_name');
             var logoInput = document.getElementById('logo_input');
+            var logoSize = document.getElementById('logo_size');
             var email = document.getElementById('email_cs');
             var wa = document.getElementById('whatsapp');
             var wmOn = document.getElementById('watermark_enabled');
@@ -377,7 +465,10 @@
                 var s = Math.min(1, pvScaler.clientWidth / 794);
                 pvZoom.style.transform = 'scale(' + s + ')';
                 pvZoom.style.width = '794px';
-                pvScaler.style.height = pvZoom.getBoundingClientRect().height + 'px';
+                // Ukur paper yang sedang terlihat (bukan wrapper, yang bisa ter-stretch).
+                var visible = pvPaperPacking && pvPaperPacking.style.display !== 'none'
+                    ? pvPaperPacking : pvPaperInvoice;
+                pvScaler.style.height = visible ? visible.getBoundingClientRect().height + 'px' : '';
             }
             fitZoom();
             window.addEventListener('resize', fitZoom);
@@ -468,6 +559,13 @@
                 el.addEventListener('input', apply);
                 el.addEventListener('change', apply);
             });
+            logoSize.addEventListener('input', function () {
+                pvLogo.style.maxHeight = this.value + 'px';
+                var packLogo = document.querySelector('#pv_paper_packing img');
+                if (packLogo) packLogo.style.maxHeight = this.value + 'px';
+                document.getElementById('logo_size_val').textContent = this.value;
+            });
+
             // Preview live invoice: frame upload sudah ditangani widget data-up di atas.
             logoInput.addEventListener('change', function () {
                 if (this.files && this.files.length) {
@@ -553,8 +651,34 @@
                 });
             });
 
+            // ── Toggle dokumen: Invoice / Packing List ──
+            var pvPaperInvoice = document.getElementById('pv_paper_invoice');
+            var pvPaperPacking = document.getElementById('pv_paper_packing');
+            var pvScenarios = document.getElementById('pv_scenarios');
+            function showDoc(name) {
+                var isInv = name === 'invoice';
+                pvPaperInvoice.style.display = isInv ? '' : 'none';
+                pvPaperPacking.style.display = isInv ? 'none' : 'flex';
+                pvScenarios.style.display = isInv ? 'flex' : 'none';
+                document.querySelectorAll('#pv_docs .pv-doc').forEach(function (b) {
+                    var on = (b.getAttribute('data-doc') === name);
+                    b.classList.remove('bg-[#26222f]', 'text-white', 'font-semibold', 'border-transparent');
+                    b.classList.remove('bg-white', 'text-[#555]', 'font-medium', 'border-[#ddd]');
+                    if (on) {
+                        b.classList.add('bg-[#26222f]', 'text-white', 'font-semibold', 'border-transparent');
+                    } else {
+                        b.classList.add('bg-white', 'text-[#555]', 'font-medium', 'border-[#ddd]');
+                    }
+                });
+                fitZoom();
+            }
+            document.querySelectorAll('#pv_docs .pv-doc').forEach(function (b) {
+                b.addEventListener('click', function () { showDoc(b.getAttribute('data-doc')); });
+            });
+
             apply();
             setScenario('refund');
+            showDoc('invoice');
         })();
     </script>
 </div>

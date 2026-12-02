@@ -1093,6 +1093,7 @@ input[type='number'] {
         .cgp-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
         .cgp-b { display: flex; align-items: center; justify-content: center; min-width: 41px; height: 41px; padding: 0 6px; border: 1px solid #ddd; background: #fff; font-size: 16px; line-height: 1; color: #26222f; transition: border-color .15s; }
         a.cgp-b:hover { border-color: #26222f; }
+        a.cgp-b:focus-visible { outline: 2px solid #26222f; outline-offset: 2px; }
         .cgp-b.is-on { background: #26222f; border-color: #26222f; color: #fff; }
 
 

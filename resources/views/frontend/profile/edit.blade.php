@@ -10,6 +10,7 @@
             <h1 class="ac-title">Edit Profil</h1>
         </div>
 
+        @include('frontend.partials._ac-flash')
         @include('frontend.partials._account-nav', ['active' => 'edit'])
 
         <section class="ac-sec">

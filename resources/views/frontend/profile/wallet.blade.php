@@ -1,15 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'Voucher — MERCATORIA')
+@section('title', 'Voucher Saya — MERCATORIA')
 
 @section('content')
     @include('frontend.partials._account-style')
 
     <div class="ac-box">
         <div class="ac-head">
-            <h1 class="ac-title">Voucher Saya</h1>
+            <div>
+                <h1 class="ac-title">Voucher Saya</h1>
+                <p class="ac-lead">Klaim voucher potongan & pakai saat checkout.</p>
+            </div>
         </div>
 
+        @include('frontend.partials._ac-flash')
         @include('frontend.partials._account-nav', ['active' => 'wallet'])
 
         @if (session('error'))
