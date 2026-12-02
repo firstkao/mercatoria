@@ -236,7 +236,7 @@ class SplitBoxService
                     $order->user,
                     'split_batch_cancelled',
                     'Kloter Split Box dibatalkan, refund sedang diproses Admin.',
-                    '/orders/'.$order->no_order
+                    '/profile/orders/'.$order->no_order
                 );
                 $count++;
             }

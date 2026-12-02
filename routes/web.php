@@ -389,16 +389,18 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
             ->middleware('checkout.ready')
             ->name('checkout.store');
 
-        Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
-        Route::get('/orders/{order:no_order}/pay', [OrderController::class, 'pay'])->name('orders.pay');
-        Route::patch('/orders/{order:no_order}/payment-options', [OrderController::class, 'updatePaymentOptions'])
+        // Area pesanan pelanggan berada di /profile/orders (keputusan pemilik — lihat doc/CHANGELOG.md).
+        // Nama route tidak berubah, jadi semua route('orders.*') tetap valid.
+        Route::get('/profile/orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('/profile/orders/{order:no_order}/pay', [OrderController::class, 'pay'])->name('orders.pay');
+        Route::patch('/profile/orders/{order:no_order}/payment-options', [OrderController::class, 'updatePaymentOptions'])
             ->name('orders.payment-options.update');
-        Route::get('/orders/{order:no_order}', [OrderController::class, 'show'])->name('orders.show');
-        Route::post('/orders/{order:no_order}/payments', [OrderController::class, 'storePayment'])
+        Route::get('/profile/orders/{order:no_order}', [OrderController::class, 'show'])->name('orders.show');
+        Route::post('/profile/orders/{order:no_order}/payments', [OrderController::class, 'storePayment'])
             ->middleware('checkout.ready')
             ->name('orders.payments.store');
-        Route::get('/orders/{order:no_order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
-        Route::get('/orders/{order:no_order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
+        Route::get('/profile/orders/{order:no_order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
+        Route::get('/profile/orders/{order:no_order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
     });
 
     Route::get('/dashboard', [ProfileController::class, 'show'])->name('dashboard');

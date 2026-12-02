@@ -127,16 +127,16 @@
             </div>
         </section>
 
-        @include('frontend.partials._account-nav', ['active' => 'orders'])
+        @include('frontend.partials._account-nav', ['active' => 'tagihan'])
 
         <section class="ac-sec">
             <div class="ac-sec-h">
                 <h2>Tagihan Menunggu ({{ $tagihan->count() }})</h2>
-                <a href="{{ route('orders.index') }}" class="ac-link">Lihat Semua</a>
+                <a href="{{ route('orders.index') }}" class="ac-link">Semua Pesanan</a>
             </div>
 
             @if ($tagihan->isEmpty())
-                <div class="ac-empty">Tidak ada tagihan menunggu — semua pesananmu aman.</div>
+                <div class="ac-empty">Tidak ada tagihan menunggu.</div>
             @else
                 <div class="ac-rows">
                     @foreach ($tagihan as $order)
@@ -162,33 +162,8 @@
             @endif
         </section>
 
-        <section class="ac-sec">
-            <div class="ac-sec-h">
-                <h2>Daftar Pesanan Saya</h2>
-                <a href="{{ route('orders.index') }}" class="ac-link">Lihat Semua</a>
-            </div>
-            @forelse ($orders as $order)
-                @if ($loop->first)<div class="ac-rows">@endif
-                <div class="ac-row">
-                    <div>
-                        <p class="ac-row-t">{{ $order->no_order }}</p>
-                        <p class="ac-row-s">{{ $order->created_at->format('d M Y') }} · {{ format_rp($order->total) }}</p>
-                    </div>
-                    <div class="ac-row-end">
-                        <x-order-status-badge :status="$order->status" />
-                        @if (in_array($order->status, ['menunggu_pembayaran', 'menunggu_denda'], true))
-                            <a href="{{ route('orders.pay', $order->no_order) }}" class="ac-link">Bayar</a>
-                        @else
-                            <a href="{{ route('orders.show', $order->no_order) }}" class="ac-link">Lihat</a>
-                        @endif
-                    </div>
-                </div>
-                @if ($loop->last)</div>@endif
-            @empty
-                <div class="ac-empty is-cta">Belum ada pesanan.</div>
-                <div class="ac-empty-cta"><a href="{{ route('catalog.all') }}" class="ac-btn is-ghost is-sm">Mulai Belanja</a></div>
-            @endforelse
-        </section>
+        {{-- Daftar pesanan lengkap pindah ke tab "Pesanan Saya" (orders.index) —
+             dashboard kini fokus tagihan saja. --}}
 
         @if ($showCheckinModal)
             <dialog id="ci-modal" class="ac-modal">

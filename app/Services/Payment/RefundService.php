@@ -267,7 +267,7 @@ class RefundService
                 $order->user,
                 'refund_completed',
                 $this->completedMessage($order),
-                '/orders/'.$order->no_order
+                '/profile/orders/'.$order->no_order
             );
 
             return $refund;
@@ -312,7 +312,7 @@ class RefundService
                 $order->user,
                 'refund_completed',
                 $this->completedMessage($order),
-                '/orders/'.$order->no_order
+                '/profile/orders/'.$order->no_order
             );
 
             return $refund->refresh();
@@ -343,7 +343,7 @@ class RefundService
             $order->user,
             'refund_rejected',
             'Refund pesanan #'.$order->no_order.' ditolak. Alasan: '.$reason,
-            '/orders/'.$order->no_order
+            '/profile/orders/'.$order->no_order
         );
 
         return $refund->refresh();
@@ -381,7 +381,7 @@ class RefundService
                 $order->user,
                 'refund_completed',
                 $this->completedMessage($order),
-                '/orders/'.$order->no_order
+                '/profile/orders/'.$order->no_order
             );
 
             return $refund;
@@ -411,7 +411,7 @@ class RefundService
                 $order->user,
                 'refund_requested',
                 'Refund pesanan #'.$order->no_order.' sedang diproses.',
-                '/orders/'.$order->no_order
+                '/profile/orders/'.$order->no_order
             );
 
             return $refund;

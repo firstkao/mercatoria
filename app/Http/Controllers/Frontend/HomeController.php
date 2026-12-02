@@ -109,7 +109,7 @@ class HomeController extends Controller
     public function robots(): Response
     {
         // Area privat + halaman tanpa nilai hasil pencarian (login, reset, 2FA, pencarian tipis).
-        $disallow = ['/office', '/cart', '/checkout', '/profile', '/orders', '/search', '/login', '/register', '/password', '/2fa', '/verify-email'];
+        $disallow = ['/office', '/cart', '/checkout', '/profile', '/profile/orders', '/search', '/login', '/register', '/password', '/2fa', '/verify-email'];
 
         $content = "User-agent: *\n"
             .collect($disallow)->map(fn (string $path) => 'Disallow: '.$path)->implode("\n")."\n";

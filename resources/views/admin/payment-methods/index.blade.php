@@ -4,6 +4,31 @@
 
 @section('content')
 <style>
+    /* Bahasa halaman Tag/Developer/Game/Merch Cat: baris label kiri + kontrol kanan, sub-blok abu */
+    .dv-sub { background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px 20px; }
+    .dv-hint { margin:4px 0 0; font-size:12px; color:#757575; }
+    .dv-grid { display:grid; grid-template-columns:150px minmax(0,1fr) minmax(0,1fr); gap:20px 28px; }
+    .dv-col { display:flex; flex-direction:column; gap:18px; min-width:0; }
+    .dv-col > div > label, .dv-col > div > span,
+    .dv-col > div > div > label, .dv-col > div > div > span { display:block; font-size:13.5px; color:#555; margin-bottom:6px; line-height:1.4; }
+    .dv-grid input[type=text], .dv-grid select { width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box; background:#fff; }
+    .dv-row { display:grid; grid-template-columns:minmax(140px,190px) minmax(0,1fr); gap:8px 20px; align-items:center; }
+    .dv-row > label, .dv-row > span { font-size:13.5px; color:#555; line-height:1.4; }
+    .dv-row input[type=text] { width:100%; max-width:300px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box; }
+    @media (max-width:900px) { .dv-grid { grid-template-columns:minmax(0,1fr); } }
+    @media (max-width:640px) {
+        .dv-row { grid-template-columns:minmax(0,1fr); gap:6px; }
+        .dv-row input[type=text] { max-width:none; }
+    }
+
+    .pm-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:38px; padding:0 20px;
+              border-radius:9999px; font-size:14px; font-weight:600; cursor:pointer; }
+    .pm-btn-primary { background:#26222f; color:#fff; border:1px solid #26222f; }
+    .pm-btn-primary:hover { background:#3F3A4A; border-color:#3F3A4A; }
+    .pm-btn-primary:disabled { opacity:.5; cursor:default; }
+    .pm-btn-danger { background:#FFF5F5; color:#9E2B25; border:1px solid #F3C4C4; font-size:13px; font-weight:600; }
+    .pm-btn-danger:hover { border-color:#9E2B25; }
+
     /* Toggle status baris — desain identik dev-toggle (developers) & gm-switch (games) */
     .pm-toggle { position:relative; display:inline-flex; align-items:center; cursor:pointer; }
     .pm-toggle input { position:absolute; opacity:0; width:0; height:0; }
@@ -21,13 +46,13 @@
     ];
 @endphp
 
-<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
+<div class="p-4 sm:p-6 lg:p-8">
 
     {{-- Header --}}
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:40px; gap:16px; flex-wrap:wrap;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
         <div>
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Metode Pembayaran</h1>
-            <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola metode pembayaran yang tersedia di checkout</p>
+            <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">Metode Pembayaran</h1>
+            <p style="margin:4px 0 0; font-size:13px; color:#757575;">Kelola metode pembayaran yang tersedia di checkout.</p>
         </div>
         <div style="display:flex; gap:8px;">
             <span style="background:#E8F5E9; color:#167A3D; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">{{ $stats['active'] }} Aktif</span>
@@ -38,9 +63,10 @@
     </div>
 
     {{-- Form Tambah --}}
-    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
-            <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Tambah Metode Bayar</h2>
+            <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Tambah Metode Bayar</h2>
+            <p style="margin:4px 0 0; font-size:12px; color:#757575;">Pilih tipe dulu — kolom detail mengikuti tipe yang dipilih.</p>
         </div>
 
         <form method="POST" action="{{ route('office.payment-methods.store') }}" enctype="multipart/form-data" style="padding:20px;">
@@ -54,82 +80,93 @@
                 </div>
             @endif
 
-            <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; margin-bottom:16px;">
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Kode <span style="color:#9E2B25;">*</span></label>
-                    <input type="text" name="code" required value="{{ old('code') }}" placeholder="bca"
-                           style="width:120px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:13px; font-family:'Roboto Mono',monospace;">
-                </div>
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nama <span style="color:#9E2B25;">*</span></label>
-                    <input type="text" name="name" required value="{{ old('name') }}" placeholder="Bank BCA"
-                           style="width:180px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
-                </div>
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Tipe</label>
-                    <select name="type" id="pm-type-select" style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
-                        <option value="bank_transfer" @selected(old('type') === 'bank_transfer')>Bank Transfer</option>
-                        <option value="qris" @selected(old('type') === 'qris')>QR Code</option>
-                        <option value="e_wallet" @selected(old('type') === 'e_wallet')>E-Wallet</option>
-                    </select>
-                </div>
-                <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#555; padding-bottom:8px;">
-                    <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true)) style="accent-color:#26222f; width:16px; height:16px;"> Aktif
-                </label>
-                <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
-                    + Tambah
-                </button>
-            </div>
-
-            {{-- Bank Transfer fields --}}
-            <div id="pm-bank-fields" style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nama Bank</label>
-                    <input type="text" name="bank_name" value="{{ old('bank_name') }}" placeholder="BCA"
-                           style="width:160px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
-                </div>
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">No. Rekening</label>
-                    <input type="text" name="account_number" value="{{ old('account_number') }}" placeholder="1234567890"
-                           inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"
-                           style="width:180px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
-                </div>
-                <div style="flex:1; min-width:180px;">
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nama Pemilik</label>
-                    <input type="text" name="account_name" value="{{ old('account_name') }}" placeholder="PT Example Indonesia"
-                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
-                </div>
-                <div style="flex:1; min-width:180px;">
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Instruksi</label>
-                    <input type="text" name="instructions" value="{{ old('instructions') }}" placeholder="Transfer sesuai nominal..."
-                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
-                </div>
-            </div>
-
-            {{-- QR fields --}}
-            <div id="pm-qr-fields" style="display:none; gap:12px; margin-bottom:12px;">
-                <div data-up data-label-new="Upload QR" data-label-change="Ganti QR">
-                    <div class="pf-up-frame" data-up-frame style="width:96px; aspect-ratio:1; border:1px dashed #ddd; border-radius:12px; display:flex; align-items:center; justify-content:center; background:#F9FAFB; color:#757575; text-align:center; font-size:12px;">
-                        <span>Belum ada QR<br>Seret &amp; lepas di sini</span>
+            <div class="dv-sub dv-grid">
+                <div class="dv-col">
+                    <div>
+                        <label for="pm-type-select">Tipe</label>
+                        <select name="type" id="pm-type-select">
+                            <option value="bank_transfer" @selected(old('type') === 'bank_transfer')>Bank Transfer</option>
+                            <option value="qris" @selected(old('type') === 'qris')>QR Code</option>
+                            <option value="e_wallet" @selected(old('type') === 'e_wallet')>E-Wallet</option>
+                        </select>
                     </div>
-                    <label style="display:block; margin-top:10px; width:96px; border:1px solid #ddd; background:#fff; padding:8px; border-radius:8px; font-size:13px; text-align:center; cursor:pointer;">
-                        <span data-up-label>Upload QR</span>
-                        <input type="file" name="qr_image_path" accept=".jpg,.jpeg,.png,.webp" data-up-input hidden>
-                    </label>
-                    <p data-up-err hidden style="margin:6px 0 0; max-width:96px; font-size:12px; color:#9E2B25;"></p>
-                    <p style="margin:6px 0 0; max-width:96px; font-size:12px; color:#757575;">JPG, PNG, atau WebP · maks 2 MB</p>
+                    <div>
+                        <span>Status</span>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <label class="pm-toggle">
+                                <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true))>
+                                <span class="pm-toggle-track"></span>
+                                <span class="pm-toggle-knob"></span>
+                            </label>
+                            <span>Aktif</span>
+                        </div>
+                    </div>
                 </div>
-                <div style="flex:1; min-width:200px;">
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Instruksi</label>
-                    <input type="text" name="instructions" value="{{ old('instructions') }}" placeholder="Scan QR di atas untuk bayar..."
-                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
+                <div class="dv-col">
+                    <div>
+                        <label for="pm-code-input">Kode <span style="color:#9E2B25;">*</span></label>
+                        <input type="text" name="code" id="pm-code-input" required value="{{ old('code') }}" placeholder="cth: bca"
+                               style="font-size:13px; font-family:'Roboto Mono',monospace;">
+                    </div>
+                    <div>
+                        <label for="pm-name-input">Nama <span style="color:#9E2B25;">*</span></label>
+                        <input type="text" name="name" id="pm-name-input" required value="{{ old('name') }}" placeholder="cth: Bank BCA">
+                    </div>
                 </div>
+                <div class="dv-col">
+                    {{-- Detail kondisional mengikuti tipe --}}
+                    <div id="pm-bank-fields">
+                        <div>
+                            <label for="pm-bank-name-input">Nama Bank</label>
+                            <input type="text" name="bank_name" id="pm-bank-name-input" value="{{ old('bank_name') }}" placeholder="cth: BCA">
+                        </div>
+                        <div>
+                            <label for="pm-account-number-input">No. Rekening</label>
+                            <input type="text" name="account_number" id="pm-account-number-input" value="{{ old('account_number') }}" placeholder="cth: 1234567890"
+                                   inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                        </div>
+                        <div>
+                            <label for="pm-account-name-input">Nama Pemilik</label>
+                            <input type="text" name="account_name" id="pm-account-name-input" value="{{ old('account_name') }}" placeholder="cth: PT Example Indonesia">
+                        </div>
+                    </div>
+                    <div id="pm-qr-fields" style="display:none;">
+                        <div>
+                            <span>QR</span>
+                            <div data-up data-label-new="Upload QR" data-label-change="Ganti QR">
+                                <div class="pf-up-frame" data-up-frame style="width:120px; aspect-ratio:1; border:1px dashed #ddd; border-radius:12px; display:flex; align-items:center; justify-content:center; background:#fff; color:#757575; text-align:center; font-size:12px;">
+                                    <span>Belum ada QR<br>Seret &amp; lepas di sini</span>
+                                </div>
+                                <label style="display:block; margin-top:10px; width:120px; border:1px solid #ddd; background:#fff; padding:8px; border-radius:9999px; font-size:13px; text-align:center; cursor:pointer;">
+                                    <span data-up-label>Upload QR</span>
+                                    <input type="file" name="qr_image_path" accept=".jpg,.jpeg,.png,.webp" data-up-input hidden>
+                                </label>
+                                <p data-up-err hidden style="margin:6px 0 0; max-width:160px; font-size:12px; color:#9E2B25;"></p>
+                                <p class="dv-hint">JPG, PNG, atau WebP · maks 2 MB.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dv-row" style="margin-top:14px;">
+                <label for="pm-instructions-input">Instruksi</label>
+                <div>
+                    <input type="text" name="instructions" id="pm-instructions-input" value="{{ old('instructions') }}" placeholder="cth: Transfer sesuai nominal yang tertera."
+                           style="max-width:480px;">
+                </div>
+            </div>
+
+            <div style="margin-top:16px;">
+                <button type="submit" class="pm-btn pm-btn-primary">
+                    <i class="bi bi-plus-lg"></i>Tambah
+                </button>
             </div>
         </form>
     </div>
 
     {{-- Tabel --}}
-    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <div style="background:#fff; border:1px solid #ddd; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #F9FAFB; flex-wrap:wrap; gap:12px;">
             <div style="display:flex; align-items:center; gap:12px;">
                 <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#555;">
@@ -139,10 +176,10 @@
                 <span id="pm-selected-info" style="font-size:13px; color:#757575;">0 terpilih</span>
             </div>
             <div style="display:flex; gap:8px;">
-                <button type="button" id="pm-bulk-save" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
+                <button type="button" id="pm-bulk-save" class="pm-btn pm-btn-primary" style="height:36px; padding:0 16px; font-size:13px;">
                     Simpan Perubahan
                 </button>
-                <button type="button" id="pm-bulk-delete" style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
+                <button type="button" id="pm-bulk-delete" class="pm-btn pm-btn-danger" style="height:36px; padding:0 16px;">
                     Hapus Terpilih
                 </button>
             </div>
@@ -154,12 +191,12 @@
                     <thead>
                         <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB;">
                             <th style="padding:12px 16px; width:40px;"></th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Kode</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Nama</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Tipe</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Detail</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Instruksi</th>
-                            <th style="padding:12px 16px; text-align:center; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:60px;">Aktif</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em; width:120px;">Kode</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em; width:170px;">Nama</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em; width:140px;">Tipe</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em; width:180px;">Detail</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Instruksi</th>
+                            <th style="padding:12px 16px; text-align:center; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em; width:60px;">Aktif</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -239,7 +276,7 @@
         @endif
     </div>
 
-    <div style="margin-top:20px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px; font-size:13px; color:#757575;">
+    <div style="margin-top:20px; background:#F9FAFB; border:1px solid #ddd; border-radius:12px; padding:16px; font-size:13px; color:#757575;">
         <i class="bi bi-info-circle" style="color:#26222f; margin-right:6px;"></i>
         Metode bayar tampil di halaman checkout. <strong>Bank Transfer</strong> butuh data rekening, <strong>QR Code</strong> butuh gambar QR.
     </div>
@@ -257,8 +294,8 @@
             </div>
         </div>
         <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:8px;">
-            <button id="pm-modal-cancel" style="display:none; padding:8px 16px; border-radius:8px; border:1px solid #ddd; background:#fff; font-size:13px; font-weight:500; color:#555; cursor:pointer;">Batal</button>
-            <button id="pm-modal-ok" style="padding:8px 16px; border-radius:8px; border:none; background:#26222f; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">Mengerti</button>
+            <button id="pm-modal-cancel" style="display:none; padding:8px 18px; border-radius:9999px; border:1px solid #ddd; background:#fff; font-size:13px; font-weight:500; color:#555; cursor:pointer;">Batal</button>
+            <button id="pm-modal-ok" style="padding:8px 18px; border-radius:9999px; border:none; background:#26222f; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">Mengerti</button>
         </div>
     </div>
 </div>
@@ -279,11 +316,11 @@
     if (typeSelect) {
         typeSelect.addEventListener('change', function () {
             if (this.value === 'bank_transfer') {
-                bankFields.style.display = 'flex';
+                bankFields.style.display = '';
                 qrFields.style.display = 'none';
             } else {
                 bankFields.style.display = 'none';
-                qrFields.style.display = 'flex';
+                qrFields.style.display = '';
             }
         });
     }

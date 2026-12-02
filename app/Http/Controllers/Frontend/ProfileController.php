@@ -85,7 +85,6 @@ class ProfileController extends Controller
                 ->whereIn('status', ['menunggu_pembayaran', 'menunggu_pelunasan_pengambilan', 'menunggu_denda'])
                 ->orderByDesc('id')
                 ->get(),
-            'orders' => $user->orders()->orderByDesc('id')->limit(10)->get(),
             'totalOrders' => $user->orders()->count(),
             'totalBelanja' => (float) $user->orders()->where('status', 'selesai')->sum('total'),
             'coinBalance' => (int) Coin::where('user_id', $user->id)->value('balance'),

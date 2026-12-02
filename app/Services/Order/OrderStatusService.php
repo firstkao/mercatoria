@@ -105,7 +105,7 @@ class OrderStatusService
                 $order->user,
                 'order_status',
                 $bellTitle,
-                '/orders/'.$order->no_order
+                '/profile/orders/'.$order->no_order
             );
 
             $order->refresh();
@@ -271,7 +271,7 @@ class OrderStatusService
                 $order->user,
                 'split_slot_sold',
                 'Order '.$order->no_order.' batal otomatis karena slot sudah diambil user lain.',
-                '/orders/'.$order->no_order
+                '/profile/orders/'.$order->no_order
             );
         }
 

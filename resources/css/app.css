@@ -783,38 +783,17 @@ input[type='number'] {
         }
 
 
-/* ===== Halaman bayar (dipindah dari pay.blade.php, Backlog B3) ===== */
+/* ===== Halaman bayar: sisa CSS file-picker & submit (Backlog B3; struktur blade memakai ac-*) ===== */
 
-
-        .pay, .pay *, .pay *::before, .pay *::after { box-sizing: border-box; }
-        .pay {
-            position: relative; left: 50%; transform: translateX(-50%);
-            width: min(640px, calc(100vw - 48px)); margin: 32px 0 28px;
-            padding: 32px; background: #fff; border: 1px solid #ddd;
-            font-family: 'Roboto', system-ui, sans-serif; color: #26222f; -webkit-font-smoothing: antialiased;
-        }
-        .pay a { color: #0C6FA6; text-decoration: none; }
-        .pay-title { margin: 0 0 16px; font-size: 28px; line-height: 34px; font-weight: 500; }
-        .pay-meta { margin: 0 0 4px; font-size: 14px; color: #555; }
-        .pay-total { margin: 8px 0 0; font-size: 20px; font-weight: 700; color: #26222f; }
-        .pay-card { margin-top: 20px; padding: 14px 16px; border: 1px solid #ddd; background: #fbfbfb; }
-        .pay-card.is-method { border-color: #ddd; background: #fff; }
-        .pay-card.is-method h2 { font-size: 15px; margin: 0 0 10px; }
-        .pay-meta.is-bank { font-size: 16px; line-height: 26px; }
-        .pay-meta.is-bank .is-acc { font-size: 20px; letter-spacing: 1px; color: #0C6FA6; }
         #file-label { display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font-size: 15px; padding: 11px 16px; border: 1px dashed #0C6FA6; color: #0C6FA6; width: 100%; margin: 0 0 6px; background: #fff; border-radius: 8px; }
         #file-name { margin: 0 0 10px; text-align: center; font-size: 13px; color: #0C6FA6; font-weight: 500; }
         .pay-submit { width: 100%; font-size: 16px; font-weight: 700; padding: 12px; background: #26222f; color: #fff; border: none; border-radius: 8px; margin: 0; display: block; cursor: pointer; }
-        .pay-card h2 { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: #26222f; }
-        .pay-qr { width: 180px; height: 180px; object-fit: contain; border: 1px solid #eee; background: #fff; }
+        .pay-qr { width: 180px; height: 180px; object-fit: contain; border: 1px solid #ddd; background: #fff; }
         .pay-hint { margin: 6px 0 0; font-size: 12px; color: #555; }
-        .pay-file { display: block; width: 100%; height: 42px; padding: 8px 12px; border: 1px solid #ddd; background: #fff; font: 400 14px/24px 'Roboto', system-ui, sans-serif; }
-        .pay-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
         .pay-spinner { display: none; width: 15px; height: 15px; margin-right: 8px; vertical-align: -2px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: pay-spin .7s linear infinite; }
         .pay-submit.is-loading { background: #3f3a4a !important; cursor: default; }
         .pay-submit.is-loading .pay-spinner { display: inline-block; }
         @keyframes pay-spin { to { transform: rotate(360deg); } }
-        @media (max-width: 767px) { .pay { padding: 20px 16px; } }
 
 
 /* ===== Daftar pesanan (dipindah dari index.blade.php, Backlog B3) ===== */
@@ -859,66 +838,25 @@ input[type='number'] {
         }
 
 
-/* ===== Detail pesanan (dipindah dari show.blade.php, Backlog B3) ===== */
+/* ===== Detail pesanan: sisa CSS ringkasan & timeline (Backlog B3; struktur blade memakai ac-*) ===== */
 
 
-        .od, .od *, .od *::before, .od *::after { box-sizing: border-box; }
-        .od {
-            position: relative;
-            left: 50%;
-            transform: translateX(-50%);
-            width: min(1300px, calc(100vw - 48px));
-            margin: 32px 0 28px;
-            font-family: 'Roboto', system-ui, sans-serif;
-            color: #555;
-            -webkit-font-smoothing: antialiased;
-        }
-        .od a { text-decoration: none; }
-
-        .od-head-wrap { padding: 36px 40px 28px; background: #fff; }
-        .od-title { margin: 0; font-size: 32px; line-height: 40px; font-weight: 500; color: #26222f; }
-
-        .od-card { background: #fff; border: 1px solid #eee; padding: 24px; margin-top: 20px; }
-        .od-h2 { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #26222f; }
-
-        .od-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-        .od-no-label { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: #555; }
-        .od-no { margin: 6px 0 0; font-size: 20px; font-weight: 700; color: #26222f; }
-        .od-inv { margin: 4px 0 0; font-size: 13px; color: #757575; }
-        .od-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-
-        .od-table { width: 100%; margin-top: 16px; border-collapse: collapse; }
-        .od-table th { padding: 10px 0; border-bottom: 1px solid #eee; text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #555; }
-        .od-table td { padding: 12px 0; border-bottom: 1px solid #f5f5f5; font-size: 14px; color: #555; }
-        .od-table tbody tr:last-child td { border-bottom: 0; }
-        .od-item-name { margin: 0; font-weight: 600; color: #26222f; }
-        .od-item-var, .od-item-store { margin: 2px 0 0; font-size: 12px; color: #555; }
-
+        /* Sisa CSS detail pesanan: ringkasan & timeline (dipakai blade + komponen timeline).
+           Struktur halaman kini memakai kosakata akun (ac-*) dari _account-style. */
         .od-sum { margin: 16px 0 0; }
         .od-sum-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 14px; color: #555; }
         .od-sum-row dt, .od-sum-row dd { margin: 0; }
         .od-sum-row.is-danger, .od-sum-row.is-danger dd { color: #9E2B25; }
         .od-sum-row.is-main, .od-sum-row.is-main dt, .od-sum-row.is-main dd { font-weight: 600; color: #26222f; }
-        .od-sum-row.is-total { padding-top: 10px; border-top: 1px solid #eee; font-size: 16px; font-weight: 700; color: #26222f; }
+        .od-sum-row.is-total { padding-top: 10px; border-top: 1px solid #ddd; font-size: 16px; font-weight: 700; color: #26222f; }
 
-        .od-cta { display: inline-block; height: 46px; padding: 0 28px; border: 1px solid #26222f; border-radius: 8px;
-                  background: #26222f; color: #fff; font: 700 13px/44px 'Roboto', system-ui, sans-serif;
-                  letter-spacing: .08em; text-transform: uppercase; transition: background .15s, border-color .15s; }
-        .od-cta:hover { background: #3F3A4A; border-color: #3F3A4A; color: #fff; }
-
-        .od-tl { margin: 14px 0 0; padding: 0 0 0 16px; border-left: 1px solid #eee; list-style: none; }
+        .od-tl { margin: 14px 0 0; padding: 0 0 0 16px; border-left: 1px solid #ddd; list-style: none; }
         .od-tl li { position: relative; padding-bottom: 14px; }
         .od-tl li:last-child { padding-bottom: 0; }
         .od-dot { position: absolute; left: -21px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: #ddd; }
         .od-dot.is-on { background: #26222f; }
         .od-tl-status { margin: 0; font-size: 14px; }
         .od-tl-meta { margin: 4px 0 0; font-size: 12px; color: #555; }
-
-        @media (max-width: 767px) {
-            .od-head-wrap { padding: 24px 16px; }
-            .od-title { font-size: 26px; }
-            .od-card { padding: 16px; }
-        }
 
 
 /* ===== Pencarian (dipindah dari index.blade.php, Backlog B3) ===== */

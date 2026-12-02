@@ -2,7 +2,8 @@
      Pemakaian: @include('frontend.partials._account-nav', ['active' => 'coins']) --}}
 @php
     $accountTabs = [
-        'orders' => [route('dashboard'), 'Pesanan Saya'],
+        'tagihan' => [route('dashboard'), 'Tagihan Saya'],
+        'orders' => [route('orders.index'), 'Pesanan Saya'],
         'notifications' => [route('profile.notifications'), 'Notifikasi'],
         'coins' => [route('profile.coins'), 'Koin'],
         'wallet' => [route('profile.wallet'), 'Voucher'],
