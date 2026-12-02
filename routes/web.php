@@ -398,6 +398,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
             ->middleware('checkout.ready')
             ->name('orders.payments.store');
         Route::get('/orders/{order:no_order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
+        Route::get('/orders/{order:no_order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
     });
 
     Route::get('/dashboard', [ProfileController::class, 'show'])->name('dashboard');

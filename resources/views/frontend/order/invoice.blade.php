@@ -69,6 +69,16 @@
     <meta charset="utf-8">
     <title>Invoice {{ $order->no_order }} — Mercatoria</title>
     <style>
+        {{-- Font comp (Inter/Plus Jakarta/Cinzel) ter-install lokal (OFL, resources/fonts)
+             — @font-face file:// dibaca Dompdf; fallback tetap DejaVu bila gagal. --}}
+        @php
+            $fontBase = str_replace('\\', '/', resource_path('fonts'));
+        @endphp
+        @font-face { font-family: 'Inter'; src: url('file://{{ $fontBase }}/Inter-Regular.ttf'); font-weight: normal; font-style: normal; }
+        @font-face { font-family: 'Inter'; src: url('file://{{ $fontBase }}/Inter-Bold.ttf'); font-weight: bold; font-style: normal; }
+        @font-face { font-family: 'Plus Jakarta Sans'; src: url('file://{{ $fontBase }}/PlusJakartaSans-Regular.ttf'); font-weight: normal; font-style: normal; }
+        @font-face { font-family: 'Plus Jakarta Sans'; src: url('file://{{ $fontBase }}/PlusJakartaSans-Bold.ttf'); font-weight: bold; font-style: normal; }
+        @font-face { font-family: 'Cinzel'; src: url('file://{{ $fontBase }}/Cinzel-Bold.ttf'); font-weight: bold; font-style: normal; }
         body { font-family: 'Inter', 'Helvetica', 'DejaVu Sans', sans-serif; font-size: 11.5px; color: #0F172A; margin: 0; background-color: #F9FAFB; }
         .mono { font-family: 'Roboto Mono', 'DejaVu Sans Mono', monospace; }
         .display { font-family: 'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif; }
@@ -132,7 +142,7 @@
         </table>
 
         {{-- Header: brand kiri, judul + stempel + metadata kanan --}}
-        <table style="width:100%; border-collapse:collapse; margin-top:8px; padding-bottom:14px; border-bottom:1px solid #F1F5F9;">
+        <table style="width:100%; border-collapse:collapse; margin-top:20px; padding-bottom:14px; border-bottom:1px solid #F1F5F9;">
             <tr>
                 <td style="width:55%; vertical-align:top;">
                     @if ($logoData)
@@ -173,7 +183,7 @@
         <table style="width:100%; border-collapse:collapse; margin-top:12px; padding-bottom:14px; border-bottom:1px solid #F1F5F9;">
             <tr>
                 <td style="width:50%; vertical-align:top; padding-right:24px;">
-                    <div class="section-label">Billed To &nbsp;<span class="mono" style="font-size:10px; font-weight:500; background-color:#F1F5F9; color:#475569; padding:2px 6px; border-radius:4px; text-transform:none;">Customer ID #{{ $order->user->id }}</span></div>
+                    <div class="section-label">Billed To</div>
                     <div class="display" style="margin-top:8px; font-size:16px; font-weight:600; color:#0F172A;">{{ $order->user->name }}</div>
                     <div style="margin-top:10px; font-size:12px; color:#475569; line-height:1.6;">
                         ✉ {{ $order->user->email }}
@@ -336,7 +346,7 @@
                         </tr>
                         @if ($refundTotal > 0)
                             <tr>
-                                <td style="padding:4px 0; color:#E11D48;">Pengembalian Dana @if ($refundRef)<br><span style="font-size:10px; color:#FB7185;">(Ref #{{ $refundRef }}@if ($refundDate) • {{ $refundDate }}@endif)</span>@endif</td>
+                                <td style="padding:4px 0; color:#E11D48;">Pengembalian Dana @if ($refundDate)<br><span style="font-size:10px; color:#FB7185;">({{ $refundDate }})</span>@endif</td>
                                 <td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#E11D48; white-space:nowrap;">- {{ format_rp($refundTotal) }}</td>
                             </tr>
                         @endif

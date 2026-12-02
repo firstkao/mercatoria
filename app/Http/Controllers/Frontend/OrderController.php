@@ -119,6 +119,21 @@ class OrderController extends Controller
         ]);
     }
 
+    /**
+     * Receipt versi halaman web (bukan PDF) — alamat pembeli tampil dan bisa
+     * disembunyikan lewat toggle sebelum dicetak/disimpan (catatan BE (d)
+     * changelog 2026-12-02; PDF invoice selalu tanpa alamat pembeli).
+     */
+    public function receipt(Request $request, Order $order)
+    {
+        abort_unless($this->canAccess($request, $order), 403);
+
+        $order->load(['items.snapshot', 'user']);
+
+        return view('frontend.order.receipt', ['order' => $order]
+            + app(InvoiceDataService::class)->derived($order));
+    }
+
     private function canAccess(Request $request, Order $order): bool
     {
         $user = $request->user();

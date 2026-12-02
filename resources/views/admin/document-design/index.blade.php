@@ -73,22 +73,6 @@
                     </div>
                 </div>
 
-                {{-- Teks --}}
-                <div class="border-t border-[#F9FAFB] p-5">
-                    <p class="{{ $ddSection }}">Teks</p>
-                    <div class="mt-4 flex flex-col gap-4">
-                        <div>
-                            <label for="invoice_tagline" class="{{ $ddLabel }}">Tagline header</label>
-                            <input type="text" id="invoice_tagline" name="invoice_tagline" value="{{ $design['doc_invoice_tagline'] }}" maxlength="120" class="{{ $ddInput }}">
-                        </div>
-                        <div>
-                            <label for="footer_text" class="{{ $ddLabel }}">Teks footer</label>
-                            <textarea id="footer_text" name="footer_text" rows="3" maxlength="300"
-                                      class="w-full rounded-lg border border-[#ddd] bg-white px-3 py-2 text-sm text-[#26222f] outline-none transition-colors focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f] resize-y">{{ $design['doc_footer_text'] }}</textarea>
-                        </div>
-                    </div>
-                </div>
-
                 {{-- Kanal Sosial --}}
                 <div class="border-t border-[#F9FAFB] p-5">
                     <p class="{{ $ddSection }}">Kanal Sosial</p>
@@ -153,26 +137,26 @@
 
                         <div id="pv_watermark" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-30deg); font-size:58px; font-weight:700; letter-spacing:8px; color:#000; opacity:0.05; pointer-events:none; display:none; white-space:nowrap;">MERCATORIA</div>
 
-                        <div style="padding:20px 44px 0; flex:1; min-height:0; display:flex; flex-direction:column;">
+                        <div style="padding:40px 44px 0; flex:1; min-height:0; display:flex; flex-direction:column;">
                             {{-- HEADER: brand kiri, judul + stempel + metadata kanan --}}
-                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:32px; padding-bottom:20px; border-bottom:1px solid #F1F5F9;">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:32px; padding-bottom:14px; border-bottom:1px solid #F1F5F9;">
                                 <div style="min-width:0;">
                                     <img id="pv_logo" src="{{ $logoDataUri }}" alt="" style="display: {{ $logoDataUri ? 'block' : 'none' }}; max-height:56px; width:auto;">
                                     <div id="pv_brandbox" style="display: {{ $logoDataUri ? 'none' : 'block' }};">
                                         <div id="pv_brand" style="font-family:'Cinzel',serif; font-size:26px; font-weight:600; letter-spacing:0.06em; color:#635EE2; line-height:1;">MERCATORIA</div>
                                         <div style="font-family:'Cinzel',serif; margin-top:6px; font-size:9.5px; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; color:#67CCF7;">Merch For Better Future</div>
                                     </div>
-                                    <div id="pv_tagline" style="margin-top:14px; font-size:12px; font-weight:500; color:#64748B;">Official Chinese IP &amp; Game Merchandise Store</div>
+                                    <div id="pv_tagline" style="margin-top:10px; font-size:12px; font-weight:500; color:#64748B;">{{ $design['doc_invoice_tagline'] ?: 'Official Chinese IP & Game Merchandise Store' }}</div>
                                     <div id="pv_meta" style="margin-top:14px; display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center;"></div>
                                 </div>
                                 <div style="text-align:right; flex-shrink:0;">
-                                    <div style="margin-bottom:8px; display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+                                    <div style="margin-bottom:8px; display:flex; flex-direction:column; align-items:flex-end; gap:14px;">
                                         <span id="pv_stamp" style="display:inline-block; border:2px solid #059669; color:#059669; background:#ECFDF5; padding:4px 14px; font-size:12px; font-weight:800; letter-spacing:0.16em; text-transform:uppercase; transform:rotate(-5deg); border-radius:8px;">PAID / LUNAS</span>
                                         <span id="pv_refbadge" style="display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:6px; font-size:10px; font-weight:600; background:#FFFBEB; color:#B45309; border:1px solid #FDE68A;"><span style="width:6px; height:6px; border-radius:50%; background:#F59E0B;"></span>Partial Refund Applied</span>
                                     </div>
-                                    <h1 id="pv_h1" style="font-family:'Plus Jakarta Sans',Arial,sans-serif; margin:0; font-size:30px; font-weight:700; letter-spacing:-0.02em; text-transform:uppercase; color:#202585; line-height:1.1;">Invoice / Receipt</h1>
-                                    <div style="margin-top:14px; font-size:12px;">
-                                        <div style="display:flex; justify-content:flex-end; gap:16px;"><span style="color:#94A3B8; font-weight:500;">Invoice / Order</span><span style="font-weight:600; color:#0F172A; font-family:'Roboto Mono',monospace;">#321 <span style="color:#94A3B8; font-weight:400;">(Ref: 93799)</span></span></div>
+                                    <h1 id="pv_h1" style="font-family:'Plus Jakarta Sans',Arial,sans-serif; margin:0; font-size:28px; font-weight:700; letter-spacing:-0.02em; text-transform:uppercase; color:#202585; line-height:1.1;">Invoice / Receipt</h1>
+                                    <div style="margin-top:10px; font-size:12px;">
+                                        <div style="display:flex; justify-content:flex-end; gap:16px;"><span style="color:#94A3B8; font-weight:500;">Invoice / Order</span><span style="font-weight:600; color:#0F172A; font-family:'Roboto Mono',monospace;">#321</span></div>
                                         <div style="display:flex; justify-content:flex-end; gap:16px; margin-top:6px;"><span style="color:#94A3B8; font-weight:500;">Tanggal Order</span><span style="font-weight:500; color:#334155;">10 November 2026</span></div>
                                         <div style="display:flex; justify-content:flex-end; gap:16px; margin-top:6px;"><span style="color:#94A3B8; font-weight:500;">Tanggal Bayar</span><span style="font-weight:600; color:#059669;">15 Nov 2026, 22:27 WIB</span></div>
                                     </div>
@@ -180,20 +164,19 @@
                             </div>
 
                             {{-- Billed To + Payment & Fulfillment --}}
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; padding:18px 0 20px; border-bottom:1px solid #F1F5F9;">
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; padding:12px 0 14px; border-bottom:1px solid #F1F5F9;">
                                 <div style="min-width:0;">
                                     <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
                                         <span style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:#94A3B8;">Billed To</span>
-                                        <span style="padding:2px 6px; border-radius:4px; font-size:10px; font-weight:500; font-family:'Roboto Mono',monospace; background:#F1F5F9; color:#475569;">Customer ID #120</span>
                                     </div>
-                                    <div style="font-family:'Plus Jakarta Sans',Arial,sans-serif; font-weight:600; font-size:16px; color:#0F172A;">Pembeli 2 (redaksi PII)</div>
+                                    <div style="font-family:'Plus Jakarta Sans',Arial,sans-serif; font-weight:600; font-size:16px; color:#0F172A;">Pembeli 2</div>
                                     <div style="margin-top:10px; display:flex; flex-direction:column; gap:6px; font-size:12px; color:#475569;">
                                         <span style="display:inline-flex; align-items:center; gap:8px;"><svg style="color:#635EE2; flex-shrink:0;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>pembeli-2@example.com</span>
-                                        <span style="display:inline-flex; align-items:center; gap:8px;"><svg style="color:#635EE2; flex-shrink:0;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>+628xx-redaksi</span>
+                                        <span style="display:inline-flex; align-items:center; gap:8px;"><svg style="color:#635EE2; flex-shrink:0;" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>+628123456789</span>
                                         <span style="display:flex; align-items:flex-start; gap:8px;"><svg style="color:#635EE2; flex-shrink:0; margin-top:2px;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span style="line-height:1.5;">Jl. Pati No.165, Bendungan, Kec. Cilegon, Kota Cilegon, Banten 42417</span></span>
                                     </div>
                                 </div>
-                                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:20px; align-self:stretch;">
+                                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:16px; align-self:stretch;">
                                     <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:#94A3B8; margin-bottom:10px;">Payment &amp; Fulfillment</div>
                                     <div style="display:flex; flex-direction:column; gap:8px; font-size:12px;">
                                         <div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:#64748B;">Metode Pembayaran</span><span id="pv_method" style="font-weight:600; color:#0F172A;">QRIS</span></div>
@@ -205,49 +188,47 @@
                             </div>
 
                             {{-- Tabel rincian item --}}
-                            <table style="width:100%; border-collapse:collapse; margin-top:16px;">
+                            <table style="width:100%; border-collapse:collapse; margin-top:10px;">
                                 <thead>
                                     <tr style="border-bottom:1px solid #E2E8F0;">
-                                        <th style="text-align:left; padding:12px 16px 12px 0; width:44%; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#94A3B8;">Item &amp; SKU</th>
-                                        <th style="text-align:center; padding:12px 8px; width:8%; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#94A3B8;">Qty</th>
-                                        <th style="text-align:right; padding:12px 12px; width:14%; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#94A3B8;">Harga Satuan</th>
-                                        <th style="text-align:right; padding:12px 12px; width:15%; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#94A3B8;">Diskon Item</th>
-                                        <th style="text-align:right; padding:12px 0 12px 12px; width:19%; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#94A3B8;">Total</th>
+                                        <th style="text-align:left; padding:9px 16px 9px 0; width:41%; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#94A3B8;">Item &amp; SKU</th>
+                                        <th style="text-align:center; padding:9px 8px; width:7%; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#94A3B8;">Qty</th>
+                                        <th style="text-align:right; padding:9px 12px; width:16%; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#94A3B8;">Harga Satuan</th>
+                                        <th style="text-align:right; padding:9px 12px; width:16%; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#94A3B8;">Diskon Item</th>
+                                        <th style="text-align:right; padding:9px 0 9px 12px; width:20%; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#94A3B8;">Total</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr style="border-bottom:1px solid #F1F5F9;">
-                                        <td style="padding:11px 16px 11px 0; vertical-align:top;">
+                                        <td style="padding:9px 16px 9px 0; vertical-align:top;">
                                             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
                                                 <span style="font-size:13px; font-weight:600; color:#0F172A; line-height:1.4;">[REVERSE:1999] Burning the Last Tethers Drake Metal Brooch</span>
-                                                <span style="display:inline-flex; align-items:center; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:600; background:#EEF2FF; color:#202585; border:1px solid #E0E7FF;">Diproses</span>
                                             </div>
                                             <div style="font-size:11px; color:#64748B; margin-top:4px; font-family:'Roboto Mono',monospace;">SKU: <span style="color:#475569;">*荆棘与烈火*德雷克金属胸针</span></div>
                                         </td>
-                                        <td style="padding:11px 8px; vertical-align:top; text-align:center; font-size:13px; font-weight:500; color:#334155;">1</td>
-                                        <td style="padding:11px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px; color:#475569;">Rp 170.000</td>
-                                        <td style="padding:11px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px; color:#059669;">- Rp 35.464</td>
-                                        <td style="padding:11px 0 11px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px; font-weight:600; color:#0F172A;">Rp 134.536</td>
+                                        <td style="padding:9px 8px; vertical-align:top; text-align:center; font-size:13px; font-weight:500; color:#334155;">1</td>
+                                        <td style="padding:9px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px; color:#475569;">Rp 170.000</td>
+                                        <td style="padding:9px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px; color:#059669;">- Rp 35.464</td>
+                                        <td style="padding:9px 0 9px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px; font-weight:600; color:#0F172A;">Rp 134.536</td>
                                     </tr>
                                     <tr id="pv_refrow" style="background:#FFF1F2; border-bottom:1px solid #F1F5F9;">
-                                        <td style="padding:11px 16px 11px 0; vertical-align:top;">
+                                        <td style="padding:9px 16px 9px 0; vertical-align:top;">
                                             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
                                                 <span style="font-size:13px; font-weight:600; color:#334155; line-height:1.4;">[REVERSE:1999] Sewing Box Series Wristwatch - Random</span>
                                                 <span id="pv_itembadge" style="display:inline-flex; align-items:center; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; background:#FFF1F2; color:#E11D48; border:1px solid #FECDD3;">Refunded</span>
                                             </div>
                                             <div style="display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; font-size:11px; color:#64748B; margin-top:4px;"><span>Tipe: <strong style="font-weight:500; color:#475569;">Random</strong></span><span style="font-family:'Roboto Mono',monospace;">SKU: *箱中缝缝补*系列腕表</span></div>
-                                            <div id="pv_refnote" style="font-size:10.5px; font-weight:500; color:#E11D48; margin-top:4px;">Dana dikembalikan (-1 qty / -Rp 219.536) pada 15 Nov 2026 (Ref #93813)</div>
                                         </td>
-                                        <td id="pv_refqty" style="padding:11px 8px; vertical-align:top; text-align:center; font-size:13px; font-weight:500; color:#94A3B8;"><span style="text-decoration:line-through;">1</span><span style="display:block; font-size:10px; font-weight:600; color:#E11D48;">0</span></td>
-                                        <td id="pv_refprice" style="padding:11px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px; color:#94A3B8; text-decoration:line-through;">Rp 255.000</td>
-                                        <td id="pv_refdisc" style="padding:11px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px; color:#94A3B8; text-decoration:line-through;">- Rp 35.464</td>
-                                        <td id="pv_refsumitem" style="padding:11px 0 11px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px;"><span style="color:#94A3B8; text-decoration:line-through; display:block;">Rp 219.536</span><span style="font-size:11px; font-weight:600; color:#E11D48;">Rp 0</span></td>
+                                        <td id="pv_refqty" style="padding:9px 8px; vertical-align:top; text-align:center; font-size:13px; font-weight:500; color:#94A3B8;"><span style="text-decoration:line-through;">1</span><span style="display:block; font-size:10px; font-weight:600; color:#E11D48;">0</span></td>
+                                        <td id="pv_refprice" style="padding:9px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px; color:#94A3B8; text-decoration:line-through;">Rp 255.000</td>
+                                        <td id="pv_refdisc" style="padding:9px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px; color:#94A3B8; text-decoration:line-through;">- Rp 35.464</td>
+                                        <td id="pv_refsumitem" style="padding:9px 0 9px 12px; vertical-align:top; text-align:right; font-family:'Roboto Mono',monospace; font-size:12px;"><span style="color:#94A3B8; text-decoration:line-through; display:block;">Rp 219.536</span><span style="font-size:11px; font-weight:600; color:#E11D48;">Rp 0</span></td>
                                     </tr>
                                 </tbody>
                             </table>
 
                             {{-- Koin & catatan skema + kalkulasi --}}
-                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:32px; margin-top:16px;">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:32px; margin-top:10px; margin-bottom:40px;">
                                 <div style="width:50%; display:flex; flex-direction:column; gap:12px;">
                                     <div style="padding:12px; border-radius:12px; background:#F8FAFC; border:1px solid #E2E8F0;">
                                         <div style="font-family:'Plus Jakarta Sans',Arial,sans-serif; font-weight:600; color:#202585; font-size:11px; text-transform:uppercase; letter-spacing:0.08em;">Koin Mercatoria &amp; Promo</div>
@@ -267,7 +248,7 @@
                                     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; color:#475569;"><span>Diskon <span style="font-size:10px; color:#94A3B8; display:block;">(Kupon "meroyal" &amp; 20.928 Koin)</span></span><span style="font-weight:500; color:#059669; font-family:'Roboto Mono',monospace; flex-shrink:0;">- Rp 70.928</span></div>
                                     <div style="display:flex; justify-content:space-between; align-items:center; color:#475569;"><span>Pengiriman (Toco)</span><span style="font-weight:500; color:#0F172A; font-family:'Roboto Mono',monospace;">Rp 0</span></div>
                                     <div style="display:flex; justify-content:space-between; align-items:center; color:#334155; padding-top:8px; border-top:1px solid #E2E8F0; font-weight:500;"><span id="pv_totalvia">Total Pesanan Awal (via QRIS)</span><span style="font-weight:600; color:#0F172A; font-family:'Roboto Mono',monospace;">Rp 354.072</span></div>
-                                    <div id="pv_refsum" style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; color:#E11D48;"><span>Pengembalian Dana <span style="font-size:10px; color:#FB7185; display:block;">(Ref #93813 &bull; 15 Nov 2026)</span></span><span style="font-weight:500; font-family:'Roboto Mono',monospace; flex-shrink:0;">- Rp 219.536</span></div>
+                                    <div id="pv_refsum" style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; color:#E11D48;"><span>Pengembalian Dana <span style="font-size:10px; color:#FB7185; display:block;">(15 Nov 2026)</span></span><span style="font-weight:500; font-family:'Roboto Mono',monospace; flex-shrink:0;">- Rp 219.536</span></div>
                                     <div id="pv_grandcard" style="padding-top:12px; margin-top:4px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(90deg,#EEF1FB,#E9F8FD); padding:14px; border-radius:12px; border:1px solid #C7D2FE;">
                                         <div>
                                             <span id="pv_grandlabel" class="pv-accent" style="font-family:'Plus Jakarta Sans',Arial,sans-serif; font-weight:700; font-size:14px; color:#202585; display:block;">Pembayaran Bersih</span>
@@ -281,12 +262,12 @@
                         </div>
 
                         {{-- FOOTER --}}
-                        <div style="margin:auto 44px 0; padding-top:16px; border-top:1px solid #F1F5F9;">
+                        <div style="margin:auto 44px 0; padding-top:12px; border-top:1px solid #F1F5F9;">
                             <div style="display:flex; justify-content:space-between; align-items:center; gap:16px;">
-                                <div id="pv_footer" style="font-size:11px; color:#64748B; line-height:1.5; max-width:440px;">Terima kasih telah berbelanja di <strong style="color:#202585;">Mercatoria</strong>. Simpan dokumen ini sebagai bukti pembayaran resmi untuk klaim pesanan maupun layanan pelanggan.</div>
+                                <div id="pv_footer" style="font-size:11px; color:#64748B; line-height:1.5; max-width:440px;">{!! str_replace('Mercatoria', '<strong class="pv-accent" style="color:'.e($accent).';">Mercatoria</strong>', e($design['doc_footer_text'] ?: 'Terima kasih telah berbelanja di Mercatoria. Simpan dokumen ini sebagai bukti pembayaran resmi untuk klaim pesanan maupun layanan pelanggan.')) !!}</div>
                                 <div style="display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:8px; background:#F8FAFC; border:1px solid #E2E8F0; font-size:11px; font-weight:500; color:#334155; flex-shrink:0;"><svg style="color:#059669; flex-shrink:0;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg><span>Verified Digital Receipt &mdash; No physical signature required</span></div>
                             </div>
-                            <div style="margin-top:12px; padding-top:12px; border-top:1px solid #F1F5F9; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
+                            <div style="margin-top:10px; padding-top:10px; border-top:1px solid #F1F5F9; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
                                 <div style="display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; font-size:11px; font-weight:500; color:#475569;">
                                     <span style="display:inline-flex; align-items:center; gap:6px;"><svg style="color:#202585; flex-shrink:0;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>mercatoria.id</span>
                                     <span style="display:inline-flex; align-items:center; gap:6px;"><svg style="color:#202585; flex-shrink:0;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>cs@mercatoria.id</span>
@@ -369,8 +350,6 @@
             var logoInput = document.getElementById('logo_input');
             var email = document.getElementById('email_cs');
             var wa = document.getElementById('whatsapp');
-            var tagline = document.getElementById('invoice_tagline');
-            var footer = document.getElementById('footer_text');
             var wmOn = document.getElementById('watermark_enabled');
             var wmText = document.getElementById('watermark_text');
             var socIg = document.getElementById('social_ig');
@@ -407,9 +386,9 @@
             var ICONS = {
                 globe: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="COLOR" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>',
                 mail: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="COLOR" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>',
-                wa: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="COLOR" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>',
+                wa: '<svg width="14" height="14" viewBox="0 0 24 24" fill="COLOR"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>',
                 ig: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="COLOR" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke-width="2.4"/></svg>',
-                threads: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="COLOR" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12a4 4 0 10-4 4c2.5 0 4.5-1.5 4.5-4.5 0-4.2-3.2-7.5-7.5-7.5S1.5 7.3 1.5 11.5 4.7 19 9 19c2.2 0 4.2-.8 5.6-2.2"/></svg>',
+                threads: '<svg width="14" height="14" viewBox="0 0 24 24" fill="COLOR"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg>',
                 x: '<svg width="14" height="14" viewBox="0 0 24 24" fill="COLOR"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
                 fb: '<svg width="14" height="14" viewBox="0 0 24 24" fill="COLOR"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>'
             };
@@ -476,10 +455,6 @@
                 pvH1.style.color = a;
                 pvBar.style.background = 'linear-gradient(90deg, ' + a + ', #635EE2, #67CCF7)';
                 document.querySelectorAll('.pv-accent').forEach(function (el) { el.style.color = a; });
-                pvFooter.innerHTML = footer.value.trim()
-                    ? esc(footer.value.trim()).replace(/Mercatoria/g, '<strong style="color:' + a + ';">Mercatoria</strong>')
-                    : 'Terima kasih telah berbelanja di <strong style="color:' + a + ';">Mercatoria</strong>. Simpan dokumen ini sebagai bukti pembayaran resmi untuk klaim pesanan maupun layanan pelanggan.';
-                pvTagline.textContent = tagline.value.trim() || ' ';
                 pvSocials.innerHTML = socialLine();
                 if (wmOn.checked && wmText.value.trim()) {
                     pvWm.textContent = wmText.value.trim();
@@ -489,7 +464,7 @@
                 }
             }
 
-            [brand, email, wa, tagline, footer, wmOn, wmText, socIg, socThreads, socX, socFb].forEach(function (el) {
+            [brand, email, wa, wmOn, wmText, socIg, socThreads, socX, socFb].forEach(function (el) {
                 el.addEventListener('input', apply);
                 el.addEventListener('change', apply);
             });
@@ -514,7 +489,6 @@
             var pvScheme = document.getElementById('pv_scheme');
             var pvRefRow = document.getElementById('pv_refrow');
             var pvItemBadge = document.getElementById('pv_itembadge');
-            var pvRefNote = document.getElementById('pv_refnote');
             var pvRefQty = document.getElementById('pv_refqty');
             var pvRefPrice = document.getElementById('pv_refprice');
             var pvRefDisc = document.getElementById('pv_refdisc');
@@ -552,20 +526,17 @@
                 if (refund) {
                     pvItemBadge.textContent = 'Refunded';
                     pvItemBadge.style.cssText = 'display:inline-flex; align-items:center; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; background:#FFF1F2; color:#E11D48; border:1px solid #FECDD3;';
-                    pvRefNote.style.display = '';
-                    pvRefQty.style.cssText = 'padding:11px 8px; vertical-align:top; text-align:center; font-size:13px; font-weight:500; color:#94A3B8;';
+                    pvRefQty.style.cssText = 'padding:9px 8px; vertical-align:top; text-align:center; font-size:13px; font-weight:500; color:#94A3B8;';
                     pvRefQty.innerHTML = '<span style="text-decoration:line-through;">1</span><span style="display:block; font-size:10px; font-weight:600; color:#E11D48;">0</span>';
-                    pvRefPrice.style.cssText = 'padding:11px 12px; vertical-align:top; text-align:right; font-family:\'Roboto Mono\',monospace; font-size:12px; color:#94A3B8; text-decoration:line-through;';
-                    pvRefDisc.style.cssText = 'padding:11px 12px; vertical-align:top; text-align:right; font-family:\'Roboto Mono\',monospace; font-size:12px; color:#94A3B8; text-decoration:line-through;';
+                    pvRefPrice.style.cssText = 'padding:9px 12px; vertical-align:top; text-align:right; font-family:\'Roboto Mono\',monospace; font-size:12px; color:#94A3B8; text-decoration:line-through;';
+                    pvRefDisc.style.cssText = 'padding:9px 12px; vertical-align:top; text-align:right; font-family:\'Roboto Mono\',monospace; font-size:12px; color:#94A3B8; text-decoration:line-through;';
                     pvRefSumItem.innerHTML = '<span style="color:#94A3B8; text-decoration:line-through; display:block;">Rp 219.536</span><span style="font-size:11px; font-weight:600; color:#E11D48;">Rp 0</span>';
                 } else {
-                    pvItemBadge.textContent = 'Diproses';
-                    pvItemBadge.style.cssText = 'display:inline-flex; align-items:center; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:600; background:#EEF2FF; color:' + a + '; border:1px solid #E0E7FF;';
-                    pvRefNote.style.display = 'none';
-                    pvRefQty.style.cssText = 'padding:11px 8px; vertical-align:top; text-align:center; font-size:13px; font-weight:500; color:#334155;';
+                    pvItemBadge.style.display = 'none';
+                    pvRefQty.style.cssText = 'padding:9px 8px; vertical-align:top; text-align:center; font-size:13px; font-weight:500; color:#334155;';
                     pvRefQty.textContent = '1';
-                    pvRefPrice.style.cssText = 'padding:11px 12px; vertical-align:top; text-align:right; font-family:\'Roboto Mono\',monospace; font-size:12px; color:#475569;';
-                    pvRefDisc.style.cssText = 'padding:11px 12px; vertical-align:top; text-align:right; font-family:\'Roboto Mono\',monospace; font-size:12px; color:#059669;';
+                    pvRefPrice.style.cssText = 'padding:9px 12px; vertical-align:top; text-align:right; font-family:\'Roboto Mono\',monospace; font-size:12px; color:#475569;';
+                    pvRefDisc.style.cssText = 'padding:9px 12px; vertical-align:top; text-align:right; font-family:\'Roboto Mono\',monospace; font-size:12px; color:#059669;';
                     pvRefSumItem.innerHTML = '<strong style="color:#0F172A;">Rp 219.536</strong>';
                 }
             }
