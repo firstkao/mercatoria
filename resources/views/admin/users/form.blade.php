@@ -67,12 +67,12 @@
                            style="width:220px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Email <span style="color:#9E2B25;">*</span></label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Email <span style="color:#9E2B25;">*</span></label>
                     <input type="email" name="email" value="{{ old('email', $user->email) }}" required placeholder="user@email.com"
                            style="width:250px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">
                         Password
                         @if ($user->exists)
                             <span style="color:#757575; font-weight:400;">(kosongkan bila tetap)</span>
@@ -84,7 +84,7 @@
                            style="width:200px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Role</label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Role</label>
                     @if (! $user->exists)
                         <select name="role" style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
                             <option value="customer" @selected(old('role', 'customer') === 'customer')>Customer</option>
@@ -110,12 +110,12 @@
 
                     <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
                         <div>
-                            <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Tanggal Lahir <span style="color:#9E2B25;">*</span></label>
+                            <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Tanggal Lahir <span style="color:#9E2B25;">*</span></label>
                             <input type="date" name="tgl_lahir" value="{{ old('tgl_lahir') }}" required
                                    style="width:160px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
                         </div>
                         <div>
-                            <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">No HP <span style="color:#9E2B25;">*</span></label>
+                            <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">No HP <span style="color:#9E2B25;">*</span></label>
                             <input type="text" name="no_hp" value="{{ old('no_hp') }}" required placeholder="08xxxxxxxxxx"
                                    inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"
                                    style="width:180px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
@@ -123,7 +123,7 @@
                         {{-- Dropdown berantai Provinsi → Kota → Kecamatan → Kode Pos,
                              UX sama dengan halaman Edit Profil (keputusan pemilik 29 Nov). --}}
                         <div>
-                            <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Provinsi <span style="color:#9E2B25;">*</span></label>
+                            <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Provinsi <span style="color:#9E2B25;">*</span></label>
                             <select name="provinsi" id="admin-provinsi" required class="usr-region"
                                     style="width:190px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
                                 <option value="">@if(old('provinsi')){{ old('provinsi') }}@else Pilih Provinsi @endif</option>
@@ -131,7 +131,7 @@
                             <input type="hidden" name="provinsi_id" id="admin-provinsi_id" value="{{ old('provinsi_id') }}">
                         </div>
                         <div>
-                            <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Kota / Kabupaten <span style="color:#9E2B25;">*</span></label>
+                            <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Kota / Kabupaten <span style="color:#9E2B25;">*</span></label>
                             <select name="kota" id="admin-kota" required class="usr-region is-dim" disabled
                                     style="width:190px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
                                 <option value="">{{ old('kota') ?: 'Memuat...' }}</option>
@@ -142,7 +142,7 @@
 
                     <div style="display:flex; flex-wrap:wrap; gap:12px;">
                         <div>
-                            <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Kecamatan <span style="color:#9E2B25;">*</span></label>
+                            <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Kecamatan <span style="color:#9E2B25;">*</span></label>
                             <select name="kecamatan" id="admin-kecamatan" required class="usr-region is-dim" disabled
                                     style="width:190px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
                                 <option value="">{{ old('kecamatan') ?: 'Memuat...' }}</option>
@@ -150,14 +150,14 @@
                             <input type="hidden" name="kecamatan_id" id="admin-kecamatan_id" value="{{ old('kecamatan_id') }}">
                         </div>
                         <div>
-                            <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Kode Pos <span style="color:#9E2B25;">*</span></label>
+                            <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Kode Pos <span style="color:#9E2B25;">*</span></label>
                             <select name="kode_pos" id="admin-kode_pos" required class="usr-region is-dim" disabled
                                     style="width:130px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
                                 <option value="">{{ old('kode_pos') ?: 'Memuat...' }}</option>
                             </select>
                         </div>
                         <div style="flex:1; min-width:200px;">
-                            <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Alamat <span style="color:#9E2B25;">*</span></label>
+                            <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Alamat <span style="color:#9E2B25;">*</span></label>
                             <textarea name="alamat" rows="1" required placeholder="Jl. ..."
                                       style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; resize:none; min-height:38px; box-sizing:border-box;"></textarea>
                         </div>

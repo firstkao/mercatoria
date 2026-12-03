@@ -172,7 +172,7 @@
                         @endif
                     @empty
                         <tr>
-                            <td colspan="6" style="padding:48px 20px; text-align:center; color:#757575;">Belum ada data spammer.</td>
+                            <td colspan="6" style="padding:48px 20px; text-align:center; color:#757575;"><i class="bi bi-slash-circle" style="font-size:40px; display:block; margin-bottom:8px; color:#ddd;"></i>Belum ada data spammer.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -219,7 +219,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" style="padding:48px 20px; text-align:center; color:#757575;">Tidak ada IP terban.</td>
+                            <td colspan="5" style="padding:48px 20px; text-align:center; color:#757575;"><i class="bi bi-globe" style="font-size:40px; display:block; margin-bottom:8px; color:#ddd;"></i>Tidak ada IP terban.</td>
                         </tr>
                     @endforelse
                 </tbody>

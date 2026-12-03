@@ -27,7 +27,7 @@
             {{-- Kartu banner --}}
             <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                 <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
-                    <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Banner Besar</h2>
+                    <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Banner Besar</h2>
                     <p style="margin:4px 0 0; font-size:12px; color:#757575;">Satu foto lebar penuh di bagian atas halaman.</p>
                 </div>
                 <div style="padding:20px;">
@@ -39,7 +39,7 @@
             <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                 <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #F9FAFB; flex-wrap:wrap; gap:12px;">
                     <div>
-                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Baris Foto</h2>
+                        <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Baris Foto</h2>
                         <p style="margin:4px 0 0; font-size:12px; color:#757575;">Tiap baris pilih jumlah foto (1–5). Urutan baris = urutan tampil di halaman.</p>
                     </div>
                     <button type="button" id="pe-add-row"
@@ -49,7 +49,7 @@
                 </div>
                 <div style="padding:20px;">
                     <div>
-                        <label for="pe-title" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Judul kecil di atas banner (opsional)</label>
+                        <label for="pe-title" style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Judul kecil di atas banner (opsional)</label>
                         <input type="text" id="pe-title" value="{{ old('pe-title', $peTitle ?? '') }}" maxlength="120" placeholder="cth: PREORDER AKTIF"
                                style="width:100%; max-width:420px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
                     </div>
@@ -60,16 +60,16 @@
             {{-- Meta & status --}}
             <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                 <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
-                    <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Publikasi</h2>
+                    <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Publikasi</h2>
                 </div>
                 <div style="padding:20px; display:flex; gap:20px; flex-wrap:wrap; align-items:flex-end;">
                     <div style="flex:1; min-width:260px;">
-                        <label for="field-meta" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Meta Deskripsi (SEO)</label>
+                        <label for="field-meta" style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Meta Deskripsi (SEO)</label>
                         <textarea name="meta_description" id="field-meta" rows="2" maxlength="300"
                                   style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">{{ old('meta_description', $preorderPage->meta_description ?? '') }}</textarea>
                     </div>
                     <div>
-                        <label for="field-status" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Status</label>
+                        <label for="field-status" style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Status</label>
                         <select name="status" id="field-status" style="border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px;">
                             <option value="draft" @selected(old('status', $preorderPage->status ?? 'draft') === 'draft')Draf</option>
                             <option value="publish" @selected(old('status', $preorderPage->status ?? 'publish') === 'publish')Terbit</option>

@@ -22,7 +22,7 @@
             ['label' => 'Bisa Diklaim (Publik)', 'value' => number_format($vouchers->where('is_public', true)->count()), 'sub' => 'Template yang bisa diambil sendiri oleh pelanggan', 'icon' => 'bi-gift', 'bg' => '#FEF3C7', 'color' => '#92400E'],
         ];
     @endphp
-    <div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         @foreach ($statCards as $card)
             <div class="flex flex-col rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
                 <div class="flex items-center justify-between">

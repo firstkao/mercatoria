@@ -17,7 +17,7 @@
         'bea_cukai' => ['bg' => '#E8F5FA', 'fg' => '#0C6FA6'],
         'sampai_wh_indonesia' => ['bg' => '#E8F5FA', 'fg' => '#0C6FA6'],
         'menunggu_pelunasan_pengambilan' => ['bg' => '#E8F5FA', 'fg' => '#0C6FA6'],
-        'selesai' => ['bg' => '#CDE8D4', 'fg' => '#167A3D'],
+        'selesai' => ['bg' => '#E8F5E9', 'fg' => '#167A3D'],
         'pembayaran_gagal' => ['bg' => '#FFF5F5', 'fg' => '#9E2B25'],
         'hangus' => ['bg' => '#FFF5F5', 'fg' => '#9E2B25'],
         'hangus_permanen' => ['bg' => '#FFF5F5', 'fg' => '#9E2B25'],
@@ -47,7 +47,7 @@
     $statusList = ['menunggu_pembayaran', 'ditahan', 'pembayaran_diterima', 'sedang_diproses', 'sampai_wh_china', 'dikirim_ke_indonesia', 'bea_cukai', 'sampai_wh_indonesia', 'menunggu_pelunasan_pengambilan', 'sedang_dikemas', 'sedang_dikirim', 'selesai', 'pembayaran_gagal', 'dana_dikembalikan', 'hangus', 'hangus_permanen', 'menunggu_denda'];
 @endphp
 
-<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
+<div class="p-4 sm:p-6 lg:p-8">
 
     {{-- HEADER --}}
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; gap:12px; flex-wrap:wrap;">
@@ -61,11 +61,12 @@
                     <span class="ord-mono" style="font-size:11px; color:#757575;">{{ $order->invoice_number }}</span>
                 @endif
             </div>
-            <p style="margin:4px 0 0; font-size:14px; color:#757575;">Detail pesanan, pembayaran &amp; status</p>
+            <p style="margin:4px 0 0; font-size:13px; color:#757575;">Detail pesanan, pembayaran &amp; status.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <a href="{{ route('orders.invoice', $order->no_order) }}" target="_blank" class="ord-btn ord-btn-secondary">Invoice PDF</a>
             <a href="{{ route('office.orders.packing-list', $order) }}" class="ord-btn ord-btn-secondary">Packing List</a>
+            <a href="{{ route('office.orders.shipping-label', $order) }}" class="ord-btn ord-btn-secondary">Label Pengiriman</a>
         </div>
     </div>
 
@@ -415,7 +416,7 @@
             {{-- 2. BUKTI PEMBAYARAN --}}
             <x-admin.card title="Bukti Pembayaran">
                 @if ($proofPayment)
-                    <a href="{{ $proofUrl }}" target="_blank" style="display:block; border:1px solid #ddd; border-radius:8px; overflow:hidden; background:#F9FAFB;">
+                    <a href="{{ $proofUrl }}" target="_blank" style="display:block; border:1px solid #ddd; border-radius:12px; overflow:hidden; background:#F9FAFB;">
                         <img src="{{ $proofUrl }}" alt="Bukti pembayaran {{ $order->no_order }}"
                              style="display:block; width:100%; max-height:220px; object-fit:contain;">
                     </a>

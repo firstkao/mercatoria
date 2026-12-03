@@ -55,7 +55,7 @@
     {{-- Form Tambah --}}
     <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
-            <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Tambah Kategori</h2>
+            <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Tambah Kategori</h2>
         </div>
 
         <form method="POST" action="{{ route('office.merch-categories.store') }}" style="padding:20px;">
@@ -104,7 +104,7 @@
     {{-- Tabel --}}
     <div style="background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
-            <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Daftar Kategori</h2>
+            <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Daftar Kategori</h2>
             <p style="margin:2px 0 0; font-size:12.5px; color:#757575;">Sunting langsung di baris, lalu Simpan Perubahan.</p>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 20px; border-bottom:1px solid #F9FAFB; flex-wrap:wrap; gap:12px;">

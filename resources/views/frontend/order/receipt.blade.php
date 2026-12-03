@@ -6,7 +6,8 @@
     $accent = setting('doc_accent_color', '#202585');
     $brandName = setting('doc_brand_name', 'MERCATORIA');
     $emailCs = setting('doc_email_cs', 'info@mercatoria.id');
-    $tagline = setting('doc_invoice_tagline', 'Official Chinese IP & Game Merchandise Store');
+    // Fallback sama seperti preview Desain Dokumen: setting kosong tetap tampil default.
+    $tagline = (setting('doc_invoice_tagline', '') ?: 'Official Chinese IP & Game Merchandise Store');
     $footerText = setting('doc_footer_text', 'Terima kasih telah berbelanja di Mercatoria. Simpan dokumen ini sebagai bukti pembayaran resmi untuk klaim pesanan maupun layanan pelanggan.');
     $logoPath = setting('doc_logo_path', '');
     $logoUrl = ($logoPath && str_starts_with($logoPath, 'documents/')) ? asset('private/'.$logoPath) : '';
@@ -18,11 +19,15 @@
 
     $paidVerified = (float) $order->payments()->where('status', 'verified')->sum('amount');
     $orderTotal = (float) $order->total;
+    // Stempel status bayar: order tanpa pembayaran terverifikasi tetap mendapat
+    // stempel (BELUM DIBAYAR) + kartu Tagihan — selaras invoice PDF.
     $stampText = null;
     if ($paidVerified >= $orderTotal && $orderTotal > 0) {
         $stampText = 'PAID / LUNAS';
     } elseif ($paidVerified > 0) {
         $stampText = 'DP DIBAYAR';
+    } else {
+        $stampText = 'BELUM DIBAYAR';
     }
     $netPaid = max(0, $paidVerified - $refundTotal);
 
@@ -67,6 +72,7 @@
         h1 { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -0.5px; text-transform: uppercase; color: {{ $accent }}; margin: 0; }
         .stamp { display: inline-block; border: 2px solid #059669; color: #059669; background-color: #ECFDF5; padding: 4px 14px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; transform: rotate(-5deg); border-radius: 8px; }
         .stamp-dp { border-color: {{ $accent }}; color: {{ $accent }}; background-color: #EEF1FB; }
+        .stamp-unpaid { border-color: #F59E0B; color: #B45309; background-color: #FFFBEB; }
         .item-badge { display: inline-block; background-color: #EEF2FF; color: {{ $accent }}; border: 1px solid #E0E7FF; padding: 1px 6px; font-size: 10px; font-weight: 600; border-radius: 4px; }
         .refunded-badge { display: inline-block; background-color: #FFF1F2; color: #E11D48; border: 1px solid #FECDD3; padding: 1px 6px; font-size: 10px; font-weight: 700; border-radius: 4px; letter-spacing: 0.8px; text-transform: uppercase; }
         table.items { width: 100%; border-collapse: collapse; }
@@ -114,7 +120,7 @@
                 </td>
                 <td style="width:45%; text-align:right; vertical-align:top;">
                     @if ($stampText)
-                        <div style="margin-bottom:8px;"><span class="stamp {{ $stampText === 'DP DIBAYAR' ? 'stamp-dp' : '' }}">{{ $stampText }}</span></div>
+                        <div style="margin-bottom:8px;"><span class="stamp {{ $stampText === 'PAID / LUNAS' ? '' : ($stampText === 'BELUM DIBAYAR' ? 'stamp-unpaid' : 'stamp-dp') }}">{{ $stampText }}</span></div>
                     @endif
                     <h1>Receipt</h1>
                     <div style="margin-top:12px; font-size:12px;">
@@ -261,8 +267,14 @@
                     <div class="grandcard">
                         <table style="width:100%; border-collapse:collapse;">
                             <tr>
-                                <td style="width:62%;"><div style="font-family:'Plus Jakarta Sans','Inter',sans-serif; font-size:13px; font-weight:700; color:{{ $accent }};">Pembayaran Bersih</div><div style="font-size:10px; font-weight:600; color:#059669;">Net Paid</div></td>
-                                <td class="grand-amount mono" style="text-align:right; white-space:nowrap;">{{ format_rp($refundTotal > 0 ? $netPaid : $paidVerified) }}</td>
+                                <td style="width:62%;">
+                                    @if ($paidVerified <= 0)
+                                        <div style="font-family:'Plus Jakarta Sans','Inter',sans-serif; font-size:13px; font-weight:700; color:{{ $accent }};">Tagihan</div><div style="font-size:10px; font-weight:600; color:#B45309;">Amount Due</div>
+                                    @else
+                                        <div style="font-family:'Plus Jakarta Sans','Inter',sans-serif; font-size:13px; font-weight:700; color:{{ $accent }};">Pembayaran Bersih</div><div style="font-size:10px; font-weight:600; color:#059669;">Net Paid</div>
+                                    @endif
+                                </td>
+                                <td class="grand-amount mono" style="text-align:right; white-space:nowrap;">{{ format_rp($paidVerified <= 0 ? (float) $order->tagihan_web : ($refundTotal > 0 ? $netPaid : $paidVerified)) }}</td>
                             </tr>
                         </table>
                     </div>

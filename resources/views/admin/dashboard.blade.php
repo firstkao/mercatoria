@@ -7,7 +7,7 @@
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
         {{-- ─── BARIS 1: 4 CARD STATISTIK (4x1) ─── --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <!-- Total Pesanan -->
             <div class="flex flex-col rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
                 <div class="flex items-center justify-between">
@@ -73,7 +73,7 @@
         </div>
 
         {{-- ─── BARIS 2: LAYOUT BARU ─── --}}
-        <div class="mt-8 space-y-6">
+        <div class="mt-6 space-y-6">
 
             {{-- Line Chart Pendapatan 30 Hari (Full Width) --}}
             <div class="rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm flex flex-col">

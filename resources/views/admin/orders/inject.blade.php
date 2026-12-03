@@ -3,7 +3,7 @@
 @section('title', 'Input Order')
 
 @section('content')
-<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
+<div class="p-4 sm:p-6 lg:p-8">
 
     {{-- Header --}}
     <div style="margin-bottom:24px;">

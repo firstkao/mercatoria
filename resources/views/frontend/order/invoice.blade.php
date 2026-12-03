@@ -7,7 +7,8 @@
     $brandName = setting('doc_brand_name', 'MERCATORIA');
     $emailCs = setting('doc_email_cs', 'info@mercatoria.id');
     $whatsapp = setting('doc_whatsapp', '');
-    $tagline = setting('doc_invoice_tagline', 'Official Chinese IP & Game Merchandise Store');
+    // Fallback sama seperti preview Desain Dokumen: setting kosong tetap tampil default.
+    $tagline = (setting('doc_invoice_tagline', '') ?: 'Official Chinese IP & Game Merchandise Store');
     $footerText = setting('doc_footer_text', 'Terima kasih telah berbelanja di Mercatoria. Simpan dokumen ini sebagai bukti pembayaran resmi untuk klaim pesanan maupun layanan pelanggan.');
     $watermarkText = setting('doc_watermark_text', 'MERCATORIA');
     $logoPath = setting('doc_logo_path', '');
@@ -49,11 +50,15 @@
     // ── Stempel status bayar ──
     $paidVerified = (float) $order->payments()->where('status', 'verified')->sum('amount');
     $orderTotal = (float) $order->total;
+    // Stempel status bayar: order yang belum ada pembayaran terverifikasi
+    // tetap mendapat stempel (BELUM DIBAYAR) + kartu Tagihan, bukan "Net Paid 0".
     $stampText = null;
     if ($paidVerified >= $orderTotal && $orderTotal > 0) {
         $stampText = 'PAID / LUNAS';
     } elseif ($paidVerified > 0) {
         $stampText = 'DP DIBAYAR';
+    } else {
+        $stampText = 'BELUM DIBAYAR';
     }
     $netPaid = max(0, $paidVerified - $refundTotal);
     $totalItemsQty = $order->items->sum(fn ($i) => (int) ($i->snapshot->qty ?? 0));
@@ -94,6 +99,7 @@
             letter-spacing: 2px; transform: rotate(-5deg); border-radius: 8px;
         }
         .stamp-dp { border-color: {{ $accent }}; color: {{ $accent }}; background-color: #EEF1FB; }
+        .stamp-unpaid { border-color: #F59E0B; color: #B45309; background-color: #FFFBEB; }
         .refund-badge {
             display: inline-block; background-color: #FFFBEB; color: #B45309; border: 1px solid #FDE68A;
             padding: 2px 8px; font-size: 10px; font-weight: 600; border-radius: 6px;
@@ -162,7 +168,7 @@
                 </td>
                 <td style="width:45%; text-align:right; vertical-align:top;">
                     @if ($stampText)
-                        <div style="margin-bottom:8px;"><span class="stamp {{ $stampText !== 'PAID / LUNAS' ? 'stamp-dp' : '' }}">{{ $stampText }}</span></div>
+                        <div style="margin-bottom:8px;"><span class="stamp {{ $stampText === 'PAID / LUNAS' ? '' : ($stampText === 'BELUM DIBAYAR' ? 'stamp-unpaid' : 'stamp-dp') }}">{{ $stampText }}</span></div>
                     @endif
                     @if ($refunds->isNotEmpty())
                         <div style="margin-bottom:8px;"><span class="refund-badge"><span style="display:inline-block; width:6px; height:6px; border-radius:3px; background-color:#F59E0B;"></span> Partial Refund Applied</span></div>
@@ -348,13 +354,18 @@
                         <table style="width:100%; border-collapse:collapse;">
                             <tr>
                                 <td style="width:62%;">
-                                    <div class="grand-label display" style="white-space:nowrap;">Pembayaran Bersih</div>
-                                    <div class="grand-sub">Net Paid via {{ strtoupper($order->payment_method) }}</div>
-                                    @if ($paidVerified > 0 && $paidVerified < $orderTotal)
-                                        <div style="font-size:10px; color:#92400E; font-weight:600; margin-top:2px;">Sisa pelunasan {{ format_rp($orderTotal - $paidVerified) }}</div>
+                                    @if ($paidVerified <= 0)
+                                        <div class="grand-label display" style="white-space:nowrap;">Tagihan</div>
+                                        <div class="grand-sub" style="color:#B45309;">Amount Due via {{ strtoupper($order->payment_method) }}</div>
+                                    @else
+                                        <div class="grand-label display" style="white-space:nowrap;">Pembayaran Bersih</div>
+                                        <div class="grand-sub">Net Paid via {{ strtoupper($order->payment_method) }}</div>
+                                        @if ($paidVerified > 0 && $paidVerified < $orderTotal)
+                                            <div style="font-size:10px; color:#92400E; font-weight:600; margin-top:2px;">Sisa pelunasan {{ format_rp($orderTotal - $paidVerified) }}</div>
+                                        @endif
                                     @endif
                                 </td>
-                                <td class="grand-amount mono" style="text-align:right; white-space:nowrap;">{{ format_rp($refundTotal > 0 ? $netPaid : $paidVerified) }}</td>
+                                <td class="grand-amount mono" style="text-align:right; white-space:nowrap;">{{ format_rp($paidVerified <= 0 ? (float) $order->tagihan_web : ($refundTotal > 0 ? $netPaid : $paidVerified)) }}</td>
                             </tr>
                         </table>
                     </div>

@@ -39,7 +39,7 @@
     $allCount = $statusCounts->sum();
 @endphp
 
-<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
+<div class="p-4 sm:p-6 lg:p-8">
 
     <style>
         .or-page { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border:1px solid #ddd;
@@ -194,7 +194,7 @@
                             <td style="padding:16px 20px; color:#555;">{{ $order->created_at->translatedFormat('d M Y, H:i') }}</td>
                             <td style="padding:16px 20px; text-align:right;">
                                 <a href="{{ route('office.orders.show', $order->no_order) }}"
-                                   style="display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; color:#757575; text-decoration:none;"
+                                   style="display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:9999px; color:#757575; text-decoration:none;"
                                    onmouseover="this.style.background='#E8F5FA'; this.style.color='#26222f';"
                                    onmouseout="this.style.background='transparent'; this.style.color='#757575';">
                                     <i class="bi bi-eye" style="font-size:16px;"></i>

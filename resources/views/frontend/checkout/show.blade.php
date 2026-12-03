@@ -497,7 +497,7 @@
                 function showVoucherMsg(ok, text) {
                     if (!voucherMsg) return;
                     voucherMsg.style.display = '';
-                    voucherMsg.style.color = ok ? '#16A34A' : '#DC2626';
+                    voucherMsg.style.color = ok ? '#16A34A' : '#9E2B25';
                     voucherMsg.textContent = text;
                 }
                 if (voucherApplyBtn) {

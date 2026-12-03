@@ -13,7 +13,6 @@
         .cm a { text-decoration: none; }
 
         .cm-wrap { max-width: 720px; margin: 0 auto; }
-        .cm-eyebrow { margin: 0; font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: #555; }
         .cm-title { margin: 8px 0 0; font-size: 28px; line-height: 34px; font-weight: 700; color: #26222f; }
         .cm-hr { height: 0; margin: 24px 0 0; border: 0; border-top: 1px solid #ddd; }
         .cm-prose { margin-top: 24px; font-size: 15px; line-height: 26px; color: #555; }
@@ -42,7 +41,6 @@
     </style>
 
     <article class="cm cm-wrap">
-        <p class="cm-eyebrow">Halaman</p>
         <h1 class="cm-title">{{ $page->title }}</h1>
         <div class="cm-hr"></div>
         <div class="cm-prose">{!! faq_to_details($page->content) !!}</div>

@@ -5,6 +5,7 @@
 @section('content')
     {{-- Satu kosakata area akun (ac-*): box, judul, section, tabel, tombol — selaras dashboard. --}}
     @include('frontend.partials._account-style')
+    @include('frontend.partials._ac-flash')
 
     <div class="ac-box">
 
@@ -161,7 +162,7 @@
                             · <strong>Tenggat sudah lewat</strong>
                         @endif
                     </p>
-                    <p style="margin:0;font-size:13px;line-height:20px;color:#8a1c1c">
+                    <p style="margin:0;font-size:13px;line-height:20px;color:#9E2B25">
                         Kalau tenggat lewat, pesanan menjadi Hangus: koin dan voucher yang sudah dipakai hangus
                         dan dananya tidak dikembalikan.
                     </p>

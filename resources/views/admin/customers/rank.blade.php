@@ -104,7 +104,7 @@
     {{-- Tabel --}}
     <div style="background:#fff; border:1px solid #ddd; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="padding:12px 16px; border-bottom:1px solid #F9FAFB;">
-            <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Daftar Pelanggan</h2>
+            <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Daftar Pelanggan</h2>
             <p style="margin:4px 0 0; font-size:12px; color:#757575;">Ringkasan belanja tiap pelanggan — urutan mengikuti filter di atas.</p>
         </div>
         <div style="overflow-x:auto;">
@@ -117,7 +117,7 @@
                         <th style="padding:12px 20px; text-align:right; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Total Pesanan</th>
                         <th style="padding:12px 20px; text-align:right; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Total Belanja</th>
                         <th style="padding:12px 20px; text-align:right; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Rata-rata Belanja</th>
-                        <th style="padding:12px 20px; text-align:center; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:100px;"></th>
+                        <th style="padding:12px 20px; text-align:center; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em; width:100px;"></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -146,6 +146,7 @@
                     @empty
                         <tr>
                             <td colspan="7" style="padding:48px 20px; text-align:center; color:#757575;">
+                                <i class="bi bi-people" style="font-size:40px; display:block; margin-bottom:8px; color:#ddd;"></i>
                                 Belum ada pelanggan.
                             </td>
                         </tr>

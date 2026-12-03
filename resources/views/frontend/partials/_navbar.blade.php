@@ -41,7 +41,7 @@
                 Game
                 <span class="text-[10px] transition-transform group-open:rotate-180">&#9662;</span>
             </summary>
-            <div class="absolute left-0 top-full z-20 mt-2 max-h-80 w-56 overflow-y-auto rounded-lg border border-[#EAEAEA] bg-white py-2 shadow-sm">
+            <div class="absolute left-0 top-full z-20 mt-2 max-h-80 w-56 overflow-y-auto rounded-lg border border-rule bg-white py-2 shadow-sm">
                 @forelse (($navGames ?? collect()) as $g)
                     <a href="{{ route('catalog.game', $g->slug) }}" class="block px-3.5 py-1.5 text-[12px] transition-colors hover:bg-[#f7f7f7] hover:text-[#0C6FA6] {{ $activeGameSlug === $g->slug ? 'font-semibold text-[#0C6FA6]' : 'text-[#26222f]' }}" @if ($activeGameSlug === $g->slug) aria-current="page" @endif>{{ $g->name }}</a>
                 @empty
@@ -56,7 +56,7 @@
                 Developer
                 <span class="text-[10px] transition-transform group-open:rotate-180">&#9662;</span>
             </summary>
-            <div class="absolute left-0 top-full z-20 mt-2 max-h-80 w-56 overflow-y-auto rounded-lg border border-[#EAEAEA] bg-white py-2 shadow-sm">
+            <div class="absolute left-0 top-full z-20 mt-2 max-h-80 w-56 overflow-y-auto rounded-lg border border-rule bg-white py-2 shadow-sm">
                 @forelse (($navDevelopers ?? collect()) as $dev)
                     <a href="{{ route('catalog.developer', $dev->slug) }}" class="block px-3.5 py-1.5 text-[12px] transition-colors hover:bg-[#f7f7f7] hover:text-[#0C6FA6] {{ $activeDeveloperSlug === $dev->slug ? 'font-semibold text-[#0C6FA6]' : 'text-[#26222f]' }}" @if ($activeDeveloperSlug === $dev->slug) aria-current="page" @endif>{{ $dev->name }}</a>
                 @empty
@@ -106,11 +106,11 @@
         <summary class="flex h-10 w-10 cursor-pointer list-none items-center justify-center text-[#26222f]" aria-label="Menu">
             <x-icons.list width="22" height="22" />
         </summary>
-        <div class="absolute left-0 top-full z-20 mt-2 w-64 rounded-lg border border-[#EAEAEA] bg-white py-2 shadow-sm">
+        <div class="absolute left-0 top-full z-20 mt-2 w-64 rounded-lg border border-rule bg-white py-2 shadow-sm">
             <a href="{{ route('home') }}" class="block px-4 py-2.5 text-[13px] font-medium {{ request()->routeIs('home') ? 'text-[#0C6FA6]' : 'text-[#26222f]' }}">Beranda</a>
             <a href="{{ route('home') }}#merch-baru" class="block px-4 py-2.5 text-[13px] text-[#26222f]">Pre-order Baru</a>
 
-            <details class="group mt-1 border-t border-[#EAEAEA] pt-1">
+            <details class="group mt-1 border-t border-rule pt-1">
                 <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-[13px] font-medium {{ $activeGameSlug ? 'text-[#0C6FA6]' : 'text-[#26222f]' }}">
                     Game
                     <span class="text-[10px] text-[#757575] transition-transform group-open:rotate-180">&#9662;</span>
@@ -124,7 +124,7 @@
                 </div>
             </details>
 
-            <details class="group mt-1 border-t border-[#EAEAEA] pt-1">
+            <details class="group mt-1 border-t border-rule pt-1">
                 <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-[13px] font-medium {{ $activeDeveloperSlug ? 'text-[#0C6FA6]' : 'text-[#26222f]' }}">
                     Developer
                     <span class="text-[10px] text-[#757575] transition-transform group-open:rotate-180">&#9662;</span>
@@ -139,7 +139,7 @@
             </details>
 
             @auth
-                <div class="mt-1 border-t border-[#EAEAEA] pt-1">
+                <div class="mt-1 border-t border-rule pt-1">
                     <a href="{{ route('dashboard') }}" class="block px-4 py-2.5 text-[13px] font-medium text-[#26222f]">Akun Saya</a>
                 </div>
             @endauth

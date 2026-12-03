@@ -62,25 +62,25 @@
                 {{-- Informasi Produk --}}
                 <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
-                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Informasi Produk</h2>
+                        <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Informasi Produk</h2>
                     </div>
                     <div style="padding:20px;">
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
                             <div>
-                                <label for="field-name" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nama Produk <span style="color:#9E2B25;">*</span></label>
+                                <label for="field-name" style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Nama Produk <span style="color:#9E2B25;">*</span></label>
                                 <input type="text" name="name" id="field-name" value="{{ old('name', $product->name === 'Draft tanpa judul' ? '' : $product->name) }}"
                                        style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                 @error('name')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label for="field-slug" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Slug <span style="color:#9E2B25;">*</span></label>
+                                <label for="field-slug" style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Slug <span style="color:#9E2B25;">*</span></label>
                                 <input type="text" name="slug" id="field-slug" value="{{ old('slug', $product->slug) }}"
                                        style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                 <input type="hidden" name="slug_auto" id="field-slug-auto" value="">
                                 @error('slug')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label for="field-game" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Game <span style="color:#9E2B25;">*</span></label>
+                                <label for="field-game" style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Game <span style="color:#9E2B25;">*</span></label>
                                 <select name="game_id" id="field-game" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                     {{-- Placeholder wajib: tanpa ini browser memilih item pertama seolah sudah terpilih. --}}
                                     <option value="" @selected(! old('game_id', $product->game_id))>— silahkan pilih —</option>
@@ -91,7 +91,7 @@
                                 @error('game_id')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label for="field-developer" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Developer <span style="color:#9E2B25;">*</span></label>
+                                <label for="field-developer" style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Developer <span style="color:#9E2B25;">*</span></label>
                                 <select name="developer_id" id="field-developer" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                     <option value="" @selected(! old('developer_id', $product->developer_id))>— silahkan pilih —</option>
                                     @foreach ($developerList as $dev)
@@ -101,7 +101,7 @@
                                 @error('developer_id')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label for="field-store" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Toko <span style="color:#9E2B25;">*</span></label>
+                                <label for="field-store" style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Toko <span style="color:#9E2B25;">*</span></label>
                                 <select name="store_id" id="field-store" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                     <option value="" @selected(! old('store_id', $product->store_id))>— silahkan pilih —</option>
                                     @foreach ($stores as $store)
@@ -111,7 +111,7 @@
                                 @error('store_id')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label for="field-merch-category" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Kategori</label>
+                                <label for="field-merch-category" style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Kategori</label>
                                 <select name="merch_category_id" id="field-merch-category" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                     <option value="">— Otomatis —</option>
                                     @foreach ($categories as $category)
@@ -120,7 +120,7 @@
                                 </select>
                             </div>
                             <div style="grid-column:1 / -1;">
-                                <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Tag</label>
+                                <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Tag</label>
                                 <div style="max-height:160px; overflow-y:auto; border:1px solid #F9FAFB; border-radius:8px; padding:6px 12px;">
                                     @forelse ($tags as $tag)
                                         <label style="display:flex; align-items:center; gap:8px; margin:6px 0; font-size:13px; cursor:pointer;">
@@ -140,7 +140,7 @@
                 {{-- Data Produk --}}
                 <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Data Produk</h2>
+                        <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Data Produk</h2>
                         <div>
                             <label for="input-type" style="display:block; font-size:12px; font-weight:600; color:#757575; margin-bottom:4px;">Tipe Produk <span style="color:#9E2B25;">*</span></label>
                             <select name="type" id="input-type" style="border:1px solid #ddd; border-radius:8px; padding:6px 12px; font-size:14px;">
@@ -172,25 +172,25 @@
                         <div class="pf-panel" data-prod-panel="general">
                             <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px;">
                                 <div>
-                                    <label for="field-sku" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">SKU <span style="color:#9E2B25;">*</span></label>
+                                    <label for="field-sku" style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">SKU <span style="color:#9E2B25;">*</span></label>
                                     <input type="text" name="sku" id="field-sku" value="{{ old('sku', $product->sku) }}" required
                                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                     @error('sku')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                                 </div>
                                 <div>
-                                    <label for="field-price-rmb" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Harga RMB <span style="color:#9E2B25;">*</span></label>
+                                    <label for="field-price-rmb" style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Harga RMB <span style="color:#9E2B25;">*</span></label>
                                     <input type="number" step="0.01" min="0" name="price_rmb" id="field-price-rmb" value="{{ old('price_rmb', $product->price_rmb !== null ? format_rmb($product->price_rmb) : '') }}" data-simple-only required
                                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                     @error('price_rmb')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                                 </div>
                                 <div>
-                                    <label for="field-weight-gram" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Berat (gram) <span style="color:#9E2B25;">*</span></label>
+                                    <label for="field-weight-gram" style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Berat (gram) <span style="color:#9E2B25;">*</span></label>
                                     <input type="number" min="1" name="weight_gram" id="field-weight-gram" value="{{ old('weight_gram', $product->weight_gram) }}" data-simple-only required
                                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                     @error('weight_gram')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                                 </div>
                                 <div>
-                                    <label for="field-availability" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Ketersediaan <span style="color:#9E2B25;">*</span></label>
+                                    <label for="field-availability" style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Ketersediaan <span style="color:#9E2B25;">*</span></label>
                                     <select name="availability" id="field-availability" data-simple-only
                                             style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                         <option value="tersedia" @selected(old('availability', $product->availability ?: 'tersedia') === 'tersedia')>Tersedia</option>
@@ -205,7 +205,7 @@
                             {{-- Diskon: nominal (single) + periode (berlaku juga untuk semua varian) --}}
                             <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; padding-top:16px; border-top:1px solid #F9FAFB;">
                                 <div>
-                                    <label for="field-discount-amount" style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Diskon (RMB)</label>
+                                    <label for="field-discount-amount" style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Diskon (RMB)</label>
                                     <input type="number" step="0.01" min="0" name="discount_amount" id="field-discount-amount" data-simple-only
                                            value="{{ old('discount_amount', $product->discount_amount !== null ? format_rmb($product->discount_amount) : '') }}"
                                            placeholder="Nominal Diskon (RMB)"
@@ -213,7 +213,7 @@
                                     @error('discount_amount')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                                 </div>
                                 <div>
-                                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Periode Diskon</label>
+                                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Periode Diskon</label>
                                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
                                         <div>
                                             <label for="field-discount-start" style="display:block; font-size:11px; color:#757575; margin-bottom:4px;">Mulai</label>
@@ -272,7 +272,7 @@
                 {{-- Deskripsi --}}
                 <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
-                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Deskripsi Produk (Gambar Panjang)</h2>
+                        <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Deskripsi Produk (Gambar Panjang)</h2>
                     </div>
                     <div style="padding:20px;">
                         <div data-up data-has-image="{{ $product->description_image_path ? '1' : '0' }}" data-label-new="Pilih Gambar" data-label-change="Ganti Gambar" style="max-width:520px;">
@@ -331,7 +331,7 @@
                 {{-- 1. Terbitkan --}}
                 <div style="background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
-                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Terbitkan</h2>
+                        <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Terbitkan</h2>
                     </div>
                     <div style="padding:16px 20px;">
                         <label for="input-status" style="display:block; font-size:12px; font-weight:600; color:#757575; margin-bottom:6px;">Status</label>
@@ -356,7 +356,7 @@
                                 </button>
                                 @if ($product->exists && \Illuminate\Support\Facades\Route::has('office.products.preview'))
                                     <a href="{{ route('office.products.preview', $product) }}" target="_blank"
-                                       style="flex:1; text-align:center; border:1px solid #ddd; background:#fff; color:#555; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; text-decoration:none;">
+                                       style="flex:1; text-align:center; border:1px solid #ddd; background:#fff; color:#555; padding:8px 12px; border-radius:9999px; font-size:13px; font-weight:500; text-decoration:none;">
                                         Preview
                                     </a>
                                 @endif
@@ -383,7 +383,7 @@
                 {{-- 2. Foto Utama --}}
                 <div style="background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
-                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Foto Utama <span style="color:#9E2B25;">*</span></h2>
+                        <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Foto Utama <span style="color:#9E2B25;">*</span></h2>
                     </div>
                     <div style="padding:16px 20px;">
                         <div data-up data-has-image="{{ $product->image_path ? '1' : '0' }}" data-label-new="Pilih Foto" data-label-change="Ganti Foto">

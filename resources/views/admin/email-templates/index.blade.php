@@ -69,7 +69,7 @@
             <div style="background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                 <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
                     <div>
-                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">
+                        <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">
                             {{ $items[$selected]['label'] }}
                         </h2>
                         <p style="margin:2px 0 0; font-size:13px; color:#757575;">{{ $items[$selected]['description'] }}</p>
@@ -169,7 +169,7 @@
             <div style="background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05); margin-top:24px;">
                 <div style="padding:12px 20px; border-bottom:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                     <div>
-                        <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Pratinjau</h2>
+                        <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Pratinjau</h2>
                         <p style="margin:2px 0 0; font-size:12.5px; color:#757575;">Seperti yang diterima pelanggan — diperbarui otomatis saat kamu mengetik.</p>
                     </div>
                     <button type="button" id="et-preview-refresh"

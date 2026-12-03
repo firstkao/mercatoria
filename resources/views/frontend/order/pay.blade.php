@@ -5,6 +5,7 @@
 @section('content')
     {{-- Satu kosakata area akun (ac-*): box narrow, judul, section, tombol — selaras dashboard. --}}
     @include('frontend.partials._account-style')
+    @include('frontend.partials._ac-flash')
 
     <div class="ac-box is-narrow">
 

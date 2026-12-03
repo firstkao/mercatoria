@@ -58,7 +58,7 @@
     };
 @endphp
 
-<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
+<div class="p-4 sm:p-6 lg:p-8">
 <style>
     /* Pengaturan: nav vertikal (desktop) ala daftar tipe email; chip scroll di HP. */
     .st-grid { display:grid; grid-template-columns:240px minmax(0,1fr); gap:24px; align-items:start; }
@@ -169,7 +169,7 @@
                     });
                 @endphp
                 <div class="settings-panel" data-settings-panel="{{ $name }}" style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); {{ !$loop->first ? 'display:none;' : '' }}">
-                    <h2 style="margin:0 0 4px; font-size:16px; font-weight:600; color:#26222f;">{{ $name }}</h2>
+                    <h2 style="margin:0 0 4px; font-size:16px; font-weight:700; color:#26222f;">{{ $name }}</h2>
                     <p style="margin:0 0 20px; font-size:13px; color:#757575;">{{ $tabDesc[$name] ?? 'Pengaturan kategori ini.' }}</p>
 
                     @foreach ($grouped as $subTitle => $subItems)
@@ -216,11 +216,11 @@
 
         {{-- TAB: Harga --}}
         <div class="settings-panel" data-settings-panel="Harga" style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
-            <h2 style="margin:0 0 20px; font-size:16px; font-weight:600; color:#26222f;">Harga & Pengiriman</h2>
+            <h2 style="margin:0 0 20px; font-size:16px; font-weight:700; color:#26222f;">Harga & Pengiriman</h2>
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px;">
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;" for="setting-rate_rmb_idr">Rate RMB → IDR *</label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;" for="setting-rate_rmb_idr">Rate RMB → IDR *</label>
                     <input type="text" name="settings[rate_rmb_idr]" id="setting-rate_rmb_idr" value="{{ $sv('rate_rmb_idr') }}"
                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                     <p style="margin:4px 0 0; font-size:12px; color:#757575;">Min 1.000, maks 10.000.</p>
@@ -230,7 +230,7 @@
                     @error('settings.rate_rmb_idr')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;" for="setting-profit_percent">Profit (%) *</label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;" for="setting-profit_percent">Profit (%) *</label>
                     <input type="text" name="settings[profit_percent]" id="setting-profit_percent" value="{{ $sv('profit_percent') }}"
                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                     @error('settings.profit_percent')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
@@ -241,7 +241,7 @@
                 <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#26222f;">Pengiriman</h3>
                 <div style="display:flex; flex-direction:column; gap:16px;">
                     <div>
-                        <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Ongkir CN → Batam (per kg) *</label>
+                        <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Ongkir CN → Batam (per kg) *</label>
                         <div style="display:flex; align-items:center; gap:8px;">
                             <input type="text" name="settings[ongkir_cn_btm_per_kg]" value="{{ $sv('ongkir_cn_btm_per_kg') }}"
                                    style="flex:1; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px;">
@@ -249,7 +249,7 @@
                         </div>
                     </div>
                     <div>
-                        <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Ongkir Batam → Jakarta (per kg) *</label>
+                        <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Ongkir Batam → Jakarta (per kg) *</label>
                         <div style="display:flex; align-items:center; gap:8px;">
                             <input type="text" name="settings[ongkir_btm_jkt_per_kg]" value="{{ $sv('ongkir_btm_jkt_per_kg') }}"
                                    style="flex:1; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px;">
@@ -257,7 +257,7 @@
                         </div>
                     </div>
                     <div>
-                        <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Faktor Ongkir Batam → Jakarta *</label>
+                        <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Faktor Ongkir Batam → Jakarta *</label>
                         <div style="display:flex; align-items:center; gap:8px;">
                             <input type="text" name="settings[ongkir_btm_jkt_factor]" value="{{ setting('ongkir_btm_jkt_factor', '0.5') }}"
                                    style="flex:1; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px;">
@@ -268,7 +268,7 @@
                         </div>
                     </div>
                     <div>
-                        <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Default Berat Produk (gram)</label>
+                        <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Default Berat Produk (gram)</label>
                         <input type="text" name="settings[default_weight_gram]" value="{{ $sv('default_weight_gram') }}"
                                style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                         <p style="margin:4px 0 0; font-size:12px; color:#757575;">Set 0 = admin wajib input berat per produk.</p>
@@ -279,37 +279,37 @@
             <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#26222f;">Fee Marketplace & Pembayaran</h3>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px; margin-bottom:24px;">
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Fee Toco FP</label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Fee Toco FP</label>
                     <input type="text" name="settings[fee_toco_fp]" value="{{ $sv('fee_toco_fp') }}"
                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Fee Toco DP</label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Fee Toco DP</label>
                     <input type="text" name="settings[fee_toco_dp]" value="{{ $sv('fee_toco_dp') }}"
                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Fee Shopee FP</label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Fee Shopee FP</label>
                     <input type="text" name="settings[fee_shopee_fp]" value="{{ $sv('fee_shopee_fp') }}"
                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Fee Shopee DP (%)</label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Fee Shopee DP (%)</label>
                     <input type="text" name="settings[fee_shopee_dp]" value="{{ $sv('fee_shopee_dp') }}"
                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Fee QRIS (%)</label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Fee QRIS (%)</label>
                     <input type="text" name="settings[fee_qris_percent]" value="{{ $sv('fee_qris_percent') }}"
                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Threshold QRIS</label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Threshold QRIS</label>
                     <input type="text" name="settings[qris_threshold]" value="{{ $sv('qris_threshold') }}"
                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">DP Minimum (%)</label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">DP Minimum (%)</label>
                     <input type="text" name="settings[dp_minimum_percent]" value="{{ $sv('dp_minimum_percent') }}"
                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
@@ -323,7 +323,7 @@
                 ] as [$key, $label, $default])
                     @php $val = $sv($key) !== '' ? $sv($key) : $default; @endphp
                     <div>
-                        <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;" for="setting-{{ $key }}">{{ $label }}</label>
+                        <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;" for="setting-{{ $key }}">{{ $label }}</label>
                         <input type="number" min="1" required name="settings[{{ $key }}]" id="setting-{{ $key }}" value="{{ $val }}"
                                style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                         @error('settings.'.$key)<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
@@ -338,7 +338,7 @@
 
         {{-- TAB: Email --}}
         <div class="settings-panel" data-settings-panel="Email" style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
-            <h2 style="margin:0 0 20px; font-size:16px; font-weight:600; color:#26222f;">Kontrol Pengiriman Email</h2>
+            <h2 style="margin:0 0 20px; font-size:16px; font-weight:700; color:#26222f;">Kontrol Pengiriman Email</h2>
 
             @php $emailPaused = $sv('pause_customer_emails') === '1'; @endphp
             <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:20px;">
@@ -363,7 +363,7 @@
                         <li>Email 2FA OTP Admin tetap berjalan.</li>
                     </ul>
                     <div style="margin-top:12px;">
-                        <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Catatan / Alasan (Opsional)</label>
+                        <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Catatan / Alasan (Opsional)</label>
                         <textarea name="settings[email_stop_reason]" rows="2" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">{{ $sv('email_stop_reason') }}</textarea>
                     </div>
                 </div>
@@ -430,7 +430,7 @@
 
         {{-- TAB: Security --}}
         <div class="settings-panel" data-settings-panel="Security" style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
-            <h2 style="margin:0 0 8px; font-size:16px; font-weight:600; color:#26222f;">Proteksi Foto & Watermark</h2>
+            <h2 style="margin:0 0 8px; font-size:16px; font-weight:700; color:#26222f;">Proteksi Foto & Watermark</h2>
             <p style="margin:0 0 20px; font-size:13px; color:#757575;">Bebas copy teks — hanya gambar yang dilindungi.</p>
 
             <div style="display:flex; flex-direction:column; gap:16px; margin-bottom:24px;">
@@ -452,12 +452,12 @@
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px;">
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Teks Watermark</label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Teks Watermark</label>
                     <input type="text" name="settings[watermark_text]" value="{{ $sv('watermark_text') ?: 'MERCATORIA · mercatoria.id' }}"
                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Pola Watermark</label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Pola Watermark</label>
                     <select name="settings[watermark_pattern]" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; background:#fff;">
                         <option value="diagonal_tiled" @selected($sv('watermark_pattern') === 'diagonal_tiled')>Diagonal Tiled</option>
                         <option value="center" @selected($sv('watermark_pattern') === 'center')>Center</option>
@@ -466,7 +466,7 @@
                     </select>
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Opacity Watermark (%)</label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Opacity Watermark (%)</label>
                     <input type="text" name="settings[image_watermark_opacity]" value="{{ $sv('image_watermark_opacity') ?: '25' }}"
                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
                 </div>
@@ -542,7 +542,7 @@
 {{-- Modals --}}
 <div id="modal-kill-switch" style="position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.5); padding:16px;">
     <div style="background:#fff; border-radius:16px; padding:24px; width:100%; max-width:480px; box-shadow:0 25px 50px rgba(0,0,0,0.15);">
-        <h3 style="margin:0 0 12px; font-size:18px; font-weight:600; color:#26222f;">Hentikan Pengiriman Email?</h3>
+        <h3 style="margin:0 0 12px; font-size:16px; font-weight:700; color:#26222f;">Hentikan Pengiriman Email?</h3>
         <p style="margin:0 0 20px; font-size:14px; color:#757575;">Yakin ingin menghentikan sementara pengiriman email ke seluruh pelanggan?</p>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
             <button type="button" id="modal-kill-cancel" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:500; cursor:pointer;">Batal</button>
@@ -553,7 +553,7 @@
 
 <div id="modal-test-email" style="position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.5); padding:16px;">
     <div style="background:#fff; border-radius:16px; padding:24px; width:100%; max-width:480px; box-shadow:0 25px 50px rgba(0,0,0,0.15);">
-        <h3 style="margin:0 0 12px; font-size:18px; font-weight:600; color:#26222f;">Kirim Email Test</h3>
+        <h3 style="margin:0 0 12px; font-size:16px; font-weight:700; color:#26222f;">Kirim Email Test</h3>
         <p style="margin:0 0 20px; font-size:14px; color:#757575;">Email test akan dikirim ke alamat admin yang terdaftar.</p>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
             <button type="button" id="modal-test-cancel" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:500; cursor:pointer;">Batal</button>

@@ -12,8 +12,8 @@
             <p style="margin:4px 0 0; font-size:13px; color:#757575;">Kelola daftar produk.</p>
         </div>
         <a href="{{ route('office.products.create') }}"
-           style="display:inline-flex; align-items:center; gap:8px; background:#26222f; color:#fff; padding:10px 20px; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none;">
-            + Tambah Produk
+           style="display:inline-flex; align-items:center; gap:8px; background:#26222f; color:#fff; border:1px solid #26222f; padding:10px 20px; border-radius:9999px; font-size:14px; font-weight:600; text-decoration:none;">
+            <i class="bi bi-plus-lg"></i> Tambah Produk
         </a>
     </div>
 
@@ -124,7 +124,7 @@
             </button>
             @if (request()->hasAny(['game_id', 'developer_id', 'type', 'availability', 'tag', 'sort', 'q']))
                 <a href="{{ route('office.products.index', request('status') ? ['status' => request('status')] : []) }}"
-                   style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:8px 16px; font-size:14px; text-decoration:none;">
+                   style="border:1px solid #ddd; background:#fff; color:#555; border-radius:9999px; padding:8px 16px; font-size:14px; font-weight:500; text-decoration:none;">
                     Reset
                 </a>
             @endif
@@ -254,7 +254,7 @@
                                 <td style="padding:12px 16px; color:#757575; font-size:12px; white-space:nowrap;">{{ $product->created_at?->translatedFormat('d M Y') ?? '-' }}</td>
                                 <td style="padding:12px 16px; text-align:right; white-space:nowrap;">
                                     <a href="{{ route('office.products.edit', $product) }}"
-                                       style="display:inline-flex; align-items:center; gap:6px; border:1px solid #ddd; padding:6px 12px; border-radius:8px; font-size:12px; color:#555; text-decoration:none;">
+                                       style="display:inline-flex; align-items:center; gap:6px; border:1px solid #ddd; padding:6px 12px; border-radius:9999px; font-size:12px; font-weight:500; color:#555; background:#fff; text-decoration:none;">
                                         <i class="bi bi-pencil"></i> Sunting
                                     </a>
                                     @if (\Illuminate\Support\Facades\Route::has('office.products.preview'))
@@ -280,7 +280,7 @@
                         @empty
                             <tr>
                                 <td colspan="12" style="padding:48px 16px; text-align:center; color:#757575;">
-                                    <i class="bi bi-box-seam" style="font-size:40px; display:block; margin-bottom:8px;"></i>
+                                    <i class="bi bi-box-seam" style="font-size:40px; display:block; margin-bottom:8px; color:#ddd;"></i>
                                     Tidak ada produk ditemukan
                                 </td>
                             </tr>

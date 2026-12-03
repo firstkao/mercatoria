@@ -5,6 +5,7 @@
 @section('content')
     {{-- Satu sistem akun ac-* tanpa tab akun; keranjang tetap fokus pada alur belanja. --}}
     @include('frontend.partials._account-style')
+    @include('frontend.partials._ac-flash')
 
     @php
         $calc = app(\App\Services\Order\ShippingCalculatorService::class);
@@ -119,7 +120,7 @@
                     <section class="ac-sec ac-cart-total">
                         <div class="ac-sec-h"><h2>Total keranjang belanja</h2></div>
                         <div class="ac-body">
-                            <div class="ac-cart-tr is-sub"><b>Subtotal</b><div id="cart-subtotal">{{ format_rp($subtotal) }}</div></div>
+                            <div class="ac-cart-tr is-sub" aria-live="polite"><b>Subtotal</b><div id="cart-subtotal">{{ format_rp($subtotal) }}</div></div>
                             <div class="ac-cart-tr is-ship">
                                 <b>Pengiriman</b>
                                 <div>

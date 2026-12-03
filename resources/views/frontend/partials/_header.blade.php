@@ -2,6 +2,6 @@
 <x-promo-bar />
 
 {{-- Header + Navbar (acuan UI utama — semua halaman) --}}
-<header class="border-b border-[#EAEAEA] bg-white">
+<header class="border-b border-rule bg-white">
     @include('frontend.partials._navbar')
 </header>

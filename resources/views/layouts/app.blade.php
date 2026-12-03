@@ -37,7 +37,7 @@
 
     @if (session('status'))
         <div class="mx-auto w-full max-w-[1300px] px-4 pt-4">
-            <div class="rounded-lg border border-rule bg-white px-4 py-3 text-sm text-ink">
+            <div class="flash-note">
                 {{ session('status') }}
             </div>
         </div>

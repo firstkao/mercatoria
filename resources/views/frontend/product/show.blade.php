@@ -207,7 +207,7 @@
                                 <span>Bacalah <a href="{{ url('/faq') }}" target="_blank">Syarat dan Ketentuan Pembelian</a> sebelum memesan.</span>
                             </div>
                         </form>
-                        <p id="pp-combo-msg" class="text-red-500 text-sm mt-2" style="display:none;">Kombinasi tidak tersedia</p>
+                        <p id="pp-combo-msg" class="text-sm mt-2" style="display:none;color:#9E2B25;">Kombinasi tidak tersedia</p>
                     @endunless
 
                     <hr class="pp-hr is-2">

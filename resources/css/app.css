@@ -39,57 +39,16 @@ input[type='date']:focus::-webkit-calendar-picker-indicator {
     opacity: 0.85;
 }
 
-/* Pagination — konsisten dengan design system */
-nav[role='navigation'] .inline-flex,
-nav[aria-label='Pagination'] .inline-flex,
-.pagination {
-    gap: 0.25rem;
-}
-
-nav[role='navigation'] a,
-nav[role='navigation'] span,
-nav[aria-label='Pagination'] a,
-nav[aria-label='Pagination'] span,
-.pagination a,
-.pagination span {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 2.25rem;
-    height: 2.25rem;
-    padding: 0 0.65rem;
-    border: 1px solid #d8d2c4;
-    border-radius: 0.5rem;
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-size: 12px;
-    color: #141b22;
-    text-decoration: none;
-    background: #fff;
-    transition: border-color 0.15s, color 0.15s;
-}
-
-nav[role='navigation'] a:hover,
-nav[aria-label='Pagination'] a:hover,
-.pagination a:hover {
-    border-color: #141b22;
-    color: #141b22;
-}
-
-nav[role='navigation'] span[aria-current='page'],
-nav[aria-label='Pagination'] span[aria-current='page'],
-.pagination .active span,
-.pagination span[aria-current='page'] {
-    background: #141b22;
-    border-color: #141b22;
-    color: #fff;
-    font-weight: 600;
-}
-
-nav[role='navigation'] span[aria-disabled='true'],
-nav[aria-label='Pagination'] span[aria-disabled='true'],
-.pagination .disabled span {
-    opacity: 0.4;
-    cursor: default;
+/* Banner status global (layouts/app) — satu bahasa dengan ac-note area akun.
+   Paginasi: frontend memakai .cgp-* (catalog-pager), admin men-styling sendiri
+   nav[role=navigation] di layouts/admin — tidak ada aturan paginasi global. */
+.flash-note {
+    padding: 14px 23px;
+    border-top: 3px solid #26222f;
+    background: #f7f6f7;
+    font-size: 15px;
+    line-height: 22px;
+    color: #26222f;
 }
 
 /* Sembunyikan spinner naik/turun pada semua input number */
@@ -181,7 +140,7 @@ input[type='number'] {
             text-transform: uppercase; color: #fff; background: #9E2B25;
             clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
         }
-        .pp-flag.is-presale { background: #0277BD; color: #fff; }
+        .pp-flag.is-presale { background: #0C6FA6; color: #fff; }
         .pp-flag.is-new { background: #0C6FA6; color: #fff; }
         .pp-flag.is-limited { background: #9E2B25; color: #fff; }
 
@@ -437,18 +396,12 @@ input[type='number'] {
             font-weight: 500; color: #26222f;
         }
         .pp-rel {
-            /* PRD 13.12: scroll horizontal — 6 kartu fixed-width di track yang bisa digeser. */
-            display: grid; grid-auto-flow: column;
-            grid-auto-columns: minmax(190px, 1fr);
+            /* Kartu terkait selalu seukuran kartu katalog (setara grid 6 kolom):
+               jumlah sedikit tidak membesarkan kartu — sisa kolom tetap kosong.
+               auto-columns 1fr lama membuat 2-3 kartu memegang lebar penuh. */
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
             gap: 12px; margin-top: 20px;
-            overflow-x: auto; overflow-y: hidden;
-            padding-bottom: 8px;
-            scroll-snap-type: x proximity;
-            scrollbar-width: thin; scrollbar-color: #ddd transparent;
-        }
-        .pp-rel > * { scroll-snap-align: start; }
-        @media (min-width: 1100px) {
-            .pp-rel { grid-auto-columns: minmax(0, 1fr); overflow-x: visible; }
         }
 
         .pp-modal-overlay {

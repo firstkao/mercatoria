@@ -16,7 +16,7 @@
             @csrf
             
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-                <h3 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Kirim Gift</h3>
+                <h3 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Kirim Gift</h3>
                 <button type="button" @click="open = false" style="background:none; border:none; color:#757575; font-size:24px; cursor:pointer; line-height:1;">&times;</button>
             </div>
 
@@ -24,7 +24,7 @@
             
             <div style="display:flex; flex-direction:column; gap:16px;">
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Tipe Gift</label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Tipe Gift</label>
                     <select name="type" x-model="type" 
                             style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; color:#26222f; background:#fff; box-sizing:border-box;">
                         <option value="koin">Koin</option>
@@ -34,13 +34,13 @@
                 </div>
 
                 <div x-show="type === 'koin'">
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nominal Koin</label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Nominal Koin</label>
                     <input type="number" name="coin_amount" min="1" placeholder="Contoh: 500" 
                            style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; color:#26222f; box-sizing:border-box;">
                 </div>
 
                 <div x-show="type === 'voucher'">
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Pilih Voucher</label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Pilih Voucher</label>
                     <select name="voucher_id" 
                             style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; color:#26222f; background:#fff; box-sizing:border-box;">
                         <option value="">— Pilih voucher —</option>
@@ -51,7 +51,7 @@
                 </div>
 
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Catatan (Opsional)</label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Catatan (Opsional)</label>
                     <textarea name="note" rows="3" maxlength="500" placeholder="Tulis pesan untuk pelanggan..." 
                               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; color:#26222f; box-sizing:border-box; resize:vertical;"></textarea>
                 </div>
