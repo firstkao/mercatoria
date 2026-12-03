@@ -17,9 +17,13 @@ use Illuminate\View\View;
 
 class ResetPasswordController extends Controller
 {
-    public function create(string $token): View
+    public function create(Request $request, string $token): View
     {
-        return view('auth.reset-password', ['token' => $token]);
+        // Tautan reset membawa email penerima — prefill supaya tidak mengetik ulang.
+        return view('auth.reset-password', [
+            'token' => $token,
+            'email' => $request->query('email'),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse

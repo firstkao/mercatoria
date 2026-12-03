@@ -6,7 +6,7 @@
 <div class="w-full min-h-screen bg-[#F8F9FA] p-4 sm:p-6 lg:p-8">
 
     {{-- ─── HEADER ─── --}}
-    <div class="mb-10">
+    <div class="mb-6">
         <h1 class="text-xl font-bold tracking-[-0.02em] text-[#26222f]">Keranjang Ditinggalkan</h1>
         <p class="mt-1 text-[13px] text-[#757575]">Keranjang berisi produk, tapi belum checkout lebih dari {{ $hours }} jam.</p>
     </div>
@@ -19,7 +19,7 @@
             ['label' => 'Total Semua', 'value' => number_format($summary['total']), 'sub' => 'Seluruh keranjang yang tercatat', 'icon' => 'bi-cart', 'bg' => '#F1F0F4', 'color' => '#26222f'],
         ];
     @endphp
-    <div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         @foreach ($statCards as $card)
             <div class="flex flex-col rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
                 <div class="flex items-center justify-between">
@@ -34,6 +34,10 @@
 
     {{-- ─── FILTER (ala Laporan & Log Sistem) ─── --}}
     <form method="GET" action="{{ route('office.cart-abandonments.index') }}" class="mb-6 rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
+        <div class="mb-4">
+            <h2 class="text-base font-bold text-[#26222f]">Filter &amp; Pencarian</h2>
+            <p class="mt-1 text-xs text-[#757575]">Saring daftar keranjang dengan periode, status, dan kata kunci.</p>
+        </div>
         <div class="flex flex-wrap items-end gap-4">
             <div>
                 <label class="mb-1.5 block text-[12px] font-medium text-[#757575]">Periode</label>
@@ -66,7 +70,10 @@
     {{-- ─── TABEL (ala kartu "Pesanan Terbaru" & tabel Log Sistem) ─── --}}
     <div class="rounded-2xl border border-[#ddd] bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-[#ddd] px-5 py-3">
-            <h2 class="text-base font-bold text-[#26222f]">Daftar Keranjang</h2>
+            <div>
+                <h2 class="text-base font-bold text-[#26222f]">Daftar Keranjang</h2>
+                <p class="mt-1 text-xs text-[#757575]">Dikelompokkan per pengguna — yang paling baru ditinggalkan di atas.</p>
+            </div>
             <span class="rounded-full border border-[#ddd] bg-[#F9FAFB] px-3 py-1 text-xs font-semibold text-[#555]">{{ $summary['total'] }} keranjang</span>
         </div>
 
@@ -138,7 +145,7 @@
                                               data-confirm="Hapus keranjang {{ $u->name }}?">
                                             @csrf @method('DELETE')
                                             <button type="submit"
-                                                    class="rounded-full border border-[#F3C4C4] bg-[#FFF5F5] px-3 py-1.5 text-xs font-semibold text-[#9E2B25] transition-colors hover:bg-[#FEE2E2]">
+                                                    class="rounded-full border border-[#F3C4C4] bg-[#FFF5F5] px-3 py-1.5 text-xs font-semibold text-[#9E2B25] transition-colors hover:border-[#9E2B25]">
                                                 Hapus
                                             </button>
                                         </form>

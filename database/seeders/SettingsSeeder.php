@@ -18,6 +18,7 @@ class SettingsSeeder extends Seeder
         ['key' => 'profit_percent', 'value' => '11', 'type' => 'int', 'group' => 'pricing', 'description' => 'Profit margin (persen).'],
         ['key' => 'ongkir_cn_btm_per_kg', 'value' => '25000', 'type' => 'int', 'group' => 'pricing', 'description' => 'Ongkir CN → Batam per kg (IDR).'],
         ['key' => 'ongkir_btm_jkt_per_kg', 'value' => '60000', 'type' => 'int', 'group' => 'pricing', 'description' => 'Ongkir Batam → Jakarta per kg (IDR).'],
+        ['key' => 'ongkir_btm_jkt_factor', 'value' => '0.5', 'type' => 'string', 'group' => 'pricing', 'description' => 'Faktor pengali ongkir Batam → Jakarta (1 = tarif penuh, 0,5 = setengah tarif). Keputusan pemilik 3 Des.'],
         ['key' => 'default_weight_gram', 'value' => '0', 'type' => 'int', 'group' => 'pricing', 'description' => 'Default berat produk (gram). 0 = admin wajib input.'],
         ['key' => 'price_rounding', 'value' => '5000', 'type' => 'int', 'group' => 'pricing', 'description' => 'Pembulatan harga ke kelipatan (hanya di harga item/varian).'],
         ['key' => 'fee_toco_fp', 'value' => '1', 'type' => 'int', 'group' => 'pricing', 'description' => 'Fee Toco Full Payment (IDR).'],

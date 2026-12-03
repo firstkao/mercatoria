@@ -30,9 +30,9 @@
                 <div>
                     <label for="code" class="au-label">Kode OTP</label>
                     <input type="text" name="code" id="code" inputmode="numeric" maxlength="6" required autofocus
-                           autocomplete="one-time-code" class="au-input"
+                           autocomplete="one-time-code" aria-describedby="code-err" class="au-input {{ $errors->has('code') ? 'is-invalid' : '' }}"
                            style="text-align:center;font-family:'IBM Plex Mono',monospace;font-size:20px;letter-spacing:.35em;font-weight:700">
-                    @error('code')<p class="au-err">{{ $message }}</p>@enderror
+                    @error('code')<p id="code-err" class="au-err">{{ $message }}</p>@enderror
                 </div>
 
                 <button type="submit" id="otp-submit" class="au-btn" @disabled($otpExpired)>Verifikasi</button>

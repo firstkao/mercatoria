@@ -299,6 +299,7 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
     Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
     Route::post('/users/{user}/force-reset-password', [AdminUserController::class, 'forceResetPassword'])->name('users.force-reset-password');
     Route::post('/users/{user}/force-verify-email', [AdminUserController::class, 'forceVerifyEmail'])->name('users.force-verify-email');
+    Route::post('/users/bulk-delete', [AdminUserController::class, 'bulkDestroy'])->name('users.bulk-destroy');
     Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
     Route::post('/users/{user}/forever-delete', [AdminUserController::class, 'foreverDelete'])->name('users.forever-delete');
 
@@ -402,6 +403,14 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         Route::get('/profile/orders/{order:no_order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
         Route::get('/profile/orders/{order:no_order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
     });
+
+    // Legacy redirect: link /orders/... di email/notifikasi yang sudah terkirim sebelum
+    // pemindahan ke /profile/orders (keputusan pemilik). 302 — bisa di-301 saat produksi.
+    Route::redirect('/orders/{no_order}', '/profile/orders/{no_order}', 302);
+    Route::redirect('/orders/{no_order}/pay', '/profile/orders/{no_order}/pay', 302);
+    Route::redirect('/orders/{no_order}/invoice', '/profile/orders/{no_order}/invoice', 302);
+    Route::redirect('/orders/{no_order}/receipt', '/profile/orders/{no_order}/receipt', 302);
+    Route::redirect('/orders', '/profile/orders', 302);
 
     Route::get('/dashboard', [ProfileController::class, 'show'])->name('dashboard');
     Route::get('/profile', fn () => redirect()->route('dashboard'));

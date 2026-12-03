@@ -62,7 +62,7 @@
 <style>
     /* Pengaturan: nav vertikal (desktop) ala daftar tipe email; chip scroll di HP. */
     .st-grid { display:grid; grid-template-columns:240px minmax(0,1fr); gap:24px; align-items:start; }
-    .st-nav { background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05); padding:8px; position:sticky; top:24px; }
+    .st-nav { background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05); padding:8px; position:sticky; top:24px; }
     .st-nav-item { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:none; border:1px solid transparent; border-radius:10px; padding:10px 14px; font-size:13.5px; font-weight:500; color:#555; cursor:pointer; }
     .st-nav-item:hover { background:#F9FAFB; }
     .st-nav-item.is-active { background:#F9FAFB; border-color:#26222f; color:#26222f; font-weight:600; }
@@ -88,9 +88,9 @@
 </style>
 
     {{-- Header --}}
-    <div style="margin-bottom:40px;">
-        <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Pengaturan Sistem</h1>
-        <p style="margin:4px 0 0; font-size:14px; color:#757575;">Pengaturan sistem dan konfigurasi</p>
+    <div style="margin-bottom:24px;">
+        <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">Pengaturan Sistem</h1>
+        <p style="margin:4px 0 0; font-size:13px; color:#757575;">Pengaturan sistem dan konfigurasi.</p>
     </div>
 
     {{-- Nav vertikal + panel (ala Pengaturan WooCommerce) --}}
@@ -168,7 +168,7 @@
                         return array_search($a, $subOrder) <=> array_search($b, $subOrder);
                     });
                 @endphp
-                <div class="settings-panel" data-settings-panel="{{ $name }}" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); {{ !$loop->first ? 'display:none;' : '' }}">
+                <div class="settings-panel" data-settings-panel="{{ $name }}" style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); {{ !$loop->first ? 'display:none;' : '' }}">
                     <h2 style="margin:0 0 4px; font-size:16px; font-weight:600; color:#26222f;">{{ $name }}</h2>
                     <p style="margin:0 0 20px; font-size:13px; color:#757575;">{{ $tabDesc[$name] ?? 'Pengaturan kategori ini.' }}</p>
 
@@ -215,7 +215,7 @@
         @endforeach
 
         {{-- TAB: Harga --}}
-        <div class="settings-panel" data-settings-panel="Harga" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
+        <div class="settings-panel" data-settings-panel="Harga" style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
             <h2 style="margin:0 0 20px; font-size:16px; font-weight:600; color:#26222f;">Harga & Pengiriman</h2>
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px;">
@@ -253,6 +253,17 @@
                         <div style="display:flex; align-items:center; gap:8px;">
                             <input type="text" name="settings[ongkir_btm_jkt_per_kg]" value="{{ $sv('ongkir_btm_jkt_per_kg') }}"
                                    style="flex:1; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px;">
+                            <span style="font-size:13px; color:#757575;">Rp/kg</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Faktor Ongkir Batam → Jakarta *</label>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <input type="text" name="settings[ongkir_btm_jkt_factor]" value="{{ setting('ongkir_btm_jkt_factor', '0.5') }}"
+                                   style="flex:1; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px;">
+                            <span style="font-size:13px; color:#757575;">× tarif (1 = penuh, 0,5 = setengah)</span>
+                        </div>
+                    </div>
                             <span style="font-size:13px; color:#757575;">Rp/kg</span>
                         </div>
                     </div>
@@ -326,7 +337,7 @@
         </div>
 
         {{-- TAB: Email --}}
-        <div class="settings-panel" data-settings-panel="Email" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
+        <div class="settings-panel" data-settings-panel="Email" style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
             <h2 style="margin:0 0 20px; font-size:16px; font-weight:600; color:#26222f;">Kontrol Pengiriman Email</h2>
 
             @php $emailPaused = $sv('pause_customer_emails') === '1'; @endphp
@@ -418,7 +429,7 @@
         </div>
 
         {{-- TAB: Security --}}
-        <div class="settings-panel" data-settings-panel="Security" style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
+        <div class="settings-panel" data-settings-panel="Security" style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
             <h2 style="margin:0 0 8px; font-size:16px; font-weight:600; color:#26222f;">Proteksi Foto & Watermark</h2>
             <p style="margin:0 0 20px; font-size:13px; color:#757575;">Bebas copy teks — hanya gambar yang dilindungi.</p>
 

@@ -35,7 +35,7 @@
         @endforeach
     </div>
 
-    <div class="mt-6 space-y-6">
+    <div class="space-y-6">
 
         {{-- ─── KARTU: BUAT VOUCHER BARU ─── --}}
         <div class="rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
@@ -61,33 +61,33 @@
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
                     <div>
-                        <label class="mb-1.5 block text-[13px] font-medium text-[#555]">Kode Voucher <span class="text-[#9E2B25]">*</span></label>
+                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Kode Voucher <span class="text-[#9E2B25]">*</span></label>
                         <input type="text" name="code" required value="{{ old('code') }}" placeholder="cth: MERCH10"
                                class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
                     <div>
-                        <label class="mb-1.5 block text-[13px] font-medium text-[#555]">Nama Voucher</label>
+                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Nama Voucher</label>
                         <input type="text" name="name" value="{{ old('name') }}" placeholder="cth: Diskon Merch 10rb"
                                class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
                     <div>
-                        <label class="mb-1.5 block text-[13px] font-medium text-[#555]">Tipe Diskon</label>
+                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Tipe Diskon</label>
                         <select name="type" class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                             <option value="nominal" @selected(old('type', 'nominal') === 'nominal')>Nominal (Rp)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="mb-1.5 block text-[13px] font-medium text-[#555]">Nominal (Rp) <span class="text-[#9E2B25]">*</span></label>
+                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Nominal (Rp) <span class="text-[#9E2B25]">*</span></label>
                         <input type="number" step="1" min="0" name="nominal" required value="{{ old('nominal') }}" placeholder="25000"
                                class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
                     <div>
-                        <label class="mb-1.5 block text-[13px] font-medium text-[#555]">Min Belanja (Rp)</label>
+                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Min Belanja (Rp)</label>
                         <input type="number" step="1" min="0" name="min_belanja" value="{{ old('min_belanja', 0) }}" placeholder="0"
                                class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
                     <div>
-                        <label class="mb-1.5 block text-[13px] font-medium text-[#555]">Masa Berlaku (Hari)</label>
+                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Masa Berlaku (Hari)</label>
                         <input type="number" step="1" min="1" max="3650" name="valid_days" value="{{ old('valid_days') }}" placeholder="Kosong = tanpa batas"
                                class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
@@ -186,7 +186,7 @@
                                                   data-confirm="Hapus voucher {{ $voucher->code }}?">
                                                 @csrf @method('DELETE')
                                                 <button type="submit"
-                                                        class="rounded-full border border-[#F3C4C4] bg-[#FFF5F5] px-3 py-1.5 text-xs font-semibold text-[#9E2B25] transition-colors hover:bg-[#FEE2E2]">
+                                                        class="rounded-full border border-[#F3C4C4] bg-[#FFF5F5] px-3 py-1.5 text-xs font-semibold text-[#9E2B25] transition-colors hover:border-[#9E2B25]">
                                                     Hapus
                                                 </button>
                                             </form>
@@ -198,7 +198,7 @@
                     </table>
                 </div>
                 <p class="mt-3 border-t border-[#F9FAFB] px-4 py-3 text-xs text-[#757575]">
-                    Kolom "Tipe" dihapus karena seluruh voucher memakai satu jenis (Nominal Rp).
+                    <i class="bi bi-info-circle"></i> Voucher diterbitkan per pelanggan — masa berlakunya dihitung sejak diterbitkan.
                 </p>
             @endif
         </div>
@@ -219,33 +219,33 @@
 
                 <div class="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-6">
                     <div>
-                        <label class="mb-1.5 block text-[13px] font-medium text-[#555]">Kode <span class="text-[#9E2B25]">*</span></label>
+                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Kode <span class="text-[#9E2B25]">*</span></label>
                         <input type="text" name="code" required autofocus value="{{ $voucher->code }}"
                                class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
                     <div>
-                        <label class="mb-1.5 block text-[13px] font-medium text-[#555]">Nama</label>
+                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Nama</label>
                         <input type="text" name="name" value="{{ $voucher->name }}"
                                class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
                     <div>
-                        <label class="mb-1.5 block text-[13px] font-medium text-[#555]">Tipe</label>
+                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Tipe</label>
                         <select name="type" class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                             <option value="nominal" @selected($voucher->type === 'nominal')>Nominal (Rp)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="mb-1.5 block text-[13px] font-medium text-[#555]">Nominal (Rp) <span class="text-[#9E2B25]">*</span></label>
+                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Nominal (Rp) <span class="text-[#9E2B25]">*</span></label>
                         <input type="number" step="1" min="0" name="nominal" required value="{{ format_rmb($voucher->nominal) }}"
                                class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
                     <div>
-                        <label class="mb-1.5 block text-[13px] font-medium text-[#555]">Min Belanja (Rp)</label>
+                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Min Belanja (Rp)</label>
                         <input type="number" step="1" min="0" name="min_belanja" value="{{ format_rmb($voucher->min_belanja) }}"
                                class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
                     <div>
-                        <label class="mb-1.5 block text-[13px] font-medium text-[#555]">Masa (hari)</label>
+                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Masa (hari)</label>
                         <input type="number" step="1" min="1" max="3650" name="valid_days" value="{{ $voucher->valid_days }}"
                                class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
@@ -278,7 +278,7 @@
                 </div>
 
                 <div class="p-4 sm:p-6">
-                    <label class="mb-1.5 block text-[13px] font-medium text-[#555]">ID Pengguna <span class="text-[#9E2B25]">*</span></label>
+                    <label class="mb-1.5 block text-xs font-medium text-[#757575]">ID Pengguna <span class="text-[#9E2B25]">*</span></label>
                     <input type="number" step="1" min="1" name="user_id" required autofocus placeholder="ID user penerima"
                            class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     <p class="mt-2.5 text-xs text-[#757575]">

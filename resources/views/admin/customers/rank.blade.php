@@ -4,13 +4,6 @@
 
 @section('content')
 @php
-    $stateColors = [
-        'MVP' => ['bg' => '#E8F5E9', 'fg' => '#167A3D'],
-        'Ex' => ['bg' => '#F9FAFB', 'fg' => '#555'],
-        'ONS' => ['bg' => '#E8F5FA', 'fg' => '#0C6FA6'],
-        'Blocked' => ['bg' => '#FFF5F5', 'fg' => '#9E2B25'],
-        'Grace' => ['bg' => '#FEF3C7', 'fg' => '#92400E'],
-    ];
     $tierColors = [
         'platinum' => ['bg' => '#E8F5FA', 'fg' => '#0C6FA6'],
         'gold' => ['bg' => '#FEF3C7', 'fg' => '#92400E'],
@@ -19,6 +12,10 @@
 @endphp
 
     <style>
+        .rk-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:38px; padding:0 20px;
+                  border-radius:9999px; font-size:13.5px; font-weight:600; cursor:pointer; text-decoration:none; }
+        .rk-btn-primary { background:#26222f; color:#fff; border:1px solid #26222f; }
+        .rk-btn-primary:hover { background:#3F3A4A; border-color:#3F3A4A; }
         /* Bahasa halaman Pengaturan: baris label kiri + kontrol kanan, sub-blok abu */
         .dv-row { display:grid; grid-template-columns:minmax(110px,140px) minmax(0,1fr); gap:8px 20px; align-items:center; }
         .dv-row + .dv-row { margin-top:14px; }
@@ -39,8 +36,7 @@
             <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">Rank Pelanggan</h1>
             <p style="margin:4px 0 0; font-size:13px; color:#757575;">Kelola data peringkat dan hadiah pelanggan.</p>
         </div>
-        <a href="{{ route('office.customers.rank.export', request()->query()) }}"
-           style="background:#26222f; color:#fff; padding:10px 20px; border-radius:9999px; font-size:13.5px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+        <a href="{{ route('office.customers.rank.export', request()->query()) }}" class="rk-btn rk-btn-primary">
             <i class="bi bi-download"></i>Ekspor CSV
         </a>
     </div>
@@ -52,24 +48,17 @@
     @endif
 
     {{-- Filter --}}
-    <div style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:20px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-        <form method="GET">
+    <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+        <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
+            <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Filter &amp; Urutan</h2>
+            <p style="margin:4px 0 0; font-size:12px; color:#757575;">Peringkat dihitung dari belanja valid — tanpa tagihan gagal & hangus.</p>
+        </div>
+        <form method="GET" style="padding:20px;">
             <div class="dv-sub">
                 <div class="dv-row">
                     <label for="rank-q">Pencarian</label>
                     <div>
                         <input type="text" name="q" id="rank-q" value="{{ request('q') }}" placeholder="Cari nama/email">
-                    </div>
-                </div>
-                <div class="dv-row">
-                    <label for="rank-state">Status</label>
-                    <div>
-                        <select name="state" id="rank-state" style="max-width:300px;">
-                            <option value="">Semua status</option>
-                            @foreach (['MVP', 'Ex', 'ONS', 'Blocked', 'Grace'] as $state)
-                                <option value="{{ $state }}" @selected(request('state') === $state)>{{ $state }}</option>
-                            @endforeach
-                        </select>
                     </div>
                 </div>
                 <div class="dv-row">
@@ -105,8 +94,8 @@
             </div>
 
             <div style="margin-top:16px;">
-                <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:9999px; padding:10px 20px; font-size:13.5px; font-weight:600; cursor:pointer;">
-                    Terapkan
+                <button type="submit" class="rk-btn rk-btn-primary">
+                    <i class="bi bi-funnel"></i>Terapkan
                 </button>
             </div>
         </form>
@@ -116,25 +105,24 @@
     <div style="background:#fff; border:1px solid #ddd; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="padding:12px 16px; border-bottom:1px solid #F9FAFB;">
             <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Daftar Pelanggan</h2>
-            <p style="margin:2px 0 0; font-size:12.5px; color:#757575;">Ringkasan belanja tiap pelanggan — urutan mengikuti filter di atas.</p>
+            <p style="margin:4px 0 0; font-size:12px; color:#757575;">Ringkasan belanja tiap pelanggan — urutan mengikuti filter di atas.</p>
         </div>
         <div style="overflow-x:auto;">
             <table style="width:100%; font-size:14px; border-collapse:collapse;">
                 <thead>
                     <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB;">
                         <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em; width:60px;">#</th>
-                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Pelanggan</th>
-                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Lencana</th>
-                        <th style="padding:12px 20px; text-align:right; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Total Pesanan</th>
-                        <th style="padding:12px 20px; text-align:right; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Total Belanja</th>
-                        <th style="padding:12px 20px; text-align:right; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Rata-rata Belanja</th>
+                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Pelanggan</th>
+                        <th style="padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Tier</th>
+                        <th style="padding:12px 20px; text-align:right; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Total Pesanan</th>
+                        <th style="padding:12px 20px; text-align:right; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Total Belanja</th>
+                        <th style="padding:12px 20px; text-align:right; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Rata-rata Belanja</th>
                         <th style="padding:12px 20px; text-align:center; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase; width:100px;"></th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($rows as $row)
                         @php
-                            $sc = $stateColors[$row->current_state] ?? ['bg' => '#F9FAFB', 'fg' => '#555'];
                             $tc = $tierColors[$row->tier] ?? ['bg' => '#F9FAFB', 'fg' => '#555'];
                         @endphp
                         <tr style="border-bottom:1px solid #F9FAFB;">
@@ -144,14 +132,9 @@
                                 <div style="font-size:11.5px; color:#757575;" class="dv-mono">{{ $row->email }}</div>
                             </td>
                             <td style="padding:12px 16px;">
-                                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                                    <span style="font-size:11px; font-weight:600; padding:4px 10px; border-radius:9999px; background:{{ $sc['bg'] }}; color:{{ $sc['fg'] }};">
-                                        {{ $row->current_state }}
-                                    </span>
-                                    <span style="font-size:11px; font-weight:600; padding:4px 10px; border-radius:9999px; background:{{ $tc['bg'] }}; color:{{ $tc['fg'] }};">
-                                        {{ ucfirst($row->tier) }}
-                                    </span>
-                                </div>
+                                <span style="font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px; background:{{ $tc['bg'] }}; color:{{ $tc['fg'] }};">
+                                    {{ ucfirst($row->tier) }}
+                                </span>
                             </td>
                             <td style="padding:12px 16px; text-align:right; font-weight:500; color:#555;" class="dv-mono">{{ $row->total_orders }}</td>
                             <td style="padding:12px 16px; text-align:right; font-weight:600; color:#26222f;" class="dv-mono">{{ format_rp($row->total_belanja) }}</td>

@@ -3,8 +3,8 @@
 @section('title', 'Keranjang — MERCATORIA')
 
 @section('content')
-    {{-- Dipakai untuk font Roboto + background #f7f7f7 (sama dengan beranda/produk/auth) --}}
-    @include('frontend.partials._auth-style')
+    {{-- Satu sistem akun ac-* tanpa tab akun; keranjang tetap fokus pada alur belanja. --}}
+    @include('frontend.partials._account-style')
 
     @php
         $calc = app(\App\Services\Order\ShippingCalculatorService::class);
@@ -15,35 +15,42 @@
         $coinEarn = intdiv((int) $subtotal, 100);
     @endphp
 
-    <div class="cart-box">
-        <h1 class="cart-title">Keranjang</h1>
+    <div class="ac-box ac-cart">
+        <h1 class="ac-title">Keranjang</h1>
 
         @if (! empty($purgedNotice))
-            <div class="cart-notice">{{ $purgedNotice }}</div>
+            <div class="ac-cart-alert">{{ $purgedNotice }}</div>
         @endif
 
         @error('qty')
-            <div class="cart-notice">{{ $message }}</div>
+            <div class="ac-cart-alert">{{ $message }}</div>
         @enderror
 
         @if ($items->isEmpty())
-            <x-empty class="cart-empty" message="Keranjang kamu masih kosong." action="Mulai belanja" action-url="/semua-produk" />
+            <x-empty class="ac-empty ac-cart-empty" message="Keranjang kamu masih kosong." action="Mulai belanja" :action-url="route('catalog.all')" />
         @else
             <form id="checkout-form" action="{{ route('checkout.show') }}" method="GET">
 
-                <div class="cart-coin">
+                <div class="ac-note ac-cart-coin">
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#26222f" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11"/><path d="M1.5 5.5h13" stroke-width="3"/></svg>
                     <span>Selesaikan pesanan ini dan kumpulkan <b id="cart-coin-n">{{ number_format($coinEarn, 0, ',', '.') }}</b> Koin untuk potongan diskon di orderan berikutnya!</span>
                 </div>
 
-                <div class="cart-table-wrap" style="margin-top:32px">
-                    <table class="cart-table">
+                <div class="ac-bulk ac-cart-bulk">
+                    <label class="ac-check">
+                        <input type="checkbox" checked class="ac-cart-check" id="cart-all" aria-label="Pilih semua produk">
+                        Pilih semua produk
+                    </label>
+                </div>
+
+                <div class="ac-cart-table-wrap">
+                    <table class="ac-table ac-cart-table">
                         <colgroup>
                             <col style="width:71px"><col style="width:106px"><col><col style="width:112px"><col style="width:138px"><col style="width:160px">
                         </colgroup>
                         <thead>
                             <tr>
-                                <th class="c-check"><input type="checkbox" checked class="cart-check" id="cart-all" title="Pilih semua" aria-label="Pilih semua"></th>
+                                <th class="c-check"><span class="sr-only">Pilihan</span></th>
                                 <th></th>
                                 <th>Produk</th>
                                 <th>Harga</th>
@@ -62,31 +69,31 @@
                                 <tr data-row data-price="{{ $price }}" data-sub="{{ $price * $item->qty }}">
                                     <td class="c-check">
                                         <input type="checkbox" name="items[]" value="{{ $item->id }}" checked
-                                               form="checkout-form" class="cart-check" data-pick aria-label="Pilih {{ $item->product->name }}"
+                                               form="checkout-form" class="ac-cart-check" data-pick aria-label="Pilih {{ $item->product->name }}"
                                                @if ($item->bundle_group_id) data-bundle="{{ $item->bundle_group_id }}" @endif>
                                     </td>
                                     <td>
-                                        <a href="{{ $url }}" class="cart-thumb">
+                                        <a href="{{ $url }}" class="ac-cart-thumb">
                                             @if ($img)
-                                                <img src="{{ \App\Services\Image\ImageOptimizerService::url($img, 'thumb') }}" alt="{{ $item->product->name }}">
+                                                <img loading="lazy" src="{{ \App\Services\Image\ImageOptimizerService::url($img, 'thumb') }}" alt="{{ $item->product->name }}">
                                             @endif
                                         </a>
                                     </td>
                                     <td>
-                                        <a href="{{ $url }}" class="cart-name">{{ $item->product->name }}</a>
+                                        <a href="{{ $url }}" class="ac-cart-name">{{ $item->product->name }}</a>
                                         @if ($item->variant)
-                                            <p class="cart-variant">{{ $item->variant->attributeLabel() ?? 'Varian: '.$item->variant->name }}</p>
+                                            <p class="ac-cart-variant">{{ $item->variant->attributeLabel() ?? 'Varian: '.$item->variant->name }}</p>
                                         @endif
                                         @if ($item->bundle_group_id)
-                                            <p class="cart-bundle">Paket Split Box</p>
+                                            <p class="ac-cart-bundle">Paket Split Box</p>
                                         @endif
                                     </td>
-                                    <td>{{ format_rp($price) }}</td>
-                                    <td>
+                                    <td data-label="Harga">{{ format_rp($price) }}</td>
+                                    <td data-label="Jumlah">
                                         @if ($item->bundle_group_id)
-                                            <div class="cart-qty is-static">{{ $item->qty }}</div>
+                                            <div class="ac-cart-qty is-static">{{ $item->qty }}</div>
                                         @else
-                                            <div class="cart-qty">
+                                            <div class="ac-cart-qty">
                                                 <x-button variant="ghost" type="button" data-step="-1" aria-label="Kurangi">-</x-button>
                                                 <input type="number" name="qty" value="{{ $item->qty }}" min="1" max="999"
                                                        form="qty-form-{{ $item->id }}" data-qty-input>
@@ -94,10 +101,10 @@
                                             </div>
                                         @endif
                                     </td>
-                                    <td>
-                                        <div class="cart-sub">
+                                    <td data-label="Subtotal">
+                                        <div class="ac-cart-sub">
                                             <span data-row-sub>{{ format_rp($price * $item->qty) }}</span>
-                                            <x-button variant="danger" type="submit" form="delete-form-{{ $item->id }}" class="cart-x" aria-label="Hapus {{ $item->product->name }}" title="Hapus">
+                                            <x-button variant="danger" type="submit" form="delete-form-{{ $item->id }}" class="cart-x ac-cart-remove" aria-label="Hapus {{ $item->product->name }}" title="Hapus">
                                                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="m7 7 6 6m0-6-6 6"/></svg>
                                             </x-button>
                                         </div>
@@ -108,12 +115,12 @@
                     </table>
                 </div>
 
-                <div class="cart-lower">
-                    <div class="cart-total">
-                        <h2>Total keranjang belanja</h2>
-                        <div class="cart-total-body">
-                            <div class="cart-tr is-sub"><b>Subtotal</b><div id="cart-subtotal">{{ format_rp($subtotal) }}</div></div>
-                            <div class="cart-tr is-ship">
+                <div class="ac-cart-lower">
+                    <section class="ac-sec ac-cart-total">
+                        <div class="ac-sec-h"><h2>Total keranjang belanja</h2></div>
+                        <div class="ac-body">
+                            <div class="ac-cart-tr is-sub"><b>Subtotal</b><div id="cart-subtotal">{{ format_rp($subtotal) }}</div></div>
+                            <div class="ac-cart-tr is-ship">
                                 <b>Pengiriman</b>
                                 <div>
                                     @if ($province)
@@ -126,7 +133,7 @@
                             </div>
                             <x-button variant="primary" type="submit" form="checkout-form" class="w-full">Lanjutkan ke checkout</x-button>
                         </div>
-                    </div>
+                    </section>
                 </div>
             </form>
 

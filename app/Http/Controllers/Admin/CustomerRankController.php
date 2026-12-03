@@ -47,11 +47,11 @@ class CustomerRankController extends Controller
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Nama', 'Email', 'Status', 'Tier', 'Total Pesanan', 'Total Belanja', 'Rata-rata Belanja']);
+            fputcsv($out, ['Nama', 'Email', 'Tier', 'Total Pesanan', 'Total Belanja', 'Rata-rata Belanja']);
             $query->chunk(500, function ($rows) use ($out) {
                 foreach ($rows as $row) {
                     fputcsv($out, [
-                        $this->csvSafe($row->name), $this->csvSafe($row->email), $row->current_state, $row->tier,
+                        $this->csvSafe($row->name), $this->csvSafe($row->email), $row->tier,
                         $row->total_orders, $row->total_belanja, round($row->aov),
                     ]);
                 }
@@ -126,10 +126,9 @@ class CustomerRankController extends Controller
         return User::query()
             ->where('users.role', User::ROLE_CUSTOMER)
             ->join('customers', 'customers.user_id', '=', 'users.id')
-            ->select('users.id', 'users.name', 'users.email', 'customers.current_state', 'customers.tier', 'customers.total_belanja')
+            ->select('users.id', 'users.name', 'users.email', 'customers.tier', 'customers.total_belanja')
             ->selectRaw("(select count(*) from orders where orders.user_id = users.id and orders.status not in ({$excluded})) as total_orders")
             ->selectRaw("customers.total_belanja / nullif((select count(*) from orders where orders.user_id = users.id and orders.status not in ({$excluded})), 0) as aov")
-            ->when($request->filled('state'), fn ($q) => $q->where('customers.current_state', $request->query('state')))
             ->when($request->filled('tier'), fn ($q) => $q->where('customers.tier', $request->query('tier')))
             ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w
                 ->where('users.name', 'like', '%'.$request->query('q').'%')

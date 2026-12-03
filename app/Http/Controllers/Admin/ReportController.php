@@ -26,6 +26,13 @@ class ReportController extends Controller
             ? Carbon::parse($request->to)->endOfDay()
             : Carbon::now()->endOfDay();
 
+        // Filter tanggal terbalik (from > to) tidak boleh merusak grafik: dibalik
+        // rapi (jam dipertahankan pola start/endOfDay), bukan ditampilkan sebagai
+        // dua titik tanggal aneh oleh range() yang menerima batas negatif.
+        if ($from->isAfter($to)) {
+            [$from, $to] = [$to->copy()->startOfDay(), $from->copy()->endOfDay()];
+        }
+
         $verified = fn () => Payment::where('status', Payment::STATUS_VERIFIED)
             ->whereBetween('created_at', [$from, $to]);
 

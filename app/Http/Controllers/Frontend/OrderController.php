@@ -26,7 +26,8 @@ class OrderController extends Controller
      */
     public function index(Request $request): View
     {
-        return view('frontend.orders.index', [
+        // View dipindah ke frontend/profile (pemilik: folder orders digabung ke profile).
+        return view('frontend.profile.index', [
             'orders' => Order::where('user_id', $request->user()->id)
                 ->orderByDesc('id')
                 ->paginate(20),

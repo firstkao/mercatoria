@@ -73,6 +73,9 @@
                     </tbody>
                 </table>
             </div>
+            @if ($transactions->hasPages())
+                <div class="ac-pager" style="padding: 0 20px 20px">{{ $transactions->links('vendor.pagination.catalog-pager') }}</div>
+            @endif
         </section>
     </div>
 

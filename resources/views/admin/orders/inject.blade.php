@@ -6,9 +6,9 @@
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
 
     {{-- Header --}}
-    <div style="margin-bottom:40px;">
-        <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Input Order</h1>
-        <p style="margin:2px 0 0; font-size:14px; color:#757575;">Harga snapshot bisa diedit manual, status bebas, tanpa bukti bayar.</p>
+    <div style="margin-bottom:24px;">
+        <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">Input Order</h1>
+        <p style="margin:4px 0 0; font-size:13px; color:#757575;">Harga snapshot bisa diedit manual, status bebas, tanpa bukti bayar.</p>
     </div>
 
     <form method="POST" action="{{ route('office.orders.inject.store') }}">
@@ -243,12 +243,11 @@
                     <p class="ord-empty">Belum ada bukti pembayaran. Order lama diinjeksi tanpa bukti bayar.</p>
                 </x-admin.card>
 
-                {{-- 3. CATAT PELUNASAN & DENDA --}}
-                <x-admin.card title="Pelunasan & Denda">
-                    <h3 class="ord-col-title">Pelunasan</h3>
-                    <p class="ord-empty">Pelunasan dicatat dari halaman detail order.</p>
-
-                    <h3 class="ord-subhead">Denda &amp; Hangus</h3>
+                {{-- 3. CATAT DENDA & HANGUS --}}
+                {{-- Umpan pemilik: kartu Pelunasan hanya ada di detail order DP; inject (form kosong)
+                     cukup kartu Denda & Hangus — paritas judul dengan detail FP terjaga. --}}
+                <x-admin.card title="Denda & Hangus">
+                    <h3 class="ord-subhead" style="margin-top:0;">Denda &amp; Hangus</h3>
                     <p class="ord-empty">Tidak ada denda aktif untuk order baru.</p>
                 </x-admin.card>
             </x-slot:right>

@@ -14,12 +14,14 @@ class OrderStatusFormRequest extends FormRequest
 
     public function rules(): array
     {
+        // Umpan pemilik: field "Catatan perubahan" dihapus — admin ganti status
+        // tanpa mengetik alasan. Penjelasan di timeline tetap ditulis sistem
+        // (mis. "Bukti bayar diverifikasi", "Lewat 1x24 jam tanpa bukti bayar valid").
         return [
             'status' => ['required', 'string', 'in:'.implode(',', array_map(
                 fn (OrderStatus $status): string => $status->value,
                 OrderStatus::cases()
             ))],
-            'note' => ['nullable', 'string', 'max:1000'],
         ];
     }
 }

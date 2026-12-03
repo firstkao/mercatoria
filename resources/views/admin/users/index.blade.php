@@ -3,6 +3,17 @@
 @section('title', 'Pengguna')
 
 @section('content')
+<style>
+    .usr-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:38px; padding:0 20px;
+               border-radius:9999px; font-size:14px; font-weight:600; cursor:pointer; text-decoration:none; }
+    .usr-btn-primary { background:#26222f; color:#fff; border:1px solid #26222f; }
+    .usr-btn-primary:hover { background:#3F3A4A; border-color:#3F3A4A; }
+    .usr-btn-ghost { background:#fff; color:#555; border:1px solid #ddd; height:34px; padding:0 16px; font-size:13px; font-weight:500; }
+    .usr-btn-ghost:hover { border-color:#757575; }
+    .usr-btn-danger { background:#FFF5F5; color:#9E2B25; border:1px solid #F3C4C4; height:34px; padding:0 16px; font-size:13px; font-weight:500; }
+    .usr-btn-danger:hover { border-color:#9E2B25; }
+    .usr-badge { display:inline-block; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px; }
+</style>
 @php
     $stats = [
         'total' => $users->total(),
@@ -11,36 +22,36 @@
     ];
 @endphp
 
-<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
+<div class="p-4 sm:p-6 lg:p-8">
 
     {{-- Header --}}
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:40px; gap:16px; flex-wrap:wrap;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
         <div>
-            <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Pengguna</h1>
-            <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola pengguna sistem</p>
+            <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">Pengguna</h1>
+            <p style="margin:4px 0 0; font-size:13px; color:#757575;">Kelola pengguna sistem — akun admin & pelanggan.</p>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
             <span style="background:#E8F5E9; color:#167A3D; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">{{ $stats['admin'] }} Admin</span>
-            <span style="background:#F9FAFB; color:#757575; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">{{ $stats['customer'] }} Pelanggan</span>
-            <a href="{{ route('office.users.create') }}" style="background:#26222f; color:#fff; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none;">
-                + Tambah Pengguna
+            <span style="background:#F9FAFB; color:#555; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">{{ $stats['customer'] }} Pelanggan</span>
+            <a href="{{ route('office.users.create') }}" class="usr-btn usr-btn-primary" style="height:38px;">
+                <i class="bi bi-plus-lg"></i>Tambah Pengguna
             </a>
         </div>
     </div>
 
     {{-- Search --}}
-    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; padding:20px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <div style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:20px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <form method="GET" style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px;">
             <div style="flex:1; min-width:200px;">
-                <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Kata Kunci</label>
+                <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Kata Kunci</label>
                 <input type="text" name="q" value="{{ $q }}" placeholder="Cari nama / email / HP"
                        style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
             </div>
-            <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
-                Cari
+            <button type="submit" class="usr-btn usr-btn-primary">
+                <i class="bi bi-search"></i>Cari
             </button>
             @if($q)
-                <a href="{{ route('office.users.index') }}" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:500; text-decoration:none;">
+                <a href="{{ route('office.users.index') }}" class="usr-btn usr-btn-ghost" style="height:38px;">
                     Reset
                 </a>
             @endif
@@ -48,8 +59,12 @@
     </div>
 
     {{-- Tabel --}}
-    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #F9FAFB; flex-wrap:wrap; gap:12px;">
+    <div style="background:#fff; border:1px solid #ddd; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+        <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
+            <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Daftar Pengguna</h2>
+            <p style="margin:4px 0 0; font-size:12px; color:#757575;">Pilih baris lalu Hapus Terpilih untuk hapus massal. Semua pengeditan data lewat tombol Sunting.</p>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 20px; border-bottom:1px solid #F9FAFB; flex-wrap:wrap; gap:12px;">
             <div style="display:flex; align-items:center; gap:12px;">
                 <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#555;">
                     <input type="checkbox" id="user-select-all" style="accent-color:#26222f; width:16px; height:16px;">
@@ -57,8 +72,8 @@
                 </label>
                 <span id="user-selected-info" style="font-size:13px; color:#757575;">0 terpilih</span>
             </div>
-            <button type="button" id="user-bulk-save" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
-                Simpan Perubahan
+            <button type="button" id="user-bulk-delete" class="usr-btn usr-btn-danger" style="height:36px; padding:0 16px; font-size:13px;" disabled>
+                <i class="bi bi-trash3"></i>Hapus Terpilih
             </button>
         </div>
 
@@ -68,50 +83,57 @@
                     <thead>
                         <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB;">
                             <th style="padding:12px 16px; width:40px;"></th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Nama</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Email</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">No HP</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Peran</th>
-                            <th style="padding:12px 16px; text-align:right; font-size:11px; font-weight:600; color:#757575; text-transform:uppercase;">Aksi</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Nama</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Email</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">No HP</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Peran</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Status</th>
+                            <th style="padding:12px 16px; text-align:right; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody id="user-list">
                         @foreach ($users as $user)
-                            <tr data-user-row style="border-bottom:1px solid #F9FAFB;">
+                            <tr data-user-row data-name="{{ $user->name }}" data-email="{{ $user->email }}" style="border-bottom:1px solid #F9FAFB;">
                                 <td style="padding:12px 16px; text-align:center;">
                                     <input type="checkbox" class="user-checkbox" data-id="{{ $user->id }}" style="accent-color:#26222f; width:16px; height:16px;">
                                 </td>
-                                <td style="padding:12px 16px;">
-                                    <input type="text" value="{{ $user->name }}" data-field="name" data-orig="{{ $user->name }}"
-                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:14px;">
-                                </td>
-                                <td style="padding:12px 16px;">
-                                    <input type="text" value="{{ $user->email }}" data-field="email" data-orig="{{ $user->email }}"
-                                           style="width:100%; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:14px;">
-                                </td>
+                                <td style="padding:12px 16px; font-size:14px; font-weight:500; color:#26222f;">{{ $user->name }}</td>
+                                <td style="padding:12px 16px; font-size:13px; color:#757575;">{{ $user->email }}</td>
                                 <td style="padding:12px 16px; font-size:13px; color:#757575;">{{ $user->no_hp ?? '—' }}</td>
                                 <td style="padding:12px 16px;">
-                                    @if (auth()->user()->can('changeRole', $user))
-                                        <select data-field="role" data-orig="{{ $user->role }}"
-                                                style="border:1px solid #ddd; border-radius:8px; padding:6px 8px; font-size:13px;">
-                                            <option value="crush" @selected($user->role === 'crush')>Crush</option>
-                                            <option value="customer" @selected($user->role === 'customer')>Pelanggan</option>
-                                            <option value="admin" @selected($user->role === 'admin')>Admin</option>
-                                            <option value="super_admin" @selected($user->role === 'super_admin')>Super Admin</option>
-                                        </select>
+                                    @php
+                                        // Warna per level peran — makin tinggi makin gelap.
+                                        $roleStyle = [
+                                            'crush' => 'background:#FDF2F8; color:#BE185D;',
+                                            'customer' => 'background:#EFF6FF; color:#1D4ED8;',
+                                            'admin' => 'background:#EDE9FE; color:#6D28D9;',
+                                            'super_admin' => 'background:#26222f; color:#fff;',
+                                        ];
+                                        $roleLabel = ['crush' => 'Crush', 'customer' => 'Pelanggan', 'admin' => 'Admin', 'super_admin' => 'Super Admin'][$user->role] ?? $user->role;
+                                    @endphp
+                                    <span class="usr-badge" style="{{ $roleStyle[$user->role] ?? 'background:#F9FAFB; color:#555;' }}">{{ $roleLabel }}</span>
+                                </td>
+                                @php
+                                    $stateBg = ['mvp' => '#E8F5E9', 'ex' => '#F9FAFB', 'ons' => '#E8F5FA', 'blocked' => '#FFF5F5', 'grace' => '#FEF3C7'];
+                                    $stateFg = ['mvp' => '#167A3D', 'ex' => '#555', 'ons' => '#0C6FA6', 'blocked' => '#9E2B25', 'grace' => '#92400E'];
+                                    $cs = $user->customer?->current_state;
+                                    $csKey = $cs !== null ? strtolower((string) $cs) : null;
+                                @endphp
+                                <td style="padding:12px 16px;">
+                                    @if ($cs !== null && $cs !== '')
+                                        <span class="usr-badge" style="background:{{ $stateBg[$csKey] ?? '#F9FAFB' }}; color:{{ $stateFg[$csKey] ?? '#555' }};"><span style="display:inline-block; width:6px; height:6px; border-radius:9999px; background:currentColor; margin-right:6px; vertical-align:1px;"></span>{{ $cs }}</span>
                                     @else
-                                        <span style="background:#F9FAFB; color:#757575; font-size:11px; font-weight:600; padding:4px 10px; border-radius:9999px;">{{ ['crush' => 'Crush', 'customer' => 'Pelanggan', 'admin' => 'Admin', 'super_admin' => 'Super Admin'][$user->role] ?? $user->role }}</span>
+                                        <span style="color:#ddd;">—</span>
                                     @endif
                                 </td>
                                 <td style="padding:12px 16px; text-align:right;">
                                     <div style="display:flex; align-items:center; justify-content:flex-end; gap:6px;">
-                                        <a href="{{ route('office.users.edit', $user) }}"
-                                           style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:4px 10px; font-size:12px; text-decoration:none;">
+                                        <a href="{{ route('office.users.edit', $user) }}" class="usr-btn usr-btn-ghost" style="height:30px; padding:0 12px; font-size:12px;">
                                             Sunting
                                         </a>
                                         @if (in_array($user->id, $blockedUserIds, true))
-                                            <button type="button" onclick="document.getElementById('del-{{ $user->id }}').showModal()"
-                                                    style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; border-radius:8px; padding:4px 10px; font-size:12px; cursor:pointer;">
+                                            <button type="button" class="usr-btn usr-btn-danger" style="height:30px; padding:0 12px; font-size:12px;"
+                                                    onclick="document.getElementById('del-{{ $user->id }}').showModal()">
                                                 Hapus
                                             </button>
                                         @endif
@@ -124,7 +146,7 @@
             </div>
             <div style="padding:16px 20px; border-top:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center;">
                 <p style="margin:0; font-size:13px; color:#757575;"><strong style="color:#26222f;">{{ $users->count() }}</strong> pengguna di halaman ini</p>
-                <p style="margin:0; font-size:12px; color:#757575;">Sunting langsung di baris → Simpan Perubahan</p>
+                <p style="margin:0; font-size:12px; color:#757575;">Pilih baris → Hapus Terpilih</p>
             </div>
         @else
             <div style="padding:48px 20px; text-align:center; color:#757575;">
@@ -138,9 +160,9 @@
         <div style="margin-top:20px;">{{ $users->links() }}</div>
     @endif
 
-    <div style="margin-top:20px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px; font-size:13px; color:#757575;">
+    <div style="margin-top:20px; background:#F9FAFB; border:1px solid #ddd; border-radius:12px; padding:16px; font-size:13px; color:#757575;">
         <i class="bi bi-info-circle" style="color:#26222f; margin-right:6px;"></i>
-        Sunting nama, email, dan peran langsung di tabel lalu klik Simpan Perubahan.
+        Semua pengeditan data lewat tombol Sunting. Centang baris lalu klik Hapus Terpilih — user berriwayat order otomatis dilewati.
     </div>
 
 </div>
@@ -157,14 +179,30 @@
                        oninput="this.form.querySelector('[type=submit]').disabled = this.value !== '{{ $user->email }}'"
                        style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; margin-top:12px; box-sizing:border-box;">
                 <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
-                    <button type="button" onclick="document.getElementById('del-{{ $user->id }}').close()" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">Batal</button>
-                    <button type="submit" disabled style="background:#fff; color:#9E2B25; border:1px solid #F3C4C4; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">Hapus</button>
+                    <button type="button" onclick="document.getElementById('del-{{ $user->id }}').close()" class="usr-btn usr-btn-ghost">Batal</button>
+                    <button type="submit" disabled class="usr-btn usr-btn-danger">Hapus</button>
                 </div>
             </form>
         </dialog>
     @endif
 
 @endforeach
+
+{{-- Dialog hapus massal --}}
+<dialog id="bulk-del" style="margin:auto; width:calc(100% - 2rem); max-width:440px; border:1px solid #ddd; border-radius:16px; padding:0; box-shadow:0 25px 50px rgba(0,0,0,0.15);">
+    <form id="user-bulk-form" style="padding:24px;">
+        <p style="margin:0; font-size:15px; font-weight:600; color:#26222f;">Hapus <span id="bulk-del-count">0</span> pengguna?</p>
+        <p style="margin:8px 0 0; font-size:13px; color:#757575;">Penghapusan permanen — user berriwayat order, akun sendiri, dan super_admin otomatis dilewati.</p>
+        <ul id="bulk-del-names" style="margin:12px 0 0; padding:12px 16px; background:#FFF5F5; border-radius:10px; font-size:13px; color:#9E2B25; max-height:140px; overflow-y:auto;"></ul>
+        <input type="text" id="bulk-del-confirm" placeholder="Ketik HAPUS untuk konfirmasi" autocomplete="off"
+               oninput="this.form.querySelector('[type=submit]').disabled = this.value !== 'HAPUS'"
+               style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; margin-top:12px; box-sizing:border-box;">
+        <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" onclick="document.getElementById('bulk-del').close()" class="usr-btn usr-btn-ghost">Batal</button>
+            <button type="submit" disabled class="usr-btn usr-btn-danger">Hapus Permanen</button>
+        </div>
+    </form>
+</dialog>
 
 {{-- Modal --}}
 <div id="user-modal" style="position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.4); display:none; align-items:center; justify-content:center;">
@@ -177,13 +215,13 @@
             </div>
         </div>
         <div style="margin-top:20px; display:flex; justify-content:flex-end;">
-            <button id="user-modal-ok" style="padding:8px 16px; border-radius:8px; border:none; background:#26222f; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">Mengerti</button>
+            <button id="user-modal-ok" style="padding:8px 18px; border-radius:9999px; border:none; background:#26222f; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">Mengerti</button>
         </div>
     </div>
 </div>
 
 @php
-    $userCfg = ['csrf' => csrf_token(), 'baseUrl' => route('office.users.index')];
+    $userCfg = ['csrf' => csrf_token(), 'baseUrl' => route('office.users.index'), 'bulkUrl' => route('office.users.bulk-destroy')];
 @endphp
 <script type="application/json" id="user-page-config">{!! json_encode($userCfg) !!}</script>
 
@@ -237,55 +275,75 @@
         if (e.target.classList.contains('user-checkbox')) updateCounter();
     });
 
-    var saveBtn = document.getElementById('user-bulk-save');
-    if (saveBtn && list) {
-        saveBtn.addEventListener('click', function () {
-            var rows = list.querySelectorAll('[data-user-row]');
-            var pending = [];
-            rows.forEach(function (row) {
-                var fields = {}; var changed = false;
-                row.querySelectorAll('[data-field]').forEach(function (el) {
-                    var val = el.value;
-                    if (val !== el.getAttribute('data-orig')) changed = true;
-                    fields[el.getAttribute('data-field')] = val;
-                });
-                if (changed) {
-                    pending.push({ row: row, id: row.querySelector('.user-checkbox').getAttribute('data-id'), fields: fields });
-                }
+    // Hapus massal: kumpulkan baris tercentang, konfirmasi ketik HAPUS, kirim ke bulk-destroy.
+    var bulkBtn = document.getElementById('user-bulk-delete');
+    var bulkDlg = document.getElementById('bulk-del');
+    var bulkCount = document.getElementById('bulk-del-count');
+    var bulkNames = document.getElementById('bulk-del-names');
+    var bulkForm = document.getElementById('user-bulk-form');
+
+    function updateBulkButton() {
+        var n = document.querySelectorAll('.user-checkbox:checked').length;
+        if (bulkBtn) bulkBtn.disabled = n === 0;
+    }
+    document.addEventListener('change', function (e) {
+        if (e.target.classList && e.target.classList.contains('user-checkbox')) updateBulkButton();
+    });
+    if (selectAll) {
+        selectAll.addEventListener('change', updateBulkButton);
+    }
+
+    if (bulkBtn && bulkDlg) {
+        bulkBtn.addEventListener('click', function () {
+            var names = [];
+            document.querySelectorAll('.user-checkbox:checked').forEach(function (cb) {
+                var row = cb.closest('[data-user-row]');
+                if (row) names.push(row.getAttribute('data-name'));
             });
-            if (!pending.length) { showUserModal('info', 'Tidak ada perubahan', 'Semua data masih sama.'); return; }
+            if (!names.length) { showUserModal('info', 'Belum ada yang dipilih', 'Centang baris yang mau dihapus dulu.'); return; }
+            bulkCount.textContent = names.length;
+            bulkNames.innerHTML = names.map(function (n) { return '<li>' + n.replace(/</g, '&lt;') + '</li>'; }).join('');
+            bulkForm.reset();
+            bulkForm.querySelector('[type=submit]').disabled = true;
+            bulkDlg.showModal();
+        });
 
-            saveBtn.disabled = true;
-            saveBtn.textContent = 'Menyimpan...';
-            var done = 0, success = 0, fail = 0;
+        bulkForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var ids = [];
+            document.querySelectorAll('.user-checkbox:checked').forEach(function (cb) { ids.push(cb.getAttribute('data-id')); });
+            if (!ids.length) { bulkDlg.close(); return; }
 
-            pending.forEach(function (item) {
-                var form = new FormData();
-                form.append('_token', config.csrf);
-                form.append('_method', 'PUT');
-                form.append('name', item.fields.name);
-                form.append('email', item.fields.email);
-                if (item.fields.role !== undefined) form.append('role', item.fields.role);
+            var submit = bulkForm.querySelector('[type=submit]');
+            submit.disabled = true;
+            submit.textContent = 'Menghapus...';
 
-                fetch(config.baseUrl + '/' + item.id, { method: 'POST', body: form, headers: { 'X-CSRF-TOKEN': config.csrf } })
-                .then(function (r) {
-                    if (r.ok) {
-                        success++;
-                        item.row.querySelectorAll('[data-field]').forEach(function (el) { el.setAttribute('data-orig', el.value); });
-                    } else fail++;
-                })
-                .catch(function () { fail++; })
-                .finally(function () {
-                    done++;
-                    if (done === pending.length) {
-                        saveBtn.disabled = false;
-                        saveBtn.textContent = 'Simpan Perubahan';
-                        clearSelections();
-                        if (fail === 0) showUserModal('success', 'Berhasil disimpan', success + ' user berhasil diperbarui.');
-                        else if (success === 0) showUserModal('error', 'Gagal menyimpan', 'Semua gagal disimpan.');
-                        else showUserModal('info', 'Sebagian berhasil', success + ' berhasil, ' + fail + ' gagal.');
-                    }
-                });
+            fetch(config.bulkUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': config.csrf, 'Accept': 'application/json' },
+                body: JSON.stringify({ ids: ids })
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                bulkDlg.close();
+                var text = data.deleted + ' pengguna dihapus permanen.';
+                if (data.skipped && data.skipped.length) {
+                    text += ' Dilewati: ' + data.skipped.map(function (s) { return s.name + ' (' + s.reason + ')'; }).join(', ') + '.';
+                }
+                showUserModal(data.deleted ? 'success' : 'error', data.deleted ? 'Berhasil dihapus' : 'Tidak ada yang terhapus', text);
+                clearSelections();
+                updateBulkButton();
+                if (data.deleted) {
+                    modalOk.onclick = function () { modalEl.style.display = 'none'; window.location.reload(); };
+                }
+            })
+            .catch(function () {
+                bulkDlg.close();
+                showUserModal('error', 'Gagal menghapus', 'Terjadi kesalahan saat menghapus. Coba lagi.');
+            })
+            .finally(function () {
+                submit.disabled = false;
+                submit.textContent = 'Hapus Permanen';
             });
         });
     }

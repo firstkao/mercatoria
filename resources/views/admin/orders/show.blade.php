@@ -8,25 +8,24 @@
         'menunggu_pembayaran' => ['bg' => '#FEF3C7', 'fg' => '#92400E'],
         'ditahan' => ['bg' => '#FEF3C7', 'fg' => '#92400E'],
         'menunggu_denda' => ['bg' => '#FEF3C7', 'fg' => '#92400E'],
-        'pembayaran_diterima' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
-        'sedang_diproses' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
-        'sedang_dikemas' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
-        'sedang_dikirim' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
-        'sampai_wh_china' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
-        'dikirim_ke_indonesia' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
-        'bea_cukai' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
-        'sampai_wh_indonesia' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
-        'menunggu_pelunasan_pengambilan' => ['bg' => '#DBEAFE', 'fg' => '#1E40AF'],
+        'pembayaran_diterima' => ['bg' => '#E8F5FA', 'fg' => '#0C6FA6'],
+        'sedang_diproses' => ['bg' => '#E8F5FA', 'fg' => '#0C6FA6'],
+        'sedang_dikemas' => ['bg' => '#E8F5FA', 'fg' => '#0C6FA6'],
+        'sedang_dikirim' => ['bg' => '#E8F5FA', 'fg' => '#0C6FA6'],
+        'sampai_wh_china' => ['bg' => '#E8F5FA', 'fg' => '#0C6FA6'],
+        'dikirim_ke_indonesia' => ['bg' => '#E8F5FA', 'fg' => '#0C6FA6'],
+        'bea_cukai' => ['bg' => '#E8F5FA', 'fg' => '#0C6FA6'],
+        'sampai_wh_indonesia' => ['bg' => '#E8F5FA', 'fg' => '#0C6FA6'],
+        'menunggu_pelunasan_pengambilan' => ['bg' => '#E8F5FA', 'fg' => '#0C6FA6'],
         'selesai' => ['bg' => '#CDE8D4', 'fg' => '#167A3D'],
-        'pembayaran_gagal' => ['bg' => '#FEE2E2', 'fg' => '#991B1B'],
-        'hangus' => ['bg' => '#FEE2E2', 'fg' => '#991B1B'],
-        'hangus_permanen' => ['bg' => '#FEE2E2', 'fg' => '#991B1B'],
-        'dana_dikembalikan' => ['bg' => '#FCE7F3', 'fg' => '#9D174D'],
+        'pembayaran_gagal' => ['bg' => '#FFF5F5', 'fg' => '#9E2B25'],
+        'hangus' => ['bg' => '#FFF5F5', 'fg' => '#9E2B25'],
+        'hangus_permanen' => ['bg' => '#FFF5F5', 'fg' => '#9E2B25'],
+        'dana_dikembalikan' => ['bg' => '#FFF5F5', 'fg' => '#9E2B25'],
     ];
     $badge = fn ($status) => $badgeStyles[$status] ?? ['bg' => '#F9FAFB', 'fg' => '#555'];
     $bdg = $badge($order->status);
 
-    $orderOngkir = (float) $order->items->sum(fn ($item) => (float) ($item->snapshot?->ongkir_total_idr ?? 0));
     $orderRefunded = (float) $order->refunds()->where('status', \App\Models\Refund::STATUS_COMPLETED)->sum('amount');
     $orderNetPaid = max(0, (float) $order->total - $orderRefunded);
 
@@ -51,7 +50,7 @@
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
 
     {{-- HEADER --}}
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:40px; gap:12px; flex-wrap:wrap;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; gap:12px; flex-wrap:wrap;">
         <div>
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                 <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">{{ $order->no_order }}</h1>
@@ -234,24 +233,7 @@
                                         @endif
                                     </td>
                                 </tr>
-                                <tr>
-                                    <td colspan="5" style="padding:0 10px 8px;">
-                                        <details style="border:1px solid #ddd; border-radius:8px; background:#F9FAFB;">
-                                            <summary class="ord-mono" style="cursor:pointer; padding:5px 10px; font-size:10px; font-weight:600; color:#757575;">
-                                                Detail Ongkir &amp; Harga
-                                            </summary>
-                                            <div style="border-top:1px solid #ddd; background:#fff; padding:8px 12px;">
-                                                <dl class="ord-mono" style="margin:0; display:flex; flex-direction:column; gap:3px; font-size:11px;">
-                                                    <div style="display:flex; justify-content:space-between;"><dt style="color:#757575;">Berat</dt><dd style="margin:0; color:#26222f;">{{ number_format($item->snapshot->weight_gram ?? 0) }} gram</dd></div>
-                                                    <div style="display:flex; justify-content:space-between;"><dt style="color:#757575;">Ongkir Lokal CN</dt><dd style="margin:0; color:#26222f;">{{ $item->snapshot->ongkir_lokal_cn_idr ? format_rp($item->snapshot->ongkir_lokal_cn_idr) : '—' }}</dd></div>
-                                                    <div style="display:flex; justify-content:space-between;"><dt style="color:#757575;">Ongkir CN-BTM</dt><dd style="margin:0; color:#26222f;">{{ $item->snapshot->ongkir_cn_btm_idr ? format_rp($item->snapshot->ongkir_cn_btm_idr) : '—' }}</dd></div>
-                                                    <div style="display:flex; justify-content:space-between;"><dt style="color:#757575;">Ongkir BTM-JKT</dt><dd style="margin:0; color:#26222f;">{{ $item->snapshot->ongkir_btm_jkt_idr ? format_rp($item->snapshot->ongkir_btm_jkt_idr) : '—' }}</dd></div>
-                                                    <div style="display:flex; justify-content:space-between; border-top:1px solid #ddd; padding-top:3px; font-weight:700;"><dt style="color:#26222f;">Total Ongkir</dt><dd style="margin:0; color:#26222f;">{{ $item->snapshot->ongkir_total_idr ? format_rp($item->snapshot->ongkir_total_idr) : '—' }}</dd></div>
-                                                </dl>
-                                            </div>
-                                        </details>
-                                    </td>
-                                </tr>
+                                {{-- Breakdown ongkir per item: info costing internal (tidak dipungut dari pembeli) — tidak lagi ditampilkan. --}}
                             @endforeach
                         </tbody>
                     </table>
@@ -321,12 +303,7 @@
                                 </tr>
                             @endif
                         @endif
-                        @if ($orderOngkir > 0)
-                            <tr>
-                                <td class="label">Ongkir</td>
-                                <td class="val">{{ format_rp($orderOngkir) }}</td>
-                            </tr>
-                        @endif
+                        {{-- Ongkir = costing internal (sudah dalam harga jual), tidak dihitung ke total — tidak ditampilkan. --}}
                         <tr class="grand-total">
                             <td class="label" style="color:#26222f;">Total Pesanan</td>
                             <td class="val">{{ format_rp($order->total) }}</td>
@@ -341,10 +318,12 @@
                             <td class="label" style="font-weight:700; color:#26222f;">Pembayaran Bersih</td>
                             <td class="val" style="font-weight:700;">{{ format_rp($orderNetPaid) }}</td>
                         </tr>
-                        <tr>
-                            <td class="label">Fee QRIS</td>
-                            <td class="val">{{ format_rp($order->fee_qris) }}</td>
-                        </tr>
+                        @if ((float) $order->fee_qris > 0)
+                            <tr>
+                                <td class="label">Fee QRIS</td>
+                                <td class="val">{{ format_rp($order->fee_qris) }}</td>
+                            </tr>
+                        @endif
                         @if ($order->estimasi_co_marketplace)
                             <tr>
                                 <td class="label">Estimasi CO Marketplace</td>
@@ -419,12 +398,9 @@
         <x-slot:right>
 
             {{-- 1. AKSI ORDER --}}
+            {{-- Field "Catatan perubahan" dihapus (umpan pemilik): ubah status cukup pilih status + Perbarui Order;
+                 kolom note di order_status_logs tetap tersedia untuk penulisan sistem/timeline. --}}
             <x-admin.card title="Aksi Order">
-                <div class="ord-field">
-                    <label class="ord-label" for="order-status-note">Catatan perubahan</label>
-                    <input type="text" id="order-status-note" name="note" form="order-status-form" maxlength="255"
-                           placeholder="Alasan perubahan (opsional)" class="ord-inp">
-                </div>
                 <button type="submit" form="order-status-form" class="ord-btn ord-btn-primary ord-btn-block">
                     Perbarui Order
                 </button>
@@ -471,7 +447,11 @@
                 $sisaPelunasan = max(0, (float) $order->total - $paidVerified);
                 $penalty = app(\App\Services\Order\LatePenaltyService::class);
             @endphp
-            <x-admin.card title="Pelunasan & Denda">
+            {{-- Umpan pemilik: seksi Pelunasan hanya relevan untuk DP (sisanya dibayar
+                 via marketplace). Untuk FP kartu tinggal berisi Denda & Hangus. --}}
+            {{-- Raw string tetap: {{ }} di atribut akan ter-escape ganda lewat {{ $title }} di komponen kartu. --}}
+            <x-admin.card title="{!! $order->scheme === 'dp' ? 'Pelunasan & Denda' : 'Denda & Hangus' !!}">
+                @if ($order->scheme === 'dp')
                 <h3 class="ord-col-title">Pelunasan</h3>
                 <dl style="margin:0;">
                     <div class="ord-kv"><dt>Pembayaran (Web)</dt><dd class="ord-mono">{{ format_rp($paidVerified) }}</dd></div>
@@ -488,6 +468,7 @@
                 @else
                     <p class="ord-empty" style="margin-top:8px; color:#167A3D;">Pelunasan diterima — order lunas.</p>
                 @endif
+                @endif {{-- end scheme dp --}}
 
                 <h3 class="ord-subhead">Denda &amp; Hangus</h3>
                 @if ($order->status === 'hangus')

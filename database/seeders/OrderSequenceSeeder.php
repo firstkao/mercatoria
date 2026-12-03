@@ -35,9 +35,23 @@ class OrderSequenceSeeder extends Seeder
 
         DB::table('orders')->where('no_order', 'like', 'MER-%')->pluck('no_order')
             ->each(function (string $noOrder) use (&$max): void {
-                if (preg_match('/^MER-([A-Z]{4}-)?(\d+)$/', $noOrder, $matches) === 1) {
-                    $max = max($max, (int) $matches[2]);
+                if (preg_match('/^MER-([A-Z]{4}-)?(\d+)$/', $noOrder, $matches) !== 1) {
+                    return;
                 }
+
+                $number = (int) $matches[2];
+
+                // Rentang 9001–9999 adalah papan OrderFactory (data uji/capture).
+                // Order bisnis hanya bisa bernomor 9xxx bila counter sudah melewati
+                // 9000 — dalam kasus itu counter >= nomor manapun di rentang ini,
+                // jadi mengecualikan rentang tidak pernah menurunkan posisi asli,
+                // tapi mencegah data uji yang nyemplung di DB menulih counter
+                // (kasus nyata: MER-9397 factory di UAT membuat urutan loncat ke 9398).
+                if ($number >= 9001 && $number <= 9999) {
+                    return;
+                }
+
+                $max = max($max, $number);
             });
 
         return $max;

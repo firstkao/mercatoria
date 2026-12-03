@@ -3,7 +3,15 @@
 @section('title', $user->exists ? 'Edit User' : 'Tambah User')
 
 @section('content')
-<div style="background:#F8F9FA; min-height:100vh; padding:24px;">
+<style>
+    .usr-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:38px; padding:0 20px;
+               border-radius:9999px; font-size:14px; font-weight:600; cursor:pointer; text-decoration:none; }
+    .usr-btn-primary { background:#26222f; color:#fff; border:1px solid #26222f; }
+    .usr-btn-primary:hover { background:#3F3A4A; border-color:#3F3A4A; }
+    .usr-btn-ghost { background:#fff; color:#555; border:1px solid #ddd; font-size:13px; font-weight:500; height:38px; }
+    .usr-btn-ghost:hover { border-color:#757575; }
+</style>
+<div class="p-4 sm:p-6 lg:p-8">
 
     {{-- Header --}}
     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
@@ -13,7 +21,7 @@
                 <span style="margin:0 4px;">/</span>
                 {{ $user->exists ? 'Edit' : 'Tambah' }}
             </p>
-            <h1 style="margin:4px 0 0; font-size:24px; font-weight:700; color:#26222f;">
+            <h1 style="margin:4px 0 0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">
                 {{ $user->exists ? 'Edit: '.$user->name : 'Tambah User' }}
             </h1>
         </div>
@@ -23,9 +31,8 @@
                     {{ \Illuminate\Support\Str::headline($user->role) }}
                 </span>
             @endif
-            <a href="{{ route('office.users.index') }}"
-               style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; text-decoration:none;">
-                ← Kembali
+            <a href="{{ route('office.users.index') }}" class="usr-btn usr-btn-ghost">
+                <i class="bi bi-arrow-left"></i>Kembali
             </a>
         </div>
     </div>
@@ -33,9 +40,10 @@
     {{-- Form --}}
     <div style="background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
-            <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">
+            <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">
                 {{ $user->exists ? 'Edit Data User' : 'Data User Baru' }}
             </h2>
+            <p style="margin:4px 0 0; font-size:12px; color:#757575;">Lengkapi data lalu simpan perubahan.</p>
         </div>
 
         <form method="POST" action="{{ $user->exists ? route('office.users.update', $user) : route('office.users.store') }}" style="padding:20px;">
@@ -43,7 +51,7 @@
             @if ($user->exists) @method('PUT') @endif
 
             @if ($errors->any())
-                <div style="background:#FFF5F5; border:1px solid #F3C4C4; color:#991B1B; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:13px;">
+                <div style="background:#FFF5F5; border:1px solid #F3C4C4; color:#9E2B25; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:13px;">
                     @foreach ($errors->all() as $error)
                         <div>{{ $error }}</div>
                     @endforeach
@@ -54,7 +62,7 @@
 
             <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:500; color:#555; margin-bottom:6px;">Nama <span style="color:#9E2B25;">*</span></label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Nama <span style="color:#9E2B25;">*</span></label>
                     <input type="text" name="name" value="{{ old('name', $user->name) }}" required placeholder="Nama lengkap"
                            style="width:220px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
                 </div>
@@ -307,12 +315,11 @@
             @endunless
 
             <div style="border-top:1px solid #F9FAFB; padding-top:20px; display:flex; gap:12px;">
-                <button type="submit" style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer;">
-                    {{ $user->exists ? 'Simpan Perubahan' : 'Simpan User' }}
+                <button type="submit" class="usr-btn usr-btn-primary">
+                    <i class="bi bi-check-lg"></i>{{ $user->exists ? 'Simpan Perubahan' : 'Simpan User' }}
                 </button>
                 @if ($user->exists)
-                    <a href="{{ route('office.users.index') }}"
-                       style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:500; text-decoration:none;">
+                    <a href="{{ route('office.users.index') }}" class="usr-btn usr-btn-ghost">
                         Batal
                     </a>
                 @endif
@@ -320,16 +327,10 @@
         </form>
     </div>
 
-    @if ($user->exists && $user->role === \App\Models\User::ROLE_CUSTOMER && isset($vouchers))
-        <div style="margin-top:20px;">
-            @include('admin.customers._gift-modal', ['user' => $user, 'vouchers' => $vouchers])
-        </div>
-    @endif
-
     {{-- Referral Info --}}
     @isset($visit)
         @if (data_get($visit, 'source') || data_get($visit, 'landing_page'))
-            <div style="margin-top:20px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px;">
+            <div style="margin-top:20px; background:#F9FAFB; border:1px solid #ddd; border-radius:12px; padding:16px;">
                 <p style="margin:0; font-size:13px; font-weight:600; color:#555;">Sumber Referral</p>
                 @if (data_get($visit, 'source'))
                     <p style="margin:8px 0 0; font-size:14px; color:#26222f;">{{ data_get($visit, 'source') }}</p>

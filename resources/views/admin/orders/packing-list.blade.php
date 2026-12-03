@@ -12,7 +12,7 @@
         $logoData = 'data:'.(mime_content_type(storage_path('app/private/'.$logoPath)) ?: 'image/png').';base64,'.base64_encode((string) file_get_contents(storage_path('app/private/'.$logoPath)));
     }
     $logoSize = (int) setting('doc_logo_size', 56);
-    $platformLabel = ['toco' => 'Toco', 'shopee' => 'Shopee'][strtolower((string) $order->platform)] ?? ucfirst((string) $order->platform);
+    $platformLabel = doc_platform_label((string) $order->platform);
 @endphp
 <!DOCTYPE html>
 <html lang="id">

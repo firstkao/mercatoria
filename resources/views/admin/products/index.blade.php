@@ -272,7 +272,7 @@
                                     @php($orderCount = (int) ($product->order_items_count ?? 0))
                                     @php($delMsg = 'Hapus produk '.$product->name.'? Tindakan ini tidak bisa dibatalkan.'.($orderCount > 0 ? ' PERHATIAN: '.$orderCount.' order memakai produk ini (invoice & snapshot tetap aman).' : ' Belum ada order yang memakai produk ini.'))
                                     <button type="submit" form="product-del-{{ $product->id }}"
-                                            title="{{ $delMsg }}" style="display:inline-flex; align-items:center; gap:6px; border:1px solid #FEE2E2; padding:6px 12px; border-radius:8px; font-size:12px; color:#9E2B25; background:#fff; cursor:pointer; margin-left:6px;">
+                                            title="{{ $delMsg }}" style="display:inline-flex; align-items:center; gap:6px; border:1px solid #F3C4C4; padding:6px 12px; border-radius:9999px; font-size:12px; font-weight:500; color:#9E2B25; background:#FFF5F5; cursor:pointer; margin-left:6px;">
                                         <i class="bi bi-trash"></i> Hapus
                                     </button>
                                 </td>

@@ -73,13 +73,17 @@ class ShippingCalculatorService
     }
 
     /**
-     * Ongkir Batam → Jakarta (Rp) dari berat (PRD 47.6).
+     * Ongkir Batam → Jakarta (Rp) dari berat.
+     * Keputusan pemilik 3 Des: tarif setting dikali faktor pengali
+     * (setting ongkir_btm_jkt_factor, default 0,5 = setengah tarif —
+     * ubah ke 1 di admin untuk tarif penuh; tidak di-hardcode).
      */
     public function calculateBtmJkt(int $weightGram): float
     {
         $rate = (float) setting('ongkir_btm_jkt_per_kg', 60000);
+        $factor = (float) setting('ongkir_btm_jkt_factor', 0.5);
 
-        return ($weightGram / 1000) * $rate;
+        return (($weightGram / 1000) * $rate) * $factor;
     }
 
     /**

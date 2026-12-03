@@ -76,6 +76,7 @@ class SettingsController extends Controller
         'login_lockout_minutes',
         'login_rate_limit_per_minute',
         'notif_admin_bukti_bayar',
+        'ongkir_btm_jkt_factor',
         'ongkir_btm_jkt_per_kg',
         'ongkir_cn_btm_per_kg',
         'pause_customer_emails',
@@ -434,7 +435,7 @@ class SettingsController extends Controller
 
         // Numeric umum (tanpa overlap dengan percentKeys).
         $numericKeys = [
-            'ongkir_cn_btm_per_kg', 'ongkir_btm_jkt_per_kg',
+            'ongkir_cn_btm_per_kg', 'ongkir_btm_jkt_per_kg', 'ongkir_btm_jkt_factor',
             'default_weight_gram', 'fee_toco_fp', 'fee_toco_dp',
             'fee_shopee_fp',
             'qris_threshold',

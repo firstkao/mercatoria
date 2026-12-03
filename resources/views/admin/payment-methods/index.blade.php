@@ -73,7 +73,7 @@
             @csrf
 
             @if ($errors->any())
-                <div style="background:#FFF5F5; border:1px solid #F3C4C4; color:#991B1B; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:13px;">
+                <div style="background:#FFF5F5; border:1px solid #F3C4C4; color:#9E2B25; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:13px;">
                     @foreach ($errors->all() as $error)
                         <div>{{ $error }}</div>
                     @endforeach
@@ -153,7 +153,7 @@
                 <label for="pm-instructions-input">Instruksi</label>
                 <div>
                     <input type="text" name="instructions" id="pm-instructions-input" value="{{ old('instructions') }}" placeholder="cth: Transfer sesuai nominal yang tertera."
-                           style="max-width:480px;">
+                           style="max-width:640px;">
                 </div>
             </div>
 

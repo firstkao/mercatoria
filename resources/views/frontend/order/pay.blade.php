@@ -8,13 +8,11 @@
 
     <div class="ac-box is-narrow">
 
-        <p style="margin:0 0 10px"><a href="{{ route('orders.show', $order->no_order) }}" class="ac-link">&larr; Detail Pesanan</a></p>
-
         <div class="ac-head">
             <div>
                 <h1 class="ac-title">Bayar Pesanan</h1>
-                <p class="ac-lead">No. Pesanan {{ $order->no_order }}</p>
-                <p style="margin:8px 0 0;font-size:20px;font-weight:700;color:#26222f">Total Bayar: {{ format_rp($order->penalty_amount > 0 && $order->status === 'menunggu_denda' ? $order->penalty_amount : $order->tagihan_web) }}</p>
+                <p class="ac-lead">Nomor Pesanan <b style="color:#26222f">{{ $order->no_order }}</b></p>
+                <p class="ac-total">Total Bayar: {{ format_rp($order->penalty_amount > 0 && $order->status === 'menunggu_denda' ? $order->penalty_amount : $order->tagihan_web) }}</p>
                 @if ($order->status === 'menunggu_denda' && $order->penalty_deadline_at)
                     <p class="ac-lead">Batas waktu: {{ $order->penalty_deadline_at->format('d/m/Y H:i') }}</p>
                 @elseif ($order->payment_deadline_at)
@@ -37,7 +35,7 @@
                         </p>
                     @else
                         @if ($paymentMethod->qr_image_path)
-                            <img src="{{ \Illuminate\Support\Facades\Storage::url($paymentMethod->qr_image_path) }}" alt="QR" class="pay-qr" style="width:220px;height:220px;">
+                            <img src="{{ \Illuminate\Support\Facades\Storage::url($paymentMethod->qr_image_path) }}" alt="QR" class="ac-qr">
                         @endif
                         @if ($paymentMethod->instructions)
                             <p style="margin:10px 0 0;font-size:14px;color:#555">{{ $paymentMethod->instructions }}</p>
@@ -62,21 +60,24 @@
                           onsubmit="window.mtGa4 && mtGa4('add_payment_info', { no_order: @js($order->no_order) });">
                         @csrf
 
-                        <label id="file-label">
+                        <label class="ac-filepick" id="file-label">
                             <i class="bi bi-cloud-arrow-up"></i>
                             <span id="file-text">Pilih File Bukti</span>
-                            <input type="file" name="proof" accept=".jpg,.jpeg,.png" required style="display:none;" id="proof-input">
+                            <input type="file" name="proof" accept=".jpg,.jpeg,.png" required id="proof-input">
                         </label>
 
-                        <p id="file-name" style="display:none;"></p>
-                        <p class="pay-hint" style="margin:0 0 10px;text-align:center;">Format JPG/PNG, maksimal 1 MB.</p>
+                        <div class="ac-fileprev" id="file-prev" style="display:none">
+                            <img id="file-prev-img" alt="Pratinjau bukti transfer">
+                            <span id="file-name" class="ac-filename" style="display:none"></span>
+                        </div>
+                        <p class="ac-hint" style="margin:0 0 10px;text-align:center;">Format JPG/PNG, maksimal 1 MB.</p>
                         @error('proof')
-                            <p class="au-err" style="margin:0 0 8px;">{{ $message }}</p>
+                            <p class="ac-err" style="margin:0 0 8px;">{{ $message }}</p>
                         @enderror
 
-                        <x-button type="submit" id="pay-submit" class="pay-submit">
-                            <span class="pay-spinner" aria-hidden="true"></span><span id="pay-submit-text">UNGGAH BUKTI TRANSFER</span>
-                        </x-button>
+                        <button type="submit" id="pay-submit" class="ac-btn is-block">
+                            <span class="ac-spin" aria-hidden="true"></span><span id="pay-submit-text">UNGGAH BUKTI TRANSFER</span>
+                        </button>
                     </form>
                 </div>
             </section>
@@ -93,27 +94,46 @@
             </section>
         @endif
 
-        <div class="ac-actions">
+        <div class="ac-actions is-center">
             <a href="{{ route('orders.show', $order->no_order) }}" class="ac-btn is-ghost">Lihat Detail Pesanan</a>
             <a href="{{ route('orders.index') }}" class="ac-btn is-ghost">Semua Pesanan</a>
         </div>
     </div>
 
     <script>
-    document.getElementById('proof-input').addEventListener('change', function () {
-        const fileName = this.files[0] ? this.files[0].name : '';
-        const nameEl = document.getElementById('file-name');
-        const textEl = document.getElementById('file-text');
+    // Pratinjau gambar bukti transfer + nama file, menggantikan nama polos.
+    (function () {
+        var input = document.getElementById('proof-input');
+        var textEl = document.getElementById('file-text');
+        var nameEl = document.getElementById('file-name');
+        var prevBox = document.getElementById('file-prev');
+        var prevImg = document.getElementById('file-prev-img');
+        var prevUrl = null;
 
-        if (fileName) {
-            nameEl.textContent = fileName;
-            nameEl.style.display = 'block';
+        input.addEventListener('change', function () {
+            var f = this.files[0];
+            if (prevUrl) { URL.revokeObjectURL(prevUrl); prevUrl = null; }
+
+            if (!f) {
+                textEl.textContent = 'Pilih File Bukti';
+                nameEl.style.display = 'none';
+                prevBox.style.display = 'none';
+                return;
+            }
+
             textEl.textContent = 'Ganti File';
-        } else {
-            nameEl.style.display = 'none';
-            textEl.textContent = 'Pilih File Bukti';
-        }
-    });
+            nameEl.textContent = f.name;
+            nameEl.style.display = 'block';
+
+            if (f.type && f.type.indexOf('image/') === 0) {
+                prevUrl = URL.createObjectURL(f);
+                prevImg.src = prevUrl;
+                prevBox.style.display = 'flex';
+            } else {
+                prevBox.style.display = 'none';
+            }
+        });
+    })();
 
     // Cegah submit ganda: tombol dikunci setelah submit pertama.
     var payForm = document.getElementById('pay-form');

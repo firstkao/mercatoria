@@ -22,6 +22,7 @@ class DocumentDesignController extends Controller
         'doc_invoice_tagline' => 'Official Chinese IP & Game Merchandise Store',
         'doc_footer_text' => 'Terima kasih telah berbelanja di Mercatoria. Simpan dokumen ini sebagai bukti pembayaran resmi untuk klaim pesanan maupun layanan pelanggan.',
         'doc_watermark_text' => 'MERCATORIA',
+        'doc_platform_label' => 'toco=Toco,shopee=Shopee',
         'doc_social_ig' => '@mercatoria_id',
         'doc_social_threads' => '',
         'doc_social_x' => '',

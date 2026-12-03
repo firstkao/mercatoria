@@ -8,7 +8,7 @@ use App\Models\AdminLog;
 use App\Models\Spammer;
 use App\Models\User;
 use App\Models\VisitorTracking;
-use App\Models\Voucher;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -25,6 +25,7 @@ class UserController extends Controller
         $q = (string) $request->query('q', '');
 
         $users = User::query()
+            ->with('customer:user_id,current_state')
             ->when($q !== '', function ($query) use ($q) {
                 $like = '%'.$q.'%';
                 $query->where(fn ($sub) => $sub->where('name', 'like', $like)
@@ -118,6 +119,45 @@ class UserController extends Controller
     }
 
     /**
+     * Hapus massal dari halaman Pengguna. Guard sama dengan destroy():
+     * akun sendiri, super_admin, dan user berriwayat order dilewati (bukan menggagalkan semuanya).
+     */
+    public function bulkDestroy(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:users,id'],
+        ]);
+
+        $deleted = 0;
+        $skipped = [];
+        $users = User::whereIn('id', $data['ids'])->get(['id', 'name', 'email', 'role']);
+
+        foreach ($users as $user) {
+            if ($user->is($request->user())) {
+                $skipped[] = ['name' => $user->name, 'reason' => 'Akun Anda sendiri'];
+                continue;
+            }
+
+            if ($user->isSuperAdmin()) {
+                $skipped[] = ['name' => $user->name, 'reason' => 'Akun super_admin'];
+                continue;
+            }
+
+            if ($user->orders()->exists()) {
+                $skipped[] = ['name' => $user->name, 'reason' => 'Punya riwayat order'];
+                continue;
+            }
+
+            AdminLog::record($request->user(), 'delete', 'User', $user->id, $user->only(['name', 'email', 'role']), null, 'Hapus massal pengguna');
+            $user->delete();
+            $deleted++;
+        }
+
+        return response()->json(['deleted' => $deleted, 'skipped' => $skipped]);
+    }
+
+    /**
      * PRD 22.6/7.10: hard delete akun — permanen, koin ikut terhapus, tidak bisa restore.
      * Ditolak bila user punya order (riwayat finansial tidak boleh lenyap, orders FK cascade).
      */
@@ -184,7 +224,6 @@ class UserController extends Controller
         return view('admin.users.form', [
             'user' => $user,
             'visit' => $this->visitSourceFor($user),
-            'vouchers' => Voucher::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'code']),
         ]);
     }
 

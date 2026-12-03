@@ -81,6 +81,33 @@ if (! function_exists('doc_extract_accent')) {
     }
 }
 
+if (! function_exists('doc_platform_label')) {
+    /**
+     * Label tampilan untuk kolom orders.platform di dokumen (packing list).
+     * Peta dari setting doc_platform_label format 'kode=Label,kode=Label';
+     * kode tak terdaftar tetap tampil pakai ucfirst, bukan kosong.
+     */
+    function doc_platform_label(string $platform): string
+    {
+        $platform = trim($platform);
+        if ($platform === '') {
+            return '-';
+        }
+
+        foreach (explode(',', (string) setting('doc_platform_label', '')) as $pair) {
+            if (! str_contains($pair, '=')) {
+                continue;
+            }
+            [$code, $label] = explode('=', $pair, 2);
+            if (strcasecmp(trim($code), $platform) === 0) {
+                return trim($label);
+            }
+        }
+
+        return ucfirst($platform);
+    }
+}
+
 if (! function_exists('doc_accent_from_logo')) {
     /**
      * Warna aksen dokumen mengikuti warna logo (setting doc_logo_path).

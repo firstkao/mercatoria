@@ -48,9 +48,9 @@
                                     <td><x-order-status-badge :status="$order->status" /></td>
                                     <td style="text-align:right;white-space:nowrap">
                                         @if (in_array($order->status, ['menunggu_pembayaran', 'menunggu_denda'], true))
-                                            <a href="{{ route('orders.pay', $order->no_order) }}" class="ac-link" style="margin-right:14px">Bayar</a>
+                                            <a href="{{ route('orders.pay', $order->no_order) }}" class="ac-btn is-sm" style="margin-right:8px">Bayar</a>
                                         @endif
-                                        <a href="{{ route('orders.show', $order->no_order) }}" class="ac-link">Detail</a>
+                                        <a href="{{ route('orders.show', $order->no_order) }}" class="ac-btn is-sm">Detail</a>
                                     </td>
                                 </tr>
                             @endforeach

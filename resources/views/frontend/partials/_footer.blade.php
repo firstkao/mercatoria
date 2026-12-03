@@ -35,7 +35,7 @@
                     @forelse (($footerGames ?? collect()) as $game)
                         <li><a href="{{ route('catalog.game', $game->slug) }}" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]">{{ $game->name }}</a></li>
                     @empty
-                        <li class="text-[#757575]">Belum ada game</li>
+                        <li class="text-[#9A9AA8]">Belum ada game</li>
                     @endforelse
                 </ul>
             </details>
@@ -51,7 +51,7 @@
                         @forelse (($footerDevelopers ?? collect()) as $dev)
                             <li><a href="{{ route('catalog.developer', $dev->slug) }}" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]">{{ $dev->name }}</a></li>
                         @empty
-                            <li class="text-[#757575]">Belum ada developer</li>
+                            <li class="text-[#9A9AA8]">Belum ada developer</li>
                         @endforelse
                     </ul>
                 </details>
@@ -103,7 +103,7 @@
     </div>
 
     <div class="border-t border-white/[0.08]">
-        <div class="mx-auto flex max-w-[1300px] flex-col items-center gap-2 px-4 py-4 text-[11px] text-[#757575] sm:flex-row sm:justify-between sm:gap-3 sm:px-8 sm:py-[18px]">
+        <div class="mx-auto flex max-w-[1300px] flex-col items-center gap-2 px-4 py-4 text-[11px] text-[#9A9AA8] sm:flex-row sm:justify-between sm:gap-3 sm:px-8 sm:py-[18px]">
             <p>&copy; 2022 MERCATORIA</p>
             <p>Powered by MERCATORIA</p>
         </div>

@@ -4,12 +4,12 @@
 
 @section('content')
 <div style="background:#F8F9FA; min-height:100vh; padding:24px;">
-    <div style="margin-bottom:40px;">
-        <h1 style="margin:0; font-size:24px; font-weight:700; color:#26222f;">Kloter SplitBox</h1>
-        <p style="margin:4px 0 0; font-size:14px; color:#757575;">{{ $product->name }}</p>
+    <div style="margin-bottom:24px;">
+        <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">Kloter SplitBox</h1>
+        <p style="margin:4px 0 0; font-size:13px; color:#757575;">{{ $product->name }}</p>
     </div>
 
-    <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+    <div style="background:#fff; border:1px solid #ddd; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="overflow-x:auto;">
             <table style="width:100%; font-size:14px; border-collapse:collapse;">
                 <thead>

@@ -18,10 +18,10 @@
     $meta = $map[$value] ?? ['bg' => '#F1F0F4', 'text' => '#555555', 'icon' => null];
 @endphp
 
-<span class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold"
+<span class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold"
       style="background:{{ $meta['bg'] }};color:{{ $meta['text'] }}">
     @if ($type === 'tier')
-        <x-icons.trophy width="10" height="10" />
+        <x-icons.trophy width="11" height="11" />
     @endif
     {{ $value }}
 </span>

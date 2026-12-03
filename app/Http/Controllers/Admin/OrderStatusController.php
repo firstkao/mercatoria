@@ -18,7 +18,9 @@ class OrderStatusController extends Controller
         $validated = $request->validated();
 
         [$old, $new] = AdminLog::diff($order, ['status'], ['status' => $validated['status']]);
-        $this->statuses->changeStatus($order, $validated['status'], 'admin', $validated['note'] ?? null);
+        // Catatan perubahan dari admin dihapus (umpan pemilik) — hanya sistem
+        // yang menulis note di order_status_logs.
+        $this->statuses->changeStatus($order, $validated['status'], 'admin');
         AdminLog::record($request->user(), 'update', 'Order', $order->id, $old, $new, 'Ubah status order');
 
         return redirect()->route('office.orders.show', $order->no_order);

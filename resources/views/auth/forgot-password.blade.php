@@ -27,8 +27,8 @@
                 <div>
                     <label for="email" class="au-label">Email <i>*</i></label>
                     <input type="email" name="email" id="email" value="{{ old('email') }}" required autocomplete="email"
-                           placeholder="nama@email.com" class="au-input">
-                    @error('email')<p class="au-err">{{ $message }}</p>@enderror
+                           placeholder="nama@email.com" aria-describedby="email-err" class="au-input {{ $errors->has('email') ? 'is-invalid' : '' }}">
+                    @error('email')<p id="email-err" class="au-err">{{ $message }}</p>@enderror
                 </div>
 
                 <x-turnstile />

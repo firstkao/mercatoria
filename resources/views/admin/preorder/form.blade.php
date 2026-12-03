@@ -7,8 +7,8 @@
 @section('content')
     <div id="preorder-editor" data-upload-url="{{ route('office.preorder.assets') }}" data-csrf="{{ csrf_token() }}" data-storage-prefix="{{ Storage::url('') }}">
     <div class="mx-auto max-w-5xl">
-        <h1 style="margin:8px 0 0; font-size:24px; line-height:30px; font-weight:700; color:#26222f;">Pre-order Builder</h1>
-        <p class="mt-1 text-sm text-ink/55">Halaman galeri: 1 banner besar + baris foto 1–5 kolom. Halaman tetap: <span class="font-mono text-ink/70">/preorder-baru</span></p>
+        <h1 style="margin:8px 0 0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">Pre-order Builder</h1>
+        <p class="mt-1 text-[13px] text-ink/55">Halaman galeri: 1 banner besar + baris foto 1–5 kolom. Halaman tetap: <span class="font-mono text-ink/70">/preorder-baru</span></p>
 
         <form method="POST" action="{{ $isEditing ? route('office.preorder.update', $preorderPage) : route('office.preorder.store') }}" id="preorder-form" class="mt-6" novalidate>
             @csrf
@@ -17,7 +17,7 @@
             @endif
 
             @if ($errors->any())
-                <div style="background:#FFF5F5; border:1px solid #F3C4C4; color:#991B1B; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:13px;">
+                <div style="background:#FFF5F5; border:1px solid #F3C4C4; color:#9E2B25; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:13px;">
                     @foreach ($errors->all() as $error)
                         <div>{{ $error }}</div>
                     @endforeach
@@ -25,7 +25,7 @@
             @endif
 
             {{-- Kartu banner --}}
-            <div style="background:#fff; border:1px solid #F9FAFB; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+            <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                 <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
                     <h2 style="margin:0; font-size:16px; font-weight:600; color:#26222f;">Banner Besar</h2>
                     <p style="margin:4px 0 0; font-size:12px; color:#757575;">Satu foto lebar penuh di bagian atas halaman.</p>

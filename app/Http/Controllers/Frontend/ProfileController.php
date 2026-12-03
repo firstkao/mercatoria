@@ -232,7 +232,7 @@ class ProfileController extends Controller
         return view('frontend.profile.coins', [
             'user' => $user,
             'balance' => (int) Coin::where('user_id', $user->id)->value('balance'),
-            'transactions' => CoinTransaction::where('user_id', $user->id)->orderByDesc('id')->get(),
+            'transactions' => CoinTransaction::where('user_id', $user->id)->orderByDesc('id')->paginate(30),
         ]);
     }
 

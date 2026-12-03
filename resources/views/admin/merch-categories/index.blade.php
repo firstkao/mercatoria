@@ -182,7 +182,7 @@
         @endif
     </div>
 
-    <div style="margin-top:20px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:16px; font-size:13px; color:#757575;">
+    <div style="margin-top:20px; background:#F9FAFB; border:1px solid #ddd; border-radius:12px; padding:16px; font-size:13px; color:#757575;">
         <i class="bi bi-info-circle" style="color:#26222f; margin-right:6px;"></i>
         Kategori dikelompokkan otomatis dari kata kunci yang cocok dengan nama produk.
         Prioritas menentukan urutan tampil di katalog.

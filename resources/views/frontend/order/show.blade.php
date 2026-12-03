@@ -8,7 +8,7 @@
 
     <div class="ac-box">
 
-        <p style="margin:0 0 10px"><a href="{{ route('orders.index') }}" class="ac-link">&larr; Semua Pesanan</a></p>
+        <p style="margin:0 0 10px"><a href="{{ route('orders.index') }}" class="ac-btn is-ghost is-sm">&larr; Semua Pesanan</a></p>
 
         @php
             $statusHints = [
@@ -44,18 +44,18 @@
         </div>
 
         @if (isset($statusHints[$order->status]))
-            <p class="ac-lead" style="margin-top:14px;max-width:70ch">{{ $statusHints[$order->status] }}</p>
+            <div class="ac-note">{{ $statusHints[$order->status] }}</div>
         @endif
 
         <section class="ac-sec">
             <div class="ac-sec-h">
                 <h2>Item Pesanan</h2>
             </div>
-            <div class="ac-table-wrap" style="padding:6px 20px 16px">
-                <table class="ac-table">
+            <div class="ac-table-wrap ac-od-items">
+                <table class="ac-table ac-od-table">
                     <thead>
                         <tr>
-                            <th></th>
+                            <th><span class="sr-only">Foto</span></th>
                             <th>Item</th>
                             <th>Harga</th>
                             <th>Qty</th>
@@ -63,45 +63,46 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($order->items as $item)
+                        @forelse ($order->items as $item)
                             @php
                                 $snapshot = $item->snapshot;
                                 $itemImg = $snapshot->variant_image_path ?: $snapshot->product_image_path;
                             @endphp
                             <tr>
-                                <td style="width:60px">
+                                <td>
                                     @if ($itemImg)
-                                        <img src="{{ \App\Services\Image\ImageOptimizerService::url($itemImg, 'thumb') }}" alt="{{ $snapshot->product_name }}"
-                                             style="width:52px;height:52px;object-fit:cover;border:1px solid #ddd;background:#fff">
+                                        <img loading="lazy" src="{{ \App\Services\Image\ImageOptimizerService::url($itemImg, 'thumb') }}" alt="{{ $snapshot->product_name }}" class="ac-od-thumb">
                                     @else
-                                        <span style="display:flex;align-items:center;justify-content:center;width:52px;height:52px;border:1px solid #ddd;background:#fafafa;color:#757575;font-size:10px">Foto</span>
+                                        <span class="ac-od-nofoto">Foto</span>
                                     @endif
                                 </td>
                                 <td>
-                                    <p style="margin:0;font-weight:600;color:#26222f">{{ $snapshot->product_name }}</p>
+                                    <p class="ac-od-name">{{ $snapshot->product_name }}</p>
                                     @if ($snapshot->variant_name)
-                                        <p style="margin:2px 0 0;font-size:12px;color:#555">Varian: {{ $snapshot->variant_name }}</p>
+                                        <p class="ac-od-sub">Varian: {{ $snapshot->variant_name }}</p>
                                     @endif
                                     @if ($snapshot->store_name)
-                                        <p style="margin:2px 0 0;font-size:12px;color:#555">Store: {{ $snapshot->store_name }}</p>
+                                        <p class="ac-od-sub">Store: {{ $snapshot->store_name }}</p>
                                     @endif
                                 </td>
-                                <td>{{ format_rp($snapshot->final_price) }}</td>
-                                <td>
+                                <td data-label="Harga">{{ format_rp($snapshot->final_price) }}</td>
+                                <td data-label="Jumlah">
                                     {{ $snapshot->qty }}
                                     @if ($item->refunded_qty > 0)
-                                        <del style="color:#9E2B25;margin-left:3px">−{{ $item->refunded_qty }}</del>
+                                        <del class="ac-od-refund-del">−{{ $item->refunded_qty }}</del>
                                     @endif
                                 </td>
-                                <td>
+                                <td data-label="Subtotal">
                                     {{ format_rp($snapshot->subtotal) }}
                                     @if ($item->refunded_qty > 0 && ($refundedLineByItem[$item->id] ?? 0) > 0)
-                                        <div style="font-size:12px;color:#9E2B25">− {{ format_rp($refundedLineByItem[$item->id]) }} (direfund)</div>
-                                        <div style="font-size:12px;color:#757575;text-decoration:line-through">{{ format_rp($snapshot->subtotal) }}</div>
+                                        <div class="ac-od-refund">− {{ format_rp($refundedLineByItem[$item->id]) }} (direfund)</div>
+                                        <div class="ac-od-refund-old">{{ format_rp($snapshot->subtotal) }}</div>
                                     @endif
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr><td colspan="5" class="ac-empty">Item pesanan tidak tersedia.</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -111,7 +112,7 @@
             <div class="ac-sec-h">
                 <h2>Ringkasan Pembayaran</h2>
             </div>
-            <div class="ac-body" style="padding-top:6px">
+            <div class="ac-body ac-od-sumbody">
                 <dl class="od-sum">
                     <div class="od-sum-row"><dt>Subtotal</dt><dd>{{ format_rp($order->subtotal) }}</dd></div>
                     @if ((float) $order->discount_amount > 0)
@@ -129,7 +130,7 @@
                         <div class="od-sum-row"><dt>Sudah dibayar</dt><dd>{{ format_rp($paidVerified) }}</dd></div>
                         <div class="od-sum-row"><dt>Sisa pelunasan</dt><dd>{{ format_rp($sisaPelunasan) }}</dd></div>
                     @endif
-                    @if ($order->estimasi_co_marketplace)
+                    @if ((float) $order->estimasi_co_marketplace > 0)
                         <div class="od-sum-row"><dt>Estimasi CO Marketplace</dt><dd>{{ format_rp($order->estimasi_co_marketplace) }}</dd></div>
                     @endif
                 </dl>
@@ -206,7 +207,7 @@
             <div class="ac-sec-h">
                 <h2>Riwayat Status</h2>
             </div>
-            <div class="ac-body" style="padding-top:8px">
+            <div class="ac-body ac-od-tlbody">
                 {{-- Timeline: event = ikon + label + aktor; status baru = label + aktor;
                      status lama (label null) = badge + note (backward-compat). --}}
                 <ol class="od-tl">

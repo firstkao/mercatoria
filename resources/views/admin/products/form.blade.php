@@ -45,11 +45,11 @@
         <input type="hidden" name="is_split_box" value="{{ old('is_split_box', $product->exists ? ($product->is_split_box ? 1 : 0) : 0) }}">
 
         {{-- Header --}}
-        <div style="margin-bottom:40px;">
+        <div style="margin-bottom:24px;">
             <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">
                 {{ $product->exists ? 'Edit Produk' : 'Tambah Produk' }}
             </h1>
-            <p style="margin:4px 0 0; font-size:14px; color:#757575;">
+            <p style="margin:4px 0 0; font-size:13px; color:#757575;">
                 {{ $product->exists ? 'Perbarui informasi produk' : 'Isi data produk baru' }}
             </p>
         </div>
