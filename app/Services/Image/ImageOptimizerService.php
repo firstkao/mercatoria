@@ -26,6 +26,14 @@ class ImageOptimizerService
      */
     public function generate(string $absoluteSource): array
     {
+        // Folder sumber wajib ada — di mesin/VPS baru folder private/pages bisa
+        // belum terbuat dan decode file meledak "Directory not found".
+        $sourceDir = dirname($absoluteSource);
+
+        if (! is_dir($sourceDir)) {
+            throw new \RuntimeException("File sumber tidak ditemukan: {$absoluteSource}");
+        }
+
         $extension = strtolower(pathinfo($absoluteSource, PATHINFO_EXTENSION)) ?: 'jpg';
         // Intervention v4: konstraktor dengan instance driver (static ::gd() sudah tidak ada).
         $manager = new ImageManager(new \Intervention\Image\Drivers\Gd\Driver());

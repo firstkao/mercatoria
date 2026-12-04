@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\InvalidOrderTransitionException;
 use App\Http\Controllers\Controller;
 use App\Models\AdminLog;
 use App\Models\Order;
@@ -33,8 +34,9 @@ class OrderPaymentController extends Controller
         // Pembayaran Diterima, tapi uang yang sudah ditransfer tetap harus tercatat sebagai
         // pembayaran terverifikasi supaya refund punya dasar.
         $orderAlreadyFailed = $order->status === OrderStatus::PembayaranGagal->value;
+        $statusBlocked = null;
 
-        DB::transaction(function () use ($request, $order, $payment, $orderAlreadyFailed) {
+        DB::transaction(function () use ($request, $order, $payment, $orderAlreadyFailed, &$statusBlocked) {
             $payment->update([
                 'status' => Payment::STATUS_VERIFIED,
                 'verified_by' => $request->user()->id,
@@ -45,7 +47,16 @@ class OrderPaymentController extends Controller
                 // PRD 51.1: denda terverifikasi → Menunggu Pelunasan & Pengambilan (timer CO baru).
                 app(LatePenaltyService::class)->markPaid($order);
             } elseif (! $orderAlreadyFailed) {
-                $this->statuses->changeStatus($order, 'pembayaran_diterima', 'admin', 'Bukti bayar diverifikasi');
+                try {
+                    $this->statuses->changeStatus($order, 'pembayaran_diterima', 'admin', 'Bukti bayar diverifikasi');
+                } catch (InvalidOrderTransitionException) {
+                    // Uang tetap tercatat terverifikasi (fakta uang masuk), tapi status
+                    // pesanan tidak bisa langsung pindah (mis. masih menunggu_pembayaran
+                    // karena bukti belum diunggah pembeli) — admin diarahkan, bukan 500.
+                    $statusBlocked = 'Pembayaran terverifikasi, tapi status pesanan saat ini ('
+                        .order_status_label($order->status)
+                        .') tidak bisa langsung menjadi Pembayaran Diterima. Ubah status dari detail pesanan bila perlu.';
+                }
 
                 // PRD 38: pembayaran terverifikasi = purchase (konversi utama).
                 app(Ga4EventService::class)->track('purchase', [
@@ -63,6 +74,10 @@ class OrderPaymentController extends Controller
         if ($orderAlreadyFailed) {
             return redirect()->route('office.orders.show', $order->no_order)
                 ->with('status', 'Dana tercatat sebagai pembayaran terverifikasi. Pesanan ini sudah gagal, jadi lanjutkan lewat tombol Refund untuk mengembalikan dananya.');
+        }
+
+        if ($statusBlocked) {
+            return redirect()->route('office.orders.show', $order->no_order)->with('status', $statusBlocked);
         }
 
         return redirect()->route('office.orders.show', $order->no_order);
