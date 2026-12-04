@@ -64,11 +64,6 @@
     }
     $netPaid = max(0, $paidVerified - $refundTotal);
     $totalItemsQty = $order->items->sum(fn ($i) => (int) ($i->snapshot->qty ?? 0));
-
-    // Badge status pembeli (data terkini)
-    $invCustomer = $order->user?->customer;
-    $invState = $invCustomer?->current_state ?? ucfirst((string) ($order->user->role ?? ''));
-    $invTier = ['silver' => 'MVP Silver', 'gold' => 'MVP Gold', 'platinum' => 'MVP Platinum'][$invCustomer?->tier] ?? null;
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -86,9 +81,16 @@
         @font-face { font-family: 'Plus Jakarta Sans'; src: url('file://{{ $fontBase }}/PlusJakartaSans-Regular.ttf'); font-weight: normal; font-style: normal; }
         @font-face { font-family: 'Plus Jakarta Sans'; src: url('file://{{ $fontBase }}/PlusJakartaSans-Bold.ttf'); font-weight: bold; font-style: normal; }
         @font-face { font-family: 'Cinzel'; src: url('file://{{ $fontBase }}/Cinzel-Bold.ttf'); font-weight: bold; font-style: normal; }
-        body { font-family: 'Inter', 'Helvetica', 'DejaVu Sans', sans-serif; font-size: 11.5px; color: #0F172A; margin: 0; background-color: #F9FAFB; }
-        .mono { font-family: 'Roboto Mono', 'DejaVu Sans Mono', monospace; }
-        .display { font-family: 'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif; }
+        @font-face { font-family: 'Noto Sans SC'; src: url('file://{{ $fontBase }}/NotoSansSC-Regular.ttf'); font-weight: normal; font-style: normal; }
+        @font-face { font-family: 'Noto Sans SC'; src: url('file://{{ $fontBase }}/NotoSansSC-Bold.ttf'); font-weight: bold; font-style: normal; }
+        @font-face { font-family: 'Noto Sans SC'; src: url('file://{{ $fontBase }}/NotoSansSC-Bold.ttf'); font-weight: 600; font-style: normal; }
+        body { font-family: 'Inter', 'Helvetica', 'DejaVu Sans', 'Noto Sans SC', sans-serif; font-size: 11.5px; color: #0F172A; margin: 0; background-color: #F9FAFB; }
+        {{-- Dompdf 3.1 punya fallback PER-GLYPH: family terakhir yang punya glyph dipakai.
+             Noto Sans SC di ujung stack = Latin tetap Inter, karakter Mandarin otomatis
+             jatuh ke Noto. Weight 600 butuh @font-face tersendiri (dompdf memetakan
+             600 sebagai subtype "600", bukan "bold") — tanpa itu CJK jadi "?????". --}}
+        .mono { font-family: 'Roboto Mono', 'DejaVu Sans Mono', 'Noto Sans SC', monospace; }
+        .display { font-family: 'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', 'Noto Sans SC', sans-serif; }
         .paper { background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; margin: 12px; padding: 14px 32px 14px; }
         .sigbar { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; border-radius: 0; }
         .sigbar td { height: 6px; padding: 0; }
@@ -206,16 +208,6 @@
                             @if ($order->shipping_postal_code) {{ $order->shipping_postal_code }} @endif
                         @endif
                     </div>
-                    @if ($invState !== '' || $invTier)
-                        <div style="margin-top:6px;">
-                            @if ($invState !== '')
-                                <span style="display:inline-block; border:1px solid #ddd; border-radius:4px; background-color:#F8FAFC; padding:1px 6px; font-size:10px; font-weight:600; color:#555;">{{ $invState }}</span>
-                            @endif
-                            @if ($invTier)
-                                <span style="display:inline-block; border:1px solid #ddd; border-radius:4px; background-color:#F8FAFC; padding:1px 6px; font-size:10px; font-weight:600; color:#555;">{{ $invTier }}</span>
-                            @endif
-                        </div>
-                    @endif
                 </td>
                 <td style="width:50%; vertical-align:top;">
                     <div style="background-color:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:20px;">
@@ -241,14 +233,6 @@
                                     <td style="padding:4px 0; text-align:right; font-weight:600; color:#0F172A; white-space:nowrap;">{{ implode(', ', $shipStores) }}</td>
                                 </tr>
                             @endif
-                            <tr>
-                                <td style="padding:4px 0; color:#64748B;">Rute&nbsp;Pengiriman</td>
-                                <td style="padding:4px 0; text-align:right; font-weight:600; color:#0F172A;">{{ $shipRoute ?? 'China → Indonesia' }}</td>
-                            </tr>
-                            <tr>
-                                <td style="padding:4px 0; color:#64748B;">Ongkir</td>
-                                <td style="padding:4px 0; text-align:right; font-weight:600; {{ ($shipOngkir ?? 0) > 0 ? 'color:#0F172A;' : 'color:#059669;' }} white-space:nowrap;">{{ ($shipOngkir ?? 0) > 0 ? format_rp($shipOngkir).' (termasuk di harga)' : 'Gratis Ongkir' }}</td>
-                            </tr>
                         </table>
                     </div>
                 </td>

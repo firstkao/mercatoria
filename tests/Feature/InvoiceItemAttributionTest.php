@@ -72,7 +72,7 @@ test('invoice menampilkan badge refunded tanpa catatan dana kembali & badge stat
         ->and($html)->not->toContain('Sedang Diproses');
 });
 
-test('pengiriman tampil dari toko snapshot dengan ongkir termasuk di harga', function () {
+test('pengiriman tampil dari toko snapshot; baris rute & ongkir sudah dihapus (umpan pemilik)', function () {
     [$user, $order] = placeTestOrder();
     $order->load(['items.snapshot']);
 
@@ -91,11 +91,13 @@ test('pengiriman tampil dari toko snapshot dengan ongkir termasuk di harga', fun
     expect($data['shipStores'])->toBe(['Toko Contoh'])
         ->and($data['shipOngkir'])->toBe(61_180.0)
         ->and($html)->toContain('Toko Contoh')
-        ->and($html)->toContain('China → Batam → Jakarta')
-        ->and($html)->toContain('termasuk di harga');
+        // Desain dokumen yang disetujui tidak punya blok rute/ongkir di invoice.
+        ->and($html)->not->toContain('Rute&nbsp;Pengiriman')
+        ->and($html)->not->toContain('China → Batam → Jakarta')
+        ->and($html)->not->toContain('termasuk di harga');
 });
 
-test('ongkir nol tampil sebagai gratis ongkir', function () {
+test('ongkir nol maupun terisi tidak lagi menampilkan baris ongkir di invoice', function () {
     [$user, $order] = placeTestOrder();
     $order->load(['items.snapshot']);
 
@@ -110,5 +112,6 @@ test('ongkir nol tampil sebagai gratis ongkir', function () {
     $html = view('frontend.order.invoice', ['order' => $order] + $data)->render();
 
     expect($data['shipOngkir'])->toBe(0.0)
-        ->and($html)->toContain('Gratis Ongkir');
+        ->and($html)->not->toContain('Gratis Ongkir')
+        ->and($html)->not->toContain('Rute&nbsp;Pengiriman');
 });
