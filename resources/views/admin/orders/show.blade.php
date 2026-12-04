@@ -48,7 +48,11 @@
         || $order->refunds()->where('status', \App\Models\Refund::STATUS_REQUESTED)->exists()
         || $order->payments->first(fn ($p) => $p->status === \App\Models\Payment::STATUS_VERIFIED && $p->type !== \App\Models\Payment::TYPE_REFUND) === null;
     $proofPayment = $order->payments->sortByDesc('id')->first(fn ($p) => filled($p->file_path));
-    $proofUrl = $proofPayment ? route('office.payment-proofs.show', ['path' => basename($proofPayment->file_path)]) : null;
+
+    // Umpan pemilik 4 Des: nominal pembayaran tak boleh tampil Rp 0 — bila record
+    // tak menyimpan amount, wujud harganya tetap: denda untuk bukti denda, tagihan
+    // web (total FP / uang muka DP) untuk sisanya.
+    $paymentAmount = fn ($p) => (float) ($p->amount ?? ($p->type === \App\Models\Payment::TYPE_PENALTY ? $order->penalty_amount : $order->tagihan_web));
 
     $statusList = ['menunggu_pembayaran', 'ditahan', 'pembayaran_diterima', 'sedang_diproses', 'sampai_wh_china', 'dikirim_ke_indonesia', 'bea_cukai', 'sampai_wh_indonesia', 'menunggu_pelunasan_pengambilan', 'sedang_dikemas', 'sedang_dikirim', 'selesai', 'pembayaran_gagal', 'dana_dikembalikan', 'hangus', 'hangus_permanen', 'menunggu_denda'];
 @endphp
@@ -330,7 +334,7 @@
                         @endif
                         @if ($order->estimasi_co_marketplace)
                             <tr>
-                                <td class="label">Estimasi CO Marketplace</td>
+                                <td class="label">CO Marketplace</td>
                                 <td class="val">{{ format_rp($order->estimasi_co_marketplace) }}</td>
                             </tr>
                         @endif
@@ -352,46 +356,16 @@
                 </div>
             </x-admin.card>
 
-            {{-- 3. RIWAYAT PEMBAYARAN & STATUS --}}
-            <x-admin.card title="Riwayat Pembayaran & Status">
-                <h3 class="ord-col-title">Pembayaran</h3>
-                <div style="overflow-x:auto;">
-                    <table class="ord-table">
-                        <thead>
-                            <tr>
-                                <th class="ord-th">Tipe</th>
-                                <th class="ord-th ord-td-num">Nominal</th>
-                                <th class="ord-th">Bukti</th>
-                                <th class="ord-th">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($order->payments as $payment)
-                                <tr>
-                                    <td class="ord-td" style="color:#555;">{{ ucfirst($payment->type) }}</td>
-                                    <td class="ord-td ord-td-num" style="color:#26222f;">{{ format_rp($payment->amount) }}</td>
-                                    <td class="ord-td">
-                                        @if ($payment->proof_path ?? $payment->file_path ?? null)
-                                            <a href="{{ route('office.payment-proofs.show', ['path' => basename($payment->proof_path ?? $payment->file_path)]) }}" target="_blank" style="color:#26222f; text-decoration:underline; font-size:12.5px;">Lihat Bukti</a>
-                                        @else
-                                            <span style="color:#757575;">—</span>
-                                        @endif
-                                    </td>
-                                    <td class="ord-td"><x-order-status-badge :status="$payment->status === 'verified' ? 'selesai' : ($payment->status === 'rejected' ? 'pembayaran_gagal' : 'menunggu_pembayaran')" /></td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="4" class="ord-td" style="text-align:center; color:#757575;">Belum ada pembayaran.</td></tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                <h3 class="ord-subhead">Perubahan Status</h3>
-                <ol style="margin:0; padding-left:14px; border-left:2px solid #ddd; display:flex; flex-direction:column; gap:10px;">
+            {{-- 3. PERUBAHAN STATUS --}}
+            {{-- Umpan pemilik 4 Des: tabel pembayaran dipindah ke kartu Pembayaran di kolom kanan
+                 (digabung dengan Bukti Pembayaran) — jangan ditampilkan dua-duanya terpisah.
+                 Timeline memakai od-tl (sistem visual halaman pelanggan, global di app.css). --}}
+            <x-admin.card title="Perubahan Status">
+                <ol class="od-tl">
                     @forelse ($order->statusLogs as $log)
                         <x-order-timeline-row :log="$log" variant="admin" :is-last="$loop->last" />
                     @empty
-                        <li style="color:#757575; font-size:12.5px;">Belum ada perubahan status.</li>
+                        <li><p class="od-tl-meta">Belum ada perubahan status.</p></li>
                     @endforelse
                 </ol>
             </x-admin.card>
@@ -416,32 +390,56 @@
                 </form>
             </x-admin.card>
 
-            {{-- 2. BUKTI PEMBAYARAN --}}
-            <x-admin.card title="Bukti Pembayaran">
-                @if ($proofPayment)
-                    <a href="{{ $proofUrl }}" target="_blank" style="display:block; border:1px solid #ddd; border-radius:12px; overflow:hidden; background:#F9FAFB;">
-                        <img src="{{ $proofUrl }}" alt="Bukti pembayaran {{ $order->no_order }}"
-                             style="display:block; width:100%; max-height:220px; object-fit:contain;">
-                    </a>
-                    <p style="margin:6px 0 0; font-size:11.5px; color:#757575;">
-                        {{ format_rp($proofPayment->amount ?? 0) }} · {{ ucfirst($proofPayment->status) }}
-                    </p>
-                    @if ($proofPayment->status === 'pending')
-                        <div style="display:flex; gap:8px; margin-top:10px;">
-                            <form method="POST" action="{{ route('office.payments.verify', [$order->no_order, $proofPayment->id]) }}" style="flex:1;" data-confirm="Verifikasi pembayaran ini?">
-                                @csrf
-                                <button type="submit" class="ord-btn ord-btn-block" style="background:#167A3D; border-color:#167A3D; color:#fff;">Verifikasi</button>
-                            </form>
-                            <form method="POST" action="{{ route('office.payments.reject', [$order->no_order, $proofPayment->id]) }}" style="flex:1;" data-confirm="Tolak pembayaran ini?">
-                                @csrf
-                                <input type="hidden" name="reason" value="Ditolak admin">
-                                <button type="submit" class="ord-btn ord-btn-danger ord-btn-block">Tolak</button>
-                            </form>
-                        </div>
-                    @endif
-                @else
-                    <p class="ord-empty">Belum ada bukti pembayaran diunggah.</p>
+            {{-- 2. PEMBAYARAN — umpan pemilik 4 Des: gambar bukti besar & caption nominal/status
+                 dihapus (redundan dgn kolom tipe/nominal/bukti/status). Verifikasi/Tolak tetap
+                 tersedia untuk bukti yang masih pending. --}}
+            <x-admin.card title="Riwayat Pembayaran">
+                @if ($proofPayment && $proofPayment->status === 'pending')
+                    <p style="margin:0 0 8px; font-size:12.5px; color:#757575;">Ada bukti menunggu verifikasi — lihat lewat kolom Bukti di tabel.</p>
+                    <div style="display:flex; gap:8px;">
+                        <form method="POST" action="{{ route('office.payments.verify', [$order->no_order, $proofPayment->id]) }}" style="flex:1;" data-confirm="Verifikasi pembayaran ini?">
+                            @csrf
+                            <button type="submit" class="ord-btn ord-btn-block" style="background:#167A3D; border-color:#167A3D; color:#fff;">Verifikasi</button>
+                        </form>
+                        <form method="POST" action="{{ route('office.payments.reject', [$order->no_order, $proofPayment->id]) }}" style="flex:1;" data-confirm="Tolak pembayaran ini?">
+                            @csrf
+                            <input type="hidden" name="reason" value="Ditolak admin">
+                            <button type="submit" class="ord-btn ord-btn-danger ord-btn-block">Tolak</button>
+                        </form>
+                    </div>
+                    <hr class="ord-divider">
                 @endif
+
+                <div style="overflow-x:auto;">
+                    <table class="ord-table">
+                        <thead>
+                            <tr>
+                                <th class="ord-th">Tipe</th>
+                                <th class="ord-th ord-td-num">Nominal</th>
+                                <th class="ord-th">Bukti</th>
+                                <th class="ord-th">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($order->payments as $payment)
+                                <tr>
+                                    <td class="ord-td" style="color:#555;">{{ ['dp' => 'DP', 'full' => 'Full Payment', 'settlement' => 'Pelunasan', 'refund' => 'Refund', 'penalty' => 'Denda'][$payment->type] ?? ucfirst($payment->type) }}</td>
+                                    <td class="ord-td ord-td-num" style="color:#26222f;">{{ format_rp($paymentAmount($payment)) }}</td>
+                                    <td class="ord-td">
+                                        @if ($payment->proof_path ?? $payment->file_path ?? null)
+                                            <a href="{{ route('office.payment-proofs.show', ['path' => basename($payment->proof_path ?? $payment->file_path)]) }}" target="_blank" style="color:#26222f; text-decoration:underline; font-size:12.5px;">Lihat Bukti</a>
+                                        @else
+                                            <span style="color:#757575;">—</span>
+                                        @endif
+                                    </td>
+                                    <td class="ord-td"><x-order-status-badge :status="$payment->status === 'verified' ? 'selesai' : ($payment->status === 'rejected' ? 'pembayaran_gagal' : 'menunggu_pembayaran')" /></td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="4" class="ord-td" style="text-align:center; color:#757575;">Belum ada pembayaran.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
             </x-admin.card>
 
             {{-- 3. CATAT PELUNASAN & DENDA --}}

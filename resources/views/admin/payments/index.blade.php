@@ -73,7 +73,7 @@
                                 <p style="margin:0; font-weight:500; color:#26222f;">{{ $order->user->name ?? '-' }}</p>
                                 <p style="margin:2px 0 0; font-size:12px; color:#757575;">{{ $order->user->email ?? '' }}</p>
                             </td>
-                            <td style="padding:16px 20px; color:#555; font-size:13px;">{{ strtoupper($payment->method ?? $order->payment_method ?? '-') }} <span style="color:#757575;">· {{ ucfirst($payment->type) }}</span></td>
+                            <td style="padding:16px 20px; color:#555; font-size:13px;">{{ strtoupper($payment->method ?? $order->payment_method ?? '-') }} <span style="color:#757575;">· {{ ['dp' => 'DP', 'full' => 'Full Payment', 'settlement' => 'Pelunasan', 'refund' => 'Refund', 'penalty' => 'Denda'][$payment->type] ?? ucfirst($payment->type) }}</span></td>
                             <td style="padding:16px 20px; font-weight:500; color:#26222f;">{{ format_rp($payment->amount) }}</td>
                             <td style="padding:16px 20px;">
                                 <span class="pay-badge" style="background:{{ $statusMeta['bg'] }}; color:{{ $statusMeta['fg'] }};"><span class="pay-badge-dot"></span>{{ $statusMeta['label'] }}</span>
@@ -185,7 +185,7 @@
                 <div style="display:flex; flex-direction:column; gap:6px; font-size:13px; color:#555;">
                     <p style="margin:0;"><span style="color:#757575;">Tanggal upload:</span> {{ $payment->uploaded_at?->format('d/m/Y H:i') ?? '-' }}</p>
                     <p style="margin:0;"><span style="color:#757575;">Metode:</span> {{ strtoupper($payment->method ?? $order->payment_method ?? '-') }}</p>
-                    <p style="margin:0;"><span style="color:#757575;">Tipe:</span> {{ ucfirst($payment->type) }}</p>
+                    <p style="margin:0;"><span style="color:#757575;">Tipe:</span> {{ ['dp' => 'DP', 'full' => 'Full Payment', 'settlement' => 'Pelunasan', 'refund' => 'Refund', 'penalty' => 'Denda'][$payment->type] ?? ucfirst($payment->type) }}</p>
                     <p style="margin:0;"><span style="color:#757575;">Status pembayaran:</span> {{ $statusMeta['label'] }}</p>
                 </div>
             </div>
