@@ -105,8 +105,11 @@ class PaymentProofService
             }
 
             // Dua baris timeline: event upload oleh user, lalu status oleh sistem.
+            // Tanpa note di baris status — event "Mengunggah Bukti Bayar" di atasnya
+            // sudah menjelaskan; note "Bukti bayar diunggah" di baris status malah
+            // terbaca nyeleneh (umpan pemilik 4 Des).
             $statuses->recordEvent($order, OrderStatusLog::CODE_PAYMENT_PROOF_UPLOADED, $user);
-            $statuses->changeStatus($order, OrderStatus::Ditahan, 'system', 'Bukti bayar diunggah');
+            $statuses->changeStatus($order, OrderStatus::Ditahan, 'system');
 
             return $payment;
         });
