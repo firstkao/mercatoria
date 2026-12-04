@@ -34,7 +34,7 @@
         <div class="ac-head">
             <div>
                 <h1 class="ac-title">Detail Pesanan</h1>
-                <p class="ac-lead">Nomor Pesanan <b style="color:#26222f">{{ $order->no_order }}</b>@if ($order->invoice_number) · Invoice {{ $order->invoice_number }}@endif</p>
+                <p class="ac-lead">Nomor Pesanan <b style="color:#26222f">{{ $order->no_order }}</b></p>
                 <div class="ac-meta">
                     <x-order-status-badge :status="$order->status" size="lg" />
                     <a href="{{ route('orders.invoice', $order->no_order) }}" class="ac-btn is-ghost is-sm">
