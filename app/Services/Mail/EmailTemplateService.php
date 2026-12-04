@@ -94,11 +94,51 @@ class EmailTemplateService
         }
 
         // Penanda template untuk email_logs (kill-switch & audit).
-        $message->withSymfonyMessage(function ($email) use ($code): void {
+        $message->withSymfonyMessage(function ($email) use ($code, $rendered): void {
             $email->getHeaders()->addTextHeader('X-Mercatoria-Template', $code);
+
+            // Body template = konten; DESAIN diambil dari layout bermerek repo
+            // (resources/views/mail/branded.blade.php) — bukan dari isi DB, supaya
+            // semua email seragam dan desain bisa diubah lewat kode + test.
+            if ($rendered) {
+                $html = view('mail.branded', [
+                    'contentHtml' => $this->contentToHtml($rendered['body']),
+                    'storeName' => (string) config('app.name'),
+                    'logoUrl' => asset('logo.png'),
+                    'year' => now()->format('Y'),
+                ])->render();
+
+                $email->html($html);
+                $email->text($this->plainFromHtml($rendered['body']));
+            }
         });
 
         return $message;
+    }
+
+    /**
+     * Body template bisa teks polos (multiline) atau HTML penuh — seragamkan ke HTML.
+     */
+    private function contentToHtml(string $body): string
+    {
+        if (str_contains($body, '<')) {
+            return $body;
+        }
+
+        return nl2br(e($body));
+    }
+
+    /**
+     * Versi teks polos dari body template — untuk part text/plain.
+     */
+    private function plainFromHtml(string $html): string
+    {
+        $html = preg_replace('/<head[\s\S]*?<\/head>/i', '', $html);
+        $text = html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
+        $text = preg_replace('/[ \t]+/', ' ', $text);
+        $text = preg_replace('/\R{3,}/', "\n\n", $text);
+
+        return trim($text);
     }
 
     /**

@@ -49,3 +49,35 @@ test('email verifikasi tetap terkirim walau pause aktif', function () {
     $user = User::where('email', 'tetap@example.com')->firstOrFail();
     Notification::assertSentTo($user, VerifyEmailNotification::class);
 });
+
+test('template aktif = 1 html utuh (desain bermerek) + 1 text polos — bukan html dobel', function () {
+    // Bug dari log 4 Des: body template HTML ditumpuk ke ->line() sehingga Laravel
+    // membungkusnya dengan layout default (2 desain campur) dan part text/plain
+    // berisi HTML mentah — viewer email menampilkan badan dobel.
+    config(['mail.default' => 'array']);
+
+    App\Models\EmailTemplate::factory()->create([
+        'code' => 'admin_otp',
+        'subject' => 'Kode OTP Admin Mercatoria',
+        'is_active' => true,
+        'body' => 'Kode OTP admin {{nama_toko}}: {{link}}. Berlaku 5 menit. Jangan bagikan ke siapa pun.',
+    ]);
+
+    $user = App\Models\User::factory()->admin()->create(['email' => 'admin@mercatoria.id']);
+    $user->notify(new App\Notifications\AdminOtpNotification('123456'));
+
+    $messages = app(Illuminate\Mail\MailManager::class)->mailer('array')->getSymfonyTransport()->messages();
+    $email = $messages->last()->getOriginalMessage();
+
+    $html = (string) $email->getHtmlBody();
+    $text = (string) $email->getTextBody();
+
+    expect($html)
+        ->toContain('#4FC3F7')                          // garis aksen brand
+        ->toContain('#F4F5F7')                          // latar desain bermerek
+        ->toContain('Kode OTP admin Mercatoria: 123456')// konten template tampil
+        ->not->toContain('box-sizing: border-box; position: relative') // wrapper default Laravel tidak ikut
+        ->and($text)->not->toContain('<')               // text/plain benar-benar teks polos
+        ->and($text)->toContain('123456')
+        ->and($text)->toContain('Jangan bagikan');
+});
