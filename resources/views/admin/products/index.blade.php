@@ -180,7 +180,6 @@
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Game</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Developer</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em; white-space:nowrap;">Tag</th>
-                            <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em; white-space:nowrap;">Stok</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Harga</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Status</th>
                             <th style="padding:12px 16px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em; white-space:nowrap;">Tanggal</th>
@@ -217,7 +216,6 @@
                                 <td style="padding:12px 16px; color:#555;">{{ $product->game->name ?? '—' }}</td>
                                 <td style="padding:12px 16px; color:#555;">{{ $product->developer->name ?? '—' }}</td>
                                 <td style="padding:12px 16px;">@forelse ($product->tags->take(3) as $tag)<span style="display:inline-block; margin:0 4px 2px 0; background:#F1F0F4; color:#26222f; font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px; white-space:nowrap;">{{ $tag->name }}</span>@empty<span style="color:#757575;">-</span>@endforelse@if ($product->tags->count() > 3)<span style="font-size:10px; color:#757575;">+{{ $product->tags->count() - 3 }}</span>@endif</td>
-                                <td style="padding:12px 16px; white-space:nowrap;">@if ($product->isVariable() ? $product->hasBuyableVariant() : $product->availability === 'tersedia')<span style="display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #CDE8D4; color:#167A3D; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">Tersedia</span>@else<span style="display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #F3C4C4; color:#9E2B25; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">Kosong</span>@endif</td>
                                 <td style="padding:12px 16px; color:#26222f; white-space:nowrap;">
                                     @php($range = $priceRanges[$product->id] ?? null)
                                     @if ($range && $range['min'] !== null)
