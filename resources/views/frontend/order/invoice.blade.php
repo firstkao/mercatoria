@@ -45,7 +45,9 @@
     $schemeLabel = str_contains($schemeUpper, 'FULL') || str_contains($schemeUpper, 'PENUH')
         ? 'Full Payment (100%)'
         : 'DP (Down Payment)';
-    $coNominal = (float) $order->fee_co_marketplace;
+    $coNominal = (float) $order->estimasi_co_marketplace > 0
+        ? (float) $order->estimasi_co_marketplace
+        : (float) $order->fee_co_marketplace;
 
     // ── Stempel status bayar ──
     $paidVerified = (float) $order->payments()->where('status', 'verified')->sum('amount');
@@ -333,7 +335,7 @@
                             </tr>
                         @endif
                         @if ($coNominal > 0)
-                            <tr><td style="padding:4px 0; color:#475569;">Estimasi CO Marketplace</td><td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#0F172A; white-space:nowrap;">{{ format_rp($order->estimasi_co_marketplace) }}</td></tr>
+                            <tr><td style="padding:4px 0; color:#475569;">Bayar di CO Marketplace</td><td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#0F172A; white-space:nowrap;">{{ format_rp($coNominal) }}</td></tr>
                         @endif
                         @if ((float) $order->fee_qris > 0)
                             <tr><td style="padding:4px 0; color:#475569;">Fee QRIS</td><td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#0F172A; white-space:nowrap;">{{ format_rp($order->fee_qris) }}</td></tr>

@@ -243,8 +243,8 @@
                             <div class="ck-sum-row is-main"><dt>Total Harga Barang</dt><dd id="sum-total">{{ format_rp($initialSubtotal) }}</dd></div>
                             <div class="ck-sum-row is-muted" id="row-fee-qris" style="display:none;"><dt>Fee QRIS</dt><dd id="sum-fee-qris">Rp0</dd></div>
                             <div class="ck-sum-row is-total"><dt>Bayar di Web</dt><dd id="sum-tagihan">{{ format_rp($initialSubtotal) }}</dd></div>
-                            <div class="ck-sum-row is-muted" id="row-estimasi" style="display:none;"><dt>Estimasi CO Marketplace</dt><dd id="sum-estimasi">Rp0</dd></div>
-                            <div class="ck-sum-row is-muted" id="row-fee-co"><dt>Biaya CO Marketplace</dt><dd id="sum-fee-co">Rp0</dd></div>
+                            <div class="ck-sum-row is-muted" id="row-estimasi" style="display:none;"><dt>Bayar di CO Marketplace</dt><dd id="sum-estimasi">Rp0</dd></div>
+                            <div class="ck-sum-row is-muted" id="row-fee-co"><dt>Bayar di CO Marketplace</dt><dd id="sum-fee-co">Rp0</dd></div>
                         </dl>
                         <x-button type="submit" class="ck-go">Buat Pesanan</x-button>
                     </section>
