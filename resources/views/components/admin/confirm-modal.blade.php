@@ -2,43 +2,29 @@
     PRD 30 (modal-only): pengganti confirm()/alert() bawaan browser untuk
     panel admin. Form berbahaya cukup diberi atribut data-confirm="...":
     submit dicegat, modal muncul, dan submit lanjut hanya setelah dikonfirmasi.
-    Ikut bahasa visual admin (Poppins-ish sans, accent #26222f, danger #9E2B25).
+
+    3 Des 2026: modal ini jadi <dialog> native (showModal) — sebelumnya div
+    fixed z-index:9999 yang selalu KALAH dari <dialog> lain yang juga pakai
+    showModal (detail pembayaran, hapus massal, voucher) karena dialog native
+    hidup di top layer di atas semua z-index. Sekarang dua dialog bisa
+    bertumpuk rapi: dialog halaman di bawah, konfirmasi di atas.
 --}}
-<div x-data="{ open: false, text: '', danger: false, form: null }"
-     x-cloak
-     @admin-confirm.window="open = true; text = $event.detail.text; danger = !!$event.detail.danger; form = $event.detail.form"
-     @admin-alert.window="open = true; text = $event.detail.text; danger = false; form = null"
-     style="display:none;">
-    <div x-show="open" x-transition.opacity style="position:fixed; inset:0; z-index:9998; background:rgba(15,23,42,0.45);">
-        <div x-show="open"
-             x-transition
-             @keydown.escape.window="open = false"
-             style="position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px;"
-             @click.self="open = false">
-            <div role="dialog" aria-modal="true" aria-labelledby="admin-confirm-title"
-                 style="width:100%; max-width:380px; background:#fff; border-radius:16px; box-shadow:0 20px 45px rgba(15,23,42,0.25); padding:20px 22px;">
-                <h2 id="admin-confirm-title" style="margin:0; font-size:15px; font-weight:600; color:#111827;" x-text="form ? 'Konfirmasi' : 'Info'"></h2>
-                <p style="margin:8px 0 0; font-size:13px; line-height:1.55; color:#4B5563;" x-text="text"></p>
-                <div style="display:flex; gap:8px; margin-top:18px; justify-content:flex-end;">
-                    @if (false){{-- tombol batal hanya untuk konfirmasi --}}@endif
-                    <button type="button" x-show="form" @click="open = false"
-                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:9999px; border:1px solid #ddd; background:#fff; color:#555; cursor:pointer;">
-                        Batal
-                    </button>
-                    <button type="button" x-show="form" @click="open = false; if (form) { form.dataset.confirmed = '1'; form.submit(); }"
-                            :style="danger ? 'background:#9E2B25; border-color:#9E2B25;' : 'background:#26222f; border-color:#26222f;'"
-                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:9999px; border:1px solid transparent; color:#fff; cursor:pointer;">
-                        Ya, lanjutkan
-                    </button>
-                    <button type="button" x-show="!form" @click="open = false"
-                            style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:9999px; border:1px solid transparent; background:#26222f; color:#fff; cursor:pointer;">
-                        OK
-                    </button>
-                </div>
-            </div>
-        </div>
+<style>#admin-confirm-dialog::backdrop { background: rgba(15,23,42,0.45); }</style>
+<dialog id="admin-confirm-dialog"
+        style="margin:auto; width:calc(100% - 2rem); max-width:380px; border:none; border-radius:16px; background:#fff; box-shadow:0 20px 45px rgba(15,23,42,0.25); padding:20px 22px;">
+    <h2 id="admin-confirm-title" style="margin:0; font-size:15px; font-weight:600; color:#111827;">Konfirmasi</h2>
+    <p id="admin-confirm-text" style="margin:8px 0 0; font-size:13px; line-height:1.55; color:#4B5563;"></p>
+    <div style="display:flex; gap:8px; margin-top:18px; justify-content:flex-end;">
+        <button type="button" id="admin-confirm-cancel"
+                style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:9999px; border:1px solid #ddd; background:#fff; color:#555; cursor:pointer;">
+            Batal
+        </button>
+        <button type="button" id="admin-confirm-ok"
+                style="padding:8px 14px; font-size:13px; font-weight:500; border-radius:9999px; border:1px solid #26222f; background:#26222f; color:#fff; cursor:pointer;">
+            Ya, lanjutkan
+        </button>
     </div>
-</div>
+</dialog>
 
 <script>
     // Intersepsi global: form[data-confirm] -> modal (PRD 30, tanpa confirm() browser).
@@ -62,6 +48,10 @@
         }
 
         e.preventDefault();
+        // Satu penjaga per form: hentikan interseptor lain (app-modal.js juga
+        // memasang listener submit global) — tanpa ini dua modal konfirmasi
+        // muncul bertumpuk dan form bisa ter-submit dua kali.
+        e.stopImmediatePropagation();
 
         var danger = /hapus|tolak|permanen|hangus|batalkan/i.test(form.getAttribute('data-confirm') || '');
 
@@ -74,8 +64,60 @@
         }));
     }, true);
 
-    // Pengganti alert() browser (PRD 30).
-    window.adminAlert = function (text) {
-        window.dispatchEvent(new CustomEvent('admin-alert', { detail: { text: text } }));
-    };
+    // Modal konfirmasi = <dialog> native di top layer (bisa menumpuk di atas
+    // dialog halaman lain, mis. modal detail pembayaran).
+    (function () {
+        var dlg = document.getElementById('admin-confirm-dialog');
+        if (!dlg) return;
+
+        var title = document.getElementById('admin-confirm-title');
+        var text = document.getElementById('admin-confirm-text');
+        var btnCancel = document.getElementById('admin-confirm-cancel');
+        var btnOk = document.getElementById('admin-confirm-ok');
+        var pendingForm = null;
+
+        function open(detail) {
+            var d = detail || {};
+            pendingForm = d.form || null;
+            var danger = !!d.danger;
+
+            title.textContent = pendingForm ? 'Konfirmasi' : 'Info';
+            text.textContent = d.text || '';
+            btnCancel.style.display = pendingForm ? '' : 'none';
+            btnOk.style.display = pendingForm ? '' : 'none';
+            btnOk.style.background = danger ? '#9E2B25' : '#26222f';
+            btnOk.style.borderColor = danger ? '#9E2B25' : '#26222f';
+
+            dlg.showModal();
+        }
+
+        // Klik area gelap di luar kotak = batal (paritas dengan div lama).
+        dlg.addEventListener('click', function (e) {
+            if (e.target === dlg) dlg.close();
+        });
+
+        btnCancel.addEventListener('click', function () {
+            pendingForm = null;
+            dlg.close();
+        });
+
+        btnOk.addEventListener('click', function () {
+            var form = pendingForm;
+            pendingForm = null;
+            dlg.close();
+            if (form) {
+                form.dataset.confirmed = '1';
+                form.submit();
+            }
+        });
+
+        window.addEventListener('admin-confirm', function (e) {
+            open(e.detail);
+        });
+
+        // Pengganti alert() browser (PRD 30).
+        window.adminAlert = function (text) {
+            open({ text: text, danger: false, form: null });
+        };
+    })();
 </script>

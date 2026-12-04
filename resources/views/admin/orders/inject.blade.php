@@ -352,7 +352,14 @@
 <script>
 (function () {
     // ── User picker ──
-    var users = {!! json_encode($userList) !!};
+    // Data user (name/email/no_hp) dianggap untrusted: hex-encode saat embed
+    // dan escape setiap interpolasi sebelum masuk innerHTML (XSS customer->admin).
+    var users = {!! json_encode($userList, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};
+    function escHtml(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
     var search = document.getElementById('user-search');
     var results = document.getElementById('user-results');
     var hidden = document.getElementById('user-id');
@@ -366,8 +373,8 @@
                 || (u.no_hp && u.no_hp.indexOf(q) !== -1);
         }).slice(0, 20);
         var html = matches.map(function (u) {
-            var label = u.name + ' - ' + u.email;
-            return '<button type="button" style="display:block; width:100%; padding:8px 12px; text-align:left; font-size:13px; background:none; border:none; cursor:pointer;" data-id="' + u.id + '" data-label="' + label.replace(/"/g, '&quot;') + '" onmouseover="this.style.background=\'#F9FAFB\'" onmouseout="this.style.background=\'none\'">' + label + '</button>';
+            var label = (u.name || '') + ' - ' + (u.email || '');
+            return '<button type="button" style="display:block; width:100%; padding:8px 12px; text-align:left; font-size:13px; background:none; border:none; cursor:pointer;" data-id="' + escHtml(u.id) + '" data-label="' + escHtml(label) + '" onmouseover="this.style.background=\'#F9FAFB\'" onmouseout="this.style.background=\'none\'">' + escHtml(label) + '</button>';
         }).join('');
         results.innerHTML = html || '<p style="padding:8px 12px; font-size:13px; color:#757575;">Tidak ditemukan.</p>';
         results.style.display = 'block';

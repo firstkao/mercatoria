@@ -53,7 +53,8 @@
 
                 <x-turnstile />
 
-                <button type="submit" class="au-btn">Masuk</button>
+                {{-- Guard double-submit (umpan: OTP terkirim 2x) — tombol mati segera setelah submit. --}}
+                <button type="submit" class="au-btn" data-login-submit>Masuk</button>
 
                 <p class="au-center">
                     Belum punya akun?
@@ -62,4 +63,15 @@
             </form>
         </div>
     </div>
+
+    <script>
+        // Guard double-submit (umpan: OTP terkirim 2x) — tombol mati segera setelah form kirim.
+        (function () {
+            var form = document.querySelector('form[action*="login"], form');
+            var btn = document.querySelector('[data-login-submit]');
+            if (form && btn) {
+                form.addEventListener('submit', function () { btn.disabled = true; });
+            }
+        })();
+    </script>
 @endsection

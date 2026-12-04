@@ -17,27 +17,25 @@ class MerchCategorySeeder extends Seeder
      */
     private const CATEGORIES = [
         ['name' => 'Shikishi', 'slug' => 'shikishi', 'priority' => 1, 'keywords' => [
-            'shikishi', 'shikisi', 'art board', 'mini shikishi', 'folding shikishi', 'illustration board',
+            'shikishi', 'acrylic shikishi', 'folding shikishi',
         ]],
         ['name' => 'Standee', 'slug' => 'stand', 'priority' => 2, 'keywords' => [
-            'standee', 'acrylic stand', 'akrilik', 'stand', 'acrylic diorama', 'chara stand',
+            'standee', 'acrylic stand', 'stand', 'acrylic diorama',
         ]],
         ['name' => 'Pendant', 'slug' => 'pendant', 'priority' => 3, 'keywords' => [
-            'pendant', 'acrylic pendant', 'necklace',
+            'pendant', 'acrylic pendant',
         ]],
         ['name' => 'Plush', 'slug' => 'plush', 'priority' => 4, 'keywords' => [
-            'plush', 'plushie', 'boneka', 'nui', 'doll', 'nuigurumi', 'chibigurumi', 'stuffed', 'mascot plush',
+            'plush', 'plushie', 'doll', 'chibigurumi',
         ]],
         ['name' => 'Keychain', 'slug' => 'keychain', 'priority' => 5, 'keywords' => [
-            'keychain', 'key chain', 'gantungan', 'keyring', 'key ring', 'acrylic charm', 'key holder',
+            'keychain', 'acrylic charm',
         ]],
         ['name' => 'Badge', 'slug' => 'badge', 'priority' => 6, 'keywords' => [
-            'badge', 'pin', 'can badge', 'oval badge', 'square badge', 'round badge',
-            'big badge', 'button badge', 'pinback', 'tin badge',
+            'badge', 'pin', 'oval badge', 'square badge', 'big badge',
         ]],
         ['name' => 'Apparel', 'slug' => 'apparel', 'priority' => 7, 'keywords' => [
-            'apparel', 't-shirt', 'tshirt', 'kaos', 'hoodie', 'jaket', 'jacket',
-            'impression wear', 'shirt', 'sweater', 'cap', 'socks', 'scarf', 'tote bag', 'pouch',
+            't-shirt', 'hoodie', 'jacket', 'shirt', 'sweater', 'cap', 'socks', 'scarf', 'tote bag', 'pouch',
         ]],
         ['name' => 'Other', 'slug' => 'other', 'priority' => 8, 'keywords' => []],
     ];

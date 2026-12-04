@@ -279,7 +279,10 @@ class InjectOrderController extends Controller
             }
 
             if ($refundRows !== []) {
-                app(RefundService::class)->refundItems($order, $refundRows, 'Refund qty (inject order lama)', $admin);
+                // historicalRecord: pesanan inject tidak punya record pembayaran
+                // (uang lama di luar sistem) — pencatatan qty refund historis
+                // tidak kena guard/cap pembayaran terverifikasi (aturan A revisi).
+                app(RefundService::class)->refundItems($order, $refundRows, 'Refund qty (inject order lama)', $admin, historicalRecord: true);
             }
 
             $refundAmount = (float) ($data['refund_amount'] ?? 0);

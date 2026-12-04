@@ -37,63 +37,86 @@ class MerchCategoryService
     }
 
     /**
-     * Scan produk aktif yang belum cocok kategori manapun dan buat kategori otomatis.
+     * Sinkronisasi kategori untuk SEMUA produk aktif yang belum punya kategori
+     * (merch_category_id null). Tiga fase:
      *
-     * Aturan hasil umpan pemilik 3 Des 2026 (hasil lama aneh: nama game & '[]' ikut masuk):
-     *   1) Tag game `[...]` dibuang dari nama produk sebelum dipilah.
-     *   2) Nama/slug game tidak boleh jadi kategori maupun keyword.
-     *   3) Kata kandidat harus dipakai >= MIN_PRODUCTS_PER_CATEGORY produk —
-     *      nama unik satu produk tidak jadi kategori.
-     *   4) Keyword kategori baru = kata bersama itu saja (bukan semua kata nama produk).
+     *   1) Match keyword — kategori yang kuncinya cocok (nama + slug produk) langsung di-assign.
+     *   2) Kategori baru — kata bersama yang dipakai >= MIN_PRODUCTS_PER_CATEGORY produk
+     *      yang belum match dibuat jadi kategori, produknya ikut di-assign. Aturan anti-sampah
+     *      (umpan pemilik 3 Des 2026 — dulu nama game & '[]' ikut masuk):
+     *        a) semua segmen `[...]` dibuang dari nama produk sebelum dipilah;
+     *        b) nama/slug semua Game jadi stoplist;
+     *        c) stoplist kata pengisi (set, vol, item, official, ...);
+     *        d) keyword kategori baru = kata bersama itu saja.
+     *   3) Sisa yang tetap tak berpasangan masuk kategori "Other" — tidak ada lagi produk
+     *      yang menghilang dari semua tab kategori.
+     *
+     * Produk yang SUDAH punya kategori tidak disentuh (pilihan manual dihormati).
      *
      * Menulis ke DB — hanya dipanggil dari command / aksi POST admin, bukan dari GET.
      *
-     * @return int jumlah kategori baru yang dibuat
+     * @return array{matched: int, created: int, othered: int, created_categories: array<int, string>}
      */
-    public function autoGenerateFromProducts(): int
+    public function autoGenerateFromProducts(): array
     {
+        $categories = MerchCategory::all();
         $gameWords = $this->gameWordSet();
 
-        $categories = MerchCategory::all();
-        $products = Product::query()->where('is_active', true)->select('id', 'name')->get();
+        $products = Product::query()
+            ->where('is_active', true)
+            ->whereNull('merch_category_id')
+            ->get(['id', 'name', 'slug']);
 
-        $wordProducts = []; // kata => [product_id => true]
+        $result = ['matched' => 0, 'created' => 0, 'othered' => 0, 'created_categories' => []];
 
+        if ($products->isEmpty()) {
+            return $result;
+        }
+
+        $byId = $products->keyBy('id');
+        $unmatched = [];
+
+        // ── Fase 1: match keyword kategori yang sudah ada ──
         foreach ($products as $product) {
-            $matched = false;
+            $matched = null;
             foreach ($categories as $cat) {
                 foreach ($cat->keywords ?? [] as $kw) {
                     $kw = trim((string) $kw);
-                    if ($kw !== '' && stripos($product->name, $kw) !== false) {
-                        $matched = true;
+                    if ($kw !== '' && (stripos($product->name, $kw) !== false || stripos((string) $product->slug, $kw) !== false)) {
+                        $matched = $cat;
                         break 2;
                     }
                 }
             }
 
             if ($matched) {
+                $product->forceFill(['merch_category_id' => $matched->id])->save();
+                $result['matched']++;
+
                 continue;
             }
 
+            $unmatched[$product->id] = $product;
+        }
+
+        // ── Fase 2: kategori baru dari kata bersama (>= 3 produk) ──
+        $wordProducts = [];
+
+        foreach ($unmatched as $product) {
             // Buang SEMUA segmen [...] (tag game di nama produk), lalu pilah kata.
             $cleanName = (string) preg_replace('/\[[^\]]*\]/u', ' ', $product->name);
-            $words = preg_split('/[^\p{L}\p{N}]+/u', Str::lower($cleanName), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            $words = preg_split('/[^\p{L}\p{N}]+/u', Str::lower($cleanName.' '.(string) $product->slug), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
             foreach (array_unique($words) as $word) {
                 if (mb_strlen($word) < 3 || is_numeric($word)) {
                     continue;
                 }
-                if (isset($gameWords[$word])) {
-                    continue; // nama game tidak boleh jadi kategori
-                }
-                if (in_array($word, self::STOPWORDS, true)) {
+                if (isset($gameWords[$word]) || in_array($word, self::STOPWORDS, true)) {
                     continue;
                 }
                 $wordProducts[$word][$product->id] = true;
             }
         }
-
-        $autoCreated = 0;
 
         foreach ($wordProducts as $word => $productIds) {
             if (count($productIds) < self::MIN_PRODUCTS_PER_CATEGORY) {
@@ -102,31 +125,60 @@ class MerchCategoryService
 
             $name = ucfirst($word);
 
-            $existing = $categories->firstWhere('name', $name);
-            if ($existing) {
-                $keywords = array_values(array_unique(array_merge($existing->keywords ?? [], [$word])));
-                $existing->update(['keywords' => $keywords]);
+            $category = $categories->firstWhere('name', $name);
+            if ($category) {
+                $keywords = array_values(array_unique(array_merge($category->keywords ?? [], [$word])));
+                $category->update(['keywords' => $keywords]);
+            } else {
+                $baseSlug = Str::slug($name);
+                $slug = $baseSlug;
+                $i = 2;
+                while (MerchCategory::where('slug', $slug)->exists()) {
+                    $slug = $baseSlug.'-'.$i++;
+                }
 
-                continue;
+                $category = MerchCategory::create([
+                    'name' => $name,
+                    'slug' => $slug,
+                    'priority' => (MerchCategory::max('priority') ?? 0) + 1,
+                    'keywords' => [$word],
+                ]);
+                $categories->push($category);
+
+                $result['created']++;
+                $result['created_categories'][] = $name;
             }
 
-            $baseSlug = Str::slug($name);
-            $slug = $baseSlug;
-            $i = 2;
-            while (MerchCategory::where('slug', $slug)->exists()) {
-                $slug = $baseSlug.'-'.$i++;
+            foreach (array_keys($productIds) as $productId) {
+                if (isset($unmatched[$productId])) {
+                    $byId[$productId]->forceFill(['merch_category_id' => $category->id])->save();
+                    unset($unmatched[$productId]);
+                }
             }
-
-            $categories->push(MerchCategory::create([
-                'name' => $name,
-                'slug' => $slug,
-                'priority' => (MerchCategory::max('priority') ?? 0) + 1,
-                'keywords' => [$word],
-            ]));
-            $autoCreated++;
         }
 
-        return $autoCreated;
+        // ── Fase 3: sisa masuk Other ──
+        if ($unmatched !== []) {
+            $other = $categories->firstWhere('slug', 'other')
+                ?? $categories->firstWhere('name', 'Other');
+
+            if (! $other) {
+                $other = MerchCategory::create([
+                    'name' => 'Other',
+                    'slug' => 'other',
+                    'priority' => (MerchCategory::max('priority') ?? 0) + 1,
+                    'keywords' => [],
+                ]);
+                $categories->push($other);
+            }
+
+            foreach (array_keys($unmatched) as $productId) {
+                $byId[$productId]->forceFill(['merch_category_id' => $other->id])->save();
+                $result['othered']++;
+            }
+        }
+
+        return $result;
     }
 
     /**

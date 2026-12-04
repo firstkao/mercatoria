@@ -87,8 +87,10 @@ Route::get('/storage/{path}', [ProtectedImageController::class, 'showFile'])
     ->name('storage.file');
 
 // Bukti bayar (PRD 17.7) — folder payment-proofs saja, khusus admin (guest/non-admin 403).
+// auth.session menyamakan semantik invalidasi dengan group /office: sesi yang diambil
+// sebelum rotasi password mati juga di sini (temuan audit run-1 LOW).
 Route::get('/office/payment-proofs/{path}', [ProtectedImageController::class, 'showPaymentProof'])
-    ->middleware(['auth', 'admin'])
+    ->middleware(['auth', 'auth.session', 'admin'])
     ->where('path', '.*')
     ->name('office.payment-proofs.show');
 

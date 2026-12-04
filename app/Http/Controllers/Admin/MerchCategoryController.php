@@ -25,10 +25,30 @@ class MerchCategoryController extends Controller
 
     public function autoGenerate(Request $request, MerchCategoryService $service): RedirectResponse
     {
-        $created = $service->autoGenerateFromProducts();
-        AdminLog::record($request->user(), 'create', 'MerchCategory', null, null, ['auto_created' => $created], 'Auto-generate kategori merch');
+        $result = $service->autoGenerateFromProducts();
 
-        return redirect()->route('office.merch-categories.index')->with('status', "{$created} kategori baru dibuat otomatis.");
+        $summary = [
+            'matched' => $result['matched'],
+            'created' => $result['created'],
+            'created_categories' => $result['created_categories'],
+            'othered' => $result['othered'],
+        ];
+        AdminLog::record($request->user(), 'create', 'MerchCategory', null, null, $summary, 'Sinkronisasi kategori merch');
+
+        $parts = [];
+        if ($result['matched'] > 0) {
+            $parts[] = "{$result['matched']} produk dikategorikan ke kategori lama";
+        }
+        if ($result['created'] > 0) {
+            $names = implode(', ', $result['created_categories']);
+            $parts[] = "{$result['created']} kategori baru ({$names})";
+        }
+        if ($result['othered'] > 0) {
+            $parts[] = "{$result['othered']} produk masuk Other";
+        }
+        $message = $parts !== [] ? 'Sinkronisasi kategori: '.implode(', ', $parts).'.' : 'Tidak ada produk yang belum dikategorikan — semuanya sudah punya kategori.';
+
+        return redirect()->route('office.merch-categories.index')->with('status', $message);
     }
 
     public function store(Request $request): RedirectResponse

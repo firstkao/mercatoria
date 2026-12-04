@@ -264,23 +264,44 @@ if (! function_exists('order_status_color')) {
 
 if (! function_exists('get_real_ip')) {
     /**
-     * IP asli client (PRD 8.7): HTTP_X_FORWARDED_FOR → HTTP_X_REAL_IP → REMOTE_ADDR.
-     * Validasi filter_var, skip IP private & reserved; XFF bisa berupa daftar.
+     * IP asli client (PRD 8.7), anti-spoof (audit 2026-12-03).
+     *
+     * X-Forwarded-For / X-Real-IP adalah header yang DIKONTROL KLIEN — mempercayainya
+     * tanpa syarat membuat ban IP (SpammerIp), verifikasi crawler, dan log audit
+     * bisa dipalsukan dengan satu header. Karena itu:
+     *
+     * 1. REMOTE_ADDR publik (bukan private/reserved) = koneksi LANGSUNG → dipakai
+     *    langsung; header XFF diabaikan (tidak bisa dipalsukan).
+     * 2. REMOTE_ADDR private/loopback = request datang lewat reverse proxy → barulah
+     *    header XFF → X-Real-IP dipercaya (ambil kandidat publik pertama).
+     *
+     * Konsekuensi deployment (lihat doc/OPS-DEPLOY): nginx wajib menimpa XFF
+     * (`proxy_set_header X-Forwarded-For $remote_addr;` — overwrite, bukan
+     * $proxy_add_x_forwarded_for), jika tidak header palsu klien ikut tersimpan.
      */
     function get_real_ip(?Request $request = null): ?string
     {
         $request ??= request();
 
+        $isPublic = fn (string $ip): bool => $ip !== ''
+            && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+
+        $remote = trim((string) $request->server('REMOTE_ADDR', ''));
+
+        // Koneksi langsung dari IP publik: satu-satunya IP yang bisa dipercaya.
+        if ($remote !== '' && $isPublic($remote)) {
+            return $remote;
+        }
+
+        // Behind proxy: baru header dipercaya (bisa berupa daftar di XFF).
         foreach ([
             (string) $request->server('HTTP_X_FORWARDED_FOR', ''),
             (string) $request->server('HTTP_X_REAL_IP', ''),
-            (string) $request->server('REMOTE_ADDR', ''),
         ] as $candidates) {
             foreach (explode(',', $candidates) as $candidate) {
                 $ip = trim($candidate);
 
-                if ($ip !== ''
-                    && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false) {
+                if ($isPublic($ip)) {
                     return $ip;
                 }
             }

@@ -118,8 +118,9 @@
             <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
                 <form method="POST" action="{{ route('office.merch-categories.auto-generate') }}" style="margin-right:6px;">
                     @csrf
-                    <button type="submit" style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">
-                        Auto-generate dari produk
+                    <button type="submit" title="Match keyword, bikin kategori baru dari kata bersama, sisanya masuk Other"
+                            style="border:1px solid #ddd; background:#fff; color:#555; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer;">
+                        Sinkronkan Kategori
                     </button>
                 </form>
                 <button type="button" id="mc-bulk-save"

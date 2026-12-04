@@ -19,6 +19,13 @@
     --color-accent: #4fc3f7;
     --color-link: #0c6fa6;
     --color-danger: #9e2b25;
+    --color-hover-ink: #3f3a4a;
+    --color-success-frontend: #167a3d;
+    --color-success: #16a34a;
+    --color-warning: #f59e0b;
+    --color-footer-bg: #1e1e2d;
+    --color-footer-muted: #b0b3c5;
+    --color-admin-bg: #f8f9fa;
 }
 
 body {

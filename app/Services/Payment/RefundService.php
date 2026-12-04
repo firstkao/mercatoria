@@ -84,12 +84,55 @@ class RefundService
      *   dan status → Dana Dikembalikan. Fee QRIS tidak ikut direfund.
      * - Total order (subtotal/total/tagihan_web) TIDAK dimutasi — refund tercatat di
      *   tabel refund; sisa pelunasan dihitung live dari pembayaran − refund.
+     * - Cap (revisi aturan A, pemilik 4 Des 2026): order tanpa pembayaran
+     *   terverifikasi tidak boleh direfund; uang yang keluar ≤ pembayaran
+     *   terverifikasi − refund requested+completed (kredit ke sisa pelunasan
+     *   tidak dihitung uang keluar). Dievaluasi dalam transaksi dengan lock
+     *   baris order — konsisten dengan disiplin complete().
      *
      * @param  array<int, int>  $items  [order_item_id => qty yang direfund]
      */
-    public function refundItems(Order $order, array $items, string $reason, User $admin): Refund
+    public function refundItems(Order $order, array $items, string $reason, User $admin, bool $historicalRecord = false): Refund
     {
-        return DB::transaction(function () use ($order, $items, $reason, $admin) {
+        return DB::transaction(function () use ($order, $items, $reason, $admin, $historicalRecord) {
+            // ATOMIC (uang): guard dievaluasi terhadap baris order yang DIKUNCI,
+            // bukan snapshot luar transaksi — dua klik serentak tidak boleh lolos
+            // dua kali (disiplin yang sama dengan complete()).
+            $order = Order::query()->whereKey($order->id)->lockForUpdate()->first() ?? $order;
+
+            // Guard jalur refund lain (blockedReason) yang wajib juga di jalur item:
+            // (1) tidak boleh ada permintaan refund pending — kalau request itu
+            //     kemudian diselesaikan admin, uang keluar dua kali;
+            // (2) order yang sudah Dana Dikembalikan tidak boleh direfund lagi —
+            //     semua jalur refund penuh (complete/autoFull/directRefund)
+            //     berakhir di status ini, jadi ini menyekat refund kedua atas
+            //     uang yang sama (double payout + reversal tier ganda).
+            // (3) order yang belum pernah punya pembayaran terverifikasi tidak
+            //     boleh direfund — aturan A revisi pemilik 4 Des 2026
+            //     ("masa belum bayar kita suruh refund"), mencabut aturan A
+            //     lama 28 Nov 2026 (commit c3470a6). Pengecualian: pencatatan
+            //     historis inject order (uang lama di luar sistem).
+            if ($order->refunds()->where('status', Refund::STATUS_REQUESTED)->exists()) {
+                throw ValidationException::withMessages([
+                    'items' => 'Masih ada permintaan refund yang belum diproses untuk pesanan ini.',
+                ]);
+            }
+
+            if ($order->status === OrderStatus::DanaDikembalikan->value) {
+                throw ValidationException::withMessages([
+                    'items' => 'Pesanan sudah direfund penuh (status Dana Dikembalikan).',
+                ]);
+            }
+
+            if (! $historicalRecord && ! $order->payments()
+                ->where('status', Payment::STATUS_VERIFIED)
+                ->where('type', '!=', Payment::TYPE_REFUND)
+                ->exists()) {
+                throw ValidationException::withMessages([
+                    'items' => 'Pesanan belum memiliki pembayaran terverifikasi.',
+                ]);
+            }
+
             $locked = $order->items()->with('snapshot')->lockForUpdate()->get()->keyBy('id');
 
             $rows = [];
@@ -141,16 +184,11 @@ class RefundService
 
             $refundValue = (float) array_sum(array_column($rows, 'refund_amount'));
 
-            foreach ($rows as $row) {
-                $row['item']->increment('refunded_qty', $row['qty']);
-            }
-
-            $itemsAfter = $order->items()->with('snapshot')->get();
-            $fullyRefunded = $itemsAfter->every(fn (OrderItem $item): bool => $item->refundableQty() === 0);
-
             // Uang yang benar-benar keluar:
             // - FP: penuh sebesar nilai refund.
             // - DP: dikredit ke sisa pelunasan dulu; kelebihan barulah uang kembali.
+            // Dihitung SEBELUM mutasi refunded_qty — refund yang ditolak cap
+            // tidak boleh meninggalkan jejak.
             $cash = $refundValue;
 
             if ($isDp) {
@@ -161,6 +199,36 @@ class RefundService
                 $sisa = max(0.0, (float) $order->total - $paid);
                 $cash = max(0.0, $refundValue - $sisa);
             }
+
+            // Cap (aturan A revisi pemilik 4 Des 2026): uang yang keluar tidak
+            // boleh melebihi sisa pembayaran terverifikasi − refund
+            // (requested+completed). Refund DP yang cuma dikredit ke sisa
+            // pelunasan (tanpa uang keluar) tidak kena cap — semantik
+            // "barang habis → order lanjut" tetap hidup. Pencatatan historis
+            // inject order tidak kena cap (uang lama di luar sistem).
+            if (! $historicalRecord && $cash > 0) {
+                $paidVerified = (float) $order->payments()
+                    ->where('status', Payment::STATUS_VERIFIED)
+                    ->where('type', '!=', Payment::TYPE_REFUND)
+                    ->sum('amount');
+                $alreadyRefunded = (float) $order->refunds()
+                    ->whereIn('status', [Refund::STATUS_REQUESTED, Refund::STATUS_COMPLETED])
+                    ->sum('amount');
+
+                if ($cash > $paidVerified - $alreadyRefunded) {
+                    throw ValidationException::withMessages([
+                        'items' => 'Total refund melebihi sisa pembayaran terverifikasi (Rp '
+                            .number_format(max(0.0, $paidVerified - $alreadyRefunded), 0, ',', '.').').',
+                    ]);
+                }
+            }
+
+            foreach ($rows as $row) {
+                $row['item']->increment('refunded_qty', $row['qty']);
+            }
+
+            $itemsAfter = $order->items()->with('snapshot')->get();
+            $fullyRefunded = $itemsAfter->every(fn (OrderItem $item): bool => $item->refundableQty() === 0);
 
             // Refund FULL di FP → koin kembali sebagai koin + voucher kembali aktif.
             // DP → koin/voucher hangus (tidak pernah direfund, keputusan pemilik).
@@ -229,6 +297,9 @@ class RefundService
     public function directRefund(Order $order, float $amount, string $method, string $reason, User $admin): Refund
     {
         return DB::transaction(function () use ($order, $amount, $method, $reason, $admin) {
+            // Re-cek cap di dalam transaksi (baris order terkunci) — cek controller
+            // di luar transaksi saja rawan check-then-act (temuan audit run-1 LOW).
+            $this->assertRefundCapWithinTransaction($order, $amount);
             $full = $amount >= (float) $order->tagihan_web;
 
             if ($full) {
@@ -288,6 +359,12 @@ class RefundService
             }
 
             $order = $refund->order;
+
+            // Re-cek cap uang di dalam transaksi (baris order terkunci): nominal refund
+            // ini (dikluar dari alreadyRefunded — jangan menghitung dirinya sendiri)
+            // tidak boleh melebihi sisa pembayaran terverifikasi. Menutup skenario dua
+            // refund request serentak yang kemudian diselesaikan berurutan.
+            $this->assertRefundCapWithinTransaction($order, (float) $refund->amount, $refund->id);
 
             // PRD 9.3/34: hanya Full Refund yang mengembalikan koin/voucher; Partial Refund → hangus.
             // Dikembalikan SEBELUM status dana_dikembalikan (jalur terpisah dari DiscountForfeitureService).
@@ -391,6 +468,11 @@ class RefundService
     private function request(Order $order, string $type, float $amount, string $reason, User $admin): Refund
     {
         return DB::transaction(function () use ($order, $type, $amount, $reason, $admin): Refund {
+            // Re-cek cap di dalam transaksi (baris order terkunci) — dua sesi admin
+            // yang bikin request serentak tidak boleh lolos berduaan melampaui
+            // sisa pembayaran terverifikasi (temuan audit run-1 LOW).
+            $this->assertRefundCapWithinTransaction($order, $amount);
+
             $refund = Refund::create([
                 'order_id' => $order->id,
                 'type' => $type,
@@ -422,6 +504,39 @@ class RefundService
      * Keputusan refund: koin (debit checkout) & voucher DIPAKAI KEMBALI — bukan salah user.
      * Idempotent: koin hanya dikredit sekali per order; voucher hanya yang masih used_at_checkout.
      */
+    /**
+     * Cap refund (aturan A revisi, pemilik 4 Des 2026): total refund
+     * (requested+completed) tidak boleh melebihi pembayaran terverifikasi.
+     * WAJIB dipanggil DI DALAM transaksi — baris order dikunci lalu cap
+     * dihitung ulang dari data terkunci, jadi dua sesi admin yang submit
+     * serentak tidak bisa lolos berduaan (menutup race check-then-act
+     * temuan audit run-1 LOW; disiplin yang sama dengan complete()).
+     *
+     * @param  int|null  $excludeRefundId  id refund yang sedang diselesaikan
+     *                                    (complete()) — nominalnya sendiri
+     *                                    tidak boleh ikut terhitung dua kali.
+     */
+    private function assertRefundCapWithinTransaction(Order $order, float $amount, ?int $excludeRefundId = null): void
+    {
+        $locked = Order::query()->whereKey($order->id)->lockForUpdate()->first() ?? $order;
+
+        $paid = (float) $locked->payments()
+            ->where('status', Payment::STATUS_VERIFIED)
+            ->where('type', '!=', Payment::TYPE_REFUND)
+            ->sum('amount');
+        $alreadyRefunded = (float) $locked->refunds()
+            ->whereIn('status', [Refund::STATUS_REQUESTED, Refund::STATUS_COMPLETED])
+            ->when($excludeRefundId !== null, fn ($q) => $q->where('id', '!=', $excludeRefundId))
+            ->sum('amount');
+
+        if ($amount > $paid - $alreadyRefunded) {
+            throw ValidationException::withMessages([
+                'amount' => 'Nominal refund melebihi sisa pembayaran terverifikasi (Rp '
+                    .number_format(max(0.0, $paid - $alreadyRefunded), 0, ',', '.').').',
+            ]);
+        }
+    }
+
     private function returnDiscounts(Order $order): void
     {
         if ($order->coin_spent > 0) {

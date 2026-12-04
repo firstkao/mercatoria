@@ -41,6 +41,12 @@
         ->get()->groupBy('order_item_id')->map(fn ($g) => (float) $g->sum('amount'));
 
     $refundableItems = $order->items->filter(fn ($item) => $item->refundableQty() > 0);
+    // Guard tampilan mengikuti guard server (RefundService::refundItems):
+    // order yang sudah Dana Dikembalikan atau punya refund request pending
+    // tidak boleh direfund lagi — form jangan ditampilkan (jebolan UI).
+    $refundItemsBlocked = $order->status === \App\Models\OrderStatus::DanaDikembalikan->value
+        || $order->refunds()->where('status', \App\Models\Refund::STATUS_REQUESTED)->exists()
+        || $order->payments->first(fn ($p) => $p->status === \App\Models\Payment::STATUS_VERIFIED && $p->type !== \App\Models\Payment::TYPE_REFUND) === null;
     $proofPayment = $order->payments->sortByDesc('id')->first(fn ($p) => filled($p->file_path));
     $proofUrl = $proofPayment ? route('office.payment-proofs.show', ['path' => basename($proofPayment->file_path)]) : null;
 
@@ -205,9 +211,6 @@
                                         <p class="ord-mono" style="margin:1px 0 0; font-size:10px; color:#757575;">
                                             SKU: {{ $item->snapshot->variant_sku ?: ($item->snapshot->product_sku ?: '—') }}
                                         </p>
-                                        @if ($item->snapshot->store_name)
-                                            <p class="ord-mono" style="margin:0; font-size:10px; color:#757575;">Store: {{ $item->snapshot->store_name }}</p>
-                                        @endif
                                     </td>
                                     <td class="ord-td ord-td-num" style="color:#555;">
                                         @if ($basePrice > $finalPrice)
@@ -241,7 +244,7 @@
                 </div>
 
                 {{-- Pengembalian Dana --}}
-                @if ($refundableItems->isNotEmpty())
+                @if ($refundableItems->isNotEmpty() && ! $refundItemsBlocked)
                     <details style="margin-top:12px;">
                         <summary class="ord-btn ord-btn-secondary ord-btn-sm" style="display:inline-flex;">
                             <i class="bi bi-arrow-counterclockwise"></i> Pengembalian Dana

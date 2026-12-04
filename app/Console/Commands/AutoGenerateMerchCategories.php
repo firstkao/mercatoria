@@ -9,13 +9,13 @@ class AutoGenerateMerchCategories extends Command
 {
     protected $signature = 'merch:auto-categories';
 
-    protected $description = 'Buat kategori merch otomatis dari produk aktif yang belum punya kategori cocok (PRD 14)';
+    protected $description = 'Sinkronisasi kategori merch: match keyword, buat kategori baru dari kata bersama, sisanya masuk Other (PRD 14)';
 
     public function handle(MerchCategoryService $service): int
     {
-        $created = $service->autoGenerateFromProducts();
+        $result = $service->autoGenerateFromProducts();
 
-        $this->info("{$created} kategori baru dibuat.");
+        $this->info("{$result['matched']} produk dikategorikan ke kategori lama, {$result['created']} kategori baru, {$result['othered']} produk masuk Other.");
 
         return self::SUCCESS;
     }

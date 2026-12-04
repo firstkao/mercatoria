@@ -607,19 +607,26 @@
                         .then(function (r) { return r.json(); })
                         .then(function (d) {
                             var html = '';
+                            // Data user (name/email) dianggap untrusted: escape
+                            // setiap interpolasi sebelum masuk innerHTML.
+                            function escHtml(s) {
+                                return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+                                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+                                });
+                            }
                             function sec(label, items, render) {
                                 if (!items || !items.length) return;
                                 html += '<p class="px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#757575]">' + label + '</p>';
                                 items.forEach(function (x) { html += render(x); });
                             }
                             sec('Produk', d.products, function (x) {
-                                return '<a href="/office/products/' + x.id + '/edit" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + (x.name || '') + '</a>';
+                                return '<a href="' + escHtml(x.url) + '" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + escHtml(x.title || '') + '</a>';
                             });
                             sec('Pesanan', d.orders, function (x) {
-                                return '<a href="/office/orders/' + (x.no_order || x.id) + '" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + (x.no_order || '') + '</a>';
+                                return '<a href="' + escHtml(x.url) + '" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + escHtml(x.title || '') + '</a>';
                             });
                             sec('Pengguna', d.users, function (x) {
-                                return '<a href="/office/users/' + x.id + '/edit" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + (x.name || x.email || '') + '</a>';
+                                return '<a href="' + escHtml(x.url) + '" class="block px-3 py-1.5 text-sm text-[#26222f] hover:bg-[#F9FAFB]">' + escHtml(x.title || '') + '</a>';
                             });
                             if (!html) html = '<p class="px-3 py-4 text-center text-sm text-[#757575]">Tidak ada hasil.</p>';
                             box.innerHTML = html;

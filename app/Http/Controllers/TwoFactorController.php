@@ -84,21 +84,36 @@ class TwoFactorController extends Controller
             return redirect()->route('login')->withErrors(['email' => 'Sesi habis, silakan login ulang.']);
         }
 
-        self::issue($user);
+        self::issue($user, force: true);
 
         return redirect()->route('2fa.verify')->with('status', 'Kode OTP baru telah dikirim ke email Anda.');
     }
 
     /**
      * Kirim OTP 6 digit, berlaku 5 menit (PRD 8.3).
+     *
+     * Umpan pemilik 3 Des 2026: kode OTP terkirim 2x — tombol Masuk tereksekusi 2x
+     * (double-click) dan rate limiter hanya menghitung percobaan GAGAL. Debounce 10
+     * detik: POST /login kedua memakai kode yang masih hangat, tanpa email kedua.
+     * Kode kedua yang menimpa kode pertama juga membuat email pertama mati — bahaya.
+     * Resend manual pakai force:true (throttle 5/menit di route tetap menjaga).
      */
-    public static function issue(User $user): string
+    public static function issue(User $user, bool $force = false): string
     {
+        if (! $force && Cache::has('admin_otp_cooldown:'.$user->id)) {
+            $recent = Cache::get('admin_otp:'.$user->id);
+
+            if (is_string($recent) && $recent !== '') {
+                return $recent;
+            }
+        }
+
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
         Cache::put('admin_otp:'.$user->id, $code, 300);
         Cache::forget('admin_otp_attempts:'.$user->id);
         Cache::put('admin_otp_expires_at:'.$user->id, now()->addSeconds(300)->toIso8601String(), 300);
+        Cache::put('admin_otp_cooldown:'.$user->id, now()->timestamp, 10);
         $user->notify(new AdminOtpNotification($code));
 
         return $code;

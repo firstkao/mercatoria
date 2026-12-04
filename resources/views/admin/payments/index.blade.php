@@ -7,8 +7,8 @@
     .pay-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:38px; padding:0 20px;
                border-radius:9999px; font-size:13px; font-weight:600; cursor:pointer; text-decoration:none; }
     .pay-btn-sm { height:30px; padding:0 12px; font-size:12px; font-weight:500; }
-    .pay-btn-success { background:#167A3D; color:#fff; border:1px solid #167A3D; }
-    .pay-btn-success:hover { background:#126431; }
+    .pay-btn-success { background:#E8F5E9; color:#167A3D; border:1px solid #CDE8D4; }
+    .pay-btn-success:hover { background:#CDE8D4; }
     .pay-btn-danger { background:#FFF5F5; color:#9E2B25; border:1px solid #F3C4C4; }
     .pay-btn-danger:hover { border-color:#9E2B25; }
     .pay-btn-ghost { background:#fff; color:#555; border:1px solid #ddd; padding:0 16px; font-weight:500; }
@@ -17,6 +17,12 @@
     .pay-badge-dot { width:6px; height:6px; border-radius:9999px; background:currentColor; }
     .pay-row { cursor:pointer; transition:background 0.15s; }
     .pay-row:hover { background:#F9FAFB; }
+    .pay-close { cursor:pointer; border:none; background:none; font-size:1.25rem; line-height:1; color:#757575; padding:4px; }
+    .pay-close:hover { color:#26222f; }
+    .pay-close:focus { outline:none; }
+    .pay-close:focus-visible { outline:2px solid #26222f; outline-offset:2px; border-radius:8px; }
+    .pay-btn:focus-visible { outline:2px solid #26222f; outline-offset:2px; }
+    .pay-input:focus { outline:none; border-color:#26222f; box-shadow:0 0 0 1px #26222f; }
 </style>
 
 <div class="p-4 sm:p-6 lg:p-8">
@@ -62,18 +68,18 @@
                             $proof = $payment->proof_path ?? $payment->file_path ?? null;
                         @endphp
                         <tr class="pay-row" data-pay-row data-target="pay-{{ $payment->id }}" style="border-bottom:1px solid #F9FAFB;">
-                            <td style="padding:14px 20px; font-weight:600; color:#26222f; font-family:'Roboto Mono',monospace; font-size:13px;">{{ $order->no_order ?? '-' }}</td>
-                            <td style="padding:14px 20px;">
+                            <td style="padding:16px 20px; font-weight:600; color:#26222f; font-family:'Roboto Mono',monospace; font-size:13px;">{{ $order->no_order ?? '-' }}</td>
+                            <td style="padding:16px 20px;">
                                 <p style="margin:0; font-weight:500; color:#26222f;">{{ $order->user->name ?? '-' }}</p>
                                 <p style="margin:2px 0 0; font-size:12px; color:#757575;">{{ $order->user->email ?? '' }}</p>
                             </td>
-                            <td style="padding:14px 20px; color:#555; font-size:13px;">{{ strtoupper($payment->method ?? $order->payment_method ?? '-') }} <span style="color:#757575;">· {{ ucfirst($payment->type) }}</span></td>
-                            <td style="padding:14px 20px; font-weight:500; color:#26222f;">{{ format_rp($payment->amount) }}</td>
-                            <td style="padding:14px 20px;">
+                            <td style="padding:16px 20px; color:#555; font-size:13px;">{{ strtoupper($payment->method ?? $order->payment_method ?? '-') }} <span style="color:#757575;">· {{ ucfirst($payment->type) }}</span></td>
+                            <td style="padding:16px 20px; font-weight:500; color:#26222f;">{{ format_rp($payment->amount) }}</td>
+                            <td style="padding:16px 20px;">
                                 <span class="pay-badge" style="background:{{ $statusMeta['bg'] }}; color:{{ $statusMeta['fg'] }};"><span class="pay-badge-dot"></span>{{ $statusMeta['label'] }}</span>
                             </td>
-                            <td style="padding:14px 20px; color:#757575; font-size:13px;">{{ $payment->uploaded_at?->format('d/m/Y H:i') ?? '—' }}</td>
-                            <td style="padding:14px 20px; text-align:right;">
+                            <td style="padding:16px 20px; color:#757575; font-size:13px;">{{ $payment->uploaded_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                            <td style="padding:16px 20px; text-align:right;">
                                 <button type="button" class="pay-btn pay-btn-ghost pay-btn-sm" data-open="pay-{{ $payment->id }}">
                                     Detail
                                 </button>
@@ -110,17 +116,16 @@
         $proof = $payment->proof_path ?? $payment->file_path ?? null;
     @endphp
 
-    <dialog id="pay-{{ $payment->id }}"
+    <dialog id="pay-{{ $payment->id }}" aria-labelledby="pay-title-{{ $payment->id }}"
             style="margin:auto; width:calc(100% - 2rem); max-width:760px; border:1px solid #ddd; border-radius:16px; padding:0; box-shadow:0 25px 50px rgba(0,0,0,0.15);">
 
-        {{-- Head modal --}}
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:20px 24px; border-bottom:1px solid #F9FAFB;">
+        {{-- Head modal (padankan head dialog voucher: 16px 24px) --}}
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:16px 24px; border-bottom:1px solid #F9FAFB;">
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-                <span style="font-family:'Roboto Mono',monospace; font-size:16px; font-weight:700; color:#26222f;">{{ $order->no_order ?? '-' }}</span>
+                <span id="pay-title-{{ $payment->id }}" style="font-family:'Roboto Mono',monospace; font-size:16px; font-weight:700; color:#26222f;">{{ $order->no_order ?? '-' }}</span>
                 <span class="pay-badge" style="background:{{ $statusMeta['bg'] }}; color:{{ $statusMeta['fg'] }};"><span class="pay-badge-dot"></span>{{ $statusMeta['label'] }}</span>
             </div>
-            <button type="button" onclick="document.getElementById('pay-{{ $payment->id }}').close()"
-                    style="cursor:pointer; border:none; background:none; font-size:1.25rem; line-height:1; color:#757575; padding:4px;"
+            <button type="button" class="pay-close" onclick="document.getElementById('pay-{{ $payment->id }}').close()"
                     aria-label="Tutup">&times;</button>
         </div>
 
@@ -193,7 +198,7 @@
                     <form method="POST" action="{{ route('office.payments.verify', [$order->no_order, $payment->id]) }}"
                           data-confirm="Terima pembayaran ini?">
                         @csrf
-                        <button type="submit" class="pay-btn pay-btn-success">
+                        <button type="submit" class="pay-btn pay-btn-success" autofocus>
                             <i class="bi bi-check2-circle"></i> Terima Pembayaran
                         </button>
                     </form>
@@ -204,7 +209,7 @@
                         <div>
                             <label for="reason-{{ $payment->id }}" style="display:block; margin-bottom:6px; font-size:12px; font-weight:500; color:#757575;">Alasan tolak</label>
                             <input type="text" name="reason" id="reason-{{ $payment->id }}" required maxlength="500"
-                                   placeholder="cth: nominal tidak sesuai"
+                                   placeholder="cth: nominal tidak sesuai" class="pay-input"
                                    style="height:38px; width:240px; border-radius:8px; border:1px solid #ddd; padding:0 12px; font-size:13px; color:#555; box-sizing:border-box;" />
                         </div>
                         <button type="submit" class="pay-btn pay-btn-danger">
