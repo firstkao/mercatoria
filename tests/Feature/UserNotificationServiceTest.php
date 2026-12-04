@@ -33,7 +33,7 @@ test('status order berubah membuat notifikasi ke detail order', function () {
     app(OrderStatusService::class)->changeStatus($order, 'ditahan', 'user');
 
     $n = UserNotification::where('user_id', $user->id)->where('type', 'order_status')->firstOrFail();
-    expect($n->target_url)->toContain('/orders/');
+    expect($n->target_url)->toContain('/profile/orders/');
 });
 
 test('notif hanya untuk user pemilik', function () {

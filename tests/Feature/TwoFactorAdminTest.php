@@ -152,3 +152,93 @@ test('OTP dihanguskan setelah 5 tebakan salah', function () {
     $this->post('/2fa/verify', ['code' => $code])->assertSessionHasErrors('code');
     $this->assertGuest();
 });
+
+test('double submit login hanya mengirim satu email otp — kode pertama tetap valid', function () {
+    Notification::fake();
+    $admin = User::factory()->admin()->create(['email' => 'admin@mercatoria.id', 'password' => 'password123']);
+
+    $this->post('/login', ['email' => 'admin@mercatoria.id', 'password' => 'password123']);
+    $first = cache()->get('admin_otp:'.$admin->id);
+
+    // Double-click / retry: POST kedua dalam 10 detik TIDAK mengirim email baru.
+    $this->post('/login', ['email' => 'admin@mercatoria.id', 'password' => 'password123']);
+
+    Notification::assertSentToTimes($admin, AdminOtpNotification::class, 1);
+    expect(cache()->get('admin_otp:'.$admin->id))->toBe($first);
+});
+
+test('resend otp tetap mengirim kode baru walau masih dalam cooldown', function () {
+    Notification::fake();
+    $admin = User::factory()->admin()->create(['email' => 'admin@mercatoria.id', 'password' => 'password123']);
+
+    $this->post('/login', ['email' => 'admin@mercatoria.id', 'password' => 'password123']);
+    $first = cache()->get('admin_otp:'.$admin->id);
+
+    $this->post('/2fa/resend');
+
+    Notification::assertSentToTimes($admin, AdminOtpNotification::class, 2);
+    expect(cache()->get('admin_otp:'.$admin->id))->not->toBe($first);
+});
+
+test('login ulang setelah cooldown lewat mengirim kode baru', function () {
+    Notification::fake();
+    $admin = User::factory()->admin()->create(['email' => 'admin@mercatoria.id', 'password' => 'password123']);
+
+    $this->post('/login', ['email' => 'admin@mercatoria.id', 'password' => 'password123']);
+    $first = cache()->get('admin_otp:'.$admin->id);
+
+    // Simulasi cooldown lewat.
+    cache()->forget('admin_otp_cooldown:'.$admin->id);
+
+    $this->post('/login', ['email' => 'admin@mercatoria.id', 'password' => 'password123']);
+
+    Notification::assertSentToTimes($admin, AdminOtpNotification::class, 2);
+    expect(cache()->get('admin_otp:'.$admin->id))->not->toBe($first);
+});
+
+test('resend otp tidak mereset penghitung tebakan salah (guard needs_validation audit)', function () {
+    // Throttle route 2FA berbagi key per-IP (domain|ip) — di luar scope test ini.
+    $this->withoutMiddleware(Illuminate\Routing\Middleware\ThrottleRequests::class);
+    Notification::fake();
+    $admin = User::factory()->admin()->create(['email' => 'admin@mercatoria.id', 'password' => 'password123']);
+
+    $this->post('/login', ['email' => 'admin@mercatoria.id', 'password' => 'password123']);
+    $code = cache()->get('admin_otp:'.$admin->id);
+
+    // 3 tebakan salah (dari 5).
+    foreach (['000001', '000002', '000003'] as $salah) {
+        $this->post('/2fa/verify', ['code' => $salah]);
+    }
+
+    expect((int) cache()->get('admin_otp_attempts:'.$admin->id))->toBe(3);
+
+    // Resend → kode baru, TAPI budget tebakan menempel: 2 salah lagi = 5 → OTP hangus.
+    $this->post('/2fa/resend');
+    $newCode = cache()->get('admin_otp:'.$admin->id);
+    expect($newCode)->not->toBe($code);
+
+    foreach (['000004', '000005'] as $salah) {
+        $this->post('/2fa/verify', ['code' => $salah]);
+    }
+
+    expect(cache()->get('admin_otp:'.$admin->id))->toBeNull()
+        ->and(cache()->get('admin_otp_attempts:'.$admin->id))->toBeNull();
+});
+
+test('login ulang setelah OTP hangus memberi budget tebakan segar', function () {
+    $this->withoutMiddleware(Illuminate\Routing\Middleware\ThrottleRequests::class);
+    Notification::fake();
+    $admin = User::factory()->admin()->create(['email' => 'admin@mercatoria.id', 'password' => 'password123']);
+
+    // 5 tebakan salah → OTP dihanguskan.
+    $this->post('/login', ['email' => 'admin@mercatoria.id', 'password' => 'password123']);
+    foreach (['000001', '000002', '000003', '000004', '000005'] as $salah) {
+        $this->post('/2fa/verify', ['code' => $salah]);
+    }
+    expect(cache()->get('admin_otp:'.$admin->id))->toBeNull();
+
+    // Login ulang (verifikasi password penuh) → OTP baru + counter segar.
+    $this->post('/login', ['email' => 'admin@mercatoria.id', 'password' => 'password123']);
+    expect(cache()->get('admin_otp:'.$admin->id))->not->toBeNull()
+        ->and(cache()->get('admin_otp_attempts:'.$admin->id))->toBeNull();
+});

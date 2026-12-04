@@ -61,7 +61,7 @@ test('upload bukti bayar menghasilkan event user lalu status system', function (
 
     Storage::fake('local');
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ])->assertRedirect();
 
@@ -147,7 +147,7 @@ test('timeline render campuran: baris lama + event baru + status baru', function
     // Pakai note ASLI forfeit (panjang) — harus disembunyikan di baris event.
     $service->recordEvent($order, OrderStatusLog::CODE_DISCOUNT_FORFEITED, null, 'Koin/voucher hangus permanen (PRD 9.3 — tanpa undo)', 'system', true);
 
-    $response = $this->actingAs($user)->get("/orders/{$order->no_order}")->assertOk();
+    $response = $this->actingAs($user)->get("/profile/orders/{$order->no_order}")->assertOk();
 
     $response->assertSee('Order Dibuat')
         ->assertSee('Menunggu Pembayaran')
@@ -233,7 +233,7 @@ test('status unknown dirender "Tidak Diketahui"', function () {
         'actor_type' => 'system',
     ]);
 
-    $this->actingAs($user)->get("/orders/{$order->no_order}")
+    $this->actingAs($user)->get("/profile/orders/{$order->no_order}")
         ->assertOk()
         ->assertSee('Tidak Diketahui');
 });
@@ -268,7 +268,7 @@ test('re-upload nyata lewat service setelah ditolak mencatat event kedua', funct
     Storage::fake('local');
 
     // Upload 1.
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti1.jpg'),
     ])->assertRedirect();
 
@@ -282,7 +282,7 @@ test('re-upload nyata lewat service setelah ditolak mencatat event kedua', funct
 
     // Re-upload (harus boleh + event kedua tercatat).
     $this->flushSession();
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti2.jpg'),
     ])->assertRedirect();
 

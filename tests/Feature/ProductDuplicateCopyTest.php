@@ -159,12 +159,12 @@ test('order & invoice tetap tampil setelah produk dihapus', function () {
     expect(Product::where('id', $product->id)->exists())->toBeFalse();
 
     $this->flushSession();
-    $this->actingAs($user)->get("/orders/{$order->no_order}")->assertOk()
+    $this->actingAs($user)->get("/profile/orders/{$order->no_order}")->assertOk()
         ->assertSee($snapshot->product_name);
 
     // Invoice PDF tetap ter-render dari snapshot (tidak crash walau produk hilang).
     $this->flushSession();
-    $this->actingAs($user)->get("/orders/{$order->no_order}/invoice")
+    $this->actingAs($user)->get("/profile/orders/{$order->no_order}/invoice")
         ->assertOk()
         ->assertHeader('Content-Type', 'application/pdf');
 

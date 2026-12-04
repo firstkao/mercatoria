@@ -128,3 +128,34 @@ test('self referral ditolak saat register', function () {
 
     expect(User::where('email', 'kembar@example.com')->exists())->toBeFalse();
 });
+
+test('bonus referrer kena cap bulanan — farming multi-akun berhenti di batas (hardening audit)', function () {
+    // Hardening temuan audit run-1 referral-chain.phone-only-identity-binding:
+    // guard lama (id/HP sama) lolos untuk akun dengan HP berbeda; ekonomi farming
+    // memang negatif, tapi cap bulanan menutupnya sepenuhnya. 0 = tanpa batas.
+    App\Models\Setting::updateOrCreate(
+        ['key' => 'coin_referral_referrer_monthly_cap'],
+        ['value' => '2', 'type' => 'int', 'group' => 'coin', 'description' => 'test']
+    );
+    Illuminate\Support\Facades\Cache::forget('app_settings_all');
+
+    $referrer = User::factory()->create();
+    Coin::factory()->create(['user_id' => $referrer->id, 'balance' => 0]);
+
+    // 3 referee berbeda (HP berbeda) selesaikan order pertama di bulan yang sama.
+    foreach (['a', 'b', 'c'] as $i) {
+        $referee = User::factory()->create(['referred_by' => $referrer->id, 'no_hp' => '0812345600'.$i]);
+        Coin::factory()->create(['user_id' => $referee->id, 'balance' => 0]);
+        $cart = Cart::factory()->create(['user_id' => $referee->id, 'product_id' => productFinal255()->id, 'qty' => 1]);
+
+        $order = app(CheckoutService::class)->placeOrder($referee, [$cart->id], [
+            'platform' => 'toco', 'scheme' => 'fp', 'payment_method' => 'bca', 'discount_type' => 'none', 'customer_note' => null,
+        ]);
+
+        advanceToSelesai($order);
+    }
+
+    // Hanya 2 dari 3 yang dibayar: 2 × 3000 = 6000.
+    expect((int) Coin::where('user_id', $referrer->id)->value('balance'))->toBe(6000)
+        ->and(CoinTransaction::where('user_id', $referrer->id)->where('type', 'earned_referral_referrer')->count())->toBe(2);
+});

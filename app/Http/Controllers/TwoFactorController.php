@@ -100,7 +100,9 @@ class TwoFactorController extends Controller
      */
     public static function issue(User $user, bool $force = false): string
     {
-        if (! $force && Cache::has('admin_otp_cooldown:'.$user->id)) {
+        // Debounce ATOMIK (Cache::add): dua POST yang datang persis bersamaan
+        // tidak bisa lolos berduaan seperti pada Cache::has-then-put.
+        if (! $force && ! Cache::add('admin_otp_cooldown:'.$user->id, now()->timestamp, 10)) {
             $recent = Cache::get('admin_otp:'.$user->id);
 
             if (is_string($recent) && $recent !== '') {
@@ -111,9 +113,19 @@ class TwoFactorController extends Controller
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
         Cache::put('admin_otp:'.$user->id, $code, 300);
-        Cache::forget('admin_otp_attempts:'.$user->id);
+
+        if ($force) {
+            // Resend TIDAK mereset penghitung tebakan (temuan audit run-1
+            // auth.2fa.otp-attempt-cap-reset-by-resend): budget tebakan menempel
+            // ke sesi 2FA, bukan ke kode — resend berulang tidak menambah budget
+            // brute force. Counter ikut di-refresh TTL-nya bersama kode baru.
+            $attempts = (int) Cache::get('admin_otp_attempts:'.$user->id, 0);
+            Cache::put('admin_otp_attempts:'.$user->id, $attempts, 300);
+        } else {
+            Cache::forget('admin_otp_attempts:'.$user->id);
+        }
+
         Cache::put('admin_otp_expires_at:'.$user->id, now()->addSeconds(300)->toIso8601String(), 300);
-        Cache::put('admin_otp_cooldown:'.$user->id, now()->timestamp, 10);
         $user->notify(new AdminOtpNotification($code));
 
         return $code;

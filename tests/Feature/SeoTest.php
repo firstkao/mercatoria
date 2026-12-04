@@ -53,7 +53,7 @@ test('robots txt melarang path sensitif + auth + search', function () {
         ->assertSee('Disallow: /cart')
         ->assertSee('Disallow: /checkout')
         ->assertSee('Disallow: /profile')
-        ->assertSee('Disallow: /orders')
+        ->assertSee('Disallow: /profile/orders')
         ->assertSee('Disallow: /search')
         ->assertSee('Disallow: /login')
         ->assertSee('Disallow: /register')

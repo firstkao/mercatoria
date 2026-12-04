@@ -204,6 +204,12 @@ class SplitBoxService
     public function closeBatchAndRefund(SplitBoxBatch $batch, User $admin): int
     {
         return DB::transaction(function () use ($batch, $admin) {
+            // Re-cek status dengan baris batch TERKUNCI — dua admin yang menutup
+            // kloter yang sama serentak tidak boleh membuat refund ganda
+            // (temuan audit run-1 splitbox-service.closeBatchAndRefund.
+            // no-batch-lock.duplicate-refund-race; disiplin complete()).
+            $batch = SplitBoxBatch::query()->whereKey($batch->id)->lockForUpdate()->first() ?? $batch;
+
             if (! in_array($batch->status, [SplitBoxBatch::STATUS_OPEN, SplitBoxBatch::STATUS_FULL], true)) {
                 return 0;
             }

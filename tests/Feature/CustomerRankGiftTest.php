@@ -87,3 +87,15 @@ test('gift validasi: nominal wajib, bukan untuk crush, bukan oleh non-admin', fu
     $this->flushSession();
     $this->actingAs($target)->post(route('office.users.gift', $target), ['type' => 'gift_box'])->assertForbidden();
 });
+
+test('modal kirim gift hanya muncul di rank, bukan di index/edit pengguna', function () {
+    $admin = User::factory()->admin()->create();
+    $cust = rankCustomer([], ['name' => 'Budi Biasa']);
+
+    expect($this->actingAs($admin)->get(route('office.customers.rank'))->getContent())
+        ->toContain('Kirim Gift')
+        ->and($this->actingAs($admin)->get(route('office.users.index'))->getContent())
+        ->not->toContain('Kirim Gift')
+        ->and($this->actingAs($admin)->get(route('office.users.edit', $cust))->getContent())
+        ->not->toContain('Kirim Gift');
+});

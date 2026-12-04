@@ -40,13 +40,18 @@ test('GET /office/merch-categories tidak menulis ke database', function () {
 });
 
 test('auto-generate kategori lewat POST dan command', function () {
+    // Aturan baru (umpan pemilik 3 Des): kata harus dipakai >= 3 produk.
     $admin = User::factory()->admin()->create();
-    Product::factory()->create(['name' => 'Gelang Cantik', 'is_active' => true]);
+    Product::factory()->times(3)->sequence(
+        ['name' => 'Gelang Cantik 1'], ['name' => 'Gelang Cantik 2'], ['name' => 'Gelang Cantik 3'],
+    )->create(['is_active' => true]);
 
     $this->actingAs($admin)->post('/office/merch-categories/auto-generate')->assertRedirect(route('office.merch-categories.index'));
     expect(MerchCategory::where('name', 'Gelang')->exists())->toBeTrue();
 
-    Product::factory()->create(['name' => 'Kalung Indah', 'is_active' => true]);
+    Product::factory()->times(3)->sequence(
+        ['name' => 'Kalung Indah 1'], ['name' => 'Kalung Indah 2'], ['name' => 'Kalung Indah 3'],
+    )->create(['is_active' => true]);
     $this->artisan('merch:auto-categories')->assertSuccessful();
     expect(MerchCategory::where('name', 'Kalung')->exists())->toBeTrue();
 });

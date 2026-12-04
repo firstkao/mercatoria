@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\SplitBoxManager;
+use App\Models\Payment;
 use App\Models\Refund;
 use App\Models\SplitBoxBatch;
 use App\Models\User;
@@ -20,9 +21,12 @@ test('tutup kloter dan refund semua mengembalikan status order', function () {
     [$userA, $orderA] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']]);
 
     // Upload → lock slot (status Ditahan)
-    $this->actingAs($userA)->post("/orders/{$orderA->no_order}/payments", [
+    $this->actingAs($userA)->post("/profile/orders/{$orderA->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
+
+    // Cap refund (aturan A revisi): bukti harus terverifikasi sebelum close-refund.
+    $orderA->payments()->update(['status' => Payment::STATUS_VERIFIED, 'verified_by' => 1, 'verified_at' => now()]);
 
     $admin = User::factory()->admin()->create();
 
@@ -82,4 +86,35 @@ test('form edit produk split box me-mount SplitBoxManager', function () {
         ->get(route('office.products.edit', $fx['product']))
         ->assertOk()
         ->assertSee('Split Box — Slot &amp; Kloter', false);
+});
+
+test('close-refund kloter yang sama dua kali tidak membuat refund ganda (guard LOW audit)', function () {
+    // Replay deterministik race audit: panggilan kedua memakai instance batch
+    // STALE (masih OPEN di memori) — persis kondisi dua admin menutup serentak.
+    $fx = splitBoxFixture();
+    $admin = User::factory()->admin()->create();
+    [$user, $order] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']]);
+
+    // Cap refund (aturan A revisi) butuh pembayaran terverifikasi.
+    App\Models\Payment::create([
+        'order_id' => $order->id, 'type' => App\Models\Payment::TYPE_FULL, 'method' => 'bca',
+        'amount' => (float) $order->tagihan_web, 'file_path' => 'test/'.$order->no_order.'.jpg',
+        'status' => App\Models\Payment::STATUS_VERIFIED, 'verified_by' => 1,
+        'verified_at' => now(), 'uploaded_at' => now(),
+    ]);
+
+    app(App\Services\SplitBox\SplitBoxService::class)->lockSlotsForOrder($order);
+
+    $batch = App\Models\SplitBoxBatch::where('split_box_id', $fx['splitBox']->id)
+        ->where('status', App\Models\SplitBoxBatch::STATUS_OPEN)
+        ->firstOrFail();
+
+    $stale = (clone $batch)->refresh();
+
+    expect(app(App\Services\SplitBox\SplitBoxService::class)->closeBatchAndRefund($stale, $admin))->toBe(1)
+        ->and(Refund::where('order_id', $order->id)->count())->toBe(1);
+
+    // Panggilan kedua dengan status lama (OPEN) di memori → 0 refund baru.
+    expect(app(App\Services\SplitBox\SplitBoxService::class)->closeBatchAndRefund($stale, $admin))->toBe(0)
+        ->and(Refund::where('order_id', $order->id)->count())->toBe(1);
 });

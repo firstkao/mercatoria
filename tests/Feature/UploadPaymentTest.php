@@ -10,7 +10,7 @@ test('upload bukti bayar sukses tersimpan di folder privat', function () {
 
     Storage::fake('local');
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ])->assertRedirect();
 
@@ -28,7 +28,7 @@ test('file nama sesuai format prd 17.9', function () {
 
     Storage::fake('local');
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 
@@ -40,7 +40,7 @@ test('file nama sesuai format prd 17.9', function () {
 test('upload ditolak bila tipe file bukan jpg jpeg png', function () {
     [$user, $order] = placeTestOrder();
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'),
     ])->assertSessionHasErrors('proof');
 
@@ -51,7 +51,7 @@ test('upload ditolak bila tipe file bukan jpg jpeg png', function () {
 test('upload ditolak bila ukuran lebih dari 1 mb', function () {
     [$user, $order] = placeTestOrder();
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->create('bukti.jpg', 2048, 'image/jpeg'),
     ])->assertSessionHasErrors('proof');
 
@@ -62,7 +62,7 @@ test('upload ditolak bila ukuran lebih dari 1 mb', function () {
 test('upload ditolak bila tanpa file', function () {
     [$user, $order] = placeTestOrder();
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [])
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [])
         ->assertSessionHasErrors('proof');
 
     expect(Payment::count())->toBe(0);
@@ -73,12 +73,12 @@ test('form upload terkunci setelah submit satu kali', function () {
 
     Storage::fake('local');
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ])->assertRedirect();
 
     $this->flushSession();
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti-lagi.jpg'),
     ])->assertSessionHasErrors('proof');
 
@@ -91,7 +91,7 @@ test('setelah ditolak boleh upload ulang', function () {
 
     Storage::fake('local');
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 
@@ -100,7 +100,7 @@ test('setelah ditolak boleh upload ulang', function () {
     $this->actingAs($admin)->post("/office/orders/{$order->no_order}/payments/{$payment->id}/reject", ['reason' => 'Bukti tidak jelas']);
 
     $this->flushSession();
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti-2.jpg'),
     ])->assertRedirect();
 
@@ -113,7 +113,7 @@ test('upload ditolak bila status order bukan menunggu pembayaran', function () {
 
     $order->update(['status' => 'sedang_diproses']);
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ])->assertSessionHasErrors('proof');
 
@@ -125,13 +125,13 @@ test('klik dua kali bukti bayar non-denda tetap satu payment', function () {
 
     Storage::fake('local');
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ])->assertRedirect();
 
     $this->flushSession();
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti-lagi.jpg'),
     ])->assertSessionHasErrors('proof');
 
@@ -149,7 +149,7 @@ test('upload bukti denda dua kali tetap satu payment', function () {
         'penalty_deadline_at' => now()->addDay(),
     ]);
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('denda.jpg'),
     ])->assertRedirect();
 
@@ -157,7 +157,7 @@ test('upload bukti denda dua kali tetap satu payment', function () {
 
     // Setelah bukti denda masuk status TETAP menunggu_denda, jadi request kedua
     // dulu lolos guard status dan membuat Payment kedua sebelum guard ini ditutup.
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('denda-2.jpg'),
     ])->assertSessionHasErrors('proof');
 

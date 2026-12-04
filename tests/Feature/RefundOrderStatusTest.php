@@ -4,6 +4,7 @@ use App\Models\Cart;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderStatus;
+use App\Models\Payment;
 use App\Models\User;
 use App\Services\Cart\CheckoutService;
 use App\Services\Order\OrderStatusService;
@@ -31,6 +32,14 @@ function refundOrderFixture(int $qty, array $until): array
         'payment_method' => 'bca',
         'discount_type' => 'none',
         'customer_note' => null,
+    ]);
+
+    // Cap aturan A revisi: refund butuh pembayaran terverifikasi.
+    Payment::create([
+        'order_id' => $order->id, 'type' => Payment::TYPE_FULL, 'method' => 'bca',
+        'amount' => (float) $order->tagihan_web, 'file_path' => 'test/'.$order->no_order.'.jpg',
+        'status' => Payment::STATUS_VERIFIED, 'verified_by' => 1,
+        'verified_at' => now(), 'uploaded_at' => now(),
     ]);
 
     $statuses = app(OrderStatusService::class);

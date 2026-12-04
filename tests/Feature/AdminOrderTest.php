@@ -96,7 +96,7 @@ test('admin verifikasi dan menolak bukti bayar', function () {
     $admin = User::factory()->admin()->create();
     [$user, $order] = placeTestOrder();
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 
@@ -108,7 +108,7 @@ test('admin verifikasi dan menolak bukti bayar', function () {
 
     [$userB, $orderB] = placeTestOrder();
     $this->flushSession();
-    $this->actingAs($userB)->post("/orders/{$orderB->no_order}/payments", [
+    $this->actingAs($userB)->post("/profile/orders/{$orderB->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti2.jpg'),
     ]);
     $paymentB = Payment::where('order_id', $orderB->id)->firstOrFail();
@@ -123,7 +123,7 @@ test('admin dapat melihat daftar pembayaran yang menunggu verifikasi', function 
     $admin = User::factory()->admin()->create();
     [$user, $order] = placeTestOrder();
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 

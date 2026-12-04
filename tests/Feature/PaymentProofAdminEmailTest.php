@@ -10,7 +10,7 @@ test('upload bukti bayar mengirim email ke admin utama dan cs@', function () {
     $admin = User::factory()->admin()->create();
     [$user, $order] = placeTestOrder();
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ])->assertRedirect();
 
@@ -25,7 +25,7 @@ test('email notif admin memuat detail bukti bayar', function () {
     User::factory()->admin()->create();
     [$user, $order] = placeTestOrder();
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 
@@ -44,7 +44,7 @@ test('customer non-admin tidak menerima email notif bukti bayar', function () {
     $other = User::factory()->create();
     [$user, $order] = placeTestOrder();
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 

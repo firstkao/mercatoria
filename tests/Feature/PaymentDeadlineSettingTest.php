@@ -49,7 +49,7 @@ test('tenggat di-reset ke 24 jam saat bukti ditolak admin', function () {
     [$user, $order] = placeTestOrder();
     $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 

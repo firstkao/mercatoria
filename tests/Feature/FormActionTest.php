@@ -38,12 +38,12 @@ test('form checkout dan upload bukti memakai post benar', function () {
         ->toContain('method="POST"');
 
     // Detail order hanya mengarahkan ke halaman bayar, tidak memuat form unggah.
-    $orderHtml = $this->actingAs($user)->get('/orders/'.$order->no_order)->getContent();
+    $orderHtml = $this->actingAs($user)->get('/profile/orders/'.$order->no_order)->getContent();
     expect($orderHtml)->toContain('href="'.route('orders.pay', $order->no_order).'"')
         ->not->toContain('action="'.route('orders.payments.store', $order->no_order).'"');
 
     // Form unggah bukti tinggal di halaman bayar.
-    $payHtml = $this->actingAs($user)->get('/orders/'.$order->no_order.'/pay')->getContent();
+    $payHtml = $this->actingAs($user)->get('/profile/orders/'.$order->no_order.'/pay')->getContent();
     expect($payHtml)->toContain('action="'.route('orders.payments.store', $order->no_order).'"')
         ->toContain('method="POST"')
         ->toContain('enctype="multipart/form-data"');

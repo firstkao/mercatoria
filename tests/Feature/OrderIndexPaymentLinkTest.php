@@ -10,6 +10,7 @@ test('order menunggu pembayaran menampilkan link bayar di daftar pesanan', funct
     $html = $this->actingAs($user)->get(route('orders.index'))->getContent();
 
     expect($html)->toContain(route('orders.pay', $order->no_order))
+        ->toContain('class="ac-btn is-sm"')
         ->toContain('>Bayar</a>');
 });
 
@@ -21,6 +22,7 @@ test('order menunggu denda menampilkan link bayar di daftar pesanan', function (
     $html = $this->actingAs($user)->get(route('orders.index'))->getContent();
 
     expect($html)->toContain(route('orders.pay', $order->no_order))
+        ->toContain('class="ac-btn is-sm"')
         ->toContain('>Bayar</a>');
 });
 
@@ -32,6 +34,8 @@ test('order yang sudah dibayar tidak menampilkan link bayar', function () {
     $html = $this->actingAs($user)->get(route('orders.index'))->getContent();
 
     expect($html)->toContain(route('orders.show', $order->no_order))
+        ->toContain('class="ac-btn is-sm"')
+        ->toContain('>Detail</a>')
         ->not->toContain(route('orders.pay', $order->no_order));
 });
 

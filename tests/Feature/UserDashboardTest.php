@@ -26,8 +26,8 @@ test('halaman dashboard tampil sesuai prd 7.16 dan design spec 10.1', function (
         ->assertSee('Total Belanja')
         ->assertSee('Koin Aktif')
         ->assertSee('Undang Teman')
+        ->assertSee('Tagihan Saya')
         ->assertSee('Tagihan Menunggu')
-        ->assertSee('Daftar Pesanan Saya')
         ->assertSee('Pesanan Saya')
         ->assertSee('Koin')
         ->assertSee('Undang Teman')
@@ -91,10 +91,10 @@ test('order pembayaran gagal tidak muncul di section tagihan menunggu', function
 
     $html = $this->actingAs($user)->get('/dashboard')->getContent();
 
-    // Section tagihan kosong, tetapi order tetap terlihat di daftar pesanan.
+    // Section tagihan kosong; daftar pesanan pindah ke halaman "Pesanan Saya".
     expect($html)->toContain('Tagihan Menunggu (0)')
         ->toContain('Tidak ada tagihan menunggu.')
-        ->toContain($order->no_order)
+        ->not->toContain($order->no_order)
         ->not->toContain(route('orders.pay', $order->no_order));
 });
 

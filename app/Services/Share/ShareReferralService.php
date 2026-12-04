@@ -10,6 +10,7 @@ use App\Services\Seo\Ga4EventService;
 use App\Services\User\CoinWalletService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Stevebauman\Location\Facades\Location;
 
@@ -82,6 +83,27 @@ class ShareReferralService
             }
 
             if (! (bool) setting('share_restrict_id_only', true) || $country === 'ID') {
+                // Cap harian per pemilik kode (temuan audit run-1 share-mint.
+                // uncapped-credit-per-owner): farming IP rotasi/IPv6 prefix tidak
+                // boleh minta koin tanpa batas. Cache::add+increment atomik — dua
+                // klik serentak tidak bisa lolos berduaan. 100 event/hari jauh di
+                // atas pemakaian normal, jauh di bawah ekonomi farm; bisa diatur
+                // via settings coin_share_daily_cap.
+                $cap = max(0, (int) setting('coin_share_daily_cap', 100));
+
+                if ($cap > 0) {
+                    $capKey = 'share_credits:'.$owner->id.':'.now()->format('Y-m-d');
+                    Cache::add($capKey, 0, now()->endOfDay());
+
+                    if (Cache::increment($capKey) > $cap) {
+                        $ga4->track('share_reward_skipped_daily_cap', [
+                            'product_slug' => $product->slug,
+                        ]);
+
+                        return;
+                    }
+                }
+
                 app(CoinWalletService::class)->credit(
                     $owner,
                     (int) setting('coin_share', 5),

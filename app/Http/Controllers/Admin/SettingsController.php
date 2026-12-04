@@ -42,7 +42,9 @@ class SettingsController extends Controller
         'coin_order_percent',
         'coin_referral_referee',
         'coin_referral_referrer',
+        'coin_referral_referrer_monthly_cap',
         'coin_share',
+        'coin_share_daily_cap',
         'customer_note_max_chars',
         'default_weight_gram',
         'dp_minimum_percent',
@@ -337,9 +339,11 @@ class SettingsController extends Controller
 
             // ── coin (tambahan ensureDefaultSettings — paritas dengan SettingsSeeder) ──
             ['key' => 'coin_referral_referrer', 'group' => 'coin', 'type' => 'int', 'value' => '3000', 'description' => 'Koin untuk referrer saat referee selesai order pertama.'],
+            ['key' => 'coin_referral_referrer_monthly_cap', 'group' => 'coin', 'type' => 'int', 'value' => '20', 'description' => 'Maks bonus referrer per bulan (anti farming multi-akun; 0 = tanpa batas).'],
             ['key' => 'coin_referral_referee', 'group' => 'coin', 'type' => 'int', 'value' => '1000', 'description' => 'Koin untuk referee saat pembayaran pertama terverifikasi.'],
             ['key' => 'coin_order_percent', 'group' => 'coin', 'type' => 'int', 'value' => '1', 'description' => 'Koin dari order selesai, persen dari total transaksi.'],
             ['key' => 'coin_share', 'group' => 'coin', 'type' => 'int', 'value' => '5', 'description' => 'Koin share link produk per IP unik.'],
+            ['key' => 'coin_share_daily_cap', 'group' => 'coin', 'type' => 'int', 'value' => '100', 'description' => 'Maks event koin share per pemilik kode per hari (anti farming IP).'],
             ['key' => 'coin_max_discount_percent', 'group' => 'coin', 'type' => 'int', 'value' => '5', 'description' => 'Maksimal diskon koin per transaksi.'],
             ['key' => 'coin_expiry_days', 'group' => 'coin', 'type' => 'int', 'value' => '365', 'description' => 'Masa berlaku koin.'],
             ['key' => 'coin_birthday_bonus', 'group' => 'coin', 'type' => 'int', 'value' => '5000', 'description' => 'Bonus koin ulang tahun.'],

@@ -214,11 +214,20 @@ class RefundService
                 $alreadyRefunded = (float) $order->refunds()
                     ->whereIn('status', [Refund::STATUS_REQUESTED, Refund::STATUS_COMPLETED])
                     ->sum('amount');
+                $refundable = max(0.0, $paidVerified - $alreadyRefunded);
 
-                if ($cash > $paidVerified - $alreadyRefunded) {
+                if ($isDp) {
+                    // Refund DP berbasis harga PENUH bisa menghasilkan "kelebihan"
+                    // fiktif di atas uang yang benar-benar masuk kalau order
+                    // dipotong koin/voucher (koin hangus, bukan uang) — temuan
+                    // audit run-1 refundItems.dp-gross-price-basis. Uang keluar
+                    // dipotong ke sisa pembayaran terverifikasi, bukan ditolak:
+                    // refund tetap tercatat sesuai aturan penuh, uangnya realistis.
+                    $cash = min($cash, $refundable);
+                } elseif ($cash > $refundable) {
                     throw ValidationException::withMessages([
                         'items' => 'Total refund melebihi sisa pembayaran terverifikasi (Rp '
-                            .number_format(max(0.0, $paidVerified - $alreadyRefunded), 0, ',', '.').').',
+                            .number_format($refundable, 0, ',', '.').').',
                     ]);
                 }
             }

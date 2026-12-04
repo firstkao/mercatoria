@@ -90,7 +90,7 @@ test('UAT guest: semua route customer terproteksi diarahkan ke /login', function
     ['GET', '/dashboard'],
     ['GET', '/cart'],
     ['GET', '/checkout'],
-    ['GET', '/orders'],
+    ['GET', '/profile/orders'],
     ['GET', '/profile/edit'],
     ['GET', '/profile/koin'],
     ['GET', '/profile/wallet'],

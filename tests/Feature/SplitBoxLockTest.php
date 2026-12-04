@@ -12,7 +12,7 @@ test('slot tidak terkunci saat buat pesanan, terkunci saat upload bukti', functi
     // Buat pesanan: qty_taken masih 0
     expect((int) SplitBoxBatchSlot::where('slot_id', $fx['hot']->id)->value('qty_taken'))->toBe(0);
 
-    $this->actingAs($fx['user'])->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($fx['user'])->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 
@@ -30,14 +30,14 @@ test('lock atomik seluruh bundle — gagal satu gagal semua', function () {
         [$fx['normalA']]
     );
     // pakai user lain dengan cart sendiri
-    $this->actingAs($other)->post("/orders/{$otherOrder->no_order}/payments", [
+    $this->actingAs($other)->post("/profile/orders/{$otherOrder->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti-other.jpg'),
     ]);
 
     // Order bundle Hot + Normal A → Normal A habis → seluruh bundle gagal
     [, $order] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']]);
 
-    $this->actingAs($fx['user'])->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($fx['user'])->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 
@@ -55,7 +55,7 @@ test('alokasi fifo lintas kloter', function () {
     }
 
     [, $order] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']]);
-    $this->actingAs($fx['user'])->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($fx['user'])->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 

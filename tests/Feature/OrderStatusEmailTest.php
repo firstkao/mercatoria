@@ -62,7 +62,7 @@ test('tolak bukti bayar mengirim email payment_rejected ke customer', function (
     $user = User::factory()->create();
     [$user, $order] = placeTestOrder($user);
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 

@@ -36,6 +36,14 @@ it('tutup kloter dari halaman admin membuat refund (jalur controller lama tetap 
     [$owner, $order] = placeSplitBoxOrder($admin, $fx['product'], [$fx['hot'], $fx['normalA']]);
     app(\App\Services\SplitBox\SplitBoxService::class)->lockSlotsForOrder($order);
 
+    // Cap refund (aturan A revisi): close-refund butuh pembayaran terverifikasi.
+    \App\Models\Payment::create([
+        'order_id' => $order->id, 'type' => \App\Models\Payment::TYPE_FULL, 'method' => 'bca',
+        'amount' => (float) $order->tagihan_web, 'file_path' => 'test/'.$order->no_order.'.jpg',
+        'status' => \App\Models\Payment::STATUS_VERIFIED, 'verified_by' => 1,
+        'verified_at' => now(), 'uploaded_at' => now(),
+    ]);
+
     $batch = \App\Models\SplitBoxBatch::where('split_box_id', $fx['splitBox']->id)
         ->where('status', \App\Models\SplitBoxBatch::STATUS_OPEN)
         ->firstOrFail();

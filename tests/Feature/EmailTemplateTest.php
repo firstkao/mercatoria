@@ -102,7 +102,7 @@ test('admin dapat preview template (data contoh, ter-escape) dan test send ke em
     $template = EmailTemplate::create(['code' => 'x_test', 'subject' => 'Halo {{nama_user}}', 'body' => '<script>alert(1)</script> {{no_order}}', 'is_active' => false]);
 
     $this->actingAs($admin)->get(route('office.email-templates.preview', $template))
-        ->assertOk()->assertSee('Halo Nama Customer')->assertSee('MER-XXXX-0001')
+        ->assertOk()->assertSee('Halo Nama Pelanggan')->assertSee('MER-XXXX-0001')
         ->assertDontSee('<script>alert(1)</script>', false);
 
     $this->flushSession();

@@ -71,23 +71,29 @@ test('ongkir lokal cn dihitung dari harga varian', function () {
     expect(shippingService()->calculateLocalCn($product, $variant))->toEqual(12180.0);
 });
 
-test('ongkir internasional sesuai contoh prd 47.6', function () {
-    // CN-BTM 25.000/kg · BTM-JKT 60.000/kg
+test('ongkir internasional: CN-BTM tarif penuh, BTM-JKT dikali faktor 0,5 (keputusan pemilik 3 Des)', function () {
+    // CN-BTM 25.000/kg · BTM-JKT 60.000/kg × faktor 0,5 = 30.000/kg efektif
     expect(shippingService()->calculateCnBtm(50))->toEqual(1250.0)
-        ->and(shippingService()->calculateBtmJkt(50))->toEqual(3000.0)
+        ->and(shippingService()->calculateBtmJkt(50))->toEqual(1500.0)
         ->and(shippingService()->calculateCnBtm(200))->toEqual(5000.0)
-        ->and(shippingService()->calculateBtmJkt(200))->toEqual(12000.0)
+        ->and(shippingService()->calculateBtmJkt(200))->toEqual(6000.0)
         ->and(shippingService()->calculateCnBtm(500))->toEqual(12500.0)
-        ->and(shippingService()->calculateBtmJkt(500))->toEqual(30000.0)
+        ->and(shippingService()->calculateBtmJkt(500))->toEqual(15000.0)
         ->and(shippingService()->calculateCnBtm(1000))->toEqual(25000.0)
-        ->and(shippingService()->calculateBtmJkt(1000))->toEqual(60000.0)
+        ->and(shippingService()->calculateBtmJkt(1000))->toEqual(30000.0)
         ->and(shippingService()->calculateCnBtm(2500))->toEqual(62500.0)
-        ->and(shippingService()->calculateBtmJkt(2500))->toEqual(150000.0);
+        ->and(shippingService()->calculateBtmJkt(2500))->toEqual(75000.0);
+});
+
+test('faktor BTM-JKT bisa diubah lewat setting tanpa sentuh code', function () {
+    Setting::updateOrCreate(['key' => 'ongkir_btm_jkt_factor'], ['value' => '1', 'type' => 'string', 'group' => 'pricing']);
+
+    expect(shippingService()->calculateBtmJkt(1000))->toEqual(60000.0); // tarif penuh lagi
 });
 
 test('harga bersih item pakai profit 11 persen dan ceiling 5000', function () {
-    // 58 RMB × 3.000 = 174.000 · lokal 12.180 · 50g = 1.250 + 3.000
-    // modal 190.430 → +11% = 211.377,3 → CEILING ke 215.000
+    // 58 RMB × 3.000 = 174.000 · lokal 12.180 · 50g = 1.250 + 1.500 (BTM-JKT ×0,5)
+    // modal 188.930 → +11% = 209.712,3 → CEILING ke 210.000
     $product = productWithStore(58, 100, 7, 50);
 
     $result = shippingService()->calculateItemShipping($product);
@@ -95,10 +101,10 @@ test('harga bersih item pakai profit 11 persen dan ceiling 5000', function () {
     expect($result['harga_produk_idr'])->toEqual(174000.0)
         ->and($result['ongkir_lokal_cn_idr'])->toEqual(12180.0)
         ->and($result['ongkir_cn_btm_idr'])->toEqual(1250.0)
-        ->and($result['ongkir_btm_jkt_idr'])->toEqual(3000.0)
-        ->and($result['ongkir_total_idr'])->toEqual(16430.0)
-        ->and($result['base_price_bersih'])->toEqual(215000.0)
-        ->and($result['final_price_bersih'])->toEqual(215000.0);
+        ->and($result['ongkir_btm_jkt_idr'])->toEqual(1500.0)
+        ->and($result['ongkir_total_idr'])->toEqual(14930.0)
+        ->and($result['base_price_bersih'])->toEqual(210000.0)
+        ->and($result['final_price_bersih'])->toEqual(210000.0);
 });
 
 test('harga bersih item memotong diskon aktif (RMB dikonversi ke rupiah)', function () {
@@ -111,9 +117,9 @@ test('harga bersih item memotong diskon aktif (RMB dikonversi ke rupiah)', funct
 
     $result = shippingService()->calculateItemShipping($product);
 
-    expect($result['base_price_bersih'])->toEqual(215000.0)
+    expect($result['base_price_bersih'])->toEqual(210000.0)
         ->and($result['discount_amount'])->toEqual(15000.0)
-        ->and($result['final_price_bersih'])->toEqual(200000.0);
+        ->and($result['final_price_bersih'])->toEqual(195000.0);
 });
 
 test('konversi diskon mengikuti setting rate_rmb_idr', function () {
@@ -145,7 +151,7 @@ test('diskon tidak berlaku di luar periode', function () {
     $result = shippingService()->calculateItemShipping($product);
 
     expect($result['discount_amount'])->toEqual(0.0)
-        ->and($result['final_price_bersih'])->toEqual(215000.0);
+        ->and($result['final_price_bersih'])->toEqual(210000.0);
 });
 
 test('item shipping memakai harga dan berat varian bila ada', function () {
@@ -161,7 +167,7 @@ test('item shipping memakai harga dan berat varian bila ada', function () {
     // varian 58 RMB & 50g → sama dengan kasus produk polos
     expect($result['price_rmb'])->toEqual(58.0)
         ->and($result['weight_gram'])->toEqual(50)
-        ->and($result['base_price_bersih'])->toEqual(215000.0);
+        ->and($result['base_price_bersih'])->toEqual(210000.0);
 });
 
 test('varian tanpa harga dan berat fallback ke produk', function () {
@@ -176,7 +182,7 @@ test('varian tanpa harga dan berat fallback ke produk', function () {
 
     expect($result['price_rmb'])->toEqual(58.0)
         ->and($result['weight_gram'])->toEqual(50)
-        ->and($result['base_price_bersih'])->toEqual(215000.0);
+        ->and($result['base_price_bersih'])->toEqual(210000.0);
 });
 
 test('checkout menggunakan setting dp dan fee qris yang aktif', function () {

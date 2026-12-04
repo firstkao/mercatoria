@@ -11,6 +11,7 @@ test('settings seeder mengisi default sesuai prd section 23', function () {
         'profit_percent' => '11',
         'ongkir_cn_btm_per_kg' => '25000',
         'ongkir_btm_jkt_per_kg' => '60000',
+        'ongkir_btm_jkt_factor' => '0.5',
         'default_weight_gram' => '0',
         'fee_toco_fp' => '1',
         'fee_toco_dp' => '0',

@@ -52,7 +52,7 @@ test('order lama format MER-XXXX-NNNN tetap valid dan invoice-nya jalan', functi
         ->and($order->invoice_number)->toBe('INV-MER-ABCD-0001')
         ->and(strlen($order->invoice_number))->toBeLessThanOrEqual(20);
 
-    $this->actingAs($user)->get("/orders/{$order->no_order}/invoice")->assertOk();
+    $this->actingAs($user)->get("/profile/orders/{$order->no_order}/invoice")->assertOk();
 
     // Counter baru terpisah dari format lama.
     expect(generate_order_number())->toBe('MER-0001');
@@ -95,4 +95,22 @@ test('counter memakai row lock sehingga koneksi lain menunggu (MySQL)', function
     } finally {
         DB::rollBack();
     }
+});
+
+test('seeder mengabaikan rentang factory 9001-9999 — data uji tidak menulih counter', function () {
+    // Data uji (OrderFactory band 9xxx) nyemplung di DB — persis kasus UAT:
+    // MER-9397 factory membuat counter tersinkron ke 9397 lalu urutan loncat.
+    Order::factory()->create(['no_order' => 'MER-9397']);
+    Order::factory()->create(['no_order' => 'MER-9001']);
+
+    $this->seed(OrderSequenceSeeder::class);
+
+    // Counter tidak diangkat oleh nomor factory; urutan lanjut dari 0001.
+    expect((int) DB::table('order_sequences')->where('key', 'order')->value('last_number'))->toBe(0)
+        ->and(generate_order_number())->toBe('MER-0001');
+
+    // Order bisnis di luar rentang factory tetap dihitung normal.
+    Order::factory()->create(['no_order' => 'MER-0002']);
+    $this->seed(OrderSequenceSeeder::class);
+    expect((int) DB::table('order_sequences')->where('key', 'order')->value('last_number'))->toBe(2);
 });

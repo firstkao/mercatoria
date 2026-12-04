@@ -23,7 +23,7 @@ test('order yang belum lewat batas tidak diubah', function () {
 test('order ditahan dengan bukti pending tidak ikut hangus saat lewat 24 jam pertama', function () {
     [$user, $order] = placeTestOrder();
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 

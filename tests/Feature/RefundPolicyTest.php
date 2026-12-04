@@ -201,7 +201,8 @@ test('E-4b DP: refund semua item → sisa jebol, uang kembali sebesar DP, status
         ->and($order->fresh()->status)->toBe('dana_dikembalikan');
 });
 
-test('aturan A: refund boleh melebihi yang dibayar — tanpa cap', function () {
+test('aturan A revisi (4 Des 2026): refund per item ditolak pada order tanpa pembayaran terverifikasi', function () {
+    $admin = User::factory()->admin()->create();
     $user = User::factory()->create();
     $cartA = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id, 'qty' => 1]);
 
@@ -212,11 +213,47 @@ test('aturan A: refund boleh melebihi yang dibayar — tanpa cap', function () {
 
     $item = $order->items->firstOrFail();
 
-    // Tidak ada pembayaran terverifikasi sama sekali — refund tetap dicatat (uang mereka).
-    $refund = app(RefundService::class)->refundItems($order, [$item->id => 1], 'Tanpa bayar', User::factory()->admin()->create());
+    // Tidak ada pembayaran terverifikasi sama sekali — refund DITOLAK
+    // (aturan A revisi pemilik 4 Des 2026: "masa belum bayar kita suruh refund").
+    expect(fn () => app(RefundService::class)->refundItems($order, [$item->id => 1], 'Tanpa bayar', $admin))
+        ->toThrow(\Illuminate\Validation\ValidationException::class, 'Pesanan belum memiliki pembayaran terverifikasi.');
 
-    expect((float) $refund->amount)->toBe((float) $item->snapshot->final_price)
+    expect($item->fresh()->refunded_qty)->toBe(0)
+        ->and($order->refunds()->count())->toBe(0);
+});
+
+test('aturan A revisi (4 Des 2026): uang keluar refund tidak boleh melebihi sisa pembayaran terverifikasi', function () {
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->create();
+    $cartA = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id, 'qty' => 1]);
+    $cartB = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal85()->id, 'qty' => 1]);
+
+    $order = app(App\Services\Cart\CheckoutService::class)->placeOrder($user, [$cartA->id, $cartB->id], [
+        'platform' => 'toco', 'scheme' => 'fp', 'payment_method' => 'bca', 'customer_note' => null,
+        'discount_type' => 'none',
+    ]);
+
+    [$itemA, $itemB] = $order->items->sortBy('id')->values()->all();
+
+    // Baru 100 ribu yang terverifikasi — jauh di bawah nilai item A (255 rb).
+    refundPolicyPay($order, 100000, Payment::TYPE_FULL);
+
+    expect(fn () => app(RefundService::class)->refundItems($order, [$itemA->id => 1], 'Kelebihan', $admin))
+        ->toThrow(\Illuminate\Validation\ValidationException::class, 'Total refund melebihi sisa pembayaran terverifikasi (Rp 100.000).');
+
+    // Tidak ada jejak: refunded_qty tetap 0, tidak ada refund tercatat.
+    expect($itemA->fresh()->refunded_qty)->toBe(0)
+        ->and($order->refunds()->count())->toBe(0);
+
+    // Item kecil (85 rb ≤ 100 rb sisa) tetap boleh direfund.
+    $refund = app(RefundService::class)->refundItems($order, [$itemB->id => 1], 'Barang abis', $admin);
+
+    expect((float) $refund->amount)->toBe((float) $itemB->snapshot->final_price)
         ->and($refund->status)->toBe(Refund::STATUS_COMPLETED);
+
+    // Sisa refundable tinggal 15 rb — item A kini pasti ditolak.
+    expect(fn () => app(RefundService::class)->refundItems($order, [$itemA->id => 1], 'Sisa', $admin))
+        ->toThrow(\Illuminate\Validation\ValidationException::class, 'Total refund melebihi sisa pembayaran terverifikasi (Rp 15.000).');
 });
 
 test('UI: detail order menampilkan harga coret + refund per baris dan sisa pelunasan DP', function () {
@@ -249,7 +286,7 @@ test('UI: detail order menampilkan harga coret + refund per baris dan sisa pelun
         ->and($adminHtml)->toContain('text-decoration:line-through');
 
     // Frontend: baris direfund terlihat oleh pembeli.
-    $frontHtml = $this->actingAs($user)->get('/orders/'.$order->no_order)->assertOk()->getContent();
+    $frontHtml = $this->actingAs($user)->get('/profile/orders/'.$order->no_order)->assertOk()->getContent();
     expect($frontHtml)->toContain('direfund');
 
     // Order DP: card biaya punya "Sisa Pelunasan" + "Sudah Dibayar".
@@ -266,11 +303,46 @@ test('UI: detail order menampilkan harga coret + refund per baris dan sisa pelun
     expect($dpAdminHtml)->toContain('Sisa Pelunasan')
         ->and($dpAdminHtml)->toContain('Sudah Dibayar');
 
-    $dpFrontHtml = $this->actingAs($dpUser)->get('/orders/'.$dpOrder->no_order)->assertOk()->getContent();
+    $dpFrontHtml = $this->actingAs($dpUser)->get('/profile/orders/'.$dpOrder->no_order)->assertOk()->getContent();
     expect($dpFrontHtml)->toContain('Sisa pelunasan')
         ->and($dpFrontHtml)->toContain('Sudah dibayar');
 
     // FP: baris pelunasan tidak muncul.
-    $fpHtml = $this->actingAs($user)->get('/orders/'.$order->no_order)->assertOk()->getContent();
+    $fpHtml = $this->actingAs($user)->get('/profile/orders/'.$order->no_order)->assertOk()->getContent();
     expect($fpHtml)->not->toContain('Sisa pelunasan');
+});
+
+test('DP + koin: uang keluar refund dipotong ke uang yang benar-benar masuk (dp-gross-price-basis audit)', function () {
+    // Klaim lead: refund DP berbasis harga PENUH + koin hangus bisa menghasilkan
+    // "kelebihan" fiktif di atas uang yang masuk (refund 175 rb padahal masuk 165 rb).
+    $user = User::factory()->create();
+    Coin::factory()->create(['user_id' => $user->id, 'balance' => 20000]);
+
+    $cartA = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id, 'qty' => 1]);
+    $cartB = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal85()->id, 'qty' => 1]);
+
+    // Koin 10 rb (≤ 5% × 340 rb) → total = 330 rb (net), subtotal 340 rb (gross).
+    $order = app(App\Services\Cart\CheckoutService::class)->placeOrder($user, [$cartA->id, $cartB->id], [
+        'platform' => 'toco', 'scheme' => 'dp', 'payment_method' => 'bca', 'customer_note' => null,
+        'discount_type' => Order::DISCOUNT_COIN, 'coin_amount' => 10000,
+    ]);
+
+    $dpPaid = (float) $order->tagihan_web;
+    refundPolicyPay($order, $dpPaid, Payment::TYPE_DP);
+
+    $refund = app(RefundService::class)->refundItems(
+        $order,
+        $order->items->mapWithKeys(fn ($i) => [$i->id => $i->qty])->all(),
+        'Semua barang habis',
+        User::factory()->admin()->create()
+    );
+
+    // Nilai refund tercatat = harga penuh (aturan DP), TAPI uang yang keluar
+    // (kelebihan atas sisa) dipotong ke yang benar-benar dibayar — bukan
+    // dp + nominal koin yang hangus.
+    expect((float) $refund->amount)->toBe(340000.0)
+        ->and(str_contains($refund->reason, 'kelebihan Rp '.number_format($dpPaid, 0, ',', '.').' dikembalikan'))->toBeTrue()
+        // Koin hangus (aturan DP — tidak ikut direfund).
+        ->and(CoinTransaction::where('order_id', $order->id)->where('type', CoinTransaction::TYPE_REFUND_RETURNED)->exists())->toBeFalse()
+        ->and($order->fresh()->status)->toBe('dana_dikembalikan');
 });

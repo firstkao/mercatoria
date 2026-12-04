@@ -4,6 +4,7 @@ use App\Models\Cart;
 use App\Models\Coin;
 use App\Models\Game;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\ProductAttributeValue;
@@ -65,14 +66,18 @@ expect()->extend('toBeOne', function () {
 */
 
 /**
- * Produk dengan harga tayang final Rp 255.000 (contoh PRD 20.7: 58 RMB, 500g, store 100/7).
+ * Produk dengan harga tayang final Rp 255.000.
+ * (Semula contoh PRD 20.7: 58 RMB, 500g, store 100/7. Faktor ongkir BTM->JKT 0,5
+ * — keputusan pemilik 3 Des — menggeser harga 58 RMB jadi 240.000, maka harga
+ * dinaikkan ke 62 RMB agar fixture tetap 255.000 dan seluruh money-path test
+ * yang mem-pin nominal itu tidak bergeming.)
  */
 function productFinal255(): Product
 {
     $store = Store::factory()->create(['min_belanja_rmb' => 100, 'ongkir_rmb' => 7]);
 
     return Product::factory()->create([
-        'price_rmb' => 58,
+        'price_rmb' => 62,
         'weight_gram' => 500,
         'store_id' => $store->id,
     ]);
@@ -169,6 +174,25 @@ function checkoutPayload(array $overrides = []): array
         'discount_type' => 'none',
         'customer_note' => 'bubble wrap extra',
     ], $overrides);
+}
+
+/**
+ * Cap refund (aturan A revisi, pemilik 4 Des 2026) butuh pembayaran terverifikasi —
+ * bikin Payment VERIFIED penuh untuk order uji yang belum punya.
+ */
+function payOrderVerified(Order $order): void
+{
+    if (! $order->payments()
+        ->where('status', Payment::STATUS_VERIFIED)
+        ->where('type', '!=', Payment::TYPE_REFUND)
+        ->exists()) {
+        Payment::create([
+            'order_id' => $order->id, 'type' => Payment::TYPE_FULL, 'method' => 'bca',
+            'amount' => (float) $order->tagihan_web, 'file_path' => 'test/'.$order->no_order.'.jpg',
+            'status' => Payment::STATUS_VERIFIED, 'verified_by' => 1,
+            'verified_at' => now(), 'uploaded_at' => now(),
+        ]);
+    }
 }
 
 /**

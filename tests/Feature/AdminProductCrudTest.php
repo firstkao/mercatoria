@@ -340,7 +340,7 @@ test('diskon dalam RMB yang melebihi harga jual ditolak', function () {
         'sku' => 'DISC-1',
         'type' => 'single',
         'price_rmb' => 58,
-        'weight_gram' => 500, // base bersih Rp 215.000
+        'weight_gram' => 500, // base bersih Rp 210.000
         'availability' => 'tersedia',
         'is_active' => 1,
         'discount_amount' => 100, // 100 RMB x rate 3.000 = Rp 300.000 > base
@@ -471,4 +471,32 @@ test('bulk ubah tag tanpa pilihan tag ditolak', function () {
         'action' => 'ubah_tag',
         'ids' => [$product->id],
     ])->assertSessionHasErrors('tag_ids');
+});
+
+test('admin dapat mengunduh label pengiriman PDF dengan alamat; customer tidak bisa', function () {
+    [$buyer, $order] = placeTestOrder();
+    $order->update([
+        'shipping_address' => 'Jl. Kenanga No. 99, RT 02 / RW 03',
+        'shipping_phone' => '081234567890',
+        'shipping_district' => 'Kebayoran Baru',
+        'shipping_city' => 'Jakarta Selatan',
+        'shipping_province' => 'DKI Jakarta',
+        'shipping_postal_code' => '12180',
+    ]);
+
+    $this->actingAs($buyer)->get("/office/orders/{$order->no_order}/shipping-label")->assertForbidden();
+
+    $this->flushSession();
+    $response = $this->actingAs(User::factory()->admin()->create())->get("/office/orders/{$order->no_order}/shipping-label");
+    $response->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    expect(substr($response->getContent(), 0, 4))->toBe('%PDF');
+
+    // Isi label: penerima + alamat lengkap + No HP + No. Order (beda dari packing list).
+    $html = view('admin.orders.shipping-label', ['order' => $order->load(['items', 'user'])])->render();
+    expect($html)->toContain('Jl. Kenanga No. 99')
+        ->and($html)->toContain('Jakarta Selatan')
+        ->and($html)->toContain('12180')
+        ->and($html)->toContain('081234567890')
+        ->and($html)->toContain($order->no_order);
+    $this->assertDatabaseHas('admin_logs', ['action' => 'download_shipping_label']);
 });

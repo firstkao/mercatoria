@@ -434,6 +434,25 @@ class OrderStatusService
                 return;
             }
 
+            // Cap bulanan bonus referrer (hardening temuan audit run-1
+            // referral-chain.phone-only-identity-binding yang di-reject karena
+            // ROI farming negatif): meski ada yang nekat bikin akun-akun palsu
+            // dengan nomor HP berbeda, bonus referrer berhenti di batas bulanan.
+            // 0 = tanpa cap. Pengenal referral jujur jauh di bawah batas ini.
+            $monthlyCap = (int) setting('coin_referral_referrer_monthly_cap', 20);
+
+            if ($monthlyCap > 0) {
+                $grantedThisMonth = CoinTransaction::query()
+                    ->where('user_id', $referrer->id)
+                    ->where('type', CoinTransaction::TYPE_EARNED_REFERRAL_REFERRER)
+                    ->whereBetween('created_at', [now()->startOfMonth(), now()->endOfMonth()])
+                    ->count();
+
+                if ($grantedThisMonth >= $monthlyCap) {
+                    return;
+                }
+            }
+
             $this->coins->credit(
                 $referrer,
                 (int) setting('coin_referral_referrer', 3000),

@@ -17,7 +17,7 @@ test('status lain tidak mengirim email order_status_changed', function () {
     [$user, $order] = placeTestOrder($user);
 
     // Bukti diunggah -> status berpindah ke ditahan, bukan lewat tenggat.
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 

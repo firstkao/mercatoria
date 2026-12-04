@@ -68,7 +68,7 @@ test('admin menolak bukti → kembali menunggu pembayaran dan deadline direset',
     $admin = User::factory()->admin()->create();
     [$user, $order] = placeTestOrder();
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ])->assertRedirect();
 
@@ -93,7 +93,7 @@ test('admin verifikasi bukti → pembayaran diterima', function () {
     $admin = User::factory()->admin()->create();
     [$user, $order] = placeTestOrder();
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 

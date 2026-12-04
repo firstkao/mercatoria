@@ -101,7 +101,8 @@ test('UAT order: checkout customer lalu admin melihat dan mengubah status beruru
     $this->get('/office/orders')->assertOk()->assertSee($order->no_order);
     $this->get("/office/orders/{$order->no_order}")->assertOk()->assertSee($order->no_order);
 
-    $this->patch("/office/orders/{$order->no_order}/status", ['status' => 'ditahan', 'note' => 'cek stok'])
+    // Catatan perubahan dihapus (umpan pemilik) — ubah status tanpa note.
+    $this->patch("/office/orders/{$order->no_order}/status", ['status' => 'ditahan'])
         ->assertSessionHasNoErrors();
     expect(($order->fresh()->status->value ?? $order->fresh()->status))->toBe('ditahan');
 });
@@ -121,9 +122,9 @@ test('UAT order: customer melihat order sendiri, tidak order orang lain', functi
     [$owner, $order] = placeTestOrder();
     $other = User::factory()->create();
 
-    $this->actingAs($owner)->get('/orders')->assertOk()->assertSee($order->no_order);
+    $this->actingAs($owner)->get('/profile/orders')->assertOk()->assertSee($order->no_order);
     $this->flushSession();
-    $this->actingAs($other)->get("/orders/{$order->no_order}")->assertForbidden();
+    $this->actingAs($other)->get("/profile/orders/{$order->no_order}")->assertForbidden();
 })->skip(fn () => ! app('router')->has('orders.show'), 'orders.show tidak ada');
 
 test('UAT order: invoice admin terbuka', function () {

@@ -58,3 +58,22 @@ test('kartu denda diterima tampil di laporan', function () {
         ->assertOk()
         ->assertSee('Denda Diterima');
 });
+
+test('filter tanggal terbalik (from > to) tidak merusak grafik — dibalik rapi', function () {
+    $admin = User::factory()->admin()->create();
+
+    [, $order] = placeTestOrder();
+    advanceToSelesai($order);
+
+    $today = now()->toDateString();
+    $yesterday = now()->subDay()->toDateString();
+
+    $res = $this->actingAs($admin)->get('/office/reports?from='.$today.'&to='.$yesterday);
+
+    $res->assertOk();
+    // from/to di-view sudah dibalik (from = kemarin, to = hari ini) — chart tidak kosong aneh.
+    expect($res->viewData('from'))->toBe($yesterday)
+        ->and($res->viewData('to'))->toBe($today);
+    // Chart punya 2 titik (kemarin + hari ini), bukan 2 titik tanggal aneh/kosong.
+    expect(count($res->viewData('chartData')))->toBe(2);
+});

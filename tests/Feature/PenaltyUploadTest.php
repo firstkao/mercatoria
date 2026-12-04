@@ -11,7 +11,7 @@ test('bukti denda diupload dengan type penalty', function () {
     $order->update(['status' => 'hangus', 'hangus_at' => now()->subDays(2)]);
     app(LatePenaltyService::class)->unlockViaPenalty($order, $admin);
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti-denda.jpg'),
     ])->assertRedirect();
 
@@ -25,7 +25,7 @@ test('verifikasi bukti denda mengembalikan order ke menunggu pelunasan', functio
     $order->update(['status' => 'hangus', 'hangus_at' => now()->subDays(2)]);
     app(LatePenaltyService::class)->unlockViaPenalty($order, $admin);
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti-denda.jpg'),
     ]);
 
@@ -42,7 +42,7 @@ test('verifikasi bukti denda mengembalikan order ke menunggu pelunasan', functio
 test('upload ditolak bila bukan status menunggu denda', function () {
     [$user, $order] = placeTestOrder(); // menunggu_pembayaran
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 

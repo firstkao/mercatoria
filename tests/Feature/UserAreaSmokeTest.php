@@ -15,7 +15,7 @@ test('semua url area user merespons sesuai harapan', function () {
 
     $ok = [
         '/', '/search?q=a',
-        '/dashboard', '/orders', '/orders/'.$order->no_order, '/orders/'.$order->no_order.'/invoice',
+        '/dashboard', '/profile/orders', '/profile/orders/'.$order->no_order, '/profile/orders/'.$order->no_order.'/invoice',
         '/cart', '/checkout?items[]='.$cart->id,
         '/profile/koin', '/profile/wallet', '/profile/undang', '/profile/edit', '/profile/complete',
         '/menyusul',

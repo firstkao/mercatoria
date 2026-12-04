@@ -45,7 +45,7 @@ test('gate juga berlaku untuk konfirmasi pembayaran', function () {
     $user = User::factory()->unverified()->create();
     [$owner, $order] = placeTestOrder($user);
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ])->assertRedirect('/email/verify');
 

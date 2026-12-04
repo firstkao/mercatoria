@@ -96,6 +96,9 @@ test('koin tidak dikembalikan dua kali saat order slot_sold direfund', function 
         ->and(CoinTransaction::where('order_id', $order->id)
             ->where('type', CoinTransaction::TYPE_REFUND_RETURNED)->count())->toBe(1);
 
+    // Cap refund (aturan A revisi) butuh pembayaran terverifikasi.
+    payOrderVerified($order->fresh());
+
     app(RefundService::class)->directRefund(
         $order->fresh(),
         (float) $order->tagihan_web,

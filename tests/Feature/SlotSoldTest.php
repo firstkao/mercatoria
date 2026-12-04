@@ -31,7 +31,7 @@ test('titik a — lock gagal: order batal slot_sold, koin dan voucher dikembalik
     app(SplitBoxService::class)->lockSlotsForOrder($otherOrder);
 
     // Upload oleh pemilik order pertama → lock gagal → slot_sold
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 
@@ -58,7 +58,7 @@ test('titik b — stok habis: order lain menunggu pembayaran ikut batal slot_sol
     ]);
 
     // A upload → lock sukses → stok habis → B batal otomatis
-    $this->actingAs($userA)->post("/orders/{$orderA->no_order}/payments", [
+    $this->actingAs($userA)->post("/profile/orders/{$orderA->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti-a.jpg'),
     ]);
 
@@ -79,7 +79,7 @@ test('order lain yang tidak memuat slot terdampak tidak ikut batal', function ()
     $userC = User::factory()->create();
     [$userC, $orderC] = placeSplitBoxOrder($userC, $fx['product'], [$fx['normalB']]);
 
-    $this->actingAs($userA)->post("/orders/{$orderA->no_order}/payments", [
+    $this->actingAs($userA)->post("/profile/orders/{$orderA->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti-a.jpg'),
     ]);
 
@@ -112,7 +112,7 @@ test('voucher kembali aktif saat slot sold', function () {
     [, $otherOrder] = placeSplitBoxOrder($otherUser, $fx['product'], [$fx['hot'], $fx['normalA']]);
     app(SplitBoxService::class)->lockSlotsForOrder($otherOrder);
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 

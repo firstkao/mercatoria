@@ -27,7 +27,7 @@ test('perjalanan penuh — lock, kredit koin, tier, selesai', function () {
     ]);
 
     // 1) Upload bukti → slot terkunci nyata + koin terpotong
-    $this->actingAs($referee)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($referee)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 
@@ -53,10 +53,10 @@ test('perjalanan penuh — lock, kredit koin, tier, selesai', function () {
         $statuses->changeStatus($order, $s, 'admin');
     }
 
-    // subtotal 430.000 (2 slot × 215.000) − koin 12.750 = total 417.250 → 1% = 4.172
+    // subtotal 420.000 (2 slot × 210.000, faktor btm-jkt 0,5) − koin 12.750 = total 407.250 → 1% = 4.072
     expect(Coin::where('user_id', $referrer->id)->value('balance'))->toBe(3000)
-        ->and(Coin::where('user_id', $referee->id)->value('balance'))->toBe(1000 + 4172)
-        ->and((float) Customer::where('user_id', $referee->id)->value('total_belanja'))->toEqual(417250.0);
+        ->and(Coin::where('user_id', $referee->id)->value('balance'))->toBe(1000 + 4072)
+        ->and((float) Customer::where('user_id', $referee->id)->value('total_belanja'))->toEqual(407250.0);
 });
 
 test('slot_sold nyata — order lain batal, koin dan voucher dikembalikan', function () {
@@ -64,7 +64,7 @@ test('slot_sold nyata — order lain batal, koin dan voucher dikembalikan', func
 
     // Order A mengunci stok lewat upload
     [$userA, $orderA] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']]);
-    $this->actingAs($userA)->post("/orders/{$orderA->no_order}/payments", [
+    $this->actingAs($userA)->post("/profile/orders/{$orderA->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti-a.jpg'),
     ]);
     $orderA->refresh();
@@ -80,7 +80,7 @@ test('slot_sold nyata — order lain batal, koin dan voucher dikembalikan', func
 
     // Upload B → lock gagal → slot_sold + forfeit
     $this->flushSession();
-    $this->actingAs($userB)->post("/orders/{$orderB->no_order}/payments", [
+    $this->actingAs($userB)->post("/profile/orders/{$orderB->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti-b.jpg'),
     ]);
 
@@ -98,7 +98,7 @@ test('reject melepas slot nyata — upload ulang mengunci lagi', function () {
     $admin = User::factory()->admin()->create();
     [$user, $order] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']]);
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
     expect((int) SplitBoxBatchSlot::where('slot_id', $fx['hot']->id)->value('qty_taken'))->toBe(1);
@@ -110,7 +110,7 @@ test('reject melepas slot nyata — upload ulang mengunci lagi', function () {
     expect((int) SplitBoxBatchSlot::where('slot_id', $fx['hot']->id)->value('qty_taken'))->toBe(0);
 
     $this->flushSession();
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti-2.jpg'),
     ]);
     expect((int) SplitBoxBatchSlot::where('slot_id', $fx['hot']->id)->value('qty_taken'))->toBe(1);

@@ -73,6 +73,9 @@ test('order slot_sold mengirim bell dan menutup kloter refund mengirim bell', fu
     expect($loserOrder->fresh()->cancel_reason)->toBe(Order::CANCEL_SLOT_SOLD)
         ->and(UserNotification::where('user_id', $loser->id)->where('type', 'split_slot_sold')->exists())->toBeTrue();
 
+    // Cap refund (aturan A revisi) butuh pembayaran terverifikasi di order pemenang.
+    payOrderVerified($winnerOrder->fresh());
+
     $admin = User::factory()->admin()->create();
     app(SplitBoxService::class)->closeBatchAndRefund($fx['batch'], $admin);
 

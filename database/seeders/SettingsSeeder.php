@@ -32,9 +32,11 @@ class SettingsSeeder extends Seeder
 
         // Coin & voucher
         ['key' => 'coin_referral_referrer', 'value' => '3000', 'type' => 'int', 'group' => 'coin', 'description' => 'Koin untuk referrer saat referee selesai order pertama.'],
+        ['key' => 'coin_referral_referrer_monthly_cap', 'value' => '20', 'type' => 'int', 'group' => 'coin', 'description' => 'Maks bonus referrer per bulan (anti farming multi-akun; 0 = tanpa batas).'],
         ['key' => 'coin_referral_referee', 'value' => '1000', 'type' => 'int', 'group' => 'coin', 'description' => 'Koin untuk referee saat pembayaran pertama terverifikasi.'],
         ['key' => 'coin_order_percent', 'value' => '1', 'type' => 'int', 'group' => 'coin', 'description' => 'Koin dari order selesai, persen dari total transaksi.'],
         ['key' => 'coin_share', 'value' => '5', 'type' => 'int', 'group' => 'coin', 'description' => 'Koin share link produk per IP unik.'],
+        ['key' => 'coin_share_daily_cap', 'value' => '100', 'type' => 'int', 'group' => 'coin', 'description' => 'Maks event koin share per pemilik kode per hari (anti farming IP).'],
         ['key' => 'coin_max_discount_percent', 'value' => '5', 'type' => 'int', 'group' => 'coin', 'description' => 'Maksimal diskon koin per transaksi.'],
         ['key' => 'coin_expiry_days', 'value' => '365', 'type' => 'int', 'group' => 'coin', 'description' => 'Masa berlaku koin.'],
         ['key' => 'coin_birthday_bonus', 'value' => '5000', 'type' => 'int', 'group' => 'coin', 'description' => 'Bonus koin ulang tahun.'],

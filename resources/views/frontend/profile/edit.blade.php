@@ -101,6 +101,7 @@
                                 opt.dataset.id = item.id || '';
                                 sel.appendChild(opt);
                             });
+                            var matched = false;
                             if (selectVal) {
                                 sel.value = selectVal;
                                 var found = sel.options[sel.selectedIndex];
@@ -108,8 +109,21 @@
                                     if (sel === provSel) provId.value = found.dataset.id;
                                     if (sel === kotaSel) kotaId.value = found.dataset.id;
                                     if (sel === kecSel) kecId.value = found.dataset.id;
+                                    matched = true;
+                                } else {
+                                    // Umpan 4 Des: nilai lama tidak ada di daftar wilayah
+                                    // (tabel wilayah pernah di-reseed, mis. 'Jakarta Selatan'
+                                    // vs 'Kota Jakarta Selatan'). Tampilkan sebagai opsi
+                                    // warisan tanpa id — jangan lanjut fetch level berikutnya
+                                    // (dulu 404 /api/regions/districts/ karena id kosong).
+                                    var legacy = document.createElement('option');
+                                    legacy.value = selectVal;
+                                    legacy.textContent = selectVal + ' — pilih ulang dari daftar';
+                                    sel.appendChild(legacy);
+                                    sel.value = selectVal;
                                 }
                             }
+                            return matched;
                         }
 
                         function enable(sel) {
@@ -124,18 +138,18 @@
                         function initCascade() {
                             fetchJson('{{ route("api.regions.provinces") }}')
                                 .then(function (provinces) {
-                                    fillSelect(provSel, provinces, 'Pilih Provinsi', 'nama', 'nama', userProv);
-                                    if (!userProv) { enable(kotaSel); enable(kecSel); enable(posSel); return; }
+                                    var provMatched = fillSelect(provSel, provinces, 'Pilih Provinsi', 'nama', 'nama', userProv);
+                                    if (!userProv || !provMatched) { enable(kotaSel); enable(kecSel); enable(posSel); return; }
                                     return fetchJson('{{ route("api.regions.regencies", ["province" => "__ID__"]) }}'.replace('__ID__', provId.value))
                                         .then(function (regencies) {
-                                            fillSelect(kotaSel, regencies, 'Pilih Kota/Kabupaten', 'nama', 'nama', userKota);
+                                            var kotaMatched = fillSelect(kotaSel, regencies, 'Pilih Kota/Kabupaten', 'nama', 'nama', userKota);
                                             enable(kotaSel);
-                                            if (!userKota) { enable(kecSel); enable(posSel); return; }
+                                            if (!userKota || !kotaMatched) { enable(kecSel); enable(posSel); return; }
                                             return fetchJson('{{ route("api.regions.districts", ["regency" => "__ID__"]) }}'.replace('__ID__', kotaId.value))
                                                 .then(function (districts) {
-                                                    fillSelect(kecSel, districts, 'Pilih Kecamatan', 'nama', 'nama', userKec);
+                                                    var kecMatched = fillSelect(kecSel, districts, 'Pilih Kecamatan', 'nama', 'nama', userKec);
                                                     enable(kecSel);
-                                                    if (!userKec) { enable(posSel); return; }
+                                                    if (!userKec || !kecMatched) { enable(posSel); return; }
                                                     return fetchJson('{{ route("api.regions.postalCodes", ["district" => "__ID__"]) }}'.replace('__ID__', kecId.value))
                                                         .then(function (codes) {
                                                             fillSelect(posSel, codes, 'Pilih Kode Pos', 'kode', 'kode', userPos);
@@ -173,7 +187,7 @@
                             kotaSel.innerHTML = '<option value="">Memuat...</option>';
                             kecSel.innerHTML = '<option value="">Pilih Kota dulu</option>';
                             posSel.innerHTML = '<option value="">Pilih Kecamatan dulu</option>';
-                            if (!provSel.value) {
+                            if (!provSel.value || !provId.value) {
                                 kotaSel.innerHTML = '<option value="">Pilih Provinsi dulu</option>';
                                 return;
                             }
@@ -195,7 +209,7 @@
                             posSel.disabled = true; posSel.classList.add('is-dim');
                             kecSel.innerHTML = '<option value="">Memuat...</option>';
                             posSel.innerHTML = '<option value="">Pilih Kecamatan dulu</option>';
-                            if (!kotaSel.value) {
+                            if (!kotaSel.value || !kotaId.value) {
                                 kecSel.innerHTML = '<option value="">Pilih Kota dulu</option>';
                                 return;
                             }
@@ -215,7 +229,7 @@
                             kecId.value = opt ? (opt.dataset.id || '') : '';
                             posSel.disabled = true; posSel.classList.add('is-dim');
                             posSel.innerHTML = '<option value="">Memuat...</option>';
-                            if (!kecSel.value) {
+                            if (!kecSel.value || !kecId.value) {
                                 posSel.innerHTML = '<option value="">Pilih Kecamatan dulu</option>';
                                 return;
                             }

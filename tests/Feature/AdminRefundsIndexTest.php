@@ -22,6 +22,8 @@ test('daftar refund tampil dengan filter status', function () {
     [, $orderB] = placeTestOrder();
     $orderA->update(['status' => 'ditahan']);
     $orderB->update(['status' => 'ditahan']);
+    payOrderVerified($orderA);
+    payOrderVerified($orderB);
 
     app(RefundService::class)->requestFull($orderA, 'Kosong', $admin);
     $b = app(RefundService::class)->requestFull($orderB, 'Kosong', $admin);

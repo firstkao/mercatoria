@@ -15,6 +15,9 @@ function tierReversalSetup(): array
         $statuses->changeStatus($order, $s, 'admin');
     }
 
+    // Cap refund (aturan A revisi) butuh pembayaran terverifikasi.
+    payOrderVerified($order->fresh());
+
     return [$user, $order];
 }
 

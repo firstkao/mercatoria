@@ -33,7 +33,7 @@ test('jalur 2 — ditolak lalu tidak upload ulang sampai timeout hangus', functi
     $admin = User::factory()->admin()->create();
     [$user, $order] = placeOrderUsingCoin(12750);
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
 

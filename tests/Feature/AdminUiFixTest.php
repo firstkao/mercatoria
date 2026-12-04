@@ -56,8 +56,9 @@ test('tanpa nomor HP = tanpa tombol WA, tanpa error', function () {
 
     $html = $this->actingAs($admin)->get("/office/orders/{$order->no_order}")->getContent();
 
+    // Nama acak bisa ber-apostrof -> di HTML ter-escape; bandingkan versi e() (fix flaky-per-seed).
     expect($html)->not->toContain('wa.me/')
-        ->and($html)->toContain($customer->name);
+        ->and($html)->toContain(e($customer->name));
 });
 
 test('admin tidak melihat confirm() browser di form berbahaya (PRD 30)', function () {

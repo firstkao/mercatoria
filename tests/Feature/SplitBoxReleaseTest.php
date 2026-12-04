@@ -17,7 +17,7 @@ test('bukti ditolak → slot dilepas', function () {
     $admin = User::factory()->admin()->create();
     [$user, $order] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']]);
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
     expect(slotTaken($fx['hot']->id))->toBe(1);

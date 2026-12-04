@@ -104,7 +104,7 @@ test('user dapat melihat katalog game', function () {
 test('katalog menampilkan harga bersih hasil kalkulasi', function () {
     $user = User::factory()->create();
     $game = Game::factory()->create(['slug' => 'genshin-impact', 'is_active' => true]);
-    // 58 RMB · store min 100 ongkir 7 · 50g → harga bersih Rp 215.000
+    // 58 RMB · store min 100 ongkir 7 · 50g → harga bersih Rp 210.000 (faktor btm-jkt 0,5)
     $store = Store::factory()->create(['min_belanja_rmb' => 100, 'ongkir_rmb' => 7]);
     Product::factory()->create([
         'game_id' => $game->id,
@@ -118,7 +118,7 @@ test('katalog menampilkan harga bersih hasil kalkulasi', function () {
     $this->actingAs($user)
         ->get('/genshin-impact')
         ->assertOk()
-        ->assertSee('Rp 215.000');
+        ->assertSee('Rp 210.000');
 });
 
 test('ribbon tag presale tampil di kartu produk', function () {

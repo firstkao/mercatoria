@@ -27,7 +27,27 @@ class AdminSeeder extends Seeder
 
         // Password default hanya untuk akun baru; kredensial yang sudah ada tidak di-reset.
         if (! $user->exists) {
-            $user->password = 'password';
+            // Guard produksi (temuan audit run-1 admin-seeder-default-password-production):
+            // jangan pernah menciptakan super admin dengan password 'password' di VPS.
+            // Runbook menjalankan `db:seed --force` di produksi — akun baru di produksi
+            // wajib lewat env ADMIN_SEED_PASSWORD, atau seeding gagal keras.
+            if (app()->environment('production')) {
+                // getenv, bukan env(): env() dinilai larastan berisiko null saat
+                // config di-cache — seeder memang dibaca langsung dari variabel
+                // lingkungan runtime deploy.
+                $password = getenv('ADMIN_SEED_PASSWORD');
+
+                if ($password === false || $password === '') {
+                    throw new \RuntimeException(
+                        'AdminSeeder: set env ADMIN_SEED_PASSWORD sebelum db:seed di produksi '
+                        .'(akun admin@mercatoria.id belum ada dan password default dilarang).'
+                    );
+                }
+
+                $user->password = $password;
+            } else {
+                $user->password = 'password';
+            }
         }
 
         $user->save();

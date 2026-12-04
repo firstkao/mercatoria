@@ -19,7 +19,7 @@ test('order baru membuat notif admin', function () {
 test('bukti bayar diupload membuat notif admin', function () {
     [$user, $order] = placeTestOrder();
 
-    $this->actingAs($user)->post("/orders/{$order->no_order}/payments", [
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ])->assertRedirect();
 
@@ -33,6 +33,7 @@ test('refund request membuat notif admin', function () {
     $admin = User::factory()->admin()->create();
     [, $order] = placeTestOrder();
     $order->update(['status' => 'ditahan']);
+    payOrderVerified($order);
 
     app(RefundService::class)->requestFull($order, 'Kosong', $admin);
 

@@ -197,11 +197,26 @@
                             opt.dataset.id = item.id || '';
                             sel.appendChild(opt);
                         });
+                        var matched = false;
                         if (selectVal) {
                             sel.value = selectVal;
                             var found = sel.options[sel.selectedIndex];
-                            if (found && found.dataset.id && idInput) idInput.value = found.dataset.id;
+                            if (found && found.dataset.id && idInput) {
+                                idInput.value = found.dataset.id;
+                                matched = true;
+                            } else {
+                                // Umpan 4 Des: nilai lama tidak ada di daftar wilayah
+                                // (tabel wilayah pernah di-reseed). Tampilkan sebagai opsi
+                                // warisan tanpa id; pemanggil wajib cek balikan ini agar
+                                // tidak fetch level berikutnya dengan id kosong (404).
+                                var legacy = document.createElement('option');
+                                legacy.value = selectVal;
+                                legacy.textContent = selectVal + ' — pilih ulang dari daftar';
+                                sel.appendChild(legacy);
+                                sel.value = selectVal;
+                            }
                         }
+                        return matched;
                     }
 
                     function enable(sel) {
@@ -223,15 +238,24 @@
                     function loadKota() {
                         lock(kecSel, 'Memuat...');
                         lock(posSel, 'Pilih Kecamatan dulu');
-                        if (!provSel.value) {
+                        if (!provSel.value || !provId.value) {
                             lock(kotaSel, 'Pilih Provinsi dulu');
                             return;
                         }
                         fetchJson('{{ route("api.regions.regencies", ["province" => "__ID__"]) }}'.replace('__ID__', provId.value))
                             .then(function (data) {
-                                fillSelect(kotaSel, data, 'Pilih Kota/Kabupaten', 'nama', 'nama', oldKota, kotaId);
+                                var kotaMatched = fillSelect(kotaSel, data, 'Pilih Kota/Kabupaten', 'nama', 'nama', oldKota, kotaId);
                                 enable(kotaSel);
-                                if (oldKota) loadKecamatan();
+                                if (oldKota && kotaMatched) {
+                                    loadKecamatan();
+                                } else if (oldKota) {
+                                    // Kota lama tak cocok dengan daftar wilayah — kec/pos
+                                    // tetap menampilkan nilai lama sebagai opsi warisan.
+                                    fillSelect(kecSel, [], 'Pilih Kecamatan', 'nama', 'nama', oldKec, kecId);
+                                    enable(kecSel);
+                                    fillSelect(posSel, [], 'Pilih Kode Pos', 'kode', 'kode', oldPos);
+                                    enable(posSel);
+                                }
                             })
                             .catch(function () {
                                 enable(kotaSel); enable(kecSel); enable(posSel);
@@ -243,15 +267,20 @@
 
                     function loadKecamatan() {
                         lock(posSel, 'Memuat...');
-                        if (!kotaSel.value) {
+                        if (!kotaSel.value || !kotaId.value) {
                             lock(kecSel, 'Pilih Kota dulu');
                             return;
                         }
                         fetchJson('{{ route("api.regions.districts", ["regency" => "__ID__"]) }}'.replace('__ID__', kotaId.value))
                             .then(function (data) {
-                                fillSelect(kecSel, data, 'Pilih Kecamatan', 'nama', 'nama', oldKec, kecId);
+                                var kecMatched = fillSelect(kecSel, data, 'Pilih Kecamatan', 'nama', 'nama', oldKec, kecId);
                                 enable(kecSel);
-                                if (oldKec) loadKodePos();
+                                if (oldKec && kecMatched) {
+                                    loadKodePos();
+                                } else if (oldKec) {
+                                    fillSelect(posSel, [], 'Pilih Kode Pos', 'kode', 'kode', oldPos);
+                                    enable(posSel);
+                                }
                             })
                             .catch(function () {
                                 enable(kecSel); enable(posSel);
@@ -261,7 +290,7 @@
                     }
 
                     function loadKodePos() {
-                        if (!kecSel.value) {
+                        if (!kecSel.value || !kecId.value) {
                             lock(posSel, 'Pilih Kecamatan dulu');
                             return;
                         }

@@ -31,7 +31,7 @@ test('checkout membuat order, item, dan snapshot dalam satu transaksi', function
         ->and($snapshot->store_name)->not->toBeNull()
         ->and((float) $snapshot->final_price)->toEqual(255000.0)
         ->and((float) $snapshot->subtotal)->toEqual(510000.0)
-        ->and((float) $snapshot->ongkir_total_idr)->toEqual(54680.0);
+        ->and((float) $snapshot->ongkir_total_idr)->toEqual(40520.0);
 });
 
 test('harga dan ongkir freeze di snapshot walau produk berubah', function () {
@@ -51,9 +51,9 @@ test('harga dan ongkir freeze di snapshot walau produk berubah', function () {
         ->and((float) $snapshot->final_price)->toEqual(255000.0)
         ->and($snapshot->weight_gram)->toBe(500)
         ->and($snapshot->store_name)->not->toBe('Store Diubah')
-        ->and((float) $snapshot->ongkir_lokal_cn_idr)->toEqual(12180.0)
+        ->and((float) $snapshot->ongkir_lokal_cn_idr)->toEqual(13020.0)
         ->and((float) $snapshot->ongkir_cn_btm_idr)->toEqual(12500.0)
-        ->and((float) $snapshot->ongkir_btm_jkt_idr)->toEqual(30000.0);
+        ->and((float) $snapshot->ongkir_btm_jkt_idr)->toEqual(15000.0);
 });
 
 test('item cart yang di-checkout dihapus dari keranjang', function () {
@@ -78,7 +78,7 @@ test('order sukses menampilkan halaman konfirmasi', function () {
 
     $order = Order::where('user_id', $user->id)->firstOrFail();
 
-    $this->actingAs($user)->get("/orders/{$order->no_order}")
+    $this->actingAs($user)->get("/profile/orders/{$order->no_order}")
         ->assertOk()
         ->assertSee($order->no_order)
         ->assertSee('Menunggu Pembayaran');
@@ -92,7 +92,7 @@ test('setelah buat pesanan bisa buka halaman bayar', function () {
 
     $order = Order::where('user_id', $user->id)->firstOrFail();
 
-    $this->actingAs($user)->get("/orders/{$order->no_order}/pay")
+    $this->actingAs($user)->get("/profile/orders/{$order->no_order}/pay")
         ->assertOk()
         ->assertSee('Bayar Pesanan')
         ->assertSee('UNGGAH BUKTI');

@@ -54,9 +54,9 @@ test('reset-password/{token}: user yang sudah login dialihkan', function () {
 
 test('route param lain: order/invoice tak dikenal 404, non-admin ke /office tidak melihat order', function () {
     $user = User::factory()->create();
-    $this->actingAs($user)->get('/orders/NOPE')->assertNotFound();
+    $this->actingAs($user)->get('/profile/orders/NOPE')->assertNotFound();
     $this->flushSession();
-    $this->actingAs($user)->get('/orders/NOPE/invoice')->assertNotFound();
+    $this->actingAs($user)->get('/profile/orders/NOPE/invoice')->assertNotFound();
     $this->flushSession();
     $this->actingAs($user)->get('/office/orders/NOPE')->assertNotFound();
     $this->flushSession();
