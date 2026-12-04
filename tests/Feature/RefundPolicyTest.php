@@ -304,12 +304,13 @@ test('UI: detail order menampilkan harga coret + refund per baris dan sisa pelun
         ->and($dpAdminHtml)->toContain('Sudah Dibayar');
 
     $dpFrontHtml = $this->actingAs($dpUser)->get('/profile/orders/'.$dpOrder->no_order)->assertOk()->getContent();
-    expect($dpFrontHtml)->toContain('Sisa pelunasan')
-        ->and($dpFrontHtml)->toContain('Sudah dibayar');
+    expect($dpFrontHtml)->toContain('Bayar di Web')
+        ->and($dpFrontHtml)->toContain('Bayar di CO Marketplace')
+        ->and($dpFrontHtml)->not->toContain('Sudah dibayar'); // belum ada pembayaran terverifikasi
 
-    // FP: baris pelunasan tidak muncul.
+    // FP: baris pelunasan marketplace tidak muncul (semua bayar di web).
     $fpHtml = $this->actingAs($user)->get('/profile/orders/'.$order->no_order)->assertOk()->getContent();
-    expect($fpHtml)->not->toContain('Sisa pelunasan');
+    expect($fpHtml)->not->toContain('Bayar di CO Marketplace');
 });
 
 test('DP + koin: uang keluar refund dipotong ke uang yang benar-benar masuk (dp-gross-price-basis audit)', function () {

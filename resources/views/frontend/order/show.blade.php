@@ -126,13 +126,21 @@
                     @if (($paymentMethod->type ?? '') === 'qris' && (float) $order->fee_qris > 0)
                         <div class="od-sum-row"><dt>Fee QRIS</dt><dd>{{ format_rp($order->fee_qris) }}</dd></div>
                     @endif
-                    <div class="od-sum-row is-total"><dt>Bayar di Web</dt><dd>{{ format_rp($order->tagihan_web) }}</dd></div>
                     @if ($order->scheme === 'dp')
-                        <div class="od-sum-row"><dt>Sudah dibayar</dt><dd>{{ format_rp($paidVerified) }}</dd></div>
-                        <div class="od-sum-row"><dt>Sisa pelunasan</dt><dd>{{ format_rp($sisaPelunasan) }}</dd></div>
-                    @endif
-                    @if ((float) $order->estimasi_co_marketplace > 0)
-                        <div class="od-sum-row"><dt>Estimasi CO Marketplace</dt><dd>{{ format_rp($order->estimasi_co_marketplace) }}</dd></div>
+                        @php
+                            $punyaEstimasiCo = (float) $order->estimasi_co_marketplace > 0;
+                        @endphp
+                        <div class="od-sum-row is-total"><dt>Bayar di Web &middot; DP</dt><dd>{{ format_rp($order->tagihan_web) }}</dd></div>
+                        @if ($punyaEstimasiCo)
+                            <div class="od-sum-row is-total"><dt>Bayar di CO Marketplace &middot; pelunasan (estimasi)</dt><dd>{{ format_rp($order->estimasi_co_marketplace) }}</dd></div>
+                        @else
+                            <div class="od-sum-row"><dt>Sisa pelunasan</dt><dd>{{ format_rp($sisaPelunasan) }}</dd></div>
+                        @endif
+                        @if ($paidVerified > 0)
+                            <div class="od-sum-row"><dt>Sudah dibayar</dt><dd>{{ format_rp($paidVerified) }}</dd></div>
+                        @endif
+                    @else
+                        <div class="od-sum-row is-total"><dt>Bayar di Web</dt><dd>{{ format_rp($order->tagihan_web) }}</dd></div>
                     @endif
                 </dl>
 
