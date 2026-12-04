@@ -38,7 +38,9 @@ class PublicSlugController extends Controller
         $preorderPage = PreorderPage::where('slug', $slug)->first();
 
         if ($preorderPage) {
-            if ($preorderPage->status !== 'publish') {
+            // Lewat tanggal selesai preorder = otomatis hilang dari publik (PRD owner:
+            // end date memutus halaman, cron preorder:expire membersihkan file).
+            if ($preorderPage->status !== 'publish' || $preorderPage->isExpired()) {
                 abort(404);
             }
 

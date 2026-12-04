@@ -1,8 +1,12 @@
 /**
- * Editor Halaman Preorder — galeri foto sederhana, pengganti GrapesJS.
- * Struktur konten (JSON v2, disimpan di kolom `content`):
- *   { v: 2, title: string, banner: string|null, rows: [{ cols: 1..5, images: (string|null)[] }] }
+ * Editor Halaman Preorder — banner + ketentuan bonus + tahap minimum pembelian.
+ * Struktur konten (JSON v3, disimpan di kolom `content`):
+ *   { v: 3,
+ *     bonus: { nominal: int, items: int, start: 'Y-m-d'|null, end: 'Y-m-d'|null },
+ *     banner: string|null,
+ *     tiers: [{ min: int, cols: 1..5, items: [{ img: string|null, note: string|null }] }] }
  * Path gambar selalu relatif 'preorder/<file>' (disk local = storage privat).
+ * Kalimat ketentuan bonus & SEO dibentuk sistem — bukan dari editor.
  */
 (function () {
     const root = document.getElementById('preorder-editor');
@@ -13,33 +17,62 @@
     const contentField = document.getElementById('content-field');
     const rowsHost = document.getElementById('pe-rows');
 
-    let state = { v: 2, title: '', banner: null, rows: [] };
+    let state = { v: 3, bonus: emptyBonus(), banner: null, tiers: [] };
+
+    function emptyBonus() {
+        return { nominal: null, items: null, start: '', end: '' };
+    }
 
     function initialState() {
         try {
             const seed = JSON.parse(contentField.value || 'null');
-            if (seed && seed.v === 2 && Array.isArray(seed.rows)) {
+            if (seed && seed.v === 3 && Array.isArray(seed.tiers)) {
                 state = {
-                    v: 2,
-                    title: String(seed.title || ''),
+                    v: 3,
+                    bonus: {
+                        nominal: seed.bonus && seed.bonus.nominal !== null && seed.bonus.nominal !== undefined ? String(seed.bonus.nominal) : '',
+                        items: seed.bonus && seed.bonus.items !== null && seed.bonus.items !== undefined ? String(seed.bonus.items) : '',
+                        start: (seed.bonus && seed.bonus.start) || '',
+                        end: (seed.bonus && seed.bonus.end) || '',
+                    },
                     banner: seed.banner || null,
-                    rows: seed.rows.slice(0, 80).map((r) => ({
-                        cols: Math.min(5, Math.max(1, parseInt(r.cols, 10) || 3)),
-                        images: (r.images || []).slice(0, 5).map((p) => (p || null)),
+                    tiers: seed.tiers.slice(0, 80).map((t) => ({
+                        min: t.min !== null && t.min !== undefined ? String(t.min) : '',
+                        cols: Math.min(5, Math.max(1, parseInt(t.cols, 10) || 3)),
+                        items: (t.items || []).slice(0, 5).map((i) => (
+                            i && typeof i === 'object' ? { img: i.img || null, note: i.note || '' } : null
+                        )),
                     })),
                 };
+            } else if (seed && seed.v === 2 && Array.isArray(seed.rows)) {
+                // Konten v2 lama: baris foto jadi tahap tanpa nominal minimum.
+                state.tiers = seed.rows.slice(0, 80).map((r) => ({
+                    min: '',
+                    cols: Math.min(5, Math.max(1, parseInt(r.cols, 10) || 3)),
+                    items: (r.images || []).slice(0, 5).map((p) => ({ img: p || null, note: '' })),
+                }));
             }
         } catch (e) { /* konten legacy HTML — mulai dari kosong */ }
-        if (!state.rows.length) state.rows.push(newRow(3));
+        if (!state.tiers.length) state.tiers.push(newTier(3));
     }
 
-    function newRow(cols) {
+    function newTier(cols) {
         const n = Math.min(5, Math.max(1, cols || 3));
-        return { cols: n, images: Array.from({ length: n }, () => null) };
+        return { min: '', cols: n, items: Array.from({ length: n }, () => ({ img: null, note: '' })) };
     }
 
     function syncField() {
         contentField.value = JSON.stringify(state);
+    }
+
+    function syncBonus() {
+        state.bonus = {
+            nominal: document.getElementById('pe-bonus-nominal').value,
+            items: document.getElementById('pe-bonus-items').value,
+            start: document.getElementById('pe-bonus-start').value,
+            end: document.getElementById('pe-bonus-end').value,
+        };
+        syncField();
     }
 
     function imageSrc(path) {
@@ -107,40 +140,49 @@
         host.appendChild(input);
     }
 
-    // ── Baris ──
-    function moveRow(from, to) {
-        if (to < 0 || to >= state.rows.length) return;
-        const [row] = state.rows.splice(from, 1);
-        state.rows.splice(to, 0, row);
+    // ── Tahap minimum pembelian ──
+    function moveTier(from, to) {
+        if (to < 0 || to >= state.tiers.length) return;
+        const [tier] = state.tiers.splice(from, 1);
+        state.tiers.splice(to, 0, tier);
         render();
     }
 
-    function moveImage(row, from, to) {
-        if (to < 0 || to >= row.images.length) return;
-        const [img] = row.images.splice(from, 1);
-        row.images.splice(to, 0, img);
+    function moveImage(tier, from, to) {
+        if (to < 0 || to >= tier.items.length) return;
+        const [img] = tier.items.splice(from, 1);
+        tier.items.splice(to, 0, img);
         render();
     }
 
-    function renderRow(row, index) {
+    function renderTier(tier, index) {
         const card = el('div', { class: 'pe-row-card' });
 
-        // Bar atas: label + jumlah kolom + kontrol urutan/hapus
+        // Bar atas: label + nominal minimum + jumlah kolom + kontrol urutan/hapus
         const bar = el('div', { class: 'pe-row-bar' });
-        const label = el('span', { class: 'pe-row-label', text: 'Baris ' + (index + 1) });
+        const label = el('span', { class: 'pe-row-label', text: 'Tahap ' + (index + 1) });
         bar.appendChild(label);
+
+        const minWrap = el('label', { class: 'pe-min-wrap', text: 'Min. ¥ ' });
+        const minInput = el('input', {
+            type: 'number', min: '0', max: '9999999', step: '1',
+            class: 'pe-min-input', value: tier.min, placeholder: '0',
+            oninput: () => { tier.min = minInput.value; syncField(); },
+        });
+        minWrap.appendChild(minInput);
+        bar.appendChild(minWrap);
 
         const colsWrap = el('div', { class: 'pe-cols' });
         for (let n = 1; n <= 5; n++) {
             const b = el('button', {
                 type: 'button',
-                class: 'pe-col-btn' + (row.cols === n ? ' is-on' : ''),
+                class: 'pe-col-btn' + (tier.cols === n ? ' is-on' : ''),
                 text: String(n),
                 title: n + ' foto sebaris',
                 onclick: () => {
-                    row.cols = n;
-                    while (row.images.length < n) row.images.push(null);
-                    row.images = row.images.slice(0, n);
+                    tier.cols = n;
+                    while (tier.items.length < n) tier.items.push({ img: null, note: '' });
+                    tier.items = tier.items.slice(0, n);
                     render();
                 },
             });
@@ -150,25 +192,26 @@
 
         const nav = el('div', { class: 'pe-row-actions' });
         if (index > 0) {
-            nav.appendChild(el('button', { type: 'button', class: 'pe-btn', text: '↑', title: 'Naikkan baris', onclick: () => moveRow(index, index - 1) }));
+            nav.appendChild(el('button', { type: 'button', class: 'pe-btn', text: '↑', title: 'Naikkan tahap', onclick: () => moveTier(index, index - 1) }));
         }
-        if (index < state.rows.length - 1) {
-            nav.appendChild(el('button', { type: 'button', class: 'pe-btn', text: '↓', title: 'Turunkan baris', onclick: () => moveRow(index, index + 1) }));
+        if (index < state.tiers.length - 1) {
+            nav.appendChild(el('button', { type: 'button', class: 'pe-btn', text: '↓', title: 'Turunkan tahap', onclick: () => moveTier(index, index + 1) }));
         }
         nav.appendChild(el('button', {
-            type: 'button', class: 'pe-btn pe-btn-danger', text: 'Hapus Baris',
+            type: 'button', class: 'pe-btn pe-btn-danger', text: 'Hapus Tahap',
             onclick: () => {
-                state.rows.splice(index, 1);
-                if (!state.rows.length) state.rows.push(newRow(3));
+                state.tiers.splice(index, 1);
+                if (!state.tiers.length) state.tiers.push(newTier(3));
                 render();
             },
         }));
         bar.appendChild(nav);
         card.appendChild(bar);
 
-        // Grid slot foto — tampilan sama dengan hasil akhir
-        const grid = el('div', { class: 'pe-grid', style: 'grid-template-columns:repeat(' + row.cols + ',1fr)' });
-        row.images.forEach((path, slot) => {
+        // Grid slot foto — tampilan sama dengan hasil akhir, plus catatan per foto
+        const grid = el('div', { class: 'pe-grid', style: 'grid-template-columns:repeat(' + tier.cols + ',1fr)' });
+        tier.items.forEach((item, slot) => {
+            const path = item ? item.img : null;
             const cell = el('div', { class: 'pe-cell' });
             const frame = el('div', { class: 'pe-frame' + (path ? ' has-img' : '') });
             if (path) frame.appendChild(el('img', { src: imageSrc(path), alt: '' }));
@@ -181,7 +224,7 @@
                 if (!file) return;
                 fileInput.disabled = true;
                 uploadOne(file, (p) => {
-                    row.images[slot] = p;
+                    tier.items[slot] = { img: p, note: tier.items[slot] ? tier.items[slot].note : '' };
                     fileInput.disabled = false;
                     render();
                 });
@@ -194,17 +237,28 @@
             cell.appendChild(pick);
             cell.appendChild(fileInput);
 
+            const note = el('input', {
+                type: 'text', maxlength: '120', class: 'pe-note',
+                value: item ? item.note : '',
+                placeholder: 'Catatan kecil (cth: random item)',
+                oninput: () => {
+                    tier.items[slot] = { img: tier.items[slot] ? tier.items[slot].img : null, note: note.value };
+                    syncField();
+                },
+            });
+            cell.appendChild(note);
+
             const cellActions = el('div', { class: 'pe-slot-actions' });
             if (slot > 0) {
-                cellActions.appendChild(el('button', { type: 'button', class: 'pe-btn pe-btn-tiny', text: '←', title: 'Geser kiri', onclick: () => moveImage(row, slot, slot - 1) }));
+                cellActions.appendChild(el('button', { type: 'button', class: 'pe-btn pe-btn-tiny', text: '←', title: 'Geser kiri', onclick: () => moveImage(tier, slot, slot - 1) }));
             }
-            if (slot < row.images.length - 1) {
-                cellActions.appendChild(el('button', { type: 'button', class: 'pe-btn pe-btn-tiny', text: '→', title: 'Geser kanan', onclick: () => moveImage(row, slot, slot + 1) }));
+            if (slot < tier.items.length - 1) {
+                cellActions.appendChild(el('button', { type: 'button', class: 'pe-btn pe-btn-tiny', text: '→', title: 'Geser kanan', onclick: () => moveImage(tier, slot, slot + 1) }));
             }
             if (path) {
                 cellActions.appendChild(el('button', {
                     type: 'button', class: 'pe-btn pe-btn-tiny pe-btn-danger', text: '×', title: 'Kosongkan slot',
-                    onclick: () => { row.images[slot] = null; render(); },
+                    onclick: () => { tier.items[slot] = { img: null, note: tier.items[slot] ? tier.items[slot].note : '' }; render(); },
                 }));
             }
             if (cellActions.childNodes.length) cell.appendChild(cellActions);
@@ -217,21 +271,21 @@
     }
 
     function render() {
-        const titleInput = document.getElementById('pe-title');
-        state.title = titleInput ? titleInput.value : state.title;
         rowsHost.innerHTML = '';
-        state.rows.forEach((row, i) => rowsHost.appendChild(renderRow(row, i)));
+        state.tiers.forEach((tier, i) => rowsHost.appendChild(renderTier(tier, i)));
         renderBanner();
         syncField();
     }
 
     document.getElementById('pe-add-row').addEventListener('click', () => {
-        state.rows.push(newRow(3));
+        state.tiers.push(newTier(3));
         render();
         rowsHost.scrollIntoView({ behavior: 'smooth', block: 'end' });
     });
 
-    document.getElementById('pe-title').addEventListener('input', syncField);
+    ['pe-bonus-nominal', 'pe-bonus-items', 'pe-bonus-start', 'pe-bonus-end'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', syncBonus);
+    });
 
     initialState();
     render();

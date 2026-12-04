@@ -17,7 +17,7 @@ class PreorderPageFormRequest extends FormRequest
     {
         return [
             'content' => ['nullable', 'string'],
-            'meta_description' => ['nullable', 'string', 'max:300'],
+            // Meta deskripsi (SEO) diisi sistem — tidak lagi dari form.
             'status' => ['required', Rule::in(['draft', 'publish'])],
         ];
     }

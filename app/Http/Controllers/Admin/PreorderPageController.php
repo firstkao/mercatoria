@@ -30,10 +30,7 @@ class PreorderPageController extends Controller
 
     public function edit(PreorderPage $preorderPage): View
     {
-        $gallery = json_decode((string) $preorderPage->content, true);
-        $peTitle = is_array($gallery) && ($gallery['v'] ?? 0) === 2 ? (string) ($gallery['title'] ?? '') : '';
-
-        return view('admin.preorder.form', ['preorderPage' => $preorderPage, 'peTitle' => $peTitle]);
+        return view('admin.preorder.form', ['preorderPage' => $preorderPage]);
     }
 
     public function store(PreorderPageFormRequest $request): RedirectResponse
@@ -52,7 +49,7 @@ class PreorderPageController extends Controller
     {
         $data = $this->payload($request);
 
-        [$old, $new] = AdminLog::diff($preorderPage, ['content', 'meta_description', 'status'], $data);
+        [$old, $new] = AdminLog::diff($preorderPage, ['content', 'status'], $data);
         $preorderPage->fill($data)->save();
         AdminLog::record($request->user(), 'update', 'PreorderPage', $preorderPage->id, $old, $new, 'Ubah halaman preorder');
 
@@ -74,7 +71,7 @@ class PreorderPageController extends Controller
 
     /**
      * Title & slug tidak lagi dari form (halaman tunggal), selalu dipaksa di sini.
-     * Konten galeri (JSON v2 dari editor baru) dikanonikalisasi ulang di server:
+     * Konten galeri (JSON v3 dari editor baru) dikanonikalisasi ulang di server:
      * hanya path preorder/* yang lolos, struktur dibangun ulang agar HTML/JSON
      * di kolom content selalu bersih walau request dipalsukan.
      *
@@ -101,45 +98,99 @@ class PreorderPageController extends Controller
     }
 
     /**
-     * Bangun ulang struktur galeri dari input editor: title, banner, baris 1–5
-     * kolom. Path di luar preorder/ atau berisi traversal ditolak.
+     * Bangun ulang struktur galeri dari input editor: ketentuan bonus (nominal ¥,
+     * maks item, mulai–selesai), banner, tahap minimum pembelian (1–5 foto + catatan
+     * per foto). Path di luar preorder/ atau berisi traversal ditolak.
      *
      * @param  array<string, mixed>  $decoded
      * @return array<string, mixed>
      */
     private function canonicalGallery(array $decoded): array
     {
+        $bonus = is_array($decoded['bonus'] ?? null) ? $decoded['bonus'] : [];
+
         $out = [
-            'v' => 2,
-            'title' => mb_substr(trim((string) ($decoded['title'] ?? '')), 0, 120),
+            'v' => 3,
+            'bonus' => [
+                'nominal' => max(0, (int) ($bonus['nominal'] ?? 0)),
+                'items' => max(0, (int) ($bonus['items'] ?? 0)),
+                'start' => $this->bonusDate($bonus['start'] ?? null),
+                'end' => $this->bonusDate($bonus['end'] ?? null),
+            ],
             'banner' => null,
-            'rows' => [],
+            'tiers' => [],
         ];
 
         if (is_string($decoded['banner'] ?? null) && $decoded['banner'] !== '') {
             $out['banner'] = $this->preorderPath((string) $decoded['banner']);
         }
 
-        foreach ((array) ($decoded['rows'] ?? []) as $row) {
-            if (! is_array($row) || count($out['rows']) >= 80) {
+        foreach ((array) ($decoded['tiers'] ?? ($decoded['rows'] ?? [])) as $tier) {
+            if (! is_array($tier) || count($out['tiers']) >= 80) {
                 continue;
             }
 
-            $cols = min(5, max(1, (int) ($row['cols'] ?? 3)));
-            $images = [];
-            foreach ((array) ($row['images'] ?? []) as $image) {
-                if (count($images) >= $cols) {
+            $cols = min(5, max(1, (int) ($tier['cols'] ?? 3)));
+            $items = [];
+            foreach ((array) ($tier['items'] ?? []) as $item) {
+                if (count($items) >= $cols) {
                     break;
                 }
-                $images[] = is_string($image) && $image !== '' ? $this->preorderPath($image) : null;
+
+                if (is_string($item) && $item !== '') {
+                    // Format lama (string path) — tanpa catatan.
+                    $items[] = ['img' => $this->preorderPath($item), 'note' => null];
+
+                    continue;
+                }
+
+                if (! is_array($item)) {
+                    $items[] = null;
+
+                    continue;
+                }
+
+                $img = is_string($item['img'] ?? null) && $item['img'] !== ''
+                    ? $this->preorderPath((string) $item['img'])
+                    : null;
+                $items[] = ['img' => $img, 'note' => $this->bonusNote($item['note'] ?? null)];
             }
-            while (count($images) < $cols) {
-                $images[] = null;
+            while (count($items) < $cols) {
+                $items[] = null;
             }
-            $out['rows'][] = ['cols' => $cols, 'images' => $images];
+
+            $out['tiers'][] = [
+                'min' => max(0, (int) ($tier['min'] ?? 0)),
+                'cols' => $cols,
+                'items' => $items,
+            ];
         }
 
         return $out;
+    }
+
+    /** Tanggal bonus (Y-m-d) atau null; string di luar format dibuang. */
+    private function bonusDate(mixed $value): ?string
+    {
+        if (! is_string($value) || $value === '') {
+            return null;
+        }
+
+        $date = \DateTimeImmutable::createFromFormat('Y-m-d', $value);
+
+        return $date ? $date->format('Y-m-d') : null;
+    }
+
+    /** Catatan foto: teks polos pendek; HTML/atribut dibuang. */
+    private function bonusNote(mixed $value): ?string
+    {
+        if (! is_string($value)) {
+            return null;
+        }
+
+        $note = trim(strip_tags($value));
+
+        return $note === '' ? null : mb_substr($note, 0, 120);
     }
 
     /** Path gambar galeri: wajib di bawah preorder/ dan sederhana (tanpa traversal). */
