@@ -299,9 +299,16 @@ test('UI: detail order menampilkan harga coret + refund per baris dan sisa pelun
         'discount_type' => 'none',
     ]);
 
+    // Order DP: card biaya admin pakai tahapan — Bayar di Web + Bayar di CO Marketplace
+    // (nominal yang dibayar customer di marketplace, termasuk fee) + Sudah Dibayar.
+    // Umpan pemilik 4 Des: "Sisa Pelunasan" nilai barang yang tampil bersebelahan
+    // nominal marketplace membingungkan — diganti tahapan seperti halaman customer.
     $dpAdminHtml = $this->actingAs($admin)->get('/office/orders/'.$dpOrder->no_order)->assertOk()->getContent();
-    expect($dpAdminHtml)->toContain('Sisa Pelunasan')
-        ->and($dpAdminHtml)->toContain('Sudah Dibayar');
+    expect($dpAdminHtml)->toContain('Bayar di Web')
+        ->and($dpAdminHtml)->toContain('Bayar di')
+        ->and($dpAdminHtml)->toContain('(Marketplace)')
+        ->and($dpAdminHtml)->toContain('Sudah Dibayar (Web)')
+        ->and($dpAdminHtml)->not->toContain('Sisa Pelunasan');
 
     $dpFrontHtml = $this->actingAs($dpUser)->get('/profile/orders/'.$dpOrder->no_order)->assertOk()->getContent();
     expect($dpFrontHtml)->toContain('Bayar di Web')

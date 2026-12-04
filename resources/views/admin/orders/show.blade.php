@@ -332,24 +332,25 @@
                                 <td class="val">{{ format_rp($order->fee_qris) }}</td>
                             </tr>
                         @endif
-                        @if ($order->estimasi_co_marketplace)
-                            <tr>
-                                <td class="label">CO Marketplace</td>
-                                <td class="val">{{ format_rp($order->estimasi_co_marketplace) }}</td>
-                            </tr>
-                        @endif
+                        @php
+                            $biayaCo = (float) $order->estimasi_co_marketplace > 0
+                                ? (float) $order->estimasi_co_marketplace
+                                : (float) ($order->fee_co_marketplace ?? 0);
+                        @endphp
                         <tr>
-                            <td class="label" style="font-weight:700; color:#26222f;">Tagihan Web</td>
+                            <td class="label" style="font-weight:700; color:#26222f;">Bayar di Web</td>
                             <td class="val" style="font-weight:700;">{{ format_rp($order->tagihan_web) }}</td>
                         </tr>
+                        @if ($biayaCo > 0)
+                            <tr>
+                                <td class="label" style="font-weight:700; color:#26222f;">Bayar di {{ ucfirst($order->platform) }} (Marketplace)</td>
+                                <td class="val" style="font-weight:700;">{{ format_rp($biayaCo) }}</td>
+                            </tr>
+                        @endif
                         @if ($order->scheme === 'dp')
                             <tr>
-                                <td class="label">Sudah Dibayar</td>
+                                <td class="label">Sudah Dibayar (Web)</td>
                                 <td class="val">{{ format_rp($paidVerified) }}</td>
-                            </tr>
-                            <tr>
-                                <td class="label" style="font-weight:700; color:#26222f;">Sisa Pelunasan</td>
-                                <td class="val" style="font-weight:700;">{{ format_rp($sisaPelunasan) }}</td>
                             </tr>
                         @endif
                     </table>
@@ -447,6 +448,12 @@
             @php
                 $paidVerified = (float) $order->payments()->where('status', \App\Models\Payment::STATUS_VERIFIED)->sum('amount');
                 $sisaPelunasan = max(0, (float) $order->total - $paidVerified);
+                // Umpan pemilik 4 Des: yang dibayar customer di marketplace ≠ nilai barang.
+                // Shopee DP: sisa × 1,25 (fee 25%); TOCO: sisa + flat. Tampil keduanya
+                // agar admin tidak kebingungan; sistem TETAP mencatat nilai barang.
+                $biayaCo = (float) $order->estimasi_co_marketplace > 0
+                    ? (float) $order->estimasi_co_marketplace
+                    : (float) ($order->fee_co_marketplace ?? 0);
                 $penalty = app(\App\Services\Order\LatePenaltyService::class);
             @endphp
             {{-- Umpan pemilik: seksi Pelunasan hanya relevan untuk DP (sisanya dibayar
@@ -457,13 +464,17 @@
                 <h3 class="ord-col-title">Pelunasan</h3>
                 <dl style="margin:0;">
                     <div class="ord-kv"><dt>Pembayaran (Web)</dt><dd class="ord-mono">{{ format_rp($paidVerified) }}</dd></div>
-                    <div class="ord-kv"><dt>Pelunasan · {{ ucfirst($order->platform) }} (di marketplace)</dt><dd class="ord-mono">{{ format_rp($sisaPelunasan) }}</dd></div>
+                    <div class="ord-kv"><dt>Pelunasan di {{ ucfirst($order->platform) }} (dibayar customer)</dt><dd class="ord-mono">{{ format_rp($biayaCo) }}</dd></div>
+                    @if ($biayaCo > 0 && (float) $biayaCo != (float) $sisaPelunasan)
+                        <div class="ord-kv"><dt>&nbsp;&nbsp;→ Dicatat di sistem (nilai barang)</dt><dd class="ord-mono" style="color:#757575;">{{ format_rp($sisaPelunasan) }}</dd></div>
+                        <div class="ord-kv"><dt>&nbsp;&nbsp;→ Selisih = fee marketplace</dt><dd class="ord-mono" style="color:#757575;">{{ format_rp($biayaCo - $sisaPelunasan) }}</dd></div>
+                    @endif
                 </dl>
                 @if ($sisaPelunasan > 0)
                     <form method="POST" action="{{ route('office.orders.settlements', $order->no_order) }}" style="margin-top:10px;">
                         @csrf
                         <button type="submit" class="ord-btn ord-btn-primary ord-btn-block"
-                                data-confirm="Tandai pelunasan {{ format_rp($sisaPelunasan) }} diterima di {{ ucfirst($order->platform) }}?">
+                                data-confirm="Tandai pelunasan diterima di {{ ucfirst($order->platform) }}? Customer membayar {{ format_rp($biayaCo) }} (termasuk fee marketplace); sistem mencatat {{ format_rp($sisaPelunasan) }} sebagai pelunasan barang.">
                             Tandai Pelunasan Diterima
                         </button>
                     </form>
