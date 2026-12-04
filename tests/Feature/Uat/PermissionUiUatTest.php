@@ -71,7 +71,7 @@ test('UAT UI integrity: 404 untuk slug tidak dikenal, bukan 500', function () {
 
 test('UAT UI integrity: halaman customer terautentikasi tidak error', function (string $uri) {
     $this->actingAs(User::factory()->create())->get($uri)->assertOk();
-})->with(['/dashboard', '/cart', '/orders', '/profile/edit', '/profile/koin', '/profile/wallet', '/profile/notifications']);
+})->with(['/dashboard', '/cart', '/profile/orders', '/profile/edit', '/profile/koin', '/profile/wallet', '/profile/notifications']);
 
 test('UAT UI integrity: flash message tampil di layout admin setelah aksi', function () {
     $this->actingAs(User::factory()->admin()->create());
