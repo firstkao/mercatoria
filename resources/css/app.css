@@ -708,13 +708,19 @@ input[type='number'] {
         .od-sum-row.is-main, .od-sum-row.is-main dt, .od-sum-row.is-main dd { font-weight: 600; color: #26222f; }
         .od-sum-row.is-total { padding-top: 10px; border-top: 1px solid #ddd; font-size: 16px; font-weight: 700; color: #26222f; }
 
-        .od-tl { margin: 14px 0 0; padding: 0 0 0 16px; border-left: 1px solid #ddd; list-style: none; }
-        .od-tl li { position: relative; padding-bottom: 14px; }
-        .od-tl li:last-child { padding-bottom: 0; }
-        .od-dot { position: absolute; left: -21px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: #ddd; }
-        .od-dot.is-on { background: #26222f; }
-        .od-tl-status { margin: 0; font-size: 14px; }
-        .od-tl-meta { margin: 4px 0 0; font-size: 12px; color: #555; }
+        /* Timeline riwayat status: rail 2px + titik 14px; status terkini ditonjolkan. */
+        .od-tl { margin: 18px 0 2px; padding: 0; list-style: none; }
+        .od-tl li { position: relative; padding: 0 0 18px 30px; }
+        .od-tl li:last-child { padding-bottom: 2px; }
+        .od-tl li::before { content: ''; position: absolute; left: 7px; top: 18px; bottom: 0; width: 2px; background: #ECECEC; }
+        .od-tl li:last-child::before { content: none; }
+        .od-dot { position: absolute; left: 1px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid #C6C9CE; box-sizing: border-box; }
+        .od-dot.is-on { background: #26222f; border-color: #26222f; box-shadow: 0 0 0 4px rgba(38,34,47,.08); }
+        .od-tl-status { margin: 0; font-size: 15px; line-height: 22px; color: #555; }
+        .od-tl li:last-child .od-tl-status { font-weight: 600; color: #26222f; }
+        .od-now { display: inline-block; margin-left: 8px; padding: 2px 7px; background: #EAF6EE; font: 700 10px/14px 'IBM Plex Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: #167A3D; vertical-align: 2px; }
+        .od-tl-meta { margin: 3px 0 0; font-size: 12px; line-height: 18px; color: #757575; }
+        .od-tl-note { margin: 8px 0 0; padding: 8px 12px; background: #F7F7F7; font-size: 13px; line-height: 20px; color: #555; }
 
 
 /* ===== Pencarian (dipindah dari index.blade.php, Backlog B3) ===== */

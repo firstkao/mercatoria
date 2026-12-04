@@ -20,16 +20,21 @@
         <span class="od-dot{{ $isLast ? ' is-on' : '' }}"></span>
         <p class="od-tl-status">
             @if ($isEvent)
-                <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="vertical-align:middle;margin-right:5px;opacity:.6"><circle cx="8" cy="8" r="5"/></svg>{{ $label }}
+                {{ $label }}
             @elseif ($isLegacyStatus)
                 <x-order-status-badge :status="$log->status" />
             @else
                 {{ $label }}
             @endif
+            @if ($isLast)
+                <span class="od-now">Saat ini</span>
+            @endif
         </p>
         <p class="od-tl-meta">
             {{ $log->created_at->format('d/m/Y H:i') }} · oleh {{ $actorLabel }}
-            @if ($showNote) — {{ $log->note }} @endif
         </p>
+        @if ($showNote)
+            <p class="od-tl-note">{{ $log->note }}</p>
+        @endif
     </li>
 @endif
