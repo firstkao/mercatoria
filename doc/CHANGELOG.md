@@ -2259,3 +2259,8 @@ Full suite **1136 lulus, 0 gagal, 1 skipped**. Regresi: `AdminUiFixTest` (7, bar
   dianggap pelanggan (wajib ada penerima).
 - Test: VoucherAdminTest/AdminVoucherTest/UAT pakai distribusi=publik;
   VoucherIssueEmailTest ganti kasus "tanpa distribusi" jadi ditolak (email wajib).
+
+## 2026-12-05 — Migrasi valid_from/valid_until digabung ke create_vouchers_table (permintaan pemilik)
+- Kolom kalender voucher langsung dibuat di 2026_10_28_113539_create_vouchers_table;
+  migrasi terpisah 2026_12_05_100000_add_valid_range dihapus. Cocok untuk
+  migrate fresh — tidak ada langkah tambahan.

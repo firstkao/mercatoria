@@ -17,6 +17,10 @@ return new class extends Migration
             $table->decimal('min_belanja', 12, 2)->default(0);
             // Masa berlaku template (hari) — dipakai saat issue user_voucher (PRD 9.6).
             $table->unsignedInteger('valid_days')->nullable();
+            // Umpan pemilik 5 Des: masa berlaku pakai kalender (mulai–berakhir),
+            // bukan hitungan hari. valid_days tetap untuk voucher lama (fallback).
+            $table->date('valid_from')->nullable()->after('valid_days');
+            $table->date('valid_until')->nullable()->after('valid_from');
             $table->boolean('is_active')->default(true);
             // Bisa diklaim sendiri oleh user (public) vs khusus issue manual admin.
             $table->boolean('is_public')->default(false);
