@@ -247,3 +247,27 @@ test('konten lama v3/v2 tampil sebagai satu banner (kompatibel lama)', function 
         ->and(str_contains($html, 'Januari 2027'))->toBeTrue()
         ->and(str_contains($html, 'item bonus'))->toBeFalse();
 });
+
+test('dashboard menandai preorder yang segera berakhir (<= 3 hari)', function () {
+    $admin = User::factory()->admin()->create();
+    $today = now('Asia/Jakarta')->toDateString();
+    $block = fn (string $slug, string $status, string $end) => PreorderPage::create([
+        'title' => 'PO',
+        'slug' => $slug,
+        'status' => $status,
+        'content' => json_encode([
+            'v' => 4,
+            'blocks' => [['banner' => 'preorder/x.webp', 'start' => $today, 'end' => $end, 'bonus' => ['nominal' => 0, 'items' => 0], 'tiers' => []]],
+        ]),
+    ]);
+
+    // Umpan pemilik 5 Des: kartu "Butuh Perhatian" + baris "Preorder Segera Berakhir".
+    $block('preorder-soon', 'publish', now('Asia/Jakarta')->addDays(2)->toDateString());
+    $block('preorder-later', 'publish', now('Asia/Jakarta')->addDays(30)->toDateString());
+    $block('preorder-draft', 'draft', now('Asia/Jakarta')->addDays(1)->toDateString());
+
+    $res = $this->actingAs($admin)->get(route('office.dashboard'))->assertOk();
+
+    expect($res->getContent())->toContain('Preorder Segera Berakhir')
+        ->and($res->viewData('pesananMenungguAksi')['preorder_segera'])->toBe(1); // draft tidak dihitung
+});

@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\AdminNotification;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\PreorderPage;
 use App\Models\Product;
 use App\Models\Refund;
 use App\Models\Spammer;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -21,6 +23,7 @@ class DashboardController extends Controller
         $month = now()->startOfMonth();
         $lastMonth = now()->subMonthNoOverflow()->startOfMonth();
         $week = now()->subWeek();
+        $batasPreorder = now()->addDays(3);
 
         $monthOrders = Order::where('created_at', '>=', $month)->count();
         $lastMonthOrders = Order::whereBetween('created_at', [$lastMonth, $month])->count();
@@ -64,6 +67,22 @@ class DashboardController extends Controller
                 'hampir_hangus' => Order::where('status', 'menunggu_pelunasan_pengambilan')
                     ->where('pickup_deadline_at', '>=', now())
                     ->where('pickup_deadline_at', '<=', now()->addHours(7))
+                    ->count(),
+                // Umpan pemilik 5 Des: banner preorder yang masa berlakunya tinggal <= 3 hari
+                // — satu-satunya item yang hanya bisa diatasi pemilik (perpanjang/edit).
+                'preorder_segera' => PreorderPage::query()
+                    ->where('status', 'publish')
+                    ->get()
+                    ->filter(function (PreorderPage $page) use ($batasPreorder) {
+                        foreach ($page->blocks() as $block) {
+                            $end = isset($block['end']) ? Carbon::parse($block['end']) : null;
+                            if ($end?->between(now(), $batasPreorder)) {
+                                return true;
+                            }
+                        }
+
+                        return false;
+                    })
                     ->count(),
             ],
             'notifikasiTerbaru' => AdminNotification::orderByDesc('id')->limit(5)->get(),

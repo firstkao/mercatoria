@@ -2088,3 +2088,31 @@ Full suite **1136 lulus, 0 gagal, 1 skipped**. Regresi: `AdminUiFixTest` (7, bar
 - Test lama yang menggantung di label/aset lama diselaraskan: RefundPolicyTest
   (label kartu DP + Sisa Pelunasan), EmailTest (aksen brand baru #635EE2).
   Test baru: OrderPenaltyCardTest (3 kasus kartu FP).
+
+## 2026-12-05 — "Produk Terlaris" dihidupkan (sold_count tidak pernah terisi) (umpan pemilik)
+- Akar masalah: kolom products.sold_count tidak pernah di-increment di mana pun —
+  dashboard selalu kosong berapa pun status order. Bukan soal "harus Sedang
+  Diproses".
+- Aturan baru (SoldCountService, hitung ulang/idempotent): item dihitung terjual
+  begitu order punya pembayaran TERVERIFIKASI (non-denda); refund per item
+  (refunded_qty) mengurangi; order Pembayaran Gagal / Dana Dikembalikan tidak
+  dihitung walau ada pembayaran terverifikasi.
+- Hook: verifikasi bukti bayar (OrderPaymentController::verify), perubahan status
+  (OrderStatusService::changeStatus), refund item (RefundService::refundItems).
+- Command backfill `php artisan soldcount:sync` untuk data lama (jalankan sekali
+  saat deploy VPS).
+
+## 2026-12-05 — Laporan: breakdown 3 kartu atas (umpan pemilik: terasa rancu)
+- Total DP Diterima → + "{n} order DP terverifikasi".
+- Total Pelunasan → + "{n} pelunasan · nilai barang, fee marketplace di luar laporan".
+- Total Penjualan (Selesai) → + "{n} order selesai — bayar penuh a · DP b".
+- Catatan dasar periode di bawah baris kartu: DP & Pelunasan mengikuti tanggal
+  pembayaran terverifikasi; Penjualan mengikuti tanggal order (nilai barang).
+
+## 2026-12-05 — Laporan diperluas jadi 9 kartu (3×3) (umpan pemilik)
+- Kartu baru: Bayar Penuh Diterima (uang masuk FP via web), Pesanan Dibuat
+  (volume semua status), Dana Dikembalikan (refund selesai — uang keluar).
+- Kartu Hangus diganti basis: kini nilai order yang hangus di periode ini
+  (tanggal hangus_at) — definisi lama (pembayaran terverifikasi pada order
+  hangus) nyaris selalu Rp 0 karena order hangus tidak dibayar.
+- Tiap kartu punya baris rincian (jumlah order) + catatan dasar periode.

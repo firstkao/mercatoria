@@ -46,8 +46,18 @@ class TwoFactorController extends Controller
             // Batasi tebakan per OTP: 5 salah = OTP dihanguskan, admin harus login ulang.
             $attemptsKey = 'admin_otp_attempts:'.$userId;
             Cache::add($attemptsKey, 0, 300);
+            $attempts = (int) Cache::increment($attemptsKey);
 
-            if (Cache::increment($attemptsKey) >= 5) {
+            // Umpan pemilik 4 Des: tebakan OTP gagal harus kelihatan di Log Sistem
+            // (/office/auth-logs) — tanpa ini brute force OTP admin tak terlihat.
+            AuthLog::record(
+                AuthLog::ACTION_LOGIN_FAILED,
+                (string) $user->email,
+                $user->id,
+                $attempts >= 5 ? 'kode OTP dihanguskan' : 'kode OTP salah',
+            );
+
+            if ($attempts >= 5) {
                 Cache::forget('admin_otp:'.$userId);
                 Cache::forget($attemptsKey);
                 Cache::forget('admin_otp_expires_at:'.$userId);

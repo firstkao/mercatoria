@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdminLog;
+use App\Models\User;
 use App\Models\UserVoucher;
 use App\Models\Voucher;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 
 class VoucherController extends Controller
@@ -25,10 +27,20 @@ class VoucherController extends Controller
         $data['is_active'] = $request->boolean('is_active');
         $data['is_public'] = $request->boolean('is_public');
 
+        // Umpan pemilik 5 Des (UX): pilih penerima langsung di form buat voucher —
+        // sekali isi, template jadi + langsung terbit ke pelanggan yang dipilih.
+        $request->validate(['email' => ['nullable', 'string', 'max:2000']]);
+
         $voucher = Voucher::create($data);
         AdminLog::record($request->user(), 'create', 'Voucher', $voucher->id, null, $data, 'Buat voucher template');
 
-        return redirect()->route('office.vouchers.index')->with('status', 'Voucher template dibuat.');
+        $pesan = 'Voucher template dibuat.';
+        $pesanIssue = $this->issueToEmails($voucher, $request->input('email'), $request->user());
+        if ($pesanIssue) {
+            $pesan .= ' '.$pesanIssue;
+        }
+
+        return redirect()->route('office.vouchers.index')->with('status', $pesan);
     }
 
     public function update(Request $request, Voucher $voucher): RedirectResponse
@@ -53,28 +65,112 @@ class VoucherController extends Controller
     }
 
     /**
+     * Umpan pemilik 5 Des: picker penerima voucher — dropdown yang bisa diketik
+     * nama/email, bisa pilih beberapa pelanggan (chips).
+     */
+    public function recipients(Request $request): JsonResponse
+    {
+        $q = trim((string) $request->query('q', ''));
+
+        if (mb_strlen($q) < 2) {
+            return response()->json(['users' => []]);
+        }
+
+        $users = \App\Models\User::query()
+            ->where(function ($query) use ($q) {
+                $query->where('name', 'like', '%'.$q.'%')
+                    ->orWhere('email', 'like', '%'.$q.'%');
+            })
+            ->orderByDesc('id')
+            ->limit(8)
+            ->get(['id', 'name', 'email'])
+            ->map(fn ($u) => ['id' => $u->id, 'name' => $u->name, 'email' => $u->email])
+            ->values();
+
+        return response()->json(['users' => $users]);
+    }
+
+    /**
      * PRD 22.6: buat user_voucher dari template — masa berlaku dari valid_days.
+     * Umpan pemilik 5 Des: input email pelanggan (bukan ID angka) — bisa lebih dari
+     * satu, dipisah koma/spasi. Email yang tidak terdaftar dilewati dan dilaporkan.
      */
     public function issue(Request $request, Voucher $voucher): RedirectResponse
     {
         $data = $request->validate([
-            'user_id' => ['required', 'integer', 'exists:users,id'],
+            'email' => ['required', 'string', 'max:2000'],
         ]);
 
-        $userVoucher = UserVoucher::create([
-            'user_id' => $data['user_id'],
-            'voucher_id' => $voucher->id,
-            'status' => UserVoucher::STATUS_ACTIVE,
-            'expires_at' => $voucher->valid_days ? now()->addDays($voucher->valid_days) : null,
-        ]);
+        return redirect()->route('office.vouchers.index')
+            ->with('status', $this->issueToEmails($voucher, $data['email'], $request->user()) ?? 'Tidak ada pelanggan yang diterbitkan voucher.');
+    }
 
-        AdminLog::record($request->user(), 'create', 'UserVoucher', $userVoucher->id, null, [
-            'user_id' => $data['user_id'],
-            'voucher_id' => $voucher->id,
-            'expires_at' => (string) $userVoucher->expires_at,
-        ], 'Issue voucher '.$voucher->code);
+    /**
+     * Terbitkan voucher ke daftar email (koma/spasi/baris). Email tak terdaftar
+     * dilewati & dilaporkan — tidak ada voucher terbuang setengah.
+     */
+    private function issueToEmails(Voucher $voucher, ?string $raw, ?User $actor): ?string
+    {
+        if ($raw === null || trim($raw) === '') {
+            return null;
+        }
 
-        return redirect()->route('office.vouchers.index')->with('status', 'Voucher diterbitkan ke user.');
+        $emails = collect(preg_split('/[,;\s]+/u', $raw) ?: [])
+            ->map(fn ($e) => mb_strtolower(trim($e)))
+            ->filter()->unique()->values();
+
+        if ($emails->isEmpty()) {
+            return null;
+        }
+
+        $users = \App\Models\User::query()
+            ->whereIn('email', $emails->all())
+            ->get(['id', 'email'])
+            ->keyBy(fn ($u) => mb_strtolower($u->email));
+
+        $issued = [];
+        $missing = [];
+
+        foreach ($emails as $email) {
+            $user = $users->get($email);
+
+            if (! $user) {
+                $missing[] = $email;
+
+                continue;
+            }
+
+            $userVoucher = UserVoucher::create([
+                'user_id' => $user->id,
+                'voucher_id' => $voucher->id,
+                'status' => UserVoucher::STATUS_ACTIVE,
+                // Kalender (umpan pemilik 5 Des): berakhir = batas pakai voucher
+                // (endOfDay supaya tanggal terakhir masih bisa dipakai). Voucher
+                // lama tanpa kalender tetap pakai valid_days.
+                'expires_at' => $voucher->valid_until
+                    ? $voucher->valid_until->copy()->endOfDay()
+                    : ($voucher->valid_days ? now()->addDays($voucher->valid_days) : null),
+            ]);
+
+            AdminLog::record($actor, 'create', 'UserVoucher', $userVoucher->id, null, [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'voucher_id' => $voucher->id,
+                'expires_at' => (string) $userVoucher->expires_at,
+            ], 'Issue voucher '.$voucher->code);
+
+            $issued[] = $user->email;
+        }
+
+        $pesan = $issued !== []
+            ? 'Voucher diterbitkan ke '.count($issued).' pelanggan: '.implode(', ', $issued).'.'
+            : 'Tidak ada pelanggan yang diterbitkan voucher.';
+
+        if ($missing !== []) {
+            $pesan .= ' Email tidak ditemukan: '.implode(', ', $missing).'.';
+        }
+
+        return $pesan;
     }
 
     /**
@@ -102,11 +198,20 @@ class VoucherController extends Controller
     {
         return $request->validate([
             'code' => ['required', 'string', 'max:40', $voucher ? 'unique:vouchers,code,'.$voucher->id : 'unique:vouchers,code'],
-            'name' => ['nullable', 'string', 'max:100'],
+            // Umpan pemilik 5 Des: kolom Nama dihapus — kode voucher cukup.
             'type' => ['nullable', 'string', 'max:20'],
             'nominal' => ['required', 'numeric', 'min:0'],
             'min_belanja' => ['nullable', 'numeric', 'min:0'],
+            // Kalender masa berlaku (umpan pemilik 5 Des). Voucher lama masih
+            // boleh kirim valid_days (fallback), form baru tidak memakainya.
             'valid_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
+            'valid_from' => ['nullable', 'date'],
+            'valid_until' => ['nullable', 'date', function ($attribute, $value, $fail) use ($request) {
+                $from = $request->input('valid_from');
+                if ($from && strtotime((string) $value) < strtotime((string) $from)) {
+                    $fail('Tanggal berakhir harus sama dengan atau setelah tanggal mulai.');
+                }
+            }],
             'is_public' => ['nullable', 'boolean'],
         ]);
     }

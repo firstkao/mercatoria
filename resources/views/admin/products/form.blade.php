@@ -256,6 +256,8 @@
                                 </button>
                                 <span style="font-size:13px; color:#757575;">Atribut disimpan dulu, varian dibuat di tab Varian.</span>
                             </div>
+                            {{-- Umpan pemilik: pesan atribut tampil inline di seksi ini — bukan kotak global atas halaman. --}}
+                            <div id="attr-msg" style="display:none; padding:10px 14px; border-radius:10px; margin-top:12px; font-size:13px;"></div>
                         </div>
 
                         {{-- Varian --}}
@@ -265,6 +267,8 @@
                                     @include('admin.products.partials.variants', ['product' => $product])
                                 </div>
                             @endif
+                            {{-- Pesan varian tampil inline di seksi ini — bukan kotak global atas halaman. --}}
+                            <div id="var-msg" style="display:none; padding:10px 14px; border-radius:10px; margin-top:12px; font-size:13px;"></div>
                         </div>
                     </div>
                 </div>
@@ -461,21 +465,33 @@
     var variantsNavPage = parseInt((variantsList && variantsList.querySelector('input[name="vpage"]') || {}).value || '1', 10) || 1;
     var typeSel = document.getElementById('input-type');
     var msg = document.getElementById('pf-msg');
+    var attrMsg = document.getElementById('attr-msg');
+    var varMsg = document.getElementById('var-msg');
     var attrList = document.getElementById('attributes-list');
     var attrIndex = parseInt(attrList.getAttribute('data-attr-count'), 10) || 0;
 
-    function flash(kind, text) {
-        msg.style.display = 'block';
-        msg.style.background = kind === 'error' ? '#FFF5F5' : '#E8F5E9';
-        msg.style.border = kind === 'error' ? '1px solid #F3C4C4' : '1px solid #BBF7D0';
-        msg.style.color = kind === 'error' ? '#9E2B25' : '#167A3D';
-        msg.innerHTML = '';
+    // Umpan pemilik: pesan atribut/varian tampil inline di seksinya masing-masing
+    // (ala WooCommerce) — bukan di kotak global yang memaksa halaman scroll.
+    function flash(kind, text, target) {
+        var box = target === 'attr' ? attrMsg : (target === 'var' ? varMsg : msg);
+        if (!box) box = msg;
+        box.style.display = 'block';
+        box.style.background = kind === 'error' ? '#FFF5F5' : '#E8F5E9';
+        box.style.border = kind === 'error' ? '1px solid #F3C4C4' : '1px solid #BBF7D0';
+        box.style.color = kind === 'error' ? '#9E2B25' : '#167A3D';
+        box.innerHTML = '';
         (Array.isArray(text) ? text : [text]).forEach(function (t) {
-            var d = document.createElement('div'); d.textContent = t; msg.appendChild(d);
+            var d = document.createElement('div'); d.textContent = t; box.appendChild(d);
         });
-        msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (box === msg) {
+            msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
     }
-    function clearFlash() { msg.style.display = 'none'; }
+    function clearFlash() {
+        [msg, attrMsg, varMsg].forEach(function (box) {
+            if (box) box.style.display = 'none';
+        });
+    }
 
     var tabs = document.querySelectorAll('[data-prod-tab]');
     var panels = document.querySelectorAll('[data-prod-panel]');
@@ -581,12 +597,12 @@
         return fd;
     }
 
-    function showJsonErrors(e) {
+    function showJsonErrors(e, target) {
         var list = e.list;
         if (!list && e && e.errors) {
             list = Object.values(e.errors).flat();
         }
-        flash('error', list && list.length ? list : (e && e.message ? [e.message] : ['Gagal menyimpan. Coba lagi.']));
+        flash('error', list && list.length ? list : (e && e.message ? [e.message] : ['Gagal menyimpan. Coba lagi.']), target);
     }
 
     document.getElementById('btn-save-attrs').addEventListener('click', function () {
@@ -610,8 +626,8 @@
                 attrIndex = data.attrCount;
                 attrsAtLoad = attributesFingerprint();
                 updateHint();
-                flash('success', 'Atribut tersimpan.');
-            }).catch(showJsonErrors).finally(finish);
+                flash('success', 'Atribut tersimpan.', 'attr');
+            }).catch(function (e) { showJsonErrors(e, 'attr'); }).finally(finish);
             return;
         }
 
@@ -706,12 +722,12 @@
             clearFlash();
 
             if (attributesFingerprint() !== attrsAtLoad) {
-                flash('error', 'Atribut sudah diubah. Klik "Simpan Atribut" dulu sebelum membuat variasi.');
+                flash('error', 'Atribut sudah diubah. Klik "Simpan Atribut" dulu sebelum membuat variasi.', 'var');
                 return;
             }
 
             if (!variationSets().length) {
-                flash('error', 'Belum ada atribut tersimpan. Isi atribut di tab Atribut lalu simpan.');
+                flash('error', 'Belum ada atribut tersimpan. Isi atribut di tab Atribut lalu simpan.', 'var');
                 return;
             }
 
@@ -723,7 +739,7 @@
                 goVarian(generateSummary(data));
                 return data;
             }).catch(function (err) {
-                flash('error', err && err.list ? err.list : ['Gagal generate varian.']);
+                flash('error', err && err.list ? err.list : ['Gagal generate varian.'], 'var');
                 btnGen.disabled = false;
                 btnGen.textContent = label;
             });
@@ -789,14 +805,14 @@
                 var picked = rows.filter(function (r) { return r.querySelector('.variant-check').checked; });
                 if (picked.length) rows = picked;
                 var action = bulkAction.value;
-                if (action !== 'availability' && bulkValue.value === '') { flash('error', 'Isi nilai terlebih dahulu.'); return; }
+                if (action !== 'availability' && bulkValue.value === '') { flash('error', 'Isi nilai terlebih dahulu.', 'var'); return; }
                 clearFlash();
                 rows.forEach(function (r) {
                     if (action === 'price') r.querySelector('[data-v-price]').value = bulkValue.value;
                     if (action === 'weight') r.querySelector('[data-v-weight]').value = bulkValue.value;
                     if (action === 'availability') r.querySelector('[data-v-avail]').value = bulkAvail.value;
                 });
-                flash('success', 'Nilai diterapkan ke baris. Klik Simpan Varians untuk menyimpan.');
+                flash('success', 'Nilai diterapkan ke baris. Klik Simpan Varians untuk menyimpan.', 'var');
             });
         }
         var checkAll = document.getElementById('check-all-variants');
@@ -847,8 +863,8 @@
                 if (!data.success) throw { message: data.message, errors: data.errors };
                 refreshVariantsList(data.html);
                 if (data.variantCount !== undefined) variantsList.setAttribute('data-variant-count', String(data.variantCount));
-                flash('success', data.message || 'Varians tersimpan.');
-            }).catch(showJsonErrors).finally(function () {
+                flash('success', data.message || 'Varians tersimpan.', 'var');
+            }).catch(function (e) { showJsonErrors(e, 'var'); }).finally(function () {
                 btn.disabled = false;
                 btn.textContent = label;
             });
@@ -864,7 +880,7 @@
         fetch(nav.getAttribute('data-variants-nav'), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
             .then(function (html) { refreshVariantsList(html); })
-            .catch(function () { flash('error', ['Gagal memuat halaman varian.']); })
+            .catch(function () { flash('error', ['Gagal memuat halaman varian.'], 'var'); })
             .finally(function () { nav.disabled = false; });
     });
 
@@ -883,8 +899,8 @@
         }).then(function (res) { return res.json(); }).then(function (data) {
             if (!data.success) throw { message: data.message };
             refreshVariantsList(data.html);
-            flash('success', data.message || 'Varian dihapus.');
-        }).catch(showJsonErrors).finally(function () {
+            flash('success', data.message || 'Varian dihapus.', 'var');
+        }).catch(function (e) { showJsonErrors(e, 'var'); }).finally(function () {
             btn.disabled = false;
         });
     });
@@ -1000,16 +1016,17 @@
         var genMsg = sessionStorage.getItem('pf-gen-msg');
         if (genMsg) {
             sessionStorage.removeItem('pf-gen-msg');
-            flash('success', genMsg);
+            flash('success', genMsg, 'var');
         }
     } catch (e) {}
 
     try {
         // Pesan hasil simpan-atribut mode create (redirect ke edit tanpa flash "berhasil dibuat").
-        var attrMsg = sessionStorage.getItem('pf-attr-msg');
-        if (attrMsg) {
+        // Pesan bawaan reload: tampil di kotak global (panel tab belum tentu terbuka).
+        var attrMsgText = sessionStorage.getItem('pf-attr-msg');
+        if (attrMsgText) {
             sessionStorage.removeItem('pf-attr-msg');
-            flash('success', attrMsg);
+            flash('success', attrMsgText);
         }
     } catch (e) {}
 

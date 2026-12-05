@@ -66,6 +66,9 @@ class UserVoucher extends Model
     {
         return $this->status === self::STATUS_ACTIVE
             && $this->voucher?->is_active === true
+            // Kalender (umpan pemilik 5 Des): voucher belum boleh dipakai
+            // sebelum tanggal mulai-nya.
+            && ($this->voucher->valid_from === null || $this->voucher->valid_from->isPast())
             && ($this->expires_at === null || $this->expires_at->isFuture());
     }
 }

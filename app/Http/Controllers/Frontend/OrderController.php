@@ -105,10 +105,10 @@ class OrderController extends Controller
 
         $order->load(['items.snapshot', 'user']);
 
-        // PRD 38: download invoice.
-        app(Ga4EventService::class)->track('download_invoice', [
-            'no_order' => $order->no_order,
-        ]);
+        // PRD 38: download invoice. Umpan pemilik 4 Des: download oleh user harus masuk
+        // /office/activity-logs (label 'Unduh Invoice' sudah lama ada di view-nya, tapi
+        // controllernya tak pernah mencatat).
+        ActivityLog::record('download_invoice', 'Unduh invoice '.$order->no_order, ['no_order' => $order->no_order]);
 
         $pdf = Pdf::loadView('frontend.order.invoice', ['order' => $order]
             + app(InvoiceDataService::class)->derived($order))

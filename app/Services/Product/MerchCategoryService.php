@@ -11,9 +11,12 @@ class MerchCategoryService
 {
     /**
      * Kata harus dipakai minimal N produk yang tidak match kategori manapun
-     * supaya layak jadi kategori — nama unik satu produk tidak boleh jadi kategori.
+     * supaya layak jadi kategori — produk tunggal tanpa pasangan tidak boleh jadi kategori.
+     * (Umpan pemilik 5 Des: awalnya 3 → sempat 2 → akhirnya 5, karena total produk
+     * ±3000 dan terus naik; kata yang cuma dipakai segelintir produk tidak layak
+     * jadi kategori, terlalu granular.)
      */
-    private const MIN_PRODUCTS_PER_CATEGORY = 3;
+    private const MIN_PRODUCTS_PER_CATEGORY = 5;
 
     /**
      * Kata pengisi nama produk yang terlalu umum — tidak layak jadi kategori
@@ -43,7 +46,8 @@ class MerchCategoryService
      *   1) Match keyword — kategori yang kuncinya cocok (nama + slug produk) langsung di-assign.
      *   2) Kategori baru — kata bersama yang dipakai >= MIN_PRODUCTS_PER_CATEGORY produk
      *      yang belum match dibuat jadi kategori, produknya ikut di-assign. Aturan anti-sampah
-     *      (umpan pemilik 3 Des 2026 — dulu nama game & '[]' ikut masuk):
+     *      (umpan pemilik 3 Des 2026 — dulu nama game & '[]' ikut masuk; nama game TETAP
+     *      dilarang jadi kategori karena beda konteks, konfirmasi 5 Des):
      *        a) semua segmen `[...]` dibuang dari nama produk sebelum dipilah;
      *        b) nama/slug semua Game jadi stoplist;
      *        c) stoplist kata pengisi (set, vol, item, official, ...);
@@ -104,8 +108,11 @@ class MerchCategoryService
 
         foreach ($unmatched as $product) {
             // Buang SEMUA segmen [...] (tag game di nama produk), lalu pilah kata.
+            // Umpan pemilik 5 Des (ambang 3 → 2): kategori baru diambil dari NAMA
+            // produk saja — slug tidak ikut, karena slug lama yang sudah beda dari
+            // nama bisa menciptakan kategori sampah saat jumlah produk membesar.
             $cleanName = (string) preg_replace('/\[[^\]]*\]/u', ' ', $product->name);
-            $words = preg_split('/[^\p{L}\p{N}]+/u', Str::lower($cleanName.' '.(string) $product->slug), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            $words = preg_split('/[^\p{L}\p{N}]+/u', Str::lower($cleanName), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
             foreach (array_unique($words) as $word) {
                 if (mb_strlen($word) < 3 || is_numeric($word)) {

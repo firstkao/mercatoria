@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\LogController as AdminLogController;
 use App\Http\Controllers\Admin\MerchCategoryController as AdminMerchCategoryController;
 use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\ProgressItemController as AdminProgressItemController;
 use App\Http\Controllers\Admin\OrderPaymentController;
 use App\Http\Controllers\Admin\OrderStatusController;
 use App\Http\Controllers\Admin\PageAssetController;
@@ -236,6 +237,8 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
     Route::delete('/tags/{tag}', [AdminTagController::class, 'destroy'])->name('tags.destroy');
 
     // ── Transaksi ──
+    Route::get('/progress-item', [AdminProgressItemController::class, 'index'])->name('progress-item.index');
+    Route::post('/progress-item/items/{item}', [AdminProgressItemController::class, 'updateItem'])->name('progress-item.items.update');
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/inject', [AdminInjectOrderController::class, 'index'])->name('orders.inject');
     Route::post('/orders/inject', [AdminInjectOrderController::class, 'store'])->name('orders.inject.store');
@@ -345,6 +348,7 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
     Route::put('/vouchers/{voucher}', [AdminVoucherController::class, 'update'])->name('vouchers.update');
     Route::delete('/vouchers/{voucher}', [AdminVoucherController::class, 'destroy'])->name('vouchers.destroy');
     Route::post('/vouchers/{voucher}/issue', [AdminVoucherController::class, 'issue'])->name('vouchers.issue');
+    Route::get('/vouchers/recipients', [AdminVoucherController::class, 'recipients'])->name('vouchers.recipients');
     Route::delete('/user-vouchers/{userVoucher}', [AdminVoucherController::class, 'revoke'])->name('user-vouchers.revoke');
 
     // Cart abandonment (tracking keranjang ditinggalkan)

@@ -3,6 +3,12 @@
 @section('title', 'Semua Produk')
 
 @section('content')
+<style>
+    /* Chip tag tabel produk — hue flag frontend (product-card): presale biru, limited merah. */
+    .ptag { display:inline-block; margin:0 4px 2px 0; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:600; white-space:nowrap; background:#F1F0F4; color:#26222f; }
+    .ptag-presale { background:#E1F5FE; color:#0277BD; }
+    .ptag-limited { background:#FFF5F5; color:#9E2B25; }
+</style>
 <div class="p-4 sm:p-6 lg:p-8">
 
     {{-- Header --}}
@@ -215,7 +221,7 @@
                                 <td style="padding:12px 16px; font-size:12px; color:#757575;">{{ $product->sku }}</td>
                                 <td style="padding:12px 16px; color:#555;">{{ $product->game->name ?? '—' }}</td>
                                 <td style="padding:12px 16px; color:#555;">{{ $product->developer->name ?? '—' }}</td>
-                                <td style="padding:12px 16px;">@forelse ($product->tags->take(3) as $tag)<span style="display:inline-block; margin:0 4px 2px 0; background:#F1F0F4; color:#26222f; font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px; white-space:nowrap;">{{ $tag->name }}</span>@empty<span style="color:#757575;">-</span>@endforelse@if ($product->tags->count() > 3)<span style="font-size:10px; color:#757575;">+{{ $product->tags->count() - 3 }}</span>@endif</td>
+                                <td style="padding:12px 16px;">@forelse ($product->tags->take(3) as $tag)<span class="ptag {{ $tag->slug === 'presale' ? 'ptag-presale' : ($tag->slug === 'limited' ? 'ptag-limited' : '') }}">{{ $tag->name }}</span>@empty<span style="color:#757575;">-</span>@endforelse@if ($product->tags->count() > 3)<span style="font-size:10px; color:#757575;">+{{ $product->tags->count() - 3 }}</span>@endif</td>
                                 <td style="padding:12px 16px; color:#26222f; white-space:nowrap;">
                                     @php($range = $priceRanges[$product->id] ?? null)
                                     @if ($range && $range['min'] !== null)

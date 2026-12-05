@@ -296,6 +296,7 @@
                     
                         ['__SECTION__','','Transaksi'],
                         ['office.orders.index','bi-receipt','Pesanan','office.orders'],
+                        ['office.progress-item.index','bi-list-check','Progress Item','office.progress-item'],
                         ['office.payments.index','bi-credit-card','Verifikasi Pembayaran','office.payments'],
                         ['office.refunds.index','bi-arrow-counterclockwise','Pengembalian Dana','office.refunds'],
 

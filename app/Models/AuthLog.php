@@ -17,6 +17,14 @@ class AuthLog extends Model
 
     public const ACTION_LOGOUT = 'logout';
 
+    public const ACTION_REGISTER = 'register';
+
+    public const ACTION_PASSWORD_RESET_REQUESTED = 'password_reset_requested';
+
+    public const ACTION_PASSWORD_RESET = 'password_reset';
+
+    public const ACTION_EMAIL_VERIFIED = 'email_verified';
+
     protected $fillable = [
         'user_id',
         'email_attempt',

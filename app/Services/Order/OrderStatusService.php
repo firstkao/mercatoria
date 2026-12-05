@@ -29,6 +29,72 @@ class OrderStatusService
     ) {}
 
     /**
+     * Umpan pemilik 5 Des (menu Progress Item): hitung ulang status global dari status
+     * item-nya (PRD 18: global = status item terendah). Aturan yang disepakati pemilik:
+     * item boleh mundur, status global TIDAK — recompute hanya maju. Item tanpa status
+     * dianggap mengikuti status global saat ini.
+     *
+     * Naik bertahap lewat changeStatus (satu pintu) supaya timeline, bell buyer, dan
+     * side-effect tiap tahap lewat mekanisme yang sama dengan perubahan manual admin.
+     * Loncatan >1 tahap (item langsung diset jauh ke depan) berjalan beberapa langkah
+     * sah — masing-masing dapat baris timeline, sesuai pemetaan transisi PRD 18.
+     */
+    public function syncGlobalFromItems(Order $order): ?OrderStatus
+    {
+        $order->loadMissing('items');
+
+        $statuses = $order->items
+            ->map(fn ($item) => $item->status ?? $order->status)
+            ->all();
+
+        $target = OrderStatus::from(OrderStatus::lowestOf($statuses));
+        $current = OrderStatus::tryFrom($order->status);
+
+        // Sama, mundur, atau status tidak dikenal → global tidak berubah.
+        if ($current === null || $target->rank() <= $current->rank()) {
+            return null;
+        }
+
+        $guard = 0;
+        while ($guard++ < count(OrderStatus::LIFECYCLE)) {
+            $order->refresh();
+            $from = OrderStatus::tryFrom($order->status);
+
+            if ($from === null || $from === $target) {
+                break;
+            }
+
+            $next = $from->canTransitionTo($target->value)
+                ? $target
+                : $this->nextStepToward($from, $target);
+
+            if ($next === null) {
+                break; // tidak ada jalur sah — berhenti, jangan paksa
+            }
+
+            $this->changeStatus($order, $next, OrderStatusLog::ACTOR_ADMIN);
+        }
+
+        return $target;
+    }
+
+    /** Tahap lifecycle berikutnya di arah target yang transisinya sah. */
+    private function nextStepToward(OrderStatus $from, OrderStatus $target): ?OrderStatus
+    {
+        foreach (OrderStatus::LIFECYCLE as $value) {
+            $candidate = OrderStatus::from($value);
+
+            if ($candidate->rank() > $from->rank()
+                && $candidate->rank() <= $target->rank()
+                && $from->canTransitionTo($value)) {
+                return $candidate;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Ubah status order lewat satu pintu (PRD 18) + tulis order_status_logs (PRD 18.6).
      *
      * Side-effect koin/voucher (PRD 9.2–9.3):
@@ -116,6 +182,10 @@ class OrderStatusService
         });
 
         OrderStatusChanged::dispatch($order, $from->value, $toValue);
+
+        // Umpan pemilik 5 Des: jumlah terjual produk (sold_count) ikut status —
+        // order yang gagal/dana dikembalikan ditarik dari hitungan terlaris.
+        app(\App\Services\Product\SoldCountService::class)->syncForOrder($order);
 
         return $order;
     }

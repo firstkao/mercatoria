@@ -54,12 +54,18 @@
     <div class="rp-cards">
         @php
             $cards = [
-                ['label' => 'Total DP Diterima', 'value' => format_rp($totalDp), 'icon' => 'bi-cash-coin', 'bg' => '#E8F5FA', 'color' => '#0C6FA6'],
-                ['label' => 'Total Pelunasan', 'value' => format_rp($totalSettlement), 'icon' => 'bi-wallet2', 'bg' => '#E8F5E9', 'color' => '#167A3D'],
-                ['label' => 'Total Penjualan (Selesai)', 'value' => format_rp($totalPenjualan), 'icon' => 'bi-graph-up-arrow', 'bg' => '#F1F0F4', 'color' => '#26222f'],
-                ['label' => 'Outstanding', 'value' => format_rp($outstanding), 'icon' => 'bi-hourglass-split', 'bg' => '#FEF3C7', 'color' => '#92400E'],
-                ['label' => 'Hangus', 'value' => format_rp($hangus), 'icon' => 'bi-x-circle', 'bg' => '#FFF5F5', 'color' => '#9E2B25'],
-                ['label' => 'Denda Diterima', 'value' => format_rp($dendaDiterima), 'icon' => 'bi-exclamation-triangle', 'bg' => '#E8F5FA', 'color' => '#0C6FA6'],
+                // Baris 1 — uang masuk (per tanggal pembayaran terverifikasi).
+                ['label' => 'Total DP Diterima', 'value' => format_rp($totalDp), 'sub' => $dpCount.' order DP terverifikasi', 'icon' => 'bi-cash-coin', 'bg' => '#E8F5FA', 'color' => '#0C6FA6'],
+                ['label' => 'Total Pelunasan', 'value' => format_rp($totalSettlement), 'sub' => $settlementCount.' pelunasan · nilai barang, fee marketplace di luar laporan', 'icon' => 'bi-wallet2', 'bg' => '#E8F5E9', 'color' => '#167A3D'],
+                ['label' => 'Bayar Penuh Diterima', 'value' => format_rp($totalFull), 'sub' => $fullCount.' order bayar penuh via web', 'icon' => 'bi-credit-card-2-front', 'bg' => '#EEF2FF', 'color' => '#4F46E5'],
+                // Baris 2 — nilai & piutang (per tanggal order).
+                ['label' => 'Total Penjualan (Selesai)', 'value' => format_rp($totalPenjualan), 'sub' => $selesaiCount.' order selesai — bayar penuh '.($selesaiCount - $selesaiDp).' · DP '.$selesaiDp, 'icon' => 'bi-graph-up-arrow', 'bg' => '#F1F0F4', 'color' => '#26222f'],
+                ['label' => 'Pesanan Dibuat', 'value' => $orderCount.' order', 'sub' => 'semua status di periode ini', 'icon' => 'bi-bag-plus', 'bg' => '#F1F0F4', 'color' => '#26222f'],
+                ['label' => 'Outstanding', 'value' => format_rp($outstanding), 'sub' => $outstandingCount.' order DP belum lunas', 'icon' => 'bi-hourglass-split', 'bg' => '#FEF3C7', 'color' => '#92400E'],
+                // Baris 3 — kejadian luar biasa.
+                ['label' => 'Dana Dikembalikan', 'value' => format_rp($totalRefund), 'sub' => $refundCount.' refund selesai', 'icon' => 'bi-arrow-counterclockwise', 'bg' => '#FCE7F3', 'color' => '#9D174D'],
+                ['label' => 'Hangus', 'value' => format_rp($hangus), 'sub' => $hangusCount.' order hangus — koin/voucher hangus tidak kembali', 'icon' => 'bi-x-circle', 'bg' => '#FFF5F5', 'color' => '#9E2B25'],
+                ['label' => 'Denda Diterima', 'value' => format_rp($dendaDiterima), 'sub' => $dendaCount.' denda terbayar', 'icon' => 'bi-exclamation-triangle', 'bg' => '#E8F5FA', 'color' => '#0C6FA6'],
             ];
         @endphp
 
@@ -72,6 +78,9 @@
                 </div>
             </div>
             <p class="font-mono" style="margin:12px 0 0; font-size:24px; font-weight:700; color:#26222f;">{{ $card['value'] }}</p>
+            @if ($card['sub'])
+                <p style="margin:6px 0 0; font-size:12px; line-height:17px; color:#757575;">{{ $card['sub'] }}</p>
+            @endif
         </div>
         @endforeach
     </div>

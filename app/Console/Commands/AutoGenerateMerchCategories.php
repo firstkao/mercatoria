@@ -9,7 +9,7 @@ class AutoGenerateMerchCategories extends Command
 {
     protected $signature = 'merch:auto-categories';
 
-    protected $description = 'Sinkronisasi kategori merch: match keyword, buat kategori baru dari kata bersama, sisanya masuk Other (PRD 14)';
+    protected $description = 'Sinkronisasi kategori merch: match keyword, buat kategori baru dari >= 5 produk mirip, sisanya masuk Other (PRD 14)';
 
     public function handle(MerchCategoryService $service): int
     {

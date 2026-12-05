@@ -65,6 +65,12 @@ class OrderPaymentController extends Controller
                     'currency' => 'IDR',
                 ]);
             }
+
+            // Umpan pemilik 5 Des: produk terhitung terjual begitu ada pembayaran
+            // terverifikasi (bukan nunggu Sedang Diproses). Tipe denda tidak ikut.
+            if ($payment->type !== Payment::TYPE_PENALTY) {
+                app(\App\Services\Product\SoldCountService::class)->syncForOrder($order);
+            }
         });
 
         AdminLog::record($request->user(), 'update', 'Payment', $payment->id,

@@ -301,13 +301,19 @@ class OrderController extends Controller
     /**
      * PRD 18.7/22.6: Download Invoice PDF (baca dari snapshot).
      */
-    public function invoice(Order $order): Response
+    public function invoice(Request $request, Order $order): Response
     {
         $order->load(['items.snapshot', 'user']);
 
         $pdf = Pdf::loadView('frontend.order.invoice', ['order' => $order]
             + app(InvoiceDataService::class)->derived($order))
             ->setPaper('a4');
+
+        AdminLog::record($request->user(), 'download_invoice', 'Order', $order->id, null, null, 'Download Invoice');
+
+        app(Ga4EventService::class)->track('admin_download_invoice', [
+            'no_order' => $order->no_order,
+        ]);
 
         return response($pdf->output(), 200, [
             'Content-Type' => 'application/pdf',

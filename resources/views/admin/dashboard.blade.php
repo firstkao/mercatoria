@@ -3,7 +3,7 @@
 @section('title', 'Dashboard')
 
 @section('content')
-    <div class="w-full min-h-screen bg-[#F8F9FA] p-4 sm:p-6 lg:p-8">
+    <div class="p-4 sm:p-6 lg:p-8">
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
         {{-- ─── BARIS 1: 4 CARD STATISTIK (4x1) ─── --}}
@@ -16,10 +16,10 @@
                 </div>
                 <div class="mt-4">
                     <h3 class="font-mono text-2xl font-bold text-[#26222f]">{{ number_format($totalOrders) }}</h3>
-                    <div class="mt-1 text-xs">
+                    <div class="mt-1 flex items-center gap-1 text-xs">
                         @if ($orderGrowthPercent !== null)
-                            <span class="{{ $orderGrowthPercent >= 0 ? 'text-[#167A3D]' : 'text-[#9E2B25]' }} font-semibold">
-                                {{ $orderGrowthPercent >= 0 ? '↑' : '↓' }} {{ abs($orderGrowthPercent) }}%
+                            <span class="{{ $orderGrowthPercent >= 0 ? 'text-[#167A3D]' : 'text-[#9E2B25]' }} font-semibold inline-flex items-center gap-0.5">
+                                <i class="bi {{ $orderGrowthPercent >= 0 ? 'bi-arrow-up-right' : 'bi-arrow-down-right' }}"></i>{{ abs($orderGrowthPercent) }}%
                             </span>
                             <span class="text-[#757575]">vs bulan lalu</span>
                         @else
@@ -42,15 +42,15 @@
             <!-- Pendapatan -->
             <div class="flex flex-col rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
                 <div class="flex items-center justify-between">
-                    <p class="text-sm font-medium text-[#757575]">Pendapatan Bln Ini</p>
+                    <p class="text-sm font-medium text-[#757575]">Pendapatan Bulan Ini</p>
                     <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#92400E]"><i class="bi bi-wallet2"></i></div>
                 </div>
                 <div class="mt-4">
                     <h3 class="font-mono text-xl font-bold text-[#26222f] truncate">{{ format_rp($monthRevenue) }}</h3>
-                    <div class="mt-1 text-xs">
+                    <div class="mt-1 flex items-center gap-1 text-xs">
                         @if ($revenueGrowthPercent !== null)
-                            <span class="{{ $revenueGrowthPercent >= 0 ? 'text-[#167A3D]' : 'text-[#9E2B25]' }} font-semibold">
-                                {{ $revenueGrowthPercent >= 0 ? '↑' : '↓' }} {{ abs($revenueGrowthPercent) }}%
+                            <span class="{{ $revenueGrowthPercent >= 0 ? 'text-[#167A3D]' : 'text-[#9E2B25]' }} font-semibold inline-flex items-center gap-0.5">
+                                <i class="bi {{ $revenueGrowthPercent >= 0 ? 'bi-arrow-up-right' : 'bi-arrow-down-right' }}"></i>{{ abs($revenueGrowthPercent) }}%
                             </span>
                             <span class="text-[#757575]">vs bulan lalu</span>
                         @else
@@ -62,7 +62,7 @@
             <!-- User Baru -->
             <div class="flex flex-col rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
                 <div class="flex items-center justify-between">
-                    <p class="text-sm font-medium text-[#757575]">Pengguna Baru Mgg Ini</p>
+                    <p class="text-sm font-medium text-[#757575]">Pengguna Baru Minggu Ini</p>
                     <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1F0F4] text-[#26222f]"><i class="bi bi-people"></i></div>
                 </div>
                 <div class="mt-4">
@@ -99,33 +99,44 @@
                 <div class="rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
                     <h2 class="text-base font-bold text-[#26222f] mb-4">Butuh Perhatian</h2>
                     <div class="space-y-3">
-                        <a href="{{ route('office.payments.index') }}" class="flex items-center justify-between p-3 rounded-xl bg-orange-50 hover:bg-orange-100 transition-colors group">
+                        {{-- Lima baris aksi memakai struktur + gaya badge yang sama;
+                            hue semantik dunia admin: biru = verifikasi/proses, merah = masalah dana,
+                            amber = tenggat, netral = lainnya. --}}
+                        <a href="{{ route('office.payments.index') }}" class="flex items-center justify-between p-3 rounded-xl bg-[#E8F5FA] hover:bg-[#D9EDFA] transition-colors">
                             <div class="flex items-center gap-3">
-                                <i class="bi bi-file-earmark-check text-orange-500 text-lg group-hover:scale-110 transition-transform"></i>
-                                <span class="text-sm font-medium text-orange-900">Verifikasi Bukti Bayar</span>
+                                <i class="bi bi-file-earmark-check text-[#0C6FA6] text-lg"></i>
+                                <span class="text-sm font-medium text-[#0C6FA6]">Verifikasi Bukti Bayar</span>
                             </div>
-                            <span class="bg-white text-orange-600 text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['verifikasi_bukti'] }}</span>
+                            <span class="bg-white text-[#0C6FA6] text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['verifikasi_bukti'] }}</span>
                         </a>
-                        <a href="{{ route('office.refunds.index') }}" class="flex items-center justify-between p-3 rounded-xl bg-red-50 hover:bg-red-100 transition-colors group">
+                        <a href="{{ route('office.refunds.index') }}" class="flex items-center justify-between p-3 rounded-xl bg-[#FFF5F5] hover:bg-[#FDE8E8] transition-colors">
                             <div class="flex items-center gap-3">
-                                <i class="bi bi-arrow-return-left text-red-500 text-lg group-hover:scale-110 transition-transform"></i>
-                                <span class="text-sm font-medium text-red-900">Pengembalian Dana Menunggu</span>
+                                <i class="bi bi-arrow-return-left text-[#9E2B25] text-lg"></i>
+                                <span class="text-sm font-medium text-[#9E2B25]">Pengembalian Dana Menunggu</span>
                             </div>
-                            <span class="bg-white text-red-600 text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['refund_pending'] }}</span>
+                            <span class="bg-white text-[#9E2B25] text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['refund_pending'] }}</span>
                         </a>
-                        <a href="{{ route('office.orders.index', ['status' => 'menunggu_pelunasan_pengambilan']) }}" class="flex items-center justify-between p-3 rounded-xl bg-yellow-50 hover:bg-yellow-100 transition-colors group">
+                        <a href="{{ route('office.orders.index', ['status' => 'menunggu_pelunasan_pengambilan']) }}" class="flex items-center justify-between p-3 rounded-xl bg-[#FEF3C7] hover:bg-[#FBE8B5] transition-colors">
                             <div class="flex items-center gap-3">
-                                <i class="bi bi-hourglass-split text-yellow-600 text-lg group-hover:scale-110 transition-transform"></i>
-                                <span class="text-sm font-medium text-yellow-900">Hampir Hangus</span>
+                                <i class="bi bi-hourglass-split text-[#92400E] text-lg"></i>
+                                <span class="text-sm font-medium text-[#92400E]">Hampir Hangus</span>
                             </div>
-                            <span class="bg-white text-yellow-700 text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['hampir_hangus'] }}</span>
+                            <span class="bg-white text-[#92400E] text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['hampir_hangus'] }}</span>
                         </a>
-                        <a href="{{ route('office.spammers.index') }}" class="flex items-center justify-between p-3 rounded-xl bg-[#F9FAFB] border border-[#ddd] transition-colors hover:border-[#757575]/40">
+                        <a href="{{ route('office.spammers.index') }}" class="flex items-center justify-between p-3 rounded-xl border border-[#ddd] bg-[#F9FAFB] hover:bg-[#F1F0F4] transition-colors">
                             <div class="flex items-center gap-3">
-                                <i class="bi bi-shield-exclamation text-red-500 text-lg"></i>
+                                <i class="bi bi-shield-exclamation text-[#9E2B25] text-lg"></i>
                                 <span class="text-sm font-medium text-[#555]">Spammer Baru</span>
                             </div>
-                            <span class="text-lg font-bold text-red-600">{{ $pesananMenungguAksi['spammer_baru'] }}</span>
+                            <span class="bg-white text-[#9E2B25] text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['spammer_baru'] }}</span>
+                        </a>
+                        {{-- Umpan pemilik 5 Des: pengingat preorder — masa berlaku banner tinggal <= 3 hari. --}}
+                        <a href="{{ route('office.preorder.index') }}" class="flex items-center justify-between p-3 rounded-xl bg-[#FEF3C7] hover:bg-[#FBE8B5] transition-colors">
+                            <div class="flex items-center gap-3">
+                                <i class="bi bi-megaphone text-[#92400E] text-lg"></i>
+                                <span class="text-sm font-medium text-[#92400E]">Preorder Segera Berakhir</span>
+                            </div>
+                            <span class="bg-white text-[#92400E] text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['preorder_segera'] }}</span>
                         </a>
                     </div>
                 </div>
@@ -302,14 +313,35 @@
             if (donutEl) {
                 var counts = @json($orderStatusCounts);
                 var statusLabels = @json(collect($orderStatusCounts->keys())->mapWithKeys(fn ($s) => [$s => order_status_label($s)]));
-                var palette = { selesai: '#167A3D', menunggu_pembayaran: '#92400E', pembayaran_gagal: '#9E2B25', hangus: '#757575', hangus_permanen: '#757575', dana_dikembalikan: '#757575' };
+                // Warna semantik per kelompok status — slice yang berdampingan harus beda hue,
+                // bukan satu warna ink untuk semua (bisa dibaca mata manusia).
+                var palette = {
+                    selesai: '#167A3D',
+                    menunggu_pembayaran: '#92400E',
+                    ditahan: '#B45309',
+                    pembayaran_gagal: '#9E2B25',
+                    dana_dikembalikan: '#9E2B25',
+                    hangus: '#757575',
+                    hangus_permanen: '#757575',
+                    menunggu_denda: '#757575',
+                    pembayaran_diterima: '#0C6FA6',
+                    sedang_diproses: '#26222f',
+                    sampai_wh_china: '#4FC3F7',
+                    dikirim_ke_indonesia: '#3E7FB8',
+                    bea_cukai: '#6E6880',
+                    sampai_wh_indonesia: '#555555',
+                    menunggu_pelunasan_pengambilan: '#8A84A0',
+                    sedang_dikemas: '#9A94A8',
+                    sedang_dikirim: '#2F5E7E'
+                };
+                var fallback = ['#0C6FA6', '#26222f', '#9E2B25', '#167A3D', '#92400E', '#757575', '#4FC3F7', '#6E6880', '#9A94A8'];
+                var fallbackIdx = 0;
                 var labels = [], data = [], colors = [], legendHtml = '';
                 
                 Object.keys(counts).forEach(function (k) {
                     labels.push(statusLabels[k] || k);
                     data.push(Math.round(Number(counts[k]) || 0));
-                    var c = palette[k] || (['ditahan','pembayaran_diterima','sedang_diproses','sampai_wh_china','dikirim_ke_indonesia','bea_cukai','sampai_wh_indonesia','menunggu_pelunasan_pengambilan','sedang_dikemas','sedang_dikirim','menunggu_denda'].indexOf(k) >= 0 ? '#26222f' : '#ddd');
-                    colors.push(c);
+                    colors.push(palette[k] || fallback[(fallbackIdx++) % fallback.length]);
                 });
 
                 new Chart(donutEl, {

@@ -32,13 +32,17 @@
         'login_failed' => ['label' => 'Gagal Masuk', 'icon' => 'exclamation-triangle', 'color' => 'red'],
         'logout' => ['label' => 'Keluar', 'icon' => 'box-arrow-right', 'color' => 'gray'],
         'register' => ['label' => 'Daftar Akun', 'icon' => 'person-plus', 'color' => 'green'],
+        'password_reset_requested' => ['label' => 'Minta Reset Kata Sandi', 'icon' => 'envelope', 'color' => 'blue'],
         'password_reset' => ['label' => 'Reset Kata Sandi', 'icon' => 'key', 'color' => 'amber'],
+        'email_verified' => ['label' => 'Email Terverifikasi', 'icon' => 'check-circle', 'color' => 'green'],
     ];
 
     $reasonLabels = [
         'kredensial salah' => 'Email atau kata sandi salah',
         'rate limit' => 'Terlalu banyak percobaan',
         'akun terkunci' => 'Akun terkunci sementara',
+        'kode OTP salah' => 'Kode OTP salah',
+        'kode OTP dihanguskan' => 'Kode OTP hangus (5× salah)',
         'email belum diverifikasi' => 'Email belum diverifikasi',
         'token expired' => 'Token sudah kedaluwarsa',
         'token invalid' => 'Token tidak valid',

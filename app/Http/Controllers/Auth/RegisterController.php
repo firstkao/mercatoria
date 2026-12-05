@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\ActivityLog;
+use App\Models\AuthLog;
 use App\Models\User;
 use App\Services\Seo\Ga4EventService;
 use App\Services\User\UserNotificationService;
@@ -69,6 +70,8 @@ class RegisterController extends Controller
         Auth::login($user);
 
         ActivityLog::record('register', 'Registrasi akun baru');
+
+        AuthLog::record(AuthLog::ACTION_REGISTER, $user->email, $user->id);
 
         // PRD 38: referral_signup bila daftar lewat kode referral (input/cookie).
         if ($referrer) {

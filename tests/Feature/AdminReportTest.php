@@ -45,10 +45,41 @@ test('laporan menampilkan kartu dasar dengan angka benar', function () {
         ->assertOk()
         ->assertSee('Total DP Diterima')
         ->assertSee('Total Pelunasan')
+        ->assertSee('Bayar Penuh Diterima')
         ->assertSee('Total Penjualan')
+        ->assertSee('Pesanan Dibuat')
+        ->assertSee('Dana Dikembalikan')
         ->assertSee('127.500')
         ->assertSee('100.000')
         ->assertSee('255.000');
+});
+
+test('kartu dana dikembalikan & hangus pakai basis refund/order', function () {
+    $admin = User::factory()->admin()->create();
+
+    [, $order] = placeTestOrder();
+    // Hangus basis order: nilai order yang hangus di periode ini (tanggal hangus).
+    $order->forceFill(['status' => 'hangus', 'hangus_at' => now()])->save();
+
+    // Refund selesai → uang keluar per tanggal refund selesai.
+    \App\Models\Refund::create([
+        'order_id' => $order->id,
+        'type' => \App\Models\Refund::TYPE_PARTIAL,
+        'method' => 'manual',
+        'amount' => 50000,
+        'reason' => 'tes',
+        'status' => \App\Models\Refund::STATUS_COMPLETED,
+        'requested_by' => $admin->id,
+        'handled_by' => $admin->id,
+        'completed_at' => now(),
+    ]);
+
+    $this->actingAs($admin)->get('/office/reports')
+        ->assertOk()
+        ->assertSee('50.000')
+        ->assertSee('1 refund selesai')
+        ->assertSee('255.000') // nilai order hangus (basis order, bukan pembayaran)
+        ->assertSee('1 order hangus');
 });
 
 test('kartu denda diterima tampil di laporan', function () {

@@ -24,7 +24,7 @@ test('UAT voucher: CRUD, validasi, issue ke user lalu revoke', function () {
     $this->get('/office/vouchers')->assertOk();
 
     $customer = User::factory()->create();
-    $this->post("/office/vouchers/{$v->id}/issue", ['user_id' => $customer->id])->assertSessionHasNoErrors();
+    $this->post("/office/vouchers/{$v->id}/issue", ['email' => $customer->email])->assertSessionHasNoErrors();
     $uv = UserVoucher::where('user_id', $customer->id)->firstOrFail();
 
     $this->delete("/office/user-vouchers/{$uv->id}")->assertSessionHasNoErrors();

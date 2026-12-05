@@ -33,7 +33,7 @@ test('admin buat voucher, issue ke user, dipakai di checkout', function () {
 
     // Issue ke user
     $this->flushSession();
-    $this->actingAs($admin)->post("/office/vouchers/{$voucher->id}/issue", ['user_id' => $user->id])->assertRedirect();
+    $this->actingAs($admin)->post("/office/vouchers/{$voucher->id}/issue", ['email' => $user->email])->assertRedirect();
 
     $userVoucher = UserVoucher::where('user_id', $user->id)->where('voucher_id', $voucher->id)->firstOrFail();
     expect($userVoucher->status)->toBe(UserVoucher::STATUS_ACTIVE)

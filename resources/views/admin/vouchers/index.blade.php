@@ -66,11 +66,6 @@
                                class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
                     <div>
-                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Nama Voucher</label>
-                        <input type="text" name="name" value="{{ old('name') }}" placeholder="cth: Diskon Merch 10rb"
-                               class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
-                    </div>
-                    <div>
                         <label class="mb-1.5 block text-xs font-medium text-[#757575]">Tipe Diskon</label>
                         <select name="type" class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                             <option value="nominal" @selected(old('type', 'nominal') === 'nominal')>Nominal (Rp)</option>
@@ -87,9 +82,33 @@
                                class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
                     <div>
-                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Masa Berlaku (Hari)</label>
-                        <input type="number" step="1" min="1" max="3650" name="valid_days" value="{{ old('valid_days') }}" placeholder="Kosong = tanpa batas"
+                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Berlaku Mulai</label>
+                        <input type="date" name="valid_from" value="{{ old('valid_from') }}"
                                class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
+                    </div>
+                    <div>
+                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Berakhir</label>
+                        <input type="date" name="valid_until" value="{{ old('valid_until') }}"
+                               class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <label class="mb-1.5 block text-xs font-medium text-[#757575]">Terbitkan Langsung ke Pelanggan (opsional)</label>
+                    <div class="voc-issue-scope">
+                        <div style="position:relative">
+                            <div class="voc-issue" data-lookup="{{ route('office.vouchers.recipients') }}"
+                                 style="border:1px solid #ddd;border-radius:10px;background:#fff;padding:6px 8px;cursor:text;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px">
+                                <div class="voc-issue-chips" style="display:contents;"></div>
+                                <input type="text" class="voc-issue-input" placeholder="Ketik nama atau email pelanggan…" autocomplete="off"
+                                       style="flex:1;min-width:160px;border:none;outline:none;height:28px;font-size:13px;padding:2px 4px;background:transparent">
+                            </div>
+                            <div class="voc-issue-list" hidden
+                                 style="position:absolute;z-index:50;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #ddd;border-radius:10px;box-shadow:0 8px 24px rgba(38,34,47,.12);max-height:220px;overflow-y:auto">
+                            </div>
+                        </div>
+                        <input type="hidden" name="email" class="voc-issue-hidden">
+                        <p class="mt-1.5 text-xs text-[#757575]">Kosongin kalau voucher-nya mau dipajang di rak klaim (publik) nanti.</p>
                     </div>
                 </div>
 
@@ -104,7 +123,7 @@
                             Bisa diklaim pelanggan
                         </label>
                         <span class="inline-flex items-center gap-1.5 text-xs text-[#757575]">
-                            <i class="bi bi-info-circle"></i> Masa (hari) dihitung sejak diterbitkan ke pelanggan.
+                            <i class="bi bi-info-circle"></i> Voucher bisa dipakai mulai tanggal “Berlaku Mulai” sampai tanggal “Berakhir”.
                         </span>
                     </div>
                     <button type="submit"
@@ -136,7 +155,6 @@
                         <thead class="border-b border-[#F9FAFB] bg-[#F9FAFB]">
                             <tr>
                                 <th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Kode</th>
-                                <th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Nama</th>
                                 <th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Nominal</th>
                                 <th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Min Belanja</th>
                                 <th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555]">Masa</th>
@@ -154,10 +172,15 @@
                                             <span class="mt-1 inline-flex items-center rounded-full border border-[#F0DCC0] bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-[#92400E]">Publik</span>
                                         @endif
                                     </td>
-                                    <td class="px-4 py-3 text-[#555]">{{ $voucher->name ?: '—' }}</td>
                                     <td class="px-4 py-3 font-medium text-[#26222f]">{{ format_rp($voucher->nominal) }}</td>
                                     <td class="px-4 py-3 text-[#555]">{{ $voucher->min_belanja > 0 ? format_rp($voucher->min_belanja) : '—' }}</td>
-                                    <td class="px-4 py-3 text-[#555]">{{ $voucher->valid_days ? $voucher->valid_days.' hari' : '—' }}</td>
+                                    <td class="px-4 py-3 text-[#555]">
+                                        @if ($voucher->valid_until || $voucher->valid_from)
+                                            {{ $voucher->valid_from?->format('d/m/Y') ?? '—' }} – {{ $voucher->valid_until?->format('d/m/Y') ?? '—' }}
+                                        @else
+                                            {{ $voucher->valid_days ? $voucher->valid_days.' hari' : '—' }}
+                                        @endif
+                                    </td>
                                     <td class="px-4 py-3">
                                         @if ($voucher->is_active)
                                             <span class="inline-flex items-center gap-1.5 rounded-full bg-[#E8F5E9] px-2.5 py-1 text-xs font-medium text-[#167A3D]">
@@ -224,11 +247,6 @@
                                class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
                     <div>
-                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Nama</label>
-                        <input type="text" name="name" value="{{ $voucher->name }}"
-                               class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
-                    </div>
-                    <div>
                         <label class="mb-1.5 block text-xs font-medium text-[#757575]">Tipe</label>
                         <select name="type" class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                             <option value="nominal" @selected($voucher->type === 'nominal')>Nominal (Rp)</option>
@@ -245,8 +263,13 @@
                                class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
                     <div>
-                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Masa (hari)</label>
-                        <input type="number" step="1" min="1" max="3650" name="valid_days" value="{{ $voucher->valid_days }}"
+                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Berlaku Mulai</label>
+                        <input type="date" name="valid_from" value="{{ $voucher->valid_from?->format('Y-m-d') }}"
+                               class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
+                    </div>
+                    <div>
+                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Berakhir</label>
+                        <input type="date" name="valid_until" value="{{ $voucher->valid_until?->format('Y-m-d') }}"
                                class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
                 </div>
@@ -268,7 +291,7 @@
         </dialog>
 
         <dialog id="voucher-issue-{{ $voucher->id }}"
-                class="w-full max-w-[400px] rounded-2xl border border-[#ddd] p-0 shadow-2xl">
+                class="voc-issue-scope w-full max-w-[400px] rounded-2xl border border-[#ddd] p-0 shadow-2xl">
             <form method="POST" action="{{ route('office.vouchers.issue', $voucher) }}">
                 @csrf
                 <div class="flex items-center justify-between border-b border-[#F9FAFB] p-4 sm:px-6">
@@ -278,11 +301,31 @@
                 </div>
 
                 <div class="p-4 sm:p-6">
-                    <label class="mb-1.5 block text-xs font-medium text-[#757575]">ID Pengguna <span class="text-[#9E2B25]">*</span></label>
-                    <input type="number" step="1" min="1" name="user_id" required autofocus placeholder="ID user penerima"
-                           class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
+                    {{-- Umpan pemilik 5 Des: picker penerima — dropdown bisa diketik nama/email,
+                         bisa pilih beberapa pelanggan (chips). --}}
+                    <label class="mb-1.5 block text-xs font-medium text-[#757575]">Pelanggan Penerima <span class="text-[#9E2B25]">*</span></label>
+                    <div style="position:relative">
+                    <div class="voc-issue" data-lookup="{{ route('office.vouchers.recipients') }}"
+                         style="border:1px solid #ddd; border-radius:10px; padding:8px; min-height:44px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; background:#fff; cursor:text;">
+                        <div class="voc-issue-chips" style="display:contents;"></div>
+                        <input type="text" class="voc-issue-input" placeholder="Ketik nama atau email pelanggan…" autocomplete="off"
+                               style="flex:1; min-width:160px; border:none; outline:none; font-size:14px; padding:4px 6px;">
+                    </div>
+                    <div class="voc-issue-list" hidden
+                         style="position:absolute; z-index:30; top:100%; left:0; right:0; margin-top:4px; max-height:220px; overflow-y:auto; background:#fff; border:1px solid #ddd; border-radius:10px; box-shadow:0 10px 25px rgba(15,23,42,.12);"></div>
+                    </div>
+                    <input type="hidden" name="email" class="voc-issue-hidden">
                     <p class="mt-2.5 text-xs text-[#757575]">
-                        Voucher aktif selama {{ $voucher->valid_days ? $voucher->valid_days.' hari' : 'tanpa batas' }} setelah diterbitkan.
+                        Bisa pilih beberapa pelanggan.
+                        @if ($voucher->valid_until)
+                            Voucher bisa dipakai sampai {{ $voucher->valid_until->format('d/m/Y') }}.
+                        @elseif ($voucher->valid_from)
+                            Voucher mulai berlaku {{ $voucher->valid_from->format('d/m/Y') }}.
+                        @elseif ($voucher->valid_days)
+                            Voucher aktif selama {{ $voucher->valid_days }} hari setelah diterbitkan.
+                        @else
+                            Voucher aktif tanpa batas waktu.
+                        @endif
                     </p>
                 </div>
 
@@ -293,4 +336,136 @@
         </dialog>
     @endforeach
 </div>
+
+<script>
+(function () {
+    // Picker penerima voucher: dropdown bisa diketik nama/email, pilih beberapa
+    // pelanggan (chips). Event delegation — aman untuk dialog per voucher.
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function dialogOf(el) { return el.closest('.voc-issue-scope'); }
+
+    function addChip(dialog, user) {
+        var chips = dialog.querySelector('.voc-issue-chips');
+        var hidden = dialog.querySelector('.voc-issue-hidden');
+        var email = String(user.email || '').toLowerCase();
+
+        if (!email || chips.querySelector('[data-email="' + CSS.escape(email) + '"]')) return;
+
+        var chip = document.createElement('span');
+        chip.setAttribute('data-email', email);
+        chip.style.cssText = 'display:inline-flex; align-items:center; gap:6px; padding:4px 6px 4px 10px; border-radius:9999px; background:#F1F0F4; font-size:12px; color:#26222f; max-width:100%;';
+
+        var label = document.createElement('span');
+        label.textContent = user.name + ' (' + user.email + ')';
+        label.style.cssText = 'white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+
+        var x = document.createElement('button');
+        x.type = 'button';
+        x.textContent = '×';
+        x.setAttribute('aria-label', 'Hapus');
+        x.style.cssText = 'flex:none; border:none; background:#fff; color:#757575; width:18px; height:18px; border-radius:9999px; cursor:pointer; font-size:12px; line-height:1;';
+        x.addEventListener('click', function () {
+            chip.remove();
+            sync(hidden, chips);
+        });
+
+        chip.appendChild(label);
+        chip.appendChild(x);
+        chips.appendChild(chip);
+        sync(hidden, chips);
+    }
+
+    function sync(hidden, chips) {
+        var emails = Array.prototype.map.call(chips.querySelectorAll('[data-email]'), function (el) {
+            return el.getAttribute('data-email');
+        });
+        hidden.value = emails.join(',');
+        hidden.required = emails.length === 0;
+    }
+
+    document.addEventListener('input', function (e) {
+        var input = e.target.closest('.voc-issue-input');
+        if (!input) return;
+        var wrap = input.closest('.voc-issue');
+        var list = dialogOf(input).querySelector('.voc-issue-list');
+        var q = input.value.trim();
+
+        if (q.length < 2) {
+            list.hidden = true;
+            list.innerHTML = '';
+            return;
+        }
+
+        clearTimeout(input._t);
+        input._t = setTimeout(function () {
+            fetch(wrap.getAttribute('data-lookup') + '?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    list.innerHTML = '';
+                    (d.users || []).forEach(function (u) {
+                        var btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'voc-issue-opt';
+                        btn.style.cssText = 'display:flex; width:100%; gap:8px; align-items:center; padding:8px 10px; border:none; background:none; text-align:left; cursor:pointer; font-size:13px;';
+                        btn.innerHTML =
+                            '<div style="flex:none; width:28px; height:28px; border-radius:9999px; background:#F1F0F4; color:#26222f; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:11px;">' + esc((u.name || '?').charAt(0)) + '</div>'
+                            + '<div style="min-width:0;"><div style="font-weight:600; color:#26222f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + esc(u.name) + '</div>'
+                            + '<div style="font-size:11px; color:#757575;">' + esc(u.email) + '</div></div>';
+                        btn.addEventListener('mouseenter', function () { btn.style.background = '#F9FAFB'; });
+                        btn.addEventListener('mouseleave', function () { btn.style.background = 'none'; });
+                        btn.addEventListener('click', function () {
+                            addChip(dialogOf(input), u);
+                            input.value = '';
+                            list.hidden = true;
+                            list.innerHTML = '';
+                            input.focus();
+                        });
+                        list.appendChild(btn);
+                    });
+
+                    if (!(d.users || []).length) {
+                        list.innerHTML = '<p style="margin:0; padding:10px; font-size:12px; color:#757575;">Tidak ada pelanggan cocok.</p>';
+                    }
+                    list.hidden = false;
+                })
+                .catch(function () { list.hidden = true; });
+        }, 200);
+    });
+
+    // Tutup dropdown saat klik di luar
+    document.addEventListener('click', function (e) {
+        document.querySelectorAll('.voc-issue-list:not([hidden])').forEach(function (list) {
+            if (!list.contains(e.target) && !e.target.closest('.voc-issue')) list.hidden = true;
+        });
+    });
+
+    // Enter = pilih opsi pertama; Backspace di input kosong = hapus chip terakhir
+    document.addEventListener('keydown', function (e) {
+        var input = e.target.closest('.voc-issue-input');
+        if (!input) return;
+        var dialog = input.closest('dialog');
+        if (!dialog) return;
+        var list = dialog.querySelector('.voc-issue-list');
+
+        if (e.key === 'Enter' && list && !list.hidden) {
+            var first = list.querySelector('.voc-issue-opt');
+            if (first) {
+                e.preventDefault();
+                first.click();
+            }
+        } else if (e.key === 'Backspace' && input.value === '') {
+            var chips = dialog.querySelectorAll('[data-email]');
+            if (chips.length) {
+                chips[chips.length - 1].remove();
+                sync(dialog.querySelector('.voc-issue-hidden'), dialog.querySelector('.voc-issue-chips'));
+            }
+        }
+    });
+})();
+</script>
 @endsection

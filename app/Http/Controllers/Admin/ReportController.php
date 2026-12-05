@@ -42,18 +42,49 @@ class ReportController extends Controller
             ->whereBetween('created_at', [$from, $to])
             ->sum('total');
 
-        $outstanding = Order::where('scheme', 'dp')
+        // Breakdown kartu atas (umpan pemilik: perhitungan terasa rancu) —
+        // beri konteks jumlah order per komponen supaya hubungan antar kartu jelas.
+        $dpCount = (clone $verified())->where('type', Payment::TYPE_DP)->distinct('order_id')->count('order_id');
+        $settlementCount = (clone $verified())->where('type', Payment::TYPE_SETTLEMENT)->distinct('order_id')->count('order_id');
+        $fullCount = (clone $verified())->where('type', Payment::TYPE_FULL)->distinct('order_id')->count('order_id');
+        $totalFull = (clone $verified())->where('type', Payment::TYPE_FULL)->sum('amount');
+        $dendaCount = (clone $verified())->where('type', Payment::TYPE_PENALTY)->distinct('order_id')->count('order_id');
+
+        $selesaiQuery = Order::where('status', 'selesai')->whereBetween('created_at', [$from, $to]);
+        $selesaiCount = (clone $selesaiQuery)->count();
+        $selesaiDp = (clone $selesaiQuery)->where('scheme', 'dp')->count();
+
+        $outstandingRows = Order::where('scheme', 'dp')
             ->whereNotIn('status', ['selesai', 'pembayaran_gagal', 'dana_dikembalikan', 'hangus', 'hangus_permanen'])
             ->whereBetween('created_at', [$from, $to])
             ->withSum(['payments as paid_amount' => fn ($q) => $q
                 ->where('status', Payment::STATUS_VERIFIED)
                 ->whereIn('type', [Payment::TYPE_DP, Payment::TYPE_SETTLEMENT, Payment::TYPE_FULL])], 'amount')
-            ->get()
-            ->sum(fn (Order $order) => max(0, (float) $order->total - (float) $order->paid_amount));
+            ->get();
+        $outstanding = $outstandingRows->sum(fn (Order $order) => max(0, (float) $order->total - (float) $order->paid_amount));
+        $outstandingCount = $outstandingRows
+            ->filter(fn (Order $o) => (float) $o->paid_amount < (float) $o->total)
+            ->count();
 
-        $hangus = (clone $verified())
-            ->whereHas('order', fn ($q) => $q->whereIn('status', ['hangus', 'hangus_permanen']))
-            ->sum('amount');
+        // Umpan pemilik 5 Des: kartu diperluas jadi 9 (grid 3×3) — uang masuk,
+        // nilai & piutang, kejadian luar biasa. Hangus diganti basis order
+        // (nilai order yang hangus di periode ini) karena order hangus nyaris
+        // tidak punya pembayaran terverifikasi — definisi lama selalu Rp 0.
+        $hangusQuery = Order::whereIn('status', ['hangus', 'hangus_permanen'])
+            ->whereNotNull('hangus_at')
+            ->whereBetween('hangus_at', [$from, $to]);
+        $hangus = (clone $hangusQuery)->sum('total');
+        $hangusCount = (clone $hangusQuery)->count();
+
+        // Dana dikembalikan = uang keluar (refund selesai), per tanggal selesai refund.
+        $refundQuery = \App\Models\Refund::query()
+            ->where('status', \App\Models\Refund::STATUS_COMPLETED)
+            ->whereBetween('completed_at', [$from, $to]);
+        $totalRefund = (clone $refundQuery)->sum('amount');
+        $refundCount = (clone $refundQuery)->count();
+
+        // Volume: semua order dibuat di periode (semua status).
+        $orderCount = Order::whereBetween('created_at', [$from, $to])->count();
 
         $dendaDiterima = (clone $verified())->where('type', Payment::TYPE_PENALTY)->sum('amount');
 
@@ -64,9 +95,21 @@ class ReportController extends Controller
             'totalDp' => $totalDp,
             'totalSettlement' => $totalSettlement,
             'totalPenjualan' => $totalPenjualan,
+            'dpCount' => $dpCount,
+            'settlementCount' => $settlementCount,
+            'selesaiCount' => $selesaiCount,
+            'selesaiDp' => $selesaiDp,
             'outstanding' => $outstanding,
+            'outstandingCount' => $outstandingCount,
             'hangus' => $hangus,
+            'hangusCount' => $hangusCount,
             'dendaDiterima' => $dendaDiterima,
+            'dendaCount' => $dendaCount,
+            'totalFull' => $totalFull,
+            'fullCount' => $fullCount,
+            'totalRefund' => $totalRefund,
+            'refundCount' => $refundCount,
+            'orderCount' => $orderCount,
             'from' => $from->toDateString(),
             'to' => $to->toDateString(),
             'chartData' => $chartData,

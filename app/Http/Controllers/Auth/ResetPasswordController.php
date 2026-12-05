@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\AuthLog;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
@@ -52,12 +53,29 @@ class ResetPasswordController extends Controller
                 // Counter per-IP dibiarkan — IP yang brute-force tetap terkunci.
                 LoginRequest::clearLockout($user->email);
 
+                // Umpan pemilik 4 Des: perubahan kata sandi tercatat di Log Sistem.
+                AuthLog::record(AuthLog::ACTION_PASSWORD_RESET, $user->email, $user->id);
+
                 event(new PasswordReset($user));
             }
         );
 
-        return $status === Password::PASSWORD_RESET
-            ? redirect('/login')->with('status', __($status))
-            : back()->withErrors(['email' => __($status)]);
+        if ($status === Password::PASSWORD_RESET) {
+            return redirect('/login')->with('status', __($status));
+        }
+
+        // Kegagalan reset (token basi, email tak terdaftar, throttle) ikut tercatat.
+        AuthLog::record(
+            AuthLog::ACTION_PASSWORD_RESET,
+            (string) $request->input('email'),
+            null,
+            match ($status) {
+                Password::INVALID_TOKEN => 'token invalid',
+                Password::INVALID_USER => 'email tidak terdaftar',
+                default => 'terlalu sering meminta reset',
+            },
+        );
+
+        return back()->withErrors(['email' => __($status)]);
     }
 }

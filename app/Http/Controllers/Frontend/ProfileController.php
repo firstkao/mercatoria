@@ -287,7 +287,11 @@ class ProfileController extends Controller
                 'user_id' => $user->id,
                 'voucher_id' => $voucher->id,
                 'status' => UserVoucher::STATUS_ACTIVE,
-                'expires_at' => $voucher->valid_days ? now()->addDays($voucher->valid_days) : null,
+                // Kalender (umpan pemilik 5 Des): berakhir = batas pakai voucher
+                // (endOfDay supaya tanggal terakhir masih bisa dipakai).
+                'expires_at' => $voucher->valid_until
+                    ? $voucher->valid_until->copy()->endOfDay()
+                    : ($voucher->valid_days ? now()->addDays($voucher->valid_days) : null),
             ]);
 
             return true;

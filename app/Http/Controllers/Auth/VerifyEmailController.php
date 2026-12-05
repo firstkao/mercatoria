@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuthLog;
 use App\Models\Crush;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -42,6 +43,9 @@ class VerifyEmailController extends Controller
         if ($user->role === User::ROLE_CRUSH) {
             Crush::firstOrCreate(['user_id' => $user->id]);
         }
+
+        // Umpan pemilik 4 Des: verifikasi email tercatat di Log Sistem.
+        AuthLog::record(AuthLog::ACTION_EMAIL_VERIFIED, $user->email, $user->id);
 
         return $request->user()
             ? redirect()->route('dashboard')

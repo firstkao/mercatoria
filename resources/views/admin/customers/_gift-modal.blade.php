@@ -45,7 +45,7 @@
                             style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; color:#26222f; background:#fff; box-sizing:border-box;">
                         <option value="">— Pilih voucher —</option>
                         @foreach ($vouchers as $voucher)
-                            <option value="{{ $voucher->id }}">{{ $voucher->name }} ({{ $voucher->code }})</option>
+                            <option value="{{ $voucher->id }}">{{ $voucher->code }} — {{ format_rp($voucher->nominal) }}</option>
                         @endforeach
                     </select>
                 </div>

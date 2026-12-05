@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\AdminLog;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\OrderStatus;
+use App\Services\Order\OrderStatusService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+/**
+ * Umpan pemilik 5 Des — menu Progress Item: satu order bisa berisi banyak item
+ * yang dikirim official di waktu berbeda. Menu ini menampilkan item per pesanan
+ * yang masih diproses (global: Pembayaran Diterima s.d. Bea Cukai) lengkap dengan
+ * pembelinya, dan tempat menggeser status PER ITEM. Begitu semua item sampai
+ * gudang Indonesia, global otomatis naik ke sampai_wh_indonesia (lowestOf) dan
+ * order keluar dari menu — WA ke pembeli tinggal di halaman order.
+ */
+class ProgressItemController extends Controller
+{
+    /** Rentang global status yang masih tampil di menu (sebelum semua sampai Indonesia). */
+    public const MENU_STATUSES = [
+        OrderStatus::PembayaranDiterima->value,
+        OrderStatus::SedangDiproses->value,
+        OrderStatus::SampaiWhChina->value,
+        OrderStatus::DikirimKeIndonesia->value,
+        OrderStatus::BeaCukai->value,
+    ];
+
+    public function __construct(private OrderStatusService $statuses) {}
+
+    public function index(Request $request): View
+    {
+        // Tab status global + pencarian (no_order / nama produk / SKU / varian / store)
+        // — antrian bisa 50+ order, tanpa filter ini tak bisa di-scan (umpan pemilik 5 Des).
+        $status = in_array($request->input('status'), self::MENU_STATUSES, true)
+            ? (string) $request->input('status')
+            : null;
+
+        $q = trim((string) $request->input('q'));
+
+        $orders = Order::query()
+            ->whereIn('status', self::MENU_STATUSES)
+            ->when($status !== null, fn ($query) => $query->where('status', $status))
+            ->when($q !== '', fn ($query) => $query->where(function ($outer) use ($q) {
+                $like = '%'.$q.'%';
+
+                $outer->where('no_order', 'like', $like)
+                    ->orWhereHas('items.snapshot', fn ($snapshot) => $snapshot
+                        ->where('product_name', 'like', $like)
+                        ->orWhere('variant_name', 'like', $like)
+                        ->orWhere('product_sku', 'like', $like)
+                        ->orWhere('variant_sku', 'like', $like)
+                        ->orWhere('store_name', 'like', $like));
+            }))
+            ->with(['items.snapshot'])
+            ->oldest('created_at')
+            ->paginate(20)
+            ->withQueryString();
+
+        // Jumlah order per global status untuk tab — query terpisah, tidak terpengaruh filter aktif.
+        $counts = Order::query()
+            ->whereIn('status', self::MENU_STATUSES)
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $statusTabs = [
+            ['key' => null, 'label' => 'Semua', 'count' => (int) $counts->sum()],
+            ...array_map(
+                fn (string $value) => [
+                    'key' => $value,
+                    'label' => OrderStatus::from($value)->label(),
+                    'count' => (int) ($counts[$value] ?? 0),
+                ],
+                self::MENU_STATUSES,
+            ),
+        ];
+
+        $itemStatuses = array_map(
+            fn (string $value) => OrderStatus::from($value),
+            OrderStatus::LIFECYCLE,
+        );
+
+        return view('admin.progress-item.index', [
+            'orders' => $orders,
+            'statusTabs' => $statusTabs,
+            'itemStatuses' => $itemStatuses,
+        ]);
+    }
+
+    public function updateItem(Request $request, OrderItem $item): RedirectResponse
+    {
+        $validated = $request->validate([
+            // Hanya status progres — terminal (gagal/refund/hangus) lewat jalurnya sendiri.
+            'status' => ['required', 'string', Rule::in(OrderStatus::LIFECYCLE)],
+        ]);
+
+        $old = $item->status;
+        $item->forceFill(['status' => $validated['status']])->save();
+
+        // Global = status item terendah; maju lewat satu pintu changeStatus.
+        $global = $this->statuses->syncGlobalFromItems($item->order);
+
+        AdminLog::record(
+            $request->user(),
+            'update',
+            'OrderItem',
+            $item->id,
+            ['status' => $old],
+            ['status' => $validated['status']],
+            'Progress item — order '.$item->order->no_order
+                .($global !== null ? '; order maju ke '.$global->value : ''),
+        );
+
+        return back()->with('success', 'Status item diperbarui.'.(
+            $global !== null
+                ? ' Status order '.$item->order->no_order.' mengikuti: '.ucwords(str_replace('_', ' ', $global->value)).'.'
+                : ''
+        ));
+    }
+}

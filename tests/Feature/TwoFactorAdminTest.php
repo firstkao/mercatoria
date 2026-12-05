@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\TwoFactorController;
+use App\Models\AuthLog;
 use App\Models\User;
 use App\Notifications\AdminOtpNotification;
 use Illuminate\Routing\Middleware\ThrottleRequests;
@@ -56,6 +57,41 @@ test('otp salah ditolak', function () {
         ->assertSessionHasErrors('code');
 
     $this->assertGuest();
+});
+
+test('tebakan otp salah tercatat di auth log', function () {
+    Notification::fake();
+    $admin = User::factory()->admin()->create(['email' => 'admin@mercatoria.id', 'password' => 'password123']);
+
+    $this->post('/login', ['email' => 'admin@mercatoria.id', 'password' => 'password123']);
+
+    $this->post('/2fa/verify', ['code' => '000000'])->assertSessionHasErrors('code');
+
+    $log = AuthLog::where('action', 'login_failed')->where('user_id', $admin->id)->first();
+
+    expect($log)->not->toBeNull()
+        ->and($log->email_attempt)->toBe('admin@mercatoria.id')
+        ->and($log->reason)->toBe('kode OTP salah')
+        ->and($log->ip_address)->not->toBeNull();
+});
+
+test('otp salah 5x dihanguskan dan tercatat di auth log', function () {
+    Notification::fake();
+    $admin = User::factory()->admin()->create(['email' => 'admin@mercatoria.id', 'password' => 'password123']);
+
+    $this->post('/login', ['email' => 'admin@mercatoria.id', 'password' => 'password123']);
+
+    for ($i = 0; $i < 5; $i++) {
+        $this->post('/2fa/verify', ['code' => '000000']);
+    }
+
+    // OTP dihanguskan: kode benar pun tidak lagi berlaku.
+    $code = cache()->get('admin_otp:'.$admin->id);
+
+    expect($code)->toBeNull()
+        ->and(AuthLog::where('action', 'login_failed')->where('user_id', $admin->id)->count())->toBe(5)
+        ->and(AuthLog::where('action', 'login_failed')->where('user_id', $admin->id)->latest('id')->first()->reason)
+        ->toBe('kode OTP dihanguskan');
 });
 
 test('otp expired setelah 5 menit tidak berlaku', function () {
