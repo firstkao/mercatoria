@@ -84,11 +84,13 @@ test('form editor galeri: blok banner berulang, tanpa editor teks', function () 
 
     $html = $this->actingAs($admin)->get("/office/preorder/{$page->id}/edit")->assertOk()->getContent();
 
-    expect(str_contains($html, 'id="pe-blocks"'))->toBeTrue()
-        ->and(str_contains($html, 'id="pe-add-block"'))->toBeTrue()
-        ->and(str_contains($html, 'Tambah Banner'))->toBeTrue()
-        // Root editor dirender lewat Vite; cukup pastikan host blok ada.
+    expect(str_contains($html, 'id="pe-banner"'))->toBeTrue()
+        ->and(str_contains($html, 'id="pe-rows"'))->toBeTrue()
+        ->and(str_contains($html, 'id="pe-add-row"'))->toBeTrue()
+        // Root editor + periode dirender lewat Vite/JS.
         ->and(str_contains($html, 'id="preorder-editor"'))->toBeTrue()
+        ->and(str_contains($html, 'id="pe-start"'))->toBeTrue()
+        ->and(str_contains($html, 'id="pe-end"'))->toBeTrue()
         // Judul kecil & meta SEO dihapus (umpan pemilik 4 Des).
         ->and(str_contains($html, 'id="pe-title"'))->toBeFalse()
         ->and(str_contains($html, 'name="meta_description"'))->toBeFalse()
@@ -191,5 +193,5 @@ test('path gambar di luar preorder/ ditolak', function () {
         ]),
     ])->assertSessionHasErrors('content');
 
-    expect(str_contains((string) PreorderPage::firstOrFail()->content, 'payment-proofs'))->toBeFalse();
+    expect(str_contains((string) (PreorderPage::query()->latest('id')->first()?->content ?? ''), 'payment-proofs'))->toBeFalse();
 });

@@ -334,6 +334,7 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
     Route::post('/preorder', [AdminPreorderPageController::class, 'store'])->name('preorder.store');
     Route::get('/preorder/{preorderPage}/edit', [AdminPreorderPageController::class, 'edit'])->name('preorder.edit');
     Route::put('/preorder/{preorderPage}', [AdminPreorderPageController::class, 'update'])->name('preorder.update');
+    Route::delete('/preorder/{preorderPage}', [AdminPreorderPageController::class, 'destroy'])->name('preorder.destroy');
 
     // ── Hero Slides ──
     Route::get('/hero-slides', [AdminHeroSlideController::class, 'index'])->name('hero-slides.index');

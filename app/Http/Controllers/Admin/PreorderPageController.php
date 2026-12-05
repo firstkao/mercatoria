@@ -7,47 +7,44 @@ use App\Http\Requests\Admin\PreorderPageFormRequest;
 use App\Models\AdminLog;
 use App\Models\PreorderPage;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class PreorderPageController extends Controller
 {
-    /** Pre-order memakai satu halaman tetap (single-page builder). */
-    public const SINGLE_SLUG = 'preorder-baru';
+    /** Slug halaman publik tempat semua banner preorder aktif tampil. */
+    public const PUBLIC_SLUG = 'preorder-baru';
 
     public const SINGLE_TITLE = 'Pre-order Baru';
 
     /**
-     * Umpan pemilik 5 Des: /office/preorder = DAFTAR blok banner (paket lengkap
-     * banner + periode + bonusan + tahap minimum), diurut dari tanggal berakhir
-     * terdekat. Status tiap blok dihitung dari tanggalnya.
+     * Umpan pemilik 5 Des: tiap banner = ENTRI SENDIRI (disimpan, disunting,
+     * dihapus sendiri-sendiri), tetapi di publik semua banner aktif tetap satu
+     * halaman /preorder-baru. Daftar diurut dari tanggal berakhir terdekat;
+     * status tiap blok dihitung dari tanggalnya.
      */
     public function index(): View
     {
-        $page = PreorderPage::query()->first();
+        // Dataset kecil (banner per campaign): urutkan di PHP agar aman di
+        // SQLite (dev/test) maupun MySQL (produksi).
+        $pages = PreorderPage::query()
+            ->get()
+            ->sort(function (PreorderPage $a, PreorderPage $b) {
+                $endA = (string) ($a->block()['end'] ?? '9999-12-31');
+                $endB = (string) ($b->block()['end'] ?? '9999-12-31');
 
-        $blocks = [];
-        if ($page !== null) {
-            $today = now('Asia/Jakarta')->toDateString();
-            $blocks = $page->blocks();
+                return $endA <=> $endB ?: $b->id <=> $a->id;
+            })
+            ->values();
 
-            usort($blocks, function ($a, $b) use ($today) {
-                $endA = $a['end'] ?? $today;
-                $endB = $b['end'] ?? $today;
-
-                return strcmp((string) $endA, (string) $endB);
-            });
-        }
-
-        return view('admin.preorder.index', [
-            'page' => $page,
-            'blocks' => $blocks,
-        ]);
+        return view('admin.preorder.index', ['pages' => $pages]);
     }
 
     public function create(): View
     {
-        // Halaman tunggal belum ada — editor kosong, tersimpan lewat store().
+        // Entri banner baru belum tersimpan — editor mulai kosong.
         return view('admin.preorder.form', ['preorderPage' => null]);
     }
 
@@ -58,35 +55,61 @@ class PreorderPageController extends Controller
 
     public function store(PreorderPageFormRequest $request): RedirectResponse
     {
-        $page = PreorderPage::firstOrCreate(
-            ['slug' => self::SINGLE_SLUG],
-            ['title' => self::SINGLE_TITLE, 'content' => null, 'status' => 'draft']
-        );
         $data = $this->payload($request);
 
-        $page->fill($data)->save();
+        // Tiap simpan dari form "Buat" = entri banner baru dengan slug unik;
+        // halaman aktif yang tampil di /preorder-baru dikumpulkan dari entri ini.
+        $page = new PreorderPage($data);
+        $page->forceFill(['slug' => 'preorder-'.strtolower(Str::random(8))])->save();
 
-        AdminLog::record($request->user(), 'update', 'PreorderPage', $page->id, null, $data, 'Simpan halaman preorder');
+        AdminLog::record($request->user(), 'create', 'PreorderPage', $page->id, null, $data, 'Buat banner preorder');
 
-        return redirect()->route('office.preorder.index')->with('status', 'Halaman preorder disimpan.');
+        return redirect()->route('office.preorder.index')->with('status', 'Banner preorder tersimpan.');
     }
 
     public function update(PreorderPageFormRequest $request, PreorderPage $preorderPage): RedirectResponse
     {
         $data = $this->payload($request);
+        unset($data['slug']); // slug unik per entri tidak diubah saat sunting
 
         [$old, $new] = AdminLog::diff($preorderPage, ['content', 'status'], $data);
         $preorderPage->fill($data)->save();
-        AdminLog::record($request->user(), 'update', 'PreorderPage', $preorderPage->id, $old, $new, 'Ubah halaman preorder');
+        AdminLog::record($request->user(), 'update', 'PreorderPage', $preorderPage->id, $old, $new, 'Ubah banner preorder');
 
-        return redirect()->route('office.preorder.index')->with('status', 'Halaman preorder diperbarui.');
+        return redirect()->route('office.preorder.index')->with('status', 'Banner preorder diperbarui.');
+    }
+
+    /** Hapus satu banner beserta fotonya — kecuali masih dipakai banner lain. */
+    public function destroy(PreorderPage $preorderPage): RedirectResponse
+    {
+        $referencedElsewhere = PreorderPage::query()
+            ->where('id', '!=', $preorderPage->id)
+            ->get()
+            ->flatMap(fn (PreorderPage $p) => $p->referencedFiles())
+            ->all();
+
+        $freed = array_diff($preorderPage->referencedFiles(), $referencedElsewhere);
+
+        $disk = Storage::disk('local');
+        $deleted = 0;
+        foreach ($freed as $file) {
+            $disk->delete($file);
+            $deleted++;
+        }
+
+        AdminLog::record(request()->user(), 'delete', 'PreorderPage', $preorderPage->id, $preorderPage->toArray(), null, 'Hapus banner preorder');
+        $preorderPage->delete();
+
+        return redirect()->route('office.preorder.index')->with('status', "Banner preorder dihapus ({$deleted} foto dibersihkan).");
     }
 
     /**
-     * Title & slug tidak dari form (halaman tunggal), selalu dipaksa di sini.
+     * Slug & title tidak dari form: slug unik per entri (preorder-{id}) dan
+     * publik /preorder-baru mengumpulkan entri terbit yang dalam masa preorder.
      * Konten blok (JSON v4 dari editor) dikanonikalisasi ulang di server:
      * hanya path preorder/* yang lolos, struktur dibangun ulang agar HTML/JSON
-     * di kolom content selalu bersih walau request dipalsukan.
+     * di kolom content selalu bersih walau request dipalsukan. Satu entri =
+     * tepat satu blok.
      *
      * @return array<string, mixed>
      */
@@ -94,13 +117,14 @@ class PreorderPageController extends Controller
     {
         $data = $request->validated();
         $data['title'] = self::SINGLE_TITLE;
-        $data['slug'] = self::SINGLE_SLUG;
 
         if (array_key_exists('content', $data) && filled($data['content'])) {
             $decoded = json_decode((string) $data['content'], true);
 
             if (is_array($decoded)) {
-                $data['content'] = (string) json_encode($this->canonicalBlocks($decoded), JSON_UNESCAPED_SLASHES);
+                $blocks = $this->canonicalBlocks($decoded)['blocks'];
+                // Satu entri = satu banner; sisa blok (bila ada) dibuang.
+                $data['content'] = (string) json_encode(['v' => 4, 'blocks' => [array_shift($blocks)]], JSON_UNESCAPED_SLASHES);
             } else {
                 // Konten lama era GrapesJS (HTML) — tetap disaring profil preorder.
                 $data['content'] = clean_html((string) $data['content'], 'preorder');
@@ -117,7 +141,7 @@ class PreorderPageController extends Controller
      * berisi traversal ditolak.
      *
      * @param  array<string, mixed>  $decoded
-     * @return array<string, mixed>
+     * @return array{v: int, blocks: list<array<string, mixed>>}
      */
     private function canonicalBlocks(array $decoded): array
     {

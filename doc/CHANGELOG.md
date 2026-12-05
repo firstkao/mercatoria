@@ -1299,3 +1299,15 @@ Full suite **1136 lulus, 0 gagal, 1 skipped**. Regresi: `AdminUiFixTest` (7, bar
   KECUALI masih dipakai blok lain; file preorder/ yang tak dirujuk konten mana pun
   ikut disapu (anti orphan). Semua blok habis = konten dikosongkan (404).
 - Editor resources/js/cms-editor.js ditulis ulang untuk daftar blok + build aset.
+
+## 2026-12-05 — Pre-order: tiap banner entri sendiri (simpan/sunting/hapus sendiri), publik tetap 1 halaman
+- Konfirmasi pemilik: tiap banner kini = SATU baris database PreorderPage (slug unik
+  preorder-XXXX). Simpan dari form "Tambah" = entri baru; sunting = satu banner;
+  tombol Hapus per baris (foto ikut dibersihkan kecuali masih dipakai banner lain).
+- Publik /preorder-baru tetap SATU halaman: controller mengumpulkan semua entri
+  terbit yang dalam masa preorder, diurut dari end terdekat. Tidak ada banner
+  aktif = halaman Menyusul (bukan error).
+- Cron preorder:expire: entri lewat end dihapus utuh + fotonya; file preorder/
+  tak dirujuk entri mana pun ikut disapu.
+- Navbar "Pre-order Baru" kini ke /preorder-baru (semula beranda#merch-baru).
+- Editor cms-editor.js kembali satu blok per halaman + build aset.

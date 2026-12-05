@@ -9,55 +9,61 @@ use Illuminate\Support\Facades\Storage;
 class ExpirePreorderPage extends Command
 {
     /**
-     * Umpan pemilik 5 Des: pre-order satu halaman berisi BANYAK blok banner;
-     * tiap blok punya periode sendiri. Blok yang lewat end dihapus dari konten,
-     * foto-fotonya ikut terhapus KECUALI masih dipakai blok lain. Sisa file di
-     * direktori preorder/ yang tak dirujuk konten mana pun juga disapu —
+     * Umpan pemilik 5 Des: tiap banner = entri sendiri dengan periode sendiri.
+     * Entri yang lewat tanggal selesai dihapus dari sistem BESERTA fotonya —
+     * kecuali fotonya masih dipakai entri lain. File di direktori preorder/
+     * yang tak dirujuk entri mana pun (lupa di-upload ke konten) ikut disapu:
      * tidak ada orphan.
      */
     protected $signature = 'preorder:expire';
 
-    protected $description = 'Hapus blok banner preorder yang lewat tanggal selesai beserta fotonya (anti orphan)';
+    protected $description = 'Hapus entri banner preorder yang lewat tanggal selesai beserta fotonya (anti orphan)';
 
     public function handle(): int
     {
-        $page = PreorderPage::query()->first();
-
-        if (! $page || $page->content === null) {
-            return self::SUCCESS;
-        }
-
-        $before = $page->referencedFiles();
-        $kept = array_values(array_filter(
-            $page->blocks(),
-            fn ($b) => $page->statusOf($b) !== 'ended'
-        ));
-
-        if (count($kept) === count($page->blocks())) {
-            return self::SUCCESS; // belum ada blok yang lewat end
-        }
-
-        $removed = count($page->blocks()) - count($kept);
-
-        if ($kept === []) {
-            // Tidak ada blok tersisa: konten dikosongkan; halaman 404 di publik.
-            $page->forceFill(['content' => null, 'status' => 'draft'])->save();
-        } else {
-            $page->forceFill(['content' => (string) json_encode(['v' => 4, 'blocks' => $kept], JSON_UNESCAPED_SLASHES)])->save();
-        }
-
-        // Sapu file: tak dirujuk konten tersisa (atau konten kosong) = hapus.
-        $referenced = $page->fresh()->referencedFiles();
         $disk = Storage::disk('local');
-        $deleted = 0;
+        $removedRows = 0;
+        $removedFiles = 0;
+
+        foreach (PreorderPage::query()->orderBy('id')->get() as $page) {
+            $block = $page->block();
+
+            if ($block === null) {
+                continue; // konten HTML legacy / kosong — bukan ranah cron ini
+            }
+
+            if ($page->statusOf($block) !== 'ended') {
+                continue;
+            }
+
+            // Foto entri ini hanya dihapus bila tak dipakai entri lain.
+            $referencedElsewhere = PreorderPage::query()
+                ->where('id', '!=', $page->id)
+                ->get()
+                ->flatMap(fn (PreorderPage $p) => $p->referencedFiles())
+                ->all();
+
+            foreach (array_diff($page->referencedFiles(), $referencedElsewhere) as $file) {
+                $disk->delete($file);
+                $removedFiles++;
+            }
+
+            $page->delete();
+            $removedRows++;
+        }
+
+        // Sapu orphan: file preorder/ yang tak dirujuk konten mana pun.
+        $referenced = PreorderPage::query()->get()->flatMap(fn (PreorderPage $p) => $p->referencedFiles())->all();
         foreach ($disk->files('preorder') as $file) {
             if (! in_array($file, $referenced, true)) {
                 $disk->delete($file);
-                $deleted++;
+                $removedFiles++;
             }
         }
 
-        $this->info("Preorder {$page->slug}: {$removed} blok lewat end dihapus, {$deleted} file dibersihkan.");
+        if ($removedRows > 0 || $removedFiles > 0) {
+            $this->info("Preorder: {$removedRows} entri lewat end dihapus, {$removedFiles} file dibersihkan.");
+        }
 
         return self::SUCCESS;
     }

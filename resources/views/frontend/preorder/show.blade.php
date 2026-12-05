@@ -1,10 +1,8 @@
 @extends('layouts.app')
 
 @php
-    // Blok v4 (banner = paket lengkap); konten v3/v2 lama dipetakan di model.
-    $blocks = $page->activeBlocks();
-    // Konten era GrapesJS (HTML tersaring saat disimpan) — bukan JSON blok.
-    $isLegacyHtml = $blocks === [] && is_string($page->content) && str_starts_with(trim($page->content), '<');
+    // $blocks dikumpulkan controller (semua banner aktif, satu halaman).
+    $isLegacyHtml = $blocks === [] && is_string($legacyHtml ?? null) && $legacyHtml !== '';
 
     // Tanggal Indonesia: "10 – 24 Desember 2026" (sebulan) / "28 Des 2026 – 5 Jan 2027" (beda).
     $bonusRange = function (array $block): ?string {
@@ -26,17 +24,17 @@
 
 @section('content')
     <article class="mx-auto max-w-[1300px]">
-        <h1 class="sr-only">{{ $page->title }}</h1>
+        <h1 class="sr-only">{{ $title }}</h1>
 
         @if ($isLegacyHtml)
-            <div class="preorder-content">{!! $page->content !!}</div>
+            <div class="preorder-content">{!! $legacyHtml !!}</div>
         @endif
 
         @foreach ($blocks as $block)
             <section class="preorder-block">
                 @if (($block['banner'] ?? null))
                     <div class="preorder-banner">
-                        <img src="{{ asset('storage/'.$block['banner']) }}" alt="{{ $page->title }}" loading="eager">
+                        <img src="{{ asset('storage/'.$block['banner']) }}" alt="{{ $title }}" loading="eager">
                     </div>
                 @endif
 

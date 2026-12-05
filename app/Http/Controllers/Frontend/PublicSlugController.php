@@ -35,17 +35,69 @@ class PublicSlugController extends Controller
             ]);
         }
 
+        // Halaman preorder publik: SEMUA entri banner (masing-masing entri
+        // tersimpan sendiri di admin) yang terbit dan dalam masa preorder
+        // ditampilkan jadi satu halaman, diurut dari tanggal berakhir terdekat.
+        if ($slug === 'preorder-baru') {
+            $rows = PreorderPage::query()->orderBy('id')->get();
+            $blocks = [];
+            $legacyRow = null;
+
+            foreach ($rows as $row) {
+                if ($row->status !== 'publish') {
+                    continue;
+                }
+
+                $block = $row->block();
+                if ($block !== null) {
+                    if ($row->statusOf($block) === 'active') {
+                        $blocks[] = $block;
+                    }
+                } elseif (is_string($row->content) && str_starts_with(trim($row->content), '<')) {
+                    // Konten era GrapesJS (HTML): tidak bisa digabung — tampil
+                    // sendiri selama belum ada blok banner modern.
+                    $legacyRow = $row;
+                }
+            }
+
+            if ($legacyRow !== null && $blocks === []) {
+                return view('frontend.preorder.show', [
+                    'title' => $legacyRow->title,
+                    'blocks' => [],
+                    'legacyHtml' => $legacyRow->content,
+                    'seo' => $this->seo->meta($legacyRow->title, $legacyRow->meta_description),
+                ]);
+            }
+
+            if ($blocks === []) {
+                return view('coming-soon');
+            }
+
+            usort($blocks, fn ($a, $b) => ((string) ($a['end'] ?? '9999-12-31')) <=> ((string) ($b['end'] ?? '9999-12-31')));
+
+            return view('frontend.preorder.show', [
+                'title' => $rows->first()->title,
+                'blocks' => $blocks,
+                'legacyHtml' => null,
+                'seo' => $this->seo->meta('Pre-order Baru', $rows->first()->meta_description),
+            ]);
+        }
+
         $preorderPage = PreorderPage::where('slug', $slug)->first();
 
         if ($preorderPage) {
-            // Draft, atau tidak ada blok dalam masa preorder (semua lewat end)
-            // = hilang dari publik. Cron preorder:expire membersihkan file.
+            // Draft, atau blok lewat end = hilang dari publik.
+            // Cron preorder:expire menghapus entri lewat end beserta fotonya.
             if (! $preorderPage->isLive()) {
                 abort(404);
             }
 
             return view('frontend.preorder.show', [
-                'page' => $preorderPage,
+                'title' => $preorderPage->title,
+                'blocks' => $preorderPage->activeBlocks(),
+                'legacyHtml' => is_string($preorderPage->content) && str_starts_with(trim($preorderPage->content), '<')
+                    ? $preorderPage->content
+                    : null,
                 'seo' => $this->seo->meta($preorderPage->title, $preorderPage->meta_description),
             ]);
         }

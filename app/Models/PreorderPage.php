@@ -15,6 +15,15 @@ class PreorderPage extends Model
     ];
 
     /**
+     * Blok utama entri ini. Tiap entri = satu paket banner; konten v3/v2 lama
+     * otomatis dipetakan. Null bila konten bukan JSON galeri.
+     */
+    public function block(): ?array
+    {
+        return $this->blocks()[0] ?? null;
+    }
+
+    /**
      * Blok preorder (v4): tiap banner = satu paket lengkap — banner, periode
      * mulai–selesai, ketentuan bonus, dan tahap minimum pembelian.
      * Konten lama dipetakan: v3 (satu blok) dan v2 (baris foto tanpa bonus).
