@@ -2,6 +2,43 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-05 — Menu admin baru "Progress Item": geser status per item (umpan pemilik)
+
+Satu order bisa berisi banyak item yang dikirim official di waktu berbeda, tapi pemilik sering lupa item itu punya siapa. Menu baru `/office/progress-item` (sidebar → Transaksi, ikut list-check) adalah **antrian padat satu baris per item** (bukan kartu per order — 50 order tetap bisa di-scan): tab status global dengan count (Pembayaran Diterima s.d. Bea Cukai + Semua), pencarian (no_order/produk/SKU/varian/toko), dan tiap baris: 📷 foto • nama • varian • 🏪 store • SKU • qty • **dropdown status per item** (auto-submit). Identitas pembeli sengaja tidak ditampilkan — cukup di halaman order detail (keputusan pemilik).
+
+- **Global = item terendah (PRD 18)**: order tetap tampil sampai SEMUA item `sampai_wh_indonesia`, lalu global otomatis naik dan order takeout (WA ke pembeli tetap di halaman order — bukan per item).
+- **Item boleh mundur, global hanya maju** (keputusan pemilik): recompute global di `OrderStatusService::syncGlobalFromItems()` — item tanpa status dianggap mengikuti status order; loncatan >1 tahap berjalan bertahap lewat rantai transisi sah `changeStatus()` (satu pintu: timeline + bell buyer + side-effect); mundur diabaikan.
+- Dropdown hanya status progres (LIFECYCLE) — status terminal (gagal/refund/hangus) lewat jalurnya sendiri. AdminLog tercatat per perubahan item; flash info menyebutkan bila global ikut naik.
+- File: `Admin/ProgressItemController.php` (baru), `OrderStatusService@syncGlobalFromItems` + `nextStepToward`, route `office.progress-item.*`, view `admin/progress-item/index.blade.php`, entri nav. Test: `ProgressItemTest` 10 test (lihat item, 403 customer, item maju/global ikut, global tak mundur, loncatan bertahap, takeout + bell buyer, item null ikut order, rentang menu, tab filter, pencarian).
+- Perbaikan antar-peer: `NavListCacheAndMerchSeedingTest` disesuaikan ke ambang kategori 5 (peer `d8155bb` menaikkan ambang tapi hanya update `MerchCategoryTest`).
+
+Suite penuh 1295/1296 (1 skip MySQL).
+
+## 2026-12-04 — Chip tag Limited & Presale berwarna di /office/products (umpan pemilik, impeccable)
+
+Kolom Tag di tabel produk sebelumnya semua abu (`#F1F0F4`) — Limited & Presale tak bisa dibedakan sekilas. Kini keduanya memakai hue yang sama dengan flag di kartu produk frontend (`product-card.blade.php`): **Limited** merah (#FFF5F5 / #9E2B25), **Presale** biru (#E1F5FE / #0277BD); tag lain tetap netral. Gaya chip konsisten dengan chip Split Box yang sudah ada; markup dipindah ke kelas `.ptag` (style block di atas tabel) supaya tak mengulang inline style per baris. Kontras ≥4.5:1; tidak ada test yang mem-pin markup lama.
+
+## 2026-12-04 — Semua alur autentikasi tercatat di /office/auth-logs (umpan pemilik)
+
+Gap liputan Log Sistem ditutup. Sebelumnya hanya login sukses/gagal/terkunci/spammer + logout yang tercatat; kini:
+
+- **Tebakan OTP salah** (`TwoFactorController@verify`): tiap POST kode salah → `AuthLog::record(login_failed, ..., 'kode OTP salah')`; tebakan ke-5 (OTP dihanguskan) → alasan 'kode OTP dihanguskan'. Tanpa ini brute force OTP admin tak terlihat di log — counter lama hanya di cache. Label baru di blade: "Kode OTP salah", "Kode OTP hangus (5× salah)".
+- **Registrasi** (`RegisterController@store`): `AuthLog::register` (label lama "Daftar Akun" akhirnya terpakai).
+- **Minta reset password** (`ForgotPasswordController@store`): aksi baru `password_reset_requested` — dicatat apa pun status emailnya (tanpa user_id), anti-enumerasi tetap utuh karena respons identik.
+- **Reset password** (`ResetPasswordController@store`): sukses → `password_reset` dengan user_id; gagal (token basi/email tak terdaftar/throttle) → `password_reset` dengan alasan 'token invalid' / 'email tidak terdaftar' / 'terlalu sering meminta reset'.
+- **Verifikasi email** (`VerifyEmailController@verify`): aksi baru `email_verified`.
+- Label baru di `auth.blade.php`: "Minta Reset Kata Sandi" (biru), "Email Terverifikasi" (hijau). Konstanta baru di `AuthLog`: ACTION_REGISTER, ACTION_PASSWORD_RESET_REQUESTED, ACTION_PASSWORD_RESET, ACTION_EMAIL_VERIFIED.
+
+Test: `AuthLogAuthFlowTest` (6 test: register/minta reset/reset sukses/token invalid/verifikasi email, termasuk email tak terdaftar tetap tercatat tanpa notifikasi) + 2 test di `TwoFactorAdminTest` (tebakan salah tercatat; 5× salah = OTP hangus + entri ke-5 'dihanguskan'). TwoFactorAdminTest 18/18; PasswordResetTest+LoginTest+AuthLogAuthFlowTest 29/29.
+
+## 2026-12-04 — Download invoice tercatat di Log Aktivitas & Log Admin (umpan pemilik)
+
+Label "Unduh Invoice" di `/office/activity-logs` sudah lama ada di view, tapi controller tak pernah mencatat aksinya — halaman selalu kosong untuk aksi ini.
+
+- **User** (`Frontend/OrderController@invoice`): track GA4 manual diganti `ActivityLog::record('download_invoice', 'Unduh invoice {no}', ['no_order' => ...])` — GA4 tetap terkirim via mirror otomatis ActivityLog.
+- **Admin** (`Admin/OrderController@invoice`): paritas packing list — `AdminLog::record(..., 'download_invoice', 'Order', id, 'Download Invoice')` + GA4 `admin_download_invoice`.
+- Test regresi: `InvoiceActivityLogTest` (2 test — catatan: route admin adalah `office.orders.invoice`, bukan `orders.invoice` yang redirect).
+
 ## 2026-12-03 — Jalur backend "Catatan perubahan" dihapus (lanjutan umpan pemilik)
 
 Lanjutan commit 473e6c6: setelah input UI dihapus, jalur backend-nya ikut dibongkar — rule `note` dilepas dari `OrderStatusFormRequest` dan `OrderStatusController` berhenti meneruskan catatan ke `changeStatus()`. Admin kini ganti status cukup pilih status + Perbarui Order. **Kolom `order_status_logs.note` dipertahankan** karena dipakai sistem untuk penjelasan otomatis timeline pesanan customer ("Bukti bayar diverifikasi", "Lewat 1x24 jam tanpa bukti bayar valid", "Denda tidak dibayar sampai batas", dsb.) — pemilik diinfokan; bila mau dihapus penuh, teks-teks itu ikut hilang. Test UAT yang kirim `note` saat patch status disesuaikan. Target admin order/timeline/UAT 73/73.
@@ -2116,3 +2153,102 @@ Full suite **1136 lulus, 0 gagal, 1 skipped**. Regresi: `AdminUiFixTest` (7, bar
   (tanggal hangus_at) — definisi lama (pembayaran terverifikasi pada order
   hangus) nyaris selalu Rp 0 karena order hangus tidak dibayar.
 - Tiap kartu punya baris rincian (jumlah order) + catatan dasar periode.
+
+## 2026-12-05 — Dashboard: baris "Preorder Segera Berakhir" di Butuh Perhatian (umpan pemilik)
+- Baris ke-5 di panel Butuh Perhatian: banner preorder publish yang masa
+  berlakunya tinggal <= 3 hari (per blok; draft tidak dihitung). Link ke
+  /office/preorder (daftar sudah diurut end terdekat).
+- Alasan: satu-satunya item butuh perhatian yang hanya bisa diatasi pemilik
+  (perpanjang end date); kalau lewat, cron menghapus entri + menyapu foto.
+
+## 2026-12-05 — Form produk: pesan atribut/varian tampil inline (ala WooCommerce) (umpan pemilik)
+- Kotak pesan global (#pf-msg) tidak lagi dipakai untuk aksi atribut/varian.
+  Dua kotak inline baru: #attr-msg di bawah tombol Simpan Atribut, #var-msg di
+  bawah tabel varian. Simpan Atribut, Buat Variasi Otomatis, Simpan Varians,
+  bulk, hapus varian, dan navigasi halaman varian semuanya menampilkan pesan
+  di seksinya — tanpa scroll memaksa & tanpa menyentuh pesan produk utama.
+- Pesan yang dibawa lewat sessionStorage setelah reload (mode create) tetap di
+  kotak global karena posisi tab belum tentu terbuka. Local var `attrMsg`
+  di-rename jadi attrMsgText (sebelumnya men-shadow elemen #attr-msg).
+
+## 2026-12-05 — Kategori merch: ambang kategori baru 3 → 2 produk (umpan pemilik)
+- Nama game TETAP dilarang jadi kategori (beda konteks — konfirmasi pemilik);
+  stoplist game + buang tag [...] tetap berlaku.
+- MIN_PRODUCTS_PER_CATEGORY 3 → 2: dua produk yang berbagi kata kunci langsung
+  mendapat kategori baru saat generate (merch:auto-categories / aksi admin),
+  bukan dibuang ke Other.
+- Kategori baru kini diambil dari NAMA produk saja — slug tidak ikut dipilah
+  (slug lama yang beda dari nama bisa menciptakan kategori sampah saat produk
+  membesar; slug tetap dipakai untuk matching kategori lama di fase 1).
+
+## 2026-12-05 — Kategori merch: ambang kategori baru 2 → 5 produk (umpan pemilik)
+- Umpan pemilik: total produk ±3000 dan terus naik — kata yang cuma dipakai
+  segelintir produk tidak layak jadi kategori. MIN_PRODUCTS_PER_CATEGORY = 5.
+- Sisa aturan tetap: nama game dilarang jadi kategori, tag [...] dibuang,
+  stopword aktif, kategori baru hanya dari nama produk (bukan slug).
+
+## 2026-12-05 — Voucher: issue ke pelanggan tertentu via EMAIL (umpan pemilik)
+- Modal "Terbitkan" di menu voucher tak lagi minta ID user angka — sekarang
+  input EMAIL pelanggan, bisa lebih dari satu (dipisah koma/spasi/Enter).
+- Email tak terdaftar dilewati & dilaporkan di flash ("Email tidak ditemukan:
+  x@y"); tidak ada voucher terbuang setengah. AdminLog per penerima mencatat email.
+- Checkbox "Bisa diklaim pelanggan" (is_public) tetap terpisah: centang = muncul
+  di rak klaim Wallet user; tanpa centang = hanya bisa didapat lewat issue personal.
+- Test: VoucherIssueEmailTest baru (3 kasus); 4 test lama yang masih POST
+  user_id diselaraskan ke email.
+
+## 2026-12-05 — Voucher: picker penerima dropdown (chips) di modal Terbitkan (umpan pemilik)
+- Input email teks di modal "Terbitkan" diganti picker ala modern: kotak chips
+  dengan dropdown typeahead — ketik nama/email, klik hasil (atau Enter = pilih
+  opsi pertama), bisa menambah beberapa pelanggan sekaligus, hapus per chip (×)
+  atau Backspace saat input kosong.
+- Endpoint baru GET /office/vouchers/recipients?q= (VoucherController::recipients)
+  — cari user by nama/email, max 8 hasil.
+- Hidden input email tetap koma-separated → controller issue() tidak berubah.
+- Terverifikasi manual di browser (login admin 8011): chips terisi, submit
+  menghasilkan "Voucher diterbitkan ke 2 pelanggan", kartu Sudah Diterbitkan = 2.
+
+## 2026-12-05 — Voucher: penerima langsung di form buat, Nama dihapus, masa berlaku kalender (umpan pemilik)
+- UX fix: picker penerima (chips + typeahead) sekarang juga ada di form "Buat
+  Voucher Baru" sebagai field opsional — sekali isi, template jadi + langsung
+  terbit ke pelanggan yang dipilih (flash gabungan). Tidak perlu lagi buka
+  modal Terbitkan per baris.
+- Kolom "Nama Voucher" dihapus dari form buat, dialog sunting, tabel, dan
+  opsi pilih voucher di modal gift. Kode voucher + nominal dianggap cukup
+  (kolom DB name tetap ada, tak dipakai).
+- Masa berlaku diganti kalender: field "Berlaku Mulai" & "Berakhir" (date)
+  menggantikan "Masa Berlaku (Hari)". Migrasi vouchers.valid_from + valid_until
+  (nullable date). Issue & klaim: expires_at = valid_until endOfDay (tanggal
+  terakhir masih bisa dipakai); voucher lama tanpa kalender tetap pakai
+  valid_days. isUsable menolak voucher sebelum tanggal mulai.
+- Validasi: valid_until harus >= valid_from.
+- Test: VoucherAdminTest dipindah ke kalender + test tolak tanggal terbalik;
+  VoucherIssueEmailTest +2 (buat+terbit langsung w/ valid_until endOfDay,
+  isUsable sebelum valid_from). Full suite 1296 test hijau (1 skip wajar).
+
+## 2026-12-05 — Polish /office/vouchers biar rata sama admin lain (impeccable polish)
+- Copy ketinggalan zaman diganti (sisa model "hari"): sub judul halaman, sub kartu
+  Buat Voucher Baru, dan catatan bawah tabel — semua sekarang nyebut periode
+  tanggal, bukan "dihitung sejak diterbitkan".
+- Badge Aktif/Nonaktif diganti gaya badge admin (pill ber-titik, tanpa ikon) —
+  sama seperti halaman Pengguna; tag "Publik" buang border (tint saja).
+- Dialog Sunting/Terbitkan sekarang center di layar sempit + max-width
+  calc(100vw-2rem) — sebelumnya nempel ke kiri.
+- Picker penerima dirapihkan: style inline dipindah ke <style> (radius 8 sesuai
+  input admin, focus-within border ink, hover & chip via CSS), dan navigasi
+  keyboard dropdown: ↓/↑ pilih opsi, Enter pilih yang terpilih (sebelumnya
+  selalu opsi pertama; Enter di form buat voucher pun sempat mati karena JS
+  nyari closest('dialog')).
+- Dialog Sunting voucher lama (valid_days) kasih catatan hitungan hari legacy.
+
+## 2026-12-05 — Voucher: distribusi = satu pilihan (radio), checkbox "Bisa diklaim" di form buat dihapus (umpan pemilik)
+- Umpan pemilik: hint "kosongin kalau mau dipajang di rak klaim" + checkbox
+  "Bisa diklaim pelanggan" = dua kontrol untuk satu keputusan, mubazir.
+- Form Buat Voucher Baru sekarang pakai radio "Distribusi":
+  pelanggan (picker muncul, wajib isi minimal 1) / pasang di rak klaim publik /
+  template aja. is_public ikut pilihan; checkbox is_public hilang dari form buat
+  (dialog Sunting tetap punya, konteksnya edit template).
+- Pilih pelanggan tanpa penerima ditolak: "Pilih minimal satu pelanggan
+  penerimanya." JS toggle picker/catatan per pilihan.
+- Test: VoucherIssueEmailTest +2 (publik & template saja; pelanggan tanpa
+  penerima), VoucherClaimTest pakai distribusi=publik. Full suite 1298 hijau.

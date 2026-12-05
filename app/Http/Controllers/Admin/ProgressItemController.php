@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdminLog;
+use App\Models\OrderStatusLog;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatus;
 use App\Services\Order\OrderStatusService;
+use App\Services\User\UserNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -118,7 +120,22 @@ class ProgressItemController extends Controller
                 .($global !== null ? '; order maju ke '.$global->value : ''),
         );
 
-        return back()->with('success', 'Status item diperbarui.'.(
+        // Timeline + bell pembeli: pergerakan item X tercatat sebagai cabang di
+        // Riwayat Status (admin & user) dan masuk bell buyer — umpan pemilik 5 Des.
+        $snap = $item->snapshot;
+        $statusLabel = OrderStatus::from($validated['status'])->label();
+        $log = $this->statuses->recordEvent($item->order, OrderStatusLog::CODE_ITEM_STATUS, $request->user(),
+            $snap->product_name ?? 'Item pesanan');
+        // Status baru item disimpan di kolom status event → timeline merender badge-nya.
+        $log->forceFill(['status' => $validated['status']])->save();
+        app(UserNotificationService::class)->notify(
+            $item->order->user,
+            'order_status',
+            'Item pesanan '.$item->order->no_order.' bergerak: '.($snap->product_name ?? 'item').' kini '.$statusLabel,
+            '/profile/orders/'.$item->order->no_order,
+        );
+
+        return back()->with('status', 'Status item diperbarui.'.(
             $global !== null
                 ? ' Status order '.$item->order->no_order.' mengikuti: '.ucwords(str_replace('_', ' ', $global->value)).'.'
                 : ''

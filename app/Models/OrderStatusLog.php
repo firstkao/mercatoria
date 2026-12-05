@@ -32,6 +32,7 @@ class OrderStatusLog extends Model
     public const CODE_ORDER_DATE_CHANGED = 'order_date_changed';
 
     public const CODE_SHIPPING_PULLED = 'shipping_pulled';
+    public const CODE_ITEM_STATUS = 'item_status';
 
     protected $fillable = [
         'order_id',

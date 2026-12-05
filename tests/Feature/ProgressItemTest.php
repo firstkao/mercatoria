@@ -124,7 +124,8 @@ test('order keluar dari menu saat semua item sampai indonesia, buyer dapat bell'
         ->latest('id')
         ->first();
     expect($bell)->not->toBeNull()
-        ->and($bell->title)->toContain('Sampai Wh Indonesia');
+        // Judul memakai label resmi OrderStatus (WH uppercase) + konteks item yang bergerak.
+        ->and($bell->title)->toContain('Sampai WH Indonesia');
 });
 
 test('item tanpa status dianggap mengikuti status order', function () {

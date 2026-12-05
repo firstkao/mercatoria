@@ -12,13 +12,12 @@ test('user klaim voucher publik lalu pakai di checkout', function () {
 
     $this->actingAs($admin)->post('/office/vouchers', [
         'code' => 'HEMAT10K',
-        'name' => 'Hemat 10rb',
         'type' => 'nominal',
         'nominal' => 10000,
         'min_belanja' => 50000,
         'valid_days' => 7,
         'is_active' => 1,
-        'is_public' => 1,
+        'distribusi' => 'publik',
     ])->assertRedirect();
 
     $voucher = Voucher::where('code', 'HEMAT10K')->firstOrFail();

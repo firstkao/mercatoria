@@ -3,7 +3,7 @@
      terbaca, note sebagai chip; bukan meta uppercase mono yang sulit dibaca).
      Kelas od-* global di app.css (ikut ter-load di layout admin). --}}
 <li>
-    <span class="od-dot{{ $isLast ? ' is-on' : '' }}"></span>
+    <span class="od-dot{{ $isLast ? ' is-on' : '' }}{{ $isItemMovement ? ' is-branch' : '' }}"></span>
     <p class="od-tl-status">
         @if ($isEvent)
             {{ $label }}
@@ -19,7 +19,13 @@
     <p class="od-tl-meta">
         {{ $log->created_at->format('d/m/Y H:i') }} · oleh {{ $actorLabel }}
     </p>
-    @if ($showNote)
+    @if ($isItemMovement)
+        {{-- Cabang item: badge status baru + nama produknya (bukan kalimat datar). --}}
+        <p class="od-tl-note od-tl-itemnote">
+            <x-order-status-badge :status="$log->status" />
+            <span class="od-tl-item">{{ $log->note }}</span>
+        </p>
+    @elseif ($showNote)
         <p class="od-tl-note">{{ $log->note }}</p>
     @endif
 </li>

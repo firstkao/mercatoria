@@ -100,14 +100,15 @@
                     <h2 class="text-base font-bold text-[#26222f] mb-4">Butuh Perhatian</h2>
                     <div class="space-y-3">
                         {{-- Lima baris aksi memakai struktur + gaya badge yang sama;
-                            hue semantik dunia admin: biru = verifikasi/proses, merah = masalah dana,
-                            amber = tenggat, netral = lainnya. --}}
-                        <a href="{{ route('office.payments.index') }}" class="flex items-center justify-between p-3 rounded-xl bg-[#E8F5FA] hover:bg-[#D9EDFA] transition-colors">
+                            tiap baris identitas visual sendiri agar mata langsung manjing ke target:
+                            amber = menunggu uang, merah = masalah dana, ink solid = paling darurat,
+                            netral = info keamanan, biru = info promo/tenggat banner. --}}
+                        <a href="{{ route('office.payments.index') }}" class="flex items-center justify-between p-3 rounded-xl bg-[#FEF3C7] hover:bg-[#FBE8B5] transition-colors">
                             <div class="flex items-center gap-3">
-                                <i class="bi bi-file-earmark-check text-[#0C6FA6] text-lg"></i>
-                                <span class="text-sm font-medium text-[#0C6FA6]">Verifikasi Bukti Bayar</span>
+                                <i class="bi bi-file-earmark-check text-[#92400E] text-lg"></i>
+                                <span class="text-sm font-medium text-[#92400E]">Verifikasi Bukti Bayar</span>
                             </div>
-                            <span class="bg-white text-[#0C6FA6] text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['verifikasi_bukti'] }}</span>
+                            <span class="bg-white text-[#92400E] text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['verifikasi_bukti'] }}</span>
                         </a>
                         <a href="{{ route('office.refunds.index') }}" class="flex items-center justify-between p-3 rounded-xl bg-[#FFF5F5] hover:bg-[#FDE8E8] transition-colors">
                             <div class="flex items-center gap-3">
@@ -116,12 +117,12 @@
                             </div>
                             <span class="bg-white text-[#9E2B25] text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['refund_pending'] }}</span>
                         </a>
-                        <a href="{{ route('office.orders.index', ['status' => 'menunggu_pelunasan_pengambilan']) }}" class="flex items-center justify-between p-3 rounded-xl bg-[#FEF3C7] hover:bg-[#FBE8B5] transition-colors">
+                        <a href="{{ route('office.orders.index', ['status' => 'menunggu_pelunasan_pengambilan']) }}" class="flex items-center justify-between p-3 rounded-xl bg-[#26222f] hover:bg-[#3A3548] transition-colors">
                             <div class="flex items-center gap-3">
-                                <i class="bi bi-hourglass-split text-[#92400E] text-lg"></i>
-                                <span class="text-sm font-medium text-[#92400E]">Hampir Hangus</span>
+                                <i class="bi bi-hourglass-split text-[#FEF3C7] text-lg"></i>
+                                <span class="text-sm font-medium text-white">Hampir Hangus</span>
                             </div>
-                            <span class="bg-white text-[#92400E] text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['hampir_hangus'] }}</span>
+                            <span class="bg-white text-[#26222f] text-xs font-bold px-2 py-1 rounded-md">{{ $pesananMenungguAksi['hampir_hangus'] }}</span>
                         </a>
                         <a href="{{ route('office.spammers.index') }}" class="flex items-center justify-between p-3 rounded-xl border border-[#ddd] bg-[#F9FAFB] hover:bg-[#F1F0F4] transition-colors">
                             <div class="flex items-center gap-3">
@@ -131,12 +132,12 @@
                             <span class="bg-white text-[#9E2B25] text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['spammer_baru'] }}</span>
                         </a>
                         {{-- Umpan pemilik 5 Des: pengingat preorder — masa berlaku banner tinggal <= 3 hari. --}}
-                        <a href="{{ route('office.preorder.index') }}" class="flex items-center justify-between p-3 rounded-xl bg-[#FEF3C7] hover:bg-[#FBE8B5] transition-colors">
+                        <a href="{{ route('office.preorder.index') }}" class="flex items-center justify-between p-3 rounded-xl bg-[#E8F5FA] hover:bg-[#D9EDFA] transition-colors">
                             <div class="flex items-center gap-3">
-                                <i class="bi bi-megaphone text-[#92400E] text-lg"></i>
-                                <span class="text-sm font-medium text-[#92400E]">Preorder Segera Berakhir</span>
+                                <i class="bi bi-megaphone text-[#0C6FA6] text-lg"></i>
+                                <span class="text-sm font-medium text-[#0C6FA6]">Preorder Segera Berakhir</span>
                             </div>
-                            <span class="bg-white text-[#92400E] text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['preorder_segera'] }}</span>
+                            <span class="bg-white text-[#0C6FA6] text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['preorder_segera'] }}</span>
                         </a>
                     </div>
                 </div>

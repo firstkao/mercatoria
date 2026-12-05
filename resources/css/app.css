@@ -716,6 +716,11 @@ input[type='number'] {
         .od-tl li:last-child::before { content: none; }
         .od-dot { position: absolute; left: 1px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid #C6C9CE; box-sizing: border-box; }
         .od-dot.is-on { background: #26222f; border-color: #26222f; box-shadow: 0 0 0 4px rgba(38,34,47,.08); }
+        /* Cabang pergerakan item (Progress Item): dot biru — beda dari perubahan status order. */
+        .od-dot.is-branch { border-color: #0C6FA6; background: #fff; box-shadow: 0 0 0 4px rgba(12, 111, 166, .1); }
+        .od-dot.is-branch.is-on { background: #0C6FA6; }
+        .od-tl-itemnote { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .od-tl-item { font-weight: 600; color: #26222f; }
         .od-tl-status { margin: 0; font-size: 15px; line-height: 22px; color: #555; }
         .od-tl li:last-child .od-tl-status { font-weight: 600; color: #26222f; }
         .od-now { display: inline-block; margin-left: 8px; padding: 2px 7px; background: #EAF6EE; font: 700 10px/14px 'IBM Plex Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: #167A3D; vertical-align: 2px; }

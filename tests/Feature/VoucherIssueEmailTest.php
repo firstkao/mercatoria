@@ -104,6 +104,7 @@ test('buat voucher + pilih penerima langsung di form buat (umpan pemilik 5 Des)'
         'code' => 'LANGSUNG-1',
         'nominal' => 10000,
         'valid_until' => '2027-03-31',
+        'distribusi' => 'pelanggan',
         'email' => 'budi-langsung@contoh.id',
     ])->assertRedirect()->assertSessionHas('status', function ($msg) {
         return str_contains($msg, 'Voucher template dibuat.')
@@ -113,9 +114,41 @@ test('buat voucher + pilih penerima langsung di form buat (umpan pemilik 5 Des)'
     $voucher = Voucher::where('code', 'LANGSUNG-1')->firstOrFail();
 
     expect($voucher->userVouchers()->count())->toBe(1)
+        ->and($voucher->is_public)->toBeFalse()
         ->and($voucher->userVouchers()->first()->user_id)->toBe($budi->id)
         // Kalender: berakhir = batas pakai (endOfDay tanggal berakhir).
         ->and($voucher->userVouchers()->first()->expires_at->format('Y-m-d H:i'))->toBe('2027-03-31 23:59');
+});
+
+test('distribusi publik = rak klaim, tanpa issue; distribusi kosong = template saja', function () {
+    $admin = User::factory()->admin()->create();
+
+    actingAs($admin)->post('/office/vouchers', [
+        'code' => 'PUBLIK-1',
+        'nominal' => 5000,
+        'distribusi' => 'publik',
+    ])->assertRedirect();
+
+    actingAs($admin)->post('/office/vouchers', [
+        'code' => 'NANTI-1',
+        'nominal' => 5000,
+    ])->assertRedirect();
+
+    expect(Voucher::where('code', 'PUBLIK-1')->first()->is_public)->toBeTrue()
+        ->and(Voucher::where('code', 'PUBLIK-1')->first()->userVouchers()->count())->toBe(0)
+        ->and(Voucher::where('code', 'NANTI-1')->first()->is_public)->toBeFalse();
+});
+
+test('distribusi pelanggan tanpa penerima ditolak dengan pesan jelas', function () {
+    $admin = User::factory()->admin()->create();
+
+    actingAs($admin)->post('/office/vouchers', [
+        'code' => 'KOSONG-1',
+        'nominal' => 5000,
+        'distribusi' => 'pelanggan',
+    ])->assertSessionHasErrors('email');
+
+    expect(Voucher::where('code', 'KOSONG-1')->exists())->toBeFalse();
 });
 
 test('voucher belum boleh dipakai sebelum tanggal mulai (kalender)', function () {

@@ -371,6 +371,7 @@ class OrderStatusService
     {
         return match ($code) {
             OrderStatusLog::CODE_ORDER_CREATED => 'Order Dibuat',
+            OrderStatusLog::CODE_ITEM_STATUS => 'Item Ada Pergerakan',
             OrderStatusLog::CODE_PAYMENT_PROOF_UPLOADED => 'Mengunggah Bukti Bayar',
             OrderStatusLog::CODE_DISCOUNT_FORFEITED => 'Koin/Voucher Hangus',
             OrderStatusLog::CODE_PAYMENT_OPTIONS_CHANGED => 'Ubah Opsi Pembayaran',

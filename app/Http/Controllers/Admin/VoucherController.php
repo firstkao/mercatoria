@@ -18,6 +18,12 @@ class VoucherController extends Controller
     {
         return view('admin.vouchers.index', [
             'vouchers' => Voucher::withCount('userVouchers')->orderByDesc('id')->get(),
+            // Kartu hasil, bukan cuma penerbitan: terpakai di checkout, klaim aktif
+            // yang mau kedaluwarsa, dan klaim yang sudah hangus.
+            'voucherTerpakai' => UserVoucher::where('status', UserVoucher::STATUS_USED_AT_CHECKOUT)->count(),
+            'voucherSegeraBerakhir' => UserVoucher::where('status', UserVoucher::STATUS_ACTIVE)
+                ->whereBetween('expires_at', [now(), now()->addDays(7)])->count(),
+            'voucherKedaluwarsa' => UserVoucher::where('status', UserVoucher::STATUS_EXPIRED)->count(),
         ]);
     }
 
@@ -25,11 +31,20 @@ class VoucherController extends Controller
     {
         $data = $this->validateVoucher($request);
         $data['is_active'] = $request->boolean('is_active');
-        $data['is_public'] = $request->boolean('is_public');
 
-        // Umpan pemilik 5 Des (UX): pilih penerima langsung di form buat voucher —
-        // sekali isi, template jadi + langsung terbit ke pelanggan yang dipilih.
-        $request->validate(['email' => ['nullable', 'string', 'max:2000']]);
+        // Umpan pemilik 5 Des (UX): distribusi = satu pilihan, bukan checkbox
+        // terpisah + hint "kosongin kalau...". pelanggan = issue langsung via
+        // picker; publik = rak klaim; nanti = template saja.
+        $distribusi = $request->validate(['distribusi' => ['nullable', 'in:pelanggan,publik,nanti']])['distribusi'] ?? 'nanti';
+        $data['is_public'] = $distribusi === 'publik';
+
+        if ($distribusi === 'pelanggan') {
+            $request->validate(['email' => ['required', 'string', 'max:2000']], [
+                'email.required' => 'Pilih minimal satu pelanggan penerimanya.',
+            ]);
+        } else {
+            $request->validate(['email' => ['nullable', 'string', 'max:2000']]);
+        }
 
         $voucher = Voucher::create($data);
         AdminLog::record($request->user(), 'create', 'Voucher', $voucher->id, null, $data, 'Buat voucher template');
