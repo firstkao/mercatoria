@@ -1281,3 +1281,21 @@ Full suite **1127 lulus, 0 gagal, 1 skipped**.
 Catatan teknis penting: di pipeline Blade milik Livewire ini, **inline `@php(...)` dan blok `@php...@endphp` TIDAK BOLEH dicampur dalam satu file** — regex pasangan `@php...@endphp` akan menelan konten di antaranya dan merusak kompilasi (sudah terbukti di admin layout & invoice). Gunakan satu bentuk per file.
 
 Full suite **1136 lulus, 0 gagal, 1 skipped**. Regresi: `AdminUiFixTest` (7, baru), `ProductWeightAndSortGuardTest` (+2).
+
+## 2026-12-05 — Pre-order v4: banyak blok banner dalam 1 halaman (umpan pemilik)
+- Konsep baru (konfirmasi pemilik): TETAP satu halaman /preorder-baru, tapi isinya
+  sekarang BANYAK blok banner. Tiap submit = satu paket lengkap: banner + periode
+  mulai–selesai + ketentuan bonus (nominal ¥ & maks item) + tahap minimum pembelian
+  (foto bonus + catatan per foto). Banner antar-blok bebas beda atau sama.
+- JSON konten naik ke v4 {v:4, blocks:[{banner,start,end,bonus,tiers}]}. Konten v3/v2
+  lama otomatis dipetakan jadi satu blok (display maupun saat disimpan ulang).
+- Menu admin /office/preorder = DAFTAR blok: thumbnail banner, periode, bonusan,
+  dan STATUS yang dihitung dari tanggal berakhirnya — Dijadwalkan (belum mulai),
+  Aktif, Selesai (lewat end). Diurut dari end terdekat. Editor dibuka lewat tombol.
+- Kartu Publikasi di editor kini menampilkan status saat ini (Terbit/Draf).
+- Halaman publik hanya menampilkan blok dalam masa preorder (blok tanpa tanggal =
+  selalu aktif); semua blok selesai + halaman terbit = 404.
+- Cron preorder:expire kini per-blok: blok lewat end dihapus, fotonya ikut terhapus
+  KECUALI masih dipakai blok lain; file preorder/ yang tak dirujuk konten mana pun
+  ikut disapu (anti orphan). Semua blok habis = konten dikosongkan (404).
+- Editor resources/js/cms-editor.js ditulis ulang untuk daftar blok + build aset.

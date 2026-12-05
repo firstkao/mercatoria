@@ -73,7 +73,7 @@ test('upload gambar preorder menolak file bukan gambar', function () {
     ])->assertUnprocessable();
 });
 
-test('form editor galeri: banner, baris foto, tanpa editor teks', function () {
+test('form editor galeri: blok banner berulang, tanpa editor teks', function () {
     $admin = User::factory()->admin()->create();
     $page = PreorderPage::create([
         'title' => 'Pre-order Baru',
@@ -84,16 +84,11 @@ test('form editor galeri: banner, baris foto, tanpa editor teks', function () {
 
     $html = $this->actingAs($admin)->get("/office/preorder/{$page->id}/edit")->assertOk()->getContent();
 
-    expect(str_contains($html, 'id="pe-banner"'))->toBeTrue()
-        ->and(str_contains($html, 'id="pe-rows"'))->toBeTrue()
-        ->and(str_contains($html, 'id="pe-add-row"'))->toBeTrue()
-        ->and(str_contains($html, 'Banner Besar'))->toBeTrue()
-        ->and(str_contains($html, 'Minimum Pembelian'))->toBeTrue()
-        // Ketentuan bonus: 4 kolom (nominal ¥, maks item, mulai, selesai).
-        ->and(str_contains($html, 'id="pe-bonus-nominal"'))->toBeTrue()
-        ->and(str_contains($html, 'id="pe-bonus-items"'))->toBeTrue()
-        ->and(str_contains($html, 'id="pe-bonus-start"'))->toBeTrue()
-        ->and(str_contains($html, 'id="pe-bonus-end"'))->toBeTrue()
+    expect(str_contains($html, 'id="pe-blocks"'))->toBeTrue()
+        ->and(str_contains($html, 'id="pe-add-block"'))->toBeTrue()
+        ->and(str_contains($html, 'Tambah Banner'))->toBeTrue()
+        // Root editor dirender lewat Vite; cukup pastikan host blok ada.
+        ->and(str_contains($html, 'id="preorder-editor"'))->toBeTrue()
         // Judul kecil & meta SEO dihapus (umpan pemilik 4 Des).
         ->and(str_contains($html, 'id="pe-title"'))->toBeFalse()
         ->and(str_contains($html, 'name="meta_description"'))->toBeFalse()
@@ -111,19 +106,25 @@ test('simpan galeri preorder: JSON dikanonikalisasi, path di luar preorder/ dito
     $payload = [
         'status' => 'publish',
         'content' => json_encode([
-            'v' => 3,
-            'bonus' => ['nominal' => 1340, 'items' => 5, 'start' => '2026-12-10', 'end' => '2026-12-24'],
-            'banner' => 'preorder/po-banner.webp',
-            'tiers' => [
-                ['min' => 1000, 'cols' => 3, 'items' => [
-                    ['img' => 'preorder/po-1.webp', 'note' => 'random <b>item</b>'],
-                    ['img' => 'preorder/po-2.webp', 'note' => null],
-                    ['img' => 'preorder/po-3.webp', 'note' => ''],
-                ]],
-                ['min' => 0, 'cols' => 2, 'items' => [
-                    ['img' => 'preorder/po-5.webp', 'note' => null],
-                    ['img' => null, 'note' => 'tanpa foto'],
-                ]],
+            'v' => 4,
+            'blocks' => [
+                [
+                    'banner' => 'preorder/po-banner.webp',
+                    'start' => '2026-12-10',
+                    'end' => '2026-12-24',
+                    'bonus' => ['nominal' => 1340, 'items' => 5],
+                    'tiers' => [
+                        ['min' => 1000, 'cols' => 3, 'items' => [
+                            ['img' => 'preorder/po-1.webp', 'note' => 'random <b>item</b>'],
+                            ['img' => 'preorder/po-2.webp', 'note' => null],
+                            ['img' => 'preorder/po-3.webp', 'note' => ''],
+                        ]],
+                        ['min' => 0, 'cols' => 2, 'items' => [
+                            ['img' => 'preorder/po-5.webp', 'note' => null],
+                            ['img' => null, 'note' => 'tanpa foto'],
+                        ]],
+                    ],
+                ],
             ],
         ]),
     ];
@@ -133,20 +134,48 @@ test('simpan galeri preorder: JSON dikanonikalisasi, path di luar preorder/ dito
     $page = PreorderPage::firstOrFail();
     $decoded = json_decode((string) $page->content, true);
 
-    expect(($decoded['v'] ?? 0))->toBe(3)
-        ->and($decoded['bonus']['nominal'])->toBe(1340)
-        ->and($decoded['bonus']['items'])->toBe(5)
-        ->and($decoded['bonus']['start'])->toBe('2026-12-10')
-        ->and($decoded['bonus']['end'])->toBe('2026-12-24')
-        ->and($decoded['banner'])->toBe('preorder/po-banner.webp')
-        ->and(count($decoded['tiers']))->toBe(2)
-        ->and(count($decoded['tiers'][0]['items']))->toBe(3)
+    expect(($decoded['v'] ?? 0))->toBe(4)
+        ->and(count($decoded['blocks']))->toBe(1);
+
+    $block = $decoded['blocks'][0];
+
+    expect($block['banner'])->toBe('preorder/po-banner.webp')
+        ->and($block['start'])->toBe('2026-12-10')
+        ->and($block['end'])->toBe('2026-12-24')
+        ->and($block['bonus']['nominal'])->toBe(1340)
+        ->and($block['bonus']['items'])->toBe(5)
+        ->and(count($block['tiers']))->toBe(2)
+        ->and(count($block['tiers'][0]['items']))->toBe(3)
         // Catatan dibersihkan dari HTML.
-        ->and($decoded['tiers'][0]['items'][0]['note'])->toBe('random item')
-        ->and($decoded['tiers'][0]['items'][1]['note'])->toBeNull()
-        ->and($decoded['tiers'][0]['items'][2]['note'])->toBeNull()
+        ->and($block['tiers'][0]['items'][0]['note'])->toBe('random item')
+        ->and($block['tiers'][0]['items'][1]['note'])->toBeNull()
+        ->and($block['tiers'][0]['items'][2]['note'])->toBeNull()
         // Slot tanpa foto tetap null rapi.
-        ->and($decoded['tiers'][1]['items'][1]['img'])->toBeNull();
+        ->and($block['tiers'][1]['items'][1]['img'])->toBeNull();
+});
+
+test('konten lama v3 yang disimpan ulang berubah jadi satu blok v4', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->post('/office/preorder', [
+        'status' => 'publish',
+        'content' => json_encode([
+            'v' => 3,
+            'bonus' => ['nominal' => 1340, 'items' => 5, 'start' => '2026-12-10', 'end' => '2026-12-24'],
+            'banner' => 'preorder/po-banner.webp',
+            'tiers' => [['min' => 1000, 'cols' => 1, 'items' => [['img' => 'preorder/po-1.webp', 'note' => null]]]],
+        ]),
+    ])->assertRedirect();
+
+    $decoded = json_decode((string) PreorderPage::firstOrFail()->content, true);
+
+    expect(($decoded['v'] ?? 0))->toBe(4)
+        ->and(count($decoded['blocks']))->toBe(1)
+        ->and($decoded['blocks'][0]['banner'])->toBe('preorder/po-banner.webp')
+        ->and($decoded['blocks'][0]['start'])->toBe('2026-12-10')
+        ->and($decoded['blocks'][0]['end'])->toBe('2026-12-24')
+        ->and($decoded['blocks'][0]['bonus']['nominal'])->toBe(1340)
+        ->and($decoded['blocks'][0]['tiers'][0]['items'][0]['img'])->toBe('preorder/po-1.webp');
 });
 
 test('path gambar di luar preorder/ ditolak', function () {
@@ -155,10 +184,10 @@ test('path gambar di luar preorder/ ditolak', function () {
     $this->actingAs($admin)->post('/office/preorder', [
         'status' => 'draft',
         'content' => json_encode([
-            'v' => 3,
-            'bonus' => [],
-            'banner' => 'payment-proofs/rahasia.jpg',
-            'tiers' => [],
+            'v' => 4,
+            'blocks' => [
+                ['banner' => 'payment-proofs/rahasia.jpg', 'start' => null, 'end' => null, 'bonus' => ['nominal' => 0, 'items' => 0], 'tiers' => []],
+            ],
         ]),
     ])->assertSessionHasErrors('content');
 

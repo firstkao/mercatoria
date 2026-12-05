@@ -1,10 +1,11 @@
 /**
- * Editor Halaman Preorder — banner + ketentuan bonus + tahap minimum pembelian.
- * Struktur konten (JSON v3, disimpan di kolom `content`):
- *   { v: 3,
- *     bonus: { nominal: int, items: int, start: 'Y-m-d'|null, end: 'Y-m-d'|null },
- *     banner: string|null,
- *     tiers: [{ min: int, cols: 1..5, items: [{ img: string|null, note: string|null }] }] }
+ * Editor Halaman Preorder — daftar blok banner; tiap blok = satu paket lengkap:
+ * banner + periode mulai–selesai + ketentuan bonus + tahap minimum pembelian.
+ * Struktur konten (JSON v4, disimpan di kolom `content`):
+ *   { v: 4,
+ *     blocks: [{ banner: string|null, start: 'Y-m-d'|null, end: 'Y-m-d'|null,
+ *                bonus: { nominal: int, items: int },
+ *                tiers: [{ min: int, cols: 1..5, items: [{ img, note }] }] }] }
  * Path gambar selalu relatif 'preorder/<file>' (disk local = storage privat).
  * Kalimat ketentuan bonus & SEO dibentuk sistem — bukan dari editor.
  */
@@ -15,45 +16,18 @@
     const uploadUrl = root.dataset.uploadUrl;
     const csrf = root.dataset.csrf;
     const contentField = document.getElementById('content-field');
-    const rowsHost = document.getElementById('pe-rows');
+    const blocksHost = document.getElementById('pe-blocks');
 
-    let state = { v: 3, bonus: emptyBonus(), banner: null, tiers: [] };
+    let state = { v: 4, blocks: [newBlock()] };
 
-    function emptyBonus() {
-        return { nominal: null, items: null, start: '', end: '' };
-    }
-
-    function initialState() {
-        try {
-            const seed = JSON.parse(contentField.value || 'null');
-            if (seed && seed.v === 3 && Array.isArray(seed.tiers)) {
-                state = {
-                    v: 3,
-                    bonus: {
-                        nominal: seed.bonus && seed.bonus.nominal !== null && seed.bonus.nominal !== undefined ? String(seed.bonus.nominal) : '',
-                        items: seed.bonus && seed.bonus.items !== null && seed.bonus.items !== undefined ? String(seed.bonus.items) : '',
-                        start: (seed.bonus && seed.bonus.start) || '',
-                        end: (seed.bonus && seed.bonus.end) || '',
-                    },
-                    banner: seed.banner || null,
-                    tiers: seed.tiers.slice(0, 80).map((t) => ({
-                        min: t.min !== null && t.min !== undefined ? String(t.min) : '',
-                        cols: Math.min(5, Math.max(1, parseInt(t.cols, 10) || 3)),
-                        items: (t.items || []).slice(0, 5).map((i) => (
-                            i && typeof i === 'object' ? { img: i.img || null, note: i.note || '' } : null
-                        )),
-                    })),
-                };
-            } else if (seed && seed.v === 2 && Array.isArray(seed.rows)) {
-                // Konten v2 lama: baris foto jadi tahap tanpa nominal minimum.
-                state.tiers = seed.rows.slice(0, 80).map((r) => ({
-                    min: '',
-                    cols: Math.min(5, Math.max(1, parseInt(r.cols, 10) || 3)),
-                    items: (r.images || []).slice(0, 5).map((p) => ({ img: p || null, note: '' })),
-                }));
-            }
-        } catch (e) { /* konten legacy HTML — mulai dari kosong */ }
-        if (!state.tiers.length) state.tiers.push(newTier(3));
+    function newBlock() {
+        return {
+            banner: null,
+            start: '',
+            end: '',
+            bonus: { nominal: '', items: '' },
+            tiers: [newTier(3)],
+        };
     }
 
     function newTier(cols) {
@@ -61,18 +35,56 @@
         return { min: '', cols: n, items: Array.from({ length: n }, () => ({ img: null, note: '' })) };
     }
 
-    function syncField() {
-        contentField.value = JSON.stringify(state);
+    function initialState() {
+        try {
+            const seed = JSON.parse(contentField.value || 'null');
+            if (!seed || !Array.isArray(seed.blocks) && !Array.isArray(seed.tiers)) return;
+
+            let rawBlocks;
+            if (seed.v === 4 && Array.isArray(seed.blocks)) {
+                rawBlocks = seed.blocks;
+            } else if (seed.v === 3 && Array.isArray(seed.tiers)) {
+                // Konten v3 lama: satu blok dengan periode di ketentuan bonus.
+                rawBlocks = [{
+                    banner: seed.banner || null,
+                    start: (seed.bonus && seed.bonus.start) || '',
+                    end: (seed.bonus && seed.bonus.end) || '',
+                    bonus: {
+                        nominal: seed.bonus && seed.bonus.nominal != null ? String(seed.bonus.nominal) : '',
+                        items: seed.bonus && seed.bonus.items != null ? String(seed.bonus.items) : '',
+                    },
+                    tiers: seed.tiers,
+                }];
+            } else if (seed.v === 2 && Array.isArray(seed.rows)) {
+                // Konten v2 lama: baris foto jadi blok tanpa banner/periode/bonus.
+                rawBlocks = [{ banner: null, start: '', end: '', bonus: { nominal: '', items: '' }, tiers: seed.rows.map((r) => ({ min: '', cols: r.cols, items: r.images })) }];
+            }
+
+            if (Array.isArray(rawBlocks)) {
+                state.blocks = rawBlocks.slice(0, 50).map((b) => ({
+                    banner: b.banner || null,
+                    start: b.start || '',
+                    end: b.end || '',
+                    bonus: {
+                        nominal: b.bonus && b.bonus.nominal != null ? String(b.bonus.nominal) : '',
+                        items: b.bonus && b.bonus.items != null ? String(b.bonus.items) : '',
+                    },
+                    tiers: (b.tiers || []).slice(0, 80).map((t) => ({
+                        min: t.min !== null && t.min !== undefined ? String(t.min) : '',
+                        cols: Math.min(5, Math.max(1, parseInt(t.cols, 10) || 3)),
+                        items: (t.items || []).slice(0, 5).map((i) => (
+                            i && typeof i === 'object' ? { img: i.img || null, note: i.note || '' } : null
+                        )),
+                    })),
+                }));
+                if (!state.blocks.length) state.blocks = [newBlock()];
+                else state.blocks.forEach((b) => { if (!b.tiers.length) b.tiers = [newTier(3)]; });
+            }
+        } catch (e) { /* konten legacy HTML — mulai dari kosong */ }
     }
 
-    function syncBonus() {
-        state.bonus = {
-            nominal: document.getElementById('pe-bonus-nominal').value,
-            items: document.getElementById('pe-bonus-items').value,
-            start: document.getElementById('pe-bonus-start').value,
-            end: document.getElementById('pe-bonus-end').value,
-        };
-        syncField();
+    function syncField() {
+        contentField.value = JSON.stringify(state);
     }
 
     function imageSrc(path) {
@@ -83,6 +95,7 @@
         const node = document.createElement(tag);
         Object.entries(attrs || {}).forEach(([k, v]) => {
             if (k === 'class') node.className = v;
+            else if (k === 'style') node.setAttribute('style', v);
             else if (k === 'text') node.textContent = v;
             else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
             else node.setAttribute(k, v);
@@ -105,46 +118,11 @@
         }).catch(() => alert('Upload gagal. Coba lagi.'));
     }
 
-    // ── Banner ──
-    function renderBanner() {
-        const host = document.getElementById('pe-banner');
-        host.innerHTML = '';
-        const frame = el('div', { class: 'pe-frame pe-banner-frame' + (state.banner ? ' has-img' : '') });
-        if (state.banner) {
-            frame.appendChild(el('img', { src: imageSrc(state.banner), alt: '' }));
-        } else {
-            frame.appendChild(el('span', { text: 'Banner besar (lebar penuh)' }));
-        }
-        const input = el('input', { type: 'file', accept: '.jpg,.jpeg,.png,.webp', hidden: '' });
-        input.addEventListener('change', () => {
-            const file = input.files && input.files[0];
-            if (!file) return;
-            input.disabled = true;
-            uploadOne(file, (path) => {
-                state.banner = path;
-                input.disabled = false;
-                render();
-            });
-        });
-        const pick = el('button', { type: 'button', class: 'pe-btn pe-btn-dark', text: state.banner ? 'Ganti Banner' : 'Pilih Banner' });
-        pick.addEventListener('click', () => input.click());
-        host.appendChild(frame);
-        const actions = el('div', { class: 'pe-row-actions' });
-        actions.appendChild(pick);
-        if (state.banner) {
-            const clear = el('button', { type: 'button', class: 'pe-btn pe-btn-danger', text: 'Hapus Banner' });
-            clear.addEventListener('click', () => { state.banner = null; render(); });
-            actions.appendChild(clear);
-        }
-        host.appendChild(actions);
-        host.appendChild(input);
-    }
-
-    // ── Tahap minimum pembelian ──
-    function moveTier(from, to) {
-        if (to < 0 || to >= state.tiers.length) return;
-        const [tier] = state.tiers.splice(from, 1);
-        state.tiers.splice(to, 0, tier);
+    // ── Satu blok banner ──
+    function moveTier(block, from, to) {
+        if (to < 0 || to >= block.tiers.length) return;
+        const [tier] = block.tiers.splice(from, 1);
+        block.tiers.splice(to, 0, tier);
         render();
     }
 
@@ -155,10 +133,9 @@
         render();
     }
 
-    function renderTier(tier, index) {
+    function renderTier(block, tier, index) {
         const card = el('div', { class: 'pe-row-card' });
 
-        // Bar atas: label + nominal minimum + jumlah kolom + kontrol urutan/hapus
         const bar = el('div', { class: 'pe-row-bar' });
         const label = el('span', { class: 'pe-row-label', text: 'Tahap ' + (index + 1) });
         bar.appendChild(label);
@@ -192,23 +169,22 @@
 
         const nav = el('div', { class: 'pe-row-actions' });
         if (index > 0) {
-            nav.appendChild(el('button', { type: 'button', class: 'pe-btn', text: '↑', title: 'Naikkan tahap', onclick: () => moveTier(index, index - 1) }));
+            nav.appendChild(el('button', { type: 'button', class: 'pe-btn', text: '↑', title: 'Naikkan tahap', onclick: () => moveTier(block, index, index - 1) }));
         }
-        if (index < state.tiers.length - 1) {
-            nav.appendChild(el('button', { type: 'button', class: 'pe-btn', text: '↓', title: 'Turunkan tahap', onclick: () => moveTier(index, index + 1) }));
+        if (index < block.tiers.length - 1) {
+            nav.appendChild(el('button', { type: 'button', class: 'pe-btn', text: '↓', title: 'Turunkan tahap', onclick: () => moveTier(block, index, index + 1) }));
         }
         nav.appendChild(el('button', {
             type: 'button', class: 'pe-btn pe-btn-danger', text: 'Hapus Tahap',
             onclick: () => {
-                state.tiers.splice(index, 1);
-                if (!state.tiers.length) state.tiers.push(newTier(3));
+                block.tiers.splice(index, 1);
+                if (!block.tiers.length) block.tiers.push(newTier(3));
                 render();
             },
         }));
         bar.appendChild(nav);
         card.appendChild(bar);
 
-        // Grid slot foto — tampilan sama dengan hasil akhir, plus catatan per foto
         const grid = el('div', { class: 'pe-grid', style: 'grid-template-columns:repeat(' + tier.cols + ',1fr)' });
         tier.items.forEach((item, slot) => {
             const path = item ? item.img : null;
@@ -270,21 +246,125 @@
         return card;
     }
 
+    function renderBlock(block, index) {
+        const card = el('div', { class: 'pe-block' });
+
+        // Kepala blok: judul + hapus blok
+        const head = el('div', { class: 'pe-block-head' });
+        head.appendChild(el('h2', { class: 'pe-block-title', text: 'Banner ' + (index + 1) }));
+        const headActions = el('div', { class: 'pe-row-actions' });
+        headActions.appendChild(el('button', {
+            type: 'button', class: 'pe-btn pe-btn-danger', text: 'Hapus Banner Ini',
+            onclick: () => {
+                state.blocks.splice(index, 1);
+                if (!state.blocks.length) state.blocks = [newBlock()];
+                render();
+            },
+        }));
+        head.appendChild(headActions);
+        card.appendChild(head);
+
+        // Bagian 1: banner + periode
+        const secBanner = el('div', { class: 'pe-block-section' });
+        secBanner.appendChild(el('p', { class: 'pe-block-hint', text: 'Foto lebar penuh di bagian atas blok + masa preorder banner ini.' }));
+
+        const frame = el('div', { class: 'pe-frame pe-banner-frame' + (block.banner ? ' has-img' : '') });
+        if (block.banner) {
+            frame.appendChild(el('img', { src: imageSrc(block.banner), alt: '' }));
+        } else {
+            frame.appendChild(el('span', { text: 'Banner besar (lebar penuh)' }));
+        }
+        const input = el('input', { type: 'file', accept: '.jpg,.jpeg,.png,.webp', hidden: '' });
+        input.addEventListener('change', () => {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            input.disabled = true;
+            uploadOne(file, (path) => {
+                block.banner = path;
+                input.disabled = false;
+                render();
+            });
+        });
+        const pick = el('button', { type: 'button', class: 'pe-btn pe-btn-dark', text: block.banner ? 'Ganti Banner' : 'Pilih Banner' });
+        pick.addEventListener('click', () => input.click());
+        secBanner.appendChild(frame);
+        const bannerActions = el('div', { class: 'pe-row-actions', style: 'margin:8px 0 14px;' });
+        bannerActions.appendChild(pick);
+        if (block.banner) {
+            bannerActions.appendChild(el('button', { type: 'button', class: 'pe-btn pe-btn-danger', text: 'Hapus Banner', onclick: () => { block.banner = null; render(); } }));
+        }
+        bannerActions.appendChild(input);
+        secBanner.appendChild(bannerActions);
+
+        const periodWrap = el('div', { style: 'display:flex; gap:16px; flex-wrap:wrap;' });
+        const startWrap = el('label', { class: 'pe-date-wrap' });
+        startWrap.appendChild(el('span', { text: 'Mulai' }));
+        const startInput = el('input', {
+            type: 'date', class: 'pe-date-input', value: block.start,
+            onchange: () => { block.start = startInput.value; syncField(); },
+        });
+        startWrap.appendChild(startInput);
+        periodWrap.appendChild(startWrap);
+
+        const endWrap = el('label', { class: 'pe-date-wrap' });
+        endWrap.appendChild(el('span', { text: 'Selesai' }));
+        const endInput = el('input', {
+            type: 'date', class: 'pe-date-input', value: block.end,
+            onchange: () => { block.end = endInput.value; syncField(); },
+        });
+        endWrap.appendChild(endInput);
+        periodWrap.appendChild(endWrap);
+        secBanner.appendChild(periodWrap);
+        card.appendChild(secBanner);
+
+        // Bagian 2: ketentuan bonus (kalimat dibentuk sistem)
+        const secBonus = el('div', { class: 'pe-block-section' });
+        secBonus.appendChild(el('p', { class: 'pe-block-hint', text: 'Kalimat "Ketentuan Bonus" dibentuk otomatis dari 2 nilai ini + tanggal periode di atas.' }));
+        const bonusWrap = el('div', { style: 'display:flex; gap:16px; flex-wrap:wrap;' });
+        const nominalWrap = el('div');
+        nominalWrap.appendChild(el('label', { class: 'pe-field-label', text: 'Bonus maksimal (¥)' }));
+        nominalWrap.appendChild(el('input', {
+            type: 'number', min: '0', max: '9999999', step: '1', placeholder: 'cth: 1340',
+            class: 'pe-num-input', value: block.bonus.nominal,
+            oninput: () => { block.bonus.nominal = nominalWrap.querySelector('input').value; syncField(); },
+        }));
+        bonusWrap.appendChild(nominalWrap);
+        const itemsWrap = el('div');
+        itemsWrap.appendChild(el('label', { class: 'pe-field-label', text: 'Maks item bonus' }));
+        itemsWrap.appendChild(el('input', {
+            type: 'number', min: '0', max: '99', step: '1', placeholder: 'cth: 5',
+            class: 'pe-num-input', value: block.bonus.items,
+            oninput: () => { block.bonus.items = itemsWrap.querySelector('input').value; syncField(); },
+        }));
+        bonusWrap.appendChild(itemsWrap);
+        secBonus.appendChild(bonusWrap);
+        card.appendChild(secBonus);
+
+        // Bagian 3: tahap minimum pembelian
+        const secTiers = el('div', { class: 'pe-block-section' });
+        secTiers.appendChild(el('p', { class: 'pe-block-hint', text: 'Tiap tahap = nominal minimum ¥ + 1–5 foto bonus + catatan kecil per foto (opsional).' }));
+        const tiersHost = el('div', { style: 'display:flex; flex-direction:column; gap:16px;' });
+        block.tiers.forEach((tier, i) => tiersHost.appendChild(renderTier(block, tier, i)));
+        secTiers.appendChild(tiersHost);
+        secTiers.appendChild(el('button', {
+            type: 'button', class: 'pe-btn pe-btn-dark', text: '+ Tambah Tahap', style: 'margin-top:12px;',
+            onclick: () => { block.tiers.push(newTier(3)); render(); },
+        }));
+        card.appendChild(secTiers);
+
+        return card;
+    }
+
     function render() {
-        rowsHost.innerHTML = '';
-        state.tiers.forEach((tier, i) => rowsHost.appendChild(renderTier(tier, i)));
-        renderBanner();
+        blocksHost.innerHTML = '';
+        state.blocks.forEach((block, i) => blocksHost.appendChild(renderBlock(block, i)));
         syncField();
     }
 
-    document.getElementById('pe-add-row').addEventListener('click', () => {
-        state.tiers.push(newTier(3));
+    document.getElementById('pe-add-block').addEventListener('click', () => {
+        state.blocks.push(newBlock());
         render();
-        rowsHost.scrollIntoView({ behavior: 'smooth', block: 'end' });
-    });
-
-    ['pe-bonus-nominal', 'pe-bonus-items', 'pe-bonus-start', 'pe-bonus-end'].forEach((id) => {
-        document.getElementById(id).addEventListener('input', syncBonus);
+        blocksHost.scrollIntoView({ behavior: 'smooth', block: 'end' });
     });
 
     initialState();
