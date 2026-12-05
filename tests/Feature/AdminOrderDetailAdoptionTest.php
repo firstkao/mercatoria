@@ -22,8 +22,10 @@ test('admin mengubah tanggal order dan tercatat di timeline + log', function () 
     $admin = adminForOrderTest();
     $original = $order->created_at->format('Y-m-d H:i:s');
 
+    // Umpan pemilik: tanggal ikut form status — disimpan via tombol "Perbarui Order".
     actingAs($admin)
-        ->patch(route('office.orders.date', $order->no_order), [
+        ->patch(route('office.orders.status', $order->no_order), [
+            'status' => $order->status,
             'tanggal_order' => now()->subDays(3)->format('Y-m-d\\TH:i'),
         ])
         ->assertRedirect()
@@ -45,7 +47,8 @@ test('tanggal di masa depan ditolak', function () {
 
     actingAs($admin)
         ->from(route('office.orders.show', $order->no_order))
-        ->patch(route('office.orders.date', $order->no_order), [
+        ->patch(route('office.orders.status', $order->no_order), [
+            'status' => $order->status,
             'tanggal_order' => now()->addDay()->format('Y-m-d\\TH:i'),
         ])
         ->assertSessionHasErrors('tanggal_order');

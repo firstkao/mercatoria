@@ -2063,3 +2063,28 @@ Full suite **1136 lulus, 0 gagal, 1 skipped**. Regresi: `AdminUiFixTest` (7, bar
 - Label setting di Pengaturan Sistem diringkas: "Link WhatsApp (ikon sosmed di
   navbar & footer)" dan "Nomor WA admin untuk tombol chat di beranda (62xxx)".
   Description lama terlalu panjang/gaya AI.
+
+## 2026-12-05 — Hapus label pengiriman, packing list baca CJK, invoice 1 lembar (umpan pemilik)
+- Fitur Label Pengiriman dihapus total: tombol di detail order admin, route
+  GET /orders/{no}/shipping-label, method AdminOrderController::shippingLabel,
+  view admin/orders/shipping-label.blade.php, dan test-nya.
+- Packing list PDF kini memuat font Noto Sans SC (subset) di ujung stack font —
+  nama/SKU produk beraksen Mandarin tetap terbaca (sama seperti invoice).
+- Invoice PDF di-rampingkan (margin/padding/judul/rongga antar seksi dipangkas)
+  sehingga muat 1 lembar A4 walau order ramai (4 item + koin + catatan + alamat
+  panjang terverifikasi 1 halaman via pengukuran dompdf).
+
+## 2026-12-05 — Kartu Pelunasan & Denda di FP + Tanggal Order tanpa tombol simpan (umpan pemilik)
+- FP (/profile/orders/...) kini menampilkan kartu "Pelunasan & Denda" (DP) /
+  "Denda & Hangus" (non-DP) versi customer: sisa pelunasan (nilai barang),
+  info bayar lewat marketplace (fee hanya info harga), dan status denda
+  ("Tidak ada denda aktif..." saat bersih; denda berjalan saat Hangus).
+  Tanpa aksi admin.
+- Tanggal Order di admin tidak lagi punya tombol Simpan sendiri — input tanggal
+  ikut form status (atribut form=) dan disimpan via tombol "Perbarui Order" di
+  kartu Aksi Order. Route PATCH /orders/{no}/date + updateDate() dihapus;
+  OrderStatusController::update kini juga menerima tanggal_order (status sama
+  tidak lagi melempar transisi tidak sah — cukup tanggal yang berubah).
+- Test lama yang menggantung di label/aset lama diselaraskan: RefundPolicyTest
+  (label kartu DP + Sisa Pelunasan), EmailTest (aksen brand baru #635EE2).
+  Test baru: OrderPenaltyCardTest (3 kasus kartu FP).

@@ -303,13 +303,13 @@ test('UI: detail order menampilkan harga coret + refund per baris dan sisa pelun
     // rincian per tahap hanya di kartu Pelunasan & Denda: Pelunasan di CO (dibayar
     // customer, termasuk fee) + rincian nilai barang/selisih fee.
     $dpAdminHtml = $this->actingAs($admin)->get('/office/orders/'.$dpOrder->no_order)->assertOk()->getContent();
-    expect($dpAdminHtml)->toContain('Pelunasan di Toco (dibayar customer)')
+    expect($dpAdminHtml)->toContain('Pelunasan di Toco')
+        ->and($dpAdminHtml)->toContain('Sisa Pelunasan')
         ->and($dpAdminHtml)->toContain('Selisih = fee marketplace')
         // Card Item Pesanan tanpa breakdown per tahap lagi.
         ->and($dpAdminHtml)->not->toContain('Bayar di Web')
         ->and($dpAdminHtml)->not->toContain('(Marketplace)')
-        ->and($dpAdminHtml)->not->toContain('Sudah Dibayar (Web)')
-        ->and($dpAdminHtml)->not->toContain('Sisa Pelunasan');
+        ->and($dpAdminHtml)->not->toContain('Sudah Dibayar (Web)');
 
     $dpFrontHtml = $this->actingAs($dpUser)->get('/profile/orders/'.$dpOrder->no_order)->assertOk()->getContent();
     expect($dpFrontHtml)->toContain('Bayar di Web')

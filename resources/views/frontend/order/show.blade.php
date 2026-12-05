@@ -26,6 +26,13 @@
             $refundedTotal = (float) $order->refunds()->where('status', \App\Models\Refund::STATUS_COMPLETED)->sum('amount');
             $sisaPelunasan = max(0, (float) $order->total - $paidVerified - $refundedTotal);
 
+            // Biaya kalau customer melunasi lewat marketplace (nilai barang + fee).
+            // Sistem tetap mencatat nilai barang; fee hanya info harga (umpan pemilik).
+            $biayaCo = (float) $order->estimasi_co_marketplace > 0
+                ? (float) $order->estimasi_co_marketplace
+                : (float) ($order->fee_co_marketplace ?? 0);
+            $penalty = app(\App\Services\Order\LatePenaltyService::class);
+
             // Nilai refund per baris item (termasuk share diskon).
             $refundedLineByItem = \App\Models\RefundItem::whereIn('order_item_id', $order->items->pluck('id'))
                 ->get()->groupBy('order_item_id')->map(fn ($g) => (float) $g->sum('amount'));
@@ -209,6 +216,50 @@
                 </div>
             </section>
         @endif
+
+        {{-- Umpan pemilik: kartu Pelunasan & Denda juga muncul di FP (tanpa aksi admin).
+             Fee marketplace hanya info harga — pembukuan tetap nilai barang. --}}
+        <section class="ac-sec">
+            <div class="ac-sec-h">
+                <h2>{!! $order->scheme === 'dp' ? 'Pelunasan &amp; Denda' : 'Denda &amp; Hangus' !!}</h2>
+            </div>
+            <div class="ac-body">
+                @if ($order->scheme === 'dp')
+                    @if ($sisaPelunasan > 0)
+                        <p style="margin:0 0 12px;font-size:14px;color:#555">
+                            @if ($paidVerified > 0)
+                                Sudah dibayar via web: <strong style="color:#26222f">{{ format_rp($paidVerified) }}</strong>
+                                ·
+                            @endif
+                            Sisa pelunasan: <strong style="color:#26222f">{{ format_rp($sisaPelunasan) }}</strong>
+                            @if ($biayaCo > 0 && (float) $biayaCo != $sisaPelunasan)
+                                <br>Bayar lewat {{ ucfirst($order->platform) }}: {{ format_rp($biayaCo) }} (sudah termasuk biaya layanan marketplace)
+                            @endif
+                        </p>
+                    @else
+                        <p style="margin:0 0 12px;font-size:14px;color:#167A3D">Pelunasan diterima — pesanan lunas.</p>
+                    @endif
+                    <h3 style="margin:0 0 8px;font-size:13px;font-weight:700;color:#26222f">Denda &amp; Hangus</h3>
+                @endif
+
+                @if ($order->status === 'hangus')
+                    <p style="margin:0 0 6px;font-size:14px;color:#555">
+                        Denda berjalan: <strong style="color:#92400E">{{ format_rp($penalty->calculate($order)) }}</strong>
+                        · Hitungan: {{ $penalty->days($order) }} hari × {{ format_rp($penalty->perDay()) }}
+                    </p>
+                    <p style="margin:0;font-size:13px;color:#555">Mau ambil barang lagi? Hubungi admin untuk tebus via denda.</p>
+                @elseif ($order->status === 'menunggu_denda')
+                    <p style="margin:0;font-size:14px;color:#555">
+                        Denda dibekukan: <strong style="color:#92400E">{{ format_rp($order->penalty_amount ?? 0) }}</strong>
+                        @if ($order->penalty_deadline_at)
+                            · Batas bayar: {{ $order->penalty_deadline_at->format('d/m/Y H:i') }}
+                        @endif
+                    </p>
+                @else
+                    <p style="margin:0;font-size:14px;color:#555">Tidak ada denda aktif untuk status pesanan ini.</p>
+                @endif
+            </div>
+        </section>
 
         <section class="ac-sec">
             <div class="ac-sec-h">

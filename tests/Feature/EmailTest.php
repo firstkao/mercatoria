@@ -73,7 +73,7 @@ test('template aktif = 1 html utuh (desain bermerek) + 1 text polos — bukan ht
     $text = (string) $email->getTextBody();
 
     expect($html)
-        ->toContain('#4FC3F7')                          // garis aksen brand
+        ->toContain('#635EE2')                          // garis aksen brand
         ->toContain('#F4F5F7')                          // latar desain bermerek
         ->toContain('Kode OTP admin Mercatoria: 123456')// konten template tampil
         ->not->toContain('box-sizing: border-box; position: relative') // wrapper default Laravel tidak ikut

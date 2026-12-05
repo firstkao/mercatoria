@@ -137,29 +137,6 @@ class OrderController extends Controller
     }
 
     /**
-     * Adopsi WC: edit tanggal order (PRD 48.2 — created_at, timestamps off).
-     */
-    public function updateDate(Request $request, Order $order): RedirectResponse
-    {
-        $data = $request->validate([
-            'tanggal_order' => ['required', 'date', 'before_or_equal:now'],
-        ]);
-
-        $before = ['created_at' => $order->created_at->format('Y-m-d H:i:s')];
-        $order->forceFill(['created_at' => Carbon::parse($data['tanggal_order'])])->save(['timestamps' => false]);
-
-        AdminLog::record($request->user(), 'update', 'Order', $order->id, $before,
-            ['created_at' => $order->created_at->format('Y-m-d H:i:s')],
-            'Ubah tanggal order '.$order->no_order);
-
-        app(OrderStatusService::class)->recordEvent($order,
-            OrderStatusLog::CODE_ORDER_DATE_CHANGED, $request->user(),
-            'Tanggal order diubah menjadi '.$order->created_at->format('d/m/Y H:i'));
-
-        return redirect()->route('office.orders.show', $order)->with('status', 'Tanggal order diperbarui.');
-    }
-
-    /**
      * Adopsi WC (disesuaikan): tarik alamat & No HP terbaru dari profil customer —
      * admin tidak mengedit bebas, hanya menarik data terverifikasi user.
      */

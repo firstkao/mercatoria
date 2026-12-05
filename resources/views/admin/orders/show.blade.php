@@ -90,12 +90,12 @@
                         <h3 class="ord-col-title">Umum</h3>
                         <div class="ord-field">
                             <label class="ord-label" for="order-tanggal">Tanggal Order</label>
-                            <form method="POST" action="{{ route('office.orders.date', $order->no_order) }}" style="display:flex; gap:6px;">
-                                @csrf @method('PATCH')
-                                <input type="datetime-local" name="tanggal_order" id="order-tanggal" class="ord-inp" style="flex:1; min-width:0;"
-                                       value="{{ $order->created_at->format('Y-m-d\TH:i') }}" required>
-                                <button type="submit" class="ord-btn ord-btn-secondary ord-btn-sm">Simpan</button>
-                            </form>
+                            {{-- Umpan pemilik: tanpa tombol simpan sendiri — tanggal ikut
+                                 form status dan disimpan via tombol "Perbarui Order" di
+                                 kartu Aksi Order (atribut form= menghubungkan keduanya). --}}
+                            <input type="datetime-local" name="tanggal_order" id="order-tanggal" form="order-status-form"
+                                   class="ord-inp" style="width:100%;"
+                                   value="{{ $order->created_at->format('Y-m-d\TH:i') }}">
                             @error('tanggal_order')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                         </div>
                         <div class="ord-field">
