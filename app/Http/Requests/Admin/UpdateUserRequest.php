@@ -31,6 +31,20 @@ class UpdateUserRequest extends FormRequest
             'email' => ['required', 'email', 'unique:users,email,'.$this->route('user')->id],
             'role' => ['sometimes', 'in:crush,customer,admin,super_admin'],
             'password' => ['nullable', 'string', Password::defaults()],
+            // Umpan pemilik 5 Des: admin bisa konfigurasi alamat saat sunting —
+            // aturan sama dengan create (UserController::store). Form selalu
+            // mengirim (required di HTML); nullable di sini biar payload lama
+            // tanpa alamat tetap lolos tanpa mengubah apa-apa.
+            'tgl_lahir' => ['nullable', 'date', 'before:today', 'after:1900-01-01'],
+            'no_hp' => ['nullable', 'regex:/^(?:\+?62|0)8[1-9][0-9]{6,11}$/'],
+            'provinsi' => ['nullable', 'string', 'max:100'],
+            'kota' => ['nullable', 'string', 'max:100'],
+            'kecamatan' => ['nullable', 'string', 'max:100'],
+            'provinsi_id' => ['nullable', 'integer'],
+            'kota_id' => ['nullable', 'integer'],
+            'kecamatan_id' => ['nullable', 'integer'],
+            'alamat' => ['nullable', 'string', 'max:500'],
+            'kode_pos' => ['nullable', 'string', 'max:10'],
         ];
     }
 

@@ -146,7 +146,6 @@
             </div>
             <div style="padding:16px 20px; border-top:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center;">
                 <p style="margin:0; font-size:13px; color:#757575;"><strong style="color:#26222f;">{{ $users->count() }}</strong> pengguna di halaman ini</p>
-                <p style="margin:0; font-size:12px; color:#757575;">Pilih baris → Hapus Terpilih</p>
             </div>
         @else
             <div style="padding:48px 20px; text-align:center; color:#757575;">

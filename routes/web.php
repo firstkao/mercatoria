@@ -354,7 +354,6 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
     // Cart abandonment (tracking keranjang ditinggalkan)
     Route::get('/cart-abandonments', [CartAbandonmentController::class, 'index'])->name('cart-abandonments.index');
     Route::post('/cart-abandonments/{user}/remind', [CartAbandonmentController::class, 'remind'])->name('cart-abandonments.remind');
-    Route::post('/cart-abandonments/{user}/follow-up', [CartAbandonmentController::class, 'followUp'])->name('cart-abandonments.follow-up');
     Route::delete('/cart-abandonments/{user}', [CartAbandonmentController::class, 'expire'])->name('cart-abandonments.expire');
 
     // ── Laporan ──

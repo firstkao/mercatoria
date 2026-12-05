@@ -73,9 +73,9 @@
                 </div>
                 <div>
                     <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">
-                        Password
+                        Reset Password
                         @if ($user->exists)
-                            <span style="color:#757575; font-weight:400;">(kosongkan bila tetap)</span>
+                            <span style="color:#757575; font-weight:400;">(kosongin kalau gak diganti)</span>
                         @else
                             <span style="color:#9E2B25;">*</span>
                         @endif
@@ -103,20 +103,19 @@
                 </div>
             </div>
 
-            {{-- Alamat (hanya untuk create) --}}
-            @unless ($user->exists)
+            {{-- Alamat — admin bisa konfigurasi juga saat sunting (umpan pemilik 5 Des) --}}
                 <div style="border-top:1px solid #F9FAFB; padding-top:20px; margin-bottom:20px;">
                     <p style="margin:0 0 12px; font-size:13px; font-weight:600; color:#757575;">Info Alamat</p>
 
                     <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
                         <div>
                             <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Tanggal Lahir <span style="color:#9E2B25;">*</span></label>
-                            <input type="date" name="tgl_lahir" value="{{ old('tgl_lahir') }}" required
+                            <input type="date" name="tgl_lahir" value="{{ old('tgl_lahir', $user->tgl_lahir?->format('Y-m-d')) }}" {{ $user->exists ? '' : 'required' }}
                                    style="width:160px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
                         </div>
                         <div>
                             <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">No HP <span style="color:#9E2B25;">*</span></label>
-                            <input type="text" name="no_hp" value="{{ old('no_hp') }}" required placeholder="08xxxxxxxxxx"
+                            <input type="text" name="no_hp" value="{{ old('no_hp', $user->no_hp) }}" required placeholder="08xxxxxxxxxx"
                                    inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"
                                    style="width:180px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
                         </div>
@@ -126,15 +125,15 @@
                             <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Provinsi <span style="color:#9E2B25;">*</span></label>
                             <select name="provinsi" id="admin-provinsi" required class="usr-region"
                                     style="width:190px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
-                                <option value="">@if(old('provinsi')){{ old('provinsi') }}@else Pilih Provinsi @endif</option>
+                                <option value="">@if(old('provinsi', $user->provinsi)){{ old('provinsi', $user->provinsi) }}@else Pilih Provinsi @endif</option>
                             </select>
-                            <input type="hidden" name="provinsi_id" id="admin-provinsi_id" value="{{ old('provinsi_id') }}">
+                            <input type="hidden" name="provinsi_id" id="admin-provinsi_id" value="{{ old('provinsi_id', $user->provinsi_id) }}">
                         </div>
                         <div>
                             <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Kota / Kabupaten <span style="color:#9E2B25;">*</span></label>
                             <select name="kota" id="admin-kota" required class="usr-region is-dim" disabled
                                     style="width:190px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
-                                <option value="">{{ old('kota') ?: 'Memuat...' }}</option>
+                                <option value="">{{ old('kota', $user->kota) ?: 'Memuat...' }}</option>
                             </select>
                             <input type="hidden" name="kota_id" id="admin-kota_id" value="{{ old('kota_id') }}">
                         </div>
@@ -145,7 +144,7 @@
                             <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Kecamatan <span style="color:#9E2B25;">*</span></label>
                             <select name="kecamatan" id="admin-kecamatan" required class="usr-region is-dim" disabled
                                     style="width:190px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
-                                <option value="">{{ old('kecamatan') ?: 'Memuat...' }}</option>
+                                <option value="">{{ old('kecamatan', $user->kecamatan) ?: 'Memuat...' }}</option>
                             </select>
                             <input type="hidden" name="kecamatan_id" id="admin-kecamatan_id" value="{{ old('kecamatan_id') }}">
                         </div>
@@ -153,13 +152,13 @@
                             <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Kode Pos <span style="color:#9E2B25;">*</span></label>
                             <select name="kode_pos" id="admin-kode_pos" required class="usr-region is-dim" disabled
                                     style="width:130px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
-                                <option value="">{{ old('kode_pos') ?: 'Memuat...' }}</option>
+                                <option value="">{{ old('kode_pos', $user->kode_pos) ?: 'Memuat...' }}</option>
                             </select>
                         </div>
                         <div style="flex:1; min-width:200px;">
                             <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Alamat <span style="color:#9E2B25;">*</span></label>
                             <textarea name="alamat" rows="1" required placeholder="Jl. ..."
-                                      style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; resize:none; min-height:38px; box-sizing:border-box;"></textarea>
+                                      style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; resize:none; min-height:38px; box-sizing:border-box;">{{ old('alamat', $user->alamat) }}</textarea>
                         </div>
                     </div>
                 </div>
@@ -176,10 +175,10 @@
                     var kecId = document.getElementById('admin-kecamatan_id');
 
                     // Nilai lama (bila validasi gagal) — kembalikan pilihan tersimpan.
-                    var oldProv = @json(old('provinsi'));
-                    var oldKota = @json(old('kota'));
-                    var oldKec = @json(old('kecamatan'));
-                    var oldPos = @json(old('kode_pos'));
+                    var oldProv = @json(old('provinsi', $user->provinsi));
+                    var oldKota = @json(old('kota', $user->kota));
+                    var oldKec = @json(old('kecamatan', $user->kecamatan));
+                    var oldPos = @json(old('kode_pos', $user->kode_pos));
 
                     function fetchJson(url) {
                         return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function (r) {
@@ -341,7 +340,6 @@
                         });
                 })();
                 </script>
-            @endunless
 
             <div style="border-top:1px solid #F9FAFB; padding-top:20px; display:flex; gap:12px;">
                 <button type="submit" class="usr-btn usr-btn-primary">

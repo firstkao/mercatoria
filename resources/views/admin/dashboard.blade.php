@@ -15,7 +15,7 @@
                     <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E8F5FA] text-[#0C6FA6]"><i class="bi bi-receipt"></i></div>
                 </div>
                 <div class="mt-4">
-                    <h3 class="font-mono text-2xl font-bold text-[#26222f]">{{ number_format($totalOrders) }}</h3>
+                    <h3 class="text-2xl font-bold text-[#26222f]">{{ number_format($totalOrders) }}</h3>
                     <div class="mt-1 flex items-center gap-1 text-xs">
                         @if ($orderGrowthPercent !== null)
                             <span class="{{ $orderGrowthPercent >= 0 ? 'text-[#167A3D]' : 'text-[#9E2B25]' }} font-semibold inline-flex items-center gap-0.5">
@@ -35,7 +35,7 @@
                     <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E8F5E9] text-[#167A3D]"><i class="bi bi-bag-check"></i></div>
                 </div>
                 <div class="mt-4">
-                    <h3 class="font-mono text-2xl font-bold text-[#26222f]">{{ number_format($todayOrders) }}</h3>
+                    <h3 class="text-2xl font-bold text-[#26222f]">{{ number_format($todayOrders) }}</h3>
                     <p class="mt-1 text-xs text-[#757575]">{{ number_format($weeklyOrders->sum()) }} dalam 7 hari terakhir</p>
                 </div>
             </div>
@@ -46,7 +46,7 @@
                     <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#92400E]"><i class="bi bi-wallet2"></i></div>
                 </div>
                 <div class="mt-4">
-                    <h3 class="font-mono text-xl font-bold text-[#26222f] truncate">{{ format_rp($monthRevenue) }}</h3>
+                    <h3 class="text-xl font-bold text-[#26222f] truncate">{{ format_rp($monthRevenue) }}</h3>
                     <div class="mt-1 flex items-center gap-1 text-xs">
                         @if ($revenueGrowthPercent !== null)
                             <span class="{{ $revenueGrowthPercent >= 0 ? 'text-[#167A3D]' : 'text-[#9E2B25]' }} font-semibold inline-flex items-center gap-0.5">
@@ -66,7 +66,7 @@
                     <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1F0F4] text-[#26222f]"><i class="bi bi-people"></i></div>
                 </div>
                 <div class="mt-4">
-                    <h3 class="font-mono text-2xl font-bold text-[#26222f]">{{ number_format($newUsers) }}</h3>
+                    <h3 class="text-2xl font-bold text-[#26222f]">{{ number_format($newUsers) }}</h3>
                     <p class="mt-1 text-xs text-[#757575]">Pendaftaran 7 hari terakhir</p>
                 </div>
             </div>
@@ -217,7 +217,7 @@
                         <div class="relative flex h-[200px] items-center justify-center">
                             <canvas id="status-donut"></canvas>
                             <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                                <span class="font-mono text-3xl font-bold text-[#26222f]">{{ number_format($totalOrders) }}</span>
+                                <span class="text-3xl font-bold text-[#26222f]">{{ number_format($totalOrders) }}</span>
                                 <span class="text-[10px] font-semibold uppercase tracking-widest text-[#757575]">Total</span>
                             </div>
                         </div>

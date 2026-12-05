@@ -94,16 +94,11 @@ class CartAbandonmentController extends Controller
 
         app(UserNotificationService::class)->notify($user, 'cart_reminder', 'Item masih di keranjangmu', '/cart');
         Notification::send($user, new CartReminderNotification($itemCount));
-        CartReminder::create(['user_id' => $user->id]);
-
-        return back()->with('status', "Reminder dikirim ke {$user->name} ({$user->email}).");
-    }
-
-    public function followUp(User $user): RedirectResponse
-    {
+        // Mengirim pengingat sekaligus dianggap penanganan — tandai sebagai follow-up
+        // supaya user tidak muncul lagi sebagai "butuh tindakan".
         CartReminder::markFollowedUp($user->id);
 
-        return back()->with('status', "{$user->name} ditandai sudah di-follow-up.");
+        return back()->with('status', "Reminder dikirim ke {$user->name} ({$user->email}).");
     }
 
     public function expire(User $user): RedirectResponse

@@ -23,10 +23,10 @@
         @foreach ($statCards as $card)
             <div class="flex flex-col rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
                 <div class="flex items-center justify-between">
-                    <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#757575]">{{ $card['label'] }}</p>
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#757575]">{{ $card['label'] }}</p>
                     <div class="flex h-9 w-9 items-center justify-center rounded-lg text-[{{ $card['color'] }}]" style="background:{{ $card['bg'] }}"><i class="bi {{ $card['icon'] }}"></i></div>
                 </div>
-                <h3 class="mt-4 font-mono text-2xl font-bold text-[#26222f]">{{ $card['value'] }}</h3>
+                <h3 class="mt-4 text-2xl font-bold text-[#26222f]">{{ $card['value'] }}</h3>
                 <p class="mt-1 text-xs text-[#757575]">{{ $card['sub'] }}</p>
             </div>
         @endforeach
@@ -132,15 +132,6 @@
                                                 Ingatkan
                                             </button>
                                         </form>
-                                        @if (! $row['followed_up'])
-                                            <form method="POST" action="{{ route('office.cart-abandonments.follow-up', $u) }}" class="inline">
-                                                @csrf
-                                                <button type="submit"
-                                                        class="rounded-full bg-[#E8F5E9] px-3 py-1.5 text-xs font-semibold text-[#167A3D] transition-colors hover:bg-[#CDE8D4]">
-                                                    Follow-up
-                                                </button>
-                                            </form>
-                                        @endif
                                         <form method="POST" action="{{ route('office.cart-abandonments.expire', $u) }}" class="inline"
                                               data-confirm="Hapus keranjang {{ $u->name }}?">
                                             @csrf @method('DELETE')

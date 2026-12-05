@@ -30,10 +30,10 @@
         @foreach ($statCards as $card)
             <div class="flex flex-col rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
                 <div class="flex items-center justify-between">
-                    <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#757575]">{{ $card['label'] }}</p>
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#757575]">{{ $card['label'] }}</p>
                     <div class="flex h-9 w-9 items-center justify-center rounded-lg text-[{{ $card['color'] }}]" style="background:{{ $card['bg'] }}"><i class="bi {{ $card['icon'] }}"></i></div>
                 </div>
-                <h3 class="mt-4 font-mono text-2xl font-bold text-[#26222f]">{{ $card['value'] }}</h3>
+                <h3 class="mt-4 text-2xl font-bold text-[#26222f]">{{ $card['value'] }}</h3>
                 <p class="mt-1 text-xs text-[#757575]">{{ $card['sub'] }}</p>
             </div>
         @endforeach
@@ -201,7 +201,7 @@
                                             </span>
                                         @endif
                                     </td>
-                                    <td class="px-4 py-3 font-mono text-[#555]">{{ $voucher->user_vouchers_count }}</td>
+                                    <td class="px-4 py-3 text-[#555]">{{ $voucher->user_vouchers_count }}</td>
                                     <td class="px-4 py-3 text-right">
                                         <div class="inline-flex items-center justify-end gap-2">
                                             <button type="button"

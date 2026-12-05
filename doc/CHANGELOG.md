@@ -2264,3 +2264,16 @@ Full suite **1136 lulus, 0 gagal, 1 skipped**. Regresi: `AdminUiFixTest` (7, bar
 - Kolom kalender voucher langsung dibuat di 2026_10_28_113539_create_vouchers_table;
   migrasi terpisah 2026_12_05_100000_add_valid_range dihapus. Cocok untuk
   migrate fresh — tidak ada langkah tambahan.
+
+## 2026-12-05 — Sunting user: admin bisa konfigurasi alamat & reset password (umpan pemilik)
+- Form Sunting User sebelumnya cuma Nama/Email/Password/Role — seksi Info
+  Alamat dipagari @unless($user->exists) sehingga hanya tampil saat create.
+- Sekarang alamat lengkap ikut di sunting: tgl lahir (opsional saat edit —
+  admin/injected bisa kosong), no HP, provinsi→kota→kecamatan→kode pos
+  (dropdown berantai, prefill dari data user, rantai wilayah jalan di edit
+  terverifikasi di browser), alamat.
+- Label Password → "Reset Password (kosongin kalau gak diganti)" biar jelas.
+- UpdateUserRequest menerima field alamat (nullable, aturan sama dgn create);
+  update() normalisasi no_hp + AdminLog diff mencakup alamat.
+- Test baru: AdminUserTest (admin edit alamat + no_hp dinormalisasi + password
+  terganti + AdminLog). User tests 32/32 hijau.

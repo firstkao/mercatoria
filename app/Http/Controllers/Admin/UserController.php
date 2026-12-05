@@ -246,7 +246,12 @@ class UserController extends Controller
     {
         $data = $request->validated();
 
-        [$old, $new] = AdminLog::diff($user, ['name', 'email', 'role'], $data);
+        // Umpan pemilik 5 Des: alamat & profil ikut dikonfigurasi admin.
+        if (isset($data['no_hp'])) {
+            $data['no_hp'] = normalize_phone($data['no_hp']);
+        }
+
+        [$old, $new] = AdminLog::diff($user, ['name', 'email', 'role', 'tgl_lahir', 'no_hp', 'provinsi', 'kota', 'kecamatan', 'kode_pos', 'alamat'], $data);
 
         if (! empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);
