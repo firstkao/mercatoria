@@ -48,7 +48,7 @@
                                 <td style="padding:16px 20px;">
                                     @if (($block['banner'] ?? null))
                                         <img src="{{ asset('storage/'.$block['banner']) }}" alt=""
-                                             style="width:120px; height:44px; object-fit:cover; border-radius:8px; border:1px solid #ddd; display:block;">
+                                             style="width:120px; height:auto; aspect-ratio:4/1; object-fit:contain; border-radius:8px; border:1px solid #ddd; display:block; background:#F9FAFB;">
                                     @elseif ($block !== null)
                                         <div style="width:120px; height:44px; border-radius:8px; border:1px dashed #ddd; background:#F9FAFB; display:flex; align-items:center; justify-content:center; font-size:11px; color:#757575;">Tanpa banner</div>
                                     @else

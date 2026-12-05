@@ -1,7 +1,9 @@
 <?php
 
+use App\Models\Cart;
 use App\Models\Payment;
 use App\Models\User;
+use App\Services\Cart\CheckoutService;
 use Illuminate\Http\UploadedFile;
 
 test('urutan kartu halaman inject dan detail order identik', function () {
@@ -45,9 +47,10 @@ test('halaman detail order memakai tabel item & ringkasan ala woocommerce', func
         ->toContain('SKU:')
         ->toContain('Total Pesanan')
         ->toContain('Dana Dikembalikan')
-        ->toContain('Pembayaran Bersih')
         ->toContain('Pengembalian Dana')
-        ->toContain('−1');
+        ->toContain('−1')
+        // Umpan pemilik 5 Des: "Pembayaran Bersih" dihapus — total pesanan sudah mewakili.
+        ->not->toContain('Pembayaran Bersih');
 });
 
 test('admin mengubah status order single', function () {
@@ -133,15 +136,38 @@ test('admin dapat melihat daftar pembayaran yang menunggu verifikasi', function 
         ->assertSee($order->no_order);
 });
 
-test('admin mencatat pelunasan settlement', function () {
+test('status Selesai mencatat pelunasan otomatis (terverifikasi, tanpa bukti, nilai barang)', function () {
     $admin = User::factory()->admin()->create();
-    [, $order] = placeTestOrder();
+    $user = User::factory()->create();
+    $cart = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id, 'qty' => 1]);
+    $order = app(CheckoutService::class)->placeOrder($user, [$cart->id], [
+        'platform' => 'shopee', 'scheme' => 'dp', 'payment_method' => 'bca', 'discount_type' => 'none', 'customer_note' => null,
+    ]);
 
-    $this->actingAs($admin)->post("/office/orders/{$order->no_order}/settlements", [
-        'amount' => 100000,
-    ])->assertRedirect();
+    // DP terverifikasi dulu, lalu order dibawa sampai Selesai.
+    \App\Models\Payment::factory()->create([
+        'order_id' => $order->id,
+        'type' => 'dp',
+        'amount' => $order->tagihan_web,
+        'status' => 'verified',
+        'verified_by' => $admin->id,
+    ]);
+
+    advanceToSelesai($order);
 
     $settlement = Payment::where('order_id', $order->id)->where('type', 'settlement')->firstOrFail();
     expect($settlement->status)->toBe('verified')
-        ->and((float) $settlement->amount)->toEqual(100000.0);
+        // Nominal = nilai barang (total − terverifikasi), bukan termasuk fee marketplace.
+        ->and((float) $settlement->amount)->toEqual((float) ($order->total - $order->tagihan_web));
+});
+
+test('order FP lunas penuh: status Selesai tidak membuat pembayaran settlement', function () {
+    $admin = User::factory()->admin()->create();
+    [$user, $order] = placeTestOrder();
+
+    Payment::where('order_id', $order->id)->update(['status' => 'verified', 'verified_by' => $admin->id, 'verified_at' => now()]);
+
+    advanceToSelesai($order);
+
+    expect(Payment::where('order_id', $order->id)->where('type', 'settlement')->count())->toBe(0);
 });

@@ -162,5 +162,8 @@
             if (!reduced) start();
         })();
     </script>
+
+    {{-- Umpan pemilik 5 Des: tombol WhatsApp mengapung — langsung chat admin (nomor di Pengaturan). --}}
+    <x-floating-wa />
 </body>
 </html>

@@ -11,8 +11,19 @@
             <td align="center" style="padding:24px 12px;">
                 <table role="presentation" width="620" cellpadding="0" cellspacing="0" style="width:100%;max-width:620px;background-color:#FFFFFF;border:1px solid #DDDDDD;border-radius:12px;">
                     <tr>
-                        <td align="center" style="padding:24px 28px 20px;">
+                        <td align="center" style="padding:24px 28px 16px;">
                             <img src="{{ asset('logo.png') }}" alt="Mercatoria" width="150" style="display:block;height:auto;max-width:150px;">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:0;line-height:4px;font-size:0;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;">
+                                <tr>
+                                    <td style="height:4px;background-color:#202585;">&nbsp;</td>
+                                    <td style="height:4px;background-color:#635EE2;">&nbsp;</td>
+                                    <td style="height:4px;background-color:#67CCF7;">&nbsp;</td>
+                                </tr>
+                            </table>
                         </td>
                     </tr>
                     <tr>
@@ -55,7 +66,7 @@
                             <p style="margin:0;font-size:12px;line-height:1.6;color:#555555;">
                                 Salam,<br><strong style="font-weight:600;color:#26222f;">Tim Mercatoria</strong>
                             </p>
-                            <p style="margin:8px 0 0;font-size:11px;color:#757575;">Email ini dikirim otomatis oleh sistem Mercatoria.</p>
+                            <p style="margin:8px 0 0;font-size:11px;line-height:1.7;color:#757575;">Email ini dikirim otomatis oleh sistem Mercatoria. Butuh bantuan? Hubungi <a href="mailto:{{ setting('doc_email_cs', 'info@mercatoria.id') }}" style="color:#635EE2;text-decoration:underline;">{{ setting('doc_email_cs', 'info@mercatoria.id') }}</a> &nbsp;&middot;&nbsp; mercatoria.id</p>
                         </td>
                     </tr>
                 </table>

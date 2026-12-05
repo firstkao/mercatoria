@@ -27,7 +27,6 @@
     $bdg = $badge($order->status);
 
     $orderRefunded = (float) $order->refunds()->where('status', \App\Models\Refund::STATUS_COMPLETED)->sum('amount');
-    $orderNetPaid = max(0, (float) $order->total - $orderRefunded);
 
     // Sisa pelunasan (DP): total barang − yang sudah dibayar (DP + settlement + full)
     // − refund tercatat (termasuk refund yang dikredit ke pelunasan).
@@ -322,37 +321,18 @@
                                 <td class="val" style="color:#92400E;">− {{ format_rp($orderRefunded) }}</td>
                             </tr>
                         @endif
-                        <tr>
-                            <td class="label" style="font-weight:700; color:#26222f;">Pembayaran Bersih</td>
-                            <td class="val" style="font-weight:700;">{{ format_rp($orderNetPaid) }}</td>
-                        </tr>
+                        {{-- Umpan pemilik 5 Des: "Pembayaran Bersih" dihapus — total pesanan
+                             sudah mewakili pembayaran bersih. --}}
                         @if ((float) $order->fee_qris > 0)
                             <tr>
                                 <td class="label">Fee QRIS</td>
                                 <td class="val">{{ format_rp($order->fee_qris) }}</td>
                             </tr>
                         @endif
-                        @php
-                            $biayaCo = (float) $order->estimasi_co_marketplace > 0
-                                ? (float) $order->estimasi_co_marketplace
-                                : (float) ($order->fee_co_marketplace ?? 0);
-                        @endphp
-                        <tr>
-                            <td class="label" style="font-weight:700; color:#26222f;">Bayar di Web</td>
-                            <td class="val" style="font-weight:700;">{{ format_rp($order->tagihan_web) }}</td>
-                        </tr>
-                        @if ($biayaCo > 0)
-                            <tr>
-                                <td class="label" style="font-weight:700; color:#26222f;">Bayar di {{ ucfirst($order->platform) }} (Marketplace)</td>
-                                <td class="val" style="font-weight:700;">{{ format_rp($biayaCo) }}</td>
-                            </tr>
-                        @endif
-                        @if ($order->scheme === 'dp')
-                            <tr>
-                                <td class="label">Sudah Dibayar (Web)</td>
-                                <td class="val">{{ format_rp($paidVerified) }}</td>
-                            </tr>
-                        @endif
+                        {{-- Umpan pemilik 5 Des: card ini cukup sampai total pembayaran —
+                             rincian per tahap (Web/Marketplace) ada di kartu Pelunasan & Denda.
+                             Fee marketplace hanya untuk info harga ke customer, bukan
+                             hitungan laporan keuangan. --}}
                     </table>
                 </div>
             </x-admin.card>
@@ -463,22 +443,14 @@
                 @if ($order->scheme === 'dp')
                 <h3 class="ord-col-title">Pelunasan</h3>
                 <dl style="margin:0;">
-                    <div class="ord-kv"><dt>Pembayaran (Web)</dt><dd class="ord-mono">{{ format_rp($paidVerified) }}</dd></div>
-                    <div class="ord-kv"><dt>Pelunasan di {{ ucfirst($order->platform) }} (dibayar customer)</dt><dd class="ord-mono">{{ format_rp($biayaCo) }}</dd></div>
+                    <div class="ord-kv"><dt>Pembayaran (Web)</dt><dd>{{ format_rp($paidVerified) }}</dd></div>
+                    <div class="ord-kv"><dt>Pelunasan di {{ ucfirst($order->platform) }} (dibayar customer)</dt><dd>{{ format_rp($biayaCo) }}</dd></div>
                     @if ($biayaCo > 0 && (float) $biayaCo != (float) $sisaPelunasan)
-                        <div class="ord-kv"><dt>&nbsp;&nbsp;→ Dicatat di sistem (nilai barang)</dt><dd class="ord-mono" style="color:#757575;">{{ format_rp($sisaPelunasan) }}</dd></div>
-                        <div class="ord-kv"><dt>&nbsp;&nbsp;→ Selisih = fee marketplace</dt><dd class="ord-mono" style="color:#757575;">{{ format_rp($biayaCo - $sisaPelunasan) }}</dd></div>
+                        <div class="ord-kv"><dt>&nbsp;&nbsp;→ Dicatat di sistem (nilai barang)</dt><dd style="color:#757575;">{{ format_rp($sisaPelunasan) }}</dd></div>
+                        <div class="ord-kv"><dt>&nbsp;&nbsp;→ Selisih = fee marketplace</dt><dd style="color:#757575;">{{ format_rp($biayaCo - $sisaPelunasan) }}</dd></div>
                     @endif
                 </dl>
-                @if ($sisaPelunasan > 0)
-                    <form method="POST" action="{{ route('office.orders.settlements', $order->no_order) }}" style="margin-top:10px;">
-                        @csrf
-                        <button type="submit" class="ord-btn ord-btn-primary ord-btn-block"
-                                data-confirm="Tandai pelunasan diterima di {{ ucfirst($order->platform) }}? Customer membayar {{ format_rp($biayaCo) }} (termasuk fee marketplace); sistem mencatat {{ format_rp($sisaPelunasan) }} sebagai pelunasan barang.">
-                            Tandai Pelunasan Diterima
-                        </button>
-                    </form>
-                @else
+                @if ($sisaPelunasan <= 0)
                     <p class="ord-empty" style="margin-top:8px; color:#167A3D;">Pelunasan diterima — order lunas.</p>
                 @endif
                 @endif {{-- end scheme dp --}}
@@ -486,7 +458,7 @@
                 <h3 class="ord-subhead">Denda &amp; Hangus</h3>
                 @if ($order->status === 'hangus')
                     <dl style="margin:0 0 8px;">
-                        <div class="ord-kv"><dt>Denda berjalan</dt><dd class="ord-mono" style="color:#92400E;">{{ format_rp($penalty->calculate($order)) }}</dd></div>
+                        <div class="ord-kv"><dt>Denda berjalan</dt><dd style="color:#92400E;">{{ format_rp($penalty->calculate($order)) }}</dd></div>
                         <div class="ord-kv"><dt>Hitungan</dt><dd style="font-weight:500;">{{ $penalty->days($order) }} hari × {{ format_rp($penalty->perDay()) }}</dd></div>
                     </dl>
                     <div class="ord-stack-sm">
@@ -504,7 +476,7 @@
                     </div>
                 @elseif ($order->status === 'menunggu_denda')
                     <dl style="margin:0 0 8px;">
-                        <div class="ord-kv"><dt>Denda dibekukan</dt><dd class="ord-mono" style="color:#92400E;">{{ format_rp($order->penalty_amount ?? 0) }}</dd></div>
+                        <div class="ord-kv"><dt>Denda dibekukan</dt><dd style="color:#92400E;">{{ format_rp($order->penalty_amount ?? 0) }}</dd></div>
                         <div class="ord-kv"><dt>Batas bayar</dt><dd style="font-weight:500;">{{ $order->penalty_deadline_at?->translatedFormat('d M Y, H:i') ?? '—' }}</dd></div>
                     </dl>
                     <p class="ord-empty">Pelanggan unggah bukti denda di web; lewat batas waktu, sistem otomatis mengembalikan status ke Hangus.</p>

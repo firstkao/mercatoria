@@ -10,6 +10,7 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\OrderStatusLog;
+use App\Models\Payment;
 use App\Models\Refund;
 use App\Models\User;
 use App\Services\Seo\Ga4EventService;
@@ -117,6 +118,55 @@ class OrderStatusService
         OrderStatusChanged::dispatch($order, $from->value, $toValue);
 
         return $order;
+    }
+
+    /**
+     * Umpan pemilik 5 Des: status "Selesai" berarti uang pelunasan sudah diterima
+     * di marketplace — sistem mencatat pembayaran tipe settlement TERVERIFIKASI
+     * secara otomatis (tanpa bukti; marketplace = sumber kebenaran). Nominal =
+     * nilai barang (total − pembayaran terverifikasi), bukan nominal yang
+     * dibayar customer termasuk fee. Idempotent: yang sudah ada settlement
+     * tidak diduplikasi walau status maju-mundur.
+     */
+    private function recordSettlementOnCompletion(Order $order): void
+    {
+        $alreadySettled = Payment::query()
+            ->where('order_id', $order->id)
+            ->where('type', Payment::TYPE_SETTLEMENT)
+            ->exists();
+
+        // Hanya DP: pelunasan marketplace = sisa nilai barang. FP lunas penuh
+        // lewat full payment — tidak ada settlement yang perlu dicatat.
+        if ($alreadySettled || $order->scheme !== 'dp') {
+            return;
+        }
+
+        $paidVerified = (float) $order->payments()
+            ->where('status', Payment::STATUS_VERIFIED)
+            ->sum('amount');
+        $amount = (float) $order->total - $paidVerified;
+
+        if ($amount < 0.01) {
+            return; // tidak ada sisa (FP lunas penuh / sudah terbayar)
+        }
+
+        $admin = auth()->user();
+
+        $payment = Payment::create([
+            'order_id' => $order->id,
+            'type' => Payment::TYPE_SETTLEMENT,
+            'method' => $order->payment_method,
+            'amount' => $amount,
+            'file_path' => 'manual/settlement-'.$order->no_order,
+            'status' => Payment::STATUS_VERIFIED,
+            'verified_by' => $admin?->id,
+            'verified_at' => now(),
+            'uploaded_at' => now(),
+        ]);
+
+        if ($admin) {
+            \App\Models\AdminLog::record($admin, 'create', 'Payment', $payment->id, null, ['amount' => $amount], 'Pelunasan otomatis (status Selesai)');
+        }
     }
 
     /**
@@ -262,6 +312,10 @@ class OrderStatusService
 
     private function applySideEffects(Order $order, string $toValue): void
     {
+        if ($toValue === OrderStatus::Selesai->value) {
+            $this->recordSettlementOnCompletion($order);
+        }
+
         if (in_array($toValue, [OrderStatus::PembayaranGagal->value, OrderStatus::Hangus->value, OrderStatus::HangusPermanen->value], true)) {
             $this->forfeiture->forfeitUnpaidCheckoutDiscounts($order);
         }

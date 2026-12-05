@@ -299,43 +299,6 @@ class OrderController extends Controller
         return redirect()->route('office.orders.show', $order)->with('status', 'Order ditetapkan Hangus Permanen.');
     }
 
-    public function storeSettlement(Request $request, Order $order): RedirectResponse
-    {
-        // Nominal opsional: kalau dikosongkan, sistem hitung sendiri
-        // (total − pembayaran terverifikasi) — alur marketplace: admin cuma
-        // mengonfirmasi diterima, angkanya turunan.
-        $data = $request->validate([
-            'amount' => ['nullable', 'numeric', 'min:0.01'],
-        ]);
-
-        $paidVerified = (float) $order->payments()
-            ->where('status', Payment::STATUS_VERIFIED)
-            ->sum('amount');
-        $amount = isset($data['amount'])
-            ? (float) $data['amount']
-            : (float) $order->total - $paidVerified;
-
-        if ($amount < 0.01) {
-            return back()->withErrors(['amount' => 'Tidak ada sisa pelunasan untuk order ini.']);
-        }
-
-        $payment = Payment::create([
-            'order_id' => $order->id,
-            'type' => Payment::TYPE_SETTLEMENT,
-            'method' => $order->payment_method,
-            'amount' => $amount,
-            'file_path' => 'manual/settlement-'.$order->no_order,
-            'status' => Payment::STATUS_VERIFIED,
-            'verified_by' => $request->user()->id,
-            'verified_at' => now(),
-            'uploaded_at' => now(),
-        ]);
-
-        AdminLog::record($request->user(), 'create', 'Payment', $payment->id, null, $data, 'Catat pelunasan settlement');
-
-        return redirect()->route('office.orders.show', $order)->with('status', 'Pelunasan dicatat.');
-    }
-
     /**
      * Label Pengiriman PDF (keputusan pemilik 3 Des 2026): dokumen kecil khusus
      * gudang yang NEMPAL di bungkusan — memuat alamat pembeli (beda dari packing

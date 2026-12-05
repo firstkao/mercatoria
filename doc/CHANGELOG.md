@@ -55,6 +55,15 @@ Laporan pemilik: "tiap upload logo, gak terganti secara permanen" — didiagnosa
 
 Catatan peer 1 Desember ("AdminUiFixTest flaky-per-seed") dieksekusi: `toContain($customer->name)` → `toContain(e($customer->name))` di AdminUiFixTest (nama acak bisa ber-apostrof, ter-escape di HTML). Test 7/7 hijau.
 
+## 2026-12-03 — Pre-order: thumbnail daftar tidak ter-geprek + banner & periode jadi wajib
+
+- **Thumbnail daftar** `admin/preorder/index`: `120×44 object-fit:cover` (crop geprek) → **120px lebar, kotak 4:1 `object-fit:contain` + latar `#F9FAFB`** — proporsi banner asli utuh, tanpa potong, baris rapi seragam.
+- **Banner & periode wajib** (keputusan pemilik): `cms-editor.js` menahan submit form preorder bila banner belum diunggah / tanggal mulai–selesai kosong → modal Info "Lengkapi dulu: …" + fokus/scroll ke input yang kurang; bonus: guard tanggal selesai ≥ tanggal mulai. BE tak berubah (guard level UX). Kupastikan di server asli: kosong → alert muncul tanpa navigasi; terisi tanggal → alert cuma soal banner.
+
+## 2026-12-03 — Halaman publik /preorder-baru ikut gaya aslinya (mercatoria.id)
+
+`frontend/preorder/show.blade.php`: judul **"PREORDER AKTIF"** kini tampil (sebelumnya `sr-only`) — besar, uppercase, tengah, Roboto ~56px (clamp 30–56px), ink `#26222f` — dan **garis pembatas putus-putus 1px** antar blok banner (`.preorder-divider`, margin 40px), meniru situs asli (Elementor: h2 56px/600 + divider dotted 1px hitam, tanpa garis sebelum banner pertama). Kupastikan render 2 blok: judul + tepat 1 garis di antara. Test 32/32.
+
 ## 2026-12-03 — Redesign halaman Pre-order (index + form) ke standar halaman admin lain
 
 Dua file `admin/preorder` diselangkan ke DESIGN-ADMIN: wrapper `p-4 sm:p-6 lg:p-8` (ganti `max-w-5xl` tanpa padding); header h1 20px + subline + ritme 24px; **Kembali** pill ghost di form; tombol `+ Tambah Banner`/`Simpan Banner`/`+ Tambah Tahap` → **pill**; kartu daftar diberi head **"Daftar Banner Pre-order"** h2 16px/700 + subline + chip jumlah banner; token tabel `#F9FAFB` (ganti `#F1F1F3/#FBFBFB`), padding sel 16px 20px; badge status ber-titik + biru `#E8F5FA/#0C6FA6`; empty state ikon bi-images 40px; Hapus banner ganti `confirm()` browser → **`data-confirm` di FORM** (PRD 30); sub-blok tahap ikut konvensi `.dv-sub`; catatan foto `#eee/6px` → `#ddd/8px`; select status 38px + **fix bug `@selected` tanpa `>`** (label option Draf/Terbit kosong). Struktur BE sendiri (`$pages`, satu banner per entri) tak berubah. Kupastikan visual: index kosong + form create (Kembali, kartu, pill, select). Test 24/24.
@@ -2008,3 +2017,49 @@ Full suite **1136 lulus, 0 gagal, 1 skipped**. Regresi: `AdminUiFixTest` (7, bar
   beranda#merch-baru (sisa anchor lama); state aktif saat halaman dibuka.
 - Editor cms-editor.js kembali satu blok per halaman (banner, periode, bonus,
   tahap berulang). Sunting tidak mengubah slug entri.
+
+## 2026-12-05 — Kartu Pelunasan & Denda: angka rupiah pakai font normal
+- Umpan pemilik: angka 0 di breakdown pembayaran memakai font mono (Roboto Mono,
+  gaya nolnya khas) — terasa aneh. Semua nilai rupiah di kartu Pelunasan & Denda
+  (pembayaran web, pelunasan marketplace, rincian, denda) kini pakai font normal
+  turunan halaman. Kode identitas (nomor invoice, kode voucher, SKU) tetap mono.
+
+## 2026-12-05 — Status "Selesai" = pelunasan tercatat otomatis (umpan pemilik)
+- Sesuai pemahaman pemilik: status Selesai berarti uang pelunasan sudah masuk dari
+  marketplace. Kini OrderStatusService::changeStatus → Selesai otomatis membuat
+  pembayaran tipe "Pelunasan" TERVERIFIKASI (tanpa bukti) dengan nominal nilai
+  barang (total − pembayaran terverifikasi).
+- Hanya untuk scheme DP; FP lunas penuh tidak membuat settlement. Idempotent:
+  entri settlement yang sudah ada tidak diduplikasi (aman maju-mundur status /
+  data lama).
+- Tombol "Tandai Pelunasan Diterima" + route POST /orders/{no}/settlements
+  DIHAPUS — kartu Pelunasan & Denda jadi ringkasan teks + hint cara kerja baru.
+- verified_by diisi bila aksi lewat web (admin asli); dari service/cron tetap null.
+
+## 2026-12-05 — Card Item Pesanan dipangkas sampai total (umpan pemilik)
+- Card "Item Pesanan" di detail order admin tidak lagi menampilkan breakdown
+  pembayaran (Bayar di Web / Bayar di Shopee Marketplace / Sudah Dibayar Web) —
+  cukup Subtotal, Total Pesanan, Dana Dikembalikan (bila ada), Pembayaran Bersih,
+  Fee QRIS (bila ada). Rincian per tahap ada di kartu Pelunasan & Denda.
+- Fee marketplace (Bayar di Shopee dsb.) memang tidak masuk laporan keuangan:
+  Laporan menghitung Payment (DP/Full/Pelunasan = nilai barang); fee marketplace
+  hanya info untuk memberi tahu customer berapa yang harus dibayar di sana.
+
+## 2026-12-05 — Tombol WhatsApp mengapung di beranda (umpan pemilik)
+- Setting baru `wa_admin` (grup social, Pengaturan Sistem): nomor WhatsApp admin
+  format 62xxx (input 08xx ikut dinormalkan ke 62).
+- Komponen <x-floating-wa />: tombol bulat hijau mengapung kanan-bawah beranda,
+  label "Chat Admin" muncul saat hover/focus, langsung ke https://wa.me/{nomor}.
+  Nomor kosong = tombol tidak tampil. Pratinjau visual: storage/app/wa-float-preview.html.
+
+## 2026-12-05 — Rapihkan card admin: tanpa "Pembayaran Bersih" & tanpa hint pelunasan
+- Card "Item Pesanan" detail order admin: baris "Pembayaran Bersih" dihapus —
+  total pesanan sudah mewakili (umpan pemilik). Baris Dana Dikembalikan tetap.
+- Kartu Pelunasan & Denda: hint "Saat status order diset Selesai, pelunasan ini
+  tercatat otomatis..." dihapus. Pesan "Pelunasan diterima — order lunas" hanya
+  muncul untuk DP dengan sisa 0. Halaman inject tidak diubah (form hitung live).
+
+## 2026-12-05 — Rapikan label setting WhatsApp (umpan pemilik)
+- Label setting di Pengaturan Sistem diringkas: "Link WhatsApp (ikon sosmed di
+  navbar & footer)" dan "Nomor WA admin untuk tombol chat di beranda (62xxx)".
+  Description lama terlalu panjang/gaya AI.

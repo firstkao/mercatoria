@@ -24,13 +24,20 @@
 
 @section('content')
     <article class="mx-auto max-w-[1300px]">
-        <h1 class="sr-only">{{ $title }}</h1>
+        {{-- Judul halaman gaya aslinya (mercatoria.id): besar, uppercase, tengah --}}
+        <header class="preorder-page-head">
+            <h1 class="preorder-page-title">Preorder Aktif</h1>
+        </header>
 
         @if ($isLegacyHtml)
             <div class="preorder-content">{!! $legacyHtml !!}</div>
         @endif
 
         @foreach ($blocks as $block)
+            @if (! $loop->first)
+                {{-- Garis pembatas antar banner, gaya aslinya: putus-putus tipis --}}
+                <hr class="preorder-divider" aria-hidden="true">
+            @endif
             <section class="preorder-block">
                 @if (($block['banner'] ?? null))
                     <div class="preorder-banner">
@@ -81,6 +88,10 @@
     </article>
 
     <style>
+        .preorder-page-head { padding: 26px 0 34px; text-align: center; }
+        .preorder-page-title { margin: 0; font-size: clamp(30px, 5vw, 56px); font-weight: 700; letter-spacing: 0.01em; text-transform: uppercase; color: #26222f; }
+        .preorder-divider { border: 0; border-top: 1px dotted #26222f; margin: 40px 0; }
+
         .preorder-banner { margin-bottom: 14px; }
         .preorder-banner img { display: block; width: 100%; height: auto; border-radius: 12px; }
 

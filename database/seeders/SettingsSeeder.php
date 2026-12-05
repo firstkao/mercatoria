@@ -108,7 +108,8 @@ class SettingsSeeder extends Seeder
         ['key' => 'url_facebook', 'value' => '#', 'type' => 'string', 'group' => 'social', 'description' => 'Link Facebook.'],
         ['key' => 'url_x', 'value' => '#', 'type' => 'string', 'group' => 'social', 'description' => 'Link X (Twitter).'],
         ['key' => 'url_threads', 'value' => '#', 'type' => 'string', 'group' => 'social', 'description' => 'Link Threads.'],
-        ['key' => 'url_whatsapp', 'value' => '#', 'type' => 'string', 'group' => 'social', 'description' => 'Link WhatsApp.'],
+        ['key' => 'url_whatsapp', 'value' => '#', 'type' => 'string', 'group' => 'social', 'description' => 'Link WhatsApp (ikon sosmed di navbar & footer).'],
+        ['key' => 'wa_admin', 'value' => '', 'type' => 'string', 'group' => 'social', 'description' => 'Nomor WA admin untuk tombol chat di beranda (62xxx).'],
     ];
 
     public function run(): void

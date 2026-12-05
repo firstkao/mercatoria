@@ -285,6 +285,30 @@
 
     document.getElementById('pe-start').addEventListener('change', () => { block.start = document.getElementById('pe-start').value; syncField(); });
     document.getElementById('pe-end').addEventListener('change', () => { block.end = document.getElementById('pe-end').value; syncField(); });
+
+    // Banner & periode wajib — form tidak boleh disimpan setengah isi.
+    document.getElementById('preorder-form').addEventListener('submit', (e) => {
+        const missing = [];
+        if (!block.banner) missing.push('banner');
+        if (!block.start) missing.push('tanggal mulai');
+        if (!block.end) missing.push('tanggal selesai');
+        if (missing.length) {
+            e.preventDefault();
+            window.adminAlert('Lengkapi dulu: ' + missing.join(', ') + '.');
+            if (!block.banner) {
+                const frame = document.querySelector('#pe-banner .pe-frame');
+                if (frame) frame.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                (document.getElementById(block.start ? 'pe-end' : 'pe-start')).focus();
+            }
+            return;
+        }
+        if (block.end < block.start) {
+            e.preventDefault();
+            window.adminAlert('Tanggal selesai harus sama dengan atau setelah tanggal mulai.');
+            document.getElementById('pe-end').focus();
+        }
+    });
     document.getElementById('pe-bonus-nominal').addEventListener('input', () => { block.bonus.nominal = document.getElementById('pe-bonus-nominal').value; syncField(); });
     document.getElementById('pe-bonus-items').addEventListener('input', () => { block.bonus.items = document.getElementById('pe-bonus-items').value; syncField(); });
 

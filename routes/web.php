@@ -248,7 +248,6 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
     Route::patch('/orders/{order:no_order}/date', [AdminOrderController::class, 'updateDate'])->name('orders.date');
     Route::post('/orders/{order:no_order}/pull-address', [AdminOrderController::class, 'pullAddress'])->name('orders.pull-address');
     Route::delete('/orders/{order:no_order}', [AdminOrderController::class, 'destroy'])->name('orders.destroy');
-    Route::post('/orders/{order:no_order}/settlements', [AdminOrderController::class, 'storeSettlement'])->name('orders.settlements');
     Route::post('/orders/{order:no_order}/unlock-penalty', [AdminOrderController::class, 'unlockPenalty'])->name('orders.unlock-penalty');
     Route::post('/orders/{order:no_order}/hangus-permanent', [AdminOrderController::class, 'hangusPermanent'])->name('orders.hangus-permanent');
 

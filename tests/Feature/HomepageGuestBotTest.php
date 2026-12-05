@@ -46,3 +46,19 @@ test('navbar footer identik dipakai halaman auth', function () {
         ->toContain('Produk Terpopuler')
         ->toContain('Login');
 });
+
+test('tombol WhatsApp mengapung tampil di beranda saat wa_admin diisi, hilang saat kosong', function () {
+    $game = Game::factory()->create(['name' => 'Zenless Zone Zero', 'slug' => 'zzz', 'is_active' => true]);
+
+    // Belum diisi: tidak ada tombol.
+    $this->get('/')->assertOk()->assertDontSee('wa-float');
+
+    // Diisi nomor lokal 08xx → dinormalkan ke 62.
+    \App\Models\Setting::updateOrCreate(['key' => 'wa_admin'], ['value' => '0812-3456-7890', 'type' => 'string', 'group' => 'social']);
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect(str_contains($html, 'wa-float'))->toBeTrue()
+        ->and(str_contains($html, 'https://wa.me/6281234567890'))->toBeTrue()
+        ->and(str_contains($html, 'Chat Admin'))->toBeTrue();
+});

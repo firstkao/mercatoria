@@ -109,6 +109,7 @@ class SettingsController extends Controller
         'url_whatsapp',
         'url_x',
         'view_limit',
+        'wa_admin',
         'voucher_birthday_min_belanja',
         'voucher_birthday_nominal',
         'watermark_pattern',
@@ -405,7 +406,8 @@ class SettingsController extends Controller
             ['key' => 'url_facebook', 'group' => 'social', 'type' => 'string', 'value' => '#', 'description' => 'Link Facebook.'],
             ['key' => 'url_x', 'group' => 'social', 'type' => 'string', 'value' => '#', 'description' => 'Link X (Twitter).'],
             ['key' => 'url_threads', 'group' => 'social', 'type' => 'string', 'value' => '#', 'description' => 'Link Threads.'],
-            ['key' => 'url_whatsapp', 'group' => 'social', 'type' => 'string', 'value' => '#', 'description' => 'Link WhatsApp.'],
+            ['key' => 'url_whatsapp', 'group' => 'social', 'type' => 'string', 'value' => '#', 'description' => 'Link WhatsApp (ikon sosmed di navbar & footer).'],
+            ['key' => 'wa_admin', 'group' => 'social', 'type' => 'string', 'value' => '', 'description' => 'Nomor WA admin untuk tombol chat di beranda (62xxx).'],
         ];
 
         foreach ($defaults as $d) {
