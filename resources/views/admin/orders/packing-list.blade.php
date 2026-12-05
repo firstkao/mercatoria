@@ -20,9 +20,18 @@
     <meta charset="utf-8">
     <title>Packing List {{ $order->no_order }} — Mercatoria</title>
     <style>
-        body { font-family: 'Inter', 'Helvetica', 'DejaVu Sans', sans-serif; font-size: 11.5px; color: #0F172A; margin: 0; background-color: #F9FAFB; }
-        .mono { font-family: 'Roboto Mono', 'DejaVu Sans Mono', monospace; }
-        .display { font-family: 'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', sans-serif; }
+        {{-- CJK: fallback per-glyph Dompdf 3.1 — Noto Sans SC (subset) di ujung stack
+             supaya karakter Mandarin di nama/SKU produk tetap terbaca (umpan pemilik 5 Des).
+             Weight 600 butuh @font-face tersendiri (dompdf memetakan 600 sebagai subtype). --}}
+        @php
+            $fontBase = str_replace('\\', '/', resource_path('fonts'));
+        @endphp
+        @font-face { font-family: 'Noto Sans SC'; src: url('file://{{ $fontBase }}/NotoSansSC-Regular.ttf'); font-weight: normal; font-style: normal; }
+        @font-face { font-family: 'Noto Sans SC'; src: url('file://{{ $fontBase }}/NotoSansSC-Bold.ttf'); font-weight: bold; font-style: normal; }
+        @font-face { font-family: 'Noto Sans SC'; src: url('file://{{ $fontBase }}/NotoSansSC-Bold.ttf'); font-weight: 600; font-style: normal; }
+        body { font-family: 'Inter', 'Helvetica', 'DejaVu Sans', 'Noto Sans SC', sans-serif; font-size: 11.5px; color: #0F172A; margin: 0; background-color: #F9FAFB; }
+        .mono { font-family: 'Roboto Mono', 'DejaVu Sans Mono', 'Noto Sans SC', monospace; }
+        .display { font-family: 'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', 'Noto Sans SC', sans-serif; }
         .paper { background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; margin: 12px; padding: 14px 32px 14px; }
         .sigbar { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
         .sigbar td { height: 6px; padding: 0; }

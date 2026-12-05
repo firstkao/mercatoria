@@ -91,15 +91,15 @@
              600 sebagai subtype "600", bukan "bold") — tanpa itu CJK jadi "?????". --}}
         .mono { font-family: 'Roboto Mono', 'DejaVu Sans Mono', 'Noto Sans SC', monospace; }
         .display { font-family: 'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', 'Noto Sans SC', sans-serif; }
-        .paper { background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; margin: 12px; padding: 14px 32px 14px; }
+        .paper { background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; margin: 8px; padding: 10px 28px 10px; }
         .sigbar { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; border-radius: 0; }
         .sigbar td { height: 6px; padding: 0; }
         .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: #94A3B8; }
         .muted { color: #64748B; }
-        h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; text-transform: uppercase; color: {{ $accent }}; margin: 0; }
+        h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; text-transform: uppercase; color: {{ $accent }}; margin: 0; }
         .stamp {
             display: inline-block; border: 2px solid #059669; color: #059669; background-color: #ECFDF5;
-            padding: 4px 14px; font-size: 12px; font-weight: 800; text-transform: uppercase;
+            padding: 3px 10px; font-size: 11px; font-weight: 800; text-transform: uppercase;
             letter-spacing: 2px; transform: rotate(-5deg); border-radius: 8px;
         }
         .stamp-dp { border-color: {{ $accent }}; color: {{ $accent }}; background-color: #EEF1FB; }
@@ -118,18 +118,18 @@
         }
         table.items { width: 100%; border-collapse: collapse; }
         table.items th {
-            text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid #E2E8F0;
+            text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid #E2E8F0;
             font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: #94A3B8;
         }
-        table.items td { padding: 8px 10px 8px 0; border-bottom: 1px solid #F1F5F9; font-size: 12.5px; color: #334155; vertical-align: top; }
+        table.items td { padding: 5px 10px 5px 0; border-bottom: 1px solid #F1F5F9; font-size: 12px; color: #334155; vertical-align: top; }
         table.items tr.refunded td { background-color: #FFF1F2; }
         .item-name { font-weight: 600; color: #0F172A; }
         .item-sku { font-size: 11px; color: #64748B; margin-top: 3px; }
         .strike { text-decoration: line-through; color: #94A3B8; }
-        .grandcard { background-color: #EEF1FB; border: 1px solid #C7D2FE; border-radius: 12px; padding: 12px 14px; margin-top: 4px; }
+        .grandcard { background-color: #EEF1FB; border: 1px solid #C7D2FE; border-radius: 12px; padding: 9px 12px; margin-top: 4px; }
         .grand-label { font-size: 13px; font-weight: 700; color: {{ $accent }}; }
         .grand-sub { font-size: 10px; font-weight: 600; color: #059669; }
-        .grand-amount { font-size: 18px; font-weight: 700; color: {{ $accent }}; }
+        .grand-amount { font-size: 16px; font-weight: 700; color: {{ $accent }}; }
         .verified { display: inline-block; border: 1px solid #E2E8F0; background-color: #F8FAFC; border-radius: 8px; padding: 6px 12px; font-size: 11px; font-weight: 500; color: #334155; }
         .footer-note { font-size: 11px; color: #64748B; line-height: 1.5; }
         .socials { font-size: 11px; color: #475569; }
@@ -152,7 +152,7 @@
         </table>
 
         {{-- Header: brand kiri, judul + stempel + metadata kanan --}}
-        <table style="width:100%; border-collapse:collapse; margin-top:20px; padding-bottom:14px; border-bottom:1px solid #F1F5F9;">
+        <table style="width:100%; border-collapse:collapse; margin-top:12px; padding-bottom:10px; border-bottom:1px solid #F1F5F9;">
             <tr>
                 <td style="width:55%; vertical-align:top;">
                     @if ($logoData)
@@ -162,9 +162,9 @@
                         <div style="margin-top:6px; font-size:9.5px; letter-spacing:2px; text-transform:uppercase; color:#67CCF7;">Merch For Better Future</div>
                     @endif
                     @if ($tagline)
-                        <div class="muted" style="margin-top:14px; font-size:12px;">{{ $tagline }}</div>
+                        <div class="muted" style="margin-top:8px; font-size:11.5px;">{{ $tagline }}</div>
                     @endif
-                    <div style="margin-top:14px; font-size:11px; color:#475569;">
+                    <div style="margin-top:8px; font-size:11px; color:#475569;">
                         <strong style="color:#202585;">●</strong> mercatoria.id
                         @if ($emailCs !== '') &nbsp;&nbsp;<strong style="color:#635EE2;">✉</strong> {{ $emailCs }} @endif
                         @if ($whatsapp !== '') &nbsp;&nbsp;<strong style="color:#635EE2;">☎</strong> {{ $whatsapp }} @endif
@@ -178,7 +178,7 @@
                         <div style="margin-bottom:8px;"><span class="refund-badge"><span style="display:inline-block; width:6px; height:6px; border-radius:3px; background-color:#F59E0B;"></span> Partial Refund Applied</span></div>
                     @endif
                     <h1 class="display">Invoice / Receipt</h1>
-                    <div style="margin-top:14px; font-size:12px;">
+                    <div style="margin-top:8px; font-size:12px;">
                         <div><span style="color:#94A3B8;">Invoice / Order</span> &nbsp;<span class="mono" style="font-weight:600; color:#0F172A;">#{{ $order->no_order }}</span></div>
                         <div style="margin-top:6px;"><span style="color:#94A3B8;">Tanggal Order</span> &nbsp;<span style="font-weight:500; color:#334155;">{{ $order->created_at->timezone('Asia/Jakarta')->format('d F Y') }}</span></div>
                         @if ($paymentDate)
@@ -190,12 +190,12 @@
         </table>
 
         {{-- Billed To + Payment & Fulfillment --}}
-        <table style="width:100%; border-collapse:collapse; margin-top:12px; padding-bottom:14px; border-bottom:1px solid #F1F5F9;">
+        <table style="width:100%; border-collapse:collapse; margin-top:10px; padding-bottom:10px; border-bottom:1px solid #F1F5F9;">
             <tr>
                 <td style="width:50%; vertical-align:top; padding-right:24px;">
                     <div class="section-label">Billed To</div>
-                    <div class="display" style="margin-top:8px; font-size:16px; font-weight:600; color:#0F172A;">{{ $order->user->name }}</div>
-                    <div style="margin-top:10px; font-size:12px; color:#475569; line-height:1.6;">
+                    <div class="display" style="margin-top:4px; font-size:15px; font-weight:600; color:#0F172A;">{{ $order->user->name }}</div>
+                    <div style="margin-top:6px; font-size:11.5px; color:#475569; line-height:1.55;">
                         ✉ {{ $order->user->email }}
                         @if ($order->user->no_hp)
                             <br>☎ {{ $order->user->no_hp }}
@@ -210,8 +210,8 @@
                     </div>
                 </td>
                 <td style="width:50%; vertical-align:top;">
-                    <div style="background-color:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:20px;">
-                        <div class="section-label" style="margin-bottom:10px;">Payment &amp; Fulfillment</div>
+                    <div style="background-color:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:12px 14px;">
+                        <div class="section-label" style="margin-bottom:6px;">Payment &amp; Fulfillment</div>
                         <table style="width:100%; border-collapse:collapse; font-size:12px;">
                             <tr>
                                 <td style="padding:4px 0; color:#64748B;">Metode&nbsp;Pembayaran</td>
@@ -240,7 +240,7 @@
         </table>
 
         {{-- Tabel rincian item --}}
-        <table class="items" style="margin-top:10px;">
+        <table class="items" style="margin-top:8px;">
             <thead>
                 <tr>
                     <th style="width:41%;">Item &amp; SKU</th>
@@ -284,11 +284,11 @@
         </table>
 
         {{-- Koin & catatan skema + kalkulasi --}}
-        <table style="width:100%; border-collapse:collapse; margin-top:12px;">
+        <table style="width:100%; border-collapse:collapse; margin-top:8px;">
             <tr>
                 <td style="width:50%; vertical-align:top; padding-right:24px;">
                     @if ($coinEarned > 0 || $coinSpent > 0 || $couponCode)
-                        <div style="background-color:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:12px;">
+                        <div style="background-color:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:9px 10px;">
                             <div class="display" style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.8px; color:{{ $accent }};">Koin Mercatoria &amp; Promo</div>
                             <table style="width:100%; border-collapse:separate; border-spacing:8px 0; margin-top:8px; font-size:11px; margin-left:-8px; margin-right:-8px;">
                                 <tr>
@@ -306,7 +306,7 @@
                         </div>
                     @endif
                     @if ($order->customer_note)
-                        <div style="background-color:#F8FAFC; border-radius:12px; padding:12px; margin-top:8px; font-size:11px; color:#64748B;"><strong style="color:#334155;">Catatan Pembelian:</strong><br>{{ $order->customer_note }}</div>
+                        <div style="background-color:#F8FAFC; border-radius:12px; padding:9px 10px; margin-top:6px; font-size:11px; color:#64748B;"><strong style="color:#334155;">Catatan Pembelian:</strong><br>{{ $order->customer_note }}</div>
                     @endif
                 </td>
                 <td style="width:50%; vertical-align:top;">
@@ -360,7 +360,7 @@
         </table>
 
         {{-- Footer --}}
-        <div style="margin-top:12px; padding-top:12px; border-top:1px solid #F1F5F9;">
+        <div style="margin-top:8px; padding-top:8px; border-top:1px solid #F1F5F9;">
             <table style="width:100%; border-collapse:collapse;">
                 <tr>
                     <td style="vertical-align:top; width:70%;">
@@ -371,7 +371,7 @@
                     </td>
                 </tr>
             </table>
-            <table style="width:100%; border-collapse:collapse; margin-top:10px; padding-top:10px; border-top:1px solid #F1F5F9; font-size:10.5px;">
+            <table style="width:100%; border-collapse:collapse; margin-top:6px; padding-top:6px; border-top:1px solid #F1F5F9; font-size:10.5px;">
                 <tr>
                     <td style="color:#475569;">
                         <strong style="color:#202585;">●</strong> mercatoria.id

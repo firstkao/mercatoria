@@ -300,29 +300,6 @@ class OrderController extends Controller
     }
 
     /**
-     * Label Pengiriman PDF (keputusan pemilik 3 Des 2026): dokumen kecil khusus
-     * gudang yang NEMPAL di bungkusan — memuat alamat pembeli (beda dari packing
-     * list yang sengaja tanpa alamat). Admin only.
-     */
-    public function shippingLabel(Request $request, Order $order): Response
-    {
-        $order->load(['items', 'user']);
-
-        $pdf = Pdf::loadView('admin.orders.shipping-label', ['order' => $order])->setPaper('a5');
-
-        AdminLog::record($request->user(), 'download_shipping_label', 'Order', $order->id, null, null, 'Download Label Pengiriman');
-
-        app(Ga4EventService::class)->track('admin_download_shipping_label', [
-            'no_order' => $order->no_order,
-        ]);
-
-        return response($pdf->output(), 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="label-'.$order->no_order.'.pdf"',
-        ]);
-    }
-
-    /**
      * PRD 18.8: Packing List PDF (admin only, tanpa alamat, baca dari snapshot).
      */
     public function packingList(Request $request, Order $order): Response

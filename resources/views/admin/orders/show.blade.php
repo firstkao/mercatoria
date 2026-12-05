@@ -75,7 +75,6 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <a href="{{ route('orders.invoice', $order->no_order) }}" target="_blank" class="ord-btn ord-btn-secondary">Invoice PDF</a>
             <a href="{{ route('office.orders.packing-list', $order) }}" class="ord-btn ord-btn-secondary">Packing List</a>
-            <a href="{{ route('office.orders.shipping-label', $order) }}" class="ord-btn ord-btn-secondary">Label Pengiriman</a>
         </div>
     </div>
 
@@ -443,10 +442,10 @@
                 @if ($order->scheme === 'dp')
                 <h3 class="ord-col-title">Pelunasan</h3>
                 <dl style="margin:0;">
-                    <div class="ord-kv"><dt>Pembayaran (Web)</dt><dd>{{ format_rp($paidVerified) }}</dd></div>
-                    <div class="ord-kv"><dt>Pelunasan di {{ ucfirst($order->platform) }} (dibayar customer)</dt><dd>{{ format_rp($biayaCo) }}</dd></div>
+                    <div class="ord-kv"><dt>Pembayaran via Web</dt><dd>{{ format_rp($paidVerified) }}</dd></div>
+                    <div class="ord-kv"><dt>Pelunasan di {{ ucfirst($order->platform) }}</dt><dd>{{ format_rp($biayaCo) }}</dd></div>
                     @if ($biayaCo > 0 && (float) $biayaCo != (float) $sisaPelunasan)
-                        <div class="ord-kv"><dt>&nbsp;&nbsp;→ Dicatat di sistem (nilai barang)</dt><dd style="color:#757575;">{{ format_rp($sisaPelunasan) }}</dd></div>
+                        <div class="ord-kv"><dt>&nbsp;&nbsp;→ Sisa Pelunasan</dt><dd style="color:#757575;">{{ format_rp($sisaPelunasan) }}</dd></div>
                         <div class="ord-kv"><dt>&nbsp;&nbsp;→ Selisih = fee marketplace</dt><dd style="color:#757575;">{{ format_rp($biayaCo - $sisaPelunasan) }}</dd></div>
                     @endif
                 </dl>
