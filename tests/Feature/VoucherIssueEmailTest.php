@@ -120,7 +120,7 @@ test('buat voucher + pilih penerima langsung di form buat (umpan pemilik 5 Des)'
         ->and($voucher->userVouchers()->first()->expires_at->format('Y-m-d H:i'))->toBe('2027-03-31 23:59');
 });
 
-test('distribusi publik = rak klaim, tanpa issue; distribusi kosong = template saja', function () {
+test('distribusi publik = rak klaim tanpa issue; tanpa distribusi dianggap pelanggan', function () {
     $admin = User::factory()->admin()->create();
 
     actingAs($admin)->post('/office/vouchers', [
@@ -129,14 +129,16 @@ test('distribusi publik = rak klaim, tanpa issue; distribusi kosong = template s
         'distribusi' => 'publik',
     ])->assertRedirect();
 
-    actingAs($admin)->post('/office/vouchers', [
-        'code' => 'NANTI-1',
-        'nominal' => 5000,
-    ])->assertRedirect();
-
     expect(Voucher::where('code', 'PUBLIK-1')->first()->is_public)->toBeTrue()
-        ->and(Voucher::where('code', 'PUBLIK-1')->first()->userVouchers()->count())->toBe(0)
-        ->and(Voucher::where('code', 'NANTI-1')->first()->is_public)->toBeFalse();
+        ->and(Voucher::where('code', 'PUBLIK-1')->first()->userVouchers()->count())->toBe(0);
+
+    // Tanpa distribusi (POST lama) → default pelanggan → wajib ada penerima.
+    actingAs($admin)->post('/office/vouchers', [
+        'code' => 'TANPA-DISTRIBUSI',
+        'nominal' => 5000,
+    ])->assertSessionHasErrors('email');
+
+    expect(Voucher::where('code', 'TANPA-DISTRIBUSI')->exists())->toBeFalse();
 });
 
 test('distribusi pelanggan tanpa penerima ditolak dengan pesan jelas', function () {

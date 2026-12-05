@@ -18,6 +18,7 @@ test('admin buat voucher, issue ke user, dipakai di checkout', function () {
         'nominal' => 25000,
         'min_belanja' => 100000,
         'valid_days' => 30,
+        'distribusi' => 'publik',
         'is_active' => 1,
     ])->assertRedirect();
 

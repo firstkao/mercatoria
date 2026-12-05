@@ -2252,3 +2252,10 @@ Full suite **1136 lulus, 0 gagal, 1 skipped**. Regresi: `AdminUiFixTest` (7, bar
   penerimanya." JS toggle picker/catatan per pilihan.
 - Test: VoucherIssueEmailTest +2 (publik & template saja; pelanggan tanpa
   penerima), VoucherClaimTest pakai distribusi=publik. Full suite 1298 hijau.
+
+## 2026-12-05 — Voucher: opsi distribusi "Template aja, nanti diterbitkan" dihapus (umpan pemilik)
+- Form Buat Voucher Baru tinggal dua jalur: Terbitkan ke pelanggan / Pasang di
+  rak klaim (publik). Validasi in:pelanggan,publik; POST tanpa distribusi
+  dianggap pelanggan (wajib ada penerima).
+- Test: VoucherAdminTest/AdminVoucherTest/UAT pakai distribusi=publik;
+  VoucherIssueEmailTest ganti kasus "tanpa distribusi" jadi ditolak (email wajib).

@@ -20,9 +20,12 @@
         {{ $log->created_at->format('d/m/Y H:i') }} · oleh {{ $actorLabel }}
     </p>
     @if ($isItemMovement)
-        {{-- Cabang item: badge status baru + nama produknya (bukan kalimat datar). --}}
+        {{-- Cabang item: badge status baru + nama produknya (bukan kalimat datar).
+             Baris lama (status null, status ditulis di kalimat note) tetap tampil aman. --}}
         <p class="od-tl-note od-tl-itemnote">
-            <x-order-status-badge :status="$log->status" />
+            @if (filled($log->status))
+                <x-order-status-badge :status="$log->status" />
+            @endif
             <span class="od-tl-item">{{ $log->note }}</span>
         </p>
     @elseif ($showNote)

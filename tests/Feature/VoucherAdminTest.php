@@ -14,6 +14,7 @@ test('admin dapat membuat voucher template', function () {
         'min_belanja' => 100000,
         'valid_from' => '2026-12-01',
         'valid_until' => '2026-12-31',
+        'distribusi' => 'publik',
         'is_active' => 1,
     ])->assertRedirect();
 

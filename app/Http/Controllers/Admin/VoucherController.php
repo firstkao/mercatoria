@@ -32,10 +32,10 @@ class VoucherController extends Controller
         $data = $this->validateVoucher($request);
         $data['is_active'] = $request->boolean('is_active');
 
-        // Umpan pemilik 5 Des (UX): distribusi = satu pilihan, bukan checkbox
-        // terpisah + hint "kosongin kalau...". pelanggan = issue langsung via
-        // picker; publik = rak klaim; nanti = template saja.
-        $distribusi = $request->validate(['distribusi' => ['nullable', 'in:pelanggan,publik,nanti']])['distribusi'] ?? 'nanti';
+        // Umpan pemilik 5 Des (UX): distribusi = satu pilihan, cuma dua jalur —
+        // pelanggan (issue langsung via picker) atau publik (rak klaim).
+        // POST tanpa distribusi dianggap pelanggan.
+        $distribusi = $request->validate(['distribusi' => ['nullable', 'in:pelanggan,publik']])['distribusi'] ?? 'pelanggan';
         $data['is_public'] = $distribusi === 'publik';
 
         if ($distribusi === 'pelanggan') {

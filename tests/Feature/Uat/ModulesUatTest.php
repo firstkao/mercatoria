@@ -15,7 +15,7 @@ beforeEach(function () {
 
 test('UAT voucher: CRUD, validasi, issue ke user lalu revoke', function () {
     $this->post('/office/vouchers', [])->assertSessionHasErrors(['code', 'nominal']);
-    $this->post('/office/vouchers', ['code' => 'UAT10', 'nominal' => 10000, 'valid_days' => 30])
+    $this->post('/office/vouchers', ['code' => 'UAT10', 'nominal' => 10000, 'valid_days' => 30, 'distribusi' => 'publik'])
         ->assertSessionHas('status', 'Voucher template dibuat.');
     $v = Voucher::where('code', 'UAT10')->firstOrFail();
 

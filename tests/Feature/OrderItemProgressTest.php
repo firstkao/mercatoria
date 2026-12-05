@@ -82,6 +82,26 @@ test('geser status item dari admin langsung berubah di halaman order user', func
     expect($html)->toContain('Bea Cukai');
 });
 
+test('baris item_status legacy tanpa kolom status tetap tampil tanpa error', function () {
+    [$user, $order] = orderProgressFixture();
+
+    // Simulasi baris lama versi pertama: status disimpan di kalimat note, kolom status null.
+    \App\Models\OrderStatusLog::create([
+        'order_id' => $order->id,
+        'kind' => \App\Models\OrderStatusLog::KIND_EVENT,
+        'code' => \App\Models\OrderStatusLog::CODE_ITEM_STATUS,
+        'label' => 'Item Ada Pergerakan',
+        'status' => null,
+        'changed_by' => 'admin',
+        'note' => 'Item Placeat Earum Magnam kini Dikirim ke Indonesia',
+    ]);
+
+    $admin = User::factory()->admin()->create();
+    $html = $this->actingAs($admin)->get('/office/orders/'.$order->no_order)->assertOk()->getContent();
+
+    expect($html)->toContain('Item Ada Pergerakan');
+});
+
 test('pergerakan item tercatat sebagai cabang di riwayat status user dan admin', function () {
     [$user, $order] = orderProgressFixture();
     $admin = User::factory()->admin()->create();

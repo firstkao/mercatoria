@@ -108,10 +108,6 @@
                             <input type="radio" name="distribusi" value="publik" @checked(old('distribusi') === 'publik') class="h-4 w-4 cursor-pointer accent-[#26222f]">
                             Pasang di rak klaim (publik)
                         </label>
-                        <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#555]">
-                            <input type="radio" name="distribusi" value="nanti" @checked(old('distribusi') === 'nanti') class="h-4 w-4 cursor-pointer accent-[#26222f]">
-                            Template aja, nanti diterbitkan
-                        </label>
                     </div>
                     <div class="voc-distribusi-pelanggan mt-3">
                         <label class="mb-1.5 block text-xs font-medium text-[#757575]">Pelanggan Penerima</label>
@@ -422,8 +418,8 @@
         hidden.value = emails.join(',');
     }
 
-    // Distribusi (umpan pemilik 5 Des): picker cuma muncul untuk "Terbitkan ke
-    // pelanggan" — publik/nanti sembunyikan.
+    // Distribusi (umpan pemilik 5 Des): cuma dua jalur — picker muncul untuk
+    // "Terbitkan ke pelanggan", sembunyi untuk publik.
     function updateDistribusi(form) {
         var pilih = form.querySelector('input[name="distribusi"]:checked');
         var mode = pilih ? pilih.value : 'pelanggan';
