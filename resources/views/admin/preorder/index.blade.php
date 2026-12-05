@@ -6,7 +6,15 @@
     <div class="mx-auto max-w-5xl">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin:8px 0 4px;">
             <div>
-                <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">Halaman Pre-order</h1>
+                <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">Halaman Pre-order
+                    @if ($page !== null)
+                        @if ($page->status === 'publish')
+                            <span style="display:inline-flex; align-items:center; background:#E8F5E9; color:#167A3D; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">Halaman Terbit</span>
+                        @else
+                            <span style="display:inline-flex; align-items:center; background:#FEF3C7; color:#92400E; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">Halaman Draf — belum tampil di publik</span>
+                        @endif
+                    @endif
+                </h1>
                 <p class="mt-1 text-[13px] text-ink/55">Semua banner preorder yang pernah kamu submit — tiap banner = satu paket (banner + bonusan + tahap minimum). Diurut dari tanggal berakhir terdekat. Yang aktif tampil di <span class="font-mono text-ink/70">/preorder-baru</span>.</p>
             </div>
             <a href="{{ $page !== null ? route('office.preorder.edit', $page) : route('office.preorder.create') }}"
