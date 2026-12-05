@@ -18,7 +18,7 @@ test('cart ditinggalkan muncul di admin, follow-up dan hapus jalan', function ()
         ->assertSee($user->name)
         ->assertSee($user->email);
 
-    $this->actingAs($admin)->post("/office/cart-abandonments/{$user->id}/follow-up")->assertRedirect();
+    $this->actingAs($admin)->post("/office/cart-abandonments/{$user->id}/remind")->assertRedirect();
     expect(CartReminder::where('user_id', $user->id)->whereNotNull('followed_up_at')->exists())->toBeTrue();
 
     $this->actingAs($admin)->delete("/office/cart-abandonments/{$user->id}")->assertRedirect();
