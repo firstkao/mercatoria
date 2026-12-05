@@ -15,11 +15,7 @@
             </a>
         </div>
 
-        @if (session('status'))
-            <div style="margin-top:14px; background:#F0FDF4; border:1px solid #BBF7D0; color:#166534; padding:12px 16px; border-radius:12px; font-size:13px;">
-                {{ session('status') }}
-            </div>
-        @endif
+        {{-- Flash status sudah dirender layout admin global — jangan digandakan di sini. --}}
 
         <div style="margin-top:20px; background:#fff; border:1px solid #ddd; border-radius:16px; overflow:hidden;">
             <div style="overflow-x:auto;">
