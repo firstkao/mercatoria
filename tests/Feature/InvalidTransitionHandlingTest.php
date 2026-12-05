@@ -47,3 +47,17 @@ test('settings menolak pembulatan harga 0 dan per halaman katalog 0', function (
     $this->actingAs($admin)->post(route('office.settings.update'), ['settings' => ['price_rounding' => '0', 'catalog_per_page' => '0', 'late_penalty_pay_hours' => '0']])
         ->assertSessionHasErrors(['settings.price_rounding', 'settings.catalog_per_page', 'settings.late_penalty_pay_hours']);
 });
+
+test('ubah status sah oleh admin memunculkan flash sukses (umpan pemilik: redirect senyap terasa tombol mati)', function () {
+    $admin = User::factory()->admin()->create();
+    [, $order] = placeTestOrder(); // menunggu_pembayaran
+
+    // Transisi sah pertama dari menunggu_pembayaran (OrderStatus::transitions()): ditahan.
+    $target = 'ditahan';
+
+    $this->actingAs($admin)->patch(route('office.orders.status', $order->no_order), ['status' => $target])
+        ->assertRedirect(route('office.orders.show', $order->no_order))
+        ->assertSessionHas('status', fn ($message) => str_contains($message, 'Status order diperbarui ke'));
+
+    expect($order->fresh()->status)->toBe($target);
+});

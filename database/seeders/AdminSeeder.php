@@ -18,7 +18,7 @@ class AdminSeeder extends Seeder
             'provinsi' => 'DKI Jakarta',
             'kota' => 'Jakarta Selatan',
             'kecamatan' => 'Kebayoran Baru',
-            'alamat' => 'Kantor Mercatoria',
+            'alamat' => 'Kantor Mercatoria Jl Harapan Baru Raya No 14',
             'kode_pos' => '12120',
         ]);
 

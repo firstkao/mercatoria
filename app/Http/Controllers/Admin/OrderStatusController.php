@@ -23,6 +23,9 @@ class OrderStatusController extends Controller
         $this->statuses->changeStatus($order, $validated['status'], 'admin');
         AdminLog::record($request->user(), 'update', 'Order', $order->id, $old, $new, 'Ubah status order');
 
-        return redirect()->route('office.orders.show', $order->no_order);
+        // Umpan pemilik 4 Des: redirect balik ke halaman yang sama tanpa flash
+        // terasa seperti "tombol mati" — reload gak keliatan karena tampilan identik.
+        return redirect()->route('office.orders.show', $order->no_order)
+            ->with('status', 'Status order diperbarui ke '.order_status_label($validated['status']).'.');
     }
 }

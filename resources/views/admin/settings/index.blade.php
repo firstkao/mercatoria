@@ -264,9 +264,6 @@
                             <span style="font-size:13px; color:#757575;">× tarif (1 = penuh, 0,5 = setengah)</span>
                         </div>
                     </div>
-                            <span style="font-size:13px; color:#757575;">Rp/kg</span>
-                        </div>
-                    </div>
                     <div>
                         <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Default Berat Produk (gram)</label>
                         <input type="text" name="settings[default_weight_gram]" value="{{ $sv('default_weight_gram') }}"

@@ -80,7 +80,10 @@ class OrderPaymentController extends Controller
             return redirect()->route('office.orders.show', $order->no_order)->with('status', $statusBlocked);
         }
 
-        return redirect()->route('office.orders.show', $order->no_order);
+        // Umpan pemilik 4 Des: jalur sukses normal jangan senyap — semua aksi lain di halaman
+        // ini kasih flash, ini satu-satunya yang diam.
+        return redirect()->route('office.orders.show', $order->no_order)
+            ->with('status', 'Bukti bayar diverifikasi — pesanan lanjut ke '.order_status_label(OrderStatus::PembayaranDiterima->value).'.');
     }
 
     public function reject(Request $request, Order $order, Payment $payment): RedirectResponse
@@ -122,7 +125,9 @@ class OrderPaymentController extends Controller
             Notification::send($order->user, new PaymentRejectedNotification($order, $data['reason']));
         }
 
-        return redirect()->route('office.orders.show', $order->no_order);
+        // Umpan pemilik 4 Des: jalur sukses normal jangan senyap.
+        return redirect()->route('office.orders.show', $order->no_order)
+            ->with('status', 'Bukti bayar ditolak — customer dinotifikasi beserta alasannya.');
     }
 
     /**

@@ -70,3 +70,42 @@ test('verifikasi bukti di order jalur normal tetap memindahkan status', function
         ->and($order->fresh()->status)->toBe('pembayaran_diterima');
 });
 
+
+test('verifikasi sukses memunculkan flash (umpan pemilik: jalur normal tidak boleh senyap)', function () {
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->create();
+    $cart = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id, 'qty' => 1]);
+    $order = app(CheckoutService::class)->placeOrder($user, [$cart->id], [
+        'platform' => 'toco', 'scheme' => 'fp', 'payment_method' => 'bca', 'discount_type' => 'none', 'customer_note' => null,
+    ]);
+
+    // Jalur normal: upload bukti (order -> ditahan), lalu admin verifikasi.
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
+        'proof' => UploadedFile::fake()->image('bukti.jpg'),
+    ]);
+    $payment = $order->payments()->where('status', Payment::STATUS_PENDING)->firstOrFail();
+
+    $this->actingAs($admin)->post(route('office.payments.verify', [$order->no_order, $payment->id]))
+        ->assertRedirect()
+        ->assertSessionHas('status', fn ($m) => str_contains($m, 'Bukti bayar diverifikasi'));
+});
+
+test('penolakan sukses memunculkan flash (umpan pemilik)', function () {
+    Notification::fake();
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->create();
+    $cart = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id, 'qty' => 1]);
+    $order = app(CheckoutService::class)->placeOrder($user, [$cart->id], [
+        'platform' => 'toco', 'scheme' => 'fp', 'payment_method' => 'bca', 'discount_type' => 'none', 'customer_note' => null,
+    ]);
+
+    // Bukti diupload dulu (order -> ditahan), baru admin menolak.
+    $this->actingAs($user)->post("/profile/orders/{$order->no_order}/payments", [
+        'proof' => UploadedFile::fake()->image('bukti.jpg'),
+    ]);
+    $payment = $order->payments()->where('status', Payment::STATUS_PENDING)->firstOrFail();
+
+    $this->actingAs($admin)->post(route('office.payments.reject', [$order->no_order, $payment->id]), ['reason' => 'Bukti tidak jelas'])
+        ->assertRedirect()
+        ->assertSessionHas('status', fn ($m) => str_contains($m, 'ditolak'));
+});

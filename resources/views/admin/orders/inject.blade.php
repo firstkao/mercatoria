@@ -218,11 +218,7 @@
                 </x-admin.card>
 
                 {{-- 3. RIWAYAT PEMBAYARAN & STATUS --}}
-                <x-admin.card title="Riwayat Pembayaran & Status">
-                    <h3 class="ord-col-title">Pembayaran</h3>
-                    <p class="ord-empty">Belum ada pembayaran. Riwayat pembayaran tercatat setelah order disimpan.</p>
-
-                    <h3 class="ord-subhead">Perubahan Status</h3>
+                <x-admin.card title="Perubahan Status">
                     <p class="ord-empty">Timeline status terbentuk otomatis begitu order lama disimpan.</p>
                 </x-admin.card>
             </x-slot:left>
@@ -238,9 +234,9 @@
                     </button>
                 </x-admin.card>
 
-                {{-- 2. BUKTI PEMBAYARAN --}}
-                <x-admin.card title="Bukti Pembayaran">
-                    <p class="ord-empty">Belum ada bukti pembayaran. Order lama diinjeksi tanpa bukti bayar.</p>
+                {{-- 2. RIWAYAT PEMBAYARAN — bukti+riwayat satu kartu (paritas dgn detail order) --}}
+                <x-admin.card title="Riwayat Pembayaran">
+                    <p class="ord-empty">Belum ada bukti pembayaran. Order lama diinjeksi tanpa bukti bayar; riwayat tercatat setelah order disimpan.</p>
                 </x-admin.card>
 
                 {{-- 3. CATAT DENDA & HANGUS --}}

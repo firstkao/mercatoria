@@ -690,6 +690,7 @@ mkdir -p app/Console/Commands app/Enums app/Events app/Exceptions app/Helpers \
 <p>SESSION_HTTP_ONLY=true</p>
 <p>SESSION_SAME_SITE=lax</p>
 <p><strong>Catatan security:</strong> <code>SESSION_SECURE_COOKIE=true</code> wajib di produksi (HTTPS). Aplikasi juga mengirim header <code>X-Frame-Options: DENY</code>, <code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy</code> via middleware <code>SecurityHeaders</code>; HSTS dll. di Nginx (lihat Langkah 9.2).</p>
+<p><strong>Catatan security proxy (audit 2026-12-03):</strong> di belakang Nginx wajib (1) pasang <code>TrustProxies</code> Laravel — set env <code>TRUSTED_PROXIES=127.0.0.1</code> dan daftarkan middleware agar <code>$request->ip()</code> membaca IP asli klien; tanpa itu rate limiter login (5/menit per IP) menjadi satu bucket global untuk semua user dan koin share per-IP runtuh. (2) Pastikan vhost Nginx <strong>menimpa</strong> X-Forwarded-For — <code>proxy_set_header X-Forwarded-For $remote_addr;</code> (bukan <code>$proxy_add_x_forwarded_for</code>) — karena <code>get_real_ip()</code> hanya memercayai XFF bila REMOTE_ADDR private; kalau Nginx meng-append, header palsu klien ikut tersimpan dan ban IP bisa ditembus.</p>
 
 <p># ─── PROTEKSI FOTO &amp; AUTO-WATERMARK SERVER-SIDE (PRD 8.10) ──────────────────</p>
 <p>IMAGE_PROTECTION_ENABLED=true</p>

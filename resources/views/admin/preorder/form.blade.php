@@ -6,11 +6,21 @@
 
 @section('content')
     <div id="preorder-editor" data-upload-url="{{ route('office.preorder.assets') }}" data-csrf="{{ csrf_token() }}" data-storage-prefix="{{ Storage::url('') }}">
-    <div class="mx-auto max-w-5xl">
-        <h1 style="margin:8px 0 0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">{{ $isEditing ? 'Sunting Banner Pre-order' : 'Tambah Banner Pre-order' }}</h1>
-        <p class="mt-1 text-[13px] text-ink/55">Satu banner = satu paket: banner + periode mulai–selesai + ketentuan bonus + tahap minimum pembelian. Tersimpan sebagai entri sendiri; semua banner aktif tampil gabung di <span class="font-mono text-ink/70">/preorder-baru</span>. Lewat tanggal selesai, banner otomatis hilang beserta fotonya.</p>
+    <div class="p-4 sm:p-6 lg:p-8">
 
-        <form method="POST" action="{{ $isEditing ? route('office.preorder.update', $preorderPage) : route('office.preorder.store') }}" id="preorder-form" class="mt-6" novalidate>
+        {{-- Header --}}
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:24px;">
+            <div>
+                <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">{{ $isEditing ? 'Sunting Banner Pre-order' : 'Tambah Banner Pre-order' }}</h1>
+                <p class="mt-1 text-[13px] text-ink/55">Satu banner = satu paket: banner + periode mulai–selesai + ketentuan bonus + tahap minimum pembelian. Tersimpan sebagai entri sendiri; semua banner aktif tampil gabung di <span class="font-mono text-ink/70">/preorder-baru</span>. Lewat tanggal selesai, banner otomatis hilang beserta fotonya.</p>
+            </div>
+            <a href="{{ route('office.preorder.index') }}"
+               style="display:inline-flex; align-items:center; gap:6px; border:1px solid #ddd; background:#fff; color:#555; border-radius:9999px; padding:0 16px; height:38px; font-size:13px; font-weight:500; text-decoration:none;">
+                <i class="bi bi-arrow-left"></i> Kembali
+            </a>
+        </div>
+
+        <form method="POST" action="{{ $isEditing ? route('office.preorder.update', $preorderPage) : route('office.preorder.store') }}" id="preorder-form" novalidate>
             @csrf
             @if ($isEditing)
                 @method('PUT')
@@ -44,7 +54,7 @@
             </div>
 
             {{-- Ketentuan bonus --}}
-            <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-top:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05); overflow:hidden;">
+            <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-top:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); overflow:hidden;">
                 <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
                     <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Ketentuan Bonus</h2>
                     <p style="margin:4px 0 0; font-size:12px; color:#757575;">Kalimat pengantar dibentuk otomatis dari 2 nilai ini + tanggal periode di atas.</p>
@@ -62,7 +72,7 @@
             </div>
 
             {{-- Tahap minimum pembelian --}}
-            <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-top:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05); overflow:hidden;">
+            <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-top:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); overflow:hidden;">
                 <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
                     <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Minimum Pembelian</h2>
                     <p style="margin:4px 0 0; font-size:12px; color:#757575;">Bisa dibuat berkali-kali: tiap tahap = nominal minimum ¥ + 1–5 foto bonus + catatan kecil per foto (opsional).</p>
@@ -70,14 +80,14 @@
                 <div style="padding:20px;">
                     <div id="pe-rows" style="display:flex; flex-direction:column; gap:16px;"></div>
                     <button type="button" id="pe-add-row"
-                            style="margin-top:12px; background:#26222f; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;">
+                            style="margin-top:12px; background:#26222f; color:#fff; border:1px solid #26222f; border-radius:9999px; padding:0 16px; height:38px; font-size:13px; font-weight:600; cursor:pointer;">
                         + Tambah Tahap
                     </button>
                 </div>
             </div>
 
             {{-- Status publikasi — meta/SEO diisi sistem --}}
-            <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-top:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05); overflow:hidden;">
+            <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-top:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); overflow:hidden;">
                 <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
                     <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Publikasi</h2>
                     <p style="margin:4px 0 0; font-size:12px; color:#757575;">Banner hanya tampil di /preorder-baru selama periode mulai–selesai di atas.</p>
@@ -85,9 +95,9 @@
                 <div style="padding:20px; display:flex; gap:20px; flex-wrap:wrap; align-items:center;">
                     <div>
                         <label for="field-status" class="pe-field-label">Status</label>
-                        <select name="status" id="field-status" style="border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px;">
-                            <option value="draft" @selected(old('status', $preorderPage?->status ?? 'draft') === 'draft')Draf</option>
-                            <option value="publish" @selected(old('status', $preorderPage?->status ?? 'draft') === 'publish')Terbit</option>
+                        <select name="status" id="field-status" style="height:38px; border:1px solid #ddd; border-radius:8px; padding:0 12px; font-size:14px; color:#26222f; background:#fff;">
+                            <option value="draft" @selected(old('status', $preorderPage?->status ?? 'draft') === 'draft') >Draf</option>
+                            <option value="publish" @selected(old('status', $preorderPage?->status ?? 'draft') === 'publish') >Terbit</option>
                         </select>
                     </div>
                     @if ($isEditing)
@@ -100,7 +110,7 @@
                         </p>
                     @endif
                     <button type="submit"
-                            style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:10px 24px; font-size:14px; font-weight:600; cursor:pointer;">
+                            style="background:#26222f; color:#fff; border:1px solid #26222f; border-radius:9999px; padding:0 24px; height:38px; font-size:14px; font-weight:600; cursor:pointer;">
                         {{ $isEditing ? 'Simpan Banner' : 'Simpan Banner' }}
                     </button>
                 </div>
@@ -118,13 +128,13 @@
         .pe-frame img { max-width:100%; max-height:180px; object-fit:contain; }
         .pe-banner-frame { min-height:120px; }
         .pe-banner-frame img { max-height:260px; }
-        .pe-row-card { border:1px solid #F9FAFB; border-radius:12px; background:#FDFDFD; padding:12px; }
+        .pe-row-card { border:1px solid #F9FAFB; border-radius:12px; background:#F9FAFB; padding:12px; }
         .pe-row-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
         .pe-row-label { font-size:13px; font-weight:600; color:#26222f; min-width:64px; }
         .pe-cols { display:flex; gap:4px; }
         .pe-min-wrap { display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:600; color:#757575; }
         .pe-min-input { width:110px; border:1px solid #ddd; border-radius:8px; padding:5px 8px; font-size:13px; }
-        .pe-note { width:100%; margin-top:6px; border:1px solid #eee; border-radius:6px; padding:5px 8px; font-size:11px; color:#555; box-sizing:border-box; }
+        .pe-note { width:100%; margin-top:6px; border:1px solid #ddd; border-radius:8px; padding:5px 8px; font-size:11px; color:#555; box-sizing:border-box; background:#fff; }
         .pe-note::placeholder { color:#B0B0B8; }
         .pe-col-btn { border:1px solid #ddd; background:#fff; border-radius:9999px; width:30px; height:28px;
                       font-size:12px; cursor:pointer; color:#555; }
