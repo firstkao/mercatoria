@@ -37,6 +37,15 @@
     .ac-note { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; padding: 14px 23px; border-top: 3px solid #26222f; background: #f7f6f7; font-size: 15px; line-height: 22px; }
     .ac-note b { font-weight: 700; }
 
+    /* Banner ulang tahun — satu-satunya blok gelap selebar baris, momen rayakan (reward via user:birthday-bonus). */
+    .ac-bday { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; padding: 20px 24px; border-radius: 12px; background: #26222f; color: #fff; }
+    .ac-bday-copy { flex: 1 1 320px; }
+    .ac-bday-title { margin: 0; font-size: 18px; line-height: 28px; font-weight: 700; }
+    .ac-bday-sub { margin: 6px 0 0; font-size: 14px; line-height: 21px; color: rgba(255, 255, 255, 0.75); }
+    .ac-bday-sub b { color: #fff; font-weight: 700; }
+    .ac-box .ac-bday-btn { flex-shrink: 0; background: #fff; color: #26222f; border-radius: 9999px; padding: 10px 20px; font-size: 14px; line-height: 20px; font-weight: 600; transition: opacity .15s; }
+    .ac-bday-btn:hover { opacity: 0.85; }
+
     /* Progress tier */
     .ac-progress { margin-top: 20px; }
     .ac-progress-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; line-height: 20px; color: #555; }
@@ -296,6 +305,7 @@
         .ac-stat { padding: 14px 12px 16px; }
         .ac-stat-v { font-size: 20px; line-height: 26px; }
         .ac-stat-v.is-xl { font-size: 28px; line-height: 34px; }
+        .ac-bday { padding: 16px 18px; }
         .ac-sec-h { height: auto; min-height: 53px; padding: 10px 14px; gap: 8px; }
         .ac-sec-h h2 { flex: 1 1 auto; font-size: 16px; line-height: 22px; white-space: nowrap; }
         .ac-sec-h > a { flex: none; white-space: nowrap; }

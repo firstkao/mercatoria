@@ -254,42 +254,48 @@ class OrderStatusService
      * Tulis baris EVENT. Actor di-resolve dari auth() (atau $actorType eksplisit untuk jalur backend).
      * Idempotent: event terakhir dengan code sama → skip (cegah double-submit).
      * $oncePerOrder = true → event hanya dicatat sekali per order (skip walau ada status row di antaranya).
+     * $forceNew = true → selalu buat baris baru, dedupe dilewati — untuk event yang tiap
+     * kejadiannya MEMANG berbeda walau code-nya sama (pergerakan item per item, umpan
+     * pemilik 6 Des: move item A lalu item B tanpa status row di antaranya tidak boleh
+     * menimpa event item A dgn nama/badge item B).
      */
-    public function recordEvent(Order $order, string $code, ?User $actor = null, ?string $note = null, ?string $actorType = null, bool $oncePerOrder = false): OrderStatusLog
+    public function recordEvent(Order $order, string $code, ?User $actor = null, ?string $note = null, ?string $actorType = null, bool $oncePerOrder = false, bool $forceNew = false): OrderStatusLog
     {
         // Event sekali-per-order (mis. discount_forfeited) — skip kalau sudah ada,
         // walau ada status row di antaranya (mis. hangus → hangus_permanen).
-        if ($oncePerOrder) {
-            $existing = OrderStatusLog::query()
-                ->where('order_id', $order->id)
-                ->where('kind', OrderStatusLog::KIND_EVENT)
-                ->where('code', $code)
-                ->latest('id')
-                ->first();
+        if (! $forceNew) {
+            if ($oncePerOrder) {
+                $existing = OrderStatusLog::query()
+                    ->where('order_id', $order->id)
+                    ->where('kind', OrderStatusLog::KIND_EVENT)
+                    ->where('code', $code)
+                    ->latest('id')
+                    ->first();
 
-            if ($existing !== null) {
-                return $existing;
-            }
-        } else {
-            $lastEvent = OrderStatusLog::query()
-                ->where('order_id', $order->id)
-                ->where('kind', OrderStatusLog::KIND_EVENT)
-                ->latest('id')
-                ->first();
+                if ($existing !== null) {
+                    return $existing;
+                }
+            } else {
+                $lastEvent = OrderStatusLog::query()
+                    ->where('order_id', $order->id)
+                    ->where('kind', OrderStatusLog::KIND_EVENT)
+                    ->latest('id')
+                    ->first();
 
-            // Skip HANYA kalau event terakhir ini juga log terakhir keseluruhan
-            // (tidak ada status row setelahnya). Kasus upload → ditolak → upload ulang:
-            // ada status row setelah event pertama, jadi event kedua TETAP dicatat.
-            $lastLog = OrderStatusLog::query()
-                ->where('order_id', $order->id)
-                ->latest('id')
-                ->first();
+                // Skip HANYA kalau event terakhir ini juga log terakhir keseluruhan
+                // (tidak ada status row setelahnya). Kasus upload → ditolak → upload ulang:
+                // ada status row setelah event pertama, jadi event kedua TETAP dicatat.
+                $lastLog = OrderStatusLog::query()
+                    ->where('order_id', $order->id)
+                    ->latest('id')
+                    ->first();
 
-            if ($lastEvent !== null
-                && $lastEvent->code === $code
-                && $lastLog !== null
-                && $lastLog->id === $lastEvent->id) {
-                return $lastEvent;
+                if ($lastEvent !== null
+                    && $lastEvent->code === $code
+                    && $lastLog !== null
+                    && $lastLog->id === $lastEvent->id) {
+                    return $lastEvent;
+                }
             }
         }
 

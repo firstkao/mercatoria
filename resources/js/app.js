@@ -10,3 +10,8 @@ Alpine.start();
 if (document.getElementById('editor')) {
     import('./quill-editor');
 }
+
+// Editor rich text email template (/office/email-templates) — on-demand juga.
+if (document.getElementById('et-body-editor')) {
+    import('./email-editor');
+}

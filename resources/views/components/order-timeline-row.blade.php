@@ -21,12 +21,25 @@
     </p>
     @if ($isItemMovement)
         {{-- Cabang item: badge status baru + nama produknya (bukan kalimat datar).
-             Baris lama (status null, status ditulis di kalimat note) tetap tampil aman. --}}
+             Baris lama (status null, status ditulis di kalimat note) tetap tampil aman.
+             Format note lama "Item {nama} kini {status}" dipecah: hanya nama produk
+             & status yang tebal, penghubung tetap reguler (umpan pemilik 6 Des). --}}
         <p class="od-tl-note od-tl-itemnote">
+            @php
+                $itemNote = (string) $log->note;
+                $itemParts = [];
+                if (preg_match('/^Item\\s+(.*?)\\s+kini\\s+(.+)$/u', $itemNote, $m)) {
+                    $itemParts = [$m[1], $m[2]];
+                }
+            @endphp
             @if (filled($log->status))
                 <x-order-status-badge :status="$log->status" />
             @endif
-            <span class="od-tl-item">{{ $log->note }}</span>
+            @if ($itemParts !== [])
+                <span>Item <span class="od-tl-item">{{ $itemParts[0] }}</span> kini <span class="od-tl-item">{{ $itemParts[1] }}</span></span>
+            @else
+                <span class="od-tl-item">{{ $itemNote }}</span>
+            @endif
         </p>
     @elseif ($showNote)
         <p class="od-tl-note">{{ $log->note }}</p>

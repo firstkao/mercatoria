@@ -195,3 +195,141 @@ test('pencarian menemukan item lewat no order, SKU, dan nama toko', function () 
     $html = $this->actingAs($admin)->get('/office/progress-item?q=SKU-TAK-ADA')->assertOk()->getContent();
     expect($html)->not->toContain('data-progress-order=');
 });
+
+test('dua move item berurutan menghasilkan dua event terpisah (nama & badge tidak tertukar)', function () {
+    // Regresi bug 6 Des: move item A lalu item B tanpa status row di antaranya
+    // dulu dianggap double-submit oleh recordEvent — event item A dipakai ulang
+    // dan ditimpa status item B (nama produk & badge jadi milik item yang salah).
+    [$user, $order] = progressItemOrder();
+    $admin = User::factory()->admin()->create();
+
+    $first = $order->items->first();
+    $firstName = $first->snapshot->product_name;
+
+    // Item kedua dengan nama snapshot lain.
+    $second = OrderItem::create(['order_id' => $order->id, 'qty' => 1]);
+    OrderItemSnapshot::create([
+        'order_item_id' => $second->id,
+        'product_name' => 'Album Kedua Beda Nama',
+        'product_sku' => 'SKU-KEDUA',
+        'base_price' => 205000,
+        'final_price' => 205000,
+        'subtotal' => 205000,
+        'qty' => 1,
+        'snapshot_at' => now(),
+    ]);
+    $order->refresh();
+
+    // Move item pertama, lalu item kedua — tanpa status row global di antaranya
+    // (item pertama maju sampai bea_cukai; item kedua mengikuti, global tetap).
+    $this->actingAs($admin)
+        ->post('/office/progress-item/items/'.$first->id, ['status' => 'bea_cukai'])
+        ->assertRedirect();
+    $this->actingAs($admin)
+        ->post('/office/progress-item/items/'.$second->id, ['status' => 'bea_cukai'])
+        ->assertRedirect();
+
+    $events = App\Models\OrderStatusLog::query()
+        ->where('order_id', $order->id)
+        ->where('kind', App\Models\OrderStatusLog::KIND_EVENT)
+        ->where('code', App\Models\OrderStatusLog::CODE_ITEM_STATUS)
+        ->orderBy('id')
+        ->get();
+
+    expect($events)->toHaveCount(2)
+        ->and($events[0]->note)->toBe($firstName)
+        ->and($events[0]->status)->toBe('bea_cukai')
+        ->and($events[1]->note)->toBe('Album Kedua Beda Nama')
+        ->and($events[1]->status)->toBe('bea_cukai');
+});
+
+test('bulk update: dua item satu order berubah bersama, event per item, bell digroup', function () {
+    [$user, $order] = progressItemOrder();
+    $admin = User::factory()->admin()->create();
+
+    $first = $order->items->first();
+    $firstName = $first->snapshot->product_name;
+
+    $second = OrderItem::create(['order_id' => $order->id, 'qty' => 1]);
+    OrderItemSnapshot::create([
+        'order_item_id' => $second->id,
+        'product_name' => 'Album Kedua Beda Nama',
+        'product_sku' => 'SKU-KEDUA',
+        'base_price' => 205000,
+        'final_price' => 205000,
+        'subtotal' => 205000,
+        'qty' => 1,
+        'snapshot_at' => now(),
+    ]);
+    $order->refresh();
+
+    $this->actingAs($admin)
+        ->post('/office/progress-item/items/bulk', [
+            'item_ids' => [$first->id, $second->id],
+            'status' => 'bea_cukai',
+        ])
+        ->assertRedirect()
+        ->assertSessionHas('status');
+
+    expect($first->refresh()->status)->toBe('bea_cukai')
+        ->and($second->refresh()->status)->toBe('bea_cukai');
+
+    // Dua event timeline terpisah, note per item benar (bukan event tertimpa).
+    $events = App\Models\OrderStatusLog::query()
+        ->where('order_id', $order->id)
+        ->where('kind', App\Models\OrderStatusLog::KIND_EVENT)
+        ->where('code', App\Models\OrderStatusLog::CODE_ITEM_STATUS)
+        ->orderBy('id')
+        ->get();
+    expect($events)->toHaveCount(2)
+        ->and($events[0]->note)->toBe($firstName)
+        ->and($events[1]->note)->toBe('Album Kedua Beda Nama');
+
+    // Bell digroup: satu bell per order, daftar nama item.
+    $bells = App\Models\UserNotification::where('user_id', $user->id)
+        ->where('type', 'order_status')
+        ->orderBy('id')
+        ->get();
+    $grouped = $bells->first(fn ($bell) => str_contains($bell->title, $firstName) && str_contains($bell->title, 'Album Kedua Beda Nama'));
+    expect($grouped)->not->toBeNull();
+});
+
+test('bulk update lintas pesanan: global tiap pesanan ikut tersinkron', function () {
+    [$userA, $orderA] = progressItemOrder();
+    [$userB, $orderB] = progressItemOrder();
+    $admin = User::factory()->admin()->create();
+
+    $orderA->forceFill(['status' => 'sedang_diproses'])->save();
+    $orderB->forceFill(['status' => 'sedang_diproses'])->save();
+    $orderA->items()->update(['status' => null]);
+    $orderB->items()->update(['status' => null]);
+
+    $this->actingAs($admin)
+        ->post('/office/progress-item/items/bulk', [
+            'item_ids' => [$orderA->items->first()->id, $orderB->items->first()->id],
+            'status' => 'sampai_wh_china',
+        ])
+        ->assertRedirect();
+
+    expect($orderA->items->first()->refresh()->status)->toBe('sampai_wh_china')
+        ->and($orderA->refresh()->status)->toBe('sampai_wh_china')
+        ->and($orderB->items->first()->refresh()->status)->toBe('sampai_wh_china')
+        ->and($orderB->refresh()->status)->toBe('sampai_wh_china');
+});
+
+test('bulk menolak item dari pesanan di luar rentang menu (sudah selesai/refund)', function () {
+    [$user, $order] = progressItemOrder();
+    $admin = User::factory()->admin()->create();
+
+    $order->forceFill(['status' => 'sampai_wh_indonesia'])->save();
+    $order->items()->update(['status' => 'sampai_wh_indonesia']);
+
+    $this->actingAs($admin)
+        ->post('/office/progress-item/items/bulk', [
+            'item_ids' => [$order->items->first()->id],
+            'status' => 'sedang_diproses',
+        ])
+        ->assertSessionHasErrors('item_ids');
+
+    expect($order->items->first()->refresh()->status)->toBe('sampai_wh_indonesia');
+});

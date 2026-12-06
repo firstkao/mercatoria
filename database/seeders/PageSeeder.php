@@ -17,10 +17,112 @@ class PageSeeder extends Seeder
             'kebijakan-privasi' => 'Kebijakan Privasi',
         ];
 
+        // Konten awal per slug (firstOrCreate — halaman yang sudah ada, termasuk yang
+        // sudah disunting lewat CMS admin, TIDAK ditimpa oleh seeder).
+        $content = [
+            'faq' => <<<'HTML'
+<h4 class="faq-q">Apakah harga yang tertera sudah termasuk semua biaya (All-In)?</h4>
+<p>Ya, semua harga yang tertera di website sudah termasuk biaya pengiriman ke Indonesia dan packing. Namun <strong>BELUM termasuk biaya ongkos kirim lokal</strong> dari gudang kami di Indonesia ke alamat tujuanmu — ongkir lokal dibayar saat checkout di marketplace. Perhatikan ketentuan biaya platform berikut:</p>
+<ul>
+<li><strong>Checkout via Toco:</strong> biaya admin hanya Rp 1 (praktis gratis).</li>
+<li><strong>Checkout via Shopee:</strong> DP dikenakan tambahan biaya administrasi Shopee 25% dari sisa tagihan; Bayar Penuh dikenakan biaya admin Rp 2.000.</li>
+</ul>
+<h4 class="faq-q">Apa perbedaan label Presale dan Limited pada produk?</h4>
+<ul>
+<li><strong>Presale:</strong> barang memiliki jadwal rilis dari official (biasanya memakan waktu <strong>120–200 hari kerja</strong> setelah pemesanan). <em>Catatan: tanggal pasti rilis tidak bisa diprediksi secara presisi di awal, karena estimasi pengiriman baru dapat dipastikan dari sistem Taobao setelah barang berhasil di-order ke official store.</em></li>
+<li><strong>Limited:</strong> barang <strong>hanya dijual satu kali</strong>. Setelah kuota atau masa penjualan berakhir, produk tidak akan diproduksi ulang maupun dibuka Pre-Order kembali. Jika stok habis, barang dipastikan <em>discontinued</em>.</li>
+</ul>
+<h4 class="faq-q">Kapan pesanan akan diproses?</h4>
+<ul>
+<li><strong>Barang Ready Stock / Non-Presale:</strong> seluruh pesanan diproses secara massal (batching) setiap tanggal 26 setiap bulannya.</li>
+<li><strong>Barang Presale / Pre-Order (PO):</strong> pesanan diproses secara berkala mengikuti cut-off time masing-masing PO. Paling lambat, pemesanan ke official dilakukan setelah pukul 15.00 WIB.</li>
+</ul>
+<p>📌 Catatan: mohon selesaikan pembayaran sebelum batas waktu yang ditentukan agar pesanan tidak hangus.</p>
+<h4 class="faq-q">Berapa lama waktu yang dibutuhkan untuk pengiriman pesanan?</h4>
+<p>Terdapat 2 kondisi operasional yang perlu dipahami terkait estimasi waktu pengiriman hingga tiba di Indonesia:</p>
+<ul>
+<li><strong>Barang Ready Stock / Non-Presale:</strong> setelah pesanan dikonfirmasi, official membutuhkan waktu estimasi 5 hari kerja untuk memproses pengiriman ke gudang transit kami. Estimasi waktu pengiriman hingga tiba di Indonesia sekitar 1,5 bulan (45 hari) sejak barang diberangkatkan dari gudang transit.</li>
+<li><strong>Barang Presale / Pre-Order (PO):</strong> pembeli wajib menunggu hingga barang rilis sesuai jadwal official. Saat ini rata-rata toko official di Tmall membutuhkan waktu proses produksi dan pengiriman barang presale minimal 120 hari kerja sejak tanggal pemesanan ditutup. Setelah barang tiba di gudang transit, estimasi perjalanan ke Indonesia tetap sekitar 1,5 bulan (45 hari).</li>
+</ul>
+<p>⚠️ <strong>DISCLAIMER PENTING:</strong> seluruh estimasi bersifat linier dalam kondisi normal dan <em>BELUM TERMASUK</em> potensi keterlambatan akibat inspeksi kepabeanan di Bea Cukai (seperti pemeriksaan Jalur Merah) maupun hambatan eksternal lain (cuaca ekstrem, kelangkaan kontainer, libur nasional) yang berada di luar kendali operasional Mercatoria.</p>
+<h4 class="faq-q">Metode pembayaran apa saja yang tersedia?</h4>
+<p>Saat ini Mercatoria menerima skema Down Payment (DP) maupun pembayaran penuh (Full Payment). Pembayaran dapat dilakukan melalui transfer Bank BCA, QRIS, atau ShopeePay.</p>
+<h4 class="faq-q">Berapa jumlah Down Payment (DP) yang diterima?</h4>
+<p>Nilai Down Payment (DP) sebesar 50% dari total transaksi. Sisa pelunasan dapat diselesaikan nanti saat barang tiba melalui checkout di Toco atau Shopee.</p>
+<h4 class="faq-q">Bagaimana cara melakukan pembayaran Down Payment (DP)?</h4>
+<p>Pembayaran DP dapat dilakukan dengan mudah saat melakukan proses <em>checkout</em> di website. Panduan langkah demi langkah mengenai metode pembayaran dan pengisian data bisa dibaca selengkapnya di halaman <a href="/cara-belanja"><strong>Cara Belanja</strong></a>.</p>
+<h4 class="faq-q">Apakah pesanan bisa dibatalkan?</h4>
+<p>Pesanan yang sudah diproses TIDAK DAPAT dibatalkan atau di-refund dengan alasan pribadi apa pun. Namun, pesanan akan dibatalkan otomatis oleh sistem dengan <strong>PENGEMBALIAN DANA PENUH (100% Full Refund)</strong> jika terjadi kondisi berikut:</p>
+<ol>
+<li>Kuota minimum pembelian batch tersebut tidak terpenuhi.</li>
+<li>Stok barang sudah habis/kosong.</li>
+</ol>
+<h4 class="faq-q">Apakah bisa mengajukan permintaan untuk mencarikan barang tertentu?</h4>
+<p>Ya, Mercatoria melayani pencarian barang tertentu <em>(personal order)</em>. Namun perlu dicatat, jika barang tersebut bersifat terbatas <em>(limited)</em>, langka atau eksklusif, peluang mendapatkannya akan lebih kecil dan harganya cenderung lebih tinggi dari harga standar pasar.</p>
+<h4 class="faq-q">Apakah bisa mengajukan request order produk dari Tmall yang tidak ada di katalog website?</h4>
+<p>Tentu saja bisa. Mercatoria menerima <em>personal order</em> untuk seluruh produk yang tersedia di platform Tmall resmi.</p>
+<h4 class="faq-q">Apakah bisa melakukan request pembelian dari penjual di Taobao?</h4>
+<p>Ya, <strong>Mercatoria</strong> dapat membantu memproses pembelian custom request dari Taobao. Kami akan membantu menghubungi penjual terlebih dahulu untuk memastikan ketersediaan barang. Namun perlu dicatat, keaslian produk, kondisi fisik barang, serta segala risiko transaksi dari pihak ketiga sepenuhnya berada di luar tanggung jawab <strong>Mercatoria</strong>.</p>
+<h4 class="faq-q">Apakah ada garansi untuk produk yang dibeli?</h4>
+<p>Semua produk yang dijual oleh <strong>Mercatoria</strong> bersumber dari toko resmi (<em>official store</em>) di <em>Tmall</em>. Namun, sebagian besar produk tidak dilengkapi garansi karena kebijakan toko resmi yang tidak menyediakan pengembalian untuk cacat pabrik. Selain itu, kerusakan atau kehilangan akibat kelalaian kurir berada di luar tanggung jawab <strong>Mercatoria</strong>, sehingga tidak ada garansi atau pengembalian untuk kasus tersebut.</p>
+<h4 class="faq-q">Apakah ada diskon untuk pembelian dalam jumlah besar?</h4>
+<p>Kami menyediakan diskon khusus pembelian dalam jumlah besar. Untuk informasi lebih lanjut mengenai syarat dan penawaran diskon, silakan hubungi kami melalui WhatsApp untuk diskusi lebih lanjut.</p>
+<h4 class="faq-q">Apa saja syarat untuk pengembalian barang?</h4>
+<p>Pengembalian barang hanya dapat dilakukan jika terjadi kesalahan pengiriman oleh <strong>Mercatoria</strong>. Barang harus dalam kondisi segel, belum dibuka, dan pengembalian hanya diproses melalui <em>marketplace</em>. Jika memenuhi syarat, pelanggan akan menerima refund sesuai kebijakan. Pengembalian dengan alasan cacat pabrik tidak diterima dan akan ditolak. Pelanggan yang memaksakan pengembalian dengan alasan tersebut dapat dimasukkan ke dalam daftar hitam (<em>blacklist</em>) <strong>Mercatoria</strong>.</p>
+<h4 class="faq-q">Bisakah menginapkan barang dan melakukan checkout di waktu tertentu?</h4>
+<p>Ya, <strong>Mercatoria</strong> mengizinkan penyimpanan barang hanya dalam dua kasus:</p>
+<p><strong>A.</strong> Pelanggan sedang bepergian ke luar kota/negeri, dengan syarat menghubungi <strong>Mercatoria</strong> terlebih dahulu untuk memberitahu perkiraan waktu kembali.</p>
+<p><strong>B.</strong> Pelanggan ingin <em>checkout</em> pada tanggal kembar (contoh: 11.11) atau hari gajian (<em>payday sale</em>) dengan menginformasikan tanggal <em>checkout</em> yang diinginkan.</p>
+<p>Menginapkan barang untuk menunggu pesanan lain yang sedang dalam perjalanan ke Indonesia tidak diperbolehkan. Barang harus diambil dalam waktu 7 hari setelah pemberitahuan untuk checkout barang. Jika tidak, barang beserta pembayaran (DP atau penuh) akan berstatus Hangus dan tidak dapat diklaim kembali.</p>
+<h4 class="faq-q">Apakah dapat mendaftar sebagai reseller?</h4>
+<p>Ya, <strong>Mercatoria</strong> membuka kesempatan untuk mendaftar sebagai <em>reseller</em>. Pendaftaran dapat dilakukan melalui halaman <a href="/reseller"><strong>Reseller</strong></a>.</p>
+HTML,
+            'cara-belanja' => <<<'HTML'
+<p>Panduan lengkap alur belanja Mercatoria, dari memilih produk sampai barang tiba di tanganmu.</p>
+<h3>1. Pilih Produk Impianmu</h3>
+<p>Jelajahi katalog produk Mercatoria dan temukan barang-barang yang ingin kamu beli. Pastikan kamu sudah membaca deskripsi produk dan memilih varian yang benar sebelum lanjut ke tahap berikutnya.</p>
+<h3>2. Tambahkan ke Keranjang</h3>
+<p>Setelah menemukan produk yang diinginkan, klik tombol <strong>Tambah ke Keranjang</strong> untuk memasukkannya ke daftar belanjaanmu.</p>
+<h3>3. Checkout dan Buat Pesanan</h3>
+<p>Buka halaman Keranjang, centang barang yang ingin dibeli, lalu klik <strong>Lanjutkan ke checkout</strong>. Di halaman checkout, pilih skema pembayaran — <strong>Bayar Penuh</strong> (100%) atau <strong>DP</strong> (50% dulu) — beserta metode pembayaran. Punya koin atau voucher? Gunakan untuk potongan harga.</p>
+<p>Klik buat pesanan: pesananmu terbentuk dengan status <strong>Menunggu Pembayaran</strong>.</p>
+<h3>4. Bayar dan Unggah Bukti Transfer</h3>
+<p>Buka pesananmu dari Tagihan Saya atau Pesanan Saya, lalu transfer sesuai nominal yang tertera ke rekening/QR yang ditampilkan.</p>
+<ul>
+<li>Unggah bukti transfer (screenshot/foto struk) maksimal <strong>1×24 jam</strong> sejak pesanan dibuat — setelah itu pesanan otomatis batal berstatus Pembayaran Gagal dan koin/voucher yang dipakai hangus.</li>
+<li>Bukti hanya bisa diunggah satu kali. Jika ditolak admin, kamu mendapat waktu 1×24 jam lagi untuk unggah ulang.</li>
+<li>Setelah bukti diverifikasi, pesananmu langsung masuk antrean proses.</li>
+</ul>
+<h3>5. Jadwal Proses Pesanan</h3>
+<ul>
+<li><strong>Reguler:</strong> pesanan diproses serentak pada tanggal 26 setiap bulannya.</li>
+<li><strong>Pre-Order / Presale:</strong> pesanan mengikuti batas waktu PO terkait — diproses setelah pukul 15.00 WIB pada hari terakhir masa Pre-Order.</li>
+</ul>
+<h3>6. Pantau Progress Pesananmu</h3>
+<p>Pantau perkembangan pesanan lewat tab <strong>Pesanan Saya</strong> di Dashboard Akun. Buka detail pesanan untuk melihat timeline lengkap: Menunggu Pembayaran → Sedang Diproses → Sampai WH China → Dikirim ke Indonesia → Bea Cukai → Sampai WH Indonesia → Selesai. Kamu juga mendapat notifikasi setiap ada perubahan status.</p>
+<h3>7. Checkout Toco/Shopee &amp; Pengiriman</h3>
+<p>Setelah barang sampai di gudang Indonesia, kamu mendapat pemberitahuan resmi. Lakukan checkout (CO) di Toco atau Shopee sesuai instruksi di halaman pesanan:</p>
+<ul>
+<li><strong>Bayar Penuh:</strong> bayar biaya admin logistik marketplace agar resi pengiriman terbit.</li>
+<li><strong>DP:</strong> lunasi sisa 50% + biaya admin lewat checkout marketplace.</li>
+</ul>
+<p>Tidak ada tombol pelunasan di website — pelunasan terjadi lewat marketplace. Wajib checkout maksimal <strong>7 hari</strong> sejak barang sampai di gudang Indonesia; lebih dari itu pesanan berstatus Hangus. Tidak ada biaya ongkir tambahan di website — pengiriman lokal dari gudang Jakarta memakai logistik marketplace. Setelah checkout, pesananmu dikirim ke alamatmu.</p>
+<h3>8. Kumpulkan Koin, Banyak Caranya</h3>
+<ul>
+<li><strong>Share produk:</strong> dapat +5 koin per klik (per IP unik Indonesia).</li>
+<li><strong>Undang teman:</strong> pengundang dapat +3.000 koin, temanmu +1.000 koin — saat pesanan pertama temanmu selesai.</li>
+<li><strong>Absen harian:</strong> +1 koin per hari, streak 7 hari berturut-turut dapat bonus +3 koin.</li>
+<li><strong>Ulang tahun:</strong> bonus 5.000 koin + voucher spesial otomatis masuk ke dompetmu.</li>
+</ul>
+<h3>9. Cari Barang Ready? Cek Shopee &amp; Toco!</h3>
+<p>Jika kamu mencari barang Ready Stock dan siap kirim, jangan ragu mengunjungi Shopee &amp; Toco Mercatoria.</p>
+HTML,
+        ];
+
         foreach ($pages as $slug => $title) {
             Page::firstOrCreate(
                 ['slug' => $slug],
-                ['title' => $title, 'content' => '<p>'.$title.' Mercatoria.</p>', 'meta_description' => $title.' Mercatoria', 'status' => 'publish'],
+                ['title' => $title, 'content' => $content[$slug] ?? '<p>'.$title.' Mercatoria.</p>', 'meta_description' => $title.' Mercatoria', 'status' => 'publish'],
             );
         }
     }

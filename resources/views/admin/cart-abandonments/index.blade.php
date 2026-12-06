@@ -152,7 +152,7 @@
 
                                     {{-- Modal isi cart — list lebar + total, aman untuk cart sebanyak apa pun. --}}
                                     <dialog id="cart-{{ $u->id }}"
-                                            class="m-auto w-full max-w-[480px] rounded-2xl border border-[#ddd] p-0 shadow-2xl">
+                                            class="m-auto w-full rounded-2xl border border-[#ddd] p-0 shadow-2xl" style="max-width:640px; white-space:normal;">
                                         <div class="flex items-center justify-between border-b border-[#F9FAFB] px-5 py-4">
                                             <div>
                                                 <h3 class="m-0 text-base font-bold text-[#26222f]">Isi Cart — {{ $u->name }}</h3>
@@ -161,7 +161,7 @@
                                             <button type="button" onclick="this.closest('dialog').close()"
                                                     class="cursor-pointer border-none bg-none text-xl leading-none text-[#757575]" aria-label="Tutup">&times;</button>
                                         </div>
-                                        <div class="max-h-72 overflow-y-auto px-5 py-3">
+                                        <div class="max-h-96 overflow-y-auto px-5 py-3">
                                             @foreach ($row['lines'] as $line)
                                                 @php
                                                     $thumb = $line->variant?->image_path ?: $line->product?->image_path;
@@ -176,14 +176,14 @@
                                                         </div>
                                                     @endif
                                                     <div class="min-w-0 flex-1">
-                                                        <p class="m-0 truncate text-[13px] font-medium text-[#26222f]">{{ $line->product?->name ?? '—' }}</p>
+                                                        <p class="m-0 text-[13px] font-medium text-[#26222f]">{{ $line->product?->name ?? '—' }}</p>
                                                         @if ($line->variant)
                                                             <p class="m-0 mt-0.5 text-xs text-[#757575]">{{ $line->variant->name }}</p>
                                                         @endif
                                                     </div>
-                                                    <span class="whitespace-nowrap text-xs text-[#757575]">
+                                                    <span class="shrink-0 whitespace-nowrap text-right text-xs text-[#757575]">
                                                         {{ $line->qty }} × {{ format_rp($line->final_price) }}
-                                                        <span class="text-[#757575]">(sejak {{ $line->created_at->format('d/m H:i') }})</span>
+                                                        <span>(sejak {{ $line->created_at->format('d/m H:i') }})</span>
                                                     </span>
                                                 </div>
                                             @endforeach

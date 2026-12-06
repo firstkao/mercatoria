@@ -116,30 +116,34 @@ class PaymentProofService
 
         // Notifikasi pasca-commit. Tiap channel punya try/catch sendiri: kalau SMTP
         // gagal, bell admin (DB) tetap jalan. Error cukup di-log, upload tetap sukses.
-        try {
-            Notification::send(
-                User::admins()->get(),
-                new PaymentProofAdminNotification($order, $payment)
-            );
-        } catch (\Throwable $e) {
-            report($e);
-        }
+        // Setting notif_admin_bukti_bayar (menu Settings) menyalakan/mematikan semua
+        // kanal notif bukti bayar — sebelumnya toggle ini pajangan (tidak pernah dibaca).
+        if ((bool) setting('notif_admin_bukti_bayar', true)) {
+            try {
+                Notification::send(
+                    User::admins()->get(),
+                    new PaymentProofAdminNotification($order, $payment)
+                );
+            } catch (\Throwable $e) {
+                report($e);
+            }
 
-        try {
-            Notification::route('mail', 'cs@mercatoria.id')
-                ->notify(new PaymentProofAdminNotification($order, $payment));
-        } catch (\Throwable $e) {
-            report($e);
-        }
+            try {
+                Notification::route('mail', (string) setting('email_cs', 'cs@mercatoria.id'))
+                    ->notify(new PaymentProofAdminNotification($order, $payment));
+            } catch (\Throwable $e) {
+                report($e);
+            }
 
-        try {
-            app(AdminNotificationService::class)->notify(
-                'bukti_bayar',
-                'Bukti bayar #'.$order->no_order.' menunggu verifikasi',
-                '/office/orders/'.$order->no_order
-            );
-        } catch (\Throwable $e) {
-            report($e);
+            try {
+                app(AdminNotificationService::class)->notify(
+                    'bukti_bayar',
+                    'Bukti bayar #'.$order->no_order.' menunggu verifikasi',
+                    '/office/orders/'.$order->no_order
+                );
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
 
         return $payment;

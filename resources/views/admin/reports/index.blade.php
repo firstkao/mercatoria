@@ -72,12 +72,12 @@
         @foreach($cards as $card)
         <div style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-                <p class="font-mono" style="margin:0; font-size:10px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:#757575;">{{ $card['label'] }}</p>
+                <p style="margin:0; font-size:10px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:#757575;">{{ $card['label'] }}</p>
                 <div style="width:36px; height:36px; border-radius:8px; background:{{ $card['bg'] }}; color:{{ $card['color'] }}; display:flex; align-items:center; justify-content:center;">
                     <i class="bi {{ $card['icon'] }}"></i>
                 </div>
             </div>
-            <p class="font-mono" style="margin:12px 0 0; font-size:24px; font-weight:700; color:#26222f;">{{ $card['value'] }}</p>
+            <p style="margin:12px 0 0; font-size:24px; font-weight:700; color:#26222f;">{{ $card['value'] }}</p>
             @if ($card['sub'])
                 <p style="margin:6px 0 0; font-size:12px; line-height:17px; color:#757575;">{{ $card['sub'] }}</p>
             @endif

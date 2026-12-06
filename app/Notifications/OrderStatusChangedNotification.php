@@ -33,7 +33,7 @@ class OrderStatusChangedNotification extends Notification
         $link = route('orders.show', $this->order->no_order);
 
         $default = (new MailMessage)
-            ->from('info@mercatoria.id', 'Mercatoria')
+            ->from((string) setting('email_notification', 'info@mercatoria.id'), 'Mercatoria')
             ->subject('Status Pesanan '.$this->order->no_order.' Berubah')
             ->line('Status pesanan '.$this->order->no_order.' kini '.$statusLabel.'.')
             ->action('Lihat Pesanan', $link);

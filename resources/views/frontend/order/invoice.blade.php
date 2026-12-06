@@ -319,7 +319,7 @@
                             </tr>
                         @endif
                         @if ($coNominal > 0)
-                            <tr><td style="padding:4px 0; color:#475569;">Bayar di CO Marketplace</td><td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#0F172A; white-space:nowrap;">{{ format_rp($coNominal) }}</td></tr>
+                            <tr><td style="padding:4px 0; color:#475569;">Bayar di CO {{ ucfirst($order->platform) }}</td><td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#0F172A; white-space:nowrap;">{{ format_rp($coNominal) }}</td></tr>
                         @endif
                         @if ((float) $order->fee_qris > 0)
                             <tr><td style="padding:4px 0; color:#475569;">Fee QRIS</td><td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#0F172A; white-space:nowrap;">{{ format_rp($order->fee_qris) }}</td></tr>

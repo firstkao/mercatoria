@@ -64,7 +64,16 @@ class AdminSeeder extends Seeder
                 if ($password === false || $password === '') {
                     throw new \RuntimeException(
                         'AdminSeeder: set env ADMIN_SEED_PASSWORD sebelum db:seed di produksi '
-                        .'(akun admin@mercatoria.id belum ada dan password default dilarang).'
+                        .'(akun baru di produksi wajib password dari env, default dilarang).'
+                    );
+                }
+
+                // Umpan pemilik 6 Des: kunci master tak boleh lahir dari password
+                // yang bisa ditebak — env di produksi wajib minimal 12 karakter.
+                if (strlen($password) < 12) {
+                    throw new \RuntimeException(
+                        'AdminSeeder: ADMIN_SEED_PASSWORD terlalu pendek (minimal 12 karakter) '
+                        .'— ini password super_admin.'
                     );
                 }
 
@@ -76,10 +85,10 @@ class AdminSeeder extends Seeder
 
         $user->save();
 
-        // role di luar $fillable — set eksplisit lewat forceFill. Jangan turunkan
-        // role super_admin yang sudah ada (hasil promote manual di DB produksi).
-        if (! $user->isAdmin()) {
-            $user->forceFill(['role' => User::ROLE_ADMIN])->save();
-        }
+        // Umpan pemilik 6 Des: akun bootstrap langsung jadi super_admin — kunci
+        // master lahir dari deploy (password = ADMIN_SEED_PASSWORD milik pemilik),
+        // tanpa step tinker manual lagi. Path akun lama tetap dijaga di atas:
+        // existing admin/super_admin dilewati, pen-squat gagal keras.
+        $user->forceFill(['role' => User::ROLE_SUPER_ADMIN])->save();
     }
 }

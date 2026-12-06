@@ -37,6 +37,10 @@
     /* Layout 2 kolom hanya di layar lega; di HP editor dulu, daftar tipe menyusul tanpa scroll internal. */
     .et-list a:focus-visible { outline:2px solid #26222f; outline-offset:-2px; }
     .et-side { max-height:calc(100vh - 48px); }
+    /* Editor isi email lega: area ketik minimal 320px (mobile) / 380px (desktop), tetap bisa tumbuh. */
+    #et-body-editor { display:flex; flex-direction:column; }
+    #et-body-editor .ql-editor { min-height:320px; }
+    @media (min-width:961px) { #et-body-editor .ql-editor { min-height:380px; } }
     @media (max-width: 960px) {
         .et-grid { grid-template-columns: minmax(0, 1fr) !important; }
         .et-list { max-height: none !important; overflow: visible !important; }
@@ -74,7 +78,7 @@
                         </h2>
                         <p style="margin:2px 0 0; font-size:13px; color:#757575;">{{ $items[$selected]['description'] }}</p>
                     </div>
-                    <span title="Kode template: {{ $selected }}" style="font-family:'Roboto Mono',monospace; font-size:11px; color:#757575; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:9999px; padding:3px 10px;">{{ $selected }}</span>
+                    <span title="Kode template: {{ $selected }}" style="font-size:11px; color:#757575; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:9999px; padding:3px 10px;">{{ $selected }}</span>
                 </div>
 
                 <form method="POST" action="{{ $action }}" style="padding:20px;">
@@ -116,20 +120,23 @@
                             <label for="et-body">Isi Email <span style="color:#9E2B25;">*</span></label>
                             <div>
                                 <p class="dv-hint" style="margin:0 0 8px;">
-                                    Bisa teks biasa (tiap baris jadi paragraf) atau HTML lengkap. Klik chip untuk menyisipkan variabel ke posisi kursor.
+                                    Klik chip untuk menyisipkan variabel di posisi kursor. Format tersedia: tebal, miring, garis bawah, warna teks/tanda, tautan, dan heading — semuanya aman untuk email.
                                 </p>
                                 <div id="et-chips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
                                     @foreach ($allVars as $var)
                                         @php $chip = '{{'.$var.'}}'; @endphp
                                         <button type="button" data-insert="{{ $chip }}"
-                                                style="font-family:'Roboto Mono',monospace; font-size:11px; color:#555; background:#F9FAFB; border:1px solid #ddd; border-radius:9999px; padding:3px 10px; cursor:pointer;"
+                                                style="font-size:11px; color:#555; background:#F9FAFB; border:1px solid #ddd; border-radius:9999px; padding:3px 10px; cursor:pointer;"
                                                 onmouseover="this.style.borderColor='#26222f'" onmouseout="this.style.borderColor='#ddd'">
                                             {{ $chip }}
                                         </button>
                                     @endforeach
                                 </div>
-                                <textarea id="et-body" name="body" rows="12" required
-                                          style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:13px; line-height:1.6; font-family:'Roboto Mono',monospace; box-sizing:border-box; resize:vertical;">{{ $body }}</textarea>
+                                {{-- Rich text editor (Quill) — format terbatas ke yang lolos
+                                     sanitasi clean_html; nilai asli dikirim via textarea tersembunyi. --}}
+                                <div id="et-body-editor" data-email-editor
+                                     style="border:1px solid #ddd; border-radius:8px; background:#fff;"></div>
+                                <textarea id="et-body" name="body" hidden>{{ $body }}</textarea>
                             </div>
                         </div>
                     </div>
@@ -236,6 +243,8 @@
 
 <script>
 (function () {
+    // Isi email kini dirender Quill (#et-body-editor); nilai tetap dibaca dari
+    // textarea #et-body yang disinkron modul email-editor.js.
     var body = document.getElementById('et-body');
     if (!body) return;
 
@@ -250,17 +259,10 @@
     window.addEventListener('resize', fitSide);
     window.addEventListener('load', fitSide);
 
-    // Chip placeholder: sisip di posisi kursor.
+    // Chip placeholder: penanganannya di modul email-editor.js (insert di
+    // posisi kursor Quill). Blok ini hanya memicu pratinjau ulang.
     document.querySelectorAll('#et-chips [data-insert]').forEach(function (chip) {
-        chip.addEventListener('click', function () {
-            var text = chip.dataset.insert;
-            var start = body.selectionStart || body.value.length;
-            var end = body.selectionEnd || body.value.length;
-            body.value = body.value.slice(0, start) + text + body.value.slice(end);
-            body.selectionStart = body.selectionEnd = start + text.length;
-            body.focus();
-            schedulePreview();
-        });
+        chip.addEventListener('click', function () { schedulePreview(); });
     });
 
     var frame = document.getElementById('et-preview');
@@ -295,6 +297,7 @@
     }
 
     document.getElementById('et-preview-refresh').addEventListener('click', renderPreview);
+    // Modul email-editor.js men-dispatch 'input' di textarea setiap Quill berubah.
     body.addEventListener('input', schedulePreview);
     document.getElementById('et-subject').addEventListener('input', schedulePreview);
 

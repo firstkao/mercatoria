@@ -12,6 +12,7 @@ use App\Services\Order\OrderStatusService;
 use App\Services\User\UserNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -122,10 +123,13 @@ class ProgressItemController extends Controller
 
         // Timeline + bell pembeli: pergerakan item X tercatat sebagai cabang di
         // Riwayat Status (admin & user) dan masuk bell buyer — umpan pemilik 5 Des.
+        // forceNew: tiap move item = event sendiri — tanpa ini, dua move berurutan
+        // tanpa status row di antaranya dianggap double-submit dan event item
+        // pertama ditimpa nama/badge-nya (bug riwayat 6 Des).
         $snap = $item->snapshot;
         $statusLabel = OrderStatus::from($validated['status'])->label();
         $log = $this->statuses->recordEvent($item->order, OrderStatusLog::CODE_ITEM_STATUS, $request->user(),
-            $snap->product_name ?? 'Item pesanan');
+            $snap->product_name ?? 'Item pesanan', forceNew: true);
         // Status baru item disimpan di kolom status event → timeline merender badge-nya.
         $log->forceFill(['status' => $validated['status']])->save();
         app(UserNotificationService::class)->notify(
@@ -140,5 +144,89 @@ class ProgressItemController extends Controller
                 ? ' Status order '.$item->order->no_order.' mengikuti: '.ucwords(str_replace('_', ' ', $global->value)).'.'
                 : ''
         ));
+    }
+
+    /**
+     * Umpan pemilik 6 Des — bulk: item sering datang berbarengan (lintas pesanan
+     * pun), mending centang sekali geser daripada satu-per-satu. Tiap item tetap
+     * dapat event timeline sendiri (nama produk & status benar per item), bell
+     * digroup per pesanan biar pembeli tidak kena spam, global disinkron per order.
+     */
+    public function bulkUpdate(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'item_ids' => ['required', 'array', 'min:1'],
+            'item_ids.*' => ['integer'],
+            'status' => ['required', 'string', Rule::in(OrderStatus::LIFECYCLE)],
+        ]);
+
+        // Hanya item milik pesanan yang masih diproses (rentang menu) yang boleh digeser.
+        $items = OrderItem::query()
+            ->whereIn('id', $validated['item_ids'])
+            ->whereHas('order', fn ($query) => $query->whereIn('status', self::MENU_STATUSES))
+            ->with(['order', 'snapshot'])
+            ->get();
+
+        if ($items->isEmpty()) {
+            return back()->withErrors(['item_ids' => 'Tidak ada item yang valid untuk diperbarui.']);
+        }
+
+        $statusLabel = OrderStatus::from($validated['status'])->label();
+        $updatedCount = 0;
+
+        DB::transaction(function () use ($items, $validated, $request, &$updatedCount) {
+            $orderIds = $items->pluck('order_id')->unique();
+
+            foreach ($items as $item) {
+                $item->forceFill(['status' => $validated['status']])->save();
+
+                // Event per item — forceNew: dua move berurutan tidak boleh saling menimpa.
+                $log = $this->statuses->recordEvent(
+                    $item->order,
+                    OrderStatusLog::CODE_ITEM_STATUS,
+                    $request->user(),
+                    $item->snapshot->product_name ?? 'Item pesanan',
+                    forceNew: true,
+                );
+                $log->forceFill(['status' => $validated['status']])->save();
+
+                $updatedCount++;
+            }
+
+            // Global per pesanan disinkron SETELAH semua item order itu beres.
+            Order::query()
+                ->whereIn('id', $orderIds)
+                ->each(fn (Order $order) => $this->statuses->syncGlobalFromItems($order));
+        });
+
+        AdminLog::record(
+            $request->user(),
+            'update',
+            'OrderItem',
+            null,
+            null,
+            ['status' => $validated['status'], 'item_ids' => $items->pluck('id')->all()],
+            'Bulk progress item — '.$updatedCount.' item ke '.$statusLabel,
+        );
+
+        // Bell digroup per pesanan: satu bell berisi daftar item yang bergerak.
+        $itemsByOrder = $items->groupBy('order_id');
+        foreach ($itemsByOrder as $orderItems) {
+            /** @var Order $order */
+            $order = $orderItems->first()->order;
+            $names = $orderItems
+                ->map(fn (OrderItem $orderItem) => $orderItem->snapshot->product_name ?? 'item')
+                ->unique()
+                ->values();
+
+            app(UserNotificationService::class)->notify(
+                $order->user,
+                'order_status',
+                'Item pesanan '.$order->no_order.' bergerak: '.$names->implode(', ').' kini '.$statusLabel,
+                '/profile/orders/'.$order->no_order,
+            );
+        }
+
+        return back()->with('status', $updatedCount.' item diperbarui ke '.$statusLabel.'.');
     }
 }

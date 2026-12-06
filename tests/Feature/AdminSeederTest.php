@@ -7,17 +7,20 @@ use Database\Seeders\AdminSeeder;
  * Temuan audit run-1 admin-seeder-default-password-production: jangan pernah
  * menciptakan super admin dengan password 'password' di produksi.
  */
-test('AdminSeeder: akun baru di lingkungan non-produksi pakai password default dan idempotent', function () {
+test('AdminSeeder: akun baru di lingkungan non-produksi pakai password default, jadi super_admin, dan idempotent', function () {
     $this->seed(AdminSeeder::class);
 
     $user = User::where('email', 'admin@mercatoria.id')->firstOrFail();
-    expect(Hash::check('password', $user->password))->toBeTrue();
+    expect(Hash::check('password', $user->password))->toBeTrue()
+        ->and($user->role)->toBe(User::ROLE_SUPER_ADMIN);
 
-    // Re-seed tidak mereset password yang sudah diganti.
+    // Re-seed tidak mereset password yang sudah diganti, juga tidak menurunkan role.
     $user->update(['password' => 'sudah-diubah-123']);
+    $user->forceFill(['role' => User::ROLE_ADMIN])->save();
     $this->seed(AdminSeeder::class);
 
-    expect(Hash::check('sudah-diubah-123', $user->fresh()->password))->toBeTrue();
+    expect(Hash::check('sudah-diubah-123', $user->fresh()->password))->toBeTrue()
+        ->and($user->fresh()->role)->toBe(User::ROLE_ADMIN);
 });
 
 test('AdminSeeder: di produksi tanpa ADMIN_SEED_PASSWORD gagal keras, dengan env berhasil', function () {
@@ -28,7 +31,8 @@ test('AdminSeeder: di produksi tanpa ADMIN_SEED_PASSWORD gagal keras, dengan env
 
     expect(User::where('email', 'admin@mercatoria.id')->exists())->toBeFalse();
 
-    // Dengan env terisi → berhasil dan password = nilai env (bukan 'password').
+    // Dengan env terisi → berhasil dan password = nilai env (bukan 'password'),
+    // langsung super_admin (kunci master lahir dari deploy).
     $_ENV['ADMIN_SEED_PASSWORD'] = 'rahasia-kuat-2026';
     putenv('ADMIN_SEED_PASSWORD=rahasia-kuat-2026');
 
@@ -36,8 +40,65 @@ test('AdminSeeder: di produksi tanpa ADMIN_SEED_PASSWORD gagal keras, dengan env
 
     $user = User::where('email', 'admin@mercatoria.id')->firstOrFail();
     expect(Hash::check('rahasia-kuat-2026', $user->password))->toBeTrue()
-        ->and(Hash::check('password', $user->password))->toBeFalse();
+        ->and(Hash::check('password', $user->password))->toBeFalse()
+        ->and($user->role)->toBe(User::ROLE_SUPER_ADMIN);
 
     putenv('ADMIN_SEED_PASSWORD');
     unset($_ENV['ADMIN_SEED_PASSWORD']);
+});
+
+test('AdminSeeder: di produksi ADMIN_SEED_PASSWORD di bawah 12 karakter ditolak', function () {
+    $this->app->instance('env', 'production');
+
+    $_ENV['ADMIN_SEED_PASSWORD'] = 'pendek';
+    putenv('ADMIN_SEED_PASSWORD=pendek');
+
+    expect(fn () => (new AdminSeeder)->run())
+        ->toThrow(RuntimeException::class, 'terlalu pendek');
+
+    expect(User::where('email', 'admin@mercatoria.id')->exists())->toBeFalse();
+
+    putenv('ADMIN_SEED_PASSWORD');
+    unset($_ENV['ADMIN_SEED_PASSWORD']);
+});
+
+/**
+ * Umpan pemilik 6 Des (lubang eskalasi): pen-squat email admin tidak boleh
+ * dipromote seeder — password milik pendaftar, email ikut terverifikasi.
+ */
+test('AdminSeeder: pen-squat email admin (customer) tidak dipromote, gagal keras, profil tak tersentuh', function () {
+    $squat = User::create([
+        'name' => 'Pen Squat',
+        'email' => 'admin@mercatoria.id',
+        'password' => 'password-pen-squat',
+        'no_hp' => '081200000009',
+        'alamat' => 'Jl. Squat',
+        'provinsi' => 'A', 'kota' => 'B', 'kecamatan' => 'C', 'kode_pos' => '123',
+    ]);
+    $squat->forceFill(['role' => User::ROLE_CUSTOMER])->save();
+
+    expect(fn () => (new AdminSeeder)->run())
+        ->toThrow(RuntimeException::class, 'eskalasi hak akses');
+
+    $squat = $squat->fresh();
+    expect($squat->role)->toBe('customer')
+        ->and($squat->name)->toBe('Pen Squat')
+        ->and($squat->alamat)->toBe('Jl. Squat')
+        ->and($squat->email_verified_at)->toBeNull()
+        ->and(Hash::check('password-pen-squat', $squat->password))->toBeTrue();
+});
+
+test('AdminSeeder: admin yang sudah ada tidak disentuh sama sekali (profil & role)', function () {
+    $this->seed(AdminSeeder::class);
+
+    $admin = User::where('email', 'admin@mercatoria.id')->firstOrFail();
+    $admin->forceFill(['role' => User::ROLE_SUPER_ADMIN])->save();
+    $admin->update(['name' => 'Nama Pemilik', 'alamat' => 'Alamat Pemilik']);
+
+    (new AdminSeeder)->run();
+
+    $admin = $admin->fresh();
+    expect($admin->role)->toBe(User::ROLE_SUPER_ADMIN)
+        ->and($admin->name)->toBe('Nama Pemilik')
+        ->and($admin->alamat)->toBe('Alamat Pemilik');
 });

@@ -19,6 +19,7 @@
         .pi-chip .pi-chip-n { font-size:12px; font-weight:600; padding:1px 7px; border-radius:9999px; background:#F9FAFB; color:#757575; }
         .pi-chip.is-active .pi-chip-n { background:rgba(255,255,255,.25); color:#fff; }
         .pi-th { padding:12px 20px; text-align:left; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em; white-space:nowrap; }
+        .pi-check { width:16px; height:16px; accent-color:#26222f; cursor:pointer; }
     </style>
 
     {{-- Header --}}
@@ -60,6 +61,23 @@
         @endif
     </form>
 
+    {{-- Bar bulk (umpan pemilik 6 Des): item sering bergerak berbarengan —
+         centang sekali, geser sekali. Checkbox di baris item ikut form ini via atribut form. --}}
+    <form id="pi-bulk" method="POST" action="{{ route('office.progress-item.items.bulk') }}" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; background:#fff; border:1px solid #ddd; border-radius:12px; padding:10px 16px; margin-bottom:16px;">
+        @csrf
+        <span style="font-size:12px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em;">Bulk</span>
+        <select name="status" required class="pi-input" style="width:auto; min-width:180px;">
+            <option value="" disabled selected>Pilih status…</option>
+            @foreach ($itemStatuses as $st)
+                <option value="{{ $st->value }}">{{ $st->label() }}</option>
+            @endforeach
+        </select>
+        <button type="submit" id="pi-bulk-btn" class="pi-btn" disabled>
+            <i class="bi bi-stack"></i>Terapkan ke <span id="pi-bulk-count">0</span> item
+        </button>
+        <span style="font-size:12px; color:#757575;">Centang item di tabel — boleh lintas pesanan.</span>
+    </form>
+
     {{-- Antrian item: satu baris per item, dikelompokkan per pesanan --}}
     <div style="background:#fff; border:1px solid #ddd; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #F9FAFB;">
@@ -73,6 +91,7 @@
             <table style="width:100%; font-size:14px; border-collapse:collapse;">
                 <thead>
                     <tr style="background:#F9FAFB; border-bottom:1px solid #F9FAFB;">
+                        <th class="pi-th" style="width:36px;"><input type="checkbox" class="pi-check" id="pi-check-all" aria-label="Pilih semua item"></th>
                         <th class="pi-th">Pesanan</th>
                         <th class="pi-th">Item</th>
                         <th class="pi-th" style="width:56px;">Qty</th>
@@ -84,7 +103,7 @@
                         @if (! $loop->first)
                             {{-- Pemisah antar pesanan: pita #F9FAFB — pembatas grup terasa tanpa garis keras --}}
                             <tr aria-hidden="true">
-                                <td colspan="4" style="height:10px; background:#F9FAFB;"></td>
+                                <td colspan="5" style="height:10px; background:#F9FAFB;"></td>
                             </tr>
                         @endif
                         @php($rowPad = ($loop->count === 1)
@@ -96,7 +115,7 @@
                                 @if ($loop->first)
                                     <td rowspan="{{ $order->items->count() }}" style="padding:{{ $rowPad }}; vertical-align:top;">
                                         <a href="{{ route('office.orders.show', $order->no_order) }}"
-                                           style="font-family:'Roboto Mono',monospace; font-size:13px; font-weight:600; color:#26222f; text-decoration:none; white-space:nowrap;"
+                                           style="font-size:13px; font-weight:600; color:#26222f; text-decoration:none; white-space:nowrap;"
                                            onmouseover="this.style.textDecoration='underline';" onmouseout="this.style.textDecoration='none';">
                                             {{ $order->no_order }}
                                         </a>
@@ -107,6 +126,9 @@
                                         </a>
                                     </td>
                                 @endif
+                                <td style="padding:{{ $rowPad }}; vertical-align:middle;">
+                                    <input type="checkbox" form="pi-bulk" name="item_ids[]" value="{{ $item->id }}" class="pi-check pi-row-check" aria-label="Pilih item {{ $item->snapshot->product_name ?? '' }}">
+                                </td>
                                 <td style="padding:{{ $rowPad }};">
                                     <div style="display:flex; align-items:center; gap:10px;">
                                         @php($thumb = $item->snapshot->variant_image_path ?: ($item->snapshot->product_image_path ?? null))
@@ -128,7 +150,7 @@
                                                     <span><i class="bi bi-shop" style="margin-right:2px;"></i>{{ $item->snapshot->store_name }}</span>
                                                     <span style="margin:0 4px;" aria-hidden="true">·</span>
                                                 @endif
-                                                <span style="font-family:'Roboto Mono',monospace;">{{ $item->snapshot->variant_sku ?: ($item->snapshot->product_sku ?? '—') }}</span>
+                                                <span>{{ $item->snapshot->variant_sku ?: ($item->snapshot->product_sku ?? '—') }}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -188,6 +210,29 @@
             </div>
         </div>
     @endif
+
+    {{-- JS bulk: hitung terpilih, toggle pilih semua, enable/disable tombol --}}
+    <script>
+        (function () {
+            var checks = document.querySelectorAll('.pi-row-check');
+            var btn = document.getElementById('pi-bulk-btn');
+            var count = document.getElementById('pi-bulk-count');
+            var all = document.getElementById('pi-check-all');
+            function refresh() {
+                var picked = document.querySelectorAll('.pi-row-check:checked').length;
+                count.textContent = picked;
+                btn.disabled = picked === 0;
+            }
+            checks.forEach(function (c) { c.addEventListener('change', refresh); });
+            if (all) {
+                all.addEventListener('change', function () {
+                    checks.forEach(function (c) { c.checked = all.checked; });
+                    refresh();
+                });
+                refresh();
+            }
+        })();
+    </script>
 
 </div>
 @endsection

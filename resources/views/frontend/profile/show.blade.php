@@ -41,6 +41,21 @@
 
         @include('frontend.partials._ac-flash')
 
+        @if ($isBirthday)
+            <div class="ac-bday">
+                <div class="ac-bday-copy">
+                    <p class="ac-bday-title">Selamat Ulang Tahun, {{ explode(' ', trim($user->name))[0] }}!</p>
+                    <p class="ac-bday-sub">
+                        Sebagai tanda terima kasih, Mercatoria memberikan hadiah spesial di hari ulang tahunmu:
+                        bonus <b>{{ number_format($birthdayGift['coins'], 0, ',', '.') }} koin</b> dan voucher belanja
+                        <b>{{ format_rp($birthdayGift['voucher']) }}</b> (min. belanja {{ format_rp($birthdayGift['min_belanja']) }})
+                        — otomatis masuk ke dompet akunmu, berlaku 30 hari.
+                    </p>
+                </div>
+                <a href="{{ route('profile.wallet') }}" class="ac-bday-btn">Lihat Hadiah</a>
+            </div>
+        @endif
+
         @if (($userState ?? '') === 'blocked' && !empty($waUrlPrefill))
             <div class="ac-note">
                 <span>Akun kamu sedang diblokir.</span>
@@ -136,7 +151,6 @@
         <section class="ac-sec">
             <div class="ac-sec-h">
                 <h2>Tagihan Menunggu ({{ $tagihan->count() }})</h2>
-                <a href="{{ route('orders.index') }}" class="ac-link">Semua Pesanan</a>
             </div>
 
             @if ($tagihan->isEmpty())

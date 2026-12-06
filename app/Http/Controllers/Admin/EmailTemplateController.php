@@ -195,9 +195,10 @@ class EmailTemplateController extends Controller
      */
     public function preview(EmailTemplate $emailTemplate, EmailTemplateService $templates): Response
     {
-        $sample = $templates->renderSample($emailTemplate);
-
-        return response(self::emailFrame($sample['subject'], $sample['body']));
+        // Pratinjau = layout yang PERSIS terkirim (mail.branded via service) —
+        // umpan pemilik 6 Des: yang dilihat admin harus sama dengan yang
+        // diterima customer, bukan frame tiruan.
+        return response($templates->previewHtml($emailTemplate));
     }
 
     /**
@@ -210,17 +211,24 @@ class EmailTemplateController extends Controller
             'body' => ['required', 'string'],
         ]);
 
-        $sample = $templates->renderSample(new EmailTemplate($data));
+        $draft = new EmailTemplate($data);
+        // previewLive tanpa kode template nyata: render branded dengan data contoh
+        // + eyebrow fallback 'Notifikasi' (tanpa tabel produk/total).
+        $sample = $templates->renderSample($draft);
+        $html = $templates->previewSimpleHtml($sample['subject'], $sample['body']);
 
-        return response(self::emailFrame($sample['subject'], $sample['body']));
+        return response($html);
     }
 
     public function testSend(Request $request, EmailTemplate $emailTemplate, EmailTemplateService $templates): RedirectResponse
     {
-        $sample = $templates->renderSample($emailTemplate);
         $admin = $request->user();
 
-        Mail::raw($sample['body'], fn ($message) => $message->to($admin->email)->subject('[TEST] '.$sample['subject']));
+        // Test send = HTML utuh yang sama dengan pengiriman nyata (umpan pemilik 6 Des).
+        Mail::html($templates->previewHtml($emailTemplate), fn ($message) => $message
+            ->to($admin->email)
+            ->subject('[TEST] '.$emailTemplate->subject)
+            ->from((string) config('mail.from.address', 'no-reply@mercatoria.id'), (string) config('mail.from.name', 'Mercatoria')));
         AdminLog::record($admin, 'test_send', 'EmailTemplate', $emailTemplate->id, null, ['to' => $admin->email], 'Test send template email');
 
         return redirect()
@@ -299,64 +307,4 @@ class EmailTemplateController extends Controller
         return $data;
     }
 
-    /**
-     * Bingkai email utuh ala yang terkirim: kartu putih + header logo + footer,
-     * di atas latar kertas, dengan "amplop" From/To/Subject ala aplikasi email.
-     */
-    private static function emailFrame(string $subject, string $body): string
-    {
-        $logo = asset('logo.png');
-        $body = str_starts_with(trim($body), '<')
-            ? clean_html($body)
-            : nl2br(e($body));
-        $subject = e($subject);
-        $from = e(config('mail.from.address', 'no-reply@mercatoria.id'));
-        $fromName = e(config('mail.from.name', 'Mercatoria'));
-
-        return <<<HTML
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{$subject}</title>
-</head>
-<body style="margin:0;padding:0;background-color:#F9FAFB;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F9FAFB;">
-<tr><td align="center" style="padding:24px 12px;">
-
-  <table role="presentation" width="620" cellpadding="0" cellspacing="0" style="width:100%;max-width:620px;margin-bottom:12px;">
-    <tr>
-      <td style="background-color:#FFFFFF;border:1px solid #DDDDDD;border-radius:12px;padding:14px 18px;">
-        <p style="margin:0 0 4px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#757575;">Dari: <strong style="font-weight:600;color:#26222f;">{$fromName}</strong> &lt;{$from}&gt;</p>
-        <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:600;color:#26222f;">{$subject}</p>
-      </td>
-    </tr>
-  </table>
-
-  <table role="presentation" width="620" cellpadding="0" cellspacing="0" style="width:100%;max-width:620px;background-color:#FFFFFF;border:1px solid #DDDDDD;border-radius:12px;">
-    <tr>
-      <td align="center" style="padding:24px 28px 20px;">
-        <img src="{$logo}" alt="Mercatoria" width="150" style="display:block;height:auto;max-width:150px;">
-      </td>
-    </tr>
-    <tr>
-      <td style="padding:4px 28px 28px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#26222f;">{$body}</td>
-    </tr>
-    <tr>
-      <td style="padding:16px 28px 20px;border-top:1px solid #F9FAFB;">
-        <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#555555;">
-            Salam,<br><strong style="font-weight:600;color:#26222f;">Tim Mercatoria</strong>
-        </p>
-        <p style="margin:8px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#757575;">Email ini dikirim otomatis oleh sistem Mercatoria.</p>
-      </td>
-    </tr>
-  </table>
-
-</td></tr>
-</table>
-</body>
-</html>
-HTML;
-    }
 }

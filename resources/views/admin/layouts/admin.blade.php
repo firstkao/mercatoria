@@ -437,9 +437,10 @@
                     {{-- Email Kill-Switch Pill --}}
                     @php($emailPaused = !empty($customerEmailsPaused))
                     @if($emailPaused)
-                        <div class="flex shrink-0 items-center gap-1.5 rounded-full border border-[#9E2B25]/30 bg-[#FFF5F5] px-2.5 py-1">
+                        @php($emailStopReason = trim((string) setting('email_stop_reason', '')))
+                        <div class="flex shrink-0 items-center gap-1.5 rounded-full border border-[#9E2B25]/30 bg-[#FFF5F5] px-2.5 py-1" @if($emailStopReason) title="{{ $emailStopReason }}" @endif>
                             <i class="bi bi-megaphone-fill text-[#9E2B25]" style="font-size:0.8rem;"></i>
-                            <span class="hidden font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[#9E2B25] sm:inline">
+                            <span class="hidden font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[#9E2B25] sm:inline" @if($emailStopReason) title="{{ $emailStopReason }}" @endif>
                                 Email Pelanggan: OFF
                             </span>
                             <span class="rounded-full bg-[#92400E] px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-white">

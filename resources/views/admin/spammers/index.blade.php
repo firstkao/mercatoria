@@ -41,7 +41,7 @@
     <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
             <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Tambah Spammer</h2>
-            <p style="margin:4px 0 0; font-size:12px; color:#757575;">Isi email atau No HP — salah satu wajib diisi.</p>
+            <p style="margin:4px 0 0; font-size:12px; color:#757575;">Email &amp; No HP wajib diisi.</p>
         </div>
         <form method="POST" action="{{ route('office.spammers.store') }}" style="padding:20px;">
             @csrf
@@ -56,11 +56,11 @@
             <div class="sp-sub" style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px;">
                 <div>
                     <label class="sp-label">Email</label>
-                    <input type="email" name="email" placeholder="cth: nakal@example.com" class="sp-input" style="width:220px;">
+                    <input type="email" name="email" placeholder="cth: nakal@example.com" class="sp-input" style="width:220px;" required>
                 </div>
                 <div>
                     <label class="sp-label">No HP</label>
-                    <input type="text" name="no_hp" placeholder="cth: 08xxxxxxxxxx" class="sp-input" style="width:160px;">
+                    <input type="text" name="no_hp" placeholder="cth: 08xxxxxxxxxx" class="sp-input" style="width:160px;" required>
                 </div>
                 <div style="flex:1; min-width:200px;">
                     <label class="sp-label">Alasan</label>
@@ -203,7 +203,7 @@
                 <tbody>
                     @forelse ($ipBans as $ban)
                         <tr style="border-bottom:1px solid #F9FAFB;">
-                            <td style="padding:16px 20px; font-family:'Roboto Mono',monospace; font-size:13px; color:#26222f;">{{ $ban->ip_address }}</td>
+                            <td style="padding:16px 20px; font-size:13px; color:#26222f;">{{ $ban->ip_address }}</td>
                             <td style="padding:16px 20px; color:#555;">{{ $ban->attempt_count }}x</td>
                             <td style="padding:16px 20px; font-size:13px; color:#757575;">{{ $ban->last_attempt_at?->format('d/m/Y H:i') ?? '—' }}</td>
                             <td style="padding:16px 20px; font-size:13px; color:#757575;">{{ $ban->expires_at?->format('d/m/Y H:i') ?? 'Tanpa batas' }}</td>

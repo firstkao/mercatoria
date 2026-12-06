@@ -148,7 +148,7 @@
                     @endphp
                     <div class="od-sum-row is-total"><dt>Bayar di Web</dt><dd>{{ format_rp($order->tagihan_web) }}</dd></div>
                     @if ($biayaCo > 0)
-                        <div class="od-sum-row is-total"><dt>Bayar di CO Marketplace</dt><dd>{{ format_rp($biayaCo) }}</dd></div>
+                        <div class="od-sum-row is-total"><dt>Bayar di CO {{ ucfirst($order->platform) }}</dt><dd>{{ format_rp($biayaCo) }}</dd></div>
                     @endif
                     @if ($order->scheme === 'dp' && $paidVerified > 0)
                         <div class="od-sum-row"><dt>Sudah dibayar</dt><dd>{{ format_rp($paidVerified) }}</dd></div>

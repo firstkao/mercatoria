@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Order;
+use App\Services\Image\ImageOptimizerService;
 use App\Services\Mail\EmailTemplateService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -27,7 +28,7 @@ class OrderCreatedNotification extends Notification
         $link = route('orders.show', $this->order->no_order);
 
         $default = (new MailMessage)
-            ->from('info@mercatoria.id', 'Mercatoria')
+            ->from((string) setting('email_notification', 'info@mercatoria.id'), 'Mercatoria')
             ->subject('Pesanan '.$this->order->no_order.' berhasil dibuat')
             ->view('emails.order-created', ['order' => $this->order, 'link' => $link]);
 
@@ -38,6 +39,25 @@ class OrderCreatedNotification extends Notification
             'no_order' => (string) $this->order->no_order,
             'total' => format_rp($this->order->total),
             'link' => $link,
+
+            // Data terstruktur — email baru tampil kayak ringkasan order profesional:
+            // tabel produk + total (umpan pemilik 6 Des, acuan email order ecommerce).
+            'items' => $this->order->items->map(fn ($item) => [
+                'name' => (string) ($item->snapshot->product_name ?? 'Item pesanan'),
+                'variant' => (string) ($item->snapshot->variant_name ?? ''),
+                'qty' => (int) $item->qty,
+                'price' => format_rp((int) ($item->snapshot->final_price ?? $item->snapshot->base_price ?? 0)),
+                'image' => ImageOptimizerService::fullUrl($item->snapshot->variant_image_path ?: ($item->snapshot->product_image_path ?? null)),
+            ])->all(),
+            'totals' => array_values(array_filter([
+                ['label' => 'Subtotal', 'value' => format_rp((int) $this->order->subtotal)],
+                (int) $this->order->discount_amount > 0
+                    ? ['label' => 'Diskon', 'value' => '- '.format_rp((int) $this->order->discount_amount)]
+                    : null,
+                ['label' => 'Tagihan di Web', 'value' => format_rp((int) $this->order->tagihan_web)],
+                ['label' => 'Total', 'value' => format_rp((int) $this->order->total)],
+                ['label' => 'Status', 'value' => \App\Models\OrderStatus::tryFrom($this->order->status)?->label() ?? 'Menunggu Pembayaran'],
+            ])),
         ], $default);
     }
 }

@@ -313,12 +313,12 @@ test('UI: detail order menampilkan harga coret + refund per baris dan sisa pelun
 
     $dpFrontHtml = $this->actingAs($dpUser)->get('/profile/orders/'.$dpOrder->no_order)->assertOk()->getContent();
     expect($dpFrontHtml)->toContain('Bayar di Web')
-        ->and($dpFrontHtml)->toContain('Bayar di CO Marketplace')
+        ->and($dpFrontHtml)->toContain('Bayar di CO Toco') // label menyebut platform terpilih (umpan pemilik 6 Des)
         ->and($dpFrontHtml)->not->toContain('Sudah dibayar'); // belum ada pembayaran terverifikasi
 
     // FP: CO Marketplace tetap ada — minimal fee CO (Rp 1 toco / Rp 2.000 shopee).
     $fpHtml = $this->actingAs($user)->get('/profile/orders/'.$order->no_order)->assertOk()->getContent();
-    expect($fpHtml)->toContain('Bayar di CO Marketplace')
+    expect($fpHtml)->toContain('Bayar di CO Toco')
         ->and($fpHtml)->not->toContain('Estimasi CO Marketplace');
 });
 

@@ -238,6 +238,8 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
 
     // ── Transaksi ──
     Route::get('/progress-item', [AdminProgressItemController::class, 'index'])->name('progress-item.index');
+    // bulk SEBELUM route {item} — biar 'bulk' tidak ke-banding sbg id item.
+    Route::post('/progress-item/items/bulk', [AdminProgressItemController::class, 'bulkUpdate'])->name('progress-item.items.bulk');
     Route::post('/progress-item/items/{item}', [AdminProgressItemController::class, 'updateItem'])->name('progress-item.items.update');
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/inject', [AdminInjectOrderController::class, 'index'])->name('orders.inject');

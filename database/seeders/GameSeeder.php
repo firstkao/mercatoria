@@ -22,7 +22,7 @@ class GameSeeder extends Seeder
 	    'Beyond The World',
 	    'Duet Night Abyss',
             'Genshin Impact',
-	    'Girls' Frontline',
+	    'Girls\' Frontline',
 	    'Goddess of Victory: Nikke',
 	    'Honkai Impact 3',
 	    'Honkai: Nexus Anima',

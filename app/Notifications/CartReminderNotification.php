@@ -24,7 +24,7 @@ class CartReminderNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $default = (new MailMessage)
-            ->from('info@mercatoria.id', 'Mercatoria')
+            ->from((string) setting('email_notification', 'info@mercatoria.id'), 'Mercatoria')
             ->subject('Pengingat Keranjang Belanja Mercatoria')
             ->line('Ada '.$this->itemCount.' item yang masih menunggu di keranjangmu.')
             ->line('Selesaikan belanjamu sebelum kehabisan!')

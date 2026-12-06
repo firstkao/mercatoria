@@ -16,6 +16,42 @@ class EmailTemplateService
     public const VARIABLES = ['nama_user', 'email', 'no_hp', 'no_order', 'total', 'status', 'state', 'link', 'tanggal', 'nama_toko'];
 
     /**
+     * Label kecil (eyebrow) + teks tombol CTA per kode template. Kode di luar peta
+     * memakai fallback generik — template baru tidak wajib daftar di sini.
+     *
+     * @var array<string, array{label: string, cta?: string}>
+     */
+    public const META = [
+        'welcome' => ['label' => 'Selamat Datang'],
+        'verify_email' => ['label' => 'Verifikasi Email', 'cta' => 'Verifikasi Email Saya'],
+        'reset_password' => ['label' => 'Atur Ulang Kata Sandi', 'cta' => 'Atur Ulang Kata Sandi'],
+        'admin_otp' => ['label' => 'Kode Verifikasi Admin'],
+        'order_created' => ['label' => 'Pesanan Dibuat', 'cta' => 'Lihat Detail Pesanan'],
+        'payment_verified' => ['label' => 'Pembayaran Diverifikasi', 'cta' => 'Lihat Detail Pesanan'],
+        'payment_rejected' => ['label' => 'Pembayaran Ditolak', 'cta' => 'Unggah Ulang Bukti Bayar'],
+        'order_status_changed' => ['label' => 'Update Pesanan', 'cta' => 'Lihat Detail Pesanan'],
+        'order_completed' => ['label' => 'Pesanan Selesai', 'cta' => 'Lihat Detail Pesanan'],
+        'settlement_reminder' => ['label' => 'Pengingat Pelunasan', 'cta' => 'Bayar Pelunasan'],
+        'order_hangus' => ['label' => 'Pesanan Hangus'],
+        'spammer_blocked' => ['label' => 'Akun Diblokir'],
+        'crush_deleted' => ['label' => 'Pembersihan Akun'],
+        'cart_reminder' => ['label' => 'Pengingat Keranjang', 'cta' => 'Lanjutkan Belanja'],
+        'coin_earned' => ['label' => 'Koin Masuk', 'cta' => 'Cek Saldo Koin'],
+        'coin_expiring' => ['label' => 'Koin Akan Hangus', 'cta' => 'Pakai Koinmu'],
+        'voucher_received' => ['label' => 'Voucher Baru', 'cta' => 'Lihat Voucher'],
+        'voucher_expiring' => ['label' => 'Voucher Hampir Hangus', 'cta' => 'Pakai Vouchermu'],
+        'birthday_reward' => ['label' => 'Hadiah Ulang Tahun', 'cta' => 'Cek Hadiahmu'],
+        'referral_reward' => ['label' => 'Bonus Referral', 'cta' => 'Cek Saldo Koin'],
+        'referee_reward' => ['label' => 'Bonus Undangan', 'cta' => 'Cek Saldo Koin'],
+        'state_warning_h7' => ['label' => 'Peringatan Status Akun'],
+        'state_changed' => ['label' => 'Status Akun Berubah'],
+        'cs_reply' => ['label' => 'Balasan CS', 'cta' => 'Buka Pesan CS'],
+        'cs_followup' => ['label' => 'Tindak Lanjut Pesanan', 'cta' => 'Lihat Detail Pesanan'],
+        'admin_payment_notification' => ['label' => 'Notifikasi Admin'],
+        'user_gift_notification' => ['label' => 'Hadiah Untukmu', 'cta' => 'Buka Hadiahmu'],
+    ];
+
+    /**
      * Render template aktif: ganti {{var}} dengan nilai. Null bila template tidak ada/nonaktif.
      *
      * @param  array<string, mixed>  $variables
@@ -94,21 +130,14 @@ class EmailTemplateService
         }
 
         // Penanda template untuk email_logs (kill-switch & audit).
-        $message->withSymfonyMessage(function ($email) use ($code, $rendered): void {
+        $message->withSymfonyMessage(function ($email) use ($code, $rendered, $variables): void {
             $email->getHeaders()->addTextHeader('X-Mercatoria-Template', $code);
 
             // Body template = konten; DESAIN diambil dari layout bermerek repo
             // (resources/views/mail/branded.blade.php) — bukan dari isi DB, supaya
             // semua email seragam dan desain bisa diubah lewat kode + test.
             if ($rendered) {
-                $html = view('mail.branded', [
-                    'contentHtml' => $this->contentToHtml($rendered['body']),
-                    'storeName' => (string) config('app.name'),
-                    'logoUrl' => asset('logo.png'),
-                    'accentColor' => (string) setting('doc_accent_color', '#202585'),
-                    'contactEmail' => (string) setting('doc_email_cs', 'info@mercatoria.id'),
-                    'year' => now()->format('Y'),
-                ])->render();
+                $html = view('mail.branded', $this->brandedData($code, $rendered, $variables))->render();
 
                 $email->html($html);
                 $email->text($this->plainFromHtml($rendered['body']));
@@ -119,12 +148,132 @@ class EmailTemplateService
     }
 
     /**
+     * HTML pratinjau utuh yang sama persis dengan yang terkirim — dipakai admin
+     * /office/email-templates (Pratinjau + Test) supaya yang dilihat admin = yang
+     * diterima customer.
+     */
+    public function previewHtml(EmailTemplate $template): string
+    {
+        $rendered = $this->renderSample($template);
+        $variables = [
+            'nama_user' => 'Nama Pelanggan',
+            'email' => 'customer@example.com',
+            'no_hp' => '6281234567890',
+            'no_order' => 'MER-XXXX-0001',
+            'total' => 'Rp 285.000',
+            'status' => 'Sedang Diproses',
+            'state' => 'MVP',
+            'link' => url('/'),
+            'tanggal' => now()->format('d/m/Y'),
+            'nama_toko' => (string) config('app.name'),
+            // Contoh isi tabel produk khusus email order — kira-kira bentuk yang
+            // dikirim OrderCreatedNotification.
+            'items' => $template->code === 'order_created' ? [[
+                'name' => 'Nama Produk Contoh',
+                'variant' => 'Varian Contoh',
+                'qty' => 1,
+                'price' => 'Rp 285.000',
+            ]] : [],
+            'totals' => $template->code === 'order_created' ? [
+                ['label' => 'Subtotal', 'value' => 'Rp 285.000'],
+                ['label' => 'Tagihan di Web', 'value' => 'Rp 285.000'],
+                ['label' => 'Total', 'value' => 'Rp 285.000'],
+                ['label' => 'Status', 'value' => 'Menunggu Pembayaran'],
+            ] : [],
+        ];
+
+        return view('mail.branded', $this->brandedData($template->code, $rendered, $variables))->render();
+    }
+
+    /**
+     * Pratinjau draf live (subject + body bebas dari editor): layout branded tanpa
+     * ringkasan/tabel/CTA — cukup menunjukkan gaya bingkai.
+     */
+    public function previewSimpleHtml(string $subject, string $body): string
+    {
+        return view('mail.branded', $this->brandedData('__draft__', [
+            'subject' => $subject,
+            'body' => $body,
+        ], []))->render();
+    }
+
+    /**
+     * Susun payload view branded: eyebrow + judul (subjek ter-render), body DB
+     * sebagai kalimat pembuka, ringkasan otomatis dari variable yang tersedia,
+     * tabel produk & total (kalau notifikasi mengirim data terstruktur), dan CTA
+     * pill kalau {{link}} benar-benar URL. Umpan pemilik 6 Des — acuan email
+     * order profesional (logo tengah, judul tebal, ringkasan, tombol).
+     *
+     * @param  array<string, mixed>  $variables
+     * @return array<string, mixed>
+     */
+    private function brandedData(string $code, array $rendered, array $variables): array
+    {
+        $meta = self::META[$code] ?? ['label' => 'Notifikasi'];
+        $link = (string) ($variables['link'] ?? '');
+        $ctaUrl = str_starts_with($link, 'http') ? $link : '';
+
+        // Kalau tombol CTA mengambil alih tautan, buang penanda tautan di EKOR body
+        // ("Lihat: {{link}}" / "{{link}}") supaya tidak dobel — tautan di tengah
+        // kalimat (mis. OTP) tetap utuh.
+        $body = $rendered['body'];
+        if ($ctaUrl !== '') {
+            $stripped = preg_replace('/\s*(?:lihat|cek|buka|kunjungi)\s*:?\s*<a[^>]*>.*<\/a>|\s*(?:lihat|cek|buka|kunjungi)\s*:?\s*https?:\/\/\S+|\s*https?:\/\/\S+\s*\.?\s*$/iu', '', trim($body));
+            if (is_string($stripped) && $stripped !== '') {
+                $body = rtrim($stripped, " \t\n\r");
+            }
+        }
+
+        $totals = array_values(array_filter($variables['totals'] ?? [], fn ($row) => is_array($row)
+            && isset($row['label'], $row['value']) && trim((string) $row['value']) !== ''));
+
+        $items = array_values(array_filter($variables['items'] ?? [], fn ($item) => is_array($item)
+            && isset($item['name'], $item['qty'], $item['price'])));
+
+        if ($totals === []) {
+            // Ringkasan generik dari variable yang tersedia (tanpa data terstruktur).
+            $rows = [];
+            foreach ([
+                'no_order' => 'No. Pesanan',
+                'total' => 'Total',
+                'status' => 'Status',
+            ] as $key => $label) {
+                $value = trim((string) ($variables[$key] ?? ''));
+                if ($value !== '') {
+                    $rows[] = ['label' => $label, 'value' => $value];
+                }
+            }
+            // Baris tunggal (biasanya cuma Tanggal) lebih baik tanpa kartu.
+            if (count($rows) >= 2) {
+                $totals = $rows;
+            }
+        }
+
+        return [
+            'contentHtml' => $this->contentToHtml($body),
+            'storeName' => (string) config('app.name'),
+            'logoUrl' => asset('logo.png'),
+            'accentColor' => (string) setting('doc_accent_color', '#202585'),
+            'contactEmail' => (string) setting('doc_email_cs', 'info@mercatoria.id'),
+            'year' => now()->format('Y'),
+            'eyebrow' => (string) $meta['label'],
+            'headline' => trim($rendered['subject']),
+            'items' => $items,
+            'totals' => $totals,
+            'ctaUrl' => $ctaUrl,
+            'ctaLabel' => (string) ($meta['cta'] ?? 'Buka Mercatoria'),
+        ];
+    }
+
+    /**
      * Body template bisa teks polos (multiline) atau HTML penuh — seragamkan ke HTML.
      */
     private function contentToHtml(string $body): string
     {
         if (str_contains($body, '<')) {
-            return $body;
+            // Body HTML tetap dibersihkan — template bisa diedit admin, jangan
+            // pernah mem-pass-through mentah (XSS).
+            return clean_html($body);
         }
 
         return nl2br(e($body));

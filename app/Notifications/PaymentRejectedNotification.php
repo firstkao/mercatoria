@@ -30,7 +30,7 @@ class PaymentRejectedNotification extends Notification
         $link = route('orders.show', $this->order->no_order);
 
         $default = (new MailMessage)
-            ->from('info@mercatoria.id', 'Mercatoria')
+            ->from((string) setting('email_notification', 'info@mercatoria.id'), 'Mercatoria')
             ->subject('Pembayaran '.$this->order->no_order.' Ditolak')
             ->line('Bukti pembayaran '.$this->order->no_order.' ditolak. Alasan: '.$this->reason)
             ->action('Unggah Ulang Bukti', $link);

@@ -43,7 +43,7 @@ class SuppressCustomerEmailWhenPaused
             ->values();
 
         $onlyAdminRecipients = $recipients->every(
-            fn (string $addr) => strcasecmp($addr, 'cs@mercatoria.id') === 0
+            fn (string $addr) => strcasecmp($addr, (string) setting('email_cs', 'cs@mercatoria.id')) === 0
                 || User::admins()->where('email', $addr)->exists()
         );
 

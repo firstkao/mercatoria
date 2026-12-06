@@ -243,8 +243,8 @@
                             <div class="ck-sum-row is-main"><dt>Total Harga Barang</dt><dd id="sum-total">{{ format_rp($initialSubtotal) }}</dd></div>
                             <div class="ck-sum-row is-muted" id="row-fee-qris" style="display:none;"><dt>Fee QRIS</dt><dd id="sum-fee-qris">Rp0</dd></div>
                             <div class="ck-sum-row is-total"><dt>Bayar di Web</dt><dd id="sum-tagihan">{{ format_rp($initialSubtotal) }}</dd></div>
-                            <div class="ck-sum-row is-muted" id="row-estimasi" style="display:none;"><dt>Bayar di CO Marketplace</dt><dd id="sum-estimasi">Rp0</dd></div>
-                            <div class="ck-sum-row is-muted" id="row-fee-co"><dt>Bayar di CO Marketplace</dt><dd id="sum-fee-co">Rp0</dd></div>
+                            <div class="ck-sum-row is-muted" id="row-estimasi" style="display:none;"><dt id="sum-estimasi-label">Bayar di CO Toco</dt><dd id="sum-estimasi">Rp0</dd></div>
+                            <div class="ck-sum-row is-muted" id="row-fee-co"><dt id="sum-fee-co-label">Bayar di CO Toco</dt><dd id="sum-fee-co">Rp0</dd></div>
                         </dl>
                         <x-button type="submit" class="ck-go">Buat Pesanan</x-button>
                     </section>
@@ -455,6 +455,9 @@
                         document.getElementById('sum-tagihan').textContent = rp(s.tagihan_web);
                         document.getElementById('sum-estimasi').textContent = rp(s.estimasi_co_marketplace ?? 0);
                         document.getElementById('sum-fee-co').textContent = rp(s.fee_co_marketplace ?? 0);
+                        const coLabel = 'Bayar di CO ' + (platform === 'shopee' ? 'Shopee' : 'Toco');
+                        document.getElementById('sum-estimasi-label').textContent = coLabel;
+                        document.getElementById('sum-fee-co-label').textContent = coLabel;
 
                         rowFeeQris.style.display = s.fee_qris > 0 ? '' : 'none';
                         rowEstimasi.style.display = form.scheme.value === 'dp' ? '' : 'none';

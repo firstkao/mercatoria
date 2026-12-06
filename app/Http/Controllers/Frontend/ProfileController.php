@@ -54,6 +54,9 @@ class ProfileController extends Controller
             ? $waUrl.(str_contains((string) $waUrl, '?') ? '&' : '?').'text='.rawurlencode($waMessage)
             : null;
 
+        // PRD 9.2/9.6: banner ulang tahun — reward (koin + voucher) dikirim otomatis via user:birthday-bonus.
+        $isBirthday = $user->tgl_lahir !== null && $user->tgl_lahir->isBirthday();
+
         // Absen harian: modal muncul di dashboard sesuai login, hanya jika belum absen hari ini
         // dan belum pernah ditawarkan di sesi ini (biar tidak nagging kalau ditutup).
         $checkin = app(CheckInService::class)->status($user);
@@ -90,6 +93,12 @@ class ProfileController extends Controller
             'coinBalance' => (int) Coin::where('user_id', $user->id)->value('balance'),
             'checkin' => $checkin,
             'showCheckinModal' => $showCheckinModal,
+            'isBirthday' => $isBirthday,
+            'birthdayGift' => [
+                'coins' => (int) setting('coin_birthday_bonus', 5000),
+                'voucher' => (float) setting('voucher_birthday_nominal', 25000),
+                'min_belanja' => (float) setting('voucher_birthday_min_belanja', 100000),
+            ],
             'referralCount' => $user->referrals()->count(),
             // "Berhasil" = referee yang sudah menyelesaikan order pertama (PRD 9.10).
             'undangBerhasil' => $user->referrals()

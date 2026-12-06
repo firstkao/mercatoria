@@ -24,6 +24,7 @@ class AdminOtpNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $default = (new MailMessage)
+            ->from((string) setting('email_security', 'security@mercatoria.id'), 'Mercatoria Security')
             ->subject('Kode OTP Admin Mercatoria')
             ->line('Kode OTP kamu: '.$this->code)
             ->line('Kode berlaku 5 menit. Jangan bagikan ke siapa pun.');
