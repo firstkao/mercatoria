@@ -142,21 +142,60 @@
                                         </form>
                                     </div>
 
-                                    {{-- Detail Isi Cart --}}
-                                    <details class="mt-2.5">
-                                        <summary class="cursor-pointer text-xs font-semibold text-[#555] transition-colors hover:text-[#26222f]">Lihat isi cart</summary>
-                                        <div class="mt-2 rounded-lg border border-[#ddd] bg-[#F9FAFB] px-3 py-2">
+                                    {{-- Toggle isi cart — count di label biar admin tahu isinya sebelum buka;
+                                         detail dibuka sebagai modal, bukan menumpuk di kolom sempit ini. --}}
+                                    <button type="button"
+                                            onclick="document.getElementById('cart-{{ $u->id }}').showModal()"
+                                            class="mt-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#ddd] bg-white px-3 py-1.5 text-xs font-semibold text-[#555] transition-colors hover:border-[#757575]">
+                                        Lihat isi cart ({{ count($row['lines']) }} produk)
+                                    </button>
+
+                                    {{-- Modal isi cart — list lebar + total, aman untuk cart sebanyak apa pun. --}}
+                                    <dialog id="cart-{{ $u->id }}"
+                                            class="m-auto w-full max-w-[480px] rounded-2xl border border-[#ddd] p-0 shadow-2xl">
+                                        <div class="flex items-center justify-between border-b border-[#F9FAFB] px-5 py-4">
+                                            <div>
+                                                <h3 class="m-0 text-base font-bold text-[#26222f]">Isi Cart — {{ $u->name }}</h3>
+                                                <p class="m-0 mt-0.5 text-xs text-[#757575]">{{ count($row['lines']) }} produk · terakhir diubah {{ $row['last_updated']->translatedFormat('d M Y H:i') }}</p>
+                                            </div>
+                                            <button type="button" onclick="this.closest('dialog').close()"
+                                                    class="cursor-pointer border-none bg-none text-xl leading-none text-[#757575]" aria-label="Tutup">&times;</button>
+                                        </div>
+                                        <div class="max-h-72 overflow-y-auto px-5 py-3">
                                             @foreach ($row['lines'] as $line)
-                                                <div class="flex items-center justify-between gap-3 border-b border-[#F9FAFB] py-1 text-xs last:border-b-0">
-                                                    <span class="text-[#555]">{{ $line->product->name }}@if ($line->variant) <span class="text-[#757575]">· {{ $line->variant->name }}</span>@endif</span>
-                                                    <span class="whitespace-nowrap text-[#757575]">
+                                                @php
+                                                    $thumb = $line->variant?->image_path ?: $line->product?->image_path;
+                                                @endphp
+                                                <div class="flex items-center gap-3 border-b border-[#F9FAFB] py-2 text-sm last:border-b-0">
+                                                    @if ($thumb)
+                                                        <img src="{{ asset('storage/' . $thumb) }}" alt=""
+                                                             class="h-10 w-10 shrink-0 rounded-lg border border-[#ddd] object-cover">
+                                                    @else
+                                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#ddd] bg-[#F9FAFB]">
+                                                            <i class="bi bi-image text-[#757575]"></i>
+                                                        </div>
+                                                    @endif
+                                                    <div class="min-w-0 flex-1">
+                                                        <p class="m-0 truncate text-[13px] font-medium text-[#26222f]">{{ $line->product?->name ?? '—' }}</p>
+                                                        @if ($line->variant)
+                                                            <p class="m-0 mt-0.5 text-xs text-[#757575]">{{ $line->variant->name }}</p>
+                                                        @endif
+                                                    </div>
+                                                    <span class="whitespace-nowrap text-xs text-[#757575]">
                                                         {{ $line->qty }} × {{ format_rp($line->final_price) }}
                                                         <span class="text-[#757575]">(sejak {{ $line->created_at->format('d/m H:i') }})</span>
                                                     </span>
                                                 </div>
                                             @endforeach
                                         </div>
-                                    </details>
+                                        <div class="flex items-center justify-between border-t border-[#F9FAFB] bg-[#F9FAFB] p-4 sm:px-6">
+                                            <span class="text-sm font-semibold text-[#26222f]">Total {{ format_rp($row['total']) }}</span>
+                                            <button type="button" onclick="this.closest('dialog').close()"
+                                                    class="inline-flex h-[38px] cursor-pointer items-center justify-center rounded-full border border-[#ddd] bg-white px-5 text-sm font-semibold text-[#555] transition-colors hover:border-[#757575]">
+                                                Tutup
+                                            </button>
+                                        </div>
+                                    </dialog>
                                 </td>
                             </tr>
                         @endforeach
@@ -166,4 +205,5 @@
         @endif
     </div>
 </div>
+
 @endsection

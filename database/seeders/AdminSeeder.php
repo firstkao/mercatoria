@@ -11,6 +11,30 @@ class AdminSeeder extends Seeder
     {
         $user = User::firstOrNew(['email' => 'admin@mercatoria.id']);
 
+        // Umpan pemilik 6 Des (lubang eskalasi): email ini bisa didaftar orang
+        // lain dulu (squatting) — registrasi terbuka, jadi customer/crush
+        // bernama admin@mercatoria.id sah-sah saja ada. Kalau seeder mempromote
+        // akun itu, dia otomatis: terverifikasi (email_verified_at = now()),
+        // passwordnya TIDAK direset (masih milik pen-squat), dan jadi admin.
+        // Karena itu akun yang sudah ada JANGAN disentuh sekeripun:
+        if ($user->exists) {
+            // Sudah admin/super_admin → seeder tidak melakukan apa pun.
+            // Profil dan password adalah milik pemilik akun, bukan milik seeder.
+            if ($user->isAdmin()) {
+                return;
+            }
+
+            // Ada pen-squat (customer/crush) → gagal keras, jangan promote.
+            // Penyelesaian manual: ganti email/hapus akun tsb lewat /office/users,
+            // lalu seed ulang — bukan keputusan otomatis seeder.
+            throw new \RuntimeException(
+                'AdminSeeder: email admin@mercatoria.id sudah terdaftar sebagai '
+                .$user->role.' oleh orang lain. Promote otomatis = eskalasi hak akses '
+                .'(password milik pendaftar, email ikut terverifikasi). Bereskan manual '
+                .'lewat /office/users (ganti email/hapus akun) lalu seed ulang.'
+            );
+        }
+
         $user->fill([
             'name' => 'Admin Mercatoria',
             'tgl_lahir' => '1990-01-01',

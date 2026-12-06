@@ -4,84 +4,91 @@
 
 @section('content')
 <style>
+    .usr-input { height:40px; width:100%; border:1px solid #ddd; border-radius:8px; padding:0 12px;
+                 font-size:14px; color:#26222f; background:#fff; }
+    .usr-input:focus { outline:none; border-color:#26222f; box-shadow:0 0 0 1px #26222f; }
+    .usr-input:disabled { background:#F9FAFB; color:#757575; cursor:not-allowed; }
+    .usr-textarea { width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px;
+                    font-size:14px; color:#26222f; background:#fff; resize:none; min-height:40px; box-sizing:border-box; }
+    .usr-textarea:focus { outline:none; border-color:#26222f; box-shadow:0 0 0 1px #26222f; }
+    .usr-label { display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px; }
+    .usr-req { color:#9E2B25; }
+    .usr-section { margin:0 0 14px; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#757575; }
     .usr-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:38px; padding:0 20px;
                border-radius:9999px; font-size:14px; font-weight:600; cursor:pointer; text-decoration:none; }
-    .usr-btn-primary { background:#26222f; color:#fff; border:1px solid #26222f; }
+    .usr-btn-primary { background:#26222f; color:#fff; border:1px solid #26222f; transition:background 0.15s, border-color 0.15s; }
     .usr-btn-primary:hover { background:#3F3A4A; border-color:#3F3A4A; }
-    .usr-btn-ghost { background:#fff; color:#555; border:1px solid #ddd; font-size:13px; font-weight:500; height:38px; }
+    .usr-btn-ghost { background:#fff; color:#555; border:1px solid #ddd; font-size:13px; font-weight:500; height:38px; transition:border-color 0.15s; }
     .usr-btn-ghost:hover { border-color:#757575; }
 </style>
-<div class="p-4 sm:p-6 lg:p-8">
+<div class="w-full min-h-screen bg-[#F8F9FA] p-4 sm:p-6 lg:p-8">
 
     {{-- Header --}}
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
+    <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-            <p style="margin:0; font-size:13px; color:#757575;">
-                <a href="{{ route('office.users.index') }}" style="color:#757575; text-decoration:none;">Pengguna</a>
-                <span style="margin:0 4px;">/</span>
+            <p class="m-0 text-xs text-[#757575]">
+                <a href="{{ route('office.users.index') }}" class="text-[#757575] no-underline transition-colors hover:text-[#26222f]">Pengguna</a>
+                <span class="mx-1">/</span>
                 {{ $user->exists ? 'Edit' : 'Tambah' }}
             </p>
-            <h1 style="margin:4px 0 0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">
+            <h1 class="mt-1 text-xl font-bold tracking-[-0.02em] text-[#26222f]">
                 {{ $user->exists ? 'Edit: '.$user->name : 'Tambah User' }}
             </h1>
         </div>
-        <div style="display:flex; align-items:center; gap:8px;">
+        <div class="flex items-center gap-2">
             @if ($user->exists)
-                <span style="background:{{ $user->isAdmin() ? '#E8F5E9' : '#F9FAFB' }}; color:{{ $user->isAdmin() ? '#167A3D' : '#757575' }}; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">
+                <span class="inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold {{ $user->isAdmin() ? 'border-[#CDE8D4] bg-[#E8F5E9] text-[#167A3D]' : 'border-[#ddd] bg-[#F9FAFB] text-[#757575]' }}">
                     {{ \Illuminate\Support\Str::headline($user->role) }}
                 </span>
             @endif
-            <a href="{{ route('office.users.index') }}" class="usr-btn usr-btn-ghost">
-                <i class="bi bi-arrow-left"></i>Kembali
-            </a>
         </div>
     </div>
 
     {{-- Form --}}
-    <div style="background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-        <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
-            <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">
+    <div class="rounded-2xl border border-[#ddd] bg-white shadow-sm">
+        <div class="border-b border-[#F9FAFB] px-5 py-3">
+            <h2 class="m-0 text-base font-bold text-[#26222f]">
                 {{ $user->exists ? 'Edit Data User' : 'Data User Baru' }}
             </h2>
-            <p style="margin:4px 0 0; font-size:12px; color:#757575;">Lengkapi data lalu simpan perubahan.</p>
+            <p class="mb-0 mt-1 text-xs text-[#757575]">Lengkapi data lalu simpan perubahan.</p>
         </div>
 
-        <form method="POST" action="{{ $user->exists ? route('office.users.update', $user) : route('office.users.store') }}" style="padding:20px;">
+        <form method="POST" action="{{ $user->exists ? route('office.users.update', $user) : route('office.users.store') }}" class="p-5">
             @csrf
             @if ($user->exists) @method('PUT') @endif
 
             @if ($errors->any())
-                <div style="background:#FFF5F5; border:1px solid #F3C4C4; color:#9E2B25; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:13px;">
-                    @foreach ($errors->all() as $error)
-                        <div>{{ $error }}</div>
-                    @endforeach
+                <div class="mb-4 flex items-start gap-2 rounded-lg border border-[#F3C4C4] bg-[#FFF5F5] px-4 py-3 text-[13px] text-[#9E2B25]">
+                    <i class="bi bi-exclamation-circle mt-0.5"></i>
+                    <div>
+                        @foreach ($errors->all() as $error)
+                            <div>{{ $error }}</div>
+                        @endforeach
+                    </div>
                 </div>
             @endif
 
-            <p style="margin:0 0 12px; font-size:13px; font-weight:600; color:#757575;">Info Akun</p>
+            <p class="usr-section">Info Akun</p>
 
-            <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+            <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Nama <span style="color:#9E2B25;">*</span></label>
-                    <input type="text" name="name" value="{{ old('name', $user->name) }}" required placeholder="Nama lengkap"
-                           style="width:220px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
+                    <label class="usr-label">Nama <span class="usr-req">*</span></label>
+                    <input type="text" name="name" value="{{ old('name', $user->name) }}" required placeholder="Nama lengkap" class="usr-input">
                 </div>
                 <div>
-                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Email <span style="color:#9E2B25;">*</span></label>
-                    <input type="email" name="email" value="{{ old('email', $user->email) }}" required placeholder="user@email.com"
-                           style="width:250px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
+                    <label class="usr-label">Email <span class="usr-req">*</span></label>
+                    <input type="email" name="email" value="{{ old('email', $user->email) }}" required placeholder="user@email.com" class="usr-input">
                 </div>
                 <div>
-                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">
+                    <label class="usr-label">
                         Reset Password
                         @if ($user->exists)
-                            <span style="color:#757575; font-weight:400;">(kosongin kalau gak diganti)</span>
+                            <span class="font-normal text-[#757575]">(kosongin kalau gak diganti)</span>
                         @else
-                            <span style="color:#9E2B25;">*</span>
+                            <span class="usr-req">*</span>
                         @endif
                     </label>
-                    <input type="password" name="password" {{ $user->exists ? '' : 'required' }} placeholder="••••••••"
-                           style="width:200px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
+                    <input type="password" name="password" {{ $user->exists ? '' : 'required' }} placeholder="••••••••" class="usr-input">
                 </div>
                 <div>
                     <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Role</label>
@@ -104,61 +111,54 @@
             </div>
 
             {{-- Alamat — admin bisa konfigurasi juga saat sunting (umpan pemilik 5 Des) --}}
-                <div style="border-top:1px solid #F9FAFB; padding-top:20px; margin-bottom:20px;">
-                    <p style="margin:0 0 12px; font-size:13px; font-weight:600; color:#757575;">Info Alamat</p>
+                <div class="mb-6 border-t border-[#F9FAFB] pt-5">
+                    <p class="usr-section">Info Alamat</p>
 
-                    <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+                    <div class="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         <div>
-                            <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Tanggal Lahir <span style="color:#9E2B25;">*</span></label>
-                            <input type="date" name="tgl_lahir" value="{{ old('tgl_lahir', $user->tgl_lahir?->format('Y-m-d')) }}" {{ $user->exists ? '' : 'required' }}
-                                   style="width:160px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
+                            <label class="usr-label">Tanggal Lahir @if (! $user->exists)<span class="usr-req">*</span>@endif</label>
+                            <input type="date" name="tgl_lahir" value="{{ old('tgl_lahir', $user->tgl_lahir?->format('Y-m-d')) }}" {{ $user->exists ? '' : 'required' }} class="usr-input">
                         </div>
                         <div>
-                            <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">No HP <span style="color:#9E2B25;">*</span></label>
+                            <label class="usr-label">No HP <span class="usr-req">*</span></label>
                             <input type="text" name="no_hp" value="{{ old('no_hp', $user->no_hp) }}" required placeholder="08xxxxxxxxxx"
-                                   inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')"
-                                   style="width:180px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">
+                                   inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="usr-input">
                         </div>
                         {{-- Dropdown berantai Provinsi → Kota → Kecamatan → Kode Pos,
                              UX sama dengan halaman Edit Profil (keputusan pemilik 29 Nov). --}}
                         <div>
-                            <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Provinsi <span style="color:#9E2B25;">*</span></label>
-                            <select name="provinsi" id="admin-provinsi" required class="usr-region"
-                                    style="width:190px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
+                            <label class="usr-label">Provinsi <span class="usr-req">*</span></label>
+                            <select name="provinsi" id="admin-provinsi" required class="usr-region usr-input">
                                 <option value="">@if(old('provinsi', $user->provinsi)){{ old('provinsi', $user->provinsi) }}@else Pilih Provinsi @endif</option>
                             </select>
                             <input type="hidden" name="provinsi_id" id="admin-provinsi_id" value="{{ old('provinsi_id', $user->provinsi_id) }}">
                         </div>
                         <div>
-                            <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Kota / Kabupaten <span style="color:#9E2B25;">*</span></label>
-                            <select name="kota" id="admin-kota" required class="usr-region is-dim" disabled
-                                    style="width:190px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
+                            <label class="usr-label">Kota / Kabupaten <span class="usr-req">*</span></label>
+                            <select name="kota" id="admin-kota" required class="usr-region usr-input is-dim" disabled>
                                 <option value="">{{ old('kota', $user->kota) ?: 'Memuat...' }}</option>
                             </select>
                             <input type="hidden" name="kota_id" id="admin-kota_id" value="{{ old('kota_id') }}">
                         </div>
                     </div>
 
-                    <div style="display:flex; flex-wrap:wrap; gap:12px;">
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         <div>
-                            <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Kecamatan <span style="color:#9E2B25;">*</span></label>
-                            <select name="kecamatan" id="admin-kecamatan" required class="usr-region is-dim" disabled
-                                    style="width:190px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
+                            <label class="usr-label">Kecamatan <span class="usr-req">*</span></label>
+                            <select name="kecamatan" id="admin-kecamatan" required class="usr-region usr-input is-dim" disabled>
                                 <option value="">{{ old('kecamatan', $user->kecamatan) ?: 'Memuat...' }}</option>
                             </select>
                             <input type="hidden" name="kecamatan_id" id="admin-kecamatan_id" value="{{ old('kecamatan_id') }}">
                         </div>
                         <div>
-                            <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Kode Pos <span style="color:#9E2B25;">*</span></label>
-                            <select name="kode_pos" id="admin-kode_pos" required class="usr-region is-dim" disabled
-                                    style="width:130px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
+                            <label class="usr-label">Kode Pos <span class="usr-req">*</span></label>
+                            <select name="kode_pos" id="admin-kode_pos" required class="usr-region usr-input is-dim" disabled>
                                 <option value="">{{ old('kode_pos', $user->kode_pos) ?: 'Memuat...' }}</option>
                             </select>
                         </div>
-                        <div style="flex:1; min-width:200px;">
-                            <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Alamat <span style="color:#9E2B25;">*</span></label>
-                            <textarea name="alamat" rows="1" required placeholder="Jl. ..."
-                                      style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; resize:none; min-height:38px; box-sizing:border-box;">{{ old('alamat', $user->alamat) }}</textarea>
+                        <div class="sm:col-span-2">
+                            <label class="usr-label">Alamat <span class="usr-req">*</span></label>
+                            <textarea name="alamat" rows="1" required placeholder="Jl. ..." class="usr-textarea">{{ old('alamat', $user->alamat) }}</textarea>
                         </div>
                     </div>
                 </div>
@@ -355,15 +355,13 @@
                         })();
                     </script>
 
-            <div style="border-top:1px solid #F9FAFB; padding-top:20px; display:flex; gap:12px;">
+            <div class="flex flex-wrap gap-3 border-t border-[#F9FAFB] pt-5">
                 <button type="submit" class="usr-btn usr-btn-primary">
                     <i class="bi bi-check-lg"></i>{{ $user->exists ? 'Simpan Perubahan' : 'Simpan User' }}
                 </button>
-                @if ($user->exists)
-                    <a href="{{ route('office.users.index') }}" class="usr-btn usr-btn-ghost">
-                        Batal
-                    </a>
-                @endif
+                <a href="{{ route('office.users.index') }}" class="usr-btn usr-btn-ghost">
+                    Batal
+                </a>
             </div>
         </form>
     </div>
@@ -371,13 +369,13 @@
     {{-- Referral Info --}}
     @isset($visit)
         @if (data_get($visit, 'source') || data_get($visit, 'landing_page'))
-            <div style="margin-top:20px; background:#F9FAFB; border:1px solid #ddd; border-radius:12px; padding:16px;">
-                <p style="margin:0; font-size:13px; font-weight:600; color:#555;">Sumber Referral</p>
+            <div class="mt-5 rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
+                <p class="usr-section mb-2">Sumber Referral</p>
                 @if (data_get($visit, 'source'))
-                    <p style="margin:8px 0 0; font-size:14px; color:#26222f;">{{ data_get($visit, 'source') }}</p>
+                    <p class="mb-0 text-sm text-[#26222f]">{{ data_get($visit, 'source') }}</p>
                 @endif
                 @if (data_get($visit, 'landing_page'))
-                    <p style="margin:4px 0 0; font-size:13px; color:#757575;">{{ data_get($visit, 'landing_page') }}</p>
+                    <p class="mb-0 mt-1 text-[13px] text-[#757575]">{{ data_get($visit, 'landing_page') }}</p>
                 @endif
             </div>
         @endif
