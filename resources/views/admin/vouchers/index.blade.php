@@ -107,11 +107,11 @@
                     <div class="flex flex-wrap gap-x-6 gap-y-2">
                         <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#555]">
                             <input type="radio" name="distribusi" value="pelanggan" @checked(old('distribusi', 'pelanggan') === 'pelanggan') class="h-4 w-4 cursor-pointer accent-[#26222f]">
-                            Kirim langsung ke pelanggan tertentu
+                            Untuk user tertentu
                         </label>
                         <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#555]">
                             <input type="radio" name="distribusi" value="publik" @checked(old('distribusi') === 'publik') class="h-4 w-4 cursor-pointer accent-[#26222f]">
-                            Tampilkan di rak klaim publik
+                            Untuk publik
                         </label>
                     </div>
                     <div class="voc-distribusi-pelanggan mt-5">
