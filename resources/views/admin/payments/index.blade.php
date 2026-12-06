@@ -81,14 +81,14 @@
                             $proof = $payment->proof_path ?? $payment->file_path ?? null;
                         @endphp
                         <tr class="pay-row" data-pay-row data-target="pay-{{ $payment->id }}" style="border-bottom:1px solid #F9FAFB;">
-                            <td style="padding:16px 20px; font-weight:600; color:#26222f; font-family:'Roboto Mono',monospace; font-size:13px;">{{ $order->no_order ?? '-' }}</td>
+                            <td style="padding:16px 20px; font-weight:600; color:#26222f; font-size:13px;">{{ $order->no_order ?? '-' }}</td>
                             <td style="padding:16px 20px;">
                                 <p style="margin:0; font-weight:500; color:#26222f;">{{ $order->user->name ?? '-' }}</p>
                                 <p style="margin:2px 0 0; font-size:12px; color:#757575;">{{ $order->user->email ?? '' }}</p>
                             </td>
                             <td style="padding:16px 20px; color:#555; font-size:13px;">{{ $typeLabel($payment->type) }}</td>
                             <td style="padding:16px 20px; color:#555; font-size:13px;">{{ strtoupper($payment->method ?? $order->payment_method ?? '-') }}</td>
-                            <td style="padding:16px 20px; font-weight:500; color:#26222f; font-family:'Roboto Mono',monospace; font-size:13px;">{{ format_rp($payment->amount) }}</td>
+                            <td style="padding:16px 20px; font-weight:500; color:#26222f; font-size:13px;">{{ format_rp($payment->amount) }}</td>
                             <td style="padding:16px 20px;">
                                 <span class="pay-badge" style="background:{{ $statusMeta['bg'] }}; color:{{ $statusMeta['fg'] }};"><span class="pay-badge-dot"></span>{{ $statusMeta['label'] }}</span>
                             </td>
@@ -142,7 +142,7 @@
         {{-- Head modal --}}
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:16px 24px; border-bottom:1px solid #F9FAFB;">
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-                <span id="pay-title-{{ $payment->id }}" style="font-family:'Roboto Mono',monospace; font-size:16px; font-weight:700; color:#26222f;">{{ $order->no_order ?? '-' }}</span>
+                <span id="pay-title-{{ $payment->id }}" style="font-size:16px; font-weight:700; color:#26222f;">{{ $order->no_order ?? '-' }}</span>
                 @if ($bd)
                     <span class="pay-badge" style="background:#F1F0F4; color:#26222f;">{{ $bd['scheme'] }}</span>
                 @endif
@@ -173,7 +173,7 @@
                 <div style="flex:1 1 260px; min-width:240px;">
                     <p style="margin:0 0 8px; font-size:12px; font-weight:600; color:#757575;">PEMBAYARAN INI</p>
                     <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:10px; margin-bottom:12px;">
-                        <span style="font-family:'Roboto Mono',monospace; font-size:22px; font-weight:700; color:#26222f;">{{ format_rp($payment->amount) }}</span>
+                        <span style="font-size:22px; font-weight:700; color:#26222f;">{{ format_rp($payment->amount) }}</span>
                         <span class="pay-badge" style="background:#F1F0F4; color:#26222f;">{{ $typeLabel($payment->type) }}</span>
                     </div>
                     <p style="margin:0; font-size:13px; color:#555;">{{ $order->user->name ?? '-' }} <span style="color:#757575;">· {{ strtoupper($payment->method ?? $order->payment_method ?? '-') }}</span></p>
@@ -193,34 +193,34 @@
                             <div style="display:flex; flex-direction:column; gap:7px;">
                                 <div style="display:flex; justify-content:space-between; gap:12px;">
                                     <span style="color:#757575;">Nilai barang</span>
-                                    <span style="font-family:'Roboto Mono',monospace; color:#26222f;">{{ format_rp($bd['total']) }}</span>
+                                    <span style="color:#26222f;">{{ format_rp($bd['total']) }}</span>
                                 </div>
                                 @if ($bd['paid'] > 0)
                                     <div style="display:flex; justify-content:space-between; gap:12px;">
                                         <span style="color:#757575;">Sudah diterima</span>
-                                        <span style="font-family:'Roboto Mono',monospace; color:#167A3D;">−{{ format_rp($bd['paid']) }}</span>
+                                        <span style="color:#167A3D;">−{{ format_rp($bd['paid']) }}</span>
                                     </div>
                                     @if ($bd['dp'] > 0 && $bd['settlement'] > 0)
                                         <div style="display:flex; justify-content:space-between; gap:12px;">
                                             <span style="color:#757575; padding-left:12px;">DP · Pelunasan</span>
-                                            <span style="font-family:'Roboto Mono',monospace; font-size:12px; color:#757575;">{{ format_rp($bd['dp']) }} · {{ format_rp($bd['settlement']) }}</span>
+                                            <span style="font-size:12px; color:#757575;">{{ format_rp($bd['dp']) }} · {{ format_rp($bd['settlement']) }}</span>
                                         </div>
                                     @endif
                                 @endif
                                 @if ($bd['refunded'] > 0)
                                     <div style="display:flex; justify-content:space-between; gap:12px;">
                                         <span style="color:#757575;">Refund selesai</span>
-                                        <span style="font-family:'Roboto Mono',monospace; color:#9E2B25;">−{{ format_rp($bd['refunded']) }}</span>
+                                        <span style="color:#9E2B25;">−{{ format_rp($bd['refunded']) }}</span>
                                     </div>
                                 @endif
                                 <div style="display:flex; justify-content:space-between; gap:12px; border-top:1px solid #F9FAFB; padding-top:7px;">
                                     <span style="font-weight:600; color:#26222f;">Sisa pelunasan</span>
-                                    <span style="font-family:'Roboto Mono',monospace; font-weight:700; color:{{ $sisaSekarang > 0 ? '#26222f' : '#167A3D' }};">{{ $sisaSekarang > 0 ? format_rp($sisaSekarang) : 'Lunas' }}</span>
+                                    <span style="font-weight:700; color:{{ $sisaSekarang > 0 ? '#26222f' : '#167A3D' }};">{{ $sisaSekarang > 0 ? format_rp($sisaSekarang) : 'Lunas' }}</span>
                                 </div>
                                 @if ($bd['biaya_co'] > 0)
                                     <div style="display:flex; justify-content:space-between; gap:12px;">
                                         <span style="color:#757575;">Bayar di CO Marketplace <span style="font-size:11px;">(info harga)</span></span>
-                                        <span style="font-family:'Roboto Mono',monospace; color:#757575;">{{ format_rp($bd['biaya_co']) }}</span>
+                                        <span style="color:#757575;">{{ format_rp($bd['biaya_co']) }}</span>
                                     </div>
                                 @endif
                             </div>
