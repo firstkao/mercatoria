@@ -116,7 +116,8 @@
                     {{-- Footer luar --}}
                     <tr>
                         <td align="center" style="padding:16px 12px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;line-height:1.6;color:#8A8FA3;">
-                            &copy; {{ now()->format('Y') }} Mercatoria &middot; Merch For Better Future
+                            {{-- Tahun berdiri toko (2022), bukan tahun berjalan — umpan pemilik 6 Des. --}}
+                            &copy; 2022 Mercatoria &middot; Merch For Better Future
                         </td>
                     </tr>
                 </table>

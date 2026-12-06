@@ -12,7 +12,11 @@
         .cm { font-family: 'Roboto', system-ui, sans-serif; color: #26222f; -webkit-font-smoothing: antialiased; }
         .cm a { text-decoration: none; }
 
-        .cm-wrap { max-width: 960px; margin: 0 auto; }
+        /* Boxed: halaman CMS tampil sebagai kartu putih di canvas abu-abu —
+           teks telanjang di background terasa terlalu telanjang/telajang (umpan pemilik 6 Des). */
+        .cm-wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 1px solid #ececf1;
+            border-radius: 16px; padding: 32px 40px 40px; box-shadow: 0 1px 2px rgba(38,34,47,.05); }
+        @media (max-width: 640px) { .cm-wrap { padding: 20px 16px 24px; border-radius: 12px; } }
         .cm-title { margin: 8px 0 0; font-size: 32px; line-height: 40px; font-weight: 700; color: #26222f; }
         .cm-hr { height: 0; margin: 24px 0 0; border: 0; border-top: 1px solid #ddd; }
         .cm-prose { margin-top: 24px; font-size: 16px; line-height: 28px; color: #555; }
@@ -27,6 +31,9 @@
         .cm-prose a { color: #0C6FA6; }
         .cm-prose a:hover { text-decoration: underline; }
         .cm-prose strong { color: #000; font-weight: 700; }
+        /* Konten CMS rata tengah (logo & judul Tentang Kami) — class, bukan style
+           inline, supaya lolos sanitasi clean_html (h3 cuma memperbolehkan class). */
+        .cm-prose .cm-center { text-align: center; }
 
         .cm-prose blockquote { margin: 0 0 1em; padding: 10px 16px; border-left: 3px solid #ddd; color: #555; }
 

@@ -20,6 +20,15 @@ class PageSeeder extends Seeder
         // Konten awal per slug (firstOrCreate — halaman yang sudah ada, termasuk yang
         // sudah disunting lewat CMS admin, TIDAK ditimpa oleh seeder).
         $content = [
+            // Umpan pemilik 6 Des: konten Tentang Kami mengikuti halaman lama (WordPress) —
+            // logo di public/logo.png, judul, lalu 3 paragraf perkenalan.
+            'tentang-kami' => <<<'HTML'
+<p style="text-align:center;"><img src="/logo.png" alt="Mercatoria" width="280" /></p>
+<h3 class="cm-center">MERCATORIA</h3>
+<p>Sejak tahun 2022, kami telah menjadi jembatan terpercaya yang menghubungkan konsumen Indonesia dengan dunia merchandise game yang luas dan beragam di Taobao Mall. Sebagai Group Order Manager (GOM) yang berpengalaman, kami menangani kompleksitas pengadaan internasional, memastikan pengalaman pembelian yang lancar dan dapat diandalkan.</p>
+<p>Kami menawarkan berbagai macam produk yang dipilih dengan cermat dan bersumber langsung dari Taobao Mall, dengan pengiriman aman ke Indonesia. Komitmen kami adalah menyediakan akses ke barang-barang unik, dipadukan dengan komunikasi yang transparan dan dukungan pelanggan yang berdedikasi. Karena proses pengiriman internasional dan bea cukai, produk kami ditawarkan sebagai pre-order, yang membutuhkan waktu pengiriman 100-250 hari.</p>
+<p>Kami menghargai kesabaran dan pengertian Anda.</p>
+HTML,
             'faq' => <<<'HTML'
 <h4 class="faq-q">Apakah harga yang tertera sudah termasuk semua biaya (All-In)?</h4>
 <p>Ya, semua harga yang tertera di website sudah termasuk biaya pengiriman ke Indonesia dan packing. Namun <strong>BELUM termasuk biaya ongkos kirim lokal</strong> dari gudang kami di Indonesia ke alamat tujuanmu — ongkir lokal dibayar saat checkout di marketplace. Perhatikan ketentuan biaya platform berikut:</p>
@@ -45,9 +54,9 @@ class PageSeeder extends Seeder
 <li><strong>Barang Ready Stock / Non-Presale:</strong> setelah pesanan dikonfirmasi, official membutuhkan waktu estimasi 5 hari kerja untuk memproses pengiriman ke gudang transit kami. Estimasi waktu pengiriman hingga tiba di Indonesia sekitar 1,5 bulan (45 hari) sejak barang diberangkatkan dari gudang transit.</li>
 <li><strong>Barang Presale / Pre-Order (PO):</strong> pembeli wajib menunggu hingga barang rilis sesuai jadwal official. Saat ini rata-rata toko official di Tmall membutuhkan waktu proses produksi dan pengiriman barang presale minimal 120 hari kerja sejak tanggal pemesanan ditutup. Setelah barang tiba di gudang transit, estimasi perjalanan ke Indonesia tetap sekitar 1,5 bulan (45 hari).</li>
 </ul>
-<p>⚠️ <strong>DISCLAIMER PENTING:</strong> seluruh estimasi bersifat linier dalam kondisi normal dan <em>BELUM TERMASUK</em> potensi keterlambatan akibat inspeksi kepabeanan di Bea Cukai (seperti pemeriksaan Jalur Merah) maupun hambatan eksternal lain (cuaca ekstrem, kelangkaan kontainer, libur nasional) yang berada di luar kendali operasional Mercatoria.</p>
+<p>⚠️ <strong>DISCLAIMER PENTING:</strong> seluruh estimasi bersifat linier dalam kondisi normal dan <em>BELUM TERMASUK</em> potensi keterlambatan akibat inspeksi kepabeanan di Bea Cukai (seperti pemeriksaan Jalur Merah) maupun hambatan eksternal lain (cuaca ekstrem, kelangkaan kontainer, libur nasional) yang berada di luar kendali operasional <strong>Mercatoria</strong>.</p>
 <h4 class="faq-q">Metode pembayaran apa saja yang tersedia?</h4>
-<p>Saat ini Mercatoria menerima skema Down Payment (DP) maupun pembayaran penuh (Full Payment). Pembayaran dapat dilakukan melalui transfer Bank BCA, QRIS, atau ShopeePay.</p>
+<p>Saat ini <strong>Mercatoria</strong> menerima skema Down Payment (DP) maupun pembayaran penuh (Full Payment). Pembayaran dapat dilakukan melalui transfer Bank BCA, QRIS, atau ShopeePay.</p>
 <h4 class="faq-q">Berapa jumlah Down Payment (DP) yang diterima?</h4>
 <p>Nilai Down Payment (DP) sebesar 50% dari total transaksi. Sisa pelunasan dapat diselesaikan nanti saat barang tiba melalui checkout di Toco atau Shopee.</p>
 <h4 class="faq-q">Bagaimana cara melakukan pembayaran Down Payment (DP)?</h4>
@@ -59,9 +68,9 @@ class PageSeeder extends Seeder
 <li>Stok barang sudah habis/kosong.</li>
 </ol>
 <h4 class="faq-q">Apakah bisa mengajukan permintaan untuk mencarikan barang tertentu?</h4>
-<p>Ya, Mercatoria melayani pencarian barang tertentu <em>(personal order)</em>. Namun perlu dicatat, jika barang tersebut bersifat terbatas <em>(limited)</em>, langka atau eksklusif, peluang mendapatkannya akan lebih kecil dan harganya cenderung lebih tinggi dari harga standar pasar.</p>
+<p>Ya, <strong>Mercatoria</strong> melayani pencarian barang tertentu <em>(personal order)</em>. Namun perlu dicatat, jika barang tersebut bersifat terbatas <em>(limited)</em>, langka atau eksklusif, peluang mendapatkannya akan lebih kecil dan harganya cenderung lebih tinggi dari harga standar pasar.</p>
 <h4 class="faq-q">Apakah bisa mengajukan request order produk dari Tmall yang tidak ada di katalog website?</h4>
-<p>Tentu saja bisa. Mercatoria menerima <em>personal order</em> untuk seluruh produk yang tersedia di platform Tmall resmi.</p>
+<p>Tentu saja bisa. <strong>Mercatoria</strong> menerima <em>personal order</em> untuk seluruh produk yang tersedia di platform Tmall resmi.</p>
 <h4 class="faq-q">Apakah bisa melakukan request pembelian dari penjual di Taobao?</h4>
 <p>Ya, <strong>Mercatoria</strong> dapat membantu memproses pembelian custom request dari Taobao. Kami akan membantu menghubungi penjual terlebih dahulu untuk memastikan ketersediaan barang. Namun perlu dicatat, keaslian produk, kondisi fisik barang, serta segala risiko transaksi dari pihak ketiga sepenuhnya berada di luar tanggung jawab <strong>Mercatoria</strong>.</p>
 <h4 class="faq-q">Apakah ada garansi untuk produk yang dibeli?</h4>
@@ -79,9 +88,9 @@ class PageSeeder extends Seeder
 <p>Ya, <strong>Mercatoria</strong> membuka kesempatan untuk mendaftar sebagai <em>reseller</em>. Pendaftaran dapat dilakukan melalui halaman <a href="/reseller"><strong>Reseller</strong></a>.</p>
 HTML,
             'cara-belanja' => <<<'HTML'
-<p>Panduan lengkap alur belanja Mercatoria, dari memilih produk sampai barang tiba di tanganmu.</p>
+<p>Panduan lengkap alur belanja <strong>Mercatoria</strong>, dari memilih produk sampai barang tiba di tanganmu.</p>
 <h3>1. Pilih Produk Impianmu</h3>
-<p>Jelajahi katalog produk Mercatoria dan temukan barang-barang yang ingin kamu beli. Pastikan kamu sudah membaca deskripsi produk dan memilih varian yang benar sebelum lanjut ke tahap berikutnya.</p>
+<p>Jelajahi katalog produk <strong>Mercatoria</strong> dan temukan barang-barang yang ingin kamu beli. Pastikan kamu sudah membaca deskripsi produk dan memilih varian yang benar sebelum lanjut ke tahap berikutnya.</p>
 <h3>2. Tambahkan ke Keranjang</h3>
 <p>Setelah menemukan produk yang diinginkan, klik tombol <strong>Tambah ke Keranjang</strong> untuk memasukkannya ke daftar belanjaanmu.</p>
 <h3>3. Checkout dan Buat Pesanan</h3>
@@ -116,7 +125,7 @@ HTML,
 <li><strong>Ulang tahun:</strong> bonus 5.000 koin + voucher spesial otomatis masuk ke dompetmu.</li>
 </ul>
 <h3>9. Cari Barang Ready? Cek Shopee &amp; Toco!</h3>
-<p>Jika kamu mencari barang Ready Stock dan siap kirim, jangan ragu mengunjungi Shopee &amp; Toco Mercatoria.</p>
+<p>Jika kamu mencari barang Ready Stock dan siap kirim, jangan ragu mengunjungi Shopee &amp; Toco <strong>Mercatoria</strong>.</p>
 HTML,
         ];
 
