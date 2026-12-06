@@ -44,11 +44,16 @@
         {{-- ─── KARTU: BUAT VOUCHER BARU ─── --}}
         <div class="rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
             <div class="mb-4">
-                <h2 class="text-base font-bold text-[#26222f]">Buat Voucher Baru</h2>
-                <p class="text-xs text-[#757575]">Isi detail voucher — kalau mau, langsung terbitkan ke pelanggan tertentu.</p>
+                <h2 class="text-base font-bold text-[#26222f]" id="voc-form-title">Buat Voucher Baru</h2>
+                <p class="text-xs text-[#757575]" id="voc-form-sub">Isi detail voucher — kalau mau, langsung terbitkan ke pelanggan tertentu.</p>
             </div>
 
-            <form method="POST" action="{{ route('office.vouchers.store') }}">
+            <div class="mb-4">
+                <h2 class="text-base font-bold text-[#26222f]" id="voc-form-title">Buat Voucher Baru</h2>
+                <p class="text-xs text-[#757575]" id="voc-form-sub">Isi detail voucher — kalau mau, langsung terbitkan ke pelanggan tertentu.</p>
+            </div>
+
+            <form method="POST" action="{{ route('office.vouchers.store') }}" id="voucher-create-form">
                 @csrf
                 @if ($errors->any())
                     <div class="mb-4 rounded-xl border border-[#F3C4C4] bg-[#FFF5F5] p-4">
@@ -97,19 +102,19 @@
                     </div>
                 </div>
 
-                <div class="mt-4">
+                <div class="mt-4" id="voc-distribusi">
                     <label class="mb-1.5 block text-xs font-medium text-[#757575]">Distribusi</label>
                     <div class="flex flex-wrap gap-x-6 gap-y-2">
                         <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#555]">
                             <input type="radio" name="distribusi" value="pelanggan" @checked(old('distribusi', 'pelanggan') === 'pelanggan') class="h-4 w-4 cursor-pointer accent-[#26222f]">
-                            Terbitkan ke pelanggan
+                            Kirim langsung ke pelanggan tertentu
                         </label>
                         <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#555]">
                             <input type="radio" name="distribusi" value="publik" @checked(old('distribusi') === 'publik') class="h-4 w-4 cursor-pointer accent-[#26222f]">
-                            Pasang di rak klaim (publik)
+                            Tampilkan di rak klaim publik
                         </label>
                     </div>
-                    <div class="voc-distribusi-pelanggan mt-3">
+                    <div class="voc-distribusi-pelanggan mt-5">
                         <label class="mb-1.5 block text-xs font-medium text-[#757575]">Pelanggan Penerima</label>
                         <div class="voc-issue-scope">
                             <div style="position:relative">
@@ -122,7 +127,7 @@
                             <input type="hidden" name="email" class="voc-issue-hidden">
                         </div>
                     </div>
-                    <p class="voc-distribusi-publik mt-1.5 hidden text-xs text-[#757575]">Voucher nongol di rak klaim — pelanggan ambil sendiri dari Wallet.</p>
+                    <p class="voc-distribusi-publik mt-3 hidden text-xs text-[#757575]">Voucher nongol di rak klaim — pelanggan ambil sendiri dari Wallet.</p>
                 </div>
 
                 <div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#F9FAFB] pt-4">
@@ -135,10 +140,10 @@
                             <i class="bi bi-info-circle"></i> Voucher bisa dipakai mulai tanggal “Berlaku Mulai” sampai tanggal “Berakhir”.
                         </span>
                     </div>
-                    <button type="submit"
-                            class="inline-flex h-[38px] items-center justify-center gap-2 rounded-full bg-[#26222f] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#3F3A4A]">
-                        <i class="bi bi-plus-lg"></i> Tambah Voucher
-                    </button>
+                    <button type="submit" id="voc-submit"
+                                class="inline-flex h-[38px] items-center justify-center gap-2 rounded-full bg-[#26222f] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#3F3A4A]">
+                            <i class="bi bi-plus-lg"></i> <span id="voc-submit-label">Tambah Voucher</span>
+                        </button>
                 </div>
             </form>
         </div>
@@ -190,14 +195,14 @@
                                             {{ $voucher->valid_days ? $voucher->valid_days.' hari' : '—' }}
                                         @endif
                                     </td>
-                                    <td class="px-4 py-3">
+                                    <td class="px-4 py-3 align-middle">
                                         @if ($voucher->is_active)
-                                            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#E8F5E9] px-2.5 py-1 text-xs font-semibold text-[#167A3D]">
-                                                <span class="h-1.5 w-1.5 rounded-full bg-current"></span> Aktif
+                                            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#E8F5E9] px-2.5 py-1.5 text-xs font-semibold leading-none text-[#167A3D]">
+                                                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current"></span> Aktif
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#F9FAFB] px-2.5 py-1 text-xs font-semibold text-[#555]">
-                                                <span class="h-1.5 w-1.5 rounded-full bg-current"></span> Nonaktif
+                                            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#F1F0F4] px-2.5 py-1.5 text-xs font-semibold leading-none text-[#555]">
+                                                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current"></span> Nonaktif
                                             </span>
                                         @endif
                                     </td>
@@ -208,11 +213,6 @@
                                                     onclick="document.getElementById('voucher-edit-{{ $voucher->id }}').showModal()"
                                                     class="rounded-full border border-[#ddd] bg-white px-3 py-1.5 text-xs font-semibold text-[#555] transition-colors hover:border-[#757575]">
                                                 Sunting
-                                            </button>
-                                            <button type="button"
-                                                    onclick="document.getElementById('voucher-issue-{{ $voucher->id }}').showModal()"
-                                                    class="rounded-full border border-[#CDE8D4] bg-[#E8F5E9] px-3 py-1.5 text-xs font-semibold text-[#167A3D] transition-colors hover:bg-[#CDE8D4]">
-                                                Terbitkan
                                             </button>
                                             <form method="POST" action="{{ route('office.vouchers.destroy', $voucher) }}"
                                                   data-confirm="Hapus voucher {{ $voucher->code }}?">
@@ -238,28 +238,22 @@
     </div>
 
     {{-- ─── DIALOG SUNTING + TERBITKAN ─── --}}
+    {{-- ─── DIALOG SUNTING (form + nilai terisi server-side) ─── --}}
     @foreach ($vouchers as $voucher)
         <dialog id="voucher-edit-{{ $voucher->id }}"
-                class="m-auto w-full max-w-[calc(100vw-2rem)] sm:max-w-[520px] rounded-2xl border border-[#ddd] p-0 shadow-2xl">
+                class="m-auto w-full max-w-[520px] rounded-2xl border border-[#ddd] p-0 shadow-2xl">
             <form method="POST" action="{{ route('office.vouchers.update', $voucher) }}">
                 @csrf @method('PUT')
-                <div class="flex items-center justify-between border-b border-[#F9FAFB] p-4 sm:px-6">
-                    <h3 class="m-0 text-base font-bold text-[#26222f]">Sunting Voucher — <span class="font-mono">{{ $voucher->code }}</span></h3>
+                <div class="flex items-center justify-between border-b border-[#F9FAFB] px-5 py-4">
+                    <h3 class="m-0 text-base font-bold text-[#26222f]">Sunting Voucher <span class="font-mono text-sm text-[#757575]">{{ $voucher->code }}</span></h3>
                     <button type="button" onclick="this.closest('dialog').close()"
-                            class="cursor-pointer border-none bg-none text-xl leading-none text-[#757575] hover:text-[#26222f]" aria-label="Tutup">&times;</button>
+                            class="cursor-pointer border-none bg-none text-xl leading-none text-[#757575]" aria-label="Tutup">&times;</button>
                 </div>
-
-                <div class="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-6">
+                <div class="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
                     <div>
                         <label class="mb-1.5 block text-xs font-medium text-[#757575]">Kode <span class="text-[#9E2B25]">*</span></label>
-                        <input type="text" name="code" required autofocus value="{{ $voucher->code }}"
+                        <input type="text" name="code" required value="{{ $voucher->code }}"
                                class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
-                    </div>
-                    <div>
-                        <label class="mb-1.5 block text-xs font-medium text-[#757575]">Tipe</label>
-                        <select name="type" class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
-                            <option value="nominal" @selected($voucher->type === 'nominal')>Nominal (Rp)</option>
-                        </select>
                     </div>
                     <div>
                         <label class="mb-1.5 block text-xs font-medium text-[#757575]">Nominal (Rp) <span class="text-[#9E2B25]">*</span></label>
@@ -281,67 +275,22 @@
                         <input type="date" name="valid_until" value="{{ $voucher->valid_until?->format('Y-m-d') }}"
                                class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     </div>
-                    @if ($voucher->valid_days)
-                        <p class="sm:col-span-2 m-0 text-xs text-[#757575]">
-                            <i class="bi bi-info-circle"></i> Voucher lama ini aktif {{ $voucher->valid_days }} hari sejak diterbitkan — hitungan ini dipakai kalau “Berakhir” dibiarkan kosong.
-                        </p>
-                    @endif
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#F9FAFB] bg-[#F9FAFB] p-4 sm:px-6">
-                    <div class="flex items-center gap-4">
-                        <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] text-[#555]">
+                    <div class="sm:col-span-2">
+                        <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#555]">
                             <input type="checkbox" name="is_active" value="1" @checked($voucher->is_active) class="h-4 w-4 cursor-pointer accent-[#26222f]">
                             Aktif
                         </label>
-                        <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] text-[#555]">
-                            <input type="checkbox" name="is_public" value="1" @checked($voucher->is_public) class="h-4 w-4 cursor-pointer accent-[#26222f]">
-                            Bisa diklaim pelanggan
-                        </label>
                     </div>
-                    <button type="submit" class="inline-flex h-[38px] items-center justify-center rounded-full bg-[#26222f] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#3F3A4A]">Simpan</button>
                 </div>
-            </form>
-        </dialog>
-
-        <dialog id="voucher-issue-{{ $voucher->id }}"
-                class="voc-issue-scope m-auto w-full max-w-[calc(100vw-2rem)] rounded-2xl border border-[#ddd] p-0 shadow-2xl">
-            <form method="POST" action="{{ route('office.vouchers.issue', $voucher) }}">
-                @csrf
-                <div class="flex items-center justify-between border-b border-[#F9FAFB] p-4 sm:px-6">
-                    <h3 class="m-0 text-base font-bold text-[#26222f]">Terbitkan — <span class="font-mono">{{ $voucher->code }}</span></h3>
+                <div class="flex justify-end gap-2 border-t border-[#F9FAFB] bg-[#F9FAFB] p-4 sm:px-6">
                     <button type="button" onclick="this.closest('dialog').close()"
-                            class="cursor-pointer border-none bg-none text-xl leading-none text-[#757575] hover:text-[#26222f]" aria-label="Tutup">&times;</button>
-                </div>
-
-                <div class="p-4 sm:p-6">
-                    {{-- Umpan pemilik 5 Des: picker penerima — dropdown bisa diketik nama/email,
-                         bisa pilih beberapa pelanggan (chips). --}}
-                    <label class="mb-1.5 block text-xs font-medium text-[#757575]">Pelanggan Penerima <span class="text-[#9E2B25]">*</span></label>
-                    <div style="position:relative">
-                        <div class="voc-issue" data-lookup="{{ route('office.vouchers.recipients') }}">
-                            <div class="voc-issue-chips"></div>
-                            <input type="text" class="voc-issue-input" placeholder="Ketik nama atau email pelanggan…" autocomplete="off">
-                        </div>
-                        <div class="voc-issue-list" hidden></div>
-                    </div>
-                    <input type="hidden" name="email" class="voc-issue-hidden">
-                    <p class="mt-2.5 text-xs text-[#757575]">
-                        Bisa pilih beberapa pelanggan.
-                        @if ($voucher->valid_until)
-                            Voucher bisa dipakai sampai {{ $voucher->valid_until->format('d/m/Y') }}.
-                        @elseif ($voucher->valid_from)
-                            Voucher mulai berlaku {{ $voucher->valid_from->format('d/m/Y') }}.
-                        @elseif ($voucher->valid_days)
-                            Voucher aktif selama {{ $voucher->valid_days }} hari setelah diterbitkan.
-                        @else
-                            Voucher aktif tanpa batas waktu.
-                        @endif
-                    </p>
-                </div>
-
-                <div class="flex justify-end border-t border-[#F9FAFB] bg-[#F9FAFB] p-4 sm:px-6">
-                    <button type="submit" class="inline-flex h-[38px] items-center justify-center rounded-full bg-[#167A3D] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#126431]">Terbitkan</button>
+                            class="inline-flex h-[38px] items-center justify-center rounded-full border border-[#ddd] bg-white px-5 text-sm font-semibold text-[#555] transition-colors hover:border-[#757575]">
+                        Batal
+                    </button>
+                    <button type="submit"
+                            class="inline-flex h-[38px] items-center justify-center rounded-full bg-[#26222f] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#3F3A4A]">
+                        Simpan
+                    </button>
                 </div>
             </form>
         </dialog>
@@ -426,7 +375,7 @@
         var picker = form.querySelector('.voc-distribusi-pelanggan');
         var note = form.querySelector('.voc-distribusi-publik');
         if (picker) picker.hidden = mode !== 'pelanggan';
-        if (note) note.hidden = mode !== 'publik';
+        if (note) note.classList.toggle('hidden', mode !== 'publik');
     }
 
     document.addEventListener('change', function (e) {

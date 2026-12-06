@@ -210,7 +210,7 @@
                                 // tidak fetch level berikutnya dengan id kosong (404).
                                 var legacy = document.createElement('option');
                                 legacy.value = selectVal;
-                                legacy.textContent = selectVal + ' — pilih ulang dari daftar';
+                                legacy.textContent = selectVal + ' — pilih ulang';
                                 sel.appendChild(legacy);
                                 sel.value = selectVal;
                             }
@@ -339,7 +339,21 @@
                             fallbackInput(posSel, oldPos);
                         });
                 })();
-                </script>
+                    </script>
+
+                    {{-- Alamat ikut tumbuh sesuai isi — alamat panjang tidak lagi kepotong. --}}
+                    <script>
+                        (function () {
+                            var alamat = document.querySelector('textarea[name="alamat"]');
+                            if (!alamat) return;
+                            function grow() {
+                                alamat.style.height = 'auto';
+                                alamat.style.height = (alamat.scrollHeight + 2) + 'px';
+                            }
+                            alamat.addEventListener('input', grow);
+                            grow();
+                        })();
+                    </script>
 
             <div style="border-top:1px solid #F9FAFB; padding-top:20px; display:flex; gap:12px;">
                 <button type="submit" class="usr-btn usr-btn-primary">

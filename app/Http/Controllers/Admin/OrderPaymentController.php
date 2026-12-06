@@ -116,7 +116,12 @@ class OrderPaymentController extends Controller
             // PRD 17.10: tolak → lock reset, user dapat upload ulang dalam 24 jam.
             // Bukti denda: order tetap Menunggu Denda (tidak ada transisi ke Menunggu Pembayaran), user upload ulang.
             if ($payment->type !== Payment::TYPE_PENALTY && ! $orderAlreadyFailed) {
-                $this->statuses->changeStatus($order, 'menunggu_pembayaran', 'admin', 'Bukti bayar ditolak');
+                // Umpan pemilik 5 Des: tolak dobel (order sudah kembali ke
+                // menunggu_pembayaran setelah tolak pertama) bukan transisi —
+                // skip, jangan 500 (bug yang sama dgn OrderStatusController).
+                if ($order->status !== OrderStatus::MenungguPembayaran->value) {
+                    $this->statuses->changeStatus($order, 'menunggu_pembayaran', 'admin', 'Bukti bayar ditolak');
+                }
             }
         });
         AdminLog::record($request->user(), 'update', 'Payment', $payment->id,

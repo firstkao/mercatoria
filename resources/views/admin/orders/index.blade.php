@@ -139,7 +139,6 @@
             @endforeach
         </select>
         <button type="submit" class="or-btn or-btn-primary" style="height:38px;">Terapkan</button>
-        <span style="font-size:13px; color:#757575;">Hanya transisi status yang sah yang tersedia.</span>
         @if ($errors->any())
             <span style="font-size:13px; color:#9E2B25;">{{ $errors->first() }}</span>
         @endif
@@ -150,7 +149,6 @@
         <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #F9FAFB;">
             <div>
                 <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Daftar Pesanan</h2>
-                <p style="margin:4px 0 0; font-size:12px; color:#757575;">Centang baris untuk aksi massal — klik mata untuk detail.</p>
             </div>
             <span style="background:#F9FAFB; border:1px solid #ddd; color:#555; font-size:12px; font-weight:600; padding:4px 12px; border-radius:9999px;">{{ $orders->total() }} pesanan</span>
         </div>

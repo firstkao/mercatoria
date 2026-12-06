@@ -66,9 +66,6 @@
                 <span style="display:inline-flex; align-items:center; border-radius:9999px; padding:2px 9px; font-size:11px; font-weight:600; background:{{ $bdg['bg'] }}; color:{{ $bdg['fg'] }};">
                     {{ order_status_label($order->status) }}
                 </span>
-                @if ($order->invoice_number)
-                    <span class="ord-mono" style="font-size:11px; color:#757575;">{{ $order->invoice_number }}</span>
-                @endif
             </div>
             <p style="margin:4px 0 0; font-size:13px; color:#757575;">Detail pesanan, pembayaran &amp; status.</p>
         </div>

@@ -142,7 +142,6 @@
                                 <option value="{{ $store->id }}" @selected(old('default_store_id') == $store->id)>{{ $store->name }}</option>
                             @endforeach
                         </select>
-                        <p class="dv-hint">Produk game ini memakai toko ini bila tidak punya toko sendiri.</p>
                     </div>
                     <div>
                         <span>Developer</span>
