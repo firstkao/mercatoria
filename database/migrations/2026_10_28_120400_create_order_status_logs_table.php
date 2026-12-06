@@ -15,9 +15,9 @@ return new class extends Migration
             // aslinya — sebelumnya hanya nama di note, dua produk bernama sama
             // tak terbedakan. Baris lama/tanpa ikatan tetap tampil (nullable,
             // fallback grouping per teks note di OrderTimelineService).
+            // Tanpa ->after(): MySQL/MariaDB hanya nerima AFTER di ALTER TABLE.
             $table->foreignId('order_item_id')
                 ->nullable()
-                ->after('order_id')
                 ->constrained('order_items')
                 ->nullOnDelete();
             // Baris event (kind=event) tidak punya status; kind=status mengisi status.

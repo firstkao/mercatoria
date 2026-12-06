@@ -19,8 +19,10 @@ return new class extends Migration
             $table->unsignedInteger('valid_days')->nullable();
             // Umpan pemilik 5 Des: masa berlaku pakai kalender (mulai–berakhir),
             // bukan hitungan hari. valid_days tetap untuk voucher lama (fallback).
-            $table->date('valid_from')->nullable()->after('valid_days');
-            $table->date('valid_until')->nullable()->after('valid_from');
+            // Tanpa ->after(): MySQL/MariaDB hanya nerima AFTER di ALTER TABLE,
+            // bukan CREATE TABLE (SQLite diam-diam mengabaikan — dev lokal lolos).
+            $table->date('valid_from')->nullable();
+            $table->date('valid_until')->nullable();
             $table->boolean('is_active')->default(true);
             // Bisa diklaim sendiri oleh user (public) vs khusus issue manual admin.
             $table->boolean('is_public')->default(false);
