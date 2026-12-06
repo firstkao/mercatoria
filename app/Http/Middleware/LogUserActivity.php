@@ -51,7 +51,27 @@ class LogUserActivity
 
         // Katalog game / kategori merch / developer (PRD 13.8)
         if ($routeName === 'catalog.game') {
+            // Catch-all juga melayani halaman CMS & preorder dinamis (slug arbitrer) —
+            // log sebagai halaman bila slug-nya milik Page/PreorderPage (umpan pemilik 6 Des:
+            // buka halaman-halaman & preorder-baru harus masuk log aktivitas).
+            $slug = (string) $request->route('slug');
+            if ($slug !== '' && \App\Models\Page::query()->where('slug', $slug)->exists()) {
+                return ['action' => 'view_page', 'description' => 'Membuka halaman '.\Illuminate\Support\Str::headline($slug)];
+            }
+
+            if ($slug !== '' && \App\Models\PreorderPage::query()->where('slug', $slug)->exists()) {
+                return ['action' => 'view_preorder', 'description' => 'Membuka halaman preorder'];
+            }
+
             return ['action' => 'view_game_catalog', 'description' => 'Membuka katalog game'];
+        }
+
+        // Halaman CMS statis (page.tentang-kami, page.faq, …) + preorder-baru —
+        // sebelumnya tidak tercatat sama sekali di log aktivitas.
+        if (str_starts_with($routeName, 'page.')) {
+            $slug = (string) ($request->route('slug') ?: str_replace('page.', '', $routeName));
+
+            return ['action' => 'view_page', 'description' => 'Membuka halaman '.\Illuminate\Support\Str::headline($slug)];
         }
 
         if ($routeName === 'catalog.category') {

@@ -255,7 +255,8 @@ class EmailTemplateService
             'logoUrl' => asset('logo.png'),
             'accentColor' => (string) setting('doc_accent_color', '#202585'),
             'contactEmail' => (string) setting('doc_email_cs', 'info@mercatoria.id'),
-            'year' => now()->format('Y'),
+            // © memakai tahun berdiri toko (2022), bukan tahun berjalan — umpan pemilik 6 Des.
+            'year' => '2022',
             'eyebrow' => (string) $meta['label'],
             'headline' => trim($rendered['subject']),
             'items' => $items,

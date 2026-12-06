@@ -93,9 +93,19 @@
                 <div>
                     <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Role</label>
                     @if (! $user->exists)
-                        <select name="role" style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
-                            <option value="customer" @selected(old('role', 'customer') === 'customer')>Customer</option>
-                        </select>
+                        @if (auth()->user()->isSuperAdmin())
+                            {{-- Super_admin boleh pilih role saat membuat akun (umpan pemilik 6 Des:
+                                 sebelumnya dropdown create selalu cuma Customer walau yang buka super_admin). --}}
+                            <select name="role" style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
+                                @foreach (['customer' => 'Customer', 'admin' => 'Admin', 'super_admin' => 'Super Admin', 'crush' => 'Crush'] as $value => $label)
+                                    <option value="{{ $value }}" @selected(old('role', 'customer') === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        @else
+                            <select name="role" style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
+                                <option value="customer" @selected(old('role', 'customer') === 'customer')>Customer</option>
+                            </select>
+                        @endif
                     @elseif (auth()->user()->can('changeRole', $user))
                         <select name="role" style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
                             @foreach (['crush' => 'Crush', 'customer' => 'Customer', 'admin' => 'Admin', 'super_admin' => 'Super Admin'] as $value => $label)

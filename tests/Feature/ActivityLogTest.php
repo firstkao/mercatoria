@@ -70,3 +70,55 @@ test('edit profil dan ubah password mencatat activity log dengan metadata', func
 
     expect(ActivityLog::where('action', 'change_password')->count())->toBe(1);
 });
+
+test('buka halaman CMS dan preorder-baru masuk log aktivitas (umpan pemilik 6 Des)', function () {
+    $user = User::factory()->create();
+    App\Models\Page::factory()->create(['slug' => 'faq', 'title' => 'FAQ', 'status' => 'publish']);
+
+    $this->actingAs($user)->get('/faq')->assertOk();
+    $this->actingAs($user)->get('/tentang-kami')->assertOk();
+    $this->actingAs($user)->get('/preorder-baru')->assertOk();
+
+    $faqLog = ActivityLog::where('user_id', $user->id)->where('action', 'view_page')
+        ->where('description', 'Membuka halaman Faq')->first();
+    $tentangLog = ActivityLog::where('user_id', $user->id)->where('action', 'view_page')
+        ->where('description', 'Membuka halaman Tentang Kami')->first();
+    $preorderLog = ActivityLog::where('user_id', $user->id)->where('action', 'view_page')
+        ->where('description', 'Membuka halaman Preorder Baru')->first();
+
+    expect($faqLog)->not->toBeNull()
+        ->and($tentangLog)->not->toBeNull()
+        ->and($preorderLog)->not->toBeNull();
+});
+
+test('halaman CMS via slug arbitrer tidak salah tercatat sebagai katalog game', function () {
+    $user = User::factory()->create();
+    App\Models\Page::factory()->create(['slug' => 'halaman-custom', 'title' => 'Halaman Custom', 'status' => 'publish']);
+
+    $this->actingAs($user)->get('/halaman-custom')->assertOk();
+
+    expect(ActivityLog::where('user_id', $user->id)->where('action', 'view_game_catalog')->exists())->toBeFalse()
+        ->and(ActivityLog::where('user_id', $user->id)->where('action', 'view_page')
+            ->where('description', 'Membuka halaman Halaman Custom')->exists())->toBeTrue();
+});
+
+test('super_admin dapat memilih role admin saat tambah user (umpan pemilik 6 Des)', function () {
+    $super = User::factory()->superAdmin()->create();
+    [$user, $order] = placeTestOrder($super);
+
+    $this->actingAs($super)->post('/office/users', [
+        'name' => 'Admin Baru',
+        'email' => 'admin-baru@example.com',
+        'password' => 'PasswordRahasia1',
+        'role' => 'admin',
+        'tgl_lahir' => '1995-01-01',
+        'no_hp' => '081234567890',
+        'provinsi' => 'DKI Jakarta',
+        'kota' => 'Jakarta',
+        'kecamatan' => 'Kebayoran',
+        'alamat' => 'Jl Contoh No 1',
+        'kode_pos' => '12120',
+    ])->assertRedirect();
+
+    expect(User::where('email', 'admin-baru@example.com')->value('role'))->toBe('admin');
+});

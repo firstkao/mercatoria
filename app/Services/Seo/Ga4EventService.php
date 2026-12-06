@@ -24,7 +24,7 @@ class Ga4EventService
         'view_limit_reached', 'spammer_added', 'spammer_unblocked', 'mvp_tier_upgraded',
         'user_state_changed', 'state_warning_h7_sent', 'blocked_user_unblocked', 'view_counter_reset',
         // Katalog
-        'view_home', 'view_game_catalog', 'view_developer_catalog', 'view_product', 'search',
+        'view_home', 'view_game_catalog', 'view_developer_catalog', 'view_product', 'search', 'view_page',
         'filter_applied', 'view_merch_category', 'view_penawaran_terbaik', 'view_terakhir_dilihat',
         'filter_price_applied', 'sort_changed', 'pagination_changed',
         // Transaksi
@@ -69,6 +69,7 @@ class Ga4EventService
         'login' => 'login',
         'email_verified' => 'email_verified',
         'view_home' => 'view_home',
+        'view_page' => 'view_page',
         'view_product' => 'view_product',
         'search' => 'search',
         'add_to_cart' => 'add_to_cart',

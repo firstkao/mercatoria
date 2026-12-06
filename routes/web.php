@@ -466,4 +466,12 @@ Route::middleware([AllowCrawlerOrAuth::class, EnforceCustomerState::class])->gro
         ->name('product.show');
 });
 
+// 'preorder-baru' kini punya route bernama sendiri SEBELUM catch-all 'catalog.game'
+// (nama itu dipakai route('catalog.game') untuk link game, jadi tidak bisa diganti).
+// Tanpa ini, /preorder-baru match catch-all → routeIs('catalog.game') membuat item
+// navbar "Games" menyala biru + LogUserActivity salah mencatat "Membuka katalog game".
+Route::get('/preorder-baru', [PublicSlugController::class, 'show'])
+    ->defaults('slug', 'preorder-baru')
+    ->name('page.preorder-baru');
+
 Route::get('/{slug}', [PublicSlugController::class, 'show'])->name('catalog.game');

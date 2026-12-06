@@ -28,6 +28,7 @@
 
     $actionLabels = [
         'view_home' => ['label' => 'Lihat Beranda', 'icon' => 'house', 'color' => 'blue'],
+        'view_page' => ['label' => 'Lihat Halaman', 'icon' => 'file-text', 'color' => 'blue'],
         'view_catalog' => ['label' => 'Lihat Katalog', 'icon' => 'grid', 'color' => 'blue'],
         'view_product' => ['label' => 'Lihat Produk', 'icon' => 'eye', 'color' => 'blue'],
         'search' => ['label' => 'Pencarian', 'icon' => 'search', 'color' => 'green'],

@@ -88,3 +88,25 @@ test('tidak ada teks menempel langsung setelah </x-slot> (bug Blade 13 #61992)',
 
     expect($bad)->toBe([]);
 });
+
+test('halaman non-game tidak membuat item navbar Games menyala (bug /preorder-baru)', function () {
+    // Route catch-all /{slug} bernama 'catalog.game' (nama itu dibutuhkan
+    // route('catalog.game') untuk link game). Halaman statis & preorder kini punya
+    // route bernama sendiri SEBELUM catch-all, jadi routeIs('catalog.game') tidak
+    // lagi menyala di /faq, /preorder-baru, dst.
+    foreach (['preorder-baru', 'tentang-kami', 'faq', 'cara-belanja', 'tnc', 'kebijakan-privasi'] as $slug) {
+        $matched = app('router')->getRoutes()->match(
+            Illuminate\Http\Request::create('/'.$slug)
+        );
+
+        expect($matched->getName())->not->toBe('catalog.game')
+            ->and(str_starts_with((string) $matched->getName(), 'catalog.game'))->toBeFalse();
+    }
+
+    // Slug game tetap lewat catch-all 'catalog.game' — link game tetap jalan.
+    $game = App\Models\Game::factory()->create(['slug' => 'demo-nav-game']);
+    $matched = app('router')->getRoutes()->match(
+        Illuminate\Http\Request::create('/demo-nav-game')
+    );
+    expect($matched->getName())->toBe('catalog.game');
+});

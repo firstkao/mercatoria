@@ -14,6 +14,7 @@
         'remove_from_cart' => 'Hapus dari Keranjang',
         'order_created' => 'Buat Pesanan',
         'view_home' => 'Lihat Beranda',
+        'view_page' => 'Lihat Halaman',
         'view_catalog' => 'Lihat Katalog',
         'view_product' => 'Lihat Produk',
         'search' => 'Pencarian',
