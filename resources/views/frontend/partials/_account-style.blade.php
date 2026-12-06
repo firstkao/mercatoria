@@ -38,11 +38,17 @@
     .ac-note b { font-weight: 700; }
 
     /* Progress tier */
-    .ac-progress { margin-top: 20px; max-width: 420px; }
-    .ac-progress-top { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; line-height: 20px; color: #555; }
-    .ac-progress-track { margin-top: 6px; height: 8px; background: #eee; overflow: hidden; }
-    .ac-progress-fill { height: 100%; background: #26222f; }
-    .ac-progress-note { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: #555; }
+    .ac-progress { margin-top: 20px; }
+    .ac-progress-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; line-height: 20px; color: #555; }
+    .ac-progress-label { font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; font-size: 12px; color: #757575; }
+    .ac-progress-tiers { display: inline-flex; align-items: center; gap: 6px; }
+    .ac-progress-tiers .bi { color: #757575; font-size: 14px; }
+    .ac-tier { display: inline-flex; align-items: center; border-radius: 9999px; padding: 3px 10px; font-size: 12px; line-height: 16px; font-weight: 600; }
+    .ac-tier.is-now { background: #F1F0F4; color: #555; }
+    .ac-tier.is-next { color: #26222f; }
+    .ac-progress-track { margin-top: 8px; height: 10px; border-radius: 9999px; background: #eee; overflow: hidden; }
+    .ac-progress-fill { height: 100%; border-radius: 9999px; background: #26222f; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+    .ac-progress-note { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: #555; }
 
     /* Kartu statistik */
     .ac-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 28px; }

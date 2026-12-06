@@ -51,12 +51,16 @@
         @isset($tierProgress)
             <div class="ac-progress">
                 <div class="ac-progress-top">
-                    <span>Progress Tier</span>
-                    <span>
-                        @if (!empty($tierProgress['current_tier']) && !empty($tierProgress['next_tier']))
-                            {{ $tierProgress['current_tier'] }} → {{ $tierProgress['next_tier'] }}
+                    <span class="ac-progress-label">Progress Tier</span>
+                    <span class="ac-progress-tiers">
+                        @if (!empty($tierProgress['next_tier']) && !empty($tierProgress['current_tier']))
+                            <span class="ac-tier is-now">{{ ucfirst($tierProgress['current_tier']) }}</span>
+                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            <span class="ac-tier is-next">{{ ucfirst($tierProgress['next_tier']) }}</span>
+                        @elseif (!empty($tierProgress['current_tier']))
+                            <span class="ac-tier is-next">{{ ucfirst($tierProgress['current_tier']) }}</span>
                         @else
-                            {{ format_rp($tierProgress['belanja'] ?? 0) }} / {{ format_rp($tierProgress['platinum'] ?? 0) }}
+                            <span class="ac-tier is-next">{{ ucfirst($tierProgress['next_tier'] ?? '') }}</span>
                         @endif
                     </span>
                 </div>
