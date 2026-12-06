@@ -338,13 +338,9 @@
                  (digabung dengan Bukti Pembayaran) — jangan ditampilkan dua-duanya terpisah.
                  Timeline memakai od-tl (sistem visual halaman pelanggan, global di app.css). --}}
             <x-admin.card title="Perubahan Status">
-                <ol class="od-tl">
-                    @forelse ($order->statusLogs as $log)
-                        <x-order-timeline-row :log="$log" variant="admin" :is-last="$loop->last" />
-                    @empty
-                        <li><p class="od-tl-meta">Belum ada perubahan status.</p></li>
-                    @endforelse
-                </ol>
+                {{-- Timeline cabang: rel utama = status order; pergerakan item
+                     jadi cabang per item/kloter (umpan pemilik 6 Des). --}}
+                <x-order-timeline :logs="$order->statusLogs" variant="admin" />
             </x-admin.card>
 
         </x-slot:left>

@@ -11,6 +11,15 @@ return new class extends Migration
         Schema::create('order_status_logs', function (Blueprint $table) {
             $table->id();
             $table->foreignId('order_id')->constrained()->cascadeOnDelete();
+            // Timeline cabang (umpan pemilik 6 Des): event item terikat ke item
+            // aslinya — sebelumnya hanya nama di note, dua produk bernama sama
+            // tak terbedakan. Baris lama/tanpa ikatan tetap tampil (nullable,
+            // fallback grouping per teks note di OrderTimelineService).
+            $table->foreignId('order_item_id')
+                ->nullable()
+                ->after('order_id')
+                ->constrained('order_items')
+                ->nullOnDelete();
             // Baris event (kind=event) tidak punya status; kind=status mengisi status.
             $table->string('status', 32)->nullable();
             $table->string('changed_by', 16);

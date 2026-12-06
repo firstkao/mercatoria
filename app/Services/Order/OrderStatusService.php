@@ -259,7 +259,7 @@ class OrderStatusService
      * pemilik 6 Des: move item A lalu item B tanpa status row di antaranya tidak boleh
      * menimpa event item A dgn nama/badge item B).
      */
-    public function recordEvent(Order $order, string $code, ?User $actor = null, ?string $note = null, ?string $actorType = null, bool $oncePerOrder = false, bool $forceNew = false): OrderStatusLog
+    public function recordEvent(Order $order, string $code, ?User $actor = null, ?string $note = null, ?string $actorType = null, bool $oncePerOrder = false, bool $forceNew = false, ?int $orderItemId = null): OrderStatusLog
     {
         // Event sekali-per-order (mis. discount_forfeited) — skip kalau sudah ada,
         // walau ada status row di antaranya (mis. hangus → hangus_permanen).
@@ -303,6 +303,7 @@ class OrderStatusService
 
         return OrderStatusLog::create([
             'order_id' => $order->id,
+            'order_item_id' => $orderItemId,
             'kind' => OrderStatusLog::KIND_EVENT,
             'code' => $code,
             'label' => $this->eventLabel($code),

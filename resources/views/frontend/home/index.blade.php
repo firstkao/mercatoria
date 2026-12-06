@@ -91,6 +91,8 @@
                                     <span class="hp-flag is-presale">PRESALE</span>
                                 @elseif ($product->tags->contains('slug', 'limited'))
                                     <span class="hp-flag is-limited">LIMITED</span>
+                                @elseif ($product->tags->contains('slug', 'last-stock'))
+                                    <span class="hp-flag is-last-stock">LAST STOCK</span>
                                 @endif
                             </div>
 

@@ -36,6 +36,7 @@ class OrderStatusLog extends Model
 
     protected $fillable = [
         'order_id',
+        'order_item_id',
         'kind',
         'code',
         'label',

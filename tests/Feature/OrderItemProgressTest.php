@@ -82,7 +82,7 @@ test('geser status item dari admin langsung berubah di halaman order user', func
     expect($html)->toContain('Bea Cukai');
 });
 
-test('baris item_status legacy tanpa kolom status tetap tampil tanpa error', function () {
+test('baris item_status legacy tanpa kolom status tetap tampil tanpa error (jadi cabang)', function () {
     [$user, $order] = orderProgressFixture();
 
     // Simulasi baris lama versi pertama: status disimpan di kalimat note, kolom status null.
@@ -99,7 +99,11 @@ test('baris item_status legacy tanpa kolom status tetap tampil tanpa error', fun
     $admin = User::factory()->admin()->create();
     $html = $this->actingAs($admin)->get('/office/orders/'.$order->no_order)->assertOk()->getContent();
 
-    expect($html)->toContain('Item Ada Pergerakan');
+    // Desain cabang (umpan pemilik 6 Des): baris item jadi cabang — judul cabang
+    // = nama produk, isi cabang pecahan "Item X kini Y" tanpa label baris lama.
+    expect($html)->toContain('Item Placeat Earum Magnam')
+        ->and($html)->toContain('Dikirim ke Indonesia')
+        ->and($html)->toContain('is-branch');
 });
 
 test('pergerakan item tercatat sebagai cabang di riwayat status user dan admin', function () {
@@ -111,17 +115,17 @@ test('pergerakan item tercatat sebagai cabang di riwayat status user dan admin',
         ->post('/office/progress-item/items/'.$item->id, ['status' => 'bea_cukai'])
         ->assertRedirect();
 
-    // Cabang di Riwayat Status halaman user: label + badge status + nama produk.
+    // Cabang di Riwayat Status halaman user: judul cabang = nama produk + badge status.
     session()->forget('password_hash_web');
     $htmlUser = $this->actingAs($user)->get('/profile/orders/'.$order->no_order)->assertOk()->getContent();
-    expect($htmlUser)->toContain('Item Ada Pergerakan')
-        ->and($htmlUser)->toContain('is-branch')
-        ->and($htmlUser)->toContain('od-tl-itemnote');
+    expect($htmlUser)->toContain('is-branch')
+        ->and($htmlUser)->toContain($item->snapshot->product_name)
+        ->and($htmlUser)->toContain('Bea Cukai');
 
     // Sama di halaman detail order admin.
     session()->forget('password_hash_web');
     $htmlAdmin = $this->actingAs($admin)->get('/office/orders/'.$order->no_order)->assertOk()->getContent();
-    expect($htmlAdmin)->toContain('Item Ada Pergerakan')
-        ->and($htmlAdmin)->toContain('is-branch')
-        ->and($htmlAdmin)->toContain('od-tl-itemnote');
+    expect($htmlAdmin)->toContain('is-branch')
+        ->and($htmlAdmin)->toContain($item->snapshot->product_name)
+        ->and($htmlAdmin)->toContain('Bea Cukai');
 });

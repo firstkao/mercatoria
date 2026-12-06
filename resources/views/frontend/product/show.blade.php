@@ -20,6 +20,7 @@
             'presale' => 'is-presale',
             'new' => 'is-new',
             'limited' => 'is-limited',
+            'last-stock' => 'is-last-stock',
             default => ''
         } : '';
         $coins = $pricing['coins'] ?? intdiv((int) $pricing['final_price_bersih'], 100);

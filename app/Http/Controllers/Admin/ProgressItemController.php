@@ -129,7 +129,7 @@ class ProgressItemController extends Controller
         $snap = $item->snapshot;
         $statusLabel = OrderStatus::from($validated['status'])->label();
         $log = $this->statuses->recordEvent($item->order, OrderStatusLog::CODE_ITEM_STATUS, $request->user(),
-            $snap->product_name ?? 'Item pesanan', forceNew: true);
+            $snap->product_name ?? 'Item pesanan', forceNew: true, orderItemId: $item->id);
         // Status baru item disimpan di kolom status event → timeline merender badge-nya.
         $log->forceFill(['status' => $validated['status']])->save();
         app(UserNotificationService::class)->notify(
@@ -187,6 +187,7 @@ class ProgressItemController extends Controller
                     $request->user(),
                     $item->snapshot->product_name ?? 'Item pesanan',
                     forceNew: true,
+                    orderItemId: $item->id,
                 );
                 $log->forceFill(['status' => $validated['status']])->save();
 

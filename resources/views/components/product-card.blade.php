@@ -48,6 +48,7 @@
         .pc-flag.is-presale { background: #0277BD; }
         .pc-flag.is-new { background: #0C6FA6; }
         .pc-flag.is-limited { background: #9E2B25; }
+        .pc-flag.is-last-stock { background: #FEF3C7; color: #92400E; }
         .pc-flag-more {
             height: 18px; padding: 0 8px; line-height: 18px;
             font-size: 10px; font-weight: 700; text-transform: uppercase; color: #fff;
@@ -84,7 +85,7 @@
         @if ($tags->isNotEmpty())
             <div class="pc-tags">
                 @foreach ($tags->take(2) as $tag)
-                    <span class="{{ $tag->slug === 'presale' ? 'pc-flag is-presale' : ($tag->slug === 'limited' ? 'pc-flag is-limited' : ($tag->slug === 'new' ? 'pc-flag is-new' : 'pc-flag')) }}">
+                    <span class="{{ $tag->slug === 'presale' ? 'pc-flag is-presale' : ($tag->slug === 'limited' ? 'pc-flag is-limited' : ($tag->slug === 'last-stock' ? 'pc-flag is-last-stock' : ($tag->slug === 'new' ? 'pc-flag is-new' : 'pc-flag'))) }}">
                         {{ $tag->name }}
                     </span>
                 @endforeach

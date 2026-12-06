@@ -24,13 +24,14 @@ class PageSeeder extends Seeder
 <h4 class="faq-q">Apakah harga yang tertera sudah termasuk semua biaya (All-In)?</h4>
 <p>Ya, semua harga yang tertera di website sudah termasuk biaya pengiriman ke Indonesia dan packing. Namun <strong>BELUM termasuk biaya ongkos kirim lokal</strong> dari gudang kami di Indonesia ke alamat tujuanmu — ongkir lokal dibayar saat checkout di marketplace. Perhatikan ketentuan biaya platform berikut:</p>
 <ul>
-<li><strong>Checkout via Toco:</strong> biaya admin hanya Rp 1 (praktis gratis).</li>
-<li><strong>Checkout via Shopee:</strong> DP dikenakan tambahan biaya administrasi Shopee 25% dari sisa tagihan; Bayar Penuh dikenakan biaya admin Rp 2.000.</li>
+<li><strong>Checkout via Toco:</strong> biaya admin hanya Rp 1.</li>
+<li><strong>Checkout via Shopee:</strong> DP dikenakan tambahan biaya administrasi Shopee 30,3% dari sisa tagihan; Bayar Penuh dikenakan biaya admin Rp 2.000.</li>
 </ul>
-<h4 class="faq-q">Apa perbedaan label Presale dan Limited pada produk?</h4>
+<h4 class="faq-q">Apa perbedaan label Presale, Limited, dan Last Stock pada produk?</h4>
 <ul>
 <li><strong>Presale:</strong> barang memiliki jadwal rilis dari official (biasanya memakan waktu <strong>120–200 hari kerja</strong> setelah pemesanan). <em>Catatan: tanggal pasti rilis tidak bisa diprediksi secara presisi di awal, karena estimasi pengiriman baru dapat dipastikan dari sistem Taobao setelah barang berhasil di-order ke official store.</em></li>
-<li><strong>Limited:</strong> barang <strong>hanya dijual satu kali</strong>. Setelah kuota atau masa penjualan berakhir, produk tidak akan diproduksi ulang maupun dibuka Pre-Order kembali. Jika stok habis, barang dipastikan <em>discontinued</em>.</li>
+<li><strong>Limited:</strong> barang <strong>hanya dijual satu kali melalui satu periode Pre-Order</strong> — termasuk versi kolaborasi (collab), baik yang ditutup pada tanggal tertentu maupun yang jalan sampai stoknya habis. Setelah itu, produk tidak akan diproduksi ulang maupun dibuka Pre-Order kembali. Jika stok habis, barang dipastikan <em>discontinued</em>.</li>
+<li><strong>Last Stock:</strong> stok yang tersisa <strong>amat sangat terbatas</strong>. Barang ini masih mungkin muncul kembali di kemudian hari, namun <strong>tidak dijamin</strong>. Jika kamu tertarik, jangan menunggu restock.</li>
 </ul>
 <h4 class="faq-q">Kapan pesanan akan diproses?</h4>
 <ul>

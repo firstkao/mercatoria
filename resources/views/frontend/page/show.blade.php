@@ -12,10 +12,10 @@
         .cm { font-family: 'Roboto', system-ui, sans-serif; color: #26222f; -webkit-font-smoothing: antialiased; }
         .cm a { text-decoration: none; }
 
-        .cm-wrap { max-width: 720px; margin: 0 auto; }
-        .cm-title { margin: 8px 0 0; font-size: 28px; line-height: 34px; font-weight: 700; color: #26222f; }
+        .cm-wrap { max-width: 960px; margin: 0 auto; }
+        .cm-title { margin: 8px 0 0; font-size: 32px; line-height: 40px; font-weight: 700; color: #26222f; }
         .cm-hr { height: 0; margin: 24px 0 0; border: 0; border-top: 1px solid #ddd; }
-        .cm-prose { margin-top: 24px; font-size: 15px; line-height: 26px; color: #555; }
+        .cm-prose { margin-top: 24px; font-size: 16px; line-height: 28px; color: #555; }
         .cm-prose p { margin: 0 0 1em; }
         .cm-prose p:last-child { margin-bottom: 0; }
         .cm-prose h2 { margin: 1.75em 0 0.6em; font-size: 20px; line-height: 28px; font-weight: 700; color: #000; }

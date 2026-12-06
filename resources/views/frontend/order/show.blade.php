@@ -228,26 +228,9 @@
                 <h2>Riwayat Status</h2>
             </div>
             <div class="ac-body ac-od-tlbody">
-                {{-- Timeline: event = ikon + label + aktor; status baru = label + aktor;
-                     status lama (label null) = badge + note (backward-compat). --}}
-                <ol class="od-tl">
-                    @if ($order->statusLogs->isEmpty())
-                        <li>
-                            <span class="od-dot"></span>
-                            <p class="od-tl-status">Order dibuat</p>
-                            <p class="od-tl-meta">{{ $order->created_at->format('d/m/Y H:i') }} · oleh sistem</p>
-                        </li>
-                        <li>
-                            <span class="od-dot is-on"></span>
-                            <p class="od-tl-status"><x-order-status-badge :status="$order->status" /> <span class="od-now">Saat ini</span></p>
-                            <p class="od-tl-meta">Status pesanan saat ini</p>
-                        </li>
-                    @else
-                        @foreach ($order->statusLogs as $log)
-                            <x-order-timeline-row :log="$log" variant="frontend" :is-last="$loop->last" />
-                        @endforeach
-                    @endif
-                </ol>
+                {{-- Timeline cabang: rel utama = status order; pergerakan item
+                     jadi cabang per item/kloter (umpan pemilik 6 Des). --}}
+                <x-order-timeline :logs="$order->statusLogs" :order="$order" variant="frontend" />
             </div>
         </section>
     </div>

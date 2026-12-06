@@ -150,6 +150,7 @@ input[type='number'] {
         .pp-flag.is-presale { background: #0C6FA6; color: #fff; }
         .pp-flag.is-new { background: #0C6FA6; color: #fff; }
         .pp-flag.is-limited { background: #9E2B25; color: #fff; }
+        .pp-flag.is-last-stock { background: #FEF3C7; color: #92400E; }
 
         .pp-thumbs { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; }
         .pp-thumbs button {

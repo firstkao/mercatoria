@@ -24,7 +24,7 @@ class SettingsSeeder extends Seeder
         ['key' => 'fee_toco_fp', 'value' => '1', 'type' => 'int', 'group' => 'pricing', 'description' => 'Fee Toco Full Payment (IDR).'],
         ['key' => 'fee_toco_dp', 'value' => '0', 'type' => 'int', 'group' => 'pricing', 'description' => 'Fee Toco Down Payment (IDR).'],
         ['key' => 'fee_shopee_fp', 'value' => '2000', 'type' => 'int', 'group' => 'pricing', 'description' => 'Fee Shopee Full Payment (IDR).'],
-        ['key' => 'fee_shopee_dp', 'value' => '25', 'type' => 'int', 'group' => 'pricing', 'description' => 'Fee Shopee Down Payment (persen pelunasan).'],
+        ['key' => 'fee_shopee_dp', 'value' => '30.3', 'type' => 'string', 'group' => 'pricing', 'description' => 'Fee Shopee Down Payment (persen markup pelunasan — Shopee motong 23,25% dari harga ter-inflate; 23,25/76,75 = 30,3).'],
         ['key' => 'fee_qris_percent', 'value' => '0.03', 'type' => 'string', 'group' => 'pricing', 'description' => 'Fee QRIS (persen).'],
         ['key' => 'qris_threshold', 'value' => '500000', 'type' => 'int', 'group' => 'pricing', 'description' => 'Threshold QRIS (IDR); di bawah ini tanpa fee.'],
         ['key' => 'dp_minimum_percent', 'value' => '50', 'type' => 'int', 'group' => 'pricing', 'description' => 'DP minimum (persen).'],

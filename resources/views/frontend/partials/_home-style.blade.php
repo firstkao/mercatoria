@@ -58,6 +58,7 @@
         .hp-flag { position: absolute; top: 0; left: 0; z-index: 9; height: 21px; padding: 0 15px 0 9px; font-size: 15px; line-height: 21px; font-weight: 500; text-transform: uppercase; color: #fff;
                    clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); }
         .hp-flag.is-limited { background: #9E2B25; }
+        .hp-flag.is-last-stock { background: #FEF3C7; color: #92400E; }
         .hp-flag.is-presale { background: #0C6FA6; }
 
         @media (max-width: 1100px) { .hp-merch { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
