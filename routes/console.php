@@ -22,6 +22,8 @@ Schedule::command('payments:purge-proofs')->dailyAt('03:45')->timezone('Asia/Jak
 Schedule::command('storage:cleanup-orphans')->weeklyOn(0, '03:00')->timezone('Asia/Jakarta');
 Schedule::command('sitemap:generate')->dailyAt('06:00')->timezone('Asia/Jakarta');
 Schedule::command('user:birthday-bonus')->dailyAt('07:00')->timezone('Asia/Jakarta');
+// PRD 50.1 (AMANDEMEN v4.19): kado ulang tahun Mercatoria — 14 Oktober tiap tahun.
+Schedule::command('reward:anniversary')->yearlyOn(10, 14, '07:10')->timezone('Asia/Jakarta');
 Schedule::command('coin:expire')->dailyAt('08:10')->timezone('Asia/Jakarta');
 Schedule::command('coin:expiry-notify')->dailyAt('08:00')->timezone('Asia/Jakarta');
 Schedule::command('merch:auto-categories')->dailyAt('02:15')->timezone('Asia/Jakarta');

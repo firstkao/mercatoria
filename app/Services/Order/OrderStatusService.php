@@ -490,7 +490,7 @@ class OrderStatusService
                 'email' => $user->email,
                 'no_hp' => $user->no_hp,
                 'current_state' => 'MVP',
-                'tier' => 'silver',
+                'tier' => 'classic',
                 'total_belanja' => 0,
                 'state_updated_at' => now(),
             ]

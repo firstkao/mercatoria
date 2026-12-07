@@ -183,7 +183,9 @@ test('DatabaseSeeder menjalankan TagSeeder dan PageSeeder sesuai Tutorial 7.3', 
     $this->seed(TagSeeder::class);
     $this->seed(PageSeeder::class);
 
-    expect(Tag::pluck('name')->all())->toEqualCanonicalizing(['PRESALE', 'LIMITED'])
+    // TagSeeder kini 3 tag — LAST STOCK ditambah batch 6 Des (tag stok amat terbatas).
+    // Tutorial 7.3 masih menyebut 2 tag lama; drift dicatat di CHANGELOG.
+    expect(Tag::pluck('name')->all())->toEqualCanonicalizing(['PRESALE', 'LIMITED', 'LAST STOCK'])
         ->and(Page::pluck('slug')->all())->toEqualCanonicalizing(['tentang-kami', 'faq', 'cara-belanja', 'tnc', 'kebijakan-privasi'])
         ->and(file_get_contents(database_path('seeders/DatabaseSeeder.php')))->toContain('TagSeeder::class', 'PageSeeder::class');
 });

@@ -14,6 +14,7 @@ test('dashboard adalah tujuan setelah login', function () {
 test('halaman dashboard tampil sesuai prd 7.16 dan design spec 10.1', function () {
     $user = User::factory()->create();
     Customer::factory()->create(['user_id' => $user->id, 'tier' => 'gold', 'total_belanja' => 5000000]);
+    tierCountedOrder($user, 5000000); // badge tier kini butuh belanja dalam window (AMANDEMEN v4.19)
     [$user, $order] = placeTestOrder($user);
 
     $this->actingAs($user)->get('/dashboard')
@@ -38,7 +39,8 @@ test('halaman dashboard tampil sesuai prd 7.16 dan design spec 10.1', function (
 
 test('dashboard menampilkan badge role dan tier', function () {
     $user = User::factory()->create();
-    Customer::factory()->create(['user_id' => $user->id, 'tier' => 'silver', 'total_belanja' => 1000000]);
+    Customer::factory()->create(['user_id' => $user->id, 'tier' => 'silver', 'total_belanja' => 1500000]);
+    tierCountedOrder($user, 1500000); // badge tier kini butuh belanja dalam window (AMANDEMEN v4.19)
 
     $this->actingAs($user)->get('/dashboard')
         ->assertOk()

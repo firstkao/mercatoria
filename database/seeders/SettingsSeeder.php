@@ -40,8 +40,6 @@ class SettingsSeeder extends Seeder
         ['key' => 'coin_max_discount_percent', 'value' => '5', 'type' => 'int', 'group' => 'coin', 'description' => 'Maksimal diskon koin per transaksi.'],
         ['key' => 'coin_expiry_days', 'value' => '365', 'type' => 'int', 'group' => 'coin', 'description' => 'Masa berlaku koin.'],
         ['key' => 'coin_birthday_bonus', 'value' => '5000', 'type' => 'int', 'group' => 'coin', 'description' => 'Bonus koin ulang tahun.'],
-        ['key' => 'voucher_birthday_nominal', 'value' => '25000', 'type' => 'int', 'group' => 'coin', 'description' => 'Nominal voucher ulang tahun.'],
-        ['key' => 'voucher_birthday_min_belanja', 'value' => '100000', 'type' => 'int', 'group' => 'coin', 'description' => 'Minimum belanja voucher ulang tahun.'],
 
         // User state & security
         ['key' => 'auto_delete_crush_days', 'value' => '30', 'type' => 'int', 'group' => 'user', 'description' => 'Auto-delete akun Crush tanpa transaksi.'],
@@ -63,8 +61,20 @@ class SettingsSeeder extends Seeder
         ['key' => 'share_restrict_id_only', 'value' => '1', 'type' => 'bool', 'group' => 'security', 'description' => 'Batas koin share produk hanya untuk IP Indonesia.'],
 
         // Tier
-        ['key' => 'tier_gold_threshold', 'value' => '2000000', 'type' => 'int', 'group' => 'tier', 'description' => 'Batas total belanja MVP Gold.'],
-        ['key' => 'tier_platinum_threshold', 'value' => '5000000', 'type' => 'int', 'group' => 'tier', 'description' => 'Batas total belanja MVP Platinum.'],
+        ['key' => 'tier_window_months', 'value' => '12', 'type' => 'int', 'group' => 'tier', 'description' => 'Panjang window bergulir tier (bulan). Tier dihitung dari belanja dalam window ini (AMANDEMEN v4.19).'],
+        ['key' => 'tier_silver_threshold', 'value' => '1000000', 'type' => 'int', 'group' => 'tier', 'description' => 'Batas belanja (window) MVP Silver — reward pertama mulai di sini.'],
+        ['key' => 'tier_gold_threshold', 'value' => '2000000', 'type' => 'int', 'group' => 'tier', 'description' => 'Batas belanja (window) MVP Gold.'],
+        ['key' => 'tier_platinum_threshold', 'value' => '5000000', 'type' => 'int', 'group' => 'tier', 'description' => 'Batas belanja (window) MVP Platinum.'],
+        ['key' => 'reward_birthday_silver', 'value' => '15000', 'type' => 'int', 'group' => 'tier', 'description' => 'Nominal voucher ulang tahun customer tier Silver (0 = nonaktif).'],
+        ['key' => 'reward_birthday_gold', 'value' => '25000', 'type' => 'int', 'group' => 'tier', 'description' => 'Nominal voucher ulang tahun customer tier Gold (0 = nonaktif).'],
+        ['key' => 'reward_birthday_platinum', 'value' => '50000', 'type' => 'int', 'group' => 'tier', 'description' => 'Nominal voucher ulang tahun customer tier Platinum (0 = nonaktif).'],
+        ['key' => 'reward_thanks_platinum', 'value' => '75000', 'type' => 'int', 'group' => 'tier', 'description' => 'Nominal voucher terima kasih tahunan Platinum (0 = nonaktif).'],
+        ['key' => 'reward_anniversary_gold', 'value' => '25000', 'type' => 'int', 'group' => 'tier', 'description' => 'Nominal voucher ulang tahun Mercatoria (14 Oktober) tier Gold (0 = nonaktif).'],
+        ['key' => 'reward_anniversary_platinum', 'value' => '50000', 'type' => 'int', 'group' => 'tier', 'description' => 'Nominal voucher ulang tahun Mercatoria (14 Oktober) tier Platinum (0 = nonaktif).'],
+        ['key' => 'reward_min_belanja_silver', 'value' => '100000', 'type' => 'int', 'group' => 'tier', 'description' => 'Min. belanja voucher reward tier Silver.'],
+        ['key' => 'reward_min_belanja_gold', 'value' => '200000', 'type' => 'int', 'group' => 'tier', 'description' => 'Min. belanja voucher reward tier Gold.'],
+        ['key' => 'reward_min_belanja_platinum', 'value' => '300000', 'type' => 'int', 'group' => 'tier', 'description' => 'Min. belanja voucher reward tier Platinum.'],
+        ['key' => 'reward_expiry_days', 'value' => '60', 'type' => 'int', 'group' => 'tier', 'description' => 'Masa berlaku voucher reward tier (hari) — wajib berkadaluwarsa.'],
 
         // Late penalty / split box
         ['key' => 'late_penalty_per_day', 'value' => '1000', 'type' => 'int', 'group' => 'penalty', 'description' => 'Denda keterlambatan CO per hari (flat, IDR).'],

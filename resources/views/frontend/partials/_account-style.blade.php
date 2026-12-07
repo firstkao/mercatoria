@@ -57,6 +57,20 @@
     .ac-tier.is-next { color: #26222f; }
     .ac-progress-track { margin-top: 8px; height: 10px; border-radius: 9999px; background: #eee; overflow: hidden; }
     .ac-progress-fill { height: 100%; border-radius: 9999px; background: #26222f; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+    /* Rail tier absolut: node pada posisi ambang tier (gold/platinum relatif platinum).
+       Node tercapai = bulatan ink; node berikutnya = bulatan hollow; tier saat ini
+       diberi halo lembut sebagai penanda posisi. */
+    .ac-rail { margin-top: 16px; padding: 3px 0; }
+    .ac-rail-track { position: relative; height: 8px; border-radius: 9999px; background: #e8e8ec; }
+    .ac-rail-fill { position: absolute; inset: 0 auto 0 0; border-radius: 9999px; background: #26222f; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+    .ac-rail-node { position: absolute; top: 50%; width: 13px; height: 13px; border-radius: 9999px; background: #fff; border: 2px solid #c9c9d1; transform: translate(-50%, -50%); }
+    .ac-rail-node.is-reached { background: #26222f; border-color: #26222f; }
+    .ac-rail-node.is-now { box-shadow: 0 0 0 3px rgba(38, 34, 47, 0.16); }
+    .ac-rail-labels { position: relative; margin-top: 7px; height: 16px; font-size: 11px; line-height: 16px; font-weight: 600; color: #757575; }
+    .ac-rail-label { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+    .ac-rail-label:first-child { transform: none; }
+    .ac-rail-label:last-child { transform: translateX(-100%); }
+    .ac-rail-label.is-now { color: #26222f; }
     .ac-progress-note { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: #555; }
 
     /* Kartu statistik */

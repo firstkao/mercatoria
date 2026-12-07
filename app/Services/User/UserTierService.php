@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\Seo\Ga4EventService;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class UserTierService
@@ -39,7 +40,7 @@ class UserTierService
         $customer = $this->customerFor($order->user);
         $customer->increment('total_belanja', $amount);
 
-        $this->applyTier($order->user, (float) $customer->fresh()->total_belanja);
+        $this->applyTier($order->user);
     }
 
     /**
@@ -57,7 +58,7 @@ class UserTierService
 
         if ($customer) {
             $customer->decrement('total_belanja', min($deduction, (float) $customer->total_belanja));
-            $this->applyTier($order->user, (float) $customer->fresh()->total_belanja);
+            $this->applyTier($order->user);
         }
 
         if ($amount === null) {
@@ -99,29 +100,54 @@ class UserTierService
         $customer = $this->customerFor($order->user);
         $customer->increment('total_belanja', $amount);
 
-        $this->applyTier($order->user, (float) $customer->fresh()->total_belanja);
+        $this->applyTier($order->user);
     }
 
     /**
-     * Rekalkulasi tier dari total_belanja (PRD 50 / 9.8, threshold dari settings).
+     * AMANDEMEN v4.19 (D11): basis tier = window bergulir — Σ orders.tier_counted_amount
+     * yang tier_counted_at-nya dalam `tier_window_months` (default 12) bulan terakhir.
+     * Order keluar window otomatis berhenti dihitung; reversal Refund/Hangus
+     * (tier_counted_at di-null / amount dikurangi) juga otomatis hilang dari sum.
+     * `customers.total_belanja` (lifetime) tetap tercatat untuk Rank Pelanggan.
      */
-    public function applyTier(User $user, float $totalBelanja): string
+    public function windowSum(Customer $customer): float
     {
+        $months = max(1, (int) setting('tier_window_months', 12));
+
+        return (float) Order::query()
+            ->where('user_id', $customer->user_id)
+            ->whereNotNull('tier_counted_at')
+            ->where('tier_counted_at', '>', now()->subMonths($months))
+            ->where('tier_counted_amount', '>', 0)
+            ->sum('tier_counted_amount');
+    }
+
+    /**
+     * Rekalkulasi tier dari window bergulir (PRD 50 / 9.8, AMANDEMEN v4.19).
+     * Empat tangga: Classic (> 0) → Silver → Gold → Platinum. Tier DAPAT TURUN —
+     * evaluasi ulang dipanggil dari event order maupun cron harian.
+     */
+    public function applyTier(User $user): string
+    {
+        $customer = $this->customerFor($user);
+        $basis = $this->windowSum($customer);
+
+        $silver = (float) setting('tier_silver_threshold', 1000000);
         $gold = (float) setting('tier_gold_threshold', 2000000);
         $platinum = (float) setting('tier_platinum_threshold', 5000000);
 
         $tier = match (true) {
-            $totalBelanja > $platinum => 'platinum',
-            $totalBelanja > $gold => 'gold',
-            default => 'silver',
+            $basis > $platinum => 'platinum',
+            $basis > $gold => 'gold',
+            $basis > $silver => 'silver',
+            default => 'classic',
         };
 
-        $customer = $this->customerFor($user);
         $previous = $customer->tier;
         $customer->update(['tier' => $tier]);
 
-        // PRD 38: naik tier (dari konteks web; cron dibuang otomatis).
-        if ($previous !== $tier && $totalBelanja > 0) {
+        // PRD 38: perubahan tier (naik maupun turun; dari konteks web; cron dibuang otomatis).
+        if ($previous !== $tier && $basis > 0) {
             app(Ga4EventService::class)->track('mvp_tier_upgraded', [
                 'from_tier' => $previous,
                 'to_tier' => $tier,
@@ -132,40 +158,130 @@ class UserTierService
     }
 
     /**
-     * Data progress bar tier (PRD 50): posisi antara batas tier saat ini dan berikutnya.
-     * Badge tier baru muncul setelah ada perhitungan (total_belanja > 0).
+     * AMANDEMEN v4.19: perkiraan tanggal tier saat ini turun — momen pertama
+     * ketika Σ window jatuh ke/di bawah ambang tier saat ini karena order tua
+     * keluar dari window (sweep titik kedaluwarsa tiap order).
      *
-     * @return array{current_tier: ?string, next_tier: ?string, progress_pct: float, belanja_sisa: ?float}
+     * @return array{date: \Carbon\Carbon, deficit: float}|null null = tidak ada proyeksi turun
+     */
+    public function projectedDrop(Customer $customer): ?array
+    {
+        $tier = $customer->tier;
+
+        if (! in_array($tier, ['silver', 'gold', 'platinum'], true)) {
+            return null;
+        }
+
+        $threshold = (float) setting(
+            match ($tier) {
+                'silver' => 'tier_silver_threshold',
+                'gold' => 'tier_gold_threshold',
+                default => 'tier_platinum_threshold',
+            },
+            match ($tier) {
+                'silver' => 1000000,
+                'gold' => 2000000,
+                default => 5000000,
+            }
+        );
+
+        $months = max(1, (int) setting('tier_window_months', 12));
+
+        // Satu order keluar window tepat di tier_counted_at + window bulan.
+        $rows = Order::query()
+            ->where('user_id', $customer->user_id)
+            ->whereNotNull('tier_counted_at')
+            ->where('tier_counted_amount', '>', 0)
+            ->get(['tier_counted_at', 'tier_counted_amount']);
+
+        // Sum awal = hanya order yang masih di window (expiry > sekarang) — konsisten windowSum.
+        $expiries = $rows
+            ->map(fn (Order $o): array => [
+                'exp' => $o->tier_counted_at->copy()->addMonths($months),
+                'amt' => (float) $o->tier_counted_amount,
+            ])
+            ->filter(fn (array $e): bool => $e['exp']->isAfter(now()))
+            ->sortBy('exp')
+            ->values();
+
+        $sum = $expiries->sum('amt');
+
+        foreach ($expiries as $e) {
+            $sum -= $e['amt'];
+
+            if ($sum <= $threshold) {
+                return ['date' => $e['exp'], 'deficit' => max(0, $threshold + 1 - $sum)];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Data rail tier dashboard (PRD 50, AMANDEMEN v4.19): basis window bergulir.
+     * Badge tier baru muncul setelah ada perhitungan dalam window (windowSum > 0).
+     *
+     * @return array{current_tier: ?string, next_tier: ?string, progress_pct: float, belanja_sisa: ?float, belanja: float, silver: float, gold: float, platinum: float, window_months: int, drop_date: ?string, drop_deficit: ?float}
      */
     public function progress(Customer $customer): array
     {
-        $total = (float) $customer->total_belanja;
+        $total = $this->windowSum($customer);
+        $silver = (float) setting('tier_silver_threshold', 1000000);
         $gold = (float) setting('tier_gold_threshold', 2000000);
         $platinum = (float) setting('tier_platinum_threshold', 5000000);
+        $months = max(1, (int) setting('tier_window_months', 12));
+
+        $base = [
+            'belanja' => $total,
+            'silver' => $silver,
+            'gold' => $gold,
+            'platinum' => $platinum,
+            'window_months' => $months,
+            'drop_date' => null,
+            'drop_deficit' => null,
+        ];
 
         if ($total <= 0) {
-            return ['current_tier' => null, 'next_tier' => 'silver', 'progress_pct' => 0.0, 'belanja_sisa' => null];
+            return array_merge($base, [
+                'current_tier' => null,
+                'next_tier' => 'classic',
+                'progress_pct' => 0.0,
+                'belanja_sisa' => null,
+            ]);
         }
 
         // Threshold "lebih besar dari" (>) — sisa = selisih + 1.
         [$current, $next, $nextThreshold, $floor] = match (true) {
             $total > $platinum => ['platinum', null, null, null],
             $total > $gold => ['gold', 'platinum', $platinum, $gold],
-            default => ['silver', 'gold', $gold, 0.0],
+            $total > $silver => ['silver', 'gold', $gold, $silver],
+            default => ['classic', 'silver', $silver, 0.0],
         };
 
         if ($next === null) {
-            return ['current_tier' => $current, 'next_tier' => null, 'progress_pct' => 100.0, 'belanja_sisa' => 0.0];
+            $drop = $this->projectedDrop($customer);
+
+            return array_merge($base, [
+                'current_tier' => $current,
+                'next_tier' => null,
+                'progress_pct' => 100.0,
+                'belanja_sisa' => 0.0,
+                'drop_date' => $drop !== null ? $drop['date']->toDateString() : null,
+                'drop_deficit' => $drop['deficit'] ?? null,
+            ]);
         }
 
         $span = $nextThreshold - $floor;
+        $drop = $this->projectedDrop($customer);
 
-        return [
+        return array_merge($base, [
             'current_tier' => $current,
             'next_tier' => $next,
             'progress_pct' => round(min(100, max(0, ($total - $floor) / $span * 100)), 1),
             'belanja_sisa' => max(0, $nextThreshold - $total) + 1,
-        ];
+            'drop_date' => $drop !== null ? $drop['date']->toDateString() : null,
+            'drop_deficit' => $drop['deficit'] ?? null,
+        ]);
     }
 
     private function customerFor(User $user): Customer
@@ -176,7 +292,7 @@ class UserTierService
                 'email' => $user->email,
                 'no_hp' => $user->no_hp,
                 'current_state' => 'MVP',
-                'tier' => 'silver',
+                'tier' => 'classic',
                 'total_belanja' => 0,
                 'state_updated_at' => now(),
             ]

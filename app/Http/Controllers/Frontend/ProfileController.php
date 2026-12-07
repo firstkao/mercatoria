@@ -67,23 +67,34 @@ class ProfileController extends Controller
 
         return view('frontend.profile.show', [
             'user' => $user,
-            'stateBadge' => optional($customer)->current_state ?? ucfirst($user->role),
+            // Badge state: state pelanggan; akun staf (tanpa customer) tampil sebagai badge
+            // role berlabel rapi — bukan teks mentah bermember-garis bawah seperti “Super_admin”.
+            'stateBadge' => optional($customer)->current_state
+                ?? [User::ROLE_SUPER_ADMIN => 'Super Admin', User::ROLE_ADMIN => 'Admin', User::ROLE_CRUSH => 'Crush', User::ROLE_CUSTOMER => 'Customer'][$user->role]
+                ?? ucfirst($user->role),
             'userState' => $userState,
             'kuotaViewUsed' => $viewUsage['used'] ?? null,
             'kuotaViewTotal' => $viewUsage['total'] ?? null,
             'countdownState' => $viewLimited ? $state->countdownLabel($user) : null,
             'waUrl' => $viewLimited ? setting('url_whatsapp') : null,
             'waUrlPrefill' => $waUrlPrefill,
-            // PRD 7.7: total_belanja = Rp0 → badge tier tidak muncul (none).
-            'tierBadge' => $customer && (float) $customer->total_belanja > 0 ? 'MVP '.ucfirst($customer->tier) : null,
-            // PRD 50: progress bar antara batas tier saat ini dan berikutnya.
-            'tierProgress' => array_merge([
-                'belanja' => (float) ($customer->total_belanja ?? 0),
-                'gold' => (float) setting('tier_gold_threshold', 2000000),
-                'platinum' => (float) setting('tier_platinum_threshold', 5000000),
-            ], $customer
+            // PRD 7.7 + AMANDEMEN v4.19: badge tier none bila tidak ada belanja dalam window.
+            'tierBadge' => $customer && app(UserTierService::class)->windowSum($customer) > 0
+                ? 'MVP '.ucfirst($customer->tier)
+                : null,
+            // PRD 50 (AMANDEMEN v4.19): progress rail berbasis window bergulir —
+            // progress() memasok semua angka (belanja window, threshold, drop date).
+            'tierProgress' => $customer
                 ? app(UserTierService::class)->progress($customer)
-                : ['current_tier' => null, 'next_tier' => 'silver', 'progress_pct' => 0.0, 'belanja_sisa' => null]),
+                : [
+                    'current_tier' => null, 'next_tier' => 'classic', 'progress_pct' => 0.0,
+                    'belanja_sisa' => null, 'belanja' => 0.0,
+                    'silver' => (float) setting('tier_silver_threshold', 1000000),
+                    'gold' => (float) setting('tier_gold_threshold', 2000000),
+                    'platinum' => (float) setting('tier_platinum_threshold', 5000000),
+                    'window_months' => max(1, (int) setting('tier_window_months', 12)),
+                    'drop_date' => null, 'drop_deficit' => null,
+                ],
             'tagihan' => $user->orders()
                 ->whereIn('status', ['menunggu_pembayaran', 'menunggu_pelunasan_pengambilan', 'menunggu_denda'])
                 ->orderByDesc('id')
@@ -94,11 +105,23 @@ class ProfileController extends Controller
             'checkin' => $checkin,
             'showCheckinModal' => $showCheckinModal,
             'isBirthday' => $isBirthday,
-            'birthdayGift' => [
+            // PRD 50.1 (AMANDEMEN v4.19): banner ultah tier-aware — voucher reward
+            // hanya untuk Gold/Platinum; Silver baseline = kado koin saja.
+            'birthdayGift' => (fn () => [
                 'coins' => (int) setting('coin_birthday_bonus', 5000),
-                'voucher' => (float) setting('voucher_birthday_nominal', 25000),
-                'min_belanja' => (float) setting('voucher_birthday_min_belanja', 100000),
-            ],
+                // PRD 50.1 v4.19: kado ultah tier-aware — Classic baseline = koin saja.
+                'voucher' => ($customer && in_array($customer->tier, ['silver', 'gold', 'platinum'], true))
+                    ? (float) setting('reward_birthday_'.$customer->tier, match ($customer->tier) {
+                        'silver' => 15000, 'gold' => 25000, default => 50000,
+                    })
+                    : null,
+                'min_belanja' => ($customer && in_array($customer->tier, ['silver', 'gold', 'platinum'], true))
+                    ? (float) setting('reward_min_belanja_'.$customer->tier, match ($customer->tier) {
+                        'silver' => 100000, 'gold' => 200000, default => 300000,
+                    })
+                    : null,
+                'expiry_days' => max(1, (int) setting('reward_expiry_days', 60)),
+            ])(),
             'referralCount' => $user->referrals()->count(),
             // "Berhasil" = referee yang sudah menyelesaikan order pertama (PRD 9.10).
             'undangBerhasil' => $user->referrals()

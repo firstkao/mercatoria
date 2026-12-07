@@ -117,15 +117,32 @@ test('denda lunas mengembalikan nilai order tetapi denda tidak dihitung tier', f
     expect((float) $customer->total_belanja)->toEqual(255000.0);
 });
 
-test('tier berekapulasi ke gold dan platinum sesuai threshold', function () {
+test('tier berevaluasi dari window: naik 4 tangga dan bisa turun ke classic', function () {
     $user = User::factory()->create();
+    $customer = Customer::factory()->create(['user_id' => $user->id, 'tier' => 'classic', 'total_belanja' => 0]);
 
-    tierService()->applyTier($user, 2500000);
-    expect(Customer::where('user_id', $user->id)->value('tier'))->toBe('gold');
+    // 500 rb dalam window → classic
+    tierCountedOrder($user, 500000);
+    tierService()->applyTier($user);
+    expect($customer->fresh()->tier)->toBe('classic');
 
-    tierService()->applyTier($user, 5500000);
-    expect(Customer::where('user_id', $user->id)->value('tier'))->toBe('platinum');
+    // 1,5 jt dalam window → silver (reward pertama)
+    tierCountedOrder($user, 1000000);
+    tierService()->applyTier($user);
+    expect($customer->fresh()->tier)->toBe('silver');
 
-    tierService()->applyTier($user, 500000);
-    expect(Customer::where('user_id', $user->id)->value('tier'))->toBe('silver');
+    // + 1 jt → gold (2,5 jt)
+    tierCountedOrder($user, 1000000);
+    tierService()->applyTier($user);
+    expect($customer->fresh()->tier)->toBe('gold');
+
+    // + 3 jt → platinum (5,5 jt)
+    tierCountedOrder($user, 3000000);
+    tierService()->applyTier($user);
+    expect($customer->fresh()->tier)->toBe('platinum');
+
+    // Semua order keluar window (13 bulan lalu) → turun ke classic (AMANDEMEN v4.19)
+    \App\Models\Order::where('user_id', $user->id)->update(['tier_counted_at' => now()->subMonths(13)]);
+    tierService()->applyTier($user);
+    expect($customer->fresh()->tier)->toBe('classic');
 });

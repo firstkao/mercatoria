@@ -19,7 +19,7 @@ const SETTINGS_ROUND_TRIP_CASES = [
     ['bot_whitelist_search', '0', 'security'],
     ['bell_per_page', '7', 'notification'],
     ['payment_deadline_hours', '36', 'pricing'],
-    ['voucher_birthday_nominal', '30000', 'coin'],
+    ['reward_birthday_gold', '30000', 'tier'],
     ['turnstile_required', '0', 'security'],
 ];
 
@@ -145,7 +145,7 @@ test('key numerik menerima nilai sah dan key bool hanya menerima 0/1', function 
     }
 });
 
-test('voucher birthday boleh 0 dan tidak diganti default', function () {
+test('voucher reward tier boleh 0 dan tidak diganti default', function () {
     $this->seed(SettingsSeeder::class);
 
     $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
@@ -153,7 +153,7 @@ test('voucher birthday boleh 0 dan tidak diganti default', function () {
     roundTripHtml($this, $admin);
 
     // Rp0 = matikan voucher; backend sengaja mengizinkannya (rules min:0).
-    foreach (['voucher_birthday_nominal', 'voucher_birthday_min_belanja'] as $key) {
+    foreach (['reward_birthday_gold', 'reward_birthday_platinum', 'reward_thanks_platinum', 'reward_anniversary_gold', 'reward_anniversary_platinum'] as $key) {
         $this->actingAs($admin)
             ->post(route('office.settings.update'), ['settings' => [$key => '0']])
             ->assertRedirect(route('office.settings.index'))
@@ -162,7 +162,7 @@ test('voucher birthday boleh 0 dan tidak diganti default', function () {
         $setting = Setting::where('key', $key)->first();
 
         expect($setting->value)->toBe('0')
-            ->and($setting->group)->toBe('coin');
+            ->and($setting->group)->toBe('tier');
 
         $html = roundTripHtml($this, $admin);
 

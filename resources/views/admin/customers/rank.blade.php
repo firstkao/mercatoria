@@ -7,7 +7,8 @@
     $tierColors = [
         'platinum' => ['bg' => '#E8F5FA', 'fg' => '#0C6FA6'],
         'gold' => ['bg' => '#FEF3C7', 'fg' => '#92400E'],
-        'silver' => ['bg' => '#F9FAFB', 'fg' => '#555'],
+        'silver' => ['bg' => '#ECEFF1', 'fg' => '#455A64'],
+        'classic' => ['bg' => '#EEEEEE', 'fg' => '#555555'],
     ];
 @endphp
 
@@ -66,7 +67,7 @@
                     <div>
                         <select name="tier" id="rank-tier" style="max-width:300px;">
                             <option value="">Semua tier</option>
-                            @foreach (['silver', 'gold', 'platinum'] as $tier)
+                            @foreach (['classic', 'silver', 'gold', 'platinum'] as $tier)
                                 <option value="{{ $tier }}" @selected(request('tier') === $tier)>{{ ucfirst($tier) }}</option>
                             @endforeach
                         </select>

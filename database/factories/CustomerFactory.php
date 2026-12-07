@@ -27,7 +27,7 @@ class CustomerFactory extends Factory
             'current_state' => 'MVP',
             'unblock_count' => 0,
             'unblock_grace_until' => null,
-            'tier' => 'silver',
+            'tier' => 'classic',
             'total_belanja' => 0,
             'state_updated_at' => now(),
         ];

@@ -46,9 +46,10 @@ test('laporan menampilkan kartu denda diterima', function () {
 test('dashboard user menampilkan progress bar tier', function () {
     $user = User::factory()->create();
     Customer::factory()->create(['user_id' => $user->id, 'tier' => 'silver', 'total_belanja' => 500000]);
+    tierCountedOrder($user, 500000); // badge tier kini butuh belanja dalam window (AMANDEMEN v4.19)
 
     $this->actingAs($user)->get('/dashboard')
         ->assertOk()
         ->assertSee('Progress Tier')
-        ->assertSee('MVP Silver');
+        ->assertSee('MVP Classic');
 });

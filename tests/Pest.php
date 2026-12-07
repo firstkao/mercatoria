@@ -2,6 +2,7 @@
 
 use App\Models\Cart;
 use App\Models\Coin;
+use App\Models\Customer;
 use App\Models\Game;
 use App\Models\Order;
 use App\Models\Payment;
@@ -21,6 +22,7 @@ use App\Services\Cart\CheckoutService;
 use App\Services\Order\OrderStatusService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -431,4 +433,46 @@ function placeSplitBoxOrder(User $user, Product $product, array $slots, int $qty
     ], $extra));
 
     return [$user, $order, $bundleId];
+}
+
+/**
+ * Order dengan nilai terhitung ke progress tier (PRD 50): mensimulasikan order
+ * yang sudah mencapai Sedang Diproses, dengan tanggal hitung & nominal arbitrer.
+ * Dipakai test tier window bergulir (AMANDEMEN v4.19 / D11).
+ *
+ * @param  float  $amount  nominal yang dihitung ke tier
+ * @param  string|null  $countedAt  tanggal tier_counted_at (format Y-m-d); null = sekarang
+ */
+function tierCountedOrder(User $user, float $amount, ?string $countedAt = null): Order
+{
+    [, $order] = placeTestOrder($user);
+
+    $order->update([
+        'total' => $amount,
+        'tier_counted_at' => $countedAt ? Carbon::parse($countedAt) : now(),
+        'tier_counted_amount' => $amount,
+    ]);
+
+    Customer::where('user_id', $user->id)->increment('total_belanja', $amount);
+
+    return $order;
+}
+
+/**
+ * User + Customer dasar siap test tier (state MVP, tier silver).
+ *
+ * @param  array<string, mixed>  $userAttrs
+ * @return array{0: User, 1: Customer}
+ */
+function tierUser(array $userAttrs = []): array
+{
+    $user = User::factory()->create($userAttrs);
+    $customer = Customer::factory()->create([
+        'user_id' => $user->id,
+        'tier' => 'classic',
+        'total_belanja' => 0,
+        'current_state' => 'MVP',
+    ]);
+
+    return [$user, $customer];
 }

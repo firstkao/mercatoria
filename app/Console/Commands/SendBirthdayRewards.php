@@ -12,29 +12,22 @@ use Illuminate\Console\Command;
 
 class SendBirthdayRewards extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
     protected $signature = 'user:birthday-bonus';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Bonus ulang tahun: 5.000 koin + voucher (PRD 9.2 / 9.6)';
+    protected $description = 'Bonus ulang tahun: 5.000 koin untuk semua user (PRD 9.2) + voucher khusus tier Gold/Platinum state MVP (PRD 50.1 AMANDEMEN v4.19)';
 
     public function handle(CoinWalletService $coins, UserNotificationService $notifications): int
     {
         $today = now();
+        $year = $today->format('Y');
 
         $users = User::query()
             ->whereNotNull('tgl_lahir')
             ->whereMonth('tgl_lahir', $today->month)
             ->whereDay('tgl_lahir', $today->day)
             ->get();
+
+        $vouchersGranted = 0;
 
         foreach ($users as $user) {
             $alreadyRewarded = CoinTransaction::query()
@@ -47,6 +40,7 @@ class SendBirthdayRewards extends Command
                 continue;
             }
 
+            // PRD 9.2: koin bonus ulang tahun untuk semua user — tidak berubah.
             $coins->credit(
                 $user,
                 (int) setting('coin_birthday_bonus', 5000),
@@ -55,27 +49,103 @@ class SendBirthdayRewards extends Command
                 'Bonus ulang tahun'
             );
 
-            $voucher = Voucher::firstOrCreate(
-                ['code' => 'BDAY-'.$today->format('Ymd').'-'.$user->id],
-                [
-                    'name' => 'Voucher Ulang Tahun',
-                    'type' => 'nominal',
-                    'nominal' => (float) setting('voucher_birthday_nominal', 25000),
-                    'min_belanja' => (float) setting('voucher_birthday_min_belanja', 100000),
-                    'is_active' => true,
-                ]
+            // PRD 50.1 (AMANDEMEN v4.19): voucher ulang tahun khusus tier —
+            // Silver/Gold/Platinum (state MVP), nominal/min belanja dari settings.
+            // Classic = baseline: kado ulang tahunnya koin saja (badge saja di tier).
+            $vouchersGranted += $this->grantTierVoucher(
+                $user,
+                'silver',
+                'BDAY-S-'.$year.'-'.$user->id,
+                'Voucher Ulang Tahun Silver',
+                (float) setting('reward_birthday_silver', 15000),
+                (float) setting('reward_min_belanja_silver', 100000),
+                $notifications
             );
 
-            UserVoucher::firstOrCreate(
-                ['user_id' => $user->id, 'voucher_id' => $voucher->id],
-                ['status' => UserVoucher::STATUS_ACTIVE, 'expires_at' => now()->addDays(30)]
+            $vouchersGranted += $this->grantTierVoucher(
+                $user,
+                'gold',
+                'BDAY-G-'.$year.'-'.$user->id,
+                'Voucher Ulang Tahun Gold',
+                (float) setting('reward_birthday_gold', 25000),
+                (float) setting('reward_min_belanja_gold', 200000),
+                $notifications
             );
 
-            $notifications->notify($user, 'voucher', 'Voucher ulang tahun diterima', '/profile/wallet');
+            $vouchersGranted += $this->grantTierVoucher(
+                $user,
+                'platinum',
+                'BDAY-P-'.$year.'-'.$user->id,
+                'Voucher Ulang Tahun Platinum',
+                (float) setting('reward_birthday_platinum', 50000),
+                (float) setting('reward_min_belanja_platinum', 300000),
+                $notifications
+            );
+
+            // Platinum juga dapat voucher "terima kasih" tahunan (PRD 50.1) —
+            // diberikan di momen ulang tahun customer, dedup 1× per tahun.
+            $vouchersGranted += $this->grantTierVoucher(
+                $user,
+                'platinum',
+                'TERIMA-'.$year.'-'.$user->id,
+                'Voucher Terima Kasih Pelanggan Platinum',
+                (float) setting('reward_thanks_platinum', 75000),
+                (float) setting('reward_min_belanja_platinum', 300000),
+                $notifications
+            );
         }
 
-        $this->info(count($users).' user berulang tahun diproses.');
+        $this->info(count($users).' user berulang tahun diproses ('.$vouchersGranted.' voucher tier diterbitkan).');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Terbitkan voucher reward ke user bila tier & state-nya cocok.
+     * Kode unik per user/tahun → dedup alami (firstOrCreate). Return 1 bila diterbitkan.
+     */
+    private function grantTierVoucher(User $user, string $tier, string $code, string $name, float $nominal, float $minBelanja, UserNotificationService $notifications): int
+    {
+        $customer = $user->customer;
+
+        if (! $customer
+            || $customer->tier !== $tier
+            || $customer->current_state !== 'MVP'
+            || $nominal <= 0) { // 0 = reward nonaktif via setting
+            return 0;
+        }
+
+        $voucher = Voucher::firstOrCreate(
+            ['code' => $code],
+            [
+                'name' => $name,
+                'type' => 'nominal',
+                'nominal' => $nominal,
+                'min_belanja' => $minBelanja,
+                'is_active' => true,
+                'is_public' => false,
+            ]
+        );
+
+        $expires = now()->addDays(max(1, (int) setting('reward_expiry_days', 60)));
+
+        $userVoucher = UserVoucher::firstOrCreate(
+            ['user_id' => $user->id, 'voucher_id' => $voucher->id],
+            ['status' => UserVoucher::STATUS_ACTIVE, 'expires_at' => $expires]
+        );
+
+        if ($userVoucher->wasRecentlyCreated) {
+            $notifications->notify(
+                $user,
+                'voucher',
+                'Voucher '.$name.' diterima',
+                '/profile/wallet',
+                'Hadiah tier '.$tier.' di hari spesialmu: voucher Rp'.number_format($nominal, 0, ',', '.').', berlaku hingga '.$expires->translatedFormat('d M Y').'.'
+            );
+
+            return 1;
+        }
+
+        return 0;
     }
 }

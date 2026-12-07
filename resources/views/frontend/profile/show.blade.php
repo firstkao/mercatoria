@@ -59,9 +59,9 @@
                     <p class="ac-bday-title">Selamat Ulang Tahun, {{ explode(' ', trim($user->name))[0] }}!</p>
                     <p class="ac-bday-sub">
                         Sebagai tanda terima kasih, Mercatoria memberikan hadiah spesial di hari ulang tahunmu:
-                        bonus <b>{{ number_format($birthdayGift['coins'], 0, ',', '.') }} koin</b> dan voucher belanja
-                        <b>{{ format_rp($birthdayGift['voucher']) }}</b> (min. belanja {{ format_rp($birthdayGift['min_belanja']) }})
-                        — otomatis masuk ke dompet akunmu, berlaku 30 hari.
+                        bonus <b>{{ number_format($birthdayGift['coins'], 0, ',', '.') }} koin</b>@if ($birthdayGift['voucher'])
+                        dan voucher belanja <b>{{ format_rp($birthdayGift['voucher']) }}</b> (min. belanja {{ format_rp($birthdayGift['min_belanja']) }})
+                        @endif — otomatis masuk ke dompet akunmu, berlaku {{ $birthdayGift['expiry_days'] }} hari.
                     </p>
                 </div>
                 <a href="{{ route('profile.wallet') }}" class="ac-bday-btn">Lihat Hadiah</a>
@@ -76,26 +76,59 @@
         @endif
 
         @isset($tierProgress)
+            @php
+                // Rail tier absolut: posisi node = ambang settings relatif ke platinum;
+                // fill = total belanja terhadap platinum (bukan sekadar progres ke tier berikutnya).
+                $railPlatinum = (float) ($tierProgress['platinum'] ?? 0);
+                $railSilverPct = $railPlatinum > 0 ? round((($tierProgress['silver'] ?? 0) / $railPlatinum) * 100, 1) : 20.0;
+                $railGoldPct = $railPlatinum > 0 ? round(($tierProgress['gold'] / $railPlatinum) * 100, 1) : 40.0;
+                $railFillPct = $railPlatinum > 0 ? round(min(100, max(0, ($tierProgress['belanja'] / $railPlatinum) * 100)), 1) : 0.0;
+                $railCurrent = $tierProgress['current_tier'] ?? null;
+                $railCurrentIdx = ['classic' => 0, 'silver' => 1, 'gold' => 2, 'platinum' => 3][$railCurrent] ?? -1;
+                $railTiers = [
+                    ['slug' => 'classic', 'label' => 'Classic', 'pct' => 0.0],
+                    ['slug' => 'silver', 'label' => 'Silver', 'pct' => $railSilverPct],
+                    ['slug' => 'gold', 'label' => 'Gold', 'pct' => $railGoldPct],
+                    ['slug' => 'platinum', 'label' => 'Platinum', 'pct' => 100.0],
+                ];
+            @endphp
             <div class="ac-progress">
                 <div class="ac-progress-top">
                     <span class="ac-progress-label">Progress Tier</span>
                     <span class="ac-progress-tiers">
-                        @if (!empty($tierProgress['next_tier']) && !empty($tierProgress['current_tier']))
-                            <span class="ac-tier is-now">{{ ucfirst($tierProgress['current_tier']) }}</span>
+                        @if (!empty($tierProgress['current_tier']))
+                            <x-user-badge :value="'MVP '.ucfirst($tierProgress['current_tier'])" type="tier" />
+                        @endif
+                        @if (!empty($tierProgress['next_tier']))
                             <i class="bi bi-arrow-right" aria-hidden="true"></i>
                             <span class="ac-tier is-next">{{ ucfirst($tierProgress['next_tier']) }}</span>
-                        @elseif (!empty($tierProgress['current_tier']))
-                            <span class="ac-tier is-next">{{ ucfirst($tierProgress['current_tier']) }}</span>
-                        @else
-                            <span class="ac-tier is-next">{{ ucfirst($tierProgress['next_tier'] ?? '') }}</span>
                         @endif
                     </span>
                 </div>
-                <div class="ac-progress-track">
-                    <div class="ac-progress-fill" style="width: {{ $tierProgress['progress_pct'] ?? 0 }}%"></div>
+                <div class="ac-rail" role="img"
+                     aria-label="Progress tier{{ $railCurrent ? ': '.ucfirst($railCurrent) : '' }}{{ !empty($tierProgress['next_tier']) ? ', menuju '.ucfirst($tierProgress['next_tier']) : '' }}">
+                    <div class="ac-rail-track">
+                        <div class="ac-rail-fill" style="width: {{ $railFillPct }}%"></div>
+                        @foreach ($railTiers as $i => $t)
+                            <span class="ac-rail-node {{ $i <= $railCurrentIdx ? 'is-reached' : '' }} {{ $i === $railCurrentIdx ? 'is-now' : '' }}"
+                                  style="left: {{ $t['pct'] }}%"></span>
+                        @endforeach
+                    </div>
+                    <div class="ac-rail-labels">
+                        @foreach ($railTiers as $i => $t)
+                            <span class="ac-rail-label {{ $i === $railCurrentIdx ? 'is-now' : '' }}" style="left: {{ $t['pct'] }}%">{{ $t['label'] }}</span>
+                        @endforeach
+                    </div>
                 </div>
-                @if (($tierProgress['belanja_sisa'] ?? null) !== null)
-                    <p class="ac-progress-note">Sisa {{ format_rp($tierProgress['belanja_sisa']) }} ke tier berikutnya</p>
+                @if (!empty($tierProgress['next_tier']) && ($tierProgress['belanja_sisa'] ?? null) !== null)
+                    <p class="ac-progress-note">Sisa {{ format_rp($tierProgress['belanja_sisa']) }} ke tier {{ ucfirst($tierProgress['next_tier']) }} — dihitung dari belanja {{ $tierProgress['window_months'] }} bulan terakhir.</p>
+                @elseif (empty($tierProgress['next_tier']))
+                    <p class="ac-progress-note">Kamu sudah di tier tertinggi — Platinum.</p>
+                @endif
+                @if (!empty($tierProgress['drop_date']) && !empty($tierProgress['current_tier']))
+                    <p class="ac-progress-note" style="color: #B45309;">
+                        Tier {{ ucfirst($tierProgress['current_tier']) }}-mu diperkirakan berakhir {{ \Illuminate\Support\Carbon::parse($tierProgress['drop_date'])->translatedFormat('d F Y') }}@if (!empty($tierProgress['drop_deficit'])) — pertahankan dengan belanja {{ format_rp($tierProgress['drop_deficit']) }} lagi @endif.
+                    </p>
                 @endif
             </div>
         @endisset

@@ -97,8 +97,20 @@ class SettingsController extends Controller
         'state_notify_h7_enabled',
         'state_threshold_ex_days',
         'state_threshold_ons_days',
+        'reward_anniversary_gold',
+        'reward_anniversary_platinum',
+        'reward_birthday_silver',
+        'reward_birthday_gold',
+        'reward_birthday_platinum',
+        'reward_expiry_days',
+        'reward_min_belanja_silver',
+        'reward_min_belanja_gold',
+        'reward_min_belanja_platinum',
+        'reward_thanks_platinum',
         'tier_gold_threshold',
         'tier_platinum_threshold',
+        'tier_silver_threshold',
+        'tier_window_months',
         'turnstile_required',
         'unblock_grace_days',
         'url_facebook',
@@ -110,8 +122,6 @@ class SettingsController extends Controller
         'url_x',
         'view_limit',
         'wa_admin',
-        'voucher_birthday_min_belanja',
-        'voucher_birthday_nominal',
         'watermark_pattern',
         'watermark_text',
     ];
@@ -348,8 +358,6 @@ class SettingsController extends Controller
             ['key' => 'coin_max_discount_percent', 'group' => 'coin', 'type' => 'int', 'value' => '5', 'description' => 'Maksimal diskon koin per transaksi.'],
             ['key' => 'coin_expiry_days', 'group' => 'coin', 'type' => 'int', 'value' => '365', 'description' => 'Masa berlaku koin.'],
             ['key' => 'coin_birthday_bonus', 'group' => 'coin', 'type' => 'int', 'value' => '5000', 'description' => 'Bonus koin ulang tahun.'],
-            ['key' => 'voucher_birthday_nominal', 'group' => 'coin', 'type' => 'int', 'value' => '25000', 'description' => 'Nominal voucher ulang tahun.'],
-            ['key' => 'voucher_birthday_min_belanja', 'group' => 'coin', 'type' => 'int', 'value' => '100000', 'description' => 'Minimum belanja voucher ulang tahun.'],
 
             // ── user (tambahan ensureDefaultSettings — paritas dengan SettingsSeeder) ──
             ['key' => 'auto_delete_crush_days', 'group' => 'user', 'type' => 'int', 'value' => '30', 'description' => 'Auto-delete akun Crush tanpa transaksi.'],
@@ -371,8 +379,20 @@ class SettingsController extends Controller
             ['key' => 'log_retention_days', 'group' => 'security', 'type' => 'int', 'value' => '3', 'description' => 'Retensi activity / auth / admin log (hari).'],
 
             // ── tier (tambahan ensureDefaultSettings — paritas dengan SettingsSeeder) ──
-            ['key' => 'tier_gold_threshold', 'group' => 'tier', 'type' => 'int', 'value' => '2000000', 'description' => 'Batas total belanja MVP Gold.'],
-            ['key' => 'tier_platinum_threshold', 'group' => 'tier', 'type' => 'int', 'value' => '5000000', 'description' => 'Batas total belanja MVP Platinum.'],
+            ['key' => 'tier_window_months', 'group' => 'tier', 'type' => 'int', 'value' => '12', 'description' => 'Panjang window bergulir tier (bulan) — AMANDEMEN v4.19.'],
+            ['key' => 'tier_silver_threshold', 'group' => 'tier', 'type' => 'int', 'value' => '1000000', 'description' => 'Batas belanja (window) MVP Silver — reward pertama mulai di sini.'],
+            ['key' => 'tier_gold_threshold', 'group' => 'tier', 'type' => 'int', 'value' => '2000000', 'description' => 'Batas belanja (window) MVP Gold.'],
+            ['key' => 'tier_platinum_threshold', 'group' => 'tier', 'type' => 'int', 'value' => '5000000', 'description' => 'Batas belanja (window) MVP Platinum.'],
+            ['key' => 'reward_birthday_silver', 'group' => 'tier', 'type' => 'int', 'value' => '15000', 'description' => 'Nominal voucher ulang tahun customer tier Silver (0 = nonaktif).'],
+            ['key' => 'reward_birthday_gold', 'group' => 'tier', 'type' => 'int', 'value' => '25000', 'description' => 'Nominal voucher ulang tahun customer tier Gold (0 = nonaktif).'],
+            ['key' => 'reward_birthday_platinum', 'group' => 'tier', 'type' => 'int', 'value' => '50000', 'description' => 'Nominal voucher ulang tahun customer tier Platinum (0 = nonaktif).'],
+            ['key' => 'reward_thanks_platinum', 'group' => 'tier', 'type' => 'int', 'value' => '75000', 'description' => 'Nominal voucher terima kasih tahunan Platinum (0 = nonaktif).'],
+            ['key' => 'reward_anniversary_gold', 'group' => 'tier', 'type' => 'int', 'value' => '25000', 'description' => 'Nominal voucher ulang tahun Mercatoria (14 Oktober) tier Gold (0 = nonaktif).'],
+            ['key' => 'reward_anniversary_platinum', 'group' => 'tier', 'type' => 'int', 'value' => '50000', 'description' => 'Nominal voucher ulang tahun Mercatoria (14 Oktober) tier Platinum (0 = nonaktif).'],
+            ['key' => 'reward_min_belanja_silver', 'group' => 'tier', 'type' => 'int', 'value' => '100000', 'description' => 'Min. belanja voucher reward tier Silver.'],
+            ['key' => 'reward_min_belanja_gold', 'group' => 'tier', 'type' => 'int', 'value' => '200000', 'description' => 'Min. belanja voucher reward tier Gold.'],
+            ['key' => 'reward_min_belanja_platinum', 'group' => 'tier', 'type' => 'int', 'value' => '300000', 'description' => 'Min. belanja voucher reward tier Platinum.'],
+            ['key' => 'reward_expiry_days', 'group' => 'tier', 'type' => 'int', 'value' => '60', 'description' => 'Masa berlaku voucher reward tier (hari).'],
 
             // ── penalty (tambahan ensureDefaultSettings — paritas dengan SettingsSeeder) ──
             ['key' => 'late_penalty_per_day', 'group' => 'penalty', 'type' => 'int', 'value' => '1000', 'description' => 'Denda keterlambatan CO per hari (flat, IDR).'],
@@ -479,7 +499,7 @@ class SettingsController extends Controller
                 // Tenggat bayar 0 jam = hangus seketika. Angka 0 di sini bukan pilihan sah.
                 in_array($key, ['late_penalty_pay_hours', 'late_penalty_pickup_days', 'log_retention_days', 'auto_delete_crush_days', 'login_rate_limit_per_minute', 'login_lockout_minutes', 'email_verification_hours', 'payment_deadline_hours', 'bell_polling_seconds', 'bell_per_page', 'bell_dropdown_limit', 'bell_retention_days']) => ['required', 'integer', 'min:1'],
                 in_array($key, ['best_offers_count', 'related_products_count']) => ['required', 'integer', 'min:0', 'max:50'],
-                in_array($key, ['late_penalty_per_day', 'late_penalty_max_days', 'coin_birthday_bonus', 'voucher_birthday_nominal', 'voucher_birthday_min_belanja', 'tier_gold_threshold', 'tier_platinum_threshold']) => ['required', 'integer', 'min:0'],
+                in_array($key, ['late_penalty_per_day', 'late_penalty_max_days', 'coin_birthday_bonus', 'reward_anniversary_gold', 'reward_anniversary_platinum', 'reward_birthday_silver', 'reward_birthday_gold', 'reward_birthday_platinum', 'reward_thanks_platinum', 'reward_min_belanja_silver', 'reward_min_belanja_gold', 'reward_min_belanja_platinum', 'reward_expiry_days', 'tier_silver_threshold', 'tier_gold_threshold', 'tier_platinum_threshold', 'tier_window_months']) => ['required', 'integer', 'min:0'],
 
                 // Numeric / price fields (tanpa overlap)
                 in_array($key, $numericKeys) => ['required', 'numeric', 'min:0'],

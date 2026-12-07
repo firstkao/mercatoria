@@ -16,7 +16,7 @@ test('settings seeder mengisi default sesuai prd section 23', function () {
         'fee_toco_fp' => '1',
         'fee_toco_dp' => '0',
         'fee_shopee_fp' => '2000',
-        'fee_shopee_dp' => '25',
+        'fee_shopee_dp' => '30.3',
         'fee_qris_percent' => '0.03',
         'qris_threshold' => '500000',
         'dp_minimum_percent' => '50',
@@ -32,8 +32,13 @@ test('settings seeder mengisi default sesuai prd section 23', function () {
         'image_watermark_enabled' => '1',
         'image_watermark_opacity' => '25',
         'late_penalty_per_day' => '1000',
+        'tier_window_months' => '12',
+        'tier_silver_threshold' => '1000000',
         'tier_gold_threshold' => '2000000',
         'tier_platinum_threshold' => '5000000',
+        'reward_birthday_silver' => '15000',
+        'reward_min_belanja_silver' => '100000',
+        'reward_expiry_days' => '60',
     ];
 
     foreach ($expected as $key => $value) {
