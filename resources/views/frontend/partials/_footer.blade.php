@@ -79,7 +79,10 @@
                                         return null; // draft/non-publish: sembunyikan dari footer
                                     }
 
-                                    return ['label' => $slug === 'faq' ? 'Tanya Jawab Umum' : $label, 'href' => route('page.'.$slug)];
+                                    // /reseller punya route fitur sendiri (reseller.show) yang
+                                    // menimpa page.reseller hasil loop STATIC_SLUGS — link ke sana.
+                                    $href = $slug === 'reseller' ? route('reseller.show') : route('page.'.$slug);
+                                    return ['label' => $slug === 'faq' ? 'Tanya Jawab Umum' : $label, 'href' => $href];
                                 })
                                 ->filter()
                                 ->sortBy('label', SORT_NATURAL | SORT_FLAG_CASE)

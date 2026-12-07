@@ -29,7 +29,10 @@ test('ajukan reseller: user login cukup satu klik menjadi pending + bell admin',
 
     $this->actingAs($user)->post(route('reseller.apply'))->assertRedirect(route('reseller.show'));
 
-    expect($user->customer->fresh()->reseller_status)->toBe('pending');
+    // Relasi user di-cache pada instance yang sama selama request POST —
+    // cek lewat query langsung (row dibuat middleware/controller siapa duluan).
+    $customer = Customer::where('user_id', $user->id)->first();
+    expect($customer)->not->toBeNull()->and($customer->reseller_status)->toBe('pending');
 });
 
 test('ajukan dobel ditolak aman (tetap pending, tidak overwrite)', function () {

@@ -56,7 +56,8 @@ class CheckoutService
             $data['coin_amount'] = null;
             $data['user_voucher_id'] = null;
         }
-        return DB::transaction(function () use ($user, $cartItemIds, $data) {
+
+        return DB::transaction(function () use ($user, $cartItemIds, $data, $isReseller) {
             $carts = Cart::query()
                 ->with(['product.game.defaultStore', 'product.store', 'variant'])
                 ->where('user_id', $user->id)
