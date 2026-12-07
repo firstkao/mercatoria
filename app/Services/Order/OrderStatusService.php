@@ -605,6 +605,19 @@ class OrderStatusService
         DB::transaction(function () use ($order): void {
             User::query()->whereKey($order->user_id)->lockForUpdate()->first();
 
+            // PRD §52 (v4.20): order reseller tidak menghasilkan koin —
+            // benefit Sócio murni lewat harga khusus (keputusan pemilik).
+            // Guard: order yang dinilai pakai jurnal reseller ATAU user masih
+            // reseller aktif saat order selesai.
+            $isResellerOrder = $order->reseller_counted_at !== null
+                || \App\Models\Customer::query()
+                    ->where('user_id', $order->user_id)
+                    ->where('reseller_status', 'aktif')
+                    ->exists();
+            if ($isResellerOrder) {
+                return;
+            }
+
             $alreadyCredited = CoinTransaction::query()
                 ->where('order_id', $order->id)
                 ->where('type', CoinTransaction::TYPE_EARNED_ORDER)

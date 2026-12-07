@@ -119,6 +119,16 @@
                         </div>
                     </div>
 
+                    @if (filled($order->bonus_note))
+                        {{-- PRD §52 v4.20: catatan bonusan official PO dari Sócio — dibaca saat CO Taobao. --}}
+                        <div>
+                            <h3 class="ord-col-title">Catatan Bonusan PO</h3>
+                            <div class="ord-field">
+                                <textarea rows="3" readonly class="ord-inp">{{ $order->bonus_note }}</textarea>
+                            </div>
+                        </div>
+                    @endif
+
                     <div>
                         <h3 class="ord-col-title">Pengiriman</h3>
                         <div class="ord-field">

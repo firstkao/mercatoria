@@ -84,7 +84,7 @@ class SettingsSeeder extends Seeder
         ['key' => 'reseller_t2_diskon', 'value' => '5', 'type' => 'string', 'group' => 'reseller', 'description' => 'Potongan harga Reseller II (%) — wajib di bawah profit_percent.'],
         ['key' => 'reseller_t3_threshold', 'value' => '25000000', 'type' => 'int', 'group' => 'reseller', 'description' => 'Min. belanja (window) Reseller III.'],
         ['key' => 'reseller_t3_diskon', 'value' => '8', 'type' => 'string', 'group' => 'reseller', 'description' => 'Potongan harga Reseller III (%) — wajib di bawah profit_percent.'],
-        ['key' => 'reseller_purge_days', 'value' => '90', 'type' => 'int', 'group' => 'reseller', 'description' => 'Hari sejak ACC reseller tanpa order sama sekali sebelum purge PERMANEN (0 = nonaktif).']
+        ['key' => 'reseller_purge_days', 'value' => '90', 'type' => 'int', 'group' => 'reseller', 'description' => 'Hari sejak ACC reseller tanpa order sama sekali sebelum purge PERMANEN (0 = nonaktif).'],
 
         // Late penalty / split box
         ['key' => 'late_penalty_per_day', 'value' => '1000', 'type' => 'int', 'group' => 'penalty', 'description' => 'Denda keterlambatan CO per hari (flat, IDR).'],

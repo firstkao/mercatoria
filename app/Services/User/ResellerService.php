@@ -53,6 +53,9 @@ class ResellerService
         } else {
             $order->forceFill(['reseller_counted_amount' => $remaining])->save();
         }
+
+        // Jurnal berubah — tier bisa turun (idiom sama dengan tier MVP).
+        $this->applyResellerTier($order->user);
     }
 
     /**
@@ -110,9 +113,13 @@ class ResellerService
             return 0.0;
         }
 
-        $map = ['r1' => 'reseller_t1_diskon', 'r2' => 'reseller_t2_diskon', 'r3' => 'reseller_t3_diskon'];
+        $map = [
+            'r1' => ['reseller_t1_diskon', 3],
+            'r2' => ['reseller_t2_diskon', 5],
+            'r3' => ['reseller_t3_diskon', 8],
+        ];
 
-        return (float) setting($map[$customer->reseller_tier], '0');
+        return (float) setting($map[$customer->reseller_tier][0], (string) $map[$customer->reseller_tier][1]);
     }
 
     /**

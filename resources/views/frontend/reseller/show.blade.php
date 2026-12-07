@@ -20,6 +20,12 @@
     </style>
 
     <div class="rs-wrap">
+        @if (session('error'))
+            <div style="margin-top:24px; padding:12px 16px; border:1px solid rgba(158,43,37,.4); border-radius:10px; background:#fff; font-size:14px; color:#9E2B25;">{{ session('error') }}</div>
+        @elseif (session('status'))
+            <div style="margin-top:24px; padding:12px 16px; border:1px solid rgba(22,122,61,.4); border-radius:10px; background:#fff; font-size:14px; color:#167A3D;">{{ session('status') }}</div>
+        @endif
+
         <div class="rs-hero">
             <h1>Jadi Sócio Mercatoria</h1>
             <p>Sócio = mitra jualan resmi Mercatoria. Kamu jualan ke pembelimu sendiri, kami urus barangnya dari China sampai tangan pembeli.</p>

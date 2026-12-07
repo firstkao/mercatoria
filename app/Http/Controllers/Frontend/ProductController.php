@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Models\Customer;
 use App\Models\Game;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -167,6 +168,8 @@ class ProductController extends Controller
             'kuotaViewTotal' => $viewUsage['total'] ?? null,
             'related' => $related,
             'shipping' => $this->shipping,
+            // PRD §52 v4.20: Sócio aktif tidak ikut split box + label harga reseller.
+            'isResellerAktif' => App\Models\Customer::where('user_id', auth()->id())->where('reseller_status', 'aktif')->exists(),
             // P1 #24: meta og/twitter + JSON-LD Product/Offers/BreadcrumbList.
             'seo' => $seo['seo'],
             'jsonLd' => $seo['jsonLd'],

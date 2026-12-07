@@ -49,11 +49,11 @@ class ResellerController extends Controller
         }
 
         if ($customer->reseller_status !== null && $customer->reseller_status !== 'none') {
-            return back()->with('flash_error', 'Ajukan kamu sudah ada di sistem — tunggu keputusan admin.');
+            return back()->with('error', 'Ajukan kamu sudah ada di sistem — tunggu keputusan admin.');
         }
 
         if ($user->role === User::ROLE_CRUSH && ! $user->email_verified_at) {
-            return back()->with('flash_error', 'Verifikasi email kamu dulu sebelum mengajukan menjadi Sócio.');
+            return back()->with('error', 'Verifikasi email kamu dulu sebelum mengajukan menjadi Sócio.');
         }
 
         $customer->reseller_status = 'pending';
@@ -68,6 +68,6 @@ class ResellerController extends Controller
 
         app(Ga4EventService::class)->track('reseller_apply', ['user_id' => $user->id]);
 
-        return redirect()->route('reseller.show')->with('flash_success', 'Ajuan diterima — tunggu ACC admin.');
+        return redirect()->route('reseller.show')->with('status', 'Ajuan diterima — tunggu ACC admin.');
     }
 }

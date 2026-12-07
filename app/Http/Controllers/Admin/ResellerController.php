@@ -9,6 +9,7 @@ use App\Models\AdminLog;
 use App\Services\User\ResellerService;
 use App\Services\User\UserNotificationService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
