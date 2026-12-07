@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Frontend;
 
 use App\Models\Cart;
+use App\Models\Customer;
 use App\Models\Order;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -37,6 +38,8 @@ class CheckoutRequest extends FormRequest
             'coin_amount' => ['nullable', 'integer', 'min:0'],
             'user_voucher_id' => ['nullable', 'integer', 'exists:user_vouchers,id'],
             'customer_note' => ['nullable', 'string', 'max:'.setting('customer_note_max_chars', 500)],
+            // PRD §52 v4.20: catatan bonusan official PO dari Sócio (teks bebas, dibaca admin saat CO).
+            'bonus_note' => ['nullable', 'string', 'max:500'],
         ];
     }
 
@@ -70,6 +73,17 @@ class CheckoutRequest extends FormRequest
             if ($type === Order::DISCOUNT_VOUCHER && ! $this->filled('user_voucher_id')) {
                 $validator->errors()->add('user_voucher_id', 'Pilih voucher yang akan dipakai.');
             }
+
+            // PRD §52 v4.20: Sócio aktif — koin & voucher bukan benefit Sócio; skema wajib fp.
+            $customer = Customer::firstWhere('user_id', $this->user()?->id);
+            if ($customer?->isResellerAktif()) {
+                if ($this->filled('discount_type') && $type !== null) {
+                    $validator->errors()->add('discount_type', 'Koin dan voucher tidak dapat dipakai pada order reseller.');
+                }
+                if ($this->input('scheme') === 'dp') {
+                    $validator->errors()->add('scheme', 'Mercatoria tidak menerima DP untuk order reseller — pilih pembayaran penuh di muka.');
+                }
+            }
         });
     }
 
@@ -86,6 +100,7 @@ class CheckoutRequest extends FormRequest
             'coin_amount' => $this->input('coin_amount') !== null ? (int) $this->input('coin_amount') : null,
             'user_voucher_id' => $this->input('user_voucher_id') !== null ? (int) $this->input('user_voucher_id') : null,
             'customer_note' => $this->input('customer_note'),
+            'bonus_note' => $this->input('bonus_note'),
         ];
     }
 }

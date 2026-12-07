@@ -76,6 +76,16 @@ class SettingsSeeder extends Seeder
         ['key' => 'reward_min_belanja_platinum', 'value' => '300000', 'type' => 'int', 'group' => 'tier', 'description' => 'Min. belanja voucher reward tier Platinum.'],
         ['key' => 'reward_expiry_days', 'value' => '60', 'type' => 'int', 'group' => 'tier', 'description' => 'Masa berlaku voucher reward tier (hari) — wajib berkadaluwarsa.'],
 
+        // Reseller (PRD §52 v4.20)
+        ['key' => 'reseller_window_months', 'value' => '12', 'type' => 'int', 'group' => 'reseller', 'description' => 'Panjang window bergulir tier reseller (bulan).'],
+        ['key' => 'reseller_t1_threshold', 'value' => '3000000', 'type' => 'int', 'group' => 'reseller', 'description' => 'Min. belanja (window) Reseller I.'],
+        ['key' => 'reseller_t1_diskon', 'value' => '3', 'type' => 'string', 'group' => 'reseller', 'description' => 'Potongan harga Reseller I (%) — wajib di bawah profit_percent.'],
+        ['key' => 'reseller_t2_threshold', 'value' => '10000000', 'type' => 'int', 'group' => 'reseller', 'description' => 'Min. belanja (window) Reseller II.'],
+        ['key' => 'reseller_t2_diskon', 'value' => '5', 'type' => 'string', 'group' => 'reseller', 'description' => 'Potongan harga Reseller II (%) — wajib di bawah profit_percent.'],
+        ['key' => 'reseller_t3_threshold', 'value' => '25000000', 'type' => 'int', 'group' => 'reseller', 'description' => 'Min. belanja (window) Reseller III.'],
+        ['key' => 'reseller_t3_diskon', 'value' => '8', 'type' => 'string', 'group' => 'reseller', 'description' => 'Potongan harga Reseller III (%) — wajib di bawah profit_percent.'],
+        ['key' => 'reseller_purge_days', 'value' => '90', 'type' => 'int', 'group' => 'reseller', 'description' => 'Hari sejak ACC reseller tanpa order sama sekali sebelum purge PERMANEN (0 = nonaktif).']
+
         // Late penalty / split box
         ['key' => 'late_penalty_per_day', 'value' => '1000', 'type' => 'int', 'group' => 'penalty', 'description' => 'Denda keterlambatan CO per hari (flat, IDR).'],
         ['key' => 'late_penalty_pay_hours', 'value' => '24', 'type' => 'int', 'group' => 'penalty', 'description' => 'Batas bayar denda setelah Buka Kunci.'],

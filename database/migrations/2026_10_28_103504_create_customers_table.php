@@ -21,6 +21,10 @@ return new class extends Migration
             $table->timestamp('unblock_grace_until')->nullable();
             $table->string('tier', 16)->default('classic');
             $table->decimal('total_belanja', 15, 2)->default(0);
+            // PRD §52 v4.20: reseller = lapisan flag di atas Customer (bukan role baru).
+            $table->string('reseller_status', 16)->default('none'); // none|pending|aktif|ditangguhkan
+            $table->string('reseller_tier', 16)->nullable();        // null|r1|r2|r3
+            $table->timestamp('reseller_acc_at')->nullable();       // tanggal ACC — dasar purge 90 hari
             $table->timestamp('state_updated_at')->nullable();
             $table->timestamps();
 

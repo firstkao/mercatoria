@@ -9,6 +9,7 @@ use App\Models\OrderItem;
 use App\Models\OrderItemSnapshot;
 use App\Models\OrderStatus;
 use App\Models\OrderStatusLog;
+use App\Models\Customer;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
 use App\Models\SplitBoxSlot;
@@ -45,6 +46,16 @@ class CheckoutService
      */
     public function placeOrder(User $user, array $cartItemIds, array $data): Order
     {
+        // PRD §52 v4.20: Sócio aktif bayar LUNAS PENUH di muka (tanpa DP) —
+        // server-side sumber kebenaran; UI checkout tidak menampilkan opsi DP.
+        $isReseller = Customer::where('user_id', $user->id)->where('reseller_status', 'aktif')->exists();
+        if ($isReseller) {
+            $data['scheme'] = 'fp';
+            // Koin & voucher bukan benefit Sócio (keputusan pemilik).
+            $data['discount_type'] = null;
+            $data['coin_amount'] = null;
+            $data['user_voucher_id'] = null;
+        }
         return DB::transaction(function () use ($user, $cartItemIds, $data) {
             $carts = Cart::query()
                 ->with(['product.game.defaultStore', 'product.store', 'variant'])
@@ -87,13 +98,18 @@ class CheckoutService
                 'pricing' => $this->shipping->calculateItemShipping($cart->product, $cart->variant),
             ]);
 
-            $slotsByVariant = SplitBoxSlot::whereIn('variant_id', $carts->pluck('variant_id')->filter()->unique())
-                ->with('variant.attributeValues')
-                ->get()
-                ->unique('variant_id')
-                ->keyBy('variant_id');
+            // PRD §52: order reseller tidak ikut split box (satu kotak per item).
+            $slotsByVariant = $isReseller
+                ? collect()
+                : SplitBoxSlot::whereIn('variant_id', $carts->pluck('variant_id')->filter()->unique())
+                    ->with('variant.attributeValues')
+                    ->get()
+                    ->unique('variant_id')
+                    ->keyBy('variant_id');
 
-            $this->validateSplitBoxPairs($carts, $slotsByVariant);
+            if (! $isReseller) {
+                $this->validateSplitBoxPairs($carts, $slotsByVariant);
+            }
 
             $subtotal = (float) $lines->sum(fn ($line) => $line['pricing']['final_price_bersih'] * $line['cart']->qty);
 
@@ -128,6 +144,7 @@ class CheckoutService
                 'estimasi_co_marketplace' => $totals['estimasi_co_marketplace'] ?? null,
                 'fee_co_marketplace' => $totals['fee_co_marketplace'] ?? null,
                 'customer_note' => $data['customer_note'] ?? null,
+                'bonus_note' => $data['bonus_note'] ?? null,
                 'payment_deadline_at' => now()->addHours((int) setting('payment_deadline_hours', 24)),
             ]);
 
@@ -230,6 +247,13 @@ class CheckoutService
 
             if ($order->user_id !== $user->id) {
                 abort(403);
+            }
+
+            // PRD §52: Sócio tidak pernah bisa beralih ke DP.
+            if ($data['scheme'] === 'dp' && Customer::where('user_id', $user->id)->where('reseller_status', 'aktif')->exists()) {
+                throw ValidationException::withMessages([
+                    'scheme' => 'Order reseller hanya menerima pembayaran lunas penuh di muka.',
+                ]);
             }
 
             if ($order->status !== OrderStatus::MenungguPembayaran->value) {

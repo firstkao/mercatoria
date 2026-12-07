@@ -170,6 +170,12 @@ Route::post('/logout', [LoginController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
+// PRD §52 v4.20: halaman publik program reseller (Sócio).
+Route::get('/reseller', [\App\Http\Controllers\Frontend\ResellerController::class, 'show'])->name('reseller.show');
+Route::post('/reseller/apply', [\App\Http\Controllers\Frontend\ResellerController::class, 'apply'])
+    ->middleware(['auth', 'auth.session', 'throttle:5,1'])
+    ->name('reseller.apply');
+
 /*
 |--------------------------------------------------------------------------
 | Admin Panel (PRD 8/13/22) — auth + admin
@@ -177,6 +183,13 @@ Route::post('/logout', [LoginController::class, 'destroy'])
 */
 Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('office.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    // ── Reseller / Sócio (PRD §52 v4.20) ──
+    Route::get('/reseller', [\App\Http\Controllers\Admin\ResellerController::class, 'index'])->name('reseller.index');
+    Route::post('/reseller/{user}/acc', [\App\Http\Controllers\Admin\ResellerController::class, 'acc'])->name('reseller.acc');
+    Route::post('/reseller/{user}/tolak', [\App\Http\Controllers\Admin\ResellerController::class, 'tolak'])->name('reseller.tolak');
+    Route::post('/reseller/{user}/suspend', [\App\Http\Controllers\Admin\ResellerController::class, 'suspend'])->name('reseller.suspend');
+    Route::post('/reseller/{user}/aktifkan', [\App\Http\Controllers\Admin\ResellerController::class, 'aktifkan'])->name('reseller.aktifkan');
 
     // ── Produk (PRD 22.6) ──
     Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');

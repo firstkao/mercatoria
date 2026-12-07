@@ -25,7 +25,7 @@ class UserController extends Controller
         $q = (string) $request->query('q', '');
 
         $users = User::query()
-            ->with('customer:user_id,current_state')
+            ->with('customer:user_id,current_state,tier')
             ->when($q !== '', function ($query) use ($q) {
                 $like = '%'.$q.'%';
                 $query->where(fn ($sub) => $sub->where('name', 'like', $like)

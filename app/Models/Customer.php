@@ -16,6 +16,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property Carbon|null $unblock_grace_until
  * @property string $tier
  * @property float $total_belanja
+ * @property string $reseller_status none|pending|aktif|ditangguhkan (PRD §52)
+ * @property string|null $reseller_tier
+ * @property Carbon|null $reseller_acc_at
  * @property Carbon|null $state_updated_at
  */
 class Customer extends Model
@@ -31,6 +34,9 @@ class Customer extends Model
         'unblock_grace_until',
         'tier',
         'total_belanja',
+        'reseller_status',
+        'reseller_tier',
+        'reseller_acc_at',
         'state_updated_at',
     ];
 
@@ -40,6 +46,7 @@ class Customer extends Model
             'unblock_count' => 'integer',
             'unblock_grace_until' => 'datetime',
             'total_belanja' => 'decimal:2',
+            'reseller_acc_at' => 'datetime',
             'state_updated_at' => 'datetime',
         ];
     }
@@ -48,5 +55,11 @@ class Customer extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** PRD §52: harga khusus & treatment reseller hanya berlaku saat AKTIF. */
+    public function isResellerAktif(): bool
+    {
+        return $this->reseller_status === 'aktif';
     }
 }

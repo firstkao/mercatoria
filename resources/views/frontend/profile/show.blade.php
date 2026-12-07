@@ -127,7 +127,7 @@
                 @endif
                 @if (!empty($tierProgress['drop_date']) && !empty($tierProgress['current_tier']))
                     <p class="ac-progress-note" style="color: #B45309;">
-                        Tier {{ ucfirst($tierProgress['current_tier']) }}-mu diperkirakan berakhir {{ \Illuminate\Support\Carbon::parse($tierProgress['drop_date'])->translatedFormat('d F Y') }}@if (!empty($tierProgress['drop_deficit'])) — pertahankan dengan belanja {{ format_rp($tierProgress['drop_deficit']) }} lagi @endif.
+                        Tier {{ ucfirst($tierProgress['current_tier']) }}-mu diperkirakan berakhir {{ \Illuminate\Support\Carbon::parse($tierProgress['drop_date'])->translatedFormat('d F Y') }}{{ !empty($tierProgress['drop_deficit']) ? ' — pertahankan dengan belanja '.format_rp($tierProgress['drop_deficit']).' lagi' : '' }}.
                     </p>
                 @endif
             </div>

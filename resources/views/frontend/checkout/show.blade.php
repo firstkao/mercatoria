@@ -148,7 +148,9 @@
                                 <span class="ck-label">Skema Pembayaran</span>
                                 <div class="ck-opts">
                                     <label class="ck-opt"><input type="radio" name="scheme" value="fp" class="summary-trigger" checked><span>Bayar Penuh<small>Bayar 100%</small></span></label>
-                                    <label class="ck-opt"><input type="radio" name="scheme" value="dp" class="summary-trigger"><span>DP<small>Bayar 50% dulu</small></span></label>
+                                    @if (! $isReseller)
+                                        <label class="ck-opt"><input type="radio" name="scheme" value="dp" class="summary-trigger"><span>DP<small>Bayar 50% dulu</small></span></label>
+                                    @endif
                                 </div>
                             </div>
 
@@ -164,7 +166,8 @@
                     </section>
 
                     {{-- ═══ Diskon — Koin & Voucher (exclusive) ═══ --}}
-                    <section class="ck-sec">
+                    {{-- PRD 52: koin & voucher bukan benefit Sócio — blok tidak dirender. --}}
+                    <section class="ck-sec" @if ($isReseller) hidden @endif>
                         <h2>Diskon</h2>
                         <div class="ck-body">
 
@@ -222,6 +225,18 @@
 
                         </div>
                     </section>
+
+                    {{-- PRD 52 v4.20: Catatan Bonusan PO — hanya Sócio --}}
+                    @if ($isReseller)
+                        <section class="ck-sec">
+                            <h2>Catatan Bonusan PO</h2>
+                            <div class="ck-body">
+                                <textarea name="bonus_note" id="bonus_note" rows="3" maxlength="500" class="ck-input"
+                                          placeholder="Tulis bonusan official yang kamu mau per item, contoh: PUBG-Mobile photocard char A, Blue Archive can badge set B. Kalau tidak ada, kosongkan."
+                                          aria-label="Catatan bonusan PO"></textarea>
+                            </div>
+                        </section>
+                    @endif
 
                     {{-- Catatan --}}
                     <section class="ck-sec">

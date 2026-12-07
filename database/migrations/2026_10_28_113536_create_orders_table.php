@@ -30,6 +30,8 @@ return new class extends Migration
             $table->decimal('estimasi_co_marketplace', 14, 2)->nullable();
             $table->decimal('fee_co_marketplace', 14, 2)->nullable();
             $table->text('customer_note')->nullable();
+            // PRD §52 v4.20: catatan bonusan official PO dari Sócio (teks bebas, dibaca admin saat CO).
+            $table->text('bonus_note')->nullable();
             $table->string('cancel_reason', 32)->nullable();
             $table->text('shipping_address')->nullable();
             $table->string('shipping_phone', 30)->nullable();
@@ -40,6 +42,9 @@ return new class extends Migration
             // PRD 50: hitungan tier idempotent.
             $table->timestamp('tier_counted_at')->nullable();
             $table->decimal('tier_counted_amount', 14, 2)->nullable();
+            // PRD 52 v4.20: hitungan tier RESELLER (terpisah dari tier MVP).
+            $table->timestamp('reseller_counted_at')->nullable();
+            $table->decimal('reseller_counted_amount', 14, 2)->nullable();
             // PRD 51: denda keterlambatan CO (nilai dibekukan).
             $table->decimal('penalty_amount', 14, 2)->nullable();
             $table->decimal('penalty_per_day', 14, 2)->nullable();

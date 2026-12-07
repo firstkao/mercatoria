@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property float|null $estimasi_co_marketplace
  * @property float|null $fee_co_marketplace
  * @property string|null $customer_note
+ * @property string|null $bonus_note PRD §52: catatan bonusan PO dari Sócio
  * @property string|null $shipping_address
  * @property string|null $shipping_phone
  * @property string|null $shipping_province
@@ -100,6 +101,7 @@ class Order extends Model
         'estimasi_co_marketplace',
         'fee_co_marketplace',
         'customer_note',
+        'bonus_note',
         'shipping_address',
         'shipping_phone',
         'shipping_province',

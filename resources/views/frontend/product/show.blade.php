@@ -158,7 +158,7 @@
 
                     <hr class="pp-hr">
 
-                    @if ($product->is_split_box && $product->splitBox)
+                    @if ($product->is_split_box && $product->splitBox && ! $isResellerAktif)
                         <div style="margin-top:4px"><livewire:split-box-picker :product="$product" /></div>
                     @elseif ($product->isVariable() && $product->attributes->isNotEmpty())
                         <div class="pp-attrs" style="margin-top:16px;">
@@ -189,7 +189,7 @@
                         <p class="pp-soldout">Stok Habis</p>
                     @endif
 
-                    @unless ($product->is_split_box && $product->splitBox)
+                    @unless ($product->is_split_box && $product->splitBox && ! $isResellerAktif)
                         <form method="POST" action="{{ route('cart.store') }}" class="pp-buy" id="pp-cart-form"
                               data-buyable="{{ $buyable ? '1' : '0' }}" data-stock="{{ $buyable ? '1' : '0' }}">
                             @csrf

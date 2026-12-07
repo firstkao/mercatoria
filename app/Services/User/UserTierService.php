@@ -15,9 +15,17 @@ class UserTierService
      * Hitung order ke progress tier saat mencapai Sedang Diproses (PRD 50).
      * Nilai penuh orders.total (termasuk DP 50%). Idempotent via orders.tier_counted_at,
      * diperiksa SETELAH row lock order — dua transisi serentak tidak dobel-hitung.
+     *
+     * PRD §52 (v4.20): order dari reseller AKTIF dinilai ke TIER RESELLER
+     * (orders.reseller_counted_*) dan tidak menyentuh tier MVP — terpisah (gak nyampur).
      */
     public function countOrder(Order $order): void
     {
+        if (Customer::query()->where('user_id', $order->user_id)->where('reseller_status', 'aktif')->exists()) {
+            app(ResellerService::class)->countOrder($order);
+
+            return;
+        }
         $amount = DB::transaction(function () use ($order): ?float {
             $locked = Order::query()->whereKey($order->id)->lockForUpdate()->first();
 
@@ -48,6 +56,14 @@ class UserTierService
      */
     public function uncount(Order $order, ?float $amount = null): void
     {
+        // PRD §52: reversal mengikuti jurnal yang terlanjur terisi (reseller vs MVP).
+        $fresh = $order->fresh() ?? $order;
+        if ($fresh->reseller_counted_at !== null) {
+            app(ResellerService::class)->uncount($order, $amount);
+
+            return;
+        }
+
         if ($order->tier_counted_at === null) {
             return;
         }
@@ -77,6 +93,15 @@ class UserTierService
      */
     public function restoreForPaidPenalty(Order $order): void
     {
+        // PRD §52: denda terverifikasi mengembalikan nilai order ke jurnal sesuai
+        // status reseller SAAT DENDA DIBAYAR (hangus menghapus hitungan lama,
+        // jadi jurnal asal tidak tersimpan — status kini menentukan jalurnya).
+        if (Customer::query()->where('user_id', $order->user_id)->where('reseller_status', 'aktif')->exists()) {
+            app(ResellerService::class)->restoreForPaidPenalty($order);
+
+            return;
+        }
+
         // Sama seperti countOrder: cek idempotensi setelah row lock order.
         $amount = DB::transaction(function () use ($order): ?float {
             $locked = Order::query()->whereKey($order->id)->lockForUpdate()->first();

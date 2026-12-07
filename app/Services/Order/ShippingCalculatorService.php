@@ -4,6 +4,7 @@ namespace App\Services\Order;
 
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Services\User\ResellerService;
 
 class ShippingCalculatorService
 {
@@ -139,6 +140,16 @@ class ShippingCalculatorService
 
         $discountAmount = $discountRmb * $rate;
         $finalPriceBersih = max(0, $basePriceBersih - $discountAmount);
+
+        // PRD §52 v4.20: potongan tier reseller dihitung pada nilai barang IDR
+        // setelah diskon RMB. Sumber harga TUNGGAL = metode ini, jadi katalog,
+        // kartu produk, cart, checkout, dan snapshot otomatis konsisten untuk
+        // reseller yang aktif login (guest/buyer melihat harga normal).
+        if ($diskonReseller = app(ResellerService::class)->currentDiskonPersen()) {
+            $potonganReseller = round($finalPriceBersih * $diskonReseller / 100);
+            $discountAmount += $potonganReseller;
+            $finalPriceBersih = max(0, $finalPriceBersih - $potonganReseller);
+        }
 
         return [
             'price_rmb' => round($hargaRmb, 2),

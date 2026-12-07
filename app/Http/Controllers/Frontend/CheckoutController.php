@@ -7,6 +7,7 @@ use App\Http\Requests\Frontend\CheckoutRequest;
 use App\Models\ActivityLog;
 use App\Models\Cart;
 use App\Models\Coin;
+use App\Models\Customer;
 use App\Models\PaymentMethod;
 use App\Models\UserVoucher;
 use App\Services\Cart\CheckoutService;
@@ -45,6 +46,8 @@ class CheckoutController extends Controller
 
         abort_if($items->isEmpty(), 404);
 
+        $customer = Customer::firstWhere('user_id', $request->user()->id);
+
         return view('frontend.checkout.show', [
             'items' => $items,
             'lines' => $this->buildLines($items),
@@ -57,6 +60,8 @@ class CheckoutController extends Controller
                 ->where('user_id', $request->user()->id)
                 ->where('status', UserVoucher::STATUS_ACTIVE)
                 ->get(),
+            // PRD §52 v4.20: Sócio aktif — tanpa DP/koin/voucher/split box + field Catatan Bonusan.
+            'isReseller' => $customer?->isResellerAktif() ?? false,
         ]);
     }
 

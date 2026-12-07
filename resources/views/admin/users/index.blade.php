@@ -118,10 +118,16 @@
                                     $stateFg = ['mvp' => '#167A3D', 'ex' => '#555', 'ons' => '#0C6FA6', 'blocked' => '#9E2B25', 'grace' => '#92400E'];
                                     $cs = $user->customer?->current_state;
                                     $csKey = $cs !== null ? strtolower((string) $cs) : null;
+                                    // Tier 4 level (AMANDEMEN v4.19): badge MVP diperkaya levelnya
+                                    // supaya admin tidak perlu buka Peringkat Pelanggan untuk tahu tier.
+                                    $csTier = $user->customer?->tier;
+                                    $csLabel = $cs !== null && $cs !== '' && $csKey === 'mvp' && $csTier
+                                        ? $cs.' · '.ucfirst($csTier)
+                                        : $cs;
                                 @endphp
                                 <td style="padding:12px 16px;">
                                     @if ($cs !== null && $cs !== '')
-                                        <span class="usr-badge" style="background:{{ $stateBg[$csKey] ?? '#F9FAFB' }}; color:{{ $stateFg[$csKey] ?? '#555' }};"><span style="display:inline-block; width:6px; height:6px; border-radius:9999px; background:currentColor; margin-right:6px; vertical-align:1px;"></span>{{ $cs }}</span>
+                                        <span class="usr-badge" style="background:{{ $stateBg[$csKey] ?? '#F9FAFB' }}; color:{{ $stateFg[$csKey] ?? '#555' }};"><span style="display:inline-block; width:6px; height:6px; border-radius:9999px; background:currentColor; margin-right:6px; vertical-align:1px;"></span>{{ $csLabel }}</span>
                                     @else
                                         <span style="color:#ddd;">—</span>
                                     @endif

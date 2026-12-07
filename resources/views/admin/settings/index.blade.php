@@ -56,6 +56,27 @@
     $sv = function (string $key) use ($allSettings) {
         return $allSettings[$key]->value ?? '';
     };
+
+    // Label form berasal dari deskripsi DB. Beberapa deskripsi tier ditulis sebagai
+    // kalimat dokumen (menyebut amandemen, dobel satuan) — rapikan di sini, level
+    // tampilan, tanpa mengubah data yang di-commit seeder.
+    $labelOverrides = [
+        'reward_expiry_days' => 'Masa berlaku voucher reward tier — wajib berkadaluwarsa',
+        'tier_window_months' => 'Panjang window bergulir tier',
+        'tier_silver_threshold' => 'Batas belanja (window) MVP Silver',
+    ];
+
+    // Urutan kunci dalam sub-grup (yang terdaftar tampil di depan; sisanya mengikuti).
+    // Tier MVP dibaca sebagai tangga: window dulu, lalu ambang, lalu reward.
+    $keyOrder = [
+        'Tier MVP' => [
+            'tier_window_months', 'tier_silver_threshold', 'tier_gold_threshold', 'tier_platinum_threshold',
+            'reward_birthday_silver', 'reward_birthday_gold', 'reward_birthday_platinum',
+            'reward_anniversary_gold', 'reward_anniversary_platinum', 'reward_thanks_platinum',
+            'reward_min_belanja_silver', 'reward_min_belanja_gold', 'reward_min_belanja_platinum',
+            'reward_expiry_days',
+        ],
+    ];
 @endphp
 
 <div class="p-4 sm:p-6 lg:p-8">
@@ -167,6 +188,13 @@
                     uksort($grouped, function ($a, $b) use ($subOrder) {
                         return array_search($a, $subOrder) <=> array_search($b, $subOrder);
                     });
+                    foreach ($grouped as $subTitle => $subItems) {
+                        if (isset($keyOrder[$subTitle])) {
+                            $rank = array_flip($keyOrder[$subTitle]);
+                            usort($subItems, fn ($a, $b) => ($rank[$a->key] ?? 999) <=> ($rank[$b->key] ?? 999));
+                            $grouped[$subTitle] = $subItems;
+                        }
+                    }
                 @endphp
                 <div class="settings-panel" data-settings-panel="{{ $name }}" style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); {{ !$loop->first ? 'display:none;' : '' }}">
                     <h2 style="margin:0 0 4px; font-size:16px; font-weight:700; color:#26222f;">{{ $name }}</h2>
@@ -178,7 +206,8 @@
                             @foreach ($subItems as $setting)
                                 @php
                                     $unit = $unitFor($setting->key);
-                                    $label = trim($setting->description ?: str_replace('_', ' ', ucwords($setting->key, '_')), '. ');
+                                    $label = trim($labelOverrides[$setting->key]
+                                        ?? ($setting->description ?: str_replace('_', ' ', ucwords($setting->key, '_'))), '. ');
                                 @endphp
                                 <div class="st-row">
                                     <label for="setting-{{ $setting->key }}">

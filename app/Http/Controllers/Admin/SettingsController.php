@@ -107,6 +107,14 @@ class SettingsController extends Controller
         'reward_min_belanja_gold',
         'reward_min_belanja_platinum',
         'reward_thanks_platinum',
+        'reseller_purge_days',
+        'reseller_t1_diskon',
+        'reseller_t1_threshold',
+        'reseller_t2_diskon',
+        'reseller_t2_threshold',
+        'reseller_t3_diskon',
+        'reseller_t3_threshold',
+        'reseller_window_months',
         'tier_gold_threshold',
         'tier_platinum_threshold',
         'tier_silver_threshold',
@@ -390,6 +398,16 @@ class SettingsController extends Controller
             ['key' => 'reward_anniversary_gold', 'group' => 'tier', 'type' => 'int', 'value' => '25000', 'description' => 'Nominal voucher ulang tahun Mercatoria (14 Oktober) tier Gold (0 = nonaktif).'],
             ['key' => 'reward_anniversary_platinum', 'group' => 'tier', 'type' => 'int', 'value' => '50000', 'description' => 'Nominal voucher ulang tahun Mercatoria (14 Oktober) tier Platinum (0 = nonaktif).'],
             ['key' => 'reward_min_belanja_silver', 'group' => 'tier', 'type' => 'int', 'value' => '100000', 'description' => 'Min. belanja voucher reward tier Silver.'],
+
+            // ── reseller (PRD §52 v4.20 — paritas dengan SettingsSeeder) ──
+            ['key' => 'reseller_window_months', 'group' => 'reseller', 'type' => 'int', 'value' => '12', 'description' => 'Panjang window bergulir tier reseller (bulan).'],
+            ['key' => 'reseller_t1_threshold', 'group' => 'reseller', 'type' => 'int', 'value' => '3000000', 'description' => 'Min. belanja (window) Reseller I.'],
+            ['key' => 'reseller_t1_diskon', 'group' => 'reseller', 'type' => 'string', 'value' => '3', 'description' => 'Potongan harga Reseller I (%) — wajib di bawah profit_percent.'],
+            ['key' => 'reseller_t2_threshold', 'group' => 'reseller', 'type' => 'int', 'value' => '10000000', 'description' => 'Min. belanja (window) Reseller II.'],
+            ['key' => 'reseller_t2_diskon', 'group' => 'reseller', 'type' => 'string', 'value' => '5', 'description' => 'Potongan harga Reseller II (%) — wajib di bawah profit_percent.'],
+            ['key' => 'reseller_t3_threshold', 'group' => 'reseller', 'type' => 'int', 'value' => '25000000', 'description' => 'Min. belanja (window) Reseller III.'],
+            ['key' => 'reseller_t3_diskon', 'group' => 'reseller', 'type' => 'string', 'value' => '8', 'description' => 'Potongan harga Reseller III (%) — wajib di bawah profit_percent.'],
+            ['key' => 'reseller_purge_days', 'group' => 'reseller', 'type' => 'int', 'value' => '90', 'description' => 'Hari sejak ACC reseller tanpa order sama sekali sebelum purge PERMANEN (0 = nonaktif).'],
             ['key' => 'reward_min_belanja_gold', 'group' => 'tier', 'type' => 'int', 'value' => '200000', 'description' => 'Min. belanja voucher reward tier Gold.'],
             ['key' => 'reward_min_belanja_platinum', 'group' => 'tier', 'type' => 'int', 'value' => '300000', 'description' => 'Min. belanja voucher reward tier Platinum.'],
             ['key' => 'reward_expiry_days', 'group' => 'tier', 'type' => 'int', 'value' => '60', 'description' => 'Masa berlaku voucher reward tier (hari).'],
@@ -467,6 +485,7 @@ class SettingsController extends Controller
             'qris_threshold',
             'promo_min_spend',
             'promo_discount',
+            'reseller_t1_diskon', 'reseller_t2_diskon', 'reseller_t3_diskon',
         ];
 
         $boolKeys = [
@@ -534,6 +553,10 @@ class SettingsController extends Controller
 
                 // Watermark text
                 $key === 'watermark_text' => ['nullable', 'string', 'max:255'],
+
+                // Reseller §52: ambang integer; potongan tier wajib < margin (profit_percent)
+                in_array($key, ['reseller_t1_threshold', 'reseller_t2_threshold', 'reseller_t3_threshold', 'reseller_window_months', 'reseller_purge_days']) => ['required', 'integer', 'min:0'],
+                in_array($key, ['reseller_t1_diskon', 'reseller_t2_diskon', 'reseller_t3_diskon']) => ['required', 'numeric', 'min:0', 'lt:profit_percent'],
 
                 // Default (semua lainnya)
                 default => ['nullable', 'string', 'max:500'],
