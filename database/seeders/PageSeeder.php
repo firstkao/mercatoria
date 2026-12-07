@@ -127,13 +127,34 @@ HTML,
 <h3>9. Cari Barang Ready? Cek Shopee &amp; Toco!</h3>
 <p>Jika kamu mencari barang Ready Stock dan siap kirim, jangan ragu mengunjungi Shopee &amp; Toco <strong>Mercatoria</strong>.</p>
 HTML,
+            'kebijakan-privasi' => <<<'HTML'
+<p>Situs web <strong>MERCATORIA</strong> dimiliki oleh <strong>MERCATORIA</strong>, yang merupakan pengendali data untuk data pribadi Anda.</p>
+<p>Kami telah mengadopsi Kebijakan Privasi ini, yang menentukan bagaimana kami memproses informasi yang dikumpulkan oleh <strong>MERCATORIA</strong>, serta memberikan alasan mengapa kami harus mengumpulkan data pribadi tertentu tentang Anda. Oleh karena itu, Anda harus membaca Kebijakan Privasi ini sebelum menggunakan situs web <strong>MERCATORIA</strong>.</p>
+<p>Kami menjaga data pribadi Anda dan berkomitmen untuk menjamin kerahasiaan dan keamanan data tersebut.</p>
+<h3>Informasi pribadi yang kami kumpulkan:</h3>
+<p>Ketika Anda mengunjungi <strong>MERCATORIA</strong>, kami secara otomatis mengumpulkan informasi tertentu tentang perangkat Anda, termasuk informasi tentang browser web Anda, alamat IP, zona waktu, dan beberapa cookie yang terpasang di perangkat Anda. Selain itu, saat Anda menjelajahi Situs, kami mengumpulkan informasi tentang halaman web atau produk individu yang Anda lihat, situs web atau istilah pencarian yang merujuk Anda ke Situs, dan bagaimana Anda berinteraksi dengan Situs. Kami menyebut informasi yang dikumpulkan secara otomatis ini sebagai “Informasi Perangkat”. Selain itu, kami mungkin mengumpulkan data pribadi yang Anda berikan kepada kami (termasuk tetapi tidak terbatas pada Nama, Nama Belakang, Alamat, informasi pembayaran, dll.) selama pendaftaran untuk dapat memenuhi perjanjian.</p>
+<h3>Mengapa kami memproses data Anda?</h3>
+<p>Prioritas utama kami adalah keamanan data pelanggan, dan oleh karena itu, kami hanya dapat memproses data pengguna minimal, hanya sebanyak yang sangat diperlukan untuk mempertahankan situs web. Informasi yang dikumpulkan secara otomatis hanya digunakan untuk mengidentifikasi potensi kasus penyalahgunaan dan menetapkan informasi statistik mengenai penggunaan situs web. Informasi statistik ini tidak digabungkan dengan cara lain sehingga dapat mengidentifikasi pengguna tertentu dari sistem.</p>
+<p>Anda dapat mengunjungi situs web tanpa memberi tahu kami siapa Anda atau mengungkapkan informasi apa pun yang dapat digunakan seseorang untuk mengidentifikasi Anda sebagai individu tertentu. Namun, jika Anda ingin menggunakan beberapa fitur situs web, atau jika Anda ingin menerima buletin kami atau memberikan detail lain dengan mengisi formulir, Anda dapat memberikan data pribadi kepada kami, seperti email Anda, nama depan, nama belakang, kota tempat tinggal, organisasi, nomor telepon. Anda dapat memilih untuk tidak memberikan data pribadi kepada kami, tetapi kemudian Anda mungkin tidak dapat memanfaatkan beberapa fitur situs web. Misalnya, Anda tidak akan dapat menerima Buletin kami atau menghubungi kami langsung dari situs web. Pengguna yang tidak yakin tentang informasi mana yang wajib disediakan dipersilakan untuk menghubungi kami.</p>
+<h3>Keamanan Informasi:</h3>
+<p>Kami mengamankan informasi yang Anda berikan di server komputer dalam lingkungan yang terkendali dan aman, dilindungi dari akses tidak sah, penggunaan, atau pengungkapan. Kami menjaga langkah-langkah administratif, teknis, dan fisik yang wajar untuk melindungi terhadap akses tidak sah, penggunaan, modifikasi, dan pengungkapan data pribadi dalam kendali dan penguasaan kami. Namun demikian, tidak ada transmisi data melalui Internet atau jaringan nirkabel yang dapat dijamin keamanannya.</p>
+HTML,
         ];
 
         foreach ($pages as $slug => $title) {
-            Page::firstOrCreate(
+            $default = '<p>'.$title.' Mercatoria.</p>';
+
+            // firstOrCreate: halaman yang sudah disunting lewat CMS admin TIDAK ditimpa.
+            // Pengecualian: halaman yang masih berisi konten placeholder default tetap
+            // diisi konten aslinya (umpan pemilik 7 Des: kebijakan privasi dari situs lama).
+            $page = Page::firstOrCreate(
                 ['slug' => $slug],
-                ['title' => $title, 'content' => $content[$slug] ?? '<p>'.$title.' Mercatoria.</p>', 'meta_description' => $title.' Mercatoria', 'status' => 'publish'],
+                ['title' => $title, 'content' => $content[$slug] ?? $default, 'meta_description' => $title.' Mercatoria', 'status' => 'publish'],
             );
+
+            if (isset($content[$slug]) && $page->content === $default) {
+                $page->update(['content' => $content[$slug]]);
+            }
         }
     }
 }
