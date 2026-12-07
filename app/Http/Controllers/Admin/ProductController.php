@@ -512,6 +512,9 @@ class ProductController extends Controller
             'created' => $created,
             'kept' => $kept,
             'deleted' => $deleted,
+            // Umpan pemilik 7 Des: generate kini tanpa reload halaman — total varian
+            // dikirim supaya JS bisa memperbarui counter partial langsung.
+            'variant_count' => $product->variants()->count(),
         ]);
     }
 

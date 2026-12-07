@@ -299,7 +299,7 @@ test('generate varian 4 x 2 menghasilkan 8 kombinasi', function () {
 
     $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations")
         ->assertOk()
-        ->assertJson(['success' => true, 'created' => 8, 'kept' => 0, 'deleted' => 0]);
+        ->assertJson(['success' => true, 'created' => 8, 'kept' => 0, 'deleted' => 0, 'variant_count' => 8]);
 
     $variants = $product->variants()->withCount('attributeValues')->get();
 

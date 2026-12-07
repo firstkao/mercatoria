@@ -455,6 +455,7 @@
     var form = document.getElementById('product-form');
     var isSplitBox = {{ $isSplitBox ? 'true' : 'false' }};
     var generateUrl = '{{ $product->exists ? route('office.products.generate-variations', $product) : '' }}';
+    var variantsTableUrl = '{{ $product->exists ? route('office.products.variants-table', $product) : '' }}';
     var csrf = '{{ csrf_token() }}';
     var weightRequired = {{ $weightRequired ? 'true' : 'false' }};
 
@@ -695,12 +696,24 @@
             + (data.deleted || 0) + ' varian basi dihapus.';
     }
 
-    function goVarian(message) {
-        if (message) {
-            try { sessionStorage.setItem('pf-gen-msg', message); } catch (e) {}
-        }
-        window.location.hash = 'varian';
-        window.location.reload();
+    function goVarian(message, variantCount) {
+        // Umpan pemilik 7 Des: generate varian tidak boleh me-reload halaman penuh
+        // (di WooCommerce cuma bagian varian yang berubah). Tukar partial #variants-list,
+        // buka tab Varian, tampilkan pesan di kotak varian.
+        if (message) flash('success', message, 'var');
+        openTab('varian');
+
+        fetch(variantsTableUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
+            .then(function (html) {
+                refreshVariantsList(html);
+                if (variantCount !== undefined && variantsList) variantsList.setAttribute('data-variant-count', String(variantCount));
+            })
+            .catch(function () {
+                // Partial gagal dimuat: fallback perilaku lama (reload) biar data tetap tampil.
+                if (message) { try { sessionStorage.setItem('pf-gen-msg', message); } catch (e) {} }
+                window.location.reload();
+            });
     }
 
     // Jejak perubahan atribut: generate hanya boleh jalan untuk atribut yang sudah disimpan.
@@ -736,7 +749,7 @@
             btnGen.textContent = 'Membuat variasi…';
 
             runGenerate(generateUrl).then(function (data) {
-                goVarian(generateSummary(data));
+                goVarian(generateSummary(data), data.variant_count);
                 return data;
             }).catch(function (err) {
                 flash('error', err && err.list ? err.list : ['Gagal generate varian.'], 'var');
@@ -1010,15 +1023,6 @@
     document.querySelectorAll('[data-up]').forEach(initUploadBox);
 
     applyType();
-
-    // Pesan hasil generate dititipkan lewat sessionStorage karena halaman di-reload setelah generate.
-    try {
-        var genMsg = sessionStorage.getItem('pf-gen-msg');
-        if (genMsg) {
-            sessionStorage.removeItem('pf-gen-msg');
-            flash('success', genMsg, 'var');
-        }
-    } catch (e) {}
 
     try {
         // Pesan hasil simpan-atribut mode create (redirect ke edit#atribut tanpa flash "berhasil dibuat").
