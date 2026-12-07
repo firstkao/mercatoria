@@ -64,4 +64,8 @@
         @media (max-width: 1100px) { .hp-merch { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
         @media (max-width: 900px)  { .hp-games { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hp-merch { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hp-h2 { font-size: 36px; line-height: 44px; } }
         @media (max-width: 560px)  { .hp-games, .hp-merch { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hp-h2 { font-size: 28px; line-height: 36px; margin-top: 32px; } .hp-sub { font-size: 13px; } .hp-merch-h { font-size: 24px; margin-top: 40px; } }
+    /* Fokus keyboard: cincin ink untuk semua kontrol di home — dunia ac-/au-
+       sudah punya pola ini, home dulunya mengandalkan ring default browser. */
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
+    summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid #26222f; outline-offset: 2px; }
     </style>
