@@ -84,7 +84,7 @@
                                     Potong {{ format_rp($userVoucher->voucher->nominal ?? $userVoucher['nominal'] ?? 0) }}
                                     · min. belanja {{ format_rp($userVoucher->voucher->min_belanja ?? $userVoucher['min_belanja'] ?? 0) }}
                                     @if ($vExp)
-                                        · s/d {{ \Illuminate\Support\Carbon::parse($vExp)->format('d/m/Y') }}
+                                        · s/d {{ \Illuminate\Support\Carbon::parse($vExp)->translatedFormat('d M Y') }}
                                     @endif
                                 </p>
                             </div>

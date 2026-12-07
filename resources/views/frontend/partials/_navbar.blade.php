@@ -15,8 +15,9 @@
     // Status aktif ikon kanan: keranjang saat di halaman cart, akun saat di dashboard/profil.
     $cartActive = request()->routeIs('cart.*');
     $accountActive = request()->routeIs('dashboard') || request()->routeIs('profile.*');
-    // Halaman preorder builder (slug tunggal /preorder-baru).
+    // Halaman preorder builder (slug tunggal /preorder-baru) + halaman Sócio (PRD §52).
     $preorderActive = request()->path() === 'preorder-baru';
+    $resellerActive = request()->routeIs('reseller.show');
 @endphp
 {{-- Tombol auth: style lokal, tidak bergantung utility arbitrary-value yang belum ada di build CSS. --}}
 <style>
@@ -68,6 +69,9 @@
         </details>
 
         <a href="{{ url('preorder-baru') }}" class="text-[13px] font-medium {{ $preorderActive ? 'text-[#0C6FA6]' : 'text-[#26222f]' }} transition-colors hover:text-[#0C6FA6]">Pre-order Baru</a>
+
+        {{-- PRD §52 v4.20: halaman program Sócio (reseller) — program khusus seperti Pre-order Baru. --}}
+        <a href="{{ route('reseller.show') }}" title="Program reseller Mercatoria" class="text-[13px] font-medium {{ $resellerActive ? 'text-[#0C6FA6]' : 'text-[#26222f]' }} transition-colors hover:text-[#0C6FA6]">Sócio</a>
     </nav>
 
     <a href="{{ route('home') }}" class="flex items-center justify-center no-underline">
@@ -111,6 +115,7 @@
         <div class="absolute left-0 top-full z-20 mt-2 w-64 rounded-lg border border-rule bg-white py-2 shadow-sm">
             <a href="{{ route('home') }}" class="block px-4 py-2.5 text-[13px] font-medium {{ request()->routeIs('home') ? 'text-[#0C6FA6]' : 'text-[#26222f]' }}">Beranda</a>
             <a href="{{ url('preorder-baru') }}" class="block px-4 py-2.5 text-[13px] {{ $preorderActive ? 'text-[#0C6FA6]' : 'text-[#26222f]' }}">Pre-order Baru</a>
+            <a href="{{ route('reseller.show') }}" title="Program reseller Mercatoria" class="block px-4 py-2.5 text-[13px] {{ $resellerActive ? 'text-[#0C6FA6]' : 'text-[#26222f]' }}">Sócio</a>
 
             <details class="group mt-1 border-t border-rule pt-1">
                 <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-[13px] font-medium {{ $activeGameSlug ? 'text-[#0C6FA6]' : 'text-[#26222f]' }}">

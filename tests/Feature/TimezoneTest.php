@@ -17,22 +17,22 @@ test('timestamp order ditampilkan dalam wib', function () {
 
     // Batas waktu upload dirender saat status Menunggu Pembayaran
     $html = $this->actingAs($user)->get('/profile/orders/'.$order->no_order)->getContent();
-    expect($html)->toContain($order->fresh()->payment_deadline_at->format('d/m/Y H:i'));
+    expect($html)->toContain($order->fresh()->payment_deadline_at->translatedFormat('d M Y, H:i'));
 
-    // Waktu log status dirender di timeline (format konsisten d/m/Y H:i)
+    // Waktu log status dirender di timeline (format konsisten d M Y, H:i)
     app(OrderStatusService::class)->changeStatus($order, 'ditahan', 'user');
     $log = $order->statusLogs()->latest('id')->firstOrFail();
     $html = $this->actingAs($user)->get('/profile/orders/'.$order->no_order)->getContent();
 
-    expect($html)->toContain($log->created_at->format('d/m/Y H:i'));
+    expect($html)->toContain($log->created_at->translatedFormat('d M Y, H:i'));
 });
 
 test('invoice menampilkan tanggal dalam wib', function () {
     $user = User::factory()->create();
     [$user, $order] = placeTestOrder($user);
 
-    // Desain receipt baru: Tanggal Order "02 December 2026" (tanggal saja),
-    // sedangkan Tanggal Bayar memakai waktu verifikasi — tetap WIB eksplisit.
+    // Desain receipt baru: Tanggal Order "02 December 2026" (tanggal saja,
+    // dilokalkan Indonesia), Tanggal Bayar memakai waktu verifikasi — WIB eksplisit.
     $payment = \App\Models\Payment::factory()->create([
         'order_id' => $order->id,
         'status' => 'verified',
@@ -41,8 +41,8 @@ test('invoice menampilkan tanggal dalam wib', function () {
 
     $html = view('frontend.order.invoice', ['order' => $order->load('items.snapshot')])->render();
 
-    expect($html)->toContain($order->created_at->format('d F Y'))
-        ->and($html)->toContain($payment->verified_at->format('d M Y, H:i').' WIB');
+    expect($html)->toContain($order->created_at->translatedFormat('d F Y'))
+        ->and($html)->toContain($payment->verified_at->translatedFormat('d M Y, H:i').' WIB');
 });
 
 test('log status order memakai waktu wib', function () {

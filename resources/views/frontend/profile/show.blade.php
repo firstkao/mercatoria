@@ -16,7 +16,7 @@
                     @if ($tierBadge)
                         <x-user-badge :value="$tierBadge" type="tier" />
                     @endif
-                    <span>Terdaftar sejak {{ $user->created_at->format('d F Y') }}</span>
+                    <span>Terdaftar sejak {{ $user->created_at->translatedFormat('d F Y') }}</span>
                 </div>
             </div>
 

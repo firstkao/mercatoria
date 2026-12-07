@@ -22,15 +22,15 @@
         .cm-prose { margin-top: 24px; font-size: 16px; line-height: 28px; color: #555; }
         .cm-prose p { margin: 0 0 1em; }
         .cm-prose p:last-child { margin-bottom: 0; }
-        .cm-prose h2 { margin: 1.75em 0 0.6em; font-size: 20px; line-height: 28px; font-weight: 700; color: #000; }
-        .cm-prose h3 { margin: 1.4em 0 0.5em; font-size: 17px; line-height: 24px; font-weight: 700; color: #000; }
+        .cm-prose h2 { margin: 1.75em 0 0.6em; font-size: 20px; line-height: 28px; font-weight: 700; color: #26222f; }
+        .cm-prose h3 { margin: 1.4em 0 0.5em; font-size: 17px; line-height: 24px; font-weight: 700; color: #26222f; }
         .cm-prose ul, .cm-prose ol { margin: 0 0 1em; padding-left: 1.35em; }
         .cm-prose li { margin: 0.3em 0; }
         .cm-prose ul { list-style: disc; }
         .cm-prose ol { list-style: decimal; }
         .cm-prose a { color: #0C6FA6; }
         .cm-prose a:hover { text-decoration: underline; }
-        .cm-prose strong { color: #000; font-weight: 700; }
+        .cm-prose strong { color: #26222f; font-weight: 700; }
         /* Konten CMS rata tengah (logo & judul Tentang Kami) — class, bukan style
            inline, supaya lolos sanitasi clean_html (h3 cuma memperbolehkan class). */
         .cm-prose .cm-center { text-align: center; }
@@ -42,7 +42,7 @@
 
         .faq-item { margin: 0 0 10px; border: 1px solid #ddd; border-radius: 8px; background: #fff; }
         .faq-item:last-child { margin-bottom: 0; }
-        .faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; font-size: 15px; font-weight: 600; color: #000; cursor: pointer; }
+        .faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; font-size: 15px; font-weight: 600; color: #26222f; cursor: pointer; }
         .faq-item summary::-webkit-details-marker { display: none; }
         .faq-item summary::after { content: ''; flex: 0 0 auto; width: 8px; height: 8px; border-right: 2px solid #555; border-bottom: 2px solid #555; transform: rotate(45deg); transition: transform .2s ease; }
         .faq-item[open] summary::after { transform: rotate(-135deg); }

@@ -14,7 +14,7 @@
 
     $verifiedPayment = $order->payments()->where('status', 'verified')->orderByDesc('verified_at')->first();
     $paymentDate = $verifiedPayment?->verified_at
-        ? $verifiedPayment->verified_at->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB'
+        ? $verifiedPayment->verified_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i').' WIB'
         : null;
 
     $paidVerified = (float) $order->payments()->where('status', 'verified')->sum('amount');
@@ -125,7 +125,7 @@
                     <h1>Receipt</h1>
                     <div style="margin-top:12px; font-size:12px;">
                         <div><span class="muted">Invoice / Order</span> &nbsp;<span class="mono" style="font-weight:600;">#{{ $order->no_order }}</span></div>
-                        <div style="margin-top:6px;"><span class="muted">Tanggal Order</span> &nbsp;{{ $order->created_at->timezone('Asia/Jakarta')->format('d F Y') }}</div>
+                        <div style="margin-top:6px;"><span class="muted">Tanggal Order</span> &nbsp;{{ $order->created_at->timezone('Asia/Jakarta')->translatedFormat('d F Y') }}</div>
                         @if ($paymentDate)
                             <div style="margin-top:6px;"><span class="muted">Tanggal Bayar</span> &nbsp;{{ $paymentDate }}</div>
                         @endif

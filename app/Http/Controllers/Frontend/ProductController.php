@@ -169,7 +169,7 @@ class ProductController extends Controller
             'related' => $related,
             'shipping' => $this->shipping,
             // PRD §52 v4.20: Sócio aktif tidak ikut split box + label harga reseller.
-            'isResellerAktif' => App\Models\Customer::where('user_id', auth()->id())->where('reseller_status', 'aktif')->exists(),
+            'isResellerAktif' => \App\Models\Customer::where('user_id', auth()->id())->where('reseller_status', 'aktif')->exists(),
             // P1 #24: meta og/twitter + JSON-LD Product/Offers/BreadcrumbList.
             'seo' => $seo['seo'],
             'jsonLd' => $seo['jsonLd'],

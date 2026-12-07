@@ -1,6 +1,12 @@
 @extends('layouts.guest')
 
-@section('title', 'Daftar — MERCATORIA')
+@php
+    // PRD §52 v4.20: form yang sama dipakai ulang untuk pendaftaran Sócio
+    // (program reseller) — alur akun sama, niat + langkah setelah submit beda.
+    $socio = $socio ?? false;
+@endphp
+
+@section('title', ($socio ? 'Daftar Sócio Mercatoria' : 'Daftar').' — MERCATORIA')
 
 @section('width', 'w-full max-w-2xl')
 
@@ -9,7 +15,7 @@
 
     <div class="au">
         <div class="au-card">
-            <h1 class="au-title">Daftar Akun Baru</h1>
+            <h1 class="au-title">{{ $socio ? 'Daftar Program Sócio' : 'Daftar Akun Baru' }}</h1>
 
             @if (session('buyer_protection'))
                 <div class="au-note" style="flex-direction:column;gap:0">
@@ -28,6 +34,13 @@
                 </div>
             @endif
 
+            @if ($socio)
+                <div class="au-note">
+                    <x-icons.exclamation-triangle-fill class="au-ico" width="18" height="18" />
+                    <span>Setelah daftar, ajuanmu langsung masuk antrian ACC admin. Harga khusus Sócio baru aktif setelah di-ACC — kamu dikabari lewat notifikasi.</span>
+                </div>
+            @endif
+
             <div class="au-note">
                 <x-icons.exclamation-triangle-fill class="au-ico" width="18" height="18" />
                 <span>Akun baru hanya bisa membuka 10 detail produk dan terhapus otomatis 30 hari setelah mendaftar jika belum ada pembayaran.</span>
@@ -35,7 +48,7 @@
 
             <div class="au-hr"></div>
 
-            <form method="POST" action="{{ route('register.store') }}" class="au-form" data-validate>
+            <form method="POST" action="{{ $socio ? route('reseller.daftar.store') : route('register.store') }}" class="au-form" data-validate>
                 @csrf
 
                 {{-- Honeypot (PRD 8.2) --}}
@@ -248,14 +261,17 @@
                     </div>
                 </div>
 
-                <div>
-                    <label for="referral_code" class="au-label">Kode Undangan <small>(Opsional)</small></label>
-                    <input aria-describedby="referral_code-err" type="text" name="referral_code" id="referral_code"
-                           value="{{ old('referral_code', $referralCode) }}"
-                           @if (request()->filled('ref')) readonly @endif
-                           placeholder="MER-REF-8821" class="au-input">
-                    @error('referral_code')<p id="referral_code-err" class="au-err">{{ $message }}</p>@enderror
-                </div>
+                @unless ($socio)
+                    {{-- Program Sócio gak pakai atribusi referral (PRD §52: pendaftarannya jalur sendiri). --}}
+                    <div>
+                        <label for="referral_code" class="au-label">Kode Undangan <small>(Opsional)</small></label>
+                        <input aria-describedby="referral_code-err" type="text" name="referral_code" id="referral_code"
+                               value="{{ old('referral_code', $referralCode ?? null) }}"
+                               @if (request()->filled('ref')) readonly @endif
+                               placeholder="MER-REF-8821" class="au-input">
+                        @error('referral_code')<p id="referral_code-err" class="au-err">{{ $message }}</p>@enderror
+                    </div>
+                @endunless
 
                 <div class="au-terms">
                     <label class="au-check">
@@ -273,12 +289,19 @@
 
                 <x-turnstile />
 
-                <button type="submit" class="au-btn">Daftar Sekarang</button>
+                <button type="submit" class="au-btn">{{ $socio ? 'Daftar & Ajukan Jadi Sócio' : 'Daftar Sekarang' }}</button>
 
-                <p class="au-center">
-                    Sudah punya akun?
-                    <a href="{{ route('login') }}" class="au-link">Masuk</a>
-                </p>
+                @if ($socio)
+                    <p class="au-center">
+                        Sudah punya akun?
+                        <a href="{{ route('reseller.show') }}" class="au-link">Ajukan dari halaman Sócio</a>
+                    </p>
+                @else
+                    <p class="au-center">
+                        Sudah punya akun?
+                        <a href="{{ route('login') }}" class="au-link">Masuk</a>
+                    </p>
+                @endif
             </form>
         </div>
     </div>

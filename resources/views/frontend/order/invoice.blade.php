@@ -24,7 +24,7 @@
     // ── Data pembayaran: tanggal bayar = verifikasi pembayaran terakhir ──
     $verifiedPayment = $order->payments()->where('status', 'verified')->orderByDesc('verified_at')->first();
     $paymentDate = $verifiedPayment?->verified_at
-        ? $verifiedPayment->verified_at->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB'
+        ? $verifiedPayment->verified_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i').' WIB'
         : null;
 
     // ── Refund/pengiriman/status per item: disuplai controller via
@@ -32,7 +32,7 @@
     $refunds = $order->refunds()->where('status', 'completed')->with('items')->get();
     $refundTotal = (float) $refunds->sum('amount');
     $refundRef = $refunds->first()?->id;
-    $refundDate = $refunds->first()?->completed_at?->timezone('Asia/Jakarta')?->format('d M Y');
+    $refundDate = $refunds->first()?->completed_at?->timezone('Asia/Jakarta')?->translatedFormat('d M Y');
 
     // ── Koin per order (transaksi) + kupon ──
     $coinTx = $order->coinTransactions;
@@ -180,7 +180,7 @@
                     <h1 class="display">Invoice / Receipt</h1>
                     <div style="margin-top:8px; font-size:12px;">
                         <div><span style="color:#94A3B8;">Invoice / Order</span> &nbsp;<span class="mono" style="font-weight:600; color:#0F172A;">#{{ $order->no_order }}</span></div>
-                        <div style="margin-top:6px;"><span style="color:#94A3B8;">Tanggal Order</span> &nbsp;<span style="font-weight:500; color:#334155;">{{ $order->created_at->timezone('Asia/Jakarta')->format('d F Y') }}</span></div>
+                        <div style="margin-top:6px;"><span style="color:#94A3B8;">Tanggal Order</span> &nbsp;<span style="font-weight:500; color:#334155;">{{ $order->created_at->timezone('Asia/Jakarta')->translatedFormat('d F Y') }}</span></div>
                         @if ($paymentDate)
                             <div style="margin-top:6px;"><span style="color:#94A3B8;">Tanggal Bayar</span> &nbsp;<span style="font-weight:600; color:#059669;">{{ $paymentDate }}</span></div>
                         @endif

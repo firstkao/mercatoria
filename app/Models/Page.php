@@ -19,7 +19,8 @@ class Page extends Model
         'tnc',
         'kebijakan-privasi',
         'blacklist',
-        'reseller',
+        // 'reseller' TIDAK lagi CMS statis — dipakai halaman program Sócio
+        // (PRD §52 v4.20, ResellerController) yang mendaftar rute /reseller.
     ];
 
     protected $fillable = [

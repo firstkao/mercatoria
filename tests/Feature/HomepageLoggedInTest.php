@@ -32,6 +32,7 @@ test('homepage logged-in tampil sesuai desain', function () {
         ->assertSee('PRESALE')
         ->assertSee('Rp 510.000')
         ->assertSee('Blacklist')
-        ->assertSee('Reseller')
+        ->assertSee('Sócio Mercatoria') // PRD §52 v4.20: label footer program Sócio
+        ->assertSee('Pre-order Baru')
         ->assertSee('2022 MERCATORIA');
 });

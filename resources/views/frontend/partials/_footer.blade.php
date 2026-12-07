@@ -66,12 +66,12 @@
                         @php
                             // Footer “Jelajahi” membaca daftar halaman dari CMS (Page::STATIC_SLUGS)
                             // biar otomatis ikut saat halaman ditambah/dinonaktifkan. Label pakai
-                            // judul halaman (override khusus faq), halaman tanpa row CMS (blacklist,
-                            // reseller — masih “Menyusul”) tetap tampil dengan label tetap.
+                            // judul halaman (override khusus faq), halaman tanpa row CMS
+                            // (blacklist — masih “Menyusul”) tetap tampil dengan label tetap.
                             $footerPageTitles = \App\Models\Page::whereIn('slug', \App\Models\Page::STATIC_SLUGS)
                                 ->where('status', 'publish')
                                 ->pluck('title', 'slug');
-                            $footerLabelFallback = ['blacklist' => 'Blacklist', 'reseller' => 'Reseller'];
+                            $footerLabelFallback = ['blacklist' => 'Blacklist'];
                             $footerLinks = collect(\App\Models\Page::STATIC_SLUGS)
                                 ->map(function (string $slug) use ($footerPageTitles, $footerLabelFallback) {
                                     $label = $footerPageTitles[$slug] ?? $footerLabelFallback[$slug] ?? null;
@@ -79,12 +79,13 @@
                                         return null; // draft/non-publish: sembunyikan dari footer
                                     }
 
-                                    // /reseller punya route fitur sendiri (reseller.show) yang
-                                    // menimpa page.reseller hasil loop STATIC_SLUGS — link ke sana.
-                                    $href = $slug === 'reseller' ? route('reseller.show') : route('page.'.$slug);
-                                    return ['label' => $slug === 'faq' ? 'Tanya Jawab Umum' : $label, 'href' => $href];
+                                    return ['label' => $slug === 'faq' ? 'Tanya Jawab Umum' : $label, 'href' => route('page.'.$slug)];
                                 })
                                 ->filter()
+                                // PRD §52 v4.20: halaman Sócio (program reseller) punya rute sendiri,
+                                // bukan bagian loop CMS — ditambah manual di sini. Label pakai nama
+                                // program supaya gak nyampur dengan halaman CMS biasa.
+                                ->push(['label' => 'Sócio Mercatoria', 'href' => route('reseller.show')])
                                 ->sortBy('label', SORT_NATURAL | SORT_FLAG_CASE)
                                 ->values();
                         @endphp

@@ -17,7 +17,7 @@
         @endif
     </p>
     <p class="od-tl-meta">
-        {{ $log->created_at->format('d/m/Y H:i') }} · oleh {{ $actorLabel }}
+        {{ $log->created_at->translatedFormat('d M Y, H:i') }} · oleh {{ $actorLabel }}
     </p>
     @if ($isItemMovement)
         {{-- Cabang item: badge status baru + nama produknya (bukan kalimat datar).

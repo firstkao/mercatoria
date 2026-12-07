@@ -52,13 +52,13 @@
                                 $statusClass = $isExpired ? 'expired' : ($isExpiring ? 'expiring' : 'aktif');
                             @endphp
                             <tr data-coin-row="{{ $statusClass }}">
-                                <td>{{ $tx->created_at->format('d/m/Y H:i') }}</td>
+                                <td>{{ $tx->created_at->translatedFormat('d M Y, H:i') }}</td>
                                 <td>{{ $tx->typeLabel() }}</td>
                                 <td class="{{ $tx->amount >= 0 ? 'ac-pos' : 'ac-neg' }}">
                                     {{ $tx->amount >= 0 ? '+' : '' }}{{ number_format($tx->amount, 0, ',', '.') }}
                                 </td>
                                 <td>{{ number_format($tx->balance_after, 0, ',', '.') }}</td>
-                                <td>{{ $tx->expired_at?->format('d/m/Y') ?? '-' }}</td>
+                                <td>{{ $tx->expired_at?->translatedFormat('d M Y') ?? '-' }}</td>
                                 <td>
                                     @if ($isExpired)
                                         <span class="ac-badge is-bad">Habis</span>

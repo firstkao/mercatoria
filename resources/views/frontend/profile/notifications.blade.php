@@ -54,7 +54,7 @@
                             <input type="checkbox" aria-label="Pilih notifikasi">
                             <div>
                                 <p class="ac-row-t {{ $notification->is_read ? '' : 'is-unread' }}">{{ $notification->title }}</p>
-                                <p class="ac-row-s">{{ $notification->created_at->format('d/m/Y H:i') }}</p>
+                                <p class="ac-row-s">{{ $notification->created_at->translatedFormat('d M Y, H:i') }}</p>
                             </div>
                         </div>
                     </div>

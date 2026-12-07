@@ -174,7 +174,7 @@
                 <div class="ac-body">
                     <p style="margin:0 0 8px;font-size:14px;color:#555">
                         Barang sudah sampai di gudang Indonesia. Selesaikan pelunasan lewat marketplace dan ambil
-                        barang sebelum <strong>{{ $order->pickup_deadline_at->format('d/m/Y H:i') }}</strong>.
+                        barang sebelum <strong>{{ $order->pickup_deadline_at->translatedFormat('d M Y, H:i') }}</strong> WIB.
                         @if ($sisaJam > 0)
                             · Sisa <strong>{{ max(1, (int) ceil($sisaJam / 24)) }} hari</strong>
                         @else
@@ -199,9 +199,9 @@
                     <p style="margin:0 0 14px;font-size:14px;color:#555">
                         {{ $isDenda ? 'Denda' : 'Tagihan' }}: <strong style="color:#26222f">{{ format_rp($isDenda ? $order->penalty_amount : $order->tagihan_web) }}</strong>
                         @if ($isDenda && $order->penalty_deadline_at)
-                            · Batas waktu: {{ $order->penalty_deadline_at->format('d/m/Y H:i') }}
+                            · Batas waktu: {{ $order->penalty_deadline_at->translatedFormat('d M Y, H:i') }} WIB
                         @elseif ($order->payment_deadline_at)
-                            · Batas waktu: {{ $order->payment_deadline_at->format('d/m/Y H:i') }}
+                            · Batas waktu: {{ $order->payment_deadline_at->translatedFormat('d M Y, H:i') }} WIB
                         @endif
                     </p>
                     <p style="margin:0 0 18px;font-size:13px;line-height:20px;color:#555">

@@ -34,7 +34,7 @@
 
                 <div class="ac-note ac-cart-coin">
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#26222f" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11"/><path d="M1.5 5.5h13" stroke-width="3"/></svg>
-                    <span>Selesaikan pesanan ini dan kumpulkan <b id="cart-coin-n">{{ number_format($coinEarn, 0, ',', '.') }}</b> Koin untuk potongan diskon di orderan berikutnya!</span>
+                    <span>Selesaikan pesanan ini dan kumpulkan <b id="cart-coin-n">{{ number_format($coinEarn, 0, ',', '.') }}</b> koin untuk potongan diskon di orderan berikutnya!</span>
                 </div>
 
                 <div class="ac-bulk ac-cart-bulk">

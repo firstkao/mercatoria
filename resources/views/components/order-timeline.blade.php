@@ -9,7 +9,7 @@
             <li>
                 <span class="od-dot"></span>
                 <p class="od-tl-status">Order dibuat</p>
-                <p class="od-tl-meta">{{ $order->created_at->format('d/m/Y H:i') }} · oleh sistem</p>
+                <p class="od-tl-meta">{{ $order->created_at->translatedFormat('d M Y, H:i') }} · oleh sistem</p>
             </li>
             <li>
                 <span class="od-dot is-on"></span>

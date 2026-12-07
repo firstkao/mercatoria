@@ -108,7 +108,7 @@
                                 @endphp
                                 <tr>
                                     <td>{{ $referral->name }}</td>
-                                    <td>{{ $referral->created_at->format('d/m/Y') }}</td>
+                                    <td>{{ $referral->created_at->translatedFormat('d M Y') }}</td>
                                     <td>
                                         @if ($hasOrder)
                                             <span class="ac-badge is-ok">Order Pertama Lunas</span>

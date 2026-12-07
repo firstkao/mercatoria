@@ -79,16 +79,17 @@ test('halaman cms aktif tampil di halaman publik', function () {
 });
 
 test('halaman cms custom dirender sebagai rich text pada slug yang dipublikasikan', function () {
+    // Slug 'reseller' kini rute fitur reseller.show (PRD §52 v4.20) — bukan CMS.
     Page::factory()->create([
-        'slug' => 'reseller',
-        'title' => 'Informasi Reseller',
-        'content' => '<p>Hubungi <strong>tim reseller</strong>.</p>',
+        'slug' => 'informasi-karir',
+        'title' => 'Informasi Karir',
+        'content' => '<p>Hubungi <strong>tim karir</strong>.</p>',
         'status' => 'publish',
     ]);
 
-    $this->get('/reseller')
+    $this->get('/informasi-karir')
         ->assertOk()
-        ->assertSee('<strong>tim reseller</strong>', false);
+        ->assertSee('<strong>tim karir</strong>', false);
 });
 
 test('halaman cms nonaktif tidak tampil', function () {

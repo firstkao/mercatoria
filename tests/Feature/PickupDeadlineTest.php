@@ -32,7 +32,7 @@ test('order Menunggu Pelunasan menampilkan tenggat pengambilan 7 hari', function
         ->get(route('orders.show', $order->no_order))
         ->assertOk()
         ->assertSee('Batas Waktu Pelunasan')
-        ->assertSee($order->pickup_deadline_at->format('d/m/Y H:i'))
+        ->assertSee($order->pickup_deadline_at->translatedFormat('d M Y, H:i'))
         ->assertSee('tidak dikembalikan');
 });
 

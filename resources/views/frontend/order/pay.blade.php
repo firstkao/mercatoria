@@ -15,9 +15,9 @@
                 <p class="ac-lead">Nomor Pesanan <b style="color:#26222f">{{ $order->no_order }}</b></p>
                 <p class="ac-total">Total Bayar: {{ format_rp($order->penalty_amount > 0 && $order->status === 'menunggu_denda' ? $order->penalty_amount : $order->tagihan_web) }}</p>
                 @if ($order->status === 'menunggu_denda' && $order->penalty_deadline_at)
-                    <p class="ac-lead">Batas waktu: {{ $order->penalty_deadline_at->format('d/m/Y H:i') }}</p>
+                    <p class="ac-lead">Batas waktu: {{ $order->penalty_deadline_at->translatedFormat('d M Y, H:i') }} WIB</p>
                 @elseif ($order->payment_deadline_at)
-                    <p class="ac-lead">Batas waktu: {{ $order->payment_deadline_at->format('d/m/Y H:i') }}</p>
+                    <p class="ac-lead">Batas waktu: {{ $order->payment_deadline_at->translatedFormat('d M Y, H:i') }} WIB</p>
                 @endif
             </div>
         </div>

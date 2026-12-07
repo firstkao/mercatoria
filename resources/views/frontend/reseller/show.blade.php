@@ -71,8 +71,9 @@
 
         <div class="rs-cta">
             @if ($resellerStatus === null)
-                <a href="{{ route('login') }}" class="btn-login w-full" style="display:inline-flex; align-items:center; justify-content:center; gap:8px; background:#26222F; color:#fff; border:0; border-radius:var(--radius,10px); padding:14px 34px; font-weight:700; font-size:14px; text-decoration:none;">Masuk untuk daftar</a>
-                <p style="margin:10px 0 0; font-size:13px; color:#757575;">Belum punya akun? <a href="{{ route('register') }}" style="color:#3D2E6B; font-weight:600;">Daftar dulu di sini</a>.</p>
+                {{-- Tamu: form daftar Sócio sendiri (PRD §52.1) — bukan register buyer. --}}
+                <a href="{{ route('reseller.daftar') }}" class="btn-login w-full" style="display:inline-flex; align-items:center; justify-content:center; gap:8px; background:#26222F; color:#fff; border:0; border-radius:var(--radius,10px); padding:14px 34px; font-weight:700; font-size:14px; text-decoration:none;">Isi Form Pendaftaran Sócio</a>
+                <p style="margin:10px 0 0; font-size:13px; color:#757575;">Sudah punya akun? <a href="{{ route('login') }}" style="color:#3D2E6B; font-weight:600;">Masuk & ajukan satu klik</a>.</p>
             @elseif ($resellerStatus === 'aktif')
                 <div class="rs-note" style="background:#EAF6EE; color:#167A3D;">Kamu Sócio aktif — harga khusus sudah tampil di semua produk saat kamu login. Tier kamu sekarang: <strong>{{ ['r1' => 'Sócio I', 'r2' => 'Sócio II', 'r3' => 'Sócio III'][$resellerTier ?? ''] ?? 'belum ada (min. belanja Rp 3.000.000)' }}</strong>.</div>
             @elseif ($resellerStatus === 'pending')

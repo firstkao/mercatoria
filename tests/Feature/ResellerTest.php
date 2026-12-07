@@ -35,6 +35,36 @@ test('ajukan reseller: user login cukup satu klik menjadi pending + bell admin',
     expect($customer)->not->toBeNull()->and($customer->reseller_status)->toBe('pending');
 });
 
+test('daftar Sócio punya form sendiri, bukan register buyer', function () {
+    $html = $this->get(route('reseller.daftar'))->assertOk()->getContent();
+    expect($html)->toContain('Daftar Program Sócio')
+        ->toContain('Ajukan Jadi Sócio')
+        // jalur Sócio tanpa atribusi referral
+        ->not->toContain('Kode Undangan');
+
+    // user yang sudah login diarahkan ke halaman status, bukan form.
+    [$user] = tierUser();
+    $this->actingAs($user)->get(route('reseller.daftar'))->assertRedirect(route('reseller.show'));
+});
+
+use App\Models\ActivityLog;
+
+test('POST daftar Sócio: akun dibuat, row Customer langsung pending, bell admin', function () {
+    $this->post(route('reseller.daftar.store'), registerPayload([
+        'email' => 'socio-daftar@example.com',
+        'no_hp' => '081234567001',
+    ]))->assertRedirect(route('reseller.show'))->assertSessionHas('status');
+
+    $user = User::where('email', 'socio-daftar@example.com')->first();
+    $customer = Customer::where('user_id', $user->id)->first();
+    expect($user->role)->toBe(User::ROLE_CRUSH)
+        ->and($customer)->not->toBeNull()
+        ->and($customer->reseller_status)->toBe('pending')
+        ->and($customer->reseller_acc_at)->toBeNull()
+        ->and(Auth::id())->toBe($user->id)
+        ->and(ActivityLog::where('user_id', $user->id)->where('action', 'register')->exists())->toBeTrue();
+});
+
 test('ajukan dobel ditolak aman (tetap pending, tidak overwrite)', function () {
     [$user, $customer] = tierUser();
     $customer->update(['reseller_status' => 'pending']);

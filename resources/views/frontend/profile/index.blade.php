@@ -43,7 +43,7 @@
                             @foreach ($orders as $order)
                                 <tr>
                                     <td style="font-weight:600;color:#26222f">{{ $order->no_order }}</td>
-                                    <td>{{ $order->created_at->format('d/m/Y H:i') }}</td>
+                                    <td>{{ $order->created_at->translatedFormat('d M Y, H:i') }}</td>
                                     <td style="font-weight:600;color:#26222f">{{ format_rp($order->total) }}</td>
                                     <td><x-order-status-badge :status="$order->status" /></td>
                                     <td style="text-align:right;white-space:nowrap">

@@ -7,7 +7,7 @@
             transform: translateX(-50%);
             width: min(1300px, calc(100vw - 48px));
             margin: 32px 0 28px;
-            color: #000;
+            color: #26222f;
             font-family: 'Roboto', system-ui, sans-serif;
         }
         .hp a { color: inherit; text-decoration: none; }
@@ -27,7 +27,7 @@
         .hp-dots button { position: relative; width: 24px; height: 24px; margin: 0 -6px; padding: 0; border: 0; cursor: pointer; background: none; border-radius: 50%; }
         .hp-dots button::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(255,255,255,.45); }
         .hp-dots button.is-on::after { background: #fff; }
-        .hp-line { height: 1px; margin-top: 35px; background: #000; }
+        .hp-line { height: 1px; margin-top: 35px; background: #26222f; }
 
         /* Judul */
         .hp-h2 { margin: 52px 0 0; text-align: center; font-size: 50px; line-height: 60px; font-weight: 700; color: #26222f; }
@@ -48,7 +48,7 @@
         .hp-card { display: block; }
         .hp-card-img { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: #fff; }
         .hp-card-img > img { width: 100%; height: 100%; object-fit: cover; }
-        .hp-name { margin: 10px 0 0; font-size: 14px; line-height: 21px; font-weight: 500; color: #000; }
+        .hp-name { margin: 10px 0 0; font-size: 14px; line-height: 21px; font-weight: 500; color: #26222f; }
         .hp-price { margin: 8px 0 0; font-size: 14px; line-height: 21px; font-weight: 500; color: #0C6FA6; }
         .hp-price s { color: rgba(0,0,0,.4); }
         .hp-price i { font-style: normal; color: rgba(0,0,0,.4); }
