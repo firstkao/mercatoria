@@ -34,6 +34,9 @@
         /* Konten CMS rata tengah (logo & judul Tentang Kami) — class, bukan style
            inline, supaya lolos sanitasi clean_html (h3 cuma memperbolehkan class). */
         .cm-prose .cm-center { text-align: center; }
+        /* Preflight Tailwind menjadikan img display:block — text-align center tak
+           memengaruhinya. Kembalikan inline-block di dalam blok cm-center. */
+        .cm-prose .cm-center img { display: inline-block; }
 
         .cm-prose blockquote { margin: 0 0 1em; padding: 10px 16px; border-left: 3px solid #ddd; color: #555; }
 

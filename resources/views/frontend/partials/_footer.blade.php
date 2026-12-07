@@ -63,12 +63,31 @@
                         <span class="f-chev text-[#B0B3C5] lg:hidden"><x-icons.chevron-up width="14" height="14" /></span>
                     </summary>
                     <ul class="mt-3.5 text-[12px] leading-[1.8]">
-                        <li><a href="{{ route('page.blacklist') }}" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]">Blacklist</a></li>
-                        <li><a href="{{ route('page.cara-belanja') }}" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]">Cara Belanja</a></li>
-                        <li><a href="{{ route('page.kebijakan-privasi') }}" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]">Kebijakan Privasi</a></li>
-                        <li><a href="{{ route('page.reseller') }}" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]">Reseller</a></li>
-                        <li><a href="{{ route('page.faq') }}" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]">Tanya Jawab Umum</a></li>
-                        <li><a href="{{ route('page.tentang-kami') }}" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]">Tentang Kami</a></li>
+                        @php
+                            // Footer “Jelajahi” membaca daftar halaman dari CMS (Page::STATIC_SLUGS)
+                            // biar otomatis ikut saat halaman ditambah/dinonaktifkan. Label pakai
+                            // judul halaman (override khusus faq), halaman tanpa row CMS (blacklist,
+                            // reseller — masih “Menyusul”) tetap tampil dengan label tetap.
+                            $footerPageTitles = \App\Models\Page::whereIn('slug', \App\Models\Page::STATIC_SLUGS)
+                                ->where('status', 'publish')
+                                ->pluck('title', 'slug');
+                            $footerLabelFallback = ['blacklist' => 'Blacklist', 'reseller' => 'Reseller'];
+                            $footerLinks = collect(\App\Models\Page::STATIC_SLUGS)
+                                ->map(function (string $slug) use ($footerPageTitles, $footerLabelFallback) {
+                                    $label = $footerPageTitles[$slug] ?? $footerLabelFallback[$slug] ?? null;
+                                    if (! $label) {
+                                        return null; // draft/non-publish: sembunyikan dari footer
+                                    }
+
+                                    return ['label' => $slug === 'faq' ? 'Tanya Jawab Umum' : $label, 'href' => route('page.'.$slug)];
+                                })
+                                ->filter()
+                                ->sortBy('label', SORT_NATURAL | SORT_FLAG_CASE)
+                                ->values();
+                        @endphp
+                        @foreach ($footerLinks as $link)
+                            <li><a href="{{ $link['href'] }}" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]">{{ $link['label'] }}</a></li>
+                        @endforeach
                     </ul>
                 </details>
             </div>

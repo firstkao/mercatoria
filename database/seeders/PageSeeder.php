@@ -22,8 +22,11 @@ class PageSeeder extends Seeder
         $content = [
             // Umpan pemilik 6 Des: konten Tentang Kami mengikuti halaman lama (WordPress) —
             // logo di public/logo.png, judul, lalu 3 paragraf perkenalan.
+            // Umpan pemilik 7 Des: logo rata tengah — pakai class cm-center (bukan style
+            // inline, biar lolos sanitasi), img dikembalikan inline-block karena preflight
+            // Tailwind bikin img block sehingga text-align tak memengaruhinya.
             'tentang-kami' => <<<'HTML'
-<p style="text-align:center;"><img src="/logo.png" alt="Mercatoria" width="280" /></p>
+<p class="cm-center"><img src="/logo.png" alt="Mercatoria" width="280" /></p>
 <h3 class="cm-center">MERCATORIA</h3>
 <p>Sejak tahun 2022, kami telah menjadi jembatan terpercaya yang menghubungkan konsumen Indonesia dengan dunia merchandise game yang luas dan beragam di Taobao Mall. Sebagai Group Order Manager (GOM) yang berpengalaman, kami menangani kompleksitas pengadaan internasional, memastikan pengalaman pembelian yang lancar dan dapat diandalkan.</p>
 <p>Kami menawarkan berbagai macam produk yang dipilih dengan cermat dan bersumber langsung dari Taobao Mall, dengan pengiriman aman ke Indonesia. Komitmen kami adalah menyediakan akses ke barang-barang unik, dipadukan dengan komunikasi yang transparan dan dukungan pelanggan yang berdedikasi. Karena proses pengiriman internasional dan bea cukai, produk kami ditawarkan sebagai pre-order, yang membutuhkan waktu pengiriman 100-250 hari.</p>
@@ -61,31 +64,17 @@ HTML,
 <p>Nilai Down Payment (DP) sebesar 50% dari total transaksi. Sisa pelunasan dapat diselesaikan nanti saat barang tiba melalui checkout di Toco atau Shopee.</p>
 <h4 class="faq-q">Bagaimana cara melakukan pembayaran Down Payment (DP)?</h4>
 <p>Pembayaran DP dapat dilakukan dengan mudah saat melakukan proses <em>checkout</em> di website. Panduan langkah demi langkah mengenai metode pembayaran dan pengisian data bisa dibaca selengkapnya di halaman <a href="/cara-belanja"><strong>Cara Belanja</strong></a>.</p>
-<h4 class="faq-q">Apakah pesanan bisa dibatalkan?</h4>
-<p>Pesanan yang sudah diproses TIDAK DAPAT dibatalkan atau di-refund dengan alasan pribadi apa pun. Namun, pesanan akan dibatalkan otomatis oleh sistem dengan <strong>PENGEMBALIAN DANA PENUH (100% Full Refund)</strong> jika terjadi kondisi berikut:</p>
-<ol>
-<li>Kuota minimum pembelian batch tersebut tidak terpenuhi.</li>
-<li>Stok barang sudah habis/kosong.</li>
-</ol>
 <h4 class="faq-q">Apakah bisa mengajukan permintaan untuk mencarikan barang tertentu?</h4>
 <p>Ya, <strong>Mercatoria</strong> melayani pencarian barang tertentu <em>(personal order)</em>. Namun perlu dicatat, jika barang tersebut bersifat terbatas <em>(limited)</em>, langka atau eksklusif, peluang mendapatkannya akan lebih kecil dan harganya cenderung lebih tinggi dari harga standar pasar.</p>
 <h4 class="faq-q">Apakah bisa mengajukan request order produk dari Tmall yang tidak ada di katalog website?</h4>
 <p>Tentu saja bisa. <strong>Mercatoria</strong> menerima <em>personal order</em> untuk seluruh produk yang tersedia di platform Tmall resmi.</p>
 <h4 class="faq-q">Apakah bisa melakukan request pembelian dari penjual di Taobao?</h4>
 <p>Ya, <strong>Mercatoria</strong> dapat membantu memproses pembelian custom request dari Taobao. Kami akan membantu menghubungi penjual terlebih dahulu untuk memastikan ketersediaan barang. Namun perlu dicatat, keaslian produk, kondisi fisik barang, serta segala risiko transaksi dari pihak ketiga sepenuhnya berada di luar tanggung jawab <strong>Mercatoria</strong>.</p>
-<h4 class="faq-q">Apakah ada garansi untuk produk yang dibeli?</h4>
-<p>Semua produk yang dijual oleh <strong>Mercatoria</strong> bersumber dari toko resmi (<em>official store</em>) di <em>Tmall</em>. Namun, sebagian besar produk tidak dilengkapi garansi karena kebijakan toko resmi yang tidak menyediakan pengembalian untuk cacat pabrik. Selain itu, kerusakan atau kehilangan akibat kelalaian kurir berada di luar tanggung jawab <strong>Mercatoria</strong>, sehingga tidak ada garansi atau pengembalian untuk kasus tersebut.</p>
 <h4 class="faq-q">Apakah ada diskon untuk pembelian dalam jumlah besar?</h4>
 <p>Kami menyediakan diskon khusus pembelian dalam jumlah besar. Untuk informasi lebih lanjut mengenai syarat dan penawaran diskon, silakan hubungi kami melalui WhatsApp untuk diskusi lebih lanjut.</p>
-<h4 class="faq-q">Apa saja syarat untuk pengembalian barang?</h4>
-<p>Pengembalian barang hanya dapat dilakukan jika terjadi kesalahan pengiriman oleh <strong>Mercatoria</strong>. Barang harus dalam kondisi segel, belum dibuka, dan pengembalian hanya diproses melalui <em>marketplace</em>. Jika memenuhi syarat, pelanggan akan menerima refund sesuai kebijakan. Pengembalian dengan alasan cacat pabrik tidak diterima dan akan ditolak. Pelanggan yang memaksakan pengembalian dengan alasan tersebut dapat dimasukkan ke dalam daftar hitam (<em>blacklist</em>) <strong>Mercatoria</strong>.</p>
-<h4 class="faq-q">Bisakah menginapkan barang dan melakukan checkout di waktu tertentu?</h4>
-<p>Ya, <strong>Mercatoria</strong> mengizinkan penyimpanan barang hanya dalam dua kasus:</p>
-<p><strong>A.</strong> Pelanggan sedang bepergian ke luar kota/negeri, dengan syarat menghubungi <strong>Mercatoria</strong> terlebih dahulu untuk memberitahu perkiraan waktu kembali.</p>
-<p><strong>B.</strong> Pelanggan ingin <em>checkout</em> pada tanggal kembar (contoh: 11.11) atau hari gajian (<em>payday sale</em>) dengan menginformasikan tanggal <em>checkout</em> yang diinginkan.</p>
-<p>Menginapkan barang untuk menunggu pesanan lain yang sedang dalam perjalanan ke Indonesia tidak diperbolehkan. Barang harus diambil dalam waktu 7 hari setelah pemberitahuan untuk checkout barang. Jika tidak, barang beserta pembayaran (DP atau penuh) akan berstatus Hangus dan tidak dapat diklaim kembali.</p>
 <h4 class="faq-q">Apakah dapat mendaftar sebagai reseller?</h4>
 <p>Ya, <strong>Mercatoria</strong> membuka kesempatan untuk mendaftar sebagai <em>reseller</em>. Pendaftaran dapat dilakukan melalui halaman <a href="/reseller"><strong>Reseller</strong></a>.</p>
+<p>Aturan lengkap soal pembatalan pesanan, pengembalian dana/barang, garansi, dan penitipan barang dikumpulkan di halaman <a href="/tnc"><strong>Syarat &amp; Ketentuan</strong></a>.</p>
 HTML,
             'cara-belanja' => <<<'HTML'
 <p>Panduan lengkap alur belanja <strong>Mercatoria</strong>, dari memilih produk sampai barang tiba di tanganmu.</p>
@@ -126,6 +115,44 @@ HTML,
 </ul>
 <h3>9. Cari Barang Ready? Cek Shopee &amp; Toco!</h3>
 <p>Jika kamu mencari barang Ready Stock dan siap kirim, jangan ragu mengunjungi Shopee &amp; Toco <strong>Mercatoria</strong>.</p>
+HTML,
+            'tnc' => <<<'HTML'
+<p>Dengan menggunakan situs dan layanan <strong>MERCATORIA</strong>, kamu dianggap telah membaca dan menyetujui ketentuan berikut. Detail lengkap tiap aturan tersedia di halaman <a href="/faq"><strong>FAQ</strong></a>.</p>
+<h3>1. Status Layanan</h3>
+<p><strong>MERCATORIA</strong> adalah Group Order Manager (GOM) yang mengadaikan merchandise game dari Taobao/Tmall ke Indonesia. Karena proses pengiriman internasional dan bea cukai, seluruh produk ditawarkan dengan skema <strong>pre-order</strong> dengan estimasi pengiriman yang dijelaskan pada tiap produk dan di FAQ.</p>
+<h3>2. Pesanan & Pembayaran</h3>
+<ul>
+<li>Pesanan terbentuk setelah checkout di situs, berstatus <strong>Menunggu Pembayaran</strong>.</li>
+<li>Bukti transfer wajib diunggah maksimal <strong>1×24 jam</strong> sejak pesanan dibuat; melewati batas, pesanan otomatis batal berstatus Pembayaran Gagal dan koin/voucher yang dipakai hangus.</li>
+<li>Bukti hanya bisa diunggah satu kali; jika ditolak admin, tersedia <strong>1×24 jam</strong> untuk unggah ulang.</li>
+<li>Skema pembayaran: <strong>Bayar Penuh</strong> atau <strong>DP 50%</strong>; pelunasan DP dilakukan lewat checkout di Toco/Shopee saat barang tiba di gudang Indonesia.</li>
+</ul>
+<h3>3. Jadwal Proses & Estimasi</h3>
+<ul>
+<li>Barang ready stock diproses serentak tanggal <strong>26</strong> setiap bulan; pre-order mengikuti <em>cut-off</em> masing-masing PO (paling lambat pukul <strong>15.00 WIB</strong> di hari terakhir).</li>
+<li>Estimasi presale 120–200 hari kerja + ±45 hari perjalanan ke Indonesia; seluruh estimasi <strong>belum termasuk</strong> keterlambatan kepabeanan/kekuatan di luar kendali (Jalur Merah, cuaca, libur nasional, dsb.).</li>
+</ul>
+<h3>4. Pembatalan & Pengembalian Dana</h3>
+<p>Pesanan yang sudah diproses <strong>TIDAK DAPAT dibatalkan</strong> atau di-refund dengan alasan pribadi apa pun. Namun, pesanan dibatalkan otomatis oleh sistem dengan <strong>PENGEMBALIAN DANA PENUH (100% Full Refund)</strong> jika terjadi kondisi berikut:</p>
+<ol>
+<li>Kuota minimum pembelian batch tidak terpenuhi.</li>
+<li>Stok barang sudah habis/kosong.</li>
+</ol>
+<h3>5. Pengembalian Barang</h3>
+<p>Pengembalian barang hanya dapat dilakukan jika terjadi kesalahan pengiriman oleh <strong>Mercatoria</strong>. Barang harus dalam kondisi segel, belum dibuka, dan pengembalian hanya diproses melalui <em>marketplace</em>. Jika memenuhi syarat, pelanggan menerima refund sesuai kebijakan. Pengembalian dengan alasan cacat pabrik tidak diterima dan akan ditolak; pelanggan yang memaksakan pengembalian dengan alasan tersebut dapat dimasukkan ke dalam daftar hitam (<em>blacklist</em>) <strong>Mercatoria</strong>.</p>
+<h3>6. Garansi</h3>
+<p>Semua produk yang dijual oleh <strong>Mercatoria</strong> bersumber dari toko resmi (<em>official store</em>) di <em>Tmall</em>. Sebagian besar produk tidak dilengkapi garansi karena kebijakan toko resmi yang tidak menyediakan pengembalian untuk cacat pabrik. Kerusakan atau kehilangan akibat kelalaian kurir berada di luar tanggung jawab <strong>Mercatoria</strong>, sehingga tidak ada garansi atau pengembalian untuk kasus tersebut.</p>
+<h3>7. Hangus & Penyimpanan Barang</h3>
+<p><strong>Mercatoria</strong> mengizinkan penyimpanan barang hanya dalam dua kasus:</p>
+<p><strong>A.</strong> Pelanggan sedang bepergian ke luar kota/negeri, dengan syarat menghubungi <strong>Mercatoria</strong> terlebih dahulu untuk memberitahu perkiraan waktu kembali.</p>
+<p><strong>B.</strong> Pelanggan ingin <em>checkout</em> pada tanggal kembar (contoh: 11.11) atau hari gajian (<em>payday sale</em>) dengan menginformasikan tanggal <em>checkout</em> yang diinginkan.</p>
+<p>Menginapkan barang untuk menunggu pesanan lain yang sedang dalam perjalanan ke Indonesia tidak diperbolehkan. Wajib checkout (Toco/Shopee) maksimal <strong>7 hari</strong> sejak pemberitahuan barang tiba di gudang Indonesia. Jika tidak, barang beserta pembayaran (DP atau penuh) berstatus <strong>Hangus</strong> dan tidak dapat diklaim kembali.</p>
+<h3>8. Lain-lain</h3>
+<ul>
+<li>Personal order/request barang tertentu dilayani dengan ketentuan di FAQ; risiko transaksi pihak ketiga (Taobao) berada di luar tanggung jawab <strong>MERCATORIA</strong>.</li>
+<li>Perlindungan data pribadi diatur terpisah pada halaman <a href="/kebijakan-privasi"><strong>Kebijakan Privasi</strong></a>.</li>
+<li>Aturan khusus akun, koin, voucher, dan program referral mengikuti ketentuan yang ditampilkan pada halaman terkait di situs.</li>
+</ul>
 HTML,
             'kebijakan-privasi' => <<<'HTML'
 <p>Situs web <strong>MERCATORIA</strong> dimiliki oleh <strong>MERCATORIA</strong>, yang merupakan pengendali data untuk data pribadi Anda.</p>

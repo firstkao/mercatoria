@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\OrderPaymentController;
 use App\Http\Controllers\Admin\OrderStatusController;
 use App\Http\Controllers\Admin\PageAssetController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
+use App\Models\Page;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PaymentMethodController as AdminPaymentMethodController;
 use App\Http\Controllers\Admin\PreorderAssetController as AdminPreorderAssetController;
@@ -69,8 +70,8 @@ Route::get('/robots.txt', [HomeController::class, 'robots'])->name('robots');
 
 Route::get('/menyusul', ComingSoonController::class)->name('coming-soon');
 
-// Halaman CMS publik (PRD 25/36)
-foreach (['tentang-kami', 'faq', 'cara-belanja', 'tnc', 'kebijakan-privasi', 'blacklist', 'reseller'] as $staticPage) {
+// Halaman CMS publik (PRD 25/36) — daftar slug sumber tunggal di Page::STATIC_SLUGS.
+foreach (Page::STATIC_SLUGS as $staticPage) {
     Route::get('/'.$staticPage, [PageController::class, 'show'])
         ->defaults('slug', $staticPage)
         ->name('page.'.$staticPage);

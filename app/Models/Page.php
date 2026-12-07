@@ -9,6 +9,19 @@ class Page extends Model
 {
     use HasFactory;
 
+    /** Slug halaman statis yang punya route tetap (loop di routes/web.php).
+     * Sumber tunggal untuk routing + footer “Jelajahi”: tambah slug di sini
+     * (plus row CMS lewat seeder/admin) dan footer ikut keisi otomatis. */
+    public const STATIC_SLUGS = [
+        'tentang-kami',
+        'faq',
+        'cara-belanja',
+        'tnc',
+        'kebijakan-privasi',
+        'blacklist',
+        'reseller',
+    ];
+
     protected $fillable = [
         'title',
         'slug',
