@@ -2,6 +2,12 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-07 — Pesan hasil create produk masuk kotak tab Atribut, bukan notif global (umpan pemilik)
+
+Umpan pemilik: permintaan lama bahwa notif simpan atribut/varian harus tampil di tab masing-masing, bukan notif global. Audit `form.blade.php`: semua aksi in-place sudah scoped (`'attr'`/`'var'`) — yang lolos cuma pesan mode **create** ("Produk draft dibuat & atribut tersimpan…") yang tampil global setelah redirect karena dulu dinilai "panel tab belum tentu terbuka". Faktanya redirect selalu ke `edit#atribut` → panel pasti terbuka. Fix: pesan kini di-render ke kotak `attr-msg` di dalam panel Atribut (fallback global hanya bila hash/tipe tidak cocok) + scroll halus ke pesan setelah panel terbuka (scrollIntoView dulu gagal karena dipanggil saat panel masih hidden). Terverifikasi live 3x create produk variable: pesan di tab Atribut, pf-msg global kosong, halaman scroll ke pesan. Detector advisory saja; test UI + produk 33/33.
+
+Catatan: pesan validasi form produk masih Inggris ("The developer id field is required.") — `ProductFormRequest` belum punya pesan Indonesia; menunggu keputusan pemilik.
+
 ## 2026-12-07 — Link verifikasi “kedaluwarsa” padahal baru: normalisasi query `&amp;` + email dev ke `mail.log`
 
 Umpan pemilik: klik link verifikasi selalu “Link verifikasi sudah kedaluwarsa atau tidak valid” walau < 24 jam. Diagnosis: setting expire benar (`email_verification_hours` = 24 jam; config `auth.verification.expire` 60×24). Akar masalah di cara link dibuka: (1) `MAIL_MAILER=log` → email hanya ditulis di `storage/logs/laravel.log`; link di bagian HTML email memakai `&amp;` (escape HTML yang benar untuk email asli) — link yang di-copy dari situ membawa query `amp;signature=...` → signature selalu gagal; (2) host mismatch: signed URL terkunci ke host persis (`127.0.0.1:8000` ≠ `localhost:8000`).

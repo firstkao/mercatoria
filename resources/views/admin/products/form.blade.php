@@ -1021,12 +1021,18 @@
     } catch (e) {}
 
     try {
-        // Pesan hasil simpan-atribut mode create (redirect ke edit tanpa flash "berhasil dibuat").
-        // Pesan bawaan reload: tampil di kotak global (panel tab belum tentu terbuka).
+        // Pesan hasil simpan-atribut mode create (redirect ke edit#atribut tanpa flash "berhasil dibuat").
+        // Umpan pemilik: pesan ini milik tab Atribut, bukan notif global. Redirect selalu
+        // membawa #atribut, jadi panel tab terbuka di bawah dan kotak pesan tab terlihat.
         var attrMsgText = sessionStorage.getItem('pf-attr-msg');
         if (attrMsgText) {
             sessionStorage.removeItem('pf-attr-msg');
-            flash('success', attrMsgText);
+            if (window.location.hash === '#atribut' && typeSel.value === 'variable') {
+                flash('success', attrMsgText, 'attr');
+                window.__pfScrollAttrMsg = true;
+            } else {
+                flash('success', attrMsgText);
+            }
         }
     } catch (e) {}
 
@@ -1038,6 +1044,13 @@
         if (typeSel.value === 'variable' && (hash === 'varian' || hash === 'atribut')) openTab(hash);
         else if (typeSel.value === 'variable' && document.querySelector('[data-variant-row]')) openTab('varian');
     @endif
+
+    // Pesan hasil create diarahkan setelah panel atribut benar-benar terbuka
+    // (scrollIntoView tidak bekerja di elemen dalam panel yang masih hidden).
+    if (window.__pfScrollAttrMsg) {
+        window.__pfScrollAttrMsg = false;
+        attrMsg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
 })();
 </script>
 @endsection
