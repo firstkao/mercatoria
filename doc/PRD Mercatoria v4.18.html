@@ -1122,7 +1122,7 @@ Blocked (Hanya akses Dashboard)
 <table>
   <tr><th>Platform</th><th>FP</th><th>DP</th></tr>
   <tr><td>Toco</td><td>Rp 1</td><td>Rp 0</td></tr>
-  <tr><td>Shopee</td><td>Rp 109</td><td>25% × sisa pelunasan</td></tr>
+  <tr><td>Shopee</td><td>Rp 109</td><td>30,3% × sisa pelunasan <span class="new">v4.19 (fee Shopee naik: potongan efektif 23,25% → markup pass-through 23,25/76,75 = 30,29 ≈ 30,3)</span></td></tr>
 </table>
 
 <div class="note-info">
@@ -1419,16 +1419,16 @@ total_harga_barang = subtotal_order - diskon_koin_atau_voucher
 # 4B. DP: nominal_dp_web = 0.50×total_harga_barang + fee_qris_dp (fee_qris_dp=0,03%×(0.50×total_harga_barang) jika ≥500rb, dibulatkan rupiah penuh (D5); tanpa fee marketplace di awal).
 sisa_pokok_pelunasan      = 0.50 × total_harga_barang
 estimasi_pelunasan_toco   = sisa_pokok_pelunasan + 0
-estimasi_pelunasan_shopee = sisa_pokok_pelunasan + (0.25 × sisa_pokok_pelunasan)</pre>
+estimasi_pelunasan_shopee = sisa_pokok_pelunasan + (0.303 × sisa_pokok_pelunasan)</pre>
 
 <p><strong>Contoh 1 (dengan diskon Koin):</strong> item 255.000 + item 85.000 = 340.000; Koin 5% = 17.000; total barang = <strong>Rp 323.000</strong> (tanpa pembulatan).</p>
 <table>
   <tr><th>Skema</th><th>Bayar di Web</th><th>Biaya saat CO Marketplace</th></tr>
   <tr><td>FP (BCA)</td><td>Rp 323.000</td><td>Toco: + Rp 1 · Shopee: + Rp 109</td></tr>
   <tr><td>DP 50% + Toco</td><td>Rp 161.500</td><td>Pelunasan Rp 161.500 + Rp 0 = Rp 161.500</td></tr>
-  <tr><td>DP 50% + Shopee</td><td>Rp 161.500</td><td>Pelunasan Rp 161.500 + 25% (Rp 40.375) = Rp 201.875</td></tr>
+  <tr><td>DP 50% + Shopee</td><td>Rp 161.500</td><td>Pelunasan Rp 161.500 + 30,3% (Rp 48.935) = Rp 210.435</td></tr>
 </table>
-<p><strong>Contoh 2:</strong> total barang Rp 200.000, DP 50% + Shopee: bayar DP di web Rp 100.000, pelunasan di Shopee Rp 100.000 + 25% = Rp 125.000.</p>
+<p><strong>Contoh 2:</strong> total barang Rp 200.000, DP 50% + Shopee: bayar DP di web Rp 100.000, pelunasan di Shopee Rp 100.000 + 30,3% = Rp 130.300.</p>
 
 <h3>20.7 Contoh Perhitungan Lengkap</h3>
 
@@ -1631,7 +1631,7 @@ Alasan: audit trail lengkap. Kalau ada komplain "kenapa ongkir gede?", admin bis
   <tr><td><strong>Ongkir BTM-JKT per kg</strong> <span class="new">v4.4</span></td><td><strong>60.000 IDR/kg</strong></td></tr>
   <tr><td><strong>Default berat produk (gram)</strong> <span class="new">v4.4</span></td><td><strong>0 (admin harus input)</strong></td></tr>
   <tr><td>Fee Toco FP / DP</td><td>Rp 1 / Rp 0</td></tr>
-  <tr><td>Fee Shopee FP / DP</td><td>Rp 109 / 25%</td></tr>
+  <tr><td>Fee Shopee FP / DP</td><td>Rp 109 / 30,3%</td></tr>
   <tr><td>Fee QRIS</td><td>0,03% (pembulatan rupiah penuh — D5)</td></tr>
   <tr><td>Threshold QRIS</td><td>Rp 500.000</td></tr>
   <tr><td>DP minimum</td><td>50%</td></tr>
@@ -2778,7 +2778,7 @@ harga_item_final    = harga_bersih_item - discount_amount
 # B. PER ORDER DI CHECKOUT: tanpa pembulatan lagi (rumus lengkap: Section 20.6)
 total_harga_barang  = sum(harga_item_final × qty) - diskon_koin_atau_voucher
 # FP 100%: bayar di web = total_harga_barang (+ fee QRIS bila QRIS); CO marketplace: Toco Rp 1 / Shopee Rp 109
-# DP 50% : bayar di web = 50% × total_harga_barang; pelunasan = sisa 50% + Rp 0 (Toco) atau + 25% (Shopee)</pre>
+# DP 50% : bayar di web = 50% × total_harga_barang; pelunasan = sisa 50% + Rp 0 (Toco) atau + 30,3% (Shopee)</pre>
 
 <h3>47.8 Contoh Perhitungan Lengkap</h3>
 

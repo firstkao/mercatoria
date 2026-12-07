@@ -166,3 +166,13 @@ test('form admin (user/game/developer/kategori/hero/voucher) memakai validasi in
         }
     }
 });
+
+test('flash error halaman akun jadi kartu, bukan pita ac-note (umpan pemilik 7 Des)', function () {
+    session()->flash('error', 'Voucher ini sudah kamu klaim.');
+    $html = view('frontend.partials._ac-flash')->render();
+
+    expect($html)->toContain('border-radius:8px')
+        ->and($html)->toContain('#9E2B25')
+        ->and($html)->not->toContain('ac-note')
+        ->and($html)->toContain('Voucher ini sudah kamu klaim.');
+});

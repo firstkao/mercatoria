@@ -2,6 +2,242 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-07 — Link verifikasi “kedaluwarsa” padahal baru: normalisasi query `&amp;` + email dev ke `mail.log`
+
+Umpan pemilik: klik link verifikasi selalu “Link verifikasi sudah kedaluwarsa atau tidak valid” walau < 24 jam. Diagnosis: setting expire benar (`email_verification_hours` = 24 jam; config `auth.verification.expire` 60×24). Akar masalah di cara link dibuka: (1) `MAIL_MAILER=log` → email hanya ditulis di `storage/logs/laravel.log`; link di bagian HTML email memakai `&amp;` (escape HTML yang benar untuk email asli) — link yang di-copy dari situ membawa query `amp;signature=...` → signature selalu gagal; (2) host mismatch: signed URL terkunci ke host persis (`127.0.0.1:8000` ≠ `localhost:8000`).
+
+Fix: (a) middleware baru `NormalizeAmpQuery` (alias `amp.query`) di route `verification.verify` sebelum `signed` — query dengan key `amp;*` di-bersihkan lalu redirect 302, signature validasi berjalan di request bersih; (b) channel log `mail` baru di `config/logging.php` + `MAIL_LOG_CHANNEL=mail` → email dev terkumpul di `storage/logs/mail.log` (terpisah dari log aplikasi); (c) `.env` repo utama: `APP_URL=http://127.0.0.1:8011` (dulu 8010, port tidak ada servernya — link dari CLI/tinker mismatch). Terbukti live: link `&amp;` kini memverifikasi user. Test `VerifyLinkAmpQueryTest` baru (1/1); email + UI 12/12; PHPStan 0.
+
+Untuk v2: copy `NormalizeAmpQuery.php`, `config/logging.php`, `routes/web.php`, `bootstrap/app.php`, test; tambahkan `MAIL_LOG_CHANNEL=mail` di `.env` v2; samakan host akses v2 (buka selalu `localhost:8000` ATAU `127.0.0.1:8000`) dan sesuaikan `APP_URL`.
+
+## 2026-12-07 — Audit flash auth/akun: terjemahan reset password + error akun jadi kartu (umpan pemilik)
+
+Audit lanjutan pasca fix `.flash-note`: (1) pesan reset password jatuh ke Inggris ("We have emailed your password reset link.") karena `lang/id/passwords.php` tidak ada (id.json cuma 5 key paginasi) → file terjemahan broker password dibuat (sent/reset/throttled/token/user), terverifikasi live: "Kami telah mengirim tautan reset kata sandi ke email Anda." (2) `_ac-flash` masih merender error halaman akun sebagai pita `.ac-note` → kini kartu merah senada dengan kartu error di product/show dan kartu status `.flash-note`; `.ac-note` band tetap untuk catatan informatif di konten. Jalur auth lain dicek live: login error, flash lupa-password, 2FA (au-err + flash-note), verify-email — semua kartu. Test UiComponentsTest +1 (8/8), detector 0.
+
+## 2026-12-07 — Flash status jadi kartu notice (umpan pemilik: /email/verify keliatan rusak)
+
+`.flash-note` (layouts/app) tadinya pita full-width: bg `#f7f6f7` nyaris sama dengan bg halaman + hanya `border-top: 3px` gelap — di halaman konten sempit (/email/verify pasca klik kirim-ulang) terbaca sebagai garis gelap nyasar, bukan notifikasi. Kini kartu notice: border 1px `#ddd` penuh, radius 8px, bg putih, padding 12/16 — persis bahasa notice session di `layouts/guest`. Versi pertama pakai aksen border-left 3px; ditolak detector (anti-pattern side-tab) → dibuang. Global: semua redirect `with('status')` via layouts.app kebagian. Verifikasi live 8011 (kirim ulang verifikasi → flash tampil sebagai kartu), detector error 0 (4 warning Roboto pre-existing).
+
+## 2026-12-06 — Validasi inline fase 3: form admin (umpan pemilik) + fix bug refactor
+
+`data-validate data-err-class="fv-err"` dipasang di 8 form admin: users (create+edit — password divalidasi hanya saat diisi), games store, developers store, merch-categories store, hero-slides (store+update), vouchers (create+sunting). Error class per-form via `data-err-class`; CSS `.fv-err` + border `is-invalid` di `app.css`. Bug penting dari refactor `_fvErr`: baris `aria-describedby` masih memakai variabel `errId` yang sudah dihapus → `ReferenceError` di tengah handler submit → preventDefault tidak jalan → form tetap terkirim (terverifikasi live di /office/users/create, POST lolos). Diperbaiki + verifikasi ulang register (10 error, keblokir) & users create (7 error, keblokir). **LOMPOK**: form produk & Pre-order Builder (punya pipeline JS sendiri — validator generik bisa tabrakan) dan settings. Test UiComponentsTest +1 (7/7), detector hard 0, build OK.
+
+## 2026-12-06 — Validasi inline fase 2: edit profil + ganti password (umpan pemilik)
+
+`frontend/profile/edit.blade.php`: kedua form (Simpan Profil & Ganti Kata Sandi) kini `data-validate` — no HP format 08/628, nama 2–100, alamat 15–500, wilayah wajib, sandi baru min 10 + huruf + angka + match (label "Min 8" dikoreksi). Verifikasi live 8011 (login admin → /profile/edit): error per-field tampil, submit tidak-valid keblokir tanpa refresh, login happy-path lolos sampai OTP. Catatan: admin demo 8011 punya kota legacy "Jakarta Pusat" gak match tabel wilayah → kecamatan/kode_pos beneran kosong (value="") — validator nunjukinnya duluan; server juga akan menolak. Test UiComponentsTest +1 (6/6), detector hard 0.
+
+## 2026-12-06 — Validasi inline form auth (fase 1, umpan pemilik)
+
+Modul `resources/js/form-validate.js` (import di `app.js`, tanpa vite input baru — **v2 wajib `npm run build`**): form `data-validate` mendapat `novalidate` + validasi per-field — blur memvalidasi, input menyembunyikan/memperbarui error yang sudah tampil (gak nyerang saat baru mengetik), submit dengan data tidak valid DIBLOKIR tanpa refresh (fokus ke field pertama yang salah + pesan Indonesia gaya `.au-err`). Aturan JS mencerminkan server: password min 10 + huruf + angka, no_hp regex 08/628, email, min/max, date ≤ hari ini, match konfirmasi, checkbox wajib. Diterapkan di register/login/lupa-password/reset-password + `required` di checkbox agree + label password "Min 8" → "Min 10 karakter, huruf & angka" (label lama salah — server minta 10). Fase 2 (profil) & fase 3 (admin) menyusul. Verifikasi live /register di 8011 (error tampil, submit tak refresh, error hilang setelah diperbaiki) + test UiComponentsTest +1, detector hard 0.
+
+## 2026-12-06 — Email & dokumen: kontak CS jadi cs@mercatoria.id + identitas kapital (umpan pemilik)
+
+Footer email: "Butuh bantuan? … · mercatoria.id" → tanpa akhiran domain, kontak memakai setting `doc_email_cs` yang **default-nya diubah jadi `cs@mercatoria.id`** (berlaku untuk semua sumber: email branded, email verifikasi, order-created, invoice, receipt, packing list, preview halaman Dokumen). Tanda tangan "Salam, Tim Mercatoria" → "Salam, MERCATORIA" dan footer "© 2022 Mercatoria" → "© 2022 MERCATORIA" (branded + vendor notifications). ⚠️ Baris setting `doc_email_cs` yang SUDAH ADA di DB (v2) tidak tertimpa default — ubah manual di /office/settings → Dokumen. `email_notification` (alamat pengirim FROM) sengaja tetap info@ — belum diminta. Suite email 40/40, PHPStan 0, render email diverifikasi visual.
+
+## 2026-12-06 — Role admin muncul di Tambah User + halaman CMS/preorder masuk log aktivitas (umpan pemilik)
+
+**Role dropdown saat CREATE user** selalu hardcode Customer walau yang membuka super_admin (`resources/views/admin/users/form.blade.php` + validasi `UserController@store` `in:customer`). Kini super_admin melihat pilihan lengkap (Customer/Admin/Super Admin/Crush, default Customer); admin lain tetap Customer-saja. `UserFactory::superAdmin()` state baru.
+
+**Log aktivitas**: `LogUserActivity` kini mencatat halaman CMS (`page.*`) dan halaman via catch-all yang slug-nya milik `Page`/`PreorderPage` sebagai `view_page` ("Membuka halaman …") / `view_page` — sebelumnya /faq, /preorder-baru, dll salah dicatat "Membuka katalog game" (atau tak tercatat). Label baru di `log-label`, `admin/logs/activity`, dan whitelist GA4 (`view_page`). Test ActivityLogTest +3 (33/33 keseluruhan batch), PHPStan 0.
+
+## 2026-12-06 — Fix: navbar "Game" menyala di /preorder-baru (umpan pemilik)
+
+Akar: route catch-all `/{slug}` bernama `catalog.game` (nama itu dibutuhkan `route('catalog.game')` untuk link game, tak bisa diganti) — halaman `preorder-baru` match situ, jadi `routeIs('catalog.game')` membuat item navbar **Game** menyala biru dan `LogUserActivity` salah mencatat "Membuka katalog game". Fix: route bernama `page.preorder-baru` (`->defaults('slug', ...)` mengikuti pola halaman statis) SEBELUM catch-all. Test UiComponentsTest +1 (halaman non-game tak match catalog.game; slug game tetap match). Verifikasi live di 8011.
+
+## 2026-12-06 — Halaman preorder: foto item tak lagi jadi banner (umpan pemilik)
+
+`resources/views/frontend/preorder/show.blade.php`: foto tahap Minimum Pembelian tadinya `width:100%` mengikuti kolom grid — foto tunggal/2 kolom memuar jadi banner. Kini `max-height 460px`, `max-width min(100%, 420px)`, rata tengah di selnya (acuan situs lama: foto item ±300px). Judul "Minimum Pembelian ¥N" dan catatan opsional item ikut rata tengah. Verifikasi live di 8011 dengan halaman demo 3 tahap (4 foto/2/1) — dihapus setelahnya. Detector hard 0, `PreorderPageTest` 13/13.
+
+## 2026-12-06 — Halaman CMS dibikin boxed (kartu putih)
+
+Umpan pemilik: halaman CMS (FAQ, Tentang Kami, TnC, dll) keliatan "telajang" — teks telanjang di canvas abu-abu tanpa wadah. `.cm-wrap` di `resources/views/frontend/page/show.blade.php` kini kartu putih: border #ececf1, radius 16px, padding 32/40, shadow halus; mobile padding dirapatkan & radius 12. Verifikasi live /faq di 8011 (screenshot).
+
+## 2026-12-06 — Tentang Kami: konten ala situs lama
+
+`PageSeeder` isi `tentang-kami`: logo `public/logo.png` rata tengah → judul **MERCATORIA** → 3 paragraf perkenalan (jembatan GOM sejak 2022, pre-order 100–250 hari). Centering pakai class `.cm-center` di view (bukan style inline pada h3) supaya lolos whitelist `clean_html`. Verifikasi live /tentang-kami di 8011 (logo termuat, 3 paragraf).
+
+## 2026-12-06 — Tag produk baru: LAST STOCK (kasus #4 "stok mepet, mungkin kembali")
+
+Istilah Inggris "Last Stock" dipilih pemilik (konsisten dengan PRESALE/LIMITED). Janji berbeda dari Limited: Limited = pasti tidak muncul lagi (termasuk versi collab, ditutup tanggal tertentu maupun sampai stok habis); Last Stock = stok amat terbatas, masih mungkin muncul lagi tapi tidak dijamin. Terpasang di 4 permukaan: detail produk (`pp-flag.is-last-stock`), kartu katalog (`pc-flag`), flag homepage & bot (`hp-flag`), pill admin (`ptag-last-stock`). Warna chip amber `#FEF3C7`/`#92400E` — aksen semantik warning, satu keluarga palet fixed. Prioritas flag homepage: Presale → Limited → Last Stock. Terapkan lewat `db:seed --class=TagSeeder` + tag di produk admin. Bundle CSS baru `app-DBVEz6cE.css` (hard refresh).
+
+## 2026-12-06 — Halaman CMS user: lebar kolom 720 → 960px + tipografi naik
+
+Umpan pemilik: halaman buatan menu Page terasa "kecil/boxed". `frontend/page/show` — `.cm-wrap` 720→960px, judul 28→32px, prose 15/26→16/28. Tetap tidak menyamai 1300px halaman akun karena konten ini mode baca (prosa panjang); 960 + 16px adalah batas nyaman sebelum baris teks sulit dilacak mata. Berlaku ke semua halaman CMS (FAQ, Cara Belanja, dst).
+
+## 2026-12-06 — FAQ: konten 16 tanya-jawab dari web lama, diverifikasi lalu dipasang via PageSeeder
+
+Sumber: dump FAQ WordPress lama (doc/kodingan/faq.txt) — substansi kebijakan dipertahankan, markup Elementor/WP dibuang total (faq_to_details menerima format `h4.faq-q` → accordion native). Yang dikoreksi agar sesuai sistem: biaya platform (Toco Rp 1, bukan "gratis"; Shopee DP 25% dari sisa, FP Rp 2.000 — default fee_*), metode bayar + ShopeePay (ada di PaymentMethodSeeder), link internal `/cara-belanja` & `/reseller`, istilah "berstatus Hangus" (bukan "menjadi milik"). firstOrCreate — halaman FAQ yang sudah ada di env lain tidak ditimpa. `FaqBlockTest` 7/7.
+
+## 2026-12-06 — Label "Bayar di CO Marketplace" menyebut platform terpilih (Toco/Shopee)
+
+Umpan pemilik: user lupa marketplace yang mereka pilih. Detail pesanan & invoice kini tampil "Bayar di CO Toco"/"Bayar di CO Shopee" dari kolom `orders.platform`; ringkasan checkout live-update labelnya saat radio platform berganti. Baris status dashboard ("Menunggu Pelunasan & CO Marketplace") dan halaman admin pembayaran tetap generik. `RefundPolicyTest` assertion diperbarui (2) — 9/9, `InvoiceItemAttribution`+`OrderReceipt` 9/9.
+
+## 2026-12-06 — Settings: 5 kabel email yang mati disambungkan (audit "ubah di menu = keubah di sistem")
+
+Audit 92 key menu Settings: semuanya beneran dibaca sistem (0 pajangan utuh), cache `app_settings_all` di-flush otomatis oleh observer `Setting::saved/deleted` (ubah → langsung nempel), `ensureDefaultSettings` `firstOrCreate` (tidak pernah reset ke default), paritas default `SettingsSeeder` vs controller identik. Sisa kabel mati di keluarga email, kini tersambung: `notif_admin_bukti_bayar` (sebelumnya toggle yang tidak pernah dibaca — bukti bayar masuk tetap kirim email admin + email cs + bell) kini mengontrol ketiga kanal di `PaymentProofService`; recipient email bukti bayar dari `email_cs` (hardcode `cs@mercatoria.id`); from-address 4 email transaksional (order dibuat/status berubah/reminder keranjang/bukti ditolak) dari `email_notification` (hardcode `info@mercatoria.id`); from email OTP admin dari `email_security`; `email_stop_reason` jadi tooltip chip "Email Pelanggan: OFF" di header admin. `SuppressCustomerEmailWhenPaused` ikut pakai `email_cs` untuk bypass-list. Semua default tidak berubah — perilaku identik selama admin tidak mengubah nilai. `PaymentProofAdminEmailTest` 3/3, settings suite 26/26, `EmailKillSwitchTest`+`AdminTopbarPauseDataTest`+`EmailTest` 8/8, `TwoFactorAdminTest`+`AdminUiFixTest` dalam batch 48/48.
+
+## 2026-12-06 — Dashboard user: banner ulang tahun + polish progress tier
+
+`ProfileController::show` kirim `isBirthday` + `birthdayGift` (nominal dari `setting()` — koin/voucher/min. belanja, konsisten dengan reward `user:birthday-bonus`). Di hari ultah user, di bawah header tampil banner tinta selebar baris: "Selamat Ulang Tahun, {nama depan}!" + info hadiah + tombol ke `/profile/wallet` — bukan penambah reward baru, murni ngasih tau (reward dikirim scheduler 07.00 WIB). Progress Tier: teks mentah "silver → gold" diganti chip posisi (Silver abu → panah → Gold bold), bar dibuang `max-width`-nya jadi full width, track/fill rounded + `transition width`. `_account-style` + `profile/show` + `ProfileController`; `UserDashboardTest` 9/9, `TierProgressTest`+`AdminPenaltyTest` 6/6.
+
+## 2026-12-06 — Halaman Cara Belanja: konten alur belanja 9 step via PageSeeder
+
+`PageSeeder` mengisi `cara-belanja` dengan panduan 9 step yang disesuaikan alur sistem: label tombol persis ("Tambah ke Keranjang", "Lanjutkan ke checkout"), DP/Bayar Penuh dipilih di checkout (bukan saat konfirmasi), batas 1×24 jam unggah bukti + konsekuensi Pembayaran Gagal/hangus koin, timer 7 hari checkout marketplace (PRD 17.5), reward koin hanya yang ada di sistem (share/undang/absen/ultah — fitur review Out of Scope v1, jadi tidak ditulis). Klaim jadwal ops "tanggal 26" dan "15.00 WIB" dipertahankan (kebijakan pemilik, bukan mekanisme sistem). Tetap `firstOrCreate` — konten yang sudah ada di env lain tidak ditimpa. `PagesTest`+`FaqBlockTest` 16/16.
+
+## 2026-12-06 — Voucher admin: dialog Sunting kembali + pill status simetris
+
+Alur sunting kembali ke modal `<dialog>` server-side per voucher (form `PUT` terisi server-side, tombol Batal/Simpan) menggantikan prefill form atas via JS — JS `vocEditVoucher`/`vocCancelEdit` dan hidden `_method`/`is_public` dihapus. Pill status Aktif/Nonaktif dirapikan via spacing (`py-1.5` + `leading-none`, dot `shrink-0`), badge Nonaktif ke `#F1F0F4` biar kontras dengan baris putih. Redaksi radio Distribusi diperjelas + toggle JS pakai `classList.toggle('hidden', …)`. `VoucherClaimTest`+`VoucherIssueEmailTest` 13/13.
+
+## 2026-12-06 — Polish kecil (commit sisa kerjaan sesi lain, diminta pemilik)
+
+`MerchCategorySeeder`: daftar keyword kategori dirampingin (buang over-matching: 'akrilik', 'gantungan', 'button badge', 'nuigurumi', dsb). View admin: hapus hint toko default di games, 2 baris penjelas di orders/index, badge nomor invoice (Roboto Mono) di order detail. `doc/cjk-subset-chars.txt` (artefak lama) dihapus. Test terkait 26/26.
+
+## 2026-12-06 — Timeline status jadi TIMELINE CABANG (mockup disetujui pemilik)
+
+Keluhan: riwayat status kepanjangan (bulk update item bisa 40+ baris). Desain baru: **rel utama = perjalanan status order; pergerakan item jadi cabang** yang nyandung di titik item mulai bergerak, nyambung balik saat order maju. Grup: pre-order berbagi kloter (`split_batch_no`) = satu cabang **"Kloter N"**; merch = cabang per produk; cabang >4 pergerakan memadatkan yang terlama di `<details>` (terbaru selalu terlihat).
+
+- Migration: kolom `order_item_id` langsung masuk create `order_status_logs` (2026_10_28_120400 — diminta pemilik, karena rencana migrate:fresh; tidak ada migration tambahan). Baris lama tetap tampil via fallback grouping per teks note.
+- `recordEvent` param `orderItemId`; `ProgressItemController` (update + bulk) mengisi.
+- `OrderTimelineService` + komponen `x-order-timeline` (admin & frontend) + partial cabang; geometri cabang pakai elemen + inline style tanpa pseudo-element — aman-copy tanpa rebuild CSS.
+- **Regresi lain dipulihkan**: `74c3e2b` tak sengaja mengubah `showNote` → note panjang event (forfeit "PRD 9.3 — tanpa undo") kembali tampil di timeline; dikembalikan ke perilaku `ac517e7` (3 test lama merah → hijau).
+- Verifikasi live di 8011 dengan order demo MER-0002 (admin + frontend, screenshot), data demo dibersihkan setelahnya. Test 42/42 (OrderTimelineBranchTest baru 7 + OrderTimelineTest + OrderItemProgressTest + ProgressItemTest), PHPStan 0.
+
+## 2026-12-06 — Fee Shopee DP 25% → 30,3% (fee marketplace naik)
+
+Angka aktual pemilik: jual 100.000 di Shopee → bersih 76.750 (potongan efektif **23,25%**). Karena aplikasi memarkup tagihan pelunasan (`sisa × (1 + fee)`) dan Shopee memotong persentase dari harga ter-inflate, nilai setting yang benar = `fee ÷ (1 − fee)` = 23,25/76,75 = **30,29 ≈ 30,3** — bukan 23,25 (isi 23,25 → bersih cuma 94.595 dari sisa 100rb).
+
+Diubah: `SettingsSeeder` + `SettingsController::ensureDefaultSettings` (`fee_shopee_dp` '25' → '30.3', type string agar desimal), `PageSeeder` teks FAQ customer (25% → 30,3%), PRD v4.18 → **v4.19** (6 titik: tabel fee platform, rumus estimasi pelunasan, contoh 20.6/20.7, tabel setting). `fee_shopee_fp` (flat Rp 2.000) tidak diubah.
+
+**Untuk v2**: baris setting di DB lama tidak tertimpa seeder — ubah lewat /office/settings → Pricing → Fee Shopee DP persen → 30.3 (atau copy file + ubah setting manual).
+
+## 2026-12-06 — Editor email digedein
+
+`resources/views/admin/email-templates/index.blade.php` (umpan pemilik: kotak editor sempit): area ketik Quill `min-height` 320px (mobile) / 380px (desktop), tetap tumbuh mengikuti isi. Verifikasi live di 8011.
+
+## 2026-12-06 — Editor email template jadi rich text (Quill)
+
+`resources/views/admin/email-templates/index.blade.php` (umpan pemilik: editor masih plain): textarea monospace diganti **Quill 2 Snow** on-demand (`resources/js/email-editor.js` + vite input baru). Toolbar dibatasi ke format yang lolos whitelist `clean_html` (heading h2/h3, bold/italic/underline, warna teks & tanda, tautan, clear — tanpa list: `data-list` output Quill 2 dibuang purifier; tanpa gambar). Chip variabel sisip di posisi kursor Quill; sinkron ke hidden textarea → pratinjau live tetap segar tiap ketikan (modul men-dispatch event `input`). Verifikasi live di 8011: render + ketik/bold/chip + pratinjau ikut; semua format lolos purifier (dicek via tinker). Bonus: Roboto Mono chip & badge kode dihapus. Detector hard 0, `EmailTemplateTest` 5/5.
+
+## 2026-12-06 — Template email umum profesional (acuan New Order WooCommerce pemilik)
+
+Keluhan pemilik: email terlalu plain. Shell email dirombak terstruktur ala email order ekomersial namun tetap bawa identitas Mercatoria: eyebrow label tipe email + judul besar (subjek ter-render), body DB sebagai kalimat pembuka, **tabel produk** (Produk/Qty/Harga + foto 40×40), **kartu total** (baris terakhir bold), **CTA pill** otomatis saat `{{link}}` URL (tautan ekor body dibuang biar tak dobel), salam “Tim Mercatoria”. `EmailTemplateService` dapat META label/CTA per kode + `brandedData()`; `OrderCreatedNotification` kirim items+totals terstruktur; admin /office/email-templates Pratinjau & Test Send kini memakai layout persis yang terkirim (bug bonus: `contentToHtml` kini `clean_html` untuk body HTML — lubang XSS tertutup, tertangkap test lama). Verifikasi: `previewHtml(order_created)` di-screenshot — struktur tampil profesional; suite email 35/35; PHPStan 0.
+
+## 2026-12-06 — AKAR BUG modal isi cart ketemu: whitespace-nowrap tabel diwarisi modal
+
+Setelah fix flex (`shrink-0`) ternyata masih nimpa di v2 — debug live di :8000: dialog modal berada **di dalam `<td>`** tabel yang punya class `whitespace-nowrap`; sifat itu **diwariskan** ke semua teks modal (white-space inherited), jadi nama produk tak pernah wrap walau layout flex benar. Repro statis dengan CSS build v2 ternyata BENER (karena tanpa tabel) — membuktikan sumbernya konteks tabel. Fix permanen: `white-space:normal` inline di `<dialog>` (kebal gaya aman-copy, tanpa rebuild aset). Diverifikasi live di v2: inject style yang sama ke dialog terbuka → nama wrap 2 baris, harga rapi kanan. Commit `c6776ab`.
+
+## 2026-12-06 — Modal Isi Cart: harga tidak menimpa nama produk
+
+`resources/views/admin/cart-abandonments/index.blade.php` (umpan pemilik): span harga `whitespace-nowrap` tanpa `shrink-0` mensusutkan box di bawah lebar konten → overflow menimpa nama produk panjang. Span kini `shrink-0 text-right`, nama wrap di kolomnya sendiri.
+
+## 2026-12-06 — Progress Item: bulk update status item (minta pemilik)
+
+Item sering datang berbarengan — kini bisa bulk: checkbox per baris item (boleh lintas pesanan), bar bulk di atas tabel (pilih status → "Terapkan ke N item", tombol aktif saat ≥1 terpilih). `app/Http/Controllers/Admin/ProgressItemController@bulkUpdate` + route `POST /office/progress-item/items/bulk` (ditaruh sebelum route `{item}`): hanya item milik pesanan dlm rentang menu; transaksi DB; event timeline per item (forceNew); bell digroup per pesanan (daftar nama item); global sinkron per order setelah semua item selesai; AdminLog ringkasan. `ProgressItemTest` 19/19, PHPStan 0. Bonus: Roboto Mono (no. order & SKU) di menu ini → font sans default.
+
+## 2026-12-06 — BUG FATAL: riwayat pergerakan item menukar produk
+
+`app/Services/Order/OrderStatusService.php` + `app/Http/Controllers/Admin/ProgressItemController.php` (laporan pemilik): move item A lalu item B tanpa status row global di antaranya diperlakukan sbg double-submit oleh dedupe `recordEvent` → event item A dipakai ulang, badge ditimpa status item B, nama produk tetap item A (riwayat menampilkan produk yang salah). Fix: param `forceNew` di `recordEvent` — tiap move item = event sendiri. Test regresi baru di `ProgressItemTest` (16/16), PHPStan 0.
+
+**Catatan data lama**: baris event yang sudah salah di DB demo (nama Radiant + badge Bea Cukai dari move Starlight) tidak dibetulkan otomatis — kalau perlu riwayat akurat, hapus manual baris `order_status_logs` itu via tinker.
+
+## 2026-12-06 — Modal Isi Cart: max-width via inline style (fix full-width di v2)
+
+`resources/views/admin/cart-abandonments/index.blade.php`: class `max-w-[640px]` belum ke-compile di CSS build v2 (arbitrary value baru butuh `npm run build`) → modal jadi full-width. Max-width dipindah ke inline style (aman tanpa rebuild aset).
+
+## 2026-12-06 — Timeline 'Item Ada Pergerakan': hanya nama & status yang tebal
+
+`resources/views/components/order-timeline-row.blade.php` (umpan pemilik): note format lama "Item {nama} kini {status}" dipecah — 'Item'/'kini' reguler, hanya nama produk & status yang tebal. Dipakai di detail pesanan user & admin sekaligus (komponen bersama).
+
+## 2026-12-06 — Modal Isi Cart: nama produk utuh + modal lebih besar
+
+`resources/views/admin/cart-abandonments/index.blade.php` (umpan pemilik): hapus `truncate` pada nama produk di modal Isi Cart (nama panjang kini wrap), modal dilebarkan 480px → 640px, list max-h 72 → 96.
+
+## 2026-12-06 — Dashboard user: hapus link 'Semua Pesanan' di seksi Tagihan
+
+`resources/views/frontend/profile/show.blade.php` (umpan pemilik): link "Semua Pesanan" di header seksi Tagihan Menunggu dihapus — redundan dengan tab "Pesanan Saya" di nav akun.
+
+## 2026-12-06 — /office/reports: angka tanpa font mono
+
+`resources/views/admin/reports/index.blade.php`: hapus `font-mono` (IBM Plex Mono) di label & angka utama 9 kartu laporan — angka kini pakai font sans default (kelanjutan preferensi yang sama di halaman payments). Impeccable hard findings 0, `AdminReportTest` 4/4.
+
+## 2026-12-06 — Form Tambah Spammer: required email & no_hp
+
+`resources/views/admin/spammers/index.blade.php`: atribut `required` pada input Email & No HP form Tambah Spammer (server-side di `SpammerController@store` sudah required — client-side yang hilang). Subjudul form dikoreksi dari "salah satu wajib" → "Email & No HP wajib diisi" sesuai validasi aktual. Sekalian: kolom IP address tabel ban `font-family:'Roboto Mono'` → font sans default (preferensi angka tanpa Roboto Mono). Impeccable hard findings 0; `SpammerAdminTest` + `AutoBanSpammerTest` 8/8.
+
+**Temuan belum ditindak (menunggu keputusan pemilik):** input **"Alasan"** di form Tambah Spammer **tidak pernah tersimpan** — controller memaksa `reason = Spammer::REASON_MANUAL` dan mengabaikan input (kolom `reason` di tabel cuma nampilin badge "Manual"). Kalau mau alasan manual tersimpan dan tampil di tabel, tinggal wire `reason` input → `$data['reason']` (fallback `REASON_MANUAL`).
+
+## 2026-12-06 — Audit menyeluruh Tutorial VPS vs repo: 9 ketidaksesuaian diperbaiki (minta pemilik)
+
+Audit penuh `doc/Tutorial VPS Mercatoria.html` terhadap kode aktual. Ketidaksesuaian yang diperbaiki:
+
+1. **Composer**: daftar install memuat paket yang tidak ada di repo (`maatwebsite/excel`, `spatie/laravel-activitylog`) dan versi salah (`livewire ^3.5`→**4.0**, `intervention ^3.11`→**4.4**, `dompdf ^3.0`→**3.1**, `sitemap ^7.3`→**8.0**); kurang `mews/purifier:^3.4`. Dev: PHPUnit→**Pest 5** + pint 1.27. Publish block: `Spatie\Backup` dihapus (AMANDEMEN 1a), hanya Purifier yang di-publish.
+2. **NPM**: 17 paket draf (GrapesJS/Flatpickr/SweetAlert2/Chart.js/plugins Alpine/forms/typography) → **7 paket aktual** (Tailwind 4, Alpine 3.17, Quill, concurrently, dll).
+3. **vite.config/app.css/app.js**: draf masih Tailwind 3 (`@tailwind base` + object config JS) → diganti arahan copy dari repo (Tailwind 4: `@import` + `@source` + `@theme`; app.js = Alpine + Quill on-demand; input vite = app.css/app.js/cms-editor.js/image-protection.js).
+4. **.env**: var `IMAGE_*` dan `GA4_MEASUREMENT_ID` **tidak pernah dibaca kode** — proteksi foto/watermark & GA4 hidup di settings DB (`/office/settings`); SHIPPING_* tetap sah (dibaca config).
+5. **config/mercatoria.php**: draf menulis file besar (store/order/snapshot/bell/state/coin/share/image_protection) yang **key-key-nya tidak pernah dibaca kode** — diganti file aktual kecil (shipping + mail_control) + penjelasan bahwa 79 key bisnis hidup di SettingsSeeder/`setting()`.
+6. **Storage mkdir**: disamakan whitelist `ProtectedImageController` — tambah variants/payment-methods/preorder/documents; `payments` → **payment-proofs (privat)**; `backups` dihapus.
+7. **SettingsSeeder row**: rate_rmb_idr 2200 → **3000** (+ faktor ongkir 0,5, fee Toco/Shopee/QRIS, dst sesuai seeder).
+8. **memory_limit row**: intervention/image ^3.11 → ^4.4.
+9. **Troubleshooting**: baris solusi install maatwebsite/excel diganti (paket tak dipakai; ikuti composer.json).
+
+Plus (commit sebelumnya dalam hari yang sama): `ADMIN_SEED_PASSWORD` di .env, subseksi **8.3 Login Pertama Super Admin**, daftar **20 cron** aktual, **Langkah 9.6 Checklist Pasca-Deploy** (`soldcount:sync`, schedule:list, XFF, GA4, backup pertama), angka 54 migration/12 seeder, dan **fix `GameSeeder.php`** (`'Girls' Frontline'` tak di-escape = bloker `db:seed` di deploy).
+
+## 2026-12-06 — Tutorial VPS diselaraskan dgn kode aktual + fix GameSeeder bloker db:seed
+
+- **`doc/Tutorial VPS Mercatoria.html`**: .env dapat blok `ADMIN_SEED_PASSWORD` (super_admin bootstrap, min 12 karakter, catatan hapus setelah seed pertama); seksi 8 dihitung ulang (54 migration, 12 seeder — tambah Developer/Game/IndonesiaRegions 91.541 baris/OrderSequence) + subseksi baru **8.3 Login Pertama Super Admin** (OTP security@, cek role, ganti password, bikin admin lain via UI); seksi 9 memakai **daftar 20 jadwal cron aktual** (daftar 13 lama memuat command yang bahkan gak ada di kode, mis. `orders:send-pickup-reminders`); langkah baru **9.6 Checklist Pasca-Deploy** (`soldcount:sync`, `schedule:list`, supervisor, clear cache, verifikasi XFF, GA4 via /office/settings, sanity check browser, backup pertama); tabel checklist akhir disesuaikan.
+- **Fix `GameSeeder.php`** (ketemu saat mengecek jalur deploy): `'Girls' Frontline'` tidak di-escape → parse error → **seluruh `db:seed` gagal** di deploy. Diperbaiki jadi `'Girls\' Frontline'`; seeder lari bersih (30 game).
+- File: `doc/Tutorial VPS Mercatoria.html`, `database/seeders/GameSeeder.php`.
+
+## 2026-12-06 — AdminSeeder: akun bootstrap langsung super_admin + password produksi min. 12 karakter (umpan pemilik)
+
+Tindak lanjut diskusi seeder dengan pemilik: dulu seeder hanya membuat `admin` lalu super_admin pertama harus di-promote manual via tinker (chicken-and-egg di form Edit User). Sekarang:
+
+- **Akun baru dari seeder langsung `super_admin`** — kunci master lahir dari deploy, password = `ADMIN_SEED_PASSWORD` milik pemilik; tidak ada lagi step tinker manual.
+- **Produksi wajib env, kini juga minimal 12 karakter** — `ADMIN_SEED_PASSWORD` pendek ditolak gagal keras (ini password super_admin). Dev tetap `password` (non-produksi saja).
+- Guard kemarin tetap: akun lama (admin/super_admin) **tidak disentuh** — re-seed tidak menurunkan role dan tidak mereset password; pen-squat customer/crush tetap gagal keras.
+- Test: 5 test hijau (fresh = super_admin; re-seed idempotent & tak menurunkan role; prod env → super_admin; env pendek ditolak; pen-squat ditolak; existing tak tersentuh). PHPStan 0.
+- File: `database/seeders/AdminSeeder.php`, `tests/Feature/AdminSeederTest.php`.
+
+## 2026-12-06 — Fix keamanan AdminSeeder: pen-squat email admin tidak dipromote (ketemu pemilik)
+
+Lubang eskalasi di `AdminSeeder`: `firstOrNew('admin@mercatoria.id')` lalu `forceFill(role: admin)` mempromote **akun siapa pun** yang keburu mendaftarkan email itu sebagai customer/crush (registrasi terbuka → squatting sah-sah). Akibatnya saat `db:seed --force` di deploy, pen-squat otomatis jadi admin dengan **password miliknya sendiri** (seeder tidak mereset password akun lama) dan **email-nya ikut terverifikasi**. Bonus: profil admin yang beneran ikut tertimpa data template tiap re-seed.
+
+- **Akun sudah ada & sudah admin/super_admin** → seeder **tidak melakukan apa-apa** (return; profil & password milik pemilik akun).
+- **Akun sudah ada tapi bukan admin** (customer/crush = pen-squat) → seeder **gagal keras** (`RuntimeException`) dengan petunjuk bereskan manual lewat /office/users — keputusan promote tidak lagi otomatis.
+- Akun baru tetap dibuat seperti semula (password default dev / `ADMIN_SEED_PASSWORD` di produksi, guard lama tetap).
+- Test baru di `AdminSeederTest`: pen-squat gagal dipromote + profil/verifikasi/password tak tersentuh; admin/super_admin yang ada tidak disentuh. PHPStan 0.
+- File: `database/seeders/AdminSeeder.php`, `tests/Feature/AdminSeederTest.php`.
+
+## 2026-12-06 — Polish /office/users/{id}/edit ikut house style admin (umpan pemilik, impeccable)
+
+Form edit/tambah user masih full inline-style dan tombol kotak — beda dari halaman admin lain. Dipoles presentation-nya (data, name/id, dan JS dropdown berantai Provinsi → Kota → Kecamatan → Kode Pos tidak disentuh):
+
+- **Kerangka house style**: latar `#F8F9FA` + breadcrumb kecil, H1 `text-xl tracking-[-0.02em]`, kartu `rounded-2xl border bg-white shadow-sm` dengan header seksi, badge role jadi pill ber-border (hijau untuk admin), tombol pill (Simpan solid `#26222f`, Kembali/Batal ghost).
+- **Label seksi** "INFO AKUN"/"INFO ALAMAT" jadi small-caps `11px tracking` seperti label tabel admin; grid field `grid-cols-1 sm:2 lg:4` dengan input seragam (`.usr-input` h-40px, focus ring ink, disabled dim) menggantikan lebar inline acak (220px/250px/190px…).
+- **Error box** diberi ikon `bi-exclamation-circle`; kartu Sumber Referral ikut kartu house.
+- **Tombol ganda dihapus (umpan pemilik)**: "Kembali" di header dihapus — fungsinya sama dengan "Batal"; "Batal" kini tampil di footer mode Tambah maupun Edit (dulu hanya Edit).
+- Browser-verified: render rapi, dropdown berantai berfungsi (pilih provinsi → kota terisi), submit tersimpan + redirect. Test `AdminUserTest` hijau; detector impeccable 0 temuan keras (10 advisory).
+- File: `admin/users/form.blade.php`.
+
+## 2026-12-06 — Isi cart ditinggalkan: modal dengan count + total (umpan pemilik, impeccable)
+
+"Lihat isi cart" di /office/cart-abandonments tadinya `<details>` di kolom Aksi yang sempit — cart 1 item oke, tapi cart banyak bikin baris tabel menjulur dan nama produk melecet. Kini jadi **modal `<dialog>` per user** (pattern sama dgn dialog voucher):
+
+- **Count di tombol**: "Lihat isi cart (6 produk)" (pill, konsisten dgn tombol Ingatkan/Hapus) — admin tahu isinya sebelum membuka (beda dari kolom Item yang menjumlah qty, makanya pakai kata "produk").
+- **Modal isi cart**: header "Isi Cart — {nama}" + "N produk · terakhir diubah {waktu}", list baris produk **dengan thumbnail** (foto varian kalau ada, fallback foto produk, fallback ikon `bi-image` — pattern sama dgn tabel produk) dan **nama varian sebagai baris kedua** di bawah nama produk, qty × harga + sejak d/m H:i di kanan; cap tinggi + scroll (`max-h-72 overflow-y-auto`) untuk cart super banyak; footer **Total** nilai cart + tombol Tutup; Escape/×/klik backdrop nutup sendiri.
+- Catatan: gambar varian di data asli disimpan di `products/var-*.ext` (folder yang sama dgn produk) sehingga tayang via whitelist `/storage/*` yang ada — tidak perlu route baru.
+- File: `admin/cart-abandonments/index.blade.php`. Detector impeccable: hanya advisory pre-existing (ukuran font seksi lama).
+
+## 2026-12-06 — Redesign /office/payments: modal breakdown DP/FP/Pelunasan + fix tolak dobel (umpan pemilik, impeccable)
+
+Halaman verifikasi pembayaran dirombak: tabel daftar pembayaran (No. Pesanan, Pelanggan, Tipe, Metode, Nominal, Status, Upload, Detail) + modal `<dialog>` per pembayaran berisi bukti transfer, blok "PEMBAYARAN INI" (nominal, tipe, uploader, meta verifikasi/alasan tolak), dan **blok RINCIAN PESANAN** yang bikin admin aware posisi pembayaran: scheme (DP/Full Payment), nilai barang, sudah diterima (DP·Pelunasan dipisah), refund, **sisa pelunasan** (atau "Lunas"), proyeksi "kalau pembayaran ini diterima → sisa X / Rp 0 — lunas", biaya CO marketplace sebagai info harga (bukan pembukuan), dan tabel item. Footer pending: input alasan tolak + tombol Tolak/Terima (terima solid hijau); non-pending: ringkasan hasil + tombol Lihat Pesanan.
+
+- **Breakdown dihitung di controller** (`PaymentController::index`): `max(0, total − verified(DP+FULL+SETTLEMENT) − refund selesai)` per order — rumus sama dengan halaman order user, sekali dihitung per order, eager-load `order.user/items.snapshot/payments/refunds/verifier`.
+- **Bukti transfer**: klik pada file buka viewer `office.payment-proofs.show` (bukan lagi langsung download file mentah).
+- **Bug fix — tolak dobel 500**: `OrderPaymentController@reject` selalu memanggil `changeStatus('menunggu_pembayaran')`; kalau order sudah di `menunggu_pembayaran` (bukti kedua setelah tolak pertama) → `InvalidOrderTransitionException` → 500 dan pembayaran tak pernah tertolak. Sekarang transisi di-skip bila status sama (pattern sama dgn OrderStatusController, umpan 5 Des). Browser-verified end-to-end: tolak dengan alasan tersimpan (`rejected` + `reject_reason`), terima tetap jalan.
+- **Footer tombol-link**: "Buka detail pesanan →" kini tombol ghost (`pay-btn-ghost`) konsisten dengan aksi lain, sejajar Tolak; form reject/verify dipisah jadi dua form mandiri (tanpa atribut `form=` yang rawan). CSS `.pay-link` dihapus.
+- File: `Admin/PaymentController.php`, `Admin/OrderPaymentController.php`, `admin/payments/index.blade.php`. Test: `AdminPaymentGuardTest` hijau; PHPStan 0.
+
 ## 2026-12-05 — Menu admin baru "Progress Item": geser status per item (umpan pemilik)
 
 Satu order bisa berisi banyak item yang dikirim official di waktu berbeda, tapi pemilik sering lupa item itu punya siapa. Menu baru `/office/progress-item` (sidebar → Transaksi, ikut list-check) adalah **antrian padat satu baris per item** (bukan kartu per order — 50 order tetap bisa di-scan): tab status global dengan count (Pembayaran Diterima s.d. Bea Cukai + Semua), pencarian (no_order/produk/SKU/varian/toko), dan tiap baris: 📷 foto • nama • varian • 🏪 store • SKU • qty • **dropdown status per item** (auto-submit). Identitas pembeli sengaja tidak ditampilkan — cukup di halaman order detail (keputusan pemilik).

@@ -65,6 +65,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Mailer 'log': email dev ditulis di sini (MAIL_LOG_CHANNEL=mail),
+        // terpisah dari log aplikasi biar gampang dicari link verifikasi/OTP.
+        'mail' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/mail.log'),
+            'level' => 'debug',
+            'replace_placeholders' => true,
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),

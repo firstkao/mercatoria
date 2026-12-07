@@ -1,0 +1,260 @@
+<div id="content" class="site-content">
+		<div class="ast-container">
+		
+
+	<div id="primary" class="content-area primary">
+
+		
+					<main id="main" class="site-main">
+				<article class="post-10 page type-page status-publish ast-article-single" id="post-10" itemtype="https://schema.org/CreativeWork" itemscope="itemscope">
+	
+				<header class="entry-header ast-header-without-markup">
+				<h1 class="entry-title" itemprop="headline">Tanya Jawab Umum</h1>			</header> <!-- .entry-header -->
+		
+<div class="entry-content clear" itemprop="text">
+
+	
+			<div data-elementor-type="wp-page" data-elementor-id="10" class="elementor elementor-10" data-elementor-post-type="page">
+				<div class="elementor-element elementor-element-206bbc7 e-flex e-con-boxed e-con e-parent e-lazyloaded" data-id="206bbc7" data-element_type="container" data-e-type="container">
+					<div class="e-con-inner">
+				<div class="elementor-element elementor-element-1f2a177 elementor-widget elementor-widget-spacer" data-id="1f2a177" data-element_type="widget" data-e-type="widget" data-widget_type="spacer.default">
+						</div>
+				<div class="elementor-element elementor-element-62b0761 uael-faq-box-layout-yes align-at-left elementor-widget elementor-widget-uael-faq" data-id="62b0761" data-element_type="widget" data-e-type="widget" data-widget_type="uael-faq.default">
+						<div class="elementor-widget-container">
+					
+			<div id="uael-faq-wrapper-103" class="uael-faq-wrapper">
+				<div class="uael-faq-container uael-faq-layout-accordion" data-layout="accordion">
+												<div id="uael-accordion-5050610" class="uael-faq-accordion" role="tablist">
+								<div class="uael-accordion-title" aria-expanded="true" role="tab">
+									<span class="uael-accordion-icon uael-accordion-icon-left">
+										<span class="uael-accordion-icon-closed"><svg class="e-font-icon-svg e-fas-caret-right" viewBox="0 0 192 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"></path></svg></span>
+										<span class="uael-accordion-icon-opened"><svg class="e-font-icon-svg e-fas-sort-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6 9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z"></path></svg></span>
+									</span>
+									<h4 class="uael-question-5050610 uael-question-span" tabindex="0" id="uael-faq-1-6b1537159e079">Apakah harga yang tertera sudah termasuk semua biaya (All-In)?</h4>
+								</div>
+								<div class="uael-accordion-content" role="tabpanel" style="display: none;">
+									<span>
+									<span><p>Ya, semua harga yang tertera di website sudah termasuk biaya pengiriman ke Indonesia dan packing. Namun <b data-path-to-node="5,0,0" data-index-in-node="39">BELUM termasuk biaya ongkos kirim lokal</b> dari gudang kami di Indonesia ke alamat rumah/tujuan kamu. Biaya ongkir lokal akan dihitung saat barang siap dikirim dan mohon perhatikan ketentuan biaya platform berikut:<br>• Checkout via Toco: 100% GRATIS biaya admin.<br>• Checkout via Shopee: Dikenakan tambahan biaya administrasi Shopee sebesar 25%.</p></span>									</span>
+								</div>
+							</div>
+														<div id="uael-accordion-685f0fc" class="uael-faq-accordion" role="tablist">
+								<div class="uael-accordion-title" aria-expanded="true" role="tab">
+									<span class="uael-accordion-icon uael-accordion-icon-left">
+										<span class="uael-accordion-icon-closed"><svg class="e-font-icon-svg e-fas-caret-right" viewBox="0 0 192 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"></path></svg></span>
+										<span class="uael-accordion-icon-opened"><svg class="e-font-icon-svg e-fas-sort-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6 9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z"></path></svg></span>
+									</span>
+									<h4 class="uael-question-685f0fc uael-question-span" tabindex="0" id="uael-faq-2-6b153715a1202">Apa perbedaan label Presale dan Limited pada produk?</h4>
+								</div>
+								<div class="uael-accordion-content" role="tabpanel" style="display: none;">
+									<span>
+									<span><ul><li><p data-path-to-node="4,0,0"><b data-path-to-node="4,0,0" data-index-in-node="0">Presale:</b> Barang memiliki jadwal rilis dari official (biasanya memakan waktu <b data-path-to-node="4,0,0" data-index-in-node="89">120–200 hari kerja</b> setelah pemesanan).</p><blockquote data-path-to-node="4,0,1"><p data-path-to-node="4,0,1,0"><i data-path-to-node="4,0,1,0" data-index-in-node="0">Catatan:</i> Tanggal pasti rilis tidak bisa diprediksi secara presisi di awal, karena estimasi pengiriman baru dapat dipastikan dari sistem Taobao setelah barang berhasil di-order ke official store.</p></blockquote></li><li><p data-path-to-node="4,1,0"><b data-path-to-node="4,1,0" data-index-in-node="0">Limited:</b> Barang <b data-path-to-node="4,1,0" data-index-in-node="20">hanya dijual satu kali (<i data-path-to-node="4,1,0" data-index-in-node="44">one-time release</i>)</b>. Setelah kuota atau masa penjualan berakhir, produk tidak akan diproduksi ulang maupun dibuka <i data-path-to-node="4,1,0" data-index-in-node="156">Pre-Order</i> (PO) kembali. Jika stok habis, barang dipastikan <i data-path-to-node="4,1,0" data-index-in-node="215">discontinued</i>.</p></li></ul></span>									</span>
+								</div>
+							</div>
+														<div id="uael-accordion-f4870e6" class="uael-faq-accordion" role="tablist">
+								<div class="uael-accordion-title uael-title-active" aria-expanded="true" role="tab">
+									<span class="uael-accordion-icon uael-accordion-icon-left">
+										<span class="uael-accordion-icon-closed"><svg class="e-font-icon-svg e-fas-caret-right" viewBox="0 0 192 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"></path></svg></span>
+										<span class="uael-accordion-icon-opened"><svg class="e-font-icon-svg e-fas-sort-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6 9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z"></path></svg></span>
+									</span>
+									<h4 class="uael-question-f4870e6 uael-question-span" tabindex="0" id="uael-faq-3-6b153715a1270">Kapan pesanan akan diproses?</h4>
+								</div>
+								<div class="uael-accordion-content" role="tabpanel" style="display: block;">
+									<span>
+									<span><ul><li>Barang Ready Stock / Non-Presale: <br>Seluruh pesanan diproses secara massal (batching) setiap tanggal 26 setiap bulannya.</li><li>Barang Presale / Pre-Order (PO):<br>Pesanan akan diproses secara berkala mengikuti cut-off time (batas akhir) masing-masing PO. Paling lambat, pemesanan ke official akan order setelah 15:00 WIB.</li></ul><p><img draggable="false" role="img" class="emoji" alt="📌" src="https://s.w.org/images/core/emoji/17.0.2/svg/1f4cc.svg"> Catatan: Mohon selesaikan pembayaran sebelum batas waktu yang ditentukan agar pesanan tidak hangus.</p></span>									</span>
+								</div>
+							</div>
+														<div id="uael-accordion-179bec2" class="uael-faq-accordion" role="tablist">
+								<div class="uael-accordion-title" aria-expanded="false" role="tab">
+									<span class="uael-accordion-icon uael-accordion-icon-left">
+										<span class="uael-accordion-icon-closed"><svg class="e-font-icon-svg e-fas-caret-right" viewBox="0 0 192 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"></path></svg></span>
+										<span class="uael-accordion-icon-opened"><svg class="e-font-icon-svg e-fas-sort-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6 9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z"></path></svg></span>
+									</span>
+									<h4 class="uael-question-179bec2 uael-question-span" tabindex="0" id="uael-faq-4-6b153715a12b4">Berapa lama waktu yang dibutuhkan untuk pengiriman pesanan?</h4>
+								</div>
+								<div class="uael-accordion-content" role="tabpanel">
+									<span>
+									<span><p>Terdapat 2 kondisi operasional yang perlu dipahami terkait estimasi waktu pengiriman hingga tiba di Indonesia:</p><ul><li>Barang Ready Stock / Non-Presale:<br>Setelah pesanan dikonfirmasi, Official membutuhkan waktu estimasi 5 hari kerja untuk memproses pengiriman ke gudang transit kami. Estimasi waktu pengiriman hingga tiba di Indonesia adalah sekitar 1,5 bulan (45 hari) sejak barang diberangkatkan dari gudang transit kami.</li><li>Barang Presale / Pre-Order (PO):<br>Pembeli wajib menunggu hingga barang yang di order rilis sesuai dengan jadwal dari official. Sebagai catatan, saat ini rata-rata toko official di Tmall membutuhkan waktu proses produksi dan pengiriman barang presale minimal 120 hari kerja sejak tanggal pemesanan ditutup. Setelah barang dirilis dan tiba di gudang transit kami, estimasi perjalanan ke Indonesia tetap memakan waktu sekitar 1,5 bulan (45 hari).</li></ul><p><img draggable="false" role="img" class="emoji" alt="⚠️" src="https://s.w.org/images/core/emoji/17.0.2/svg/26a0.svg"> <span style="color: #ff0000;">DISCLAIMER PENTING:</span><br><span style="color: #ff0000;">Harap diperhatikan bahwa seluruh estimasi bersifat linier dalam kondisi normal. Estimasi tersebut <em>BELUM TERMASUK</em> potensi keterlambatan akibat inspeksi kepabeanan di Bea Cukai (seperti pemeriksaan Jalur Merah/Redline) maupun hambatan eksternal lain (cuaca ekstrem, kelangkaan kontainer, libur nasional) yang berada di luar kendali operasional Mercatoria.</span></p></span>									</span>
+								</div>
+							</div>
+														<div id="uael-accordion-52827e5" class="uael-faq-accordion" role="tablist">
+								<div class="uael-accordion-title" aria-expanded="false" role="tab">
+									<span class="uael-accordion-icon uael-accordion-icon-left">
+										<span class="uael-accordion-icon-closed"><svg class="e-font-icon-svg e-fas-caret-right" viewBox="0 0 192 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"></path></svg></span>
+										<span class="uael-accordion-icon-opened"><svg class="e-font-icon-svg e-fas-sort-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6 9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z"></path></svg></span>
+									</span>
+									<h4 class="uael-question-52827e5 uael-question-span" tabindex="0" id="uael-faq-5-6b153715a12f3">Metode pembayaran apa saja yang tersedia?</h4>
+								</div>
+								<div class="uael-accordion-content" role="tabpanel">
+									<span>
+									<span><p>Saat ini, Mercatoria menerima metode Down Payment (DP) maupun pembayaran penuh (Full Payment). Pembayaran dapat dilakukan secara instan melalui transfer Bank BCA atau QRIS.</p></span>									</span>
+								</div>
+							</div>
+														<div id="uael-accordion-86b7e67" class="uael-faq-accordion" role="tablist">
+								<div class="uael-accordion-title" aria-expanded="false" role="tab">
+									<span class="uael-accordion-icon uael-accordion-icon-left">
+										<span class="uael-accordion-icon-closed"><svg class="e-font-icon-svg e-fas-caret-right" viewBox="0 0 192 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"></path></svg></span>
+										<span class="uael-accordion-icon-opened"><svg class="e-font-icon-svg e-fas-sort-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6 9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z"></path></svg></span>
+									</span>
+									<h4 class="uael-question-86b7e67 uael-question-span" tabindex="0" id="uael-faq-6-6b153715a132e">Berapa jumlah Down Payment (DP) yang diterima?</h4>
+								</div>
+								<div class="uael-accordion-content" role="tabpanel">
+									<span>
+									<span><p>Nilai Down Payment (DP) sebesar 50% dari total transaksi. Sisa pelunasan dapat diselesaikan nanti saat barang tiba melalui checkout di Toco atau Shopee.</p></span>									</span>
+								</div>
+							</div>
+														<div id="uael-accordion-3f851eb" class="uael-faq-accordion" role="tablist">
+								<div class="uael-accordion-title" aria-expanded="false" role="tab">
+									<span class="uael-accordion-icon uael-accordion-icon-left">
+										<span class="uael-accordion-icon-closed"><svg class="e-font-icon-svg e-fas-caret-right" viewBox="0 0 192 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"></path></svg></span>
+										<span class="uael-accordion-icon-opened"><svg class="e-font-icon-svg e-fas-sort-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6 9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z"></path></svg></span>
+									</span>
+									<h4 class="uael-question-3f851eb uael-question-span" tabindex="0" id="uael-faq-7-6b153715a1367">Bagaimana cara melakukan pembayaran Down Payment (DP)?</h4>
+								</div>
+								<div class="uael-accordion-content" role="tabpanel">
+									<span>
+									<span><p>Pembayaran DP dapat dilakukan dengan mudah saat melakukan proses <i data-path-to-node="5,0" data-index-in-node="131">checkout</i> di website. Panduan langkah demi langkah mengenai metode pembayaran dan pengisian data bisa membaca selengkapnya di halaman&nbsp;<a href="https://mercatoria.id/cara-belanja/"><strong>Cara Belanja</strong></a>.</p></span>									</span>
+								</div>
+							</div>
+														<div id="uael-accordion-072f1d3" class="uael-faq-accordion" role="tablist">
+								<div class="uael-accordion-title" aria-expanded="false" role="tab">
+									<span class="uael-accordion-icon uael-accordion-icon-left">
+										<span class="uael-accordion-icon-closed"><svg class="e-font-icon-svg e-fas-caret-right" viewBox="0 0 192 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"></path></svg></span>
+										<span class="uael-accordion-icon-opened"><svg class="e-font-icon-svg e-fas-sort-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6 9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z"></path></svg></span>
+									</span>
+									<h4 class="uael-question-072f1d3 uael-question-span" tabindex="0" id="uael-faq-8-6b153715a13a0">Apakah pesanan bisa dibatalkan?</h4>
+								</div>
+								<div class="uael-accordion-content" role="tabpanel">
+									<span>
+									<span><p>Pesanan yang sudah diproses TIDAK DAPAT dibatalkan atau di-refund dengan alasan pribadi apa pun.&nbsp;Namun, pesanan akan dibatalkan otomatis oleh sistem dengan PENGEMBALIAN DANA PENUH (100% Full Refund) jika terjadi kondisi berikut:</p><ol><li>Kuota minimum pembelian batch tersebut tidak terpenuhi.</li><li>Stok barang sudah habis/kosong.</li></ol></span>									</span>
+								</div>
+							</div>
+														<div id="uael-accordion-02d2b5e" class="uael-faq-accordion" role="tablist">
+								<div class="uael-accordion-title" aria-expanded="false" role="tab">
+									<span class="uael-accordion-icon uael-accordion-icon-left">
+										<span class="uael-accordion-icon-closed"><svg class="e-font-icon-svg e-fas-caret-right" viewBox="0 0 192 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"></path></svg></span>
+										<span class="uael-accordion-icon-opened"><svg class="e-font-icon-svg e-fas-sort-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6 9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z"></path></svg></span>
+									</span>
+									<h4 class="uael-question-02d2b5e uael-question-span" tabindex="0" id="uael-faq-9-6b153715a13d8">Apakah bisa mengajukan permintaan untuk mencarikan barang tertentu?</h4>
+								</div>
+								<div class="uael-accordion-content" role="tabpanel">
+									<span>
+									<span><p>Ya, Mercatoria melayani pencarian barang tertentu <em>(personal order)</em>. Namun perlu dicatat, jika barang tersebut bersifat terbatas <em>(limited)</em>, langka atau eksklusif, peluang mendapatkannya akan lebih kecil dan harganya cenderung lebih tinggi dari harga standar pasar.</p></span>									</span>
+								</div>
+							</div>
+														<div id="uael-accordion-70d3331" class="uael-faq-accordion" role="tablist">
+								<div class="uael-accordion-title" aria-expanded="false" role="tab">
+									<span class="uael-accordion-icon uael-accordion-icon-left">
+										<span class="uael-accordion-icon-closed"><svg class="e-font-icon-svg e-fas-caret-right" viewBox="0 0 192 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"></path></svg></span>
+										<span class="uael-accordion-icon-opened"><svg class="e-font-icon-svg e-fas-sort-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6 9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z"></path></svg></span>
+									</span>
+									<h4 class="uael-question-70d3331 uael-question-span" tabindex="0" id="uael-faq-10-6b153715a1411">Apakah bisa mengajukan request order produk dari Tmall yang tidak ada di katalog website?</h4>
+								</div>
+								<div class="uael-accordion-content" role="tabpanel">
+									<span>
+									<span><p>Tentu saja bisa. Mercatoria menerima <em>personal order</em> untuk seluruh produk yang tersedia di platform Tmall resmi.</p></span>									</span>
+								</div>
+							</div>
+														<div id="uael-accordion-04514b6" class="uael-faq-accordion" role="tablist">
+								<div class="uael-accordion-title" aria-expanded="false" role="tab">
+									<span class="uael-accordion-icon uael-accordion-icon-left">
+										<span class="uael-accordion-icon-closed"><svg class="e-font-icon-svg e-fas-caret-right" viewBox="0 0 192 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"></path></svg></span>
+										<span class="uael-accordion-icon-opened"><svg class="e-font-icon-svg e-fas-sort-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6 9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z"></path></svg></span>
+									</span>
+									<h4 class="uael-question-04514b6 uael-question-span" tabindex="0" id="uael-faq-11-6b153715a144b">Apakah bisa melakukan request pembelian dari penjual di Taobao?</h4>
+								</div>
+								<div class="uael-accordion-content" role="tabpanel">
+									<span>
+									<span><p>Ya, <strong>Mercatoria</strong> dapat membantu memproses pembelian custom request dari Taobao. Kami akan membantu menghubungi penjual terlebih dahulu untuk memastikan ketersediaan barang. Namun perlu dicatat, keaslian produk, kondisi fisik barang, serta segala risiko transaksi dari pihak ketiga sepenuhnya berada di luar tanggung jawab <strong>Mercatoria</strong>.</p></span>									</span>
+								</div>
+							</div>
+														<div id="uael-accordion-f9165d3" class="uael-faq-accordion" role="tablist">
+								<div class="uael-accordion-title" aria-expanded="false" role="tab">
+									<span class="uael-accordion-icon uael-accordion-icon-left">
+										<span class="uael-accordion-icon-closed"><svg class="e-font-icon-svg e-fas-caret-right" viewBox="0 0 192 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"></path></svg></span>
+										<span class="uael-accordion-icon-opened"><svg class="e-font-icon-svg e-fas-sort-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6 9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z"></path></svg></span>
+									</span>
+									<h4 class="uael-question-f9165d3 uael-question-span" tabindex="0" id="uael-faq-12-6b153715a1484">Apakah ada garansi untuk produk yang dibeli?</h4>
+								</div>
+								<div class="uael-accordion-content" role="tabpanel">
+									<span>
+									<span><p>Semua produk yang dijual oleh <strong>Mercatoria</strong> bersumber dari toko resmi (<em>official store</em>) di <em>Tmall</em>. Namun, perlu diketahui bahwa sebagian besar produk tidak dilengkapi garansi karena kebijakan toko resmi yang tidak menyediakan pengembalian untuk cacat pabrik. Selain itu, kerusakan atau kehilangan akibat kelalaian kurir berada di luar tanggung jawab <strong>Mercatoria</strong>, sehingga tidak ada garansi atau pengembalian untuk kasus tersebut.</p></span>									</span>
+								</div>
+							</div>
+														<div id="uael-accordion-9179d24" class="uael-faq-accordion" role="tablist">
+								<div class="uael-accordion-title" aria-expanded="false" role="tab">
+									<span class="uael-accordion-icon uael-accordion-icon-left">
+										<span class="uael-accordion-icon-closed"><svg class="e-font-icon-svg e-fas-caret-right" viewBox="0 0 192 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"></path></svg></span>
+										<span class="uael-accordion-icon-opened"><svg class="e-font-icon-svg e-fas-sort-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6 9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z"></path></svg></span>
+									</span>
+									<h4 class="uael-question-9179d24 uael-question-span" tabindex="0" id="uael-faq-13-6b153715a14bd">Apakah ada diskon untuk pembelian dalam jumlah besar?</h4>
+								</div>
+								<div class="uael-accordion-content" role="tabpanel">
+									<span>
+									<span><p>Kami menyediakan diskon khusus pembelian dalam jumlah besar. Untuk informasi lebih lanjut mengenai syarat dan penawaran diskon, silakan hubungi kami untuk diskusi lebih lanjut.</p></span>									</span>
+								</div>
+							</div>
+														<div id="uael-accordion-088e1b5" class="uael-faq-accordion" role="tablist">
+								<div class="uael-accordion-title" aria-expanded="false" role="tab">
+									<span class="uael-accordion-icon uael-accordion-icon-left">
+										<span class="uael-accordion-icon-closed"><svg class="e-font-icon-svg e-fas-caret-right" viewBox="0 0 192 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"></path></svg></span>
+										<span class="uael-accordion-icon-opened"><svg class="e-font-icon-svg e-fas-sort-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6 9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z"></path></svg></span>
+									</span>
+									<h4 class="uael-question-088e1b5 uael-question-span" tabindex="0" id="uael-faq-14-6b153715a14f5">Apa saja syarat untuk pengembalian barang?</h4>
+								</div>
+								<div class="uael-accordion-content" role="tabpanel">
+									<span>
+									<span><p>Pengembalian barang hanya dapat dilakukan jika terjadi kesalahan pengiriman oleh <strong>Mercatoria</strong>. Barang harus dalam kondisi segel, belum dibuka dan pengembalian hanya diproses melalui <em>marketplace</em>. Jika memenuhi syarat, pelanggan akan menerima refund sesuai kebijakan. Pengembalian dengan alasan cacat pabrik tidak diterima dan akan ditolak. Pelanggan yang memaksakan pengembalian dengan alasan tersebut dapat dimasukkan ke dalam daftar hitam (<em>blacklist</em>) <strong>Mercatoria</strong>.</p></span>									</span>
+								</div>
+							</div>
+														<div id="uael-accordion-e232ea2" class="uael-faq-accordion" role="tablist">
+								<div class="uael-accordion-title" aria-expanded="false" role="tab">
+									<span class="uael-accordion-icon uael-accordion-icon-left">
+										<span class="uael-accordion-icon-closed"><svg class="e-font-icon-svg e-fas-caret-right" viewBox="0 0 192 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"></path></svg></span>
+										<span class="uael-accordion-icon-opened"><svg class="e-font-icon-svg e-fas-sort-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6 9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z"></path></svg></span>
+									</span>
+									<h4 class="uael-question-e232ea2 uael-question-span" tabindex="0" id="uael-faq-15-6b153715a152f">Bisakah menginapkan barang dan melakukan checkout di waktu tertentu?</h4>
+								</div>
+								<div class="uael-accordion-content" role="tabpanel">
+									<span>
+									<span><p class="body" dir="auto">Ya,&nbsp;<strong>Mercatoria</strong>&nbsp;mengizinkan penyimpanan barang hanya dalam dua kasus:</p><p class="body" dir="auto"><strong>A.</strong>&nbsp;Pelanggan sedang bepergian ke luar kota/negeri, dengan syarat menghubungi&nbsp;<strong>Mercatoria</strong>&nbsp;terlebih dahulu untuk memberitahu perkiraan waktu kembali.</p><p><strong>B.</strong>&nbsp;Pelanggan ingin&nbsp;<em>checkout</em>&nbsp;pada tanggal kembar (contoh: 11.11) atau hari gajian (<em>payday sale</em>) dengan menginformasikan tanggal&nbsp;<em>checkout</em>&nbsp;yang diinginkan.</p><p>Menginapkan barang untuk menunggu pesanan lain yang sedang dalam perjalanan ke Indonesia tidak diperbolehkan. Barang harus diambil dalam waktu 7 hari setelah pemberitahuan untuk checkout barang. Jika tidak, barang beserta pembayaran (<em>DP</em> atau penuh) akan menjadi milik&nbsp;<strong>Mercatoria</strong>&nbsp;dan tidak dapat diklaim kembali.</p></span>									</span>
+								</div>
+							</div>
+														<div id="uael-accordion-818913f" class="uael-faq-accordion" role="tablist">
+								<div class="uael-accordion-title" aria-expanded="false" role="tab">
+									<span class="uael-accordion-icon uael-accordion-icon-left">
+										<span class="uael-accordion-icon-closed"><svg class="e-font-icon-svg e-fas-caret-right" viewBox="0 0 192 512" xmlns="http://www.w3.org/2000/svg"><path d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"></path></svg></span>
+										<span class="uael-accordion-icon-opened"><svg class="e-font-icon-svg e-fas-sort-down" viewBox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M41 288h238c21.4 0 32.1 25.9 17 41L177 448c-9.4 9.4-24.6 9.4-33.9 0L24 329c-15.1-15.1-4.4-41 17-41z"></path></svg></span>
+									</span>
+									<h4 class="uael-question-818913f uael-question-span" tabindex="0" id="uael-faq-16-6b153715a1567">Apakah dapat mendaftar sebagai reseller?</h4>
+								</div>
+								<div class="uael-accordion-content" role="tabpanel">
+									<span>
+									<span><p>Ya, <strong>Mercatoria</strong> membuka kesempatan untuk mendaftar sebagai <em>reseller</em>. Anda dapat melakukan pendaftaran melalui tautan yang disediakan di <u><a href="https://mercatoria.id/reseller" target="" data-page-id="zh2oBK">sini</a></u>.</p></span>									</span>
+								</div>
+							</div>
+											</div>
+			</div>
+							</div>
+				</div>
+				<div class="elementor-element elementor-element-88bf849 elementor-widget elementor-widget-spacer" data-id="88bf849" data-element_type="widget" data-e-type="widget" data-widget_type="spacer.default">
+						</div>
+					</div>
+				</div>
+				</div>
+		
+	
+	
+</div><!-- .entry-content .clear -->
+
+	
+	
+</article><!-- #post-## -->
+
+			</main><!-- #main -->
+			
+		
+	</div><!-- #primary -->
+
+
+	</div> <!-- ast-container -->
+	</div>

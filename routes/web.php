@@ -159,6 +159,9 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
 });
 
 Route::get('/email/verify/{id}/{hash}', [VerifyEmailController::class, 'verify'])
+    ->middleware('amp.query')
+    // amp.query dulu: link yang di-copy dari log email (HTML) membawa
+    // "&amp;signature=..."; amp; diusir sebelum middleware signed menolaknya.
     ->middleware('signed')
     ->name('verification.verify');
 

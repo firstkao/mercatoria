@@ -23,6 +23,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
+use App\Http\Middleware\NormalizeAmpQuery;
 use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
@@ -66,6 +67,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'turnstile' => VerifyTurnstile::class,
             'checkout.ready' => EnsureCheckoutReady::class,
             'log.activity' => LogUserActivity::class,   // ← opsional, kalau mau pakai manual
+            'amp.query' => NormalizeAmpQuery::class,    // link verifikasi dari log HTML (&amp;)
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

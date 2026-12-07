@@ -46,14 +46,19 @@ input[type='date']:focus::-webkit-calendar-picker-indicator {
     opacity: 0.85;
 }
 
-/* Banner status global (layouts/app) — satu bahasa dengan ac-note area akun.
+/* Banner status global (layouts/app) — kartu notice, senada dgn notice session
+   di layouts/guest (border penuh, bg putih, radius). Dulu pita full-width
+   (border-top gelap, bg nyaris sama dgn halaman) — di halaman konten sempit
+   (mis. /email/verify) keliatan kayak garis nyasar.
    Paginasi: frontend memakai .cgp-* (catalog-pager), admin men-styling sendiri
    nav[role=navigation] di layouts/admin — tidak ada aturan paginasi global. */
 .flash-note {
-    padding: 14px 23px;
-    border-top: 3px solid #26222f;
-    background: #f7f6f7;
-    font-size: 15px;
+    margin-top: 16px;
+    padding: 12px 16px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 14px;
     line-height: 22px;
     color: #26222f;
 }
