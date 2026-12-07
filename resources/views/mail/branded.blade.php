@@ -134,7 +134,7 @@
                                 {{-- Salam penutup --}}
                                 <tr>
                                     <td style="padding:16px 28px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#555555;">
-                                        Salam,<br><b style="color:#26222F;">Tim {{ $storeName }}</b>
+                                        Salam,<br><b style="color:#26222F;">{{ mb_strtoupper($storeName) }}</b>
                                     </td>
                                 </tr>
                             </table>
@@ -148,8 +148,7 @@
                                         @if (trim((string) $contactEmail) !== '')
                                             atau hubungi <a href="mailto:{{ $contactEmail }}" style="color:#635EE2;text-decoration:underline;">{{ $contactEmail }}</a>
                                         @endif
-                                        &nbsp;&middot;&nbsp; mercatoria.id
-                                    </td>
+                                                                            </td>
                                 </tr>
                             </table>
                         </td>
@@ -158,7 +157,7 @@
                     {{-- Footer luar --}}
                     <tr>
                         <td align="center" style="padding:16px 12px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;line-height:1.6;color:#8A8FA3;">
-                            &copy; {{ $year }} {{ $storeName }} &middot; Merch For Better Future
+                            &copy; {{ $year }} {{ mb_strtoupper($storeName) }} &middot; Merch For Better Future
                         </td>
                     </tr>
                 </table>

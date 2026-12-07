@@ -53,7 +53,7 @@
             <p class="mb-0 mt-1 text-xs text-[#757575]">Lengkapi data lalu simpan perubahan.</p>
         </div>
 
-        <form method="POST" action="{{ $user->exists ? route('office.users.update', $user) : route('office.users.store') }}" class="p-5">
+        <form method="POST" action="{{ $user->exists ? route('office.users.update', $user) : route('office.users.store') }}" class="p-5" data-validate data-err-class="fv-err">
             @csrf
             @if ($user->exists) @method('PUT') @endif
 
@@ -88,7 +88,7 @@
                             <span class="usr-req">*</span>
                         @endif
                     </label>
-                    <input type="password" name="password" {{ $user->exists ? '' : 'required' }} placeholder="••••••••" class="usr-input">
+                    <input type="password" name="password" {{ $user->exists ? '' : 'required' }} data-validate-password placeholder="••••••••" class="usr-input">
                 </div>
                 <div>
                     <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Role</label>
@@ -127,11 +127,11 @@
                     <div class="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         <div>
                             <label class="usr-label">Tanggal Lahir @if (! $user->exists)<span class="usr-req">*</span>@endif</label>
-                            <input type="date" name="tgl_lahir" value="{{ old('tgl_lahir', $user->tgl_lahir?->format('Y-m-d')) }}" {{ $user->exists ? '' : 'required' }} class="usr-input">
+                            <input type="date" name="tgl_lahir" value="{{ old('tgl_lahir', $user->tgl_lahir?->format('Y-m-d')) }}" {{ $user->exists ? '' : 'required' }} min="1900-01-01" max="{{ now()->toDateString() }}" class="usr-input">
                         </div>
                         <div>
                             <label class="usr-label">No HP <span class="usr-req">*</span></label>
-                            <input type="text" name="no_hp" value="{{ old('no_hp', $user->no_hp) }}" required placeholder="08xxxxxxxxxx"
+                            <input type="text" name="no_hp" value="{{ old('no_hp', $user->no_hp) }}" required data-validate-phone placeholder="08xxxxxxxxxx"
                                    inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="usr-input">
                         </div>
                         {{-- Dropdown berantai Provinsi → Kota → Kecamatan → Kode Pos,

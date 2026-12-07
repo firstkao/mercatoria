@@ -110,3 +110,59 @@ test('halaman non-game tidak membuat item navbar Games menyala (bug /preorder-ba
     );
     expect($matched->getName())->toBe('catalog.game');
 });
+
+test('form auth memakai validasi inline & aturan password sesuai server (fase 1, umpan pemilik 6 Des)', function () {
+    // Register: data-validate + aturan no_hp & password & match, label min 10.
+    $register = $this->get('/register');
+    $register->assertOk();
+    $html = $register->getContent();
+    expect($html)->toContain('data-validate')
+        ->and($html)->toContain('data-validate-phone')
+        ->and($html)->toContain('data-validate-password')
+        ->and($html)->toContain('data-match="#password"')
+        ->and($html)->toContain('Min 10 karakter')
+        ->and($html)->not->toContain('Min 8 karakter');
+
+    foreach (['/login', '/forgot-password', route('password.reset', ['token' => 'x'])] as $url) {
+        expect($this->get($url)->getContent())->toContain('data-validate');
+    }
+});
+
+test('form profil & ganti password memakai validasi inline (fase 2, umpan pemilik 6 Des)', function () {
+    $user = App\Models\User::factory()->create();
+    $html = $this->actingAs($user)->get('/profile/edit')->getContent();
+
+    expect(preg_match_all('/data-validate(?![-a-z])/i', $html))->toBe(2)
+        ->and($html)->toContain('id="profile-phone"')
+        ->and($html)->toContain('data-validate-phone')
+        ->and($html)->toContain('data-validate-password')
+        ->and($html)->toContain('data-match="#new-password"')
+        ->and($html)->toContain('Min 10 karakter')
+        ->and($html)->not->toContain('minlength="8"');
+});
+
+test('form admin (user/game/developer/kategori/hero/voucher) memakai validasi inline (fase 3)', function () {
+    App\Models\Game::factory()->create();
+    $admin = App\Models\User::factory()->superAdmin()->create();
+    $voucher = App\Models\Voucher::factory()->create();
+
+    $checks = [
+        ['/office/users/create', ['data-validate', 'data-err-class="fv-err"', 'data-validate-phone', 'data-validate-password']],
+        ['/office/games', ['data-validate']],
+        ['/office/developers', ['data-validate']],
+        ['/office/merch-categories', ['data-validate']],
+        ['/office/hero-slides', ['data-validate']],
+        ['/office/vouchers', ['data-validate']],
+    ];
+
+    foreach ($checks as [$url, $needles]) {
+        $resp = $this->actingAs($admin)->get($url);
+        expect($resp->status())->toBe(200, "status {$url}: {$resp->status()}");
+        $html = $resp->getContent();
+        foreach ($needles as $needle) {
+            // Catatan: toContain Pest variadic — argumen kedua jadi needle kedua,
+            // bukan pesan, jadi jangan kasih pesan custom di sini.
+            expect($html)->toContain($needle);
+        }
+    }
+});

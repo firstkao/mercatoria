@@ -12,7 +12,7 @@
 
             <div class="au-hr"></div>
 
-            <form method="POST" action="{{ route('password.email') }}" class="au-form">
+            <form method="POST" action="{{ route('password.email') }}" class="au-form" data-validate>
                 @csrf
 
                 <div class="hidden" style="display:none" aria-hidden="true">

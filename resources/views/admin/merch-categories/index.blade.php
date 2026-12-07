@@ -58,7 +58,7 @@
             <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Tambah Kategori</h2>
         </div>
 
-        <form method="POST" action="{{ route('office.merch-categories.store') }}" style="padding:20px;">
+        <form method="POST" action="{{ route('office.merch-categories.store') }}" style="padding:20px;" data-validate data-err-class="fv-err">
             @csrf
 
             @if ($errors->any())

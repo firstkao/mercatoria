@@ -53,7 +53,7 @@
                 <p class="text-xs text-[#757575]" id="voc-form-sub">Isi detail voucher — kalau mau, langsung terbitkan ke pelanggan tertentu.</p>
             </div>
 
-            <form method="POST" action="{{ route('office.vouchers.store') }}" id="voucher-create-form">
+            <form method="POST" action="{{ route('office.vouchers.store') }}" id="voucher-create-form" data-validate data-err-class="fv-err">
                 @csrf
                 @if ($errors->any())
                     <div class="mb-4 rounded-xl border border-[#F3C4C4] bg-[#FFF5F5] p-4">
@@ -242,7 +242,7 @@
     @foreach ($vouchers as $voucher)
         <dialog id="voucher-edit-{{ $voucher->id }}"
                 class="m-auto w-full max-w-[520px] rounded-2xl border border-[#ddd] p-0 shadow-2xl">
-            <form method="POST" action="{{ route('office.vouchers.update', $voucher) }}">
+            <form method="POST" action="{{ route('office.vouchers.update', $voucher) }}" data-validate data-err-class="fv-err">
                 @csrf @method('PUT')
                 <div class="flex items-center justify-between border-b border-[#F9FAFB] px-5 py-4">
                     <h3 class="m-0 text-base font-bold text-[#26222f]">Sunting Voucher <span class="font-mono text-sm text-[#757575]">{{ $voucher->code }}</span></h3>

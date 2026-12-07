@@ -64,9 +64,9 @@
                     <tr>
                         <td style="padding:16px 28px 20px;border-top:1px solid #F9FAFB;">
                             <p style="margin:0;font-size:12px;line-height:1.6;color:#555555;">
-                                Salam,<br><strong style="font-weight:600;color:#26222f;">Tim Mercatoria</strong>
+                                Salam,<br><strong style="font-weight:600;color:#26222f;">MERCATORIA</strong>
                             </p>
-                            <p style="margin:8px 0 0;font-size:11px;line-height:1.7;color:#757575;">Email ini dikirim otomatis oleh sistem Mercatoria. Butuh bantuan? Hubungi <a href="mailto:{{ setting('doc_email_cs', 'info@mercatoria.id') }}" style="color:#635EE2;text-decoration:underline;">{{ setting('doc_email_cs', 'info@mercatoria.id') }}</a> &nbsp;&middot;&nbsp; mercatoria.id</p>
+                            <p style="margin:8px 0 0;font-size:11px;line-height:1.7;color:#757575;">Email ini dikirim otomatis oleh sistem Mercatoria. Butuh bantuan? Hubungi <a href="mailto:{{ setting('doc_email_cs', 'cs@mercatoria.id') }}" style="color:#635EE2;text-decoration:underline;">{{ setting('doc_email_cs', 'cs@mercatoria.id') }}</a></p>
                         </td>
                     </tr>
                 </table>

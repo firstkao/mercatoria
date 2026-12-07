@@ -11,7 +11,7 @@
 
             <div class="au-hr"></div>
 
-            <form method="POST" action="{{ route('login.store') }}" class="au-form">
+            <form method="POST" action="{{ route('login.store') }}" class="au-form" data-validate>
                 @csrf
 
                 {{-- Honeypot (PRD 8.2) --}}

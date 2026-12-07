@@ -16,13 +16,13 @@
         <section class="ac-sec">
             <div class="ac-sec-h"><h2>Data Profil</h2></div>
             <div class="ac-body">
-                <form method="POST" action="{{ route('profile.update') }}" class="au-form">
+                <form method="POST" action="{{ route('profile.update') }}" class="au-form" data-validate>
                     @csrf @method('PUT')
 
                     <div class="au-grid">
                         <div>
                             <label for="profile-name" class="au-label">Nama <i>*</i></label>
-                            <x-input name="name" type="text" :required="true" :value="old('name', $user->name)" id="profile-name" autocomplete="name" bare inputClass="au-input" errorClass="au-err" />
+                            <x-input name="name" type="text" :required="true" :value="old('name', $user->name)" id="profile-name" minlength="2" maxlength="100" autocomplete="name" bare inputClass="au-input" errorClass="au-err" />
                         </div>
                         <div>
                             <label for="profile-email" class="au-label">Email <i>*</i></label>
@@ -30,7 +30,7 @@
                         </div>
                         <div>
                             <label for="profile-phone" class="au-label">No HP (WA) <i>*</i></label>
-                            <x-input name="no_hp" type="text" :required="true" :value="old('no_hp', $user->no_hp)" id="profile-phone" autocomplete="tel" bare inputClass="au-input" errorClass="au-err" />
+                            <x-input name="no_hp" type="text" :required="true" :value="old('no_hp', $user->no_hp)" id="profile-phone" data-validate-phone autocomplete="tel" bare inputClass="au-input" errorClass="au-err" />
                         </div>
                         <div>
                             <label for="profile-birthdate" class="au-label">Tanggal Lahir <small>(Tidak dapat diubah)</small></label>
@@ -250,7 +250,7 @@
 
                     <div>
                         <label for="profile-address" class="au-label">Alamat Lengkap <i>*</i></label>
-                        <textarea id="profile-address" name="alamat" rows="2" required autocomplete="street-address" class="au-input">{{ old('alamat', $user->alamat) }}</textarea>
+                        <textarea id="profile-address" name="alamat" rows="2" required minlength="15" maxlength="500" autocomplete="street-address" class="au-input">{{ old('alamat', $user->alamat) }}</textarea>
                         @error('alamat')<p class="au-err">{{ $message }}</p>@enderror
                     </div>
 
@@ -262,7 +262,7 @@
         <section class="ac-sec">
             <div class="ac-sec-h"><h2>Ganti Kata Sandi</h2></div>
             <div class="ac-body">
-                <form method="POST" action="{{ route('profile.password') }}" class="au-form">
+                <form method="POST" action="{{ route('profile.password') }}" class="au-form" data-validate>
                     @csrf
 
                     <div class="au-grid ac-grid3">
@@ -271,12 +271,12 @@
                             <x-input name="current_password" type="password" :required="true" id="current-password" autocomplete="current-password" bare inputClass="au-input" errorClass="au-err" />
                         </div>
                         <div>
-                            <label for="new-password" class="au-label">Kata Sandi Baru <i>*</i></label>
-                            <x-input name="password" type="password" :required="true" id="new-password" minlength="8" autocomplete="new-password" bare inputClass="au-input" errorClass="au-err" />
+                            <label for="new-password" class="au-label">Kata Sandi Baru <i>*</i> <small>(Min 10 karakter, huruf &amp; angka)</small></label>
+                            <x-input name="password" type="password" :required="true" id="new-password" minlength="10" data-validate-password autocomplete="new-password" bare inputClass="au-input" errorClass="au-err" />
                         </div>
                         <div>
                             <label for="confirm-password" class="au-label">Ulangi Kata Sandi Baru <i>*</i></label>
-                            <x-input name="password_confirmation" type="password" :required="true" id="confirm-password" minlength="8" autocomplete="new-password" bare inputClass="au-input" />
+                            <x-input name="password_confirmation" type="password" :required="true" id="confirm-password" minlength="10" data-match="#new-password" data-validate-password autocomplete="new-password" bare inputClass="au-input" />
                         </div>
                     </div>
 

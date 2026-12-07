@@ -23,6 +23,7 @@ class GameSeeder extends Seeder
 	    'Duet Night Abyss',
             'Genshin Impact',
 	    'Girls\' Frontline',
+	    'Girls\' Frontline 2: Exilium',
 	    'Goddess of Victory: Nikke',
 	    'Honkai Impact 3',
 	    'Honkai: Nexus Anima',

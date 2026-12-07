@@ -5,7 +5,7 @@
     // (refund per item, status item, pengiriman) dari InvoiceDataService.
     $accent = setting('doc_accent_color', '#202585');
     $brandName = setting('doc_brand_name', 'MERCATORIA');
-    $emailCs = setting('doc_email_cs', 'info@mercatoria.id');
+    $emailCs = setting('doc_email_cs', 'cs@mercatoria.id');
     // Fallback sama seperti preview Desain Dokumen: setting kosong tetap tampil default.
     $tagline = (setting('doc_invoice_tagline', '') ?: 'Official Chinese IP & Game Merchandise Store');
     $footerText = setting('doc_footer_text', 'Terima kasih telah berbelanja di Mercatoria. Simpan dokumen ini sebagai bukti pembayaran resmi untuk klaim pesanan maupun layanan pelanggan.');

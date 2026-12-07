@@ -17,7 +17,7 @@ class DocumentDesignController extends Controller
         'doc_logo_path' => '',
         'doc_logo_size' => '56',
         'doc_accent_color' => '#202585',
-        'doc_email_cs' => 'info@mercatoria.id',
+        'doc_email_cs' => 'cs@mercatoria.id',
         'doc_whatsapp' => '',
         'doc_invoice_tagline' => 'Official Chinese IP & Game Merchandise Store',
         'doc_footer_text' => 'Terima kasih telah berbelanja di Mercatoria. Simpan dokumen ini sebagai bukti pembayaran resmi untuk klaim pesanan maupun layanan pelanggan.',

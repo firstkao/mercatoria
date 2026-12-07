@@ -359,7 +359,7 @@
                             </table>
                             <div style="margin-top:10px; padding-top:10px; border-top:1px solid #F1F5F9; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; font-size:11px; font-weight:500; color:#475569;">
                                 <span style="display:inline-flex; align-items:center; gap:6px;"><svg style="color:#202585; flex-shrink:0;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>mercatoria.id</span>
-                                <span style="display:inline-flex; align-items:center; gap:6px;"><svg style="color:#202585; flex-shrink:0;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>info@mercatoria.id</span>
+                                <span style="display:inline-flex; align-items:center; gap:6px;"><svg style="color:#202585; flex-shrink:0;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>cs@mercatoria.id</span>
                             </div>
                         </div>
                     </div>

@@ -4,7 +4,7 @@
     // Aman Dompdf: layout tabel, tanpa CSS gradient (bar = 3 sel).
     $accent = setting('doc_accent_color', '#202585');
     $brandName = setting('doc_brand_name', 'MERCATORIA');
-    $emailCs = setting('doc_email_cs', 'info@mercatoria.id');
+    $emailCs = setting('doc_email_cs', 'cs@mercatoria.id');
     $whatsapp = setting('doc_whatsapp', '');
     $logoPath = setting('doc_logo_path', '');
     $logoData = '';

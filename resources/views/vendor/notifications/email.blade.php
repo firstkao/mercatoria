@@ -8,7 +8,7 @@
 </head>
 <body style="margin:0;padding:0;background-color:#F4F5F7;">
 @php($accentColor = (string) setting('doc_accent_color', '#202585'))
-@php($contactEmail = (string) setting('doc_email_cs', 'info@mercatoria.id'))
+@php($contactEmail = (string) setting('doc_email_cs', 'cs@mercatoria.id'))
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F4F5F7;">
         <tr>
             <td align="center" style="padding:28px 12px;">
@@ -90,7 +90,7 @@
                                             <p style="margin:0;font-size:12px;line-height:1.6;color:#555555;">{{ $salutation }}</p>
                                         @else
                                             <p style="margin:0;font-size:12px;line-height:1.6;color:#555555;">
-                                                Salam,<br><strong style="font-weight:600;color:#26222f;">Tim Mercatoria</strong>
+                                                Salam,<br><strong style="font-weight:600;color:#26222f;">MERCATORIA</strong>
                                             </p>
                                         @endif
                                     </td>
@@ -106,8 +106,7 @@
                                         @if (trim($contactEmail) !== '')
                                             atau hubungi <a href="mailto:{{ $contactEmail }}" style="color:#635EE2;text-decoration:underline;">{{ $contactEmail }}</a>
                                         @endif
-                                        &nbsp;&middot;&nbsp; mercatoria.id
-                                    </td>
+                                                                            </td>
                                 </tr>
                             </table>
                         </td>
@@ -117,7 +116,7 @@
                     <tr>
                         <td align="center" style="padding:16px 12px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;line-height:1.6;color:#8A8FA3;">
                             {{-- Tahun berdiri toko (2022), bukan tahun berjalan — umpan pemilik 6 Des. --}}
-                            &copy; 2022 Mercatoria &middot; Merch For Better Future
+                            &copy; 2022 MERCATORIA &middot; Merch For Better Future
                         </td>
                     </tr>
                 </table>

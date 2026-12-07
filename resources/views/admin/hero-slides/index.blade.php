@@ -62,7 +62,7 @@
             <p style="margin:4px 0 0; font-size:12px; color:#757575;">Gambar banner rasio 16:9 — dipotong otomatis di beranda.</p>
         </div>
 
-        <form method="POST" action="{{ route('office.hero-slides.store') }}" enctype="multipart/form-data" style="padding:20px;">
+        <form method="POST" action="{{ route('office.hero-slides.store') }}" enctype="multipart/form-data" style="padding:20px;" data-validate data-err-class="fv-err">
             @csrf
 
             @if ($errors->any())
@@ -132,7 +132,7 @@
 
         @forelse ($slides as $slide)
             <div style="padding:20px; border-bottom:1px solid #F9FAFB;">
-                <form method="POST" action="{{ route('office.hero-slides.update', $slide) }}" enctype="multipart/form-data"
+                <form method="POST" action="{{ route('office.hero-slides.update', $slide) }}" enctype="multipart/form-data" data-validate data-err-class="fv-err"
                       style="display:grid; grid-template-columns:200px minmax(0,1fr) auto; gap:20px; align-items:start;">
                     @csrf
                     @method('PUT')

@@ -1023,3 +1023,9 @@ input[type='number'] {
 
 /* Alpine.js: sembunyikan elemen ber-direktif sebelum Alpine init (anti flash modal). */
 [x-cloak] { display: none !important; }
+
+/* Validasi inline (umpan pemilik 6 Des) — halaman admin.
+   Halaman auth punya .au-err sendiri di _auth-style; ini versi generik. */
+.fv-err { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: #9E2B25; }
+[data-validate] .is-invalid { border-color: #9E2B25; }
+[data-validate] select.is-invalid { border-color: #9E2B25; }
