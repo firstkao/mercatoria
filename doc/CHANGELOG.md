@@ -2,6 +2,14 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit ronde 17
+
+- **Blade XSS sweep penuh (raw `{!! !!}`)** untuk semua raw output di views: semuanya konteks aman (CMS `faq_to_details`/`$legacyHtml` sudah misi `clean_html` saat save; shipping-label lewat `e()`; `$warnIcon` konstanta controller). Hard-hening: `admin/orders/inject.blade.php` — embed JSON ke konteks `<script>` kini semua memakai flag `JSON_HEX_*` (sebelumnya `products`, `coinBalances`, `userVouchers` polos; nama produk/voucher bisa memuat `</script>`).
+- Sweep bersih: casts uang (`Order` decimal:2 untuk total/tagihan, `Customer.total_belanja` decimal:2, `Coin.balance` integer), `.env.example` (TURNSTILE lengkap + catatan recovery), notifikasi mail (from dari setting `email_notification`, override template dengan fallback default), `tests/Pest.php` fixture money-path (dokumentasi 62 RMB = 255rb).
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
+**Deploy:** `resources/views/admin/orders/inject.blade.php`.
+
 ## 2026-12-08 (lanjutan) — Audit ronde 16 (bersih)
 
 - Sweep penuh: `LatePenaltyService` (denda ceil per hari − delta detik mikro, freeze nominal, markPaid → Pelunasan + restore tier, expireOverdue/markOverMaxDaysPermanent), `InvoiceDataService` (refund per item dari refund_items + fallback refunded_qty, rute pengiriman dari snapshot), `AppServiceProvider` (rate limiter login/register, composer navbar/footer dengan per-request memo, nav cache hydrate-saf), `cartSummary`, `Frontend/OrderController` (invoice/receipt, canAccess owner/admin), struktur middleware global (bootstrap/app.php: bot → IP-ban → track → protect → activity, dengan priority) dan penempatan `EnforceCustomerState` (cart/checkout + katalog via AllowCrawlerOrAuth).

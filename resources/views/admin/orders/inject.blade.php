@@ -350,7 +350,7 @@
     // ── User picker ──
     // Data user (name/email/no_hp) dianggap untrusted: hex-encode saat embed
     // dan escape setiap interpolasi sebelum masuk innerHTML (XSS customer->admin).
-    var users = {!! json_encode($userList, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};
+    var users = {!! json_encode($userList, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!};
     function escHtml(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -445,7 +445,8 @@
     });
 
     // ── Item pesanan ──
-    var products = {!! json_encode($productList, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!};
+    var products = {!! json_encode($productList, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!};
+
 
     var rowsEl = document.getElementById('inject-rows');
     var tpl = document.getElementById('inject-row-tpl');
@@ -454,8 +455,8 @@
     var discountEl = document.getElementById('inject-discount');
     var coinEl = document.getElementById('inject-coin');
     var voucherEl = document.getElementById('inject-voucher');
-    var coinBalances = {!! json_encode($coinBalances ?? []) !!};
-    var userVouchers = {!! json_encode($userVouchers ?? []) !!};
+    var coinBalances = {!! json_encode($coinBalances ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};
+    var userVouchers = {!! json_encode($userVouchers ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};
     var nextIdx = 0;
 
     coinEl.addEventListener('input', recalc);
