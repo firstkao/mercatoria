@@ -30,7 +30,7 @@ class OrderController extends Controller
     {
         [$sort, $direction] = $this->resolveSort((string) $request->query('sort', 'id:desc'));
 
-        $orders = Order::with('user')
+        $orders = Order::with('user.customer')
             ->withCount('items')
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->query('status')))
             ->when($request->filled('q'), function ($q) use ($request) {
@@ -113,7 +113,7 @@ class OrderController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load(['items.snapshot', 'payments', 'statusLogs', 'user', 'userVoucher.voucher']);
+        $order->load(['items.snapshot', 'payments', 'statusLogs', 'user.customer', 'userVoucher.voucher']);
 
         $visit = VisitorTracking::where('user_id', $order->user_id)->oldest('id')->first();
 

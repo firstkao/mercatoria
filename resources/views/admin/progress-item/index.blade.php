@@ -120,6 +120,7 @@
                                             {{ $order->no_order }}
                                         </a>
                                         <div style="font-size:12px; color:#757575; margin-top:3px; white-space:nowrap;">{{ $order->created_at->translatedFormat('d M Y') }}</div>
+                                        <x-reseller-pill :customer="$order->user?->customer" style="margin:8px 0 0;" />
                                         <a href="{{ route('office.orders.show', $order->no_order) }}"
                                            style="display:inline-flex; align-items:center; gap:4px; font-size:11px; color:#555; text-decoration:none; margin-top:8px; white-space:nowrap;">
                                             Detail <i class="bi bi-arrow-right-short"></i>

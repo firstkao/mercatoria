@@ -175,7 +175,7 @@
                             </td>
                             <td style="padding:16px 20px;">
                                 <div style="font-family:'Roboto Mono',monospace; font-weight:600; color:#26222f;">{{ $order->no_order }}</div>
-                                <div style="font-weight:500; color:#26222f;">{{ $order->user->name ?? '-' }}</div>
+                                <div style="font-weight:500; color:#26222f;">{{ $order->user->name ?? '-' }}<x-reseller-pill :customer="$order->user?->customer" /></div>
                                 <div style="font-size:12px; color:#757575;">{{ $order->user->email ?? '' }}</div>
                             </td>
                             <td style="padding:16px 20px;">

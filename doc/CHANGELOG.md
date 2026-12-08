@@ -2,6 +2,18 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Sócio: badge admin “punya reseller” + migrasi pembersih setting lama
+
+Konfirmasi pemilik 8 Des: dashboard/katalog/detail/cart/checkout/pay reseller **tetap satu pipa dengan buyer** (sudah begitu — harga otomatis per tier lewat kalkulator), form daftar Sócio tetap halaman sendiri, admin cukup ditandai bahwa pesanan milik reseller.
+
+- **Komponen `x-reseller-pill`** (warna tier konsisten admin/reseller): `Sócio Classic/Silver/Gold/Platinum` untuk aktif, `Sócio · pending`, `Sócio · ditangguhkan`; status `none` tidak merender apa pun.
+- **Pill ditempel di**: baris daftar pesanan admin, header Pelanggan di detail order, dan kolom order di Progress Item — admin langsung tahu “oh ini punya reseller”.
+- **Eager load anti N+1**: `OrderController::index` + `show` dengan `user.customer`, `ProgressItemController::index` dengan `user.customer`.
+- **Migra `2026_12_08_102100_prune_legacy_reseller_tier_settings`**: hapus otomatis 6 baris setting `reseller_t1..t3` sisa v4.20 di DB yang sudah jalan (biar `/office/settings` tetap tersavable tanpa sampah; aman untuk DB fresh — barisnya tidak pernah ada).
+- **Test belum dieksekusi** (PHP tak tersedia di sesi ini): `composer test` + `composer analyse` wajib sebelum deploy.
+
+**Deploy:** `resources/views/components/reseller-pill.blade.php` (file baru), `app/Http/Controllers/Admin/OrderController.php`, `app/Http/Controllers/Admin/ProgressItemController.php`, `resources/views/admin/orders/index.blade.php`, `resources/views/admin/orders/show.blade.php`, `resources/views/admin/progress-item/index.blade.php`, `database/migrations/2026_12_08_102100_prune_legacy_reseller_tier_settings.php`.
+
 ## 2026-12-08 (lanjutan) — Sócio v4.21: tangga tier baru Classic → Silver → Gold → Platinum
 
 Keputusan pemilik (8 Des 2026): Sócio masuk di **Classic** (min belanja 500 rb), lalu Silver → Gold → Platinum; mitra hanya dapat **11% per produk**, jadi diskon tier dibuat konservatif — semua angka tetap bisa diubah di `/office/settings`.

@@ -61,7 +61,7 @@ class ProgressItemController extends Controller
                         ->orWhere('variant_sku', 'like', $like)
                         ->orWhere('store_name', 'like', $like));
             }))
-            ->with(['items.snapshot'])
+            ->with(['items.snapshot', 'user.customer'])
             ->oldest('created_at')
             ->paginate(20)
             ->withQueryString();

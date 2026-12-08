@@ -108,7 +108,10 @@
                         </div>
                         <div class="ord-field">
                             <label class="ord-label">Pelanggan</label>
-                            <input type="text" readonly class="ord-inp" value="{{ $order->user->name ?? '-' }}">
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <input type="text" readonly class="ord-inp" value="{{ $order->user->name ?? '-' }}" style="flex:1;">
+                                <x-reseller-pill :customer="$order->user?->customer" style="margin:0;" />
+                            </div>
                         </div>
                     </div>
 
