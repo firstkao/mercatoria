@@ -76,7 +76,8 @@ class ResellerController extends Controller
             'tier' => 'classic',
             'total_belanja' => 0,
             'reseller_status' => 'pending',
-            // Dasar purge/batas 30 hari: sejak daftar, bukan sejak ACC (tanpa ACC).
+            'reseller_tier' => 'classic', // Identitas tier Sócio sejak daftar (klasik otomatis, 0%).
+            // Dasar purge/batas 14 hari: sejak daftar, bukan sejak ACC (tanpa ACC).
             'reseller_acc_at' => now(),
             'state_updated_at' => now(),
         ]);

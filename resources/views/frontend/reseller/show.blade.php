@@ -49,8 +49,8 @@
             <h2>Jenjang harga</h2>
             <table class="rs-tier">
                 <tr><th>Tier</th><th>Min. belanja (12 bulan)</th><th>Potongan</th></tr>
-                <tr><td>Sócio Classic</td><td>&ge; Rp 500.000</td><td>1%</td></tr>
-                <tr><td>Sócio Silver</td><td>&ge; Rp 1.000.000</td><td>2%</td></tr>
+                <tr><td>Sócio Classic</td><td>Otomatis sejak daftar</td><td>&mdash;</td></tr>
+                <tr><td>Sócio Silver</td><td>&ge; Rp 500.000</td><td>2%</td></tr>
                 <tr><td>Sócio Gold</td><td>&ge; Rp 2.000.000</td><td>3%</td></tr>
                 <tr><td>Sócio Platinum</td><td>&ge; Rp 5.000.000</td><td>5%</td></tr>
             </table>
@@ -76,7 +76,7 @@
                 <a href="{{ route('reseller.daftar') }}" class="btn-login w-full" style="display:inline-flex; align-items:center; justify-content:center; gap:8px; background:#26222F; color:#fff; border:0; border-radius:var(--radius,10px); padding:14px 34px; font-weight:700; font-size:14px; text-decoration:none;">Isi Form Pendaftaran Sócio</a>
                 <p style="margin:10px 0 0; font-size:13px; color:#757575;">Sudah punya akun buyer? Program Sócio wajib akun terpisah dengan email berbeda — daftar lewat form ini saja.</p>
             @elseif ($resellerStatus === 'aktif')
-                <div class="rs-note" style="background:#EAF6EE; color:#167A3D;">Kamu Sócio aktif — harga khusus sudah tampil di semua produk saat kamu login. Tier kamu sekarang: <strong>{{ ['classic' => 'Sócio Classic', 'silver' => 'Sócio Silver', 'gold' => 'Sócio Gold', 'platinum' => 'Sócio Platinum'][$resellerTier ?? ''] ?? 'belum ada (min. belanja Rp 500.000)' }}</strong>.</div>
+                <div class="rs-note" style="background:#EAF6EE; color:#167A3D;">Kamu Sócio aktif — harga khusus sudah tampil di semua produk saat kamu login. Tier kamu sekarang: <strong>{{ ['classic' => 'Sócio Classic', 'silver' => 'Sócio Silver', 'gold' => 'Sócio Gold', 'platinum' => 'Sócio Platinum'][$resellerTier ?? ''] ?? 'Sócio Classic' }}</strong>.</div>
             @elseif ($resellerStatus === 'pending')
                 @if (! $resellerEmailVerified)
                     <div class="rs-note" style="background:#FBF3DF; color:#8A6A15;">

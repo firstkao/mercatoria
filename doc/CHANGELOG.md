@@ -2,6 +2,21 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Tangga tier Sócio final: Classic identitas 0%, Silver 500 rb
+
+Keputusan pemilik 8 Des 2026 (jawaban atas pertanyaan refund di first purchase):
+
+- **Sócio Classic = identitas otomatis semua Sócio sejak daftar, diskon 0%** — tanpa syarat belanja; tujuannya hanya memaksa order pertama.
+- **Silver otomatis begitu window mencapai 500 rb** — order pertama yang masuk "Sedang Diproses" sudah naik tier (trigger count reseller yang sudah ada); ambang Silver 1 jt → **500 rb**. Gold 2 jt / Platinum 5 jt tetap.
+- **Refund yang menyusutkan window di bawah 500 rb → kembali Classic (0%)**, sampai window balik — naik/turun otomatis ala window; **tanpa error** dan **tanpa penghapusan** (purge hanya akun yang belum pernah punya order).
+- `applyResellerTier` kini minimal Classic (window 0 pun ber-tier); tipe kembalian tetap `( ) string|null` untuk pending/ditangguhkan.
+- Setting lama disesuaikan oleh migration `2026_12_08_104500_update_reseller_tier_defaults_setting` (classic_threshold→0, classic_diskon→0, silver_threshold→500000); seeder + ensureDefaultSettings ikut default baru.
+- Tabel tangga `_reseller` landings + PRD §52.2 (tabel & revisi bullet) diperbarui.
+- Test di-remap: window 3 jt = Gold; refund full = kembali Classic (bukan null); kasus 499999/500001 = Classic 0% → Silver 2%.
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
+**Deploy:** `app/Services/User/ResellerService.php`, `app/Http/Controllers/Frontend/ResellerController.php`, `database/seeders/SettingsSeeder.php`, `app/Http/Controllers/Admin/SettingsController.php`, `database/migrations/2026_12_08_104500_update_reseller_tier_defaults_setting.php`, `resources/views/frontend/reseller/show.blade.php`, `tests/Feature/ResellerTest.php`, `doc/PRD Mercatoria v4.18.html`.
+
 ## 2026-12-08 (lanjutan) — Anti-manfaat-web: purge reseller 3x = spammer permanen + default purge 14 hari
 
 Keputusan pemilik 8 Des 2026:

@@ -147,13 +147,12 @@ test('harga reseller dari satu sumber kalkulator: guest normal, dipotong Classic
     expect($shipping->calculateItemShipping($product)['final_price_bersih'])->toBe($asli)
         ->and(app(ResellerService::class)->currentDiskonPersen())->toBe(0.0);
 
-    // Sócio Classic (1%): potongan dihitung dari harga pasca-diskon RMB.
+    // Sócio Classic (0% — identitas, tanpa potongan; keputusan pemilik 8 Des 2026).
     [$user, $customer] = tierUser();
     $customer->update(['reseller_status' => 'aktif', 'reseller_tier' => 'classic']);
     $this->actingAs($user);
 
-    $potongan = (float) round($asli * 1 / 100);
-    expect((float) $shipping->calculateItemShipping($product)['final_price_bersih'])->toBe($asli - $potongan);
+    expect((float) $shipping->calculateItemShipping($product)['final_price_bersih'])->toBe((float) $asli);
 
     // Kerah pengaman: diskon ≥ profit_percent → 0.
     setSettings(['reseller_platinum_diskon' => '15']);
@@ -221,38 +220,47 @@ test('order reseller terhitung ke jurnal reseller, TIDAK menyentuh tier MVP', fu
         // tier MVP tidak tersentuh
         ->and($order->tier_counted_at)->toBeNull()
         ->and((float) $customer->fresh()->total_belanja)->toBe(0.0)
-        // tier reseller naik tepat di ambang Classic (500 rb default, inklusif)
-        ->and($customer->fresh()->reseller_tier)->toBe('classic')
+        // ambang tertinggi yang tercapai menang — 3 jt masuk Gold (2 jt ≤ 3 jt < 5 jt)
+        ->and($customer->fresh()->reseller_tier)->toBe('gold')
         // window fallback untuk mvp progress tetap kosong karena jurnal berbeda
         ->and(app(ResellerService::class)->windowSum($customer->fresh()))->toBe(3000000.0);
 
-    // Refund full: jurnal reseller diangkat; tier hilang (window 0).
+    // Refund full: jurnal reseller diangkat — tier turun sampai ke Classic
+    // (identitas otomatis, 0%), TIDAK hilang.
     app(UserTierService::class)->uncount($order);
     expect($order->fresh()->reseller_counted_at)->toBeNull()
-        ->and($customer->fresh()->reseller_tier)->toBeNull();
+        ->and($customer->fresh()->reseller_tier)->toBe('classic');
 });
 
-test('diskon reseller baru diberikan setelah min belanja tier tercapai', function () {
+test('diskon Sócio new: Classic 0%, Silver otomatis saat window capai 500 rb', function () {
     [$user, $customer] = tierUser();
     $customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()]);
 
-    // Di bawah ambang Classic (500 rb): belum ada diskon walau status aktif.
-    $order = Order::factory()->create([
-        'user_id' => $user->id,
-        'status' => OrderStatus::MenungguPembayaran->value,
-        'total' => 499999,
-        'subtotal' => 499999,
-        'scheme' => 'fp',
-    ]);
-
     $statuses = app(OrderStatusService::class);
-    foreach ([OrderStatus::Ditahan, OrderStatus::PembayaranDiterima, OrderStatus::SedangDiproses] as $status) {
-        $statuses->changeStatus($order, $status, 'admin');
-    }
+    $count = function (int $total) use ($statuses, $user) {
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+            'status' => OrderStatus::MenungguPembayaran->value,
+            'total' => $total,
+            'subtotal' => $total,
+            'scheme' => 'fp',
+        ]);
 
-    expect($customer->fresh()->reseller_tier)->toBeNull();
+        foreach ([OrderStatus::Ditahan, OrderStatus::PembayaranDiterima, OrderStatus::SedangDiproses] as $status) {
+            $statuses->changeStatus($order, $status, 'admin');
+        }
+    };
+
+    // Di bawah ambang Silver (500 rb): Classic — identitas, tanpa diskon.
+    $count(499999);
+    expect($customer->fresh()->reseller_tier)->toBe('classic');
     $this->actingAs($user);
     expect(app(ResellerService::class)->currentDiskonPersen())->toBe(0.0);
+
+    // Window mencapai 500 rb → Silver otomatis (2 %), tanpa ambang 1 jt lama.
+    $count(500001);
+    expect($customer->fresh()->reseller_tier)->toBe('silver')
+        ->and(app(ResellerService::class)->currentDiskonPersen())->toBe(2.0);
 });
 
 test('Sócio aktif boleh checkout tanpa tanggal lahir', function () {

@@ -403,9 +403,9 @@ class SettingsController extends Controller
 
             // ── reseller (PRD §52 v4.21 — paritas dengan SettingsSeeder) ──
             ['key' => 'reseller_window_months', 'group' => 'reseller', 'type' => 'int', 'value' => '12', 'description' => 'Panjang window bergulir tier reseller (bulan).'],
-            ['key' => 'reseller_classic_threshold', 'group' => 'reseller', 'type' => 'int', 'value' => '500000', 'description' => 'Min. belanja (window) Sócio Classic.'],
-            ['key' => 'reseller_classic_diskon', 'group' => 'reseller', 'type' => 'string', 'value' => '1', 'description' => 'Potongan harga Sócio Classic (%) — wajib di bawah profit_percent.'],
-            ['key' => 'reseller_silver_threshold', 'group' => 'reseller', 'type' => 'int', 'value' => '1000000', 'description' => 'Min. belanja (window) Sócio Silver.'],
+            ['key' => 'reseller_classic_threshold', 'group' => 'reseller', 'type' => 'int', 'value' => '0', 'description' => 'Min. belanja (window) Sócio Classic — 0 = identitas semua Sócio aktif (tanpa diskon).'],
+            ['key' => 'reseller_classic_diskon', 'group' => 'reseller', 'type' => 'string', 'value' => '0', 'description' => 'Potongan harga Sócio Classic (%) — default 0 (identitas; naik tier = belanja) — wajib di bawah profit_percent.'],
+            ['key' => 'reseller_silver_threshold', 'group' => 'reseller', 'type' => 'int', 'value' => '500000', 'description' => 'Min. belanja (window) Sócio Silver — order pertama 500rb yang masuk proses sudah naik ke Silver.'],
             ['key' => 'reseller_silver_diskon', 'group' => 'reseller', 'type' => 'string', 'value' => '2', 'description' => 'Potongan harga Sócio Silver (%) — wajib di bawah profit_percent.'],
             ['key' => 'reseller_gold_threshold', 'group' => 'reseller', 'type' => 'int', 'value' => '2000000', 'description' => 'Min. belanja (window) Sócio Gold.'],
             ['key' => 'reseller_gold_diskon', 'group' => 'reseller', 'type' => 'string', 'value' => '3', 'description' => 'Potongan harga Sócio Gold (%) — wajib di bawah profit_percent.'],

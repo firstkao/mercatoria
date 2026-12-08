@@ -12,8 +12,11 @@ use App\Models\User;
  * Mirip idiom tier MVP (window bergulir — lihat UserTierService), tetapi beda pipa:
  * - kolom pembandingnya TERPISAH: orders.reseller_counted_at/reseller_counted_amount;
  * - order reseller tidak pernah masuk tier MVP (dikecualikan di countOrder/uncount);
- * - tangga tier Sócio: Classic (500 rb) → Silver → Gold → Platinum — makin bagus
- *   penjualan, makin besar potongan; tanpa benefit buyer (check-in/koin/voucher);
+ * - tangga tier Sócio (keputusan pemilik 8 Des 2026): Classic = IDENTITAS semua
+ *   Sócio sejak daftar (0% — tanpa diskon; tujuannya memaksa belanja pertama),
+ *   Silver otomatis begitu window mencapai 500 rb (order pertama masuk "Sedang
+ *   Diproses" sudah cukup — gak nunggu ambang Silver lama) → Gold → Platinum;
+ *   tanpa benefit buyer (check-in/koin/voucher);
  * - semua ambang & potongan lewat setting (default aman, di bawah profit_percent);
  * - potongan tier wajib < profit_percent (validasi settings + kerah pengaman).
  */
@@ -23,14 +26,14 @@ class ResellerService
     public const TIER_LADDER = ['classic', 'silver', 'gold', 'platinum'];
 
     private const TIER_DISKON = [
-        'classic' => ['reseller_classic_diskon', 1],
+        'classic' => ['reseller_classic_diskon', 0],
         'silver' => ['reseller_silver_diskon', 2],
         'gold' => ['reseller_gold_diskon', 3],
         'platinum' => ['reseller_platinum_diskon', 5],
     ];
 
     private const TIER_THRESHOLD_DEFAULT = [
-        'classic' => 500000, 'silver' => 1000000, 'gold' => 2000000, 'platinum' => 5000000,
+        'classic' => 0, 'silver' => 500000, 'gold' => 2000000, 'platinum' => 5000000,
     ];
 
     /**
@@ -91,8 +94,10 @@ class ResellerService
 
     /**
      * Evaluasi tier reseller dari window: ambang tertinggi yang tercapai menang
-     * (inclusive — persis di ambang sudah dapat), atau null bila belum mencapai
-     * ambang Classic — tier DAPAT TURUN. Pending/ditangguhkan tidak dievaluasi.
+     * (inclusive — persis di ambang sudah dapat). Classic adalah dasar otomatis
+     * (ambang 0), jadi Sócio aktif TANPA belanja pun ber-tier Classic — tier DAPAT
+     * TURUN sampai ke Classic kalau window menyusut (refund dsb). Page view
+     * pending/ditangguhkan tidak dievaluasi di sini (mereka memang belum aktif).
      */
     public function applyResellerTier(User $user): ?string
     {
@@ -104,10 +109,10 @@ class ResellerService
 
         $basis = $this->windowSum($customer);
 
-        $tier = null;
+        $tier = 'classic';
 
         foreach (self::TIER_LADDER as $key) {
-            if ($basis > 0 && $basis >= $this->threshold($key)) {
+            if ($basis >= $this->threshold($key)) {
                 $tier = $key;
             }
         }

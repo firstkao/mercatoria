@@ -78,9 +78,9 @@ class SettingsSeeder extends Seeder
 
         // Reseller (PRD §52 v4.20)
         ['key' => 'reseller_window_months', 'value' => '12', 'type' => 'int', 'group' => 'reseller', 'description' => 'Panjang window bergulir tier reseller (bulan).'],
-        ['key' => 'reseller_classic_threshold', 'value' => '500000', 'type' => 'int', 'group' => 'reseller', 'description' => 'Min. belanja (window) Sócio Classic.'],
-        ['key' => 'reseller_classic_diskon', 'value' => '1', 'type' => 'string', 'group' => 'reseller', 'description' => 'Potongan harga Sócio Classic (%) — wajib di bawah profit_percent.'],
-        ['key' => 'reseller_silver_threshold', 'value' => '1000000', 'type' => 'int', 'group' => 'reseller', 'description' => 'Min. belanja (window) Sócio Silver.'],
+        ['key' => 'reseller_classic_threshold', 'value' => '0', 'type' => 'int', 'group' => 'reseller', 'description' => 'Min. belanja (window) Sócio Classic — 0 = identitas semua Sócio aktif (tanpa diskon).'],
+        ['key' => 'reseller_classic_diskon', 'value' => '0', 'type' => 'string', 'group' => 'reseller', 'description' => 'Potongan harga Sócio Classic (%) — default 0 (identitas; naik tier = belanja) — wajib di bawah profit_percent.'],
+        ['key' => 'reseller_silver_threshold', 'value' => '500000', 'type' => 'int', 'group' => 'reseller', 'description' => 'Min. belanja (window) Sócio Silver — keputusan pemilik: order pertama 500rb yang masuk proses sudah naik ke Silver.'],
         ['key' => 'reseller_silver_diskon', 'value' => '2', 'type' => 'string', 'group' => 'reseller', 'description' => 'Potongan harga Sócio Silver (%) — wajib di bawah profit_percent.'],
         ['key' => 'reseller_gold_threshold', 'value' => '2000000', 'type' => 'int', 'group' => 'reseller', 'description' => 'Min. belanja (window) Sócio Gold.'],
         ['key' => 'reseller_gold_diskon', 'value' => '3', 'type' => 'string', 'group' => 'reseller', 'description' => 'Potongan harga Sócio Gold (%) — wajib di bawah profit_percent.'],
