@@ -1,42 +1,44 @@
 <?php
 
 use App\Models\User;
-use App\Models\UserNotification;
 use App\Models\UserVoucher;
-use App\Notifications\VoucherExpiringNotification;
-use Illuminate\Support\Facades\Notification;
+use App\Models\Voucher;
+use Illuminate\Support\Facades\Artisan;
 
-test('voucher akan expired H-30 memicu bell dan email', function () {
-    Notification::fake();
-    $user = User::factory()->create();
-    UserVoucher::factory()->create([
-        'user_id' => $user->id,
-        'status' => 'active',
-        'expires_at' => now()->addDays(10),
+test('voucher:expire menandai voucher ACTIVE yang lewat expires_at jadi EXPIRED, tanpa menyentuh voucher lain', function () {
+    $voucher = Voucher::create([
+        'code' => 'EXPIRE-TEST-1',
+        'nominal' => 50000,
+        'is_active' => true,
+        'is_public' => false,
     ]);
 
-    $this->artisan('coin:expiry-notify')->assertSuccessful();
+    $owner = User::factory()->create();
 
-    $bell = UserNotification::where('user_id', $user->id)->where('type', 'voucher_expiring')->firstOrFail();
-    expect($bell->title)->toContain('Voucher kamu akan expired pada');
-    Notification::assertSentTo($user, VoucherExpiringNotification::class);
-
-    // Voucher yang belum dekat masa expired-nya tidak diperingatkan
-    $user2 = User::factory()->create();
-    UserVoucher::factory()->create([
-        'user_id' => $user2->id,
-        'status' => 'active',
-        'expires_at' => now()->addDays(60),
-    ]);
-    $user3 = User::factory()->create();
-    UserVoucher::factory()->create([
-        'user_id' => $user3->id,
-        'status' => 'used_at_checkout',
-        'expires_at' => now()->addDays(5),
+    $kadaluarsa = UserVoucher::create([
+        'user_id' => $owner->id,
+        'voucher_id' => $voucher->id,
+        'status' => UserVoucher::STATUS_ACTIVE,
+        'expires_at' => now()->subDay(),
     ]);
 
-    $this->artisan('coin:expiry-notify')->assertSuccessful();
+    $tanpaBatas = UserVoucher::create([
+        'user_id' => User::factory()->create()->id,
+        'voucher_id' => $voucher->id,
+        'status' => UserVoucher::STATUS_ACTIVE,
+        'expires_at' => null,
+    ]);
 
-    expect(UserNotification::where('user_id', $user2->id)->where('type', 'voucher_expiring')->exists())->toBeFalse()
-        ->and(UserNotification::where('user_id', $user3->id)->where('type', 'voucher_expiring')->exists())->toBeFalse();
+    $masihSempurna = UserVoucher::create([
+        'user_id' => User::factory()->create()->id,
+        'voucher_id' => $voucher->id,
+        'status' => UserVoucher::STATUS_ACTIVE,
+        'expires_at' => now()->addDays(7),
+    ]);
+
+    Artisan::command('vouchers:expire');
+
+    expect($kadaluarsa->fresh()->status)->toBe(UserVoucher::STATUS_EXPIRED)
+        ->and($tanpaBatas->fresh()->status)->toBe(UserVoucher::STATUS_ACTIVE)
+        ->and($masihSempurna->fresh()->status)->toBe(UserVoucher::STATUS_ACTIVE);
 });

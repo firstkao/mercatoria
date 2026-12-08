@@ -115,6 +115,18 @@ class UserController extends Controller
     public function forceVerifyEmail(Request $request, User $user): RedirectResponse
     {
         $user->forceFill(['email_verified_at' => now()])->save();
+
+        // PRD §52.1 v4.21: verifikasi email adalah gerbang aktivasi Sócio —
+        // jalur admin wajib sama dengan jalur user verifikasi sendiri
+        // (temuan audit run-3: sebelumnya Sócio pending diam terus).
+        $activated = app(\App\Services\User\ResellerService::class)->activateOnVerifiedEmail($user);
+        if ($activated) {
+            app(\App\Services\User\UserNotificationService::class)->notify(
+                $user, 'reseller_status', 'Akun Sócio kamu aktif!', '/reseller',
+                'Email terverifikasi — harga khusus Sócio sudah otomatis berlaku.'
+            );
+        }
+
         AdminLog::record($request->user(), 'force_verify_email', 'User', $user->id, ['email_verified_at' => null], ['email_verified_at' => (string) $user->email_verified_at], 'Verifikasi email manual');
 
         return redirect()->route('office.users.index')->with('status', 'Email user diverifikasi.');

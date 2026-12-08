@@ -28,6 +28,10 @@ Schedule::command('user:birthday-bonus')->dailyAt('07:00')->timezone('Asia/Jakar
 // PRD 50.1 (AMANDEMEN v4.19): kado ulang tahun Mercatoria — 14 Oktober tiap tahun.
 Schedule::command('reward:anniversary')->yearlyOn(10, 14, '07:10')->timezone('Asia/Jakarta');
 Schedule::command('coin:expire')->dailyAt('08:10')->timezone('Asia/Jakarta');
+// Audit run-2: voucher ACTIVE yang lewat expires_at ditandai EXPIRED —
+// sebelumnya tidak ada jalur penandanya (checkout aman via isUsable(), tapi
+// statistik admin & daftar user jadi tidak jujur).
+Schedule::command('vouchers:expire')->dailyAt('08:15')->timezone('Asia/Jakarta');
 Schedule::command('coin:expiry-notify')->dailyAt('08:00')->timezone('Asia/Jakarta');
 Schedule::command('merch:auto-categories')->dailyAt('02:15')->timezone('Asia/Jakarta');
 Schedule::command('splitbox:check-batches')->dailyAt('08:30')->timezone('Asia/Jakarta');

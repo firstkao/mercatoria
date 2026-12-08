@@ -2,6 +2,18 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit run-3: aktivasi Sócio di verifikasi-email manual admin + cron kedaluwarsa voucher
+
+Sapuan lanjutan: profil/koin, cart/checkout sisa, voucher admin, user admin, laporan, dashboard, search/filter, state middleware, ga4 server-side, SplitBoxManager.
+
+- **FIX — Verifikasi email manual oleh admin tidak mengaktifkan Sócio pending**: `UserController::forceVerifyEmail` hanya menandai email; jalur verifikasi sendiri (`VerifyEmailController`) memanggil `activateOnVerifiedEmail`, jalur admin tidak — Sócio pending yang dibantu admin diam terus sampai dia membuka `/reseller` sendiri. Kini admin path memanggil aktivasi + mengirim bell yang sama.
+- **FIX — Tidak ada jalur EXPIRED voucher**: tidak ada satu pun cron/transisi yang menandai `user_vouchers` ACTIVE → EXPIRED saat `expires_at` lewat. Checkout aman lewat `isUsable()`, tapi statistik admin “voucher kedaluwarsa” selalu 0 dan voucher kadaluarsa masih muncul di daftar user. Cron baru `vouchers:expire` harian 08:15 WIB + test `VoucherExpiryTest`.
+- Area lain bersih: CheckoutController (summary/voucher validator), CartController (bundle delete/owner guard), frontend OrderController (owner guard + invoice log), VoucherController admin (issue per email + revoke guard), UserController (bulk delete guard role/order), DashboardController & ReportController (semantik uang masuk/piutang/hangus), EnforceCustomerState, SearchController
+dll.
+- **Test belum dieksekusi** (PHP tak tersedia): `composer test` + `composer analyse` wajib sebelum deploy.
+
+**Deploy:** `app/Http/Controllers/Admin/UserController.php`, `app/Console/Commands/ExpireVouchers.php` (baru), `routes/console.php`, `tests/Feature/VoucherExpiryTest.php` (baru).
+
 ## 2026-12-08 (lanjutan) — 3 temuan low ditutup + share khusus Sócio digilir total
 
 Arah pemilik (“gas fix semuanya”) + penetapan alumni: detail produk untuk login reseller tidak boleh menampilkan kolom share & tulisan koin sama sekali.
