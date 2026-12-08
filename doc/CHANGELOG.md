@@ -2,6 +2,12 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit ronde 21 (bersih)
+
+- Sweep bersih: `Admin/VoucherController` penuh (store/issue/revoke — cabut ditolak untuk voucher terpakai di order, email tak terdaftar dilaporkan tanpa voucher setengah-terbit, kalender valid_from/valid_until; duplikat issue = aksi admin eksplisit), `UserVoucher.isUsable` (status aktif + template aktif + jendela kalender), `Voucher` casts, `CartAbandonmentController` (remind = follow-up tercatat, expire hapus keranjang), `ReportController/DashboardController/StoreController`, profil `purifier.preorder`, `resources/js` + `public/js/admin` (fetch hanya ke endpoint admin tervalidasi server).
+- Tanpa perubahan kode.
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
 ## 2026-12-08 (lanjutan) — Audit ronde 20 (bersih)
 
 - Sweep bersih: `config/order_statuses.php`, `config/mercatoria.php`, `config/purifier.php` (profil `preorder` — GrapesJS style di luar inline, `<style>` disanitasi `sanitize_css`; catatan risiko diterima: skema `data:` untuk URI diperlukan img base64 — hanya admin yang menulis konten). Upload admin (`PageAssetController`, `PreorderAssetController`, `GameController`, `HeroSlideController`, `DocumentDesignController`) — nama file acak + ekstensi dari server, mime check berbasis ISI file — SVG menyamar ber-ekstensi `.jpg` pasti ditolak (validasi mengikuti isi, bukan nama), dan saat tayang `mime_content_type` juga mengikuti isi sehingga content-type tak bisa dipalsukan nama file. Role elevation di `UserController::store` hanya `super_admin`; AdminLog di semua mutasi.
