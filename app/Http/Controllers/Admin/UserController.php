@@ -213,7 +213,12 @@ class UserController extends Controller
             return back()->withErrors(['confirmation' => 'Akun super_admin atau akun Anda sendiri tidak dapat dihapus.']);
         }
 
-        $inSpammerList = Spammer::where('email', $user->email)->exists();
+        // Hanya identitas yang BENAR-BENAR terblokir (bukan baris watchlist —
+        // audit ronde 8: strike purge Sócio membuat baris watchlist yang tidak
+        // memblokir apa pun, jadi bukan dasar Forever Delete).
+        $inSpammerList = Spammer::where('email', $user->email)
+            ->where('status', Spammer::STATUS_BLOCKED)
+            ->exists();
 
         if (! $inSpammerList) {
             return back()->withErrors(['confirmation' => 'Forever Delete hanya untuk user di spammer list.']);

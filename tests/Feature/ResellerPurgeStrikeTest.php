@@ -30,7 +30,7 @@ test('purge ke-1 & ke-2: watchlist (tidak memblokir), purge ke-3: spammer perman
     setSettings(['reseller_purge_days' => '14']);
 
     // Purge #1 — identitas baru: baris watchlist, hitungan 1.
-    [$user1, $email, $noHp] = purgeStrikeUser('strikes@example.com', '081234500001');
+    [$user1, $email, $noHp] = purgeStrikeUser('strikes@example.com', '628123450001');
     $this->artisan('reseller:purge-inactive')->assertSuccessful();
     expect(User::find($user1->id))->toBeNull();
 
@@ -67,23 +67,23 @@ test('identitas yang ganti email tapi pakai no HP sama tetap ketebak strike-nya'
     Notification::fake();
     setSettings(['reseller_purge_days' => '14']);
 
-    [$user1, $email1] = purgeStrikeUser('rotasi-a@example.com', '081234500002');
+    [$user1, $email1] = purgeStrikeUser('rotasi-a@example.com', '628123450002');
     $this->artisan('reseller:purge-inactive')->assertSuccessful();
     expect(User::find($user1->id))->toBeNull();
 
     // Daftar ulang dengan EMAIL BEDA, no HP sama.
-    [$user2, $email2] = purgeStrikeUser('rotasi-b@example.com', '081234500002');
+    [$user2, $email2] = purgeStrikeUser('rotasi-b@example.com', '628123450002');
     $this->artisan('reseller:purge-inactive')->assertSuccessful();
     expect(User::find($user2->id))->toBeNull();
 
     // Ganti email lagi → strike #3 dari sisi no HP.
-    [$user3] = purgeStrikeUser('rotasi-c@example.com', '081234500002');
+    [$user3] = purgeStrikeUser('rotasi-c@example.com', '628123450002');
     $this->artisan('reseller:purge-inactive')->assertSuccessful();
     expect(User::find($user3->id))->toBeNull();
 
-    $spammer = Spammer::where('no_hp', '081234500002')->firstOrFail();
+    $spammer = Spammer::where('no_hp', '628123450002')->firstOrFail();
     expect($spammer->status)->toBe(Spammer::STATUS_BLOCKED)
-        ->and(Spammer::blocksIdentity('rotasi-c@example.com', '081234500002'))->toBeTrue();
+        ->and(Spammer::blocksIdentity('rotasi-c@example.com', '628123450002'))->toBeTrue();
 });
 
 test('unblock admin me-reset hitungan purge — strike berikutnya mulai dari 1 lagi', function () {
@@ -91,7 +91,7 @@ test('unblock admin me-reset hitungan purge — strike berikutnya mulai dari 1 l
     setSettings(['reseller_purge_days' => '14']);
     $admin = User::factory()->admin()->create();
 
-    [$user1, $email, $noHp] = purgeStrikeUser('reset-strikes@example.com', '081234500003');
+    [$user1, $email, $noHp] = purgeStrikeUser('reset-strikes@example.com', '628123450003');
     $this->artisan('reseller:purge-inactive')->assertSuccessful();
     $spammer = Spammer::where('email', $email)->firstOrFail();
     expect($spammer->purge_strikes)->toBe(1);
@@ -122,14 +122,14 @@ test('identitas yang sudah blocked tidak ditulis ulang oleh purge berikutnya', f
     // Baris blocked yang sudah ada (mis. manual admin / pipe daftar-lolo).
     Spammer::create([
         'email' => 'sudah-blok@example.com',
-        'no_hp' => '081234500004',
+        'no_hp' => '628123450004',
         'reason' => Spammer::REASON_MANUAL,
         'status' => Spammer::STATUS_BLOCKED,
         'unblock_count' => 0,
         'banned_at' => now()->subWeek(),
     ]);
 
-    [$user] = purgeStrikeUser('sudah-blok@example.com', '081234500004');
+    [$user] = purgeStrikeUser('sudah-blok@example.com', '628123450004');
     $this->artisan('reseller:purge-inactive')->assertSuccessful();
     expect(User::find($user->id))->toBeNull();
 

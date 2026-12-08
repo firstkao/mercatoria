@@ -129,7 +129,9 @@ class PurgeInactiveResellers extends Command
     private function recordPurgeStrike(User $user, UserNotificationService $notifications): void
     {
         $email = strtolower((string) ($user->email ?? ''));
-        $noHp = (string) ($user->no_hp ?? '');
+        // Baris DB lama bisa masih berformat 08xx — normalkan (62xxx) supaya
+        // gerbang register (yang membandingkan nomor ternormalisasi) tetap cocok.
+        $noHp = normalize_phone((string) ($user->no_hp ?? ''));
 
         $spammer = Spammer::query()
             ->when($email !== '', fn ($q) => $q->orWhere('email', $email))

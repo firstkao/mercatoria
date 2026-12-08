@@ -2,6 +2,18 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit ronde 8
+
+Sweep katalog/search/filter, voucher issue/revoke, paymen admin verify/reject, dashboard & report, dan routing publik:
+
+- **Forever Delete hanya untuk identitasBlocked** — `UserController@foreverDelete` tadi cocokkan email ke tabel spammers TANPA status; sejak strike purge (ronde 6) ada baris *watchlist* yang tidak memblokir apa pun, jadi bukan dasar penghapusan permanen. Kini wajib `status = blocked`.
+- **Anchor no-HP strike purge dinormalisasi** (`normalize_phone`) sebelum/disimpan ke spammers — baris user DB lama berformat 08xx tetap cocok dengan gerbang register yang membandingkan nomor ternormalisasi; fixture test ikut 62xxx.
+- Klarifikasi status (tanpa perubahan kode): `/reseller` marketing dRender untuk guest memang disengaja (pintu pendaftaran), gerbang wajib-akun tetap untuk katalog/game/CMS/preorder.
+- Kena cek & bersih: SoldCountService (excluded statuses + penalty exclude + refund qty), CatalogFilterService sort harga (CASE portable), ProductSearchService (escape LIKE, matched game scope), VoucherController issue/revoke, OrderPaymentController verify/reject (pendingRefund guard, PesananGagal, tolak ganda skip), EnforceCustomerState (socio selalu state MVP ≠ blocked), Dashboard/Report aggregates, sitemap/robots, anti-hotlink proof path.
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
+**Deploy:** `app/Http/Controllers/Admin/UserController.php`, `app/Console/Commands/PurgeInactiveResellers.php`, `tests/Feature/ResellerPurgeStrikeTest.php`.
+
 ## 2026-12-08 (lanjutan) — “Belum verif = tidak bisa ngapa-ngapain”: benefit koin di-tahan sampai verifikasi
 
 Klarifikasi pemilik: pending Sócio = akun yang belum verifikasi email; aktif otomatis begitu email terverifikasi (tanpa ACC). Pemilik wanti-wanti: sebelum verifikasi, isinya hanya dashboard/profil. Gerbang checkout untuk SEMUA akun belum-verif sudah ada (`EnsureCheckoutReady`); lubang yang masih bocor kini ditutup:
