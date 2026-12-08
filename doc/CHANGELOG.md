@@ -2,6 +2,13 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit ronde 16 (bersih)
+
+- Sweep penuh: `LatePenaltyService` (denda ceil per hari − delta detik mikro, freeze nominal, markPaid → Pelunasan + restore tier, expireOverdue/markOverMaxDaysPermanent), `InvoiceDataService` (refund per item dari refund_items + fallback refunded_qty, rute pengiriman dari snapshot), `AppServiceProvider` (rate limiter login/register, composer navbar/footer dengan per-request memo, nav cache hydrate-saf), `cartSummary`, `Frontend/OrderController` (invoice/receipt, canAccess owner/admin), struktur middleware global (bootstrap/app.php: bot → IP-ban → track → protect → activity, dengan priority) dan penempatan `EnforceCustomerState` (cart/checkout + katalog via AllowCrawlerOrAuth).
+- Jadwal cron dicek SATU-SATU terhadap daftar 26 command: semua terjadwal kecuali yang memang manual (ImportIndonesiaRegions, AuditRegionNames, SyncSoldCount, storage:cleanup-orphans mingguan).
+- Tanpa perubahan kode.
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
 ## 2026-12-08 (lanjutan) — Audit ronde 15
 
 - **BUG tutup kloter × refund parsial**: `closeBatchAndRefund` memanggil `requestFull(tagihan penuh)`; order yang pernah direfund parsial punya sisa refundable < tagihan → cap menolak → `ValidationException` merollback SELURUH penutupan kloter. Fix: tangkap per-order, hitung `needAdmin` + bell, kloter tetap tertutup. Test baru.
