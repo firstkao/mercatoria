@@ -2,6 +2,14 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit ronde 14
+
+- Event GA4 `share_reward_skipped_unverified` (baru ronde “belum verif”) terlupa di TAXONOMY — daftar itu dokumentasi + guard typo; daftarkan supaya tak dituduh typo di audit berikutnya (jalur web tidak difilter, jadi ini konsistensi dokumentasi).
+- Sweep bersih: middleware auth/security (`EnforceIpBlacklist` — banned IP cuma boleh beranda/login/logout, termasuk jalur daftar Sócio ikut terblokir; DetectBotCrawler + reverse-DNS; NormalizeAmpQuery untuk link verifikasi ter-copy dari log email; ProtectImages header), `UploadPaymentRequest` (1 MB JPG/PNG), `PaymentProofService` (upload dengan lock order, nama file dari no_order bukan input user; file yang lolos race jadi orphan ditangani sweep), `LoginRequest` (lockout per email+IP, spammer block + catat IP), GA4 MeasurementProtocol whitelist cron.
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
+**Deploy:** `app/Services/Seo/Ga4EventService.php`.
+
 ## 2026-12-08 (lanjutan) — Audit ronde 13 (bersih)
 
 - Sweep inti: `OrderStatusService::changeStatus` (transaksi + row lock + gate status dari DB, timer pickup/payment_deadline/hangus_at, timeline satu-pintu) + `applySideEffects` (forfeit/ganti status, pelepasan slot TIDAK saat Hangus, count tier idempotent, uncount refund full/partial — dipastikan tidak dobel-hitung karena hanya satu jalur yang jalan), `recordSettlementOnCompletion` (idempoten, hanya DP), pipa koin referral (semua guard `isResellerOrder` utuh).

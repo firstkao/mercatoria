@@ -38,7 +38,7 @@ class Ga4EventService
         'birthday_reward_received',
         // Share
         'share_product', 'share_link_click', 'share_reward_granted', 'share_reward_skipped_non_id',
-        'share_reward_skipped_reseller',
+        'share_reward_skipped_reseller', 'share_reward_skipped_unverified',
         // Order
         'view_orders', 'view_order_detail', 'view_order_timeline', 'payment_method_viewed',
         'bulk_status_update', 'click_bayar_unggah_bukti',
