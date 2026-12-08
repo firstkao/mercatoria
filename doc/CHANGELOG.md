@@ -2,6 +2,14 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit ronde 15
+
+- **BUG tutup kloter × refund parsial**: `closeBatchAndRefund` memanggil `requestFull(tagihan penuh)`; order yang pernah direfund parsial punya sisa refundable < tagihan → cap menolak → `ValidationException` merollback SELURUH penutupan kloter. Fix: tangkap per-order, hitung `needAdmin` + bell, kloter tetap tertutup. Test baru.
+- Sweep bersih: `helpers.php` (`get_real_ip` anti-spoof dua lapis — REMOTE_ADDR publik dipercaya, header XFF hanya di belakang proxy; `clean_html` HTMLPurifier + sanitize_css anti `@import`/`expression`/`javascript:`), `SplitBoxManager` admin (semua aksi `authorizeAdmin` + scope produk), `RefundController` (pre-check cap + guard in-lock kini berlapis), `EnforceIpBlacklist`/`DetectBotCrawler`/`NormalizeAmpQuery`/`ProtectImages`, `UploadPaymentRequest`, `LoginRequest`.
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
+**Deploy:** `app/Services/SplitBox/SplitBoxService.php`, `tests/Feature/RefundTest.php`, `app/Services/Seo/Ga4EventService.php`.
+
 ## 2026-12-08 (lanjutan) — Audit ronde 14
 
 - Event GA4 `share_reward_skipped_unverified` (baru ronde “belum verif”) terlupa di TAXONOMY — daftar itu dokumentasi + guard typo; daftarkan supaya tak dituduh typo di audit berikutnya (jalur web tidak difilter, jadi ini konsistensi dokumentasi).

@@ -302,7 +302,17 @@ class SplitBoxService
                     continue;
                 }
 
-                $refunds->requestFull($order, 'Slot split box tidak terpenuhi', $admin);
+                try {
+                    $refunds->requestFull($order, 'Slot split box tidak terpenuhi', $admin);
+                } catch (\Illuminate\Validation\ValidationException) {
+                    // Audit ronde 15: order yang pernah direfund parsial punya sisa
+                    // refundable < tagihan penuh — cap menolak. Jangan biarkan satu
+                    // order merollback seluruh tutup kloter; serahkan ke admin.
+                    $needAdmin++;
+
+                    continue;
+                }
+
                 app(UserNotificationService::class)->notify(
                     $order->user,
                     'split_batch_cancelled',

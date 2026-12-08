@@ -473,3 +473,28 @@ test('closeBatchAndRefund melompati order yang sudah punya refund pending — kl
     // Batch tetap diproses (cancelled karena ada order terdampak).
     expect($f['batch']->fresh()->status)->toBe(\App\Models\SplitBoxBatch::STATUS_CANCELLED);
 });
+
+test('audit r15: tutup kloter tidak gagal total bila order pernah direfund parsial', function () {
+    $admin = User::factory()->admin()->create();
+    $f = splitBoxFixture();
+    $f['product']->update(['is_split_box' => true]);
+
+    $order = placeTestOrder();
+    [$user, $order] = refundReady($order);
+
+    foreach ($order->items as $item) {
+        $slot = collect([$f['hot'], $f['normalA'], $f['normalB']])->firstWhere('variant_id', $item->variant_id);
+        $batchSlot = SplitBoxBatchSlot::where('batch_id', $f['batch']->id)->where('slot_id', $slot->id)->firstOrFail();
+        $item->update(['split_box_batch_slot_id' => $batchSlot->id]);
+    }
+
+    // Refund parsial selesai dulu (setengah tagihan) — sisa refundable < tagihan penuh.
+    $partial = app(RefundService::class)->requestPartial($order, (float) $order->tagihan_web / 2, 'Sebagian barang', $admin);
+    app(RefundService::class)->complete($partial, $admin);
+
+    // Tutup kloter: requestFull penuh akan ditolak cap — kloter tetap harus tertutup.
+    app(SplitBoxService::class)->closeBatchAndRefund($f['batch'], $admin);
+
+    expect($f['batch']->fresh()->status)->toBe(\App\Models\SplitBoxBatch::STATUS_CANCELLED)
+        ->and(Refund::where('order_id', $order->id)->count())->toBe(1); // tidak ada refund dobel
+});
