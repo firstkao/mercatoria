@@ -2,6 +2,16 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit ronde 11: guard pending refund di dalam lock + tutup kloter anti-gagal-total
+
+- **BUG (check-then-act)**: `RefundService::request()` membuat baris `requested` tanpa guard di dalam lock — dua admin yang mengklik requestFull/Partial serentak (atau jalur tutup kloter yang memanggil `requestFull` langsung) bisa membuat **dua refund pending untuk satu order**, yang nantinya bikin `complete()` kedua melempar transisi tidak sah (500) walau uang masih dicekong cap. Fix: guard `blockedReason` kini SAH di dalam `request()` (pending exists / sudah Dana Dikembalikan / belum ada pembayaran terverifikasi) — paritas dengan `refundItems()`.
+- **`SplitBoxService::closeBatchAndRefund`** kini melompati order yang sudah punya refund pending (dihitung `needAdmin` + bell) dan order yang sudah Dana Dikembalikan (senyap) — tutup kloter tidak lagi bisa gagal total karena satu order dobel-request; kloter tetap tertutup, refund customer berjalan di jalurnya.
+- Test baru: guard pending di dalam lock + closeBatch melompati order ber-refund-pending (kloter tetap cancelled, tanpa refund dobel).
+- Sweep bersih: ProtectedImageController (path traversal: basename, blok `..` pasca normalisasi backslash, whitelist folder, regex ekstensi; payment-proofs tetap admin-only), CheckSplitBoxBatches (dedup bell harian), penutup kloter (batch lock + status re-cek), request()/cap di dalam lock.
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
+**Deploy:** `app/Services/Payment/RefundService.php`, `app/Services/SplitBox/SplitBoxService.php`, `tests/Feature/RefundTest.php`.
+
 ## 2026-12-08 (lanjutan) — Audit ronde 10 (ronde bersih)
 
 Sweep lifecycle uang & timer + pipa koin/referral:

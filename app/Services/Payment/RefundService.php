@@ -446,6 +446,34 @@ class RefundService
             // sisa pembayaran terverifikasi (temuan audit run-1 LOW).
             $this->assertRefundCapWithinTransaction($order, $amount);
 
+            // Audit ronde 10: guard blockedReason harus SAH juga di dalam lock —
+            // check-then-act di controller bisa lolos dua request pending untuk satu
+            // order (dua admin klik bareng), dan request() juga dipanggil dari
+            // jalur tanpa pemeriksaan (tutup kloter split box). Sama seperti
+            // disiplin refundItems():
+            $locked = Order::query()->whereKey($order->id)->lockForUpdate()->first() ?? $order;
+
+            if ($locked->refunds()->where('status', Refund::STATUS_REQUESTED)->exists()) {
+                throw ValidationException::withMessages([
+                    'amount' => 'Masih ada permintaan refund yang belum diproses untuk pesanan ini.',
+                ]);
+            }
+
+            if ($locked->status === OrderStatus::DanaDikembalikan->value) {
+                throw ValidationException::withMessages([
+                    'amount' => 'Pesanan sudah direfund penuh (status Dana Dikembalikan).',
+                ]);
+            }
+
+            if (! $locked->payments()
+                ->where('status', Payment::STATUS_VERIFIED)
+                ->where('type', '!=', Payment::TYPE_REFUND)
+                ->exists()) {
+                throw ValidationException::withMessages([
+                    'amount' => 'Pesanan belum memiliki pembayaran terverifikasi.',
+                ]);
+            }
+
             $refund = Refund::create([
                 'order_id' => $order->id,
                 'type' => $type,

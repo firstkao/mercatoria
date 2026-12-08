@@ -286,6 +286,22 @@ class SplitBoxService
                     continue;
                 }
 
+                // Order yang SUDAH punya refund pending (mis. customer mengajukan
+                // duluan) tidak boleh di-request lagi — guard baru di request() akan
+                // melempar dan merollback seluruh tutup kloter. Lewati: refund-nya
+                // sudah antre di jalur masing-masing.
+                if ($order->refunds()->where('status', \App\Models\Refund::STATUS_REQUESTED)->exists()) {
+                    $needAdmin++;
+
+                    continue;
+                }
+
+                // Order yang sudah Dana Dikembalikan tidak punya apa-apa lagi untuk
+                // direfund — lewati senyap.
+                if ($order->status === \App\Models\OrderStatus::DanaDikembalikan->value) {
+                    continue;
+                }
+
                 $refunds->requestFull($order, 'Slot split box tidak terpenuhi', $admin);
                 app(UserNotificationService::class)->notify(
                     $order->user,

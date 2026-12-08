@@ -430,3 +430,46 @@ test('cap refund: request kedua tidak boleh lolos setelah refund pertama diseles
 
     expect($order->refunds()->where('status', Refund::STATUS_REQUESTED)->count())->toBe(0);
 });
+
+test('guard pending di dalam lock: request kedua saat masih ada refund requested ditolak (audit r10)', function () {
+    $admin = User::factory()->admin()->create();
+    [$user, $order] = refundReady(placeTestOrder());
+
+    app(RefundService::class)->requestFull($order, 'Pertama', $admin);
+
+    // Race dua admin: request kedua harus ditolak oleh guard di dalam lock —
+    // bukan cuma andalkan cek controller di luar transaksi.
+    expect(fn () => app(RefundService::class)->requestFull($order, 'Kedua', $admin))
+        ->toThrow(\Illuminate\Validation\ValidationException::class, 'Masih ada permintaan refund');
+
+    expect($order->refunds()->where('status', Refund::STATUS_REQUESTED)->count())->toBe(1);
+});
+
+test('closeBatchAndRefund melompati order yang sudah punya refund pending — kloter tetap tertutup', function () {
+    $admin = User::factory()->admin()->create();
+    $f = splitBoxFixture();
+    $product = $f['product'];
+    $product->update(['is_split_box' => true]);
+
+    $order = placeTestOrder(); // 1 item
+    [$user] = refundReady($order);
+
+    // Kunci item ke slot batch.
+    foreach ($order->items as $item) {
+        $slot = collect([$f['hot'], $f['normalA'], $f['normalB']])->firstWhere('variant_id', $item->variant_id);
+        $batchSlot = SplitBoxBatchSlot::where('batch_id', $f['batch']->id)->where('slot_id', $slot->id)->firstOrFail();
+        $item->update(['split_box_batch_slot_id' => $batchSlot->id]);
+    }
+
+    // Customer sempat mengajukan refund duluan untuk order ini.
+    app(RefundService::class)->requestFull($order, 'Customer minta duluan', $admin);
+
+    app(SplitBoxService::class)->closeBatchAndRefund($f['batch'], $admin);
+
+    // Tutup kloter TIDAK melempar; hanya refund customer yang ada (tidak duplikat).
+    expect(Refund::where('order_id', $order->id)->count())->toBe(1)
+        ->and($order->fresh()->status)->toBe('ditahan');
+
+    // Batch tetap diproses (cancelled karena ada order terdampak).
+    expect($f['batch']->fresh()->status)->toBe(\App\Models\SplitBoxBatch::STATUS_CANCELLED);
+});
