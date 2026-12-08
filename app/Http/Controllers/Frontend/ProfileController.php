@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Coin;
 use App\Models\CoinTransaction;
+use App\Models\Customer;
 use App\Models\IndonesiaRegion;
 use App\Models\ShareClick;
 use App\Models\Spammer;
@@ -15,6 +16,7 @@ use App\Models\UserVoucher;
 use App\Models\Voucher;
 use App\Services\Seo\Ga4EventService;
 use App\Services\User\CheckInService;
+use App\Services\User\ResellerService;
 use App\Services\User\UserStateService;
 use App\Services\User\UserTierService;
 use Illuminate\Http\JsonResponse;
@@ -30,12 +32,32 @@ use Illuminate\View\View;
 class ProfileController extends Controller
 {
     /**
+     * Status order yang dianggap "di jalan" untuk ringkasan dashboard Sócio:
+     * sudah dibayar dan sedang bergerak ke tangan pembeli. Tagihan & order
+     * selesai punya seksi sendiri, jadi tidak diduplikasi di sini.
+     */
+    private const STATUS_BERJALAN = [
+        'ditahan',
+        'pembayaran_diterima',
+        'sedang_diproses',
+        'sampai_wh_china',
+        'dikirim_ke_indonesia',
+        'bea_cukai',
+        'sampai_wh_indonesia',
+        'sedang_dikemas',
+        'sedang_dikirim',
+    ];
+
+    /**
      * Dashboard user (PRD 7.16 / Design Spec 10.1): header + 4 stats + tab + Tagihan Menunggu (18.4).
      */
     public function show(Request $request): View
     {
         $user = $request->user();
         $customer = $user->customer;
+
+        // Revisi v4.21: Sócio tidak memakai koin, voucher, atau referral.
+        $isReseller = $this->isReseller($customer);
 
         // DS 10.1: blok Crush/Ex/ONS — Kuota View · Countdown State · WA (tidak tampil untuk MVP).
         $state = app(UserStateService::class);
@@ -55,18 +77,19 @@ class ProfileController extends Controller
             : null;
 
         // PRD 9.2/9.6: banner ulang tahun — reward (koin + voucher) dikirim otomatis via user:birthday-bonus.
-        $isBirthday = $user->tgl_lahir !== null && $user->tgl_lahir->isBirthday();
+        $isBirthday = ! $isReseller && $user->tgl_lahir !== null && $user->tgl_lahir->isBirthday();
 
         // Absen harian: modal muncul di dashboard sesuai login, hanya jika belum absen hari ini
         // dan belum pernah ditawarkan di sesi ini (biar tidak nagging kalau ditutup).
         $checkin = app(CheckInService::class)->status($user);
-        $showCheckinModal = ! $checkin['checked_in_today'] && ! $request->session()->has('checkin_prompted');
+        $showCheckinModal = ! $isReseller && ! $checkin['checked_in_today'] && ! $request->session()->has('checkin_prompted');
         if ($showCheckinModal) {
             $request->session()->put('checkin_prompted', true);
         }
 
         return view('frontend.profile.show', [
             'user' => $user,
+            'isReseller' => $isReseller,
             // Badge state: state pelanggan; akun staf (tanpa customer) tampil sebagai badge
             // role berlabel rapi — bukan teks mentah bermember-garis bawah seperti “Super_admin”.
             'stateBadge' => optional($customer)->current_state
@@ -99,6 +122,18 @@ class ProfileController extends Controller
                 ->whereIn('status', ['menunggu_pembayaran', 'menunggu_pelunasan_pengambilan', 'menunggu_denda'])
                 ->orderByDesc('id')
                 ->get(),
+            // Revisi v4.21: dashboard Sócio bicara soal harga & barang, bukan benefit pembeli.
+            // null = bukan Sócio → rail tier MVP yang lama tetap dipakai.
+            'reseller' => $isReseller && $customer ? app(ResellerService::class)->progress($customer) : null,
+            'pesananBerjalan' => $isReseller
+                ? $user->orders()->whereIn('status', self::STATUS_BERJALAN)->orderByDesc('id')->limit(5)->get()
+                : collect(),
+            'jumlahBerjalan' => $isReseller
+                ? $user->orders()->whereIn('status', self::STATUS_BERJALAN)->count()
+                : 0,
+            'jumlahSelesai' => $isReseller
+                ? $user->orders()->where('status', 'selesai')->count()
+                : 0,
             'totalOrders' => $user->orders()->count(),
             'totalBelanja' => (float) $user->orders()->where('status', 'selesai')->sum('total'),
             'coinBalance' => (int) Coin::where('user_id', $user->id)->value('balance'),
@@ -257,8 +292,12 @@ class ProfileController extends Controller
         return redirect()->route('dashboard')->with('status', 'Profil dilengkapi.');
     }
 
-    public function coins(Request $request): View
+    public function coins(Request $request): View|RedirectResponse
     {
+        if ($redirect = $this->denyResellerFeature($request)) {
+            return $redirect;
+        }
+
         $user = $request->user();
 
         return view('frontend.profile.coins', [
@@ -268,8 +307,12 @@ class ProfileController extends Controller
         ]);
     }
 
-    public function wallet(Request $request): View
+    public function wallet(Request $request): View|RedirectResponse
     {
+        if ($redirect = $this->denyResellerFeature($request)) {
+            return $redirect;
+        }
+
         $user = $request->user();
         $claimedIds = UserVoucher::where('user_id', $user->id)->pluck('voucher_id');
 
@@ -302,6 +345,10 @@ class ProfileController extends Controller
      */
     public function claimVoucher(Request $request, Voucher $voucher): RedirectResponse
     {
+        if ($redirect = $this->denyResellerFeature($request)) {
+            return $redirect;
+        }
+
         $user = $request->user();
 
         if (! $voucher->is_public || ! $voucher->is_active) {
@@ -336,8 +383,12 @@ class ProfileController extends Controller
         return back()->with('status', 'Voucher '.$voucher->code.' berhasil diklaim.');
     }
 
-    public function referral(Request $request): View
+    public function referral(Request $request): View|RedirectResponse
     {
+        if ($redirect = $this->denyResellerFeature($request)) {
+            return $redirect;
+        }
+
         $user = $request->user();
         $referrals = $user->referrals()->orderByDesc('id')->get();
 
@@ -424,5 +475,24 @@ class ProfileController extends Controller
         app(Ga4EventService::class)->track('user_notification_mark_all_read');
 
         return redirect()->back();
+    }
+
+    /**
+     * Akun Sócio (pending/aktif/ditangguhkan) tidak memakai fitur koin,
+     * voucher, dan referral — fokus benefit harga khusus.
+     */
+    private function isReseller(?Customer $customer): bool
+    {
+        return $customer !== null && ! in_array($customer->reseller_status, [null, 'none'], true);
+    }
+
+    private function denyResellerFeature(Request $request): ?RedirectResponse
+    {
+        if (! $this->isReseller($request->user()?->customer)) {
+            return null;
+        }
+
+        return redirect()->route('dashboard')
+            ->with('error', 'Fitur koin, voucher, dan undang teman tidak tersedia untuk akun Sócio.');
     }
 }

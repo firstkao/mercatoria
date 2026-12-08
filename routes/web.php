@@ -13,17 +13,16 @@ use App\Http\Controllers\Admin\LogController as AdminLogController;
 use App\Http\Controllers\Admin\MerchCategoryController as AdminMerchCategoryController;
 use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
-use App\Http\Controllers\Admin\ProgressItemController as AdminProgressItemController;
 use App\Http\Controllers\Admin\OrderPaymentController;
 use App\Http\Controllers\Admin\OrderStatusController;
 use App\Http\Controllers\Admin\PageAssetController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
-use App\Models\Page;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PaymentMethodController as AdminPaymentMethodController;
 use App\Http\Controllers\Admin\PreorderAssetController as AdminPreorderAssetController;
 use App\Http\Controllers\Admin\PreorderPageController as AdminPreorderPageController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\ProgressItemController as AdminProgressItemController;
 use App\Http\Controllers\Admin\RefundController as AdminRefundController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SearchController as AdminSearchController;
@@ -50,6 +49,7 @@ use App\Http\Controllers\Frontend\PageController;
 use App\Http\Controllers\Frontend\ProductController;
 use App\Http\Controllers\Frontend\ProfileController;
 use App\Http\Controllers\Frontend\PublicSlugController;
+use App\Http\Controllers\Frontend\ResellerController;
 use App\Http\Controllers\Frontend\SearchController;
 use App\Http\Controllers\Frontend\ShareController;
 use App\Http\Controllers\ProtectedImageController;
@@ -57,6 +57,7 @@ use App\Http\Controllers\RegionController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Middleware\AllowCrawlerOrAuth;
 use App\Http\Middleware\EnforceCustomerState;
+use App\Models\Page;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -171,13 +172,13 @@ Route::post('/logout', [LoginController::class, 'destroy'])
     ->name('logout');
 
 // PRD §52 v4.20: halaman publik program reseller (Sócio).
-Route::get('/reseller', [\App\Http\Controllers\Frontend\ResellerController::class, 'show'])->name('reseller.show');
+Route::get('/reseller', [ResellerController::class, 'show'])->name('reseller.show');
 // Form daftar Sócio: alur sendiri (row Customer langsung pending) — engine register dipakai ulang.
-Route::get('/reseller/daftar', [\App\Http\Controllers\Frontend\ResellerController::class, 'daftar'])->name('reseller.daftar');
-Route::post('/reseller/daftar', [\App\Http\Controllers\Frontend\ResellerController::class, 'storeDaftar'])
+Route::get('/reseller/daftar', [ResellerController::class, 'daftar'])->name('reseller.daftar');
+Route::post('/reseller/daftar', [ResellerController::class, 'storeDaftar'])
     ->middleware(['honeypot', 'turnstile', 'throttle:register'])
     ->name('reseller.daftar.store');
-Route::post('/reseller/apply', [\App\Http\Controllers\Frontend\ResellerController::class, 'apply'])
+Route::post('/reseller/apply', [ResellerController::class, 'apply'])
     ->middleware(['auth', 'auth.session', 'throttle:5,1'])
     ->name('reseller.apply');
 
@@ -189,12 +190,10 @@ Route::post('/reseller/apply', [\App\Http\Controllers\Frontend\ResellerControlle
 Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('office.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
-    // ── Reseller / Sócio (PRD §52 v4.20) ──
-    Route::get('/reseller', [\App\Http\Controllers\Admin\ResellerController::class, 'index'])->name('reseller.index');
-    Route::post('/reseller/{user}/acc', [\App\Http\Controllers\Admin\ResellerController::class, 'acc'])->name('reseller.acc');
-    Route::post('/reseller/{user}/tolak', [\App\Http\Controllers\Admin\ResellerController::class, 'tolak'])->name('reseller.tolak');
-    Route::post('/reseller/{user}/suspend', [\App\Http\Controllers\Admin\ResellerController::class, 'suspend'])->name('reseller.suspend');
-    Route::post('/reseller/{user}/aktifkan', [\App\Http\Controllers\Admin\ResellerController::class, 'aktifkan'])->name('reseller.aktifkan');
+    // ── Reseller / Sócio (PRD §52 v4.21) — tanpa ACC/tolak manual ──
+    Route::get('/reseller', [App\Http\Controllers\Admin\ResellerController::class, 'index'])->name('reseller.index');
+    Route::post('/reseller/{user}/suspend', [App\Http\Controllers\Admin\ResellerController::class, 'suspend'])->name('reseller.suspend');
+    Route::post('/reseller/{user}/aktifkan', [App\Http\Controllers\Admin\ResellerController::class, 'aktifkan'])->name('reseller.aktifkan');
 
     // ── Produk (PRD 22.6) ──
     Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');

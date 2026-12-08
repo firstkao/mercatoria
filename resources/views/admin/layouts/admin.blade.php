@@ -307,7 +307,7 @@
                         ['__SECTION__','','Pengguna'],
                         ['office.users.index','bi-people','Pengguna','office.users'],
                         ['office.customers.rank','bi-trophy','Peringkat Pelanggan','office.customers'],
-                        ['office.reseller.index','bi-shop','Reseller','office.reseller'],
+                        ['office.reseller.index','bi-person','Reseller','office.reseller'],
                         ['office.spammers.index','bi-shield-exclamation','Spammer','office.spammers'],
                     
                         ['__SECTION__','','Konten'],

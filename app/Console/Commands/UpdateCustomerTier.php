@@ -5,6 +5,8 @@ namespace App\Console\Commands;
 use App\Models\Customer;
 use App\Models\User;
 use App\Models\UserNotification;
+use App\Services\User\ResellerService;
+use App\Services\User\UserNotificationService;
 use App\Services\User\UserTierService;
 use Illuminate\Console\Command;
 
@@ -14,7 +16,7 @@ class UpdateCustomerTier extends Command
 
     protected $description = 'Evaluasi tier Silver/Gold/Platinum dari window bergulir 12 bulan (PRD 50 AMANDEMEN v4.19 / D11) + nudge 30 hari sebelum turun tier';
 
-    public function handle(UserTierService $tiers): int
+    public function handle(UserTierService $tiers, ResellerService $resellers): int
     {
         $count = 0;
         $nudged = 0;
@@ -28,6 +30,14 @@ class UpdateCustomerTier extends Command
 
             $tiers->applyTier($user);
             $count++;
+
+            // PRD §52: tier reseller juga dievaluasi harian supaya diskon otomatis
+            // turun saat order lama keluar window — bukan hanya saat order baru.
+            if ($customer->isResellerAktif()) {
+                $resellers->applyResellerTier($user);
+
+                continue;
+            }
 
             $nudged += $this->nudgeIfDropping($user, $customer, $tiers);
         }
@@ -77,7 +87,7 @@ class UpdateCustomerTier extends Command
             $dropDate
         );
 
-        app(\App\Services\User\UserNotificationService::class)->notify(
+        app(UserNotificationService::class)->notify(
             $user,
             'tier_nudge',
             'Tier '.$tierLabel.'-mu akan berakhir',

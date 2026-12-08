@@ -73,11 +73,64 @@
     .ac-rail-label.is-now { color: #26222f; }
     .ac-progress-note { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: #555; }
 
+    /* Papan harga Sócio (v4.21) — tangga jenjang r1–r3, satu strip tabel:
+       kolom jenjang yang sedang aktif dibalik ke ink, sisanya hairline putih.
+       Angka memakai Plex Mono supaya kolom persen & rupiah rata rapi. */
+    .soc { margin-top: 24px; border: 1px solid #ddd; }
+    .soc-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; padding: 16px 20px; border-bottom: 1px solid #ddd; background: #fbfbfb; }
+    .soc-head h2 { margin: 0; font-size: 19px; line-height: 26px; font-weight: 400; color: #26222f; }
+    .soc-head p { margin: 0; max-width: 60ch; font-size: 13px; line-height: 19px; color: #555; }
+
+    .soc-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+    .soc-rung { position: relative; padding: 18px 20px 20px; border-right: 1px solid #ddd; }
+    .soc-rung:last-child { border-right: 0; }
+    .soc-rung-k { margin: 0; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #757575; }
+    .soc-rung-v { display: flex; align-items: baseline; gap: 2px; margin: 12px 0 0; color: #26222f; }
+    .soc-n { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .soc-rung-v .soc-n { font-size: 38px; line-height: 42px; font-weight: 500; letter-spacing: -.03em; }
+    .soc-u { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 17px; line-height: 24px; font-weight: 500; }
+    .soc-rung-m { margin: 10px 0 0; font-size: 13px; line-height: 19px; color: #555; }
+    .soc-rung-m .soc-n { font-size: 12px; }
+
+    .soc-rung.is-now { background: #26222f; }
+    .soc-rung.is-now .soc-rung-k { color: rgba(255, 255, 255, .74); }
+    .soc-rung.is-now .soc-rung-v { color: #fff; }
+    .soc-rung.is-now .soc-rung-m { color: rgba(255, 255, 255, .74); }
+    .soc-rung.is-now .soc-rung-m .soc-n { color: #fff; }
+    .soc-tag { position: absolute; top: 16px; right: 16px; padding: 3px 8px 4px; border: 1px solid rgba(255, 255, 255, .42); font-size: 10px; line-height: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #fff; }
+
+    .soc-meter { padding: 16px 20px 20px; border-top: 1px solid #ddd; }
+    .soc-meter-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; font-size: 13px; line-height: 19px; color: #555; }
+    .soc-meter-top .soc-n { font-size: 14px; font-weight: 500; color: #26222f; }
+    .soc-of { color: #757575; font-weight: 400; }
+    .soc-track { position: relative; height: 6px; margin-top: 10px; background: #ececf1; overflow: hidden; }
+    .soc-fill { display: block; height: 100%; background: #26222f; animation: soc-grow .7s cubic-bezier(.16, 1, .3, 1) both; }
+    @keyframes soc-grow { from { width: 0; } }
+    .soc-note { margin: 12px 0 0; font-size: 13.5px; line-height: 20px; color: #555; }
+    .soc-note b { color: #26222f; font-weight: 700; }
+    @media (prefers-reduced-motion: reduce) { .soc-fill { animation: none; } }
+
+    @media (max-width: 720px) {
+        .soc-board { grid-template-columns: minmax(0, 1fr); }
+        .soc-rung { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; padding: 15px 20px 16px; border-right: 0; border-bottom: 1px solid #ddd; }
+        .soc-rung:last-child { border-bottom: 0; }
+        .soc-rung-v { margin: 0; }
+        .soc-rung-v .soc-n { font-size: 26px; line-height: 32px; }
+        .soc-rung-m { flex-basis: 100%; margin: 2px 0 0; padding-right: 96px; }
+        /* Tag aktif pindah ke kanan-bawah supaya tidak menabrak angka persen. */
+        .soc-tag { top: auto; bottom: 14px; right: 20px; }
+    }
+
+
     /* Kartu statistik */
     .ac-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 28px; }
     .ac-stats.is-1 { grid-template-columns: minmax(0, 1fr); }
     .ac-stats.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ac-stats.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* Dashboard Sócio: tiga kartu (pesanan, belanja 12 bulan, selesai) —
+       tetap tiga kolom sampai tablet, lalu satu kolom di ponsel. */
+    .ac-stats.is-socio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 720px) { .ac-box .ac-stats.is-socio { grid-template-columns: minmax(0, 1fr); } }
     .ac-stat { padding: 18px 20px 20px; border: 1px solid #ddd; }
     .ac-stat-l { margin: 0; font-size: 13px; line-height: 18px; color: #555; }
     .ac-stat-v { margin: 6px 0 0; font-size: 22px; line-height: 30px; font-weight: 600; color: #26222f; font-variant-numeric: tabular-nums; }

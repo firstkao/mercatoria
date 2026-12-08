@@ -49,9 +49,9 @@
             <h2>Jenjang harga</h2>
             <table class="rs-tier">
                 <tr><th>Tier</th><th>Min. belanja (12 bulan)</th><th>Potongan</th></tr>
-                <tr><td>Sócio I</td><td>&gt; Rp 3.000.000</td><td>3%</td></tr>
-                <tr><td>Sócio II</td><td>&gt; Rp 10.000.000</td><td>5%</td></tr>
-                <tr><td>Sócio III</td><td>&gt; Rp 25.000.000</td><td>8%</td></tr>
+                <tr><td>Sócio I</td><td>&ge; Rp 3.000.000</td><td>3%</td></tr>
+                <tr><td>Sócio II</td><td>&ge; Rp 10.000.000</td><td>5%</td></tr>
+                <tr><td>Sócio III</td><td>&ge; Rp 25.000.000</td><td>8%</td></tr>
             </table>
         </div>
 
@@ -63,9 +63,9 @@
                 <li>Pesanan <strong>presale</strong> diterima sampai <strong>H-2 sebelum preorder official tutup</strong>.</li>
                 <li>Presale dan barang reguler <strong>wajib dipisah order</strong> — biar barang regulermu tidak ketahan tunggu presale (order Sócio memang tidak ikut gabung split box).</li>
                 <li>Barang PO sering dapat <strong>bonus bundelan dari official</strong> (photocard, can badge, dll). Saat checkout kamu bisa menulis <strong>Catatan Bonusan</strong> — bonusan apa yang kamu mau per item, kami ikuti saat CO selama stoknya ada.</li>
-                <li>Status &amp; harga khusus butuh aktivitas: <strong>3 bulan sejak ACC tanpa order sama sekali = akun &amp; status dihapus permanen</strong> (tidak bisa dipulihkan; daftar ulang dari nol). Sudah pernah order? Aman — yang bisa kejadian hanya turun jenjang kalau belanja 12 bulan terakhir berkurang.</li>
-                <li>Keluhan soal tanggal datang presale tidak bisa kami terima — itu sepenuhnya tergantung official. Yang kami jamin: kamu selalu punya info status terbaru.</li>
-                <li>Koin &amp; voucher sengaja tidak ikut program Sócio — keuntunganmu sudah lewat harga.</li>
+                <li>Verifikasi email dulu — begitu email terverifikasi, status Sócio otomatis aktif tanpa antrian ACC admin.</li>
+                <li>Status &amp; harga khusus butuh aktivitas: <strong>1 bulan sejak daftar tanpa order sama sekali = akun &amp; status dihapus permanen</strong> (tidak bisa dipulihkan; daftar ulang dari nol). Sudah pernah order? Aman — yang bisa kejadian hanya turun jenjang kalau belanja 12 bulan terakhir berkurang.</li>
+                <li>Keluhan untuk barang presale tidak bisa kami terima — itu sepenuhnya tergantung official. Yang kami jamin: kamu selalu punya info status terbaru.</li>
             </ul>
         </div>
 
@@ -77,7 +77,17 @@
             @elseif ($resellerStatus === 'aktif')
                 <div class="rs-note" style="background:#EAF6EE; color:#167A3D;">Kamu Sócio aktif — harga khusus sudah tampil di semua produk saat kamu login. Tier kamu sekarang: <strong>{{ ['r1' => 'Sócio I', 'r2' => 'Sócio II', 'r3' => 'Sócio III'][$resellerTier ?? ''] ?? 'belum ada (min. belanja Rp 3.000.000)' }}</strong>.</div>
             @elseif ($resellerStatus === 'pending')
-                <div class="rs-note" style="background:#FBF3DF; color:#8A6A15;">Ajuan kamu sedang diperiksa admin. Harga khusus akan aktif begitu di-ACC.</div>
+                @if (! $resellerEmailVerified)
+                    <div class="rs-note" style="background:#FBF3DF; color:#8A6A15;">
+                        Akun Sócio-mu menunggu verifikasi email. Buka link di inbox <strong>{{ auth()->user()->email }}</strong> — setelah terverifikasi, harga khusus otomatis aktif.
+                        <form method="POST" action="{{ route('verification.resend') }}" style="margin:10px 0 0;">
+                            @csrf
+                            <button type="submit" class="btn-login" style="background:#26222F; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; font-size:13px; cursor:pointer;">Kirim Ulang Link Verifikasi</button>
+                        </form>
+                    </div>
+                @else
+                    <div class="rs-note" style="background:#FBF3DF; color:#8A6A15;">Status Sócio-mu sedang disiapkan otomatis. Muat ulang halaman ini sebentar lagi.</div>
+                @endif
             @elseif ($resellerStatus === 'ditangguhkan')
                 <div class="rs-note" style="background:#FBF3DF; color:#8A6A15;">Status Sócio-mu ditangguhkan — hubungi admin untuk info lebih lanjut.</div>
             @else
@@ -85,7 +95,7 @@
                     @csrf
                     <button type="submit" style="background:#26222F; color:#fff; border:0; border-radius:var(--radius,10px); padding:14px 34px; font-weight:700; font-size:14px; cursor:pointer; width:100%;">DAFTAR JADI SÓCIO</button>
                 </form>
-                <p style="margin:10px 0 0; font-size:13px; color:#757575;">Gratis. ACC manual oleh admin — kamu diberi kabar lewat notifikasi.</p>
+                <p style="margin:10px 0 0; font-size:13px; color:#757575;">Gratis. Verifikasi email → status Sócio aktif otomatis, tanpa ACC manual.</p>
             @endif
         </div>
     </div>

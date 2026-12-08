@@ -39,6 +39,17 @@ class RegisterRequest extends FormRequest
     }
 
     /**
+     * Email adalah identitas tunggal lintas peran (buyer/reseller): simpan
+     * huruf kecil supaya pengecekan unik tidak bisa dikelabui beda kapital.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('email')) {
+            $this->merge(['email' => strtolower(trim((string) $this->input('email')))]);
+        }
+    }
+
+    /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array

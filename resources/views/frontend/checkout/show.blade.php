@@ -9,7 +9,8 @@
     @php
         $initialSubtotal = collect($lines)->sum(fn ($l) => $l['final_price_bersih'] * $l['qty']);
         $needsVerify = auth()->user() && ! auth()->user()->hasVerifiedEmail();
-        $needsDob = auth()->user() && ! auth()->user()->tgl_lahir;
+        // Sócio tidak mengisi tanggal lahir saat daftar (revisi v4.21) — dihitung di controller.
+        $needsDob = $needsDob ?? false;
         $hasBundle = $items->contains(fn ($i) => $i->bundle_group_id);
         $warnIcon = '<svg width="16" height="16" viewBox="0 0 16 16" fill="#26222f" aria-hidden="true"><path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/></svg>';
     @endphp
@@ -167,7 +168,8 @@
 
                     {{-- ═══ Diskon — Koin & Voucher (exclusive) ═══ --}}
                     {{-- PRD 52: koin & voucher bukan benefit Sócio — blok tidak dirender. --}}
-                    <section class="ck-sec" @if ($isReseller) hidden @endif>
+                    @unless ($isReseller)
+                    <section class="ck-sec">
                         <h2>Diskon</h2>
                         <div class="ck-body">
 
@@ -225,6 +227,7 @@
 
                         </div>
                     </section>
+                    @endunless
 
                     {{-- PRD 52 v4.20: Catatan Bonusan PO — hanya Sócio --}}
                     @if ($isReseller)

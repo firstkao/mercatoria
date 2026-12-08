@@ -68,7 +68,7 @@
   <div class="subtitle">Product Requirements Document</div>
   <div class="meta">
     <p><strong>Versi:</strong> 4.18 (FINAL — REVISI KLARIFIKASI) · <strong>Errata 27 Nov 2026:</strong> lihat kotak ERRATA di bawah &amp; <code>doc/DEVIASI-PRD.md</code></p>
-    <p><strong>Tanggal:</strong> 1 November 2026 · <strong>Riwayat:</strong> v4.9 = AMANDEMEN (Bootstrap Icons, Tailwind 4/Vite 6, package sesuai repo); <strong>v4.10–v4.18 = revisi klarifikasi, penyelarasan &amp; pemadatan</strong> (aturan koin/voucher refund &amp; slot_sold, state Grace, cron 15 menit, fee QRIS nominal tagihan, timer 7 hari, auto-delete bukti 5 status, Menunggu Denda di Tagihan Menunggu, format nomor order, larangan hard-delete Customer, denda dihitung ulang, Crush→MVP saat Pembayaran Diterima, tier badge none di Rp0) — detail di changelog.</p>
+    <p><strong>Tanggal:</strong> 1 November 2026 · <strong>Riwayat:</strong> v4.9 = AMANDEMEN (Bootstrap Icons, Tailwind 4/Vite 6, package sesuai repo); <strong>v4.10–v4.18 = revisi klarifikasi, penyelarasan &amp; pemadatan</strong> (aturan koin/voucher refund &amp; slot_sold, state Grace, cron 15 menit, fee QRIS nominal tagihan, timer 7 hari, auto-delete bukti 5 status, Menunggu Denda di Tagihan Menunggu, format nomor order, larangan hard-delete Customer, denda dihitung ulang, Crush→MVP saat Pembayaran Diterima, tier badge none di Rp0) — detail di changelog. <strong>AMANDEMEN v4.19 (7 Desember 2026, keputusan pemilik):</strong> Tier pelanggan beralih dari akumulasi lifetime ke <strong>window bergulir 12 bulan</strong> (§9.8 &amp; §50) — tier bisa turun saat window bergeser, dievaluasi cron harian, reward tier hanya aktif saat state MVP, nudge 30 hari sebelum tier turun. <strong>Lanjutan 7 Des 2026:</strong> 4 tier — Classic (baseline, badge saja) → Silver (&gt; 1jt) → Gold (&gt; 2jt) → Platinum (&gt; 5jt); Silver reward pertama (voucher ultah Rp15.000). <strong>AMANDEMEN v4.20 (7 Desember 2026, keputusan pemilik):</strong> Program <strong>Reseller</strong> masuk PRD sebagai Section 52 — lapisan flag di atas Customer (bukan role baru), harga khusus berjenjang per tier reseller wajib di bawah margin 11% (profit_percent), tanpa koin/voucher/split box, purge permanen 90 hari tanpa order sejak ACC.</p>
     <p><strong>Referensi Selaras:</strong> Design Spec v3.2 · Skema DB v1.6 · Backlog v1.7 · Struktur Folder v1.3 · Tutorial Sprint 0 v1.1</p>
     <p><strong>Status:</strong> Siap Development</p>
     <p><strong>Tech Stack:</strong> <strong>Laravel 13.x + PHP 8.5 + MySQL 8.0 + Redis 7</strong></p>
@@ -140,6 +140,8 @@
 
 <div class="note-success">
 <strong>Perubahan v4.9 → v4.18 (revisi klarifikasi, penyelarasan &amp; pemadatan):</strong> (1) Koin/voucher: Full Refund &amp; slot_sold dikembalikan (expiry tetap semula); Partial/Pembayaran Gagal non-slot_sold/Hangus hangus. (2) State Grace (Masa Tenggang) setelah unblock: 7 hari untuk aksi CO (Buat Pesanan), badge kuning, masuk semua tabel state &amp; badge. (3) Cron <code>order:hangus-expired</code> tiap 15 menit. (4) Fee QRIS 0,03% dari nominal tagihan web (FP=100%, DP=50%). (5) Timer 7 hari mulai saat Menunggu Pelunasan &amp; Pengambilan; Hangus otomatis cron, Selesai manual admin. (6) Auto-delete bukti 5 status terminal. (7) Menunggu Denda masuk Tagihan Menunggu; denda dihitung ulang dari hangus_at. (8) Format nomor order 4 huruf kapital + 4 digit. (9) Customer tidak boleh hard-delete (soft-delete/nonaktifkan saja). (10) Crush→MVP saat Pembayaran Diterima. (11) Tier badge none saat total_belanja=Rp0. (12) Pemadatan changelog &amp; cross-reference. (13) Pemadatan Section 6 (Scope MVP: bullet dikelompokkan) &amp; penghapusan baris "Fitur ditunda v1.1+" yang redundan (sudah tercatat di Section 42 &amp; Out of Scope). (14) Penghapusan note-info duplikat di 17.10 (aturan koin/voucher saat Pembayaran Gagal sudah ada di bullet). (15) GA4: tambah event order_cancelled_slot_sold (selaras dengan Bell Notifikasi #31).
+
+<p><strong>AMANDEMEN v4.19 (7 Desember 2026, keputusan pemilik):</strong> (1) Basis Tier berubah dari akumulasi <code>total_belanja</code> lifetime menjadi <strong>window bergulir 12 bulan</strong> (Shopee-style, disesuaikan ritme GOM) — detail §50. (2) Tier kini dapat <strong>turun</strong>: reversal Refund/Hangus (sudah ada) dan saat window bergeser; evaluasi via cron harian baru. (3) Reward tier hanya aktif saat state <strong>MVP</strong>. (4) Notifikasi "nudge" 30 hari sebelum tier turun. (5) Reward isi per tier diputuskan lanjutan 7 Des 2026 — 4 tier Classic/Silver/Gold/Platinum, Silver reward pertama; detail §50.1.</p>
 
 <strong>Perubahan v4.7 → v4.8 (fitur baru + penyelarasan ikon):</strong>
 <ul>
@@ -467,7 +469,7 @@ Blocked (Hanya akses Dashboard)
   <li><strong>2 badge di header</strong>:
     <ul>
       <li><strong>Badge 1 — Role/State Badge</strong> (semua user): Crush / MVP / Ex / ONS / Blocked / Grace</li>
-      <li><strong>Badge 2 — Tier Badge</strong> (semua Customer, termasuk Ex/ONS/Blocked): MVP Silver / MVP Gold / MVP Platinum</li>
+      <li><strong>Badge 2 — Tier Badge</strong> (semua Customer, termasuk Ex/ONS/Blocked): MVP Classic / MVP Silver / MVP Gold / MVP Platinum</li>
     </ul>
   </li>
   <li>View counter sisa untuk Crush/Ex/ONS</li>
@@ -677,10 +679,11 @@ Blocked (Hanya akses Dashboard)
   Koin: saldo, riwayat, expiry
   Voucher: Aktif / Akan expired / Riwayat</pre>
 
-<h3>9.8 MVP Tier Badge (Silver / Gold / Platinum)</h3>
+<h3>9.8 MVP Tier Badge (Classic / Silver / Gold / Platinum)</h3>
 <table>
   <tr><th>Tier</th><th>Threshold (default)</th><th>Badge</th></tr>
-  <tr><td>Silver</td><td>&gt; Rp 0</td><td>[ikon: shield-check] MVP Silver</td></tr>
+  <tr><td>Classic</td><td>&gt; Rp 0</td><td>[ikon: tag-fill] MVP Classic (netral, abu)</td></tr>
+  <tr><td>Silver</td><td>&gt; Rp 1.000.000</td><td>[ikon: heart-fill] MVP Silver</td></tr>
   <tr><td>Gold</td><td>&gt; Rp 2.000.000</td><td>[ikon: trophy] MVP Gold</td></tr>
   <tr><td>Platinum</td><td>&gt; Rp 5.000.000</td><td>[ikon: sparkles] MVP Platinum</td></tr>
 </table>
@@ -689,6 +692,10 @@ Blocked (Hanya akses Dashboard)
   <li>Threshold bisa diubah admin</li>
   <li>Detail lengkap: Section 45</li>
 </ul>
+
+<div class="note-info">
+<strong>AMANDEMEN v4.19 (7 Des 2026):</strong> Basis tier bukan lagi <code>total_belanja</code> lifetime, melainkan <strong>Σ <code>orders.tier_counted_amount</code> dengan <code>tier_counted_at</code> dalam 12 bulan terakhir</strong> (window bergulir; kolom sudah ada sejak schema — tanpa migrasi baru). Tier dapat <strong>turun</strong> saat window bergeser. <strong>Lanjutan 7 Des 2026 (keputusan pemilik): 4 tier</strong> — Classic (&gt; Rp 0, baseline) → Silver (&gt; 1jt) → Gold (&gt; 2jt) → Platinum (&gt; 5jt); semua ambang via setting. Reward tier aktif hanya saat state MVP; Silver adalah tier pertama penerima reward. Nudge 30 hari sebelum tier turun. Detail &amp; tabel kejadian: Section 50.
+</div>
 
 <div class="note-info">
 <strong>Trigger Tier (v4.8):</strong> total belanja tier dihitung saat order mencapai <strong>Sedang Diproses</strong> (bukan Selesai dan bukan Pembayaran Diterima), memakai <strong>nilai penuh <code>orders.total</code></strong> walau skema DP 50%. Reversal saat Refund/Hangus. Detail: Section 50.
@@ -1658,7 +1665,7 @@ Alasan: audit trail lengkap. Kalau ada komplain "kenapa ongkir gede?", admin bis
   <tr><td>GA4 Measurement ID</td><td>Kosong (format G-XXXXXXXXXX)</td></tr>
   <tr><td>Auto-delete file bukti transfer</td><td>Aktif (Selesai/Dana Dikembalikan/Hangus/Hangus Permanen/Pembayaran Gagal)</td></tr>
   <tr><td>Activity / Auth / Admin log retention</td><td>30 hari</td></tr>
-  <tr><td>MVP Tier Silver / Gold / Platinum</td><td>0 / 2jt / 5jt</td></tr>
+  <tr><td>MVP Tier Classic / Silver / Gold / Platinum</td><td>0 / 1jt / 2jt / 5jt</td></tr>
   <tr><td>Forever Delete aktif</td><td>Ya</td></tr>
   <tr><td>Inject Spammer — max attempt</td><td>3</td></tr>
   <tr><td>Bot Whitelist — Search / AI / Social</td><td>Ya / Ya / Ya</td></tr>
@@ -2132,7 +2139,7 @@ numprocs=2
 
 3. Daftar 12 Scheduled Tasks di Laravel 13 (Didefinisikan di routes/console.php dengan Timezone Asia/Jakarta):
 - user:update-state        → tiap hari 02:00 WIB (Transisi Ex → ONS → Blocked &amp; notif H-7)
-- customer:update-tier     → tiap hari 02:30 WIB (Evaluasi Tier Silver / Gold / Platinum)
+- customer:update-tier     → tiap hari 02:30 WIB (Evaluasi Tier Classic / Silver / Gold / Platinum)
 - log:purge                → tiap hari 03:00 WIB (Hapus activity/auth/admin log &gt; 30 hari)
 - notification:purge       → tiap hari 03:30 WIB (Hapus user_notifications &gt; 30 hari — D7)
 - user:purge-crush         → tiap hari 04:00 WIB (Hard delete akun Crush &gt; 30 hari tanpa order)
@@ -2544,7 +2551,7 @@ INDEX (created_at)</pre>
 <table>
   <tr><th>State</th><th>Badge 1</th><th>Badge 2</th></tr>
   <tr><td>Crush</td><td>[ikon: heart] Crush</td><td>—</td></tr>
-  <tr><td>MVP / Ex / ONS / Blocked</td><td>State badge</td><td>Silver / Gold / Platinum Tier</td></tr>
+  <tr><td>MVP / Ex / ONS / Blocked</td><td>State badge</td><td>Classic / Silver / Gold / Platinum Tier</td></tr>
 </table>
 
 <h3>45.4 Lokasi Tampil Badge</h3>
@@ -3214,10 +3221,24 @@ Rp 880.000
 <h3>49.14 Cron</h3>
 <p><code>splitbox:check-batches</code> tiap hari 08:30 WIB: notifikasi Admin untuk kloter lewat <code>closes_at</code> yang belum full dan pengecekan kesehatan kloter.</p>
 
-<h1>50. Progress Tier Pelanggan <span class="new">NEW v4.8</span></h1>
+<h1>50. Progress Tier Pelanggan <span class="new">NEW v4.8</span> <span class="rev">AMANDEMEN v4.19 — window bergulir 12 bulan</span></h1>
 
 <div class="note-success">
-Progress menuju tier (Silver &gt; Rp 0, Gold &gt; Rp 2.000.000, Platinum &gt; Rp 5.000.000) dihitung dari <strong>nilai penuh pesanan (<code>orders.total</code>)</strong>, termasuk saat skema DP 50%, dan baru terhitung ketika status mencapai <strong>Sedang Diproses</strong>.
+Progress menuju tier (Classic &gt; Rp 0, Silver &gt; Rp 1.000.000, Gold &gt; Rp 2.000.000, Platinum &gt; Rp 5.000.000) dihitung dari <strong>nilai penuh pesanan (<code>orders.total</code>)</strong>, termasuk saat skema DP 50%, dan baru terhitung ketika status mencapai <strong>Sedang Diproses</strong>.
+</div>
+
+<div class="note-info">
+<strong>AMANDEMEN v4.19 (7 Desember 2026, keputusan pemilik) — Tier berbasis window bergulir 12 bulan:</strong>
+<ul>
+  <li><strong>Basis tier</strong> = Σ <code>orders.tier_counted_amount</code> yang <code>tier_counted_at</code>-nya berada dalam <strong>12 bulan terakhir</strong> (sebut <code>tier_12bln</code>). Kolom <code>tier_counted_at</code>/<code>tier_counted_amount</code> sudah ada di schema — tanpa migrasi baru. <code>customers.total_belanja</code> (lifetime) tetap tercatat untuk <strong>Rank Pelanggan</strong> dan statistik — tidak berubah.</li>
+  <li><strong>Tier dapat turun</strong> lewat dua pintu: (a) reversal Refund/Partial/Hangus (tabel di bawah); (b) <strong>window bergeser</strong> — order yang keluar dari 12 bulan terakhir berhenti dihitung, sehingga tier re-evaluasi turun bila Σ <code>tier_12bln</code> turun di bawah ambang.</li>
+  <li><strong>Evaluasi via cron harian</strong> (job scheduler baru, VPS-only — konsisten dengan keputusan cron): re-evaluasi tier semua customer tiap hari, karena decay terjadi tanpa order baru. Event order tetap men-trigger rekalkulasi seketika seperti sebelumnya.</li>
+  <li><strong>Nudge 30 hari sebelum turun:</strong> karena evaluasi punya tanggal pasti, sistem mengirim email/notif "Tier {Gold}-mu akan berakhir pada {tanggal} — butuh Rp X lagi dalam 12 bulan terakhir untuk mempertahankannya" kepada customer yang akan turun tier dalam 30 hari. Turun tier setelahnya dicatat diam-diam + satu baris info di dashboard.</li>
+  <li><strong>Reward tier hanya aktif saat state MVP</strong> (keputusan pemilik). Ex/ONS/Blocked tetap memakai badge tier (badge bukan tameng), tetapi benefit reward nonaktif. Isi reward per tier diputuskan di §50.1 — Silver tier pertama penerima reward.</li>
+  <li><strong>Dashboard rail (implementasi 7 Des 2026):</strong> rail tier absolut menampilkan fill = <code>tier_12bln</code> terhadap ambang Platinum, node Classic/Silver/Gold/Platinum di posisi ambang nyata, dan tanggal evaluasi berikutnya.</li>
+  <li><strong>Setting baru:</strong> <code>tier_window_months</code> (default 12) — bisa diubah admin di <code>/office/settings</code>.</li>
+  <li>Kenapa 12 bulan, bukan 6 ala Shopee: siklus bisnis ini PO 3–8 bulan — window 6 bulan bisa menjatuhkan tier customer yang order-nya masih in-flight. Window 12 bulan ≈ 1,5–2 siklus PO penuh.</li>
+</ul>
 </div>
 
 <table>
@@ -3233,6 +3254,30 @@ Progress menuju tier (Silver &gt; Rp 0, Gold &gt; Rp 2.000.000, Platinum &gt; Rp
   <li><strong>Progress bar</strong> di Header Dashboard menunjukkan posisi antara batas tier saat ini dan tier berikutnya (Platinum = penuh). Rank Pelanggan memakai nilai <code>total_belanja</code> yang sama.</li>
   <li>Badge Tier baru muncul setelah order pertama mencapai Sedang Diproses.</li>
   <li>Tier Badge tetap bukan tameng terhadap Blocked (Section 10.4).</li>
+</ul>
+
+<h3>50.1 Reward Tier (AMANDEMEN v4.19 — keputusan pemilik 7 Desember 2026)</h3>
+
+<div class="note-info">
+<strong>Prinsip: "kado, bukan gaji."</strong> Reward tier adalah hadiah berbasis event (diberikan sekali pada momen tertentu), bukan benefit yang berjalan terus. Tidak ada harga khusus per tier untuk buyer biasa — perbedaan harga adalah wilayah program <strong>Reseller</strong> (syarat, ACC admin, kontrak), bukan tier. Koin tidak dipakai sebagai hadiah tier (sudah didapat gratis via absen/referral/share + cap 5% + expiry — tidak terasa eksklusif). <strong>Merch tidak masuk program reward</strong> (keputusan pemilik 7 Des 2026 — di-skip; personal touch tetap lewat jalur admin yang sudah ada, tanpa fitur sistem).
+</div>
+
+<table>
+  <tr><th>Tier</th><th>Reward</th><th>Ketentuan</th></tr>
+  <tr><td>Classic</td><td>Badge saja (baseline — tanpa reward)</td><td>—</td></tr>
+  <tr><td>Silver</td><td>Voucher ulang tahun customer</td><td>Nominal via setting (default Rp15.000), min belanja via setting (default 100.000)</td></tr>
+  <tr><td>Gold</td><td>Voucher ulang tahun customer</td><td>Nominal via setting (default Rp25.000), min belanja via setting (default 200.000)</td></tr>
+  <tr><td>Platinum</td><td>Voucher ulang tahun customer <strong>lebih besar</strong> + voucher "terima kasih" tahunan</td><td>Ultah: default Rp50.000 (min 300.000); terima kasih: default Rp75.000 (min 300.000), 1× per tahun</td></tr>
+</table>
+
+<ul>
+  <li><strong>Semua voucher</strong>: sekali pakai, min belanja, dan <strong>wajib berkadaluwarsa</strong> (masa berlaku default 60–90 hari via setting) — diterbitkan lewat sistem voucher yang ada, bukan diskon baru. Nominal/syarat bisa diubah admin via <code>/office/settings</code> tanpa kode.</li>
+  <li><strong>Voucher ulang tahun customer:</strong> tanggal lahir sudah ada — <code>users.tgl_lahir</code> (PRD 48, set-sekali seumur hidup via lengkapi-profil, tampil terkunci di Edit Profil) — <strong>tanpa migrasi baru</strong>. Cron harian <code>user:birthday-bonus</code> (07:00 WIB): koin bonus (PRD 9.2) tetap untuk semua user; <strong>voucher khusus tier</strong> hanya untuk Silver/Gold/Platinum state MVP (kode <code>BDAY-S/G/P-userID-tahun</code> — dedup alami 1× per tahun; nominal &amp; min belanja naik per tier). Platinum juga menerima voucher "terima kasih" tahunan (<code>TERIMA-tahun-userID</code>) di momen yang sama.</li>
+  <li><strong>Voucher ulang tahun MERCATORIA (14 Oktober):</strong> command <code>reward:anniversary</code> (jadwal 14/10 07:10 WIB) memberi voucher khusus per tier kepada Gold &amp; Platinum state MVP (kode <code>ANIV-G/P-tahun-userID</code>) dengan <strong>kadaluwarsa wajib</strong> — kado tahunan platform, terpisah dari voucher ultah customer.</li>
+  <li><strong>Setting reward (semua di /office/settings → tab MVP &amp; Sanksi, grup <code>tier</code>):</strong> <code>reward_birthday_silver</code> (15.000), <code>reward_birthday_gold</code> (25.000), <code>reward_birthday_platinum</code> (50.000), <code>reward_thanks_platinum</code> (75.000), <code>reward_anniversary_gold</code> (25.000), <code>reward_anniversary_platinum</code> (50.000), <code>reward_min_belanja_silver</code> (100.000), <code>reward_min_belanja_gold</code> (200.000), <code>reward_min_belanja_platinum</code> (300.000), <code>reward_expiry_days</code> (60). Nominal 0 = reward nonaktif. Kunci lama <code>voucher_birthday_nominal</code>/<code>voucher_birthday_min_belanja</code> dipensiunkan (diganti keluarga <code>reward_*</code>).</li>
+  <li><strong>Gate reward:</strong> reward hanya diberikan/dapat dipakai saat state <strong>MVP</strong> (konsisten §50); Ex/ONS/Blocked tetap memakai badge tier tanpa reward.</li>
+  <li><strong>Tidak ada reward kontinu</strong> (akses presale/potongan permanen dikaji dan ditolak: halaman PO berjalan publik tanpa launch window, dan potongan permanen menggerus margin berulang).</li>
+  <li>Event GA4 pemberian voucher: <code>tier_reward_granted</code> (opsional, saat implementasi).</li>
 </ul>
 
 <h1>51. Denda Keterlambatan CO &amp; Hangus Permanen <span class="new">NEW v4.8</span></h1>
@@ -3258,6 +3303,60 @@ Progress menuju tier (Silver &gt; Rp 0, Gold &gt; Rp 2.000.000, Platinum &gt; Rp
   <li>Tercatat di <code>admin_logs</code>; event GA4 <code>admin_late_penalty_unlock</code> dan <code>admin_hangus_permanent</code>.</li>
   <li>Setting: <code>late_penalty_per_day</code> (1.000), <code>late_penalty_pay_hours</code> (24), <code>late_penalty_max_days</code> (0), <code>late_penalty_pickup_days</code> (7).</li>
 </ul>
+
+<h1>52. Program Reseller <span class="new">NEW v4.20</span> — keputusan pemilik 7 Desember 2026</h1>
+
+<div class="note-info">
+<strong>Prinsip:</strong> Reseller adalah <strong>lapisan flag di atas Customer</strong> (kolom di <code>customers</code>), BUKAN role baru dan BUKAN tipe user terpisah. Login, profil, keamanan, dan alur order mengalir di <strong>satu pipa yang sama dengan buyer</strong>. Yang membedakan hanya: <strong>badge "Reseller"</strong>, <strong>harga khusus berjenjang</strong>, dan beberapa benefit buyer yang sengaja dimatikan. <strong>Di luar skop tier MVP:</strong> sistem tier-nya sendiri, tidak nyampur dengan Classic/Silver/Gold/Platinum (§50).
+</div>
+
+<h3>52.1 Pendaftaran &amp; Status</h3>
+<ul>
+  <li><strong>Halaman publik <code>/reseller</code></strong>: penjelasan program + form pendaftaran. Pengunjung yang belum login dapat mendaftar akun + mengajukan reseller dalam satu alur; customer yang sudah login cukup klik "Jadi Reseller" untuk masuk antrian.</li>
+  <li><strong>Status reseller</strong> di <code>customers.reseller_status</code>: <code>none</code> (default) → <code>pending</code> (form terkirim) → <code>aktif</code> (ACC admin) → <code>ditangguhkan</code> (admin; bisa diaktifkan lagi). <strong>ACC manual admin</strong> — tidak ada ACC otomatis.</li>
+  <li><strong>Menu admin <code>/office/reseller</code></strong>: daftar pendaftar (terima/tolak/tangguhkan) dan daftar reseller aktif + tier masing-masing.</li>
+  <li>Saat <code>pending</code> maupun <code>ditangguhkan</code>: tidak dapat harga reseller dan tidak dihitung ke tier reseller (diperlakukan seperti buyer biasa).</li>
+</ul>
+
+<h3>52.2 Tier Reseller &amp; Harga</h3>
+<table>
+  <tr><th>Tier</th><th>Min belanja reseller (window 12 bulan)</th><th>Potongan harga</th></tr>
+  <tr><td>Reseller I</td><td>&gt; Rp 3.000.000</td><td>3%</td></tr>
+  <tr><td>Reseller II</td><td>&gt; Rp 10.000.000</td><td>5%</td></tr>
+  <tr><td>Reseller III</td><td>&gt; Rp 25.000.000</td><td>8%</td></tr>
+</table>
+<ul>
+  <li><strong>Basis window 12 bulan, idiom yang sama dengan tier MVP</strong> (§50/D11): Σ nilai order reseller yang terhitung dalam 12 bulan terakhir; tier <strong>dapat turun</strong> saat window bergeser; evaluasi via cron harian. Data pembandingnya kolom <code>tier_counted_*</code> miliknya sendiri — order reseller TIDAK dihitung ke tier MVP (terpisah, tidak nyampur).</li>
+  <li><strong>Tidak ada MOQ</strong> — syaratnya hanya <code>min belanja</code> per tier (keputusan pemilik).</li>
+  <li><strong>Batas atas = margin:</strong> margin produk adalah <code>profit_percent</code> (default 11%). Nilai diskon tier reseller <strong>wajib &lt; <code>profit_percent</code></strong>; validasi di <code>/office/settings</code> menolak nilai ≥ margin.</li>
+  <li><strong>Harga reseller hanya muncul saat reseller login</strong> (status <code>aktif</code>): harga + label "Harga Reseller" di kartu/detail produk dan checkout. Guest dan buyer melihat harga normal.</li>
+  <li><strong>Potongan diaplikasikan ke nilai barang (IDR)</strong> sejak kalkulasi cart dan terkunci ke <code>order_item_snapshots</code> — invoice &amp; pembukuan memakai harga yang sudah dipotong.</li>
+  <li><strong>Pembayaran Sócio = Lunas Penuh di Muka (keputusan pemilik 7 Des 2026):</strong> Mercatoria tidak menerima DP untuk order reseller — opsi skema DP disembunyikan dan order dipaksa skema <code>full</code>. Sisanya (status, timeline, denda, pengiriman) tetap satu pipa dengan buyer.</li>
+  <li>Semua angka (ambang tiap tier, % potongan, window, purge) via setting — bisa diubah di <code>/office/settings</code> tanpa kode.</li>
+</ul>
+
+<h3>52.3 Benefit yang Dimatikan untuk Reseller</h3>
+<ul>
+  <li><strong>Koin: tidak dapat dipakai</strong> sebagai potongan di order reseller, dan <strong>order reseller tidak menghasilkan koin</strong> apa pun (tanpa koin share/referral dari pipa reseller). Koin check-in harian (PRD 9.2) tetap berjalan sebagai fitur akun umum — bukan benefit reseller.</li>
+  <li><strong>Voucher: tidak dapat dipakai</strong> di order reseller. Kalau reseller ingin memakai koin/voucher, dia checkout sebagai buyer biasa (order dipisah).</li>
+  <li><strong>Split Box: tidak ikut</strong> — order reseller tidak membuat/mengikuti alokasi split box (satu kotak per item, alur normal). Ini sekaligus membuat aturan lama "presale wajib order terpisah dari reguler" jadi natural: tanpa split box, order memang tidak bisa digabung.</li>
+  <li><strong>Bonusan PO (keputusan pemilik 7 Des 2026):</strong> barang presale sering dapat <em>freebie official</em> per karakter/varian (photocard, can badge, dll). Sócio yang men-checkout order berisi item PO dapat mengisi <strong>Catatan Bonusan</strong> (teks bebas di checkout, tersimpan di <code>orders.bonus_note</code>): tulis bonusan apa yang diinginkan per item. Admin membacanya di detail order saat/ sebelum CO di Taobao — sistem tidak memvalidasi pilihan (data bonus posong milik Pre-order Builder/admin), field ini hanya pena catatan.</li>
+  <li><strong>Aturan operasional (dipatenkan di halaman /reseller, dieksekusi admin — bukan logika sistem):</strong> pesanan barang reguler diterima sampai tanggal 24 tiap bulan; presale sampai H-2 sebelum preorder official tutup; keluhan jadwal kedatangan presale tidak diterima (tergantung official).</li>
+  <li>Status/timeline/pengiriman/denda: sama seperti buyer (satu pipa). Fee marketplace tetap di luar laporan & tier (keputusan pembukuan).</li>
+</ul>
+
+<h3>52.4 Purge Reseller Pasif (Permanen — keputusan pemilik)</h3>
+<ul>
+  <li><strong>Aturan:</strong> reseller <code>aktif</code> yang <strong>belum pernah memiliki order sama sekali</strong> dalam <strong>90 hari sejak ACC</strong> dihapus <strong>PERMANEN</strong>: akun user, baris customer, dan data pendaftaran — hard delete mekanisme ala <code>PurgeCrushAccounts</code> (koin ikut hangus). <strong>Tidak dapat di-redo/undo</strong> — berminat lagi = daftar dari nol (keputusan pemilik).</li>
+  <li>Karena target purge <strong>tidak memiliki order</strong>, larangan hard-delete Customer (bullet #9 v4.10–v4.18) tidak menyentuh pembukuan — konsisten dengan precedent auto-delete Crush 30 hari (HARD DELETE).</li>
+  <li>Jendela 90 hari dihitung dari <strong>tanggal ACC</strong>, bukan dari order terakhir. Reseller yang sudah pernah order <strong>tidak pernah kena purge</strong> — decay mereka hanya turun tier via window (§52.2) atau ditangguhkan manual oleh admin.</li>
+  <li>Cron <code>reseller:purge-inactive</code> harian (VPS-only): <strong>notif peringatan 7 hari</strong> sebelum purge, lalu hapus.</li>
+  <li>Setting grup <code>reseller</code>: <code>reseller_purge_days</code> (90), <code>reseller_window_months</code> (12), <code>reseller_t1_threshold</code> (3.000.000), <code>reseller_t1_diskon</code> (3), <code>reseller_t2_threshold</code> (10.000.000), <code>reseller_t2_diskon</code> (5), <code>reseller_t3_threshold</code> (25.000.000), <code>reseller_t3_diskon</code> (8).</li>
+</ul>
+
+<div class="note-info">
+<strong>Catatan keputusan diskusi 7 Des 2026:</strong> untuk reseller, <em>hanya harga yang berkurang</em> — tiap tier syaratnya min belanja, tanpa MOQ, tanpa koin/voucher, tanpa split box, potongan wajib di bawah margin 11%, purge 3 bulan permanen tanpa undo. Harga buyer tidak berubah sama sekali — perbedaan harga untuk buyer tetap ditolak (D11).
+</div>
 
 <hr>
 <p style="text-align: center; color: #666; margin-top: 40px;">

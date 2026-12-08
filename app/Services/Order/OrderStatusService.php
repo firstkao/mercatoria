@@ -4,6 +4,7 @@ namespace App\Services\Order;
 
 use App\Events\OrderStatusChanged;
 use App\Exceptions\InvalidOrderTransitionException;
+use App\Models\AdminLog;
 use App\Models\CoinTransaction;
 use App\Models\Crush;
 use App\Models\Customer;
@@ -13,6 +14,7 @@ use App\Models\OrderStatusLog;
 use App\Models\Payment;
 use App\Models\Refund;
 use App\Models\User;
+use App\Services\Product\SoldCountService;
 use App\Services\Seo\Ga4EventService;
 use App\Services\SplitBox\SplitBoxService;
 use App\Services\User\CoinWalletService;
@@ -185,7 +187,7 @@ class OrderStatusService
 
         // Umpan pemilik 5 Des: jumlah terjual produk (sold_count) ikut status —
         // order yang gagal/dana dikembalikan ditarik dari hitungan terlaris.
-        app(\App\Services\Product\SoldCountService::class)->syncForOrder($order);
+        app(SoldCountService::class)->syncForOrder($order);
 
         return $order;
     }
@@ -235,7 +237,7 @@ class OrderStatusService
         ]);
 
         if ($admin) {
-            \App\Models\AdminLog::record($admin, 'create', 'Payment', $payment->id, null, ['amount' => $amount], 'Pelunasan otomatis (status Selesai)');
+            AdminLog::record($admin, 'create', 'Payment', $payment->id, null, ['amount' => $amount], 'Pelunasan otomatis (status Selesai)');
         }
     }
 
@@ -506,7 +508,7 @@ class OrderStatusService
     {
         $referee = $order->user;
 
-        if (! $referee?->referred_by) {
+        if (! $referee?->referred_by || $this->isResellerOrder($order)) {
             return;
         }
 
@@ -541,7 +543,7 @@ class OrderStatusService
     {
         $referee = $order->user;
 
-        if (! $referee?->referred_by) {
+        if (! $referee?->referred_by || $this->isResellerOrder($order)) {
             return;
         }
 
@@ -596,6 +598,20 @@ class OrderStatusService
     }
 
     /**
+     * PRD §52 (v4.20): order Sócio tidak menghasilkan koin — benefit Sócio murni
+     * lewat harga khusus (keputusan pemilik). Guard: order yang dinilai pakai
+     * jurnal reseller ATAU user masih reseller aktif saat reward dibayar.
+     */
+    private function isResellerOrder(Order $order): bool
+    {
+        return $order->reseller_counted_at !== null
+            || Customer::query()
+                ->where('user_id', $order->user_id)
+                ->where('reseller_status', 'aktif')
+                ->exists();
+    }
+
+    /**
      * PRD 9.2: "Order selesai — 1% × total transaksi — Pembeli — Order status Selesai".
      * Basis: orders.total (nilai penuh, konsisten PRD 50). Dibulatkan ke bawah.
      */
@@ -605,16 +621,7 @@ class OrderStatusService
         DB::transaction(function () use ($order): void {
             User::query()->whereKey($order->user_id)->lockForUpdate()->first();
 
-            // PRD §52 (v4.20): order reseller tidak menghasilkan koin —
-            // benefit Sócio murni lewat harga khusus (keputusan pemilik).
-            // Guard: order yang dinilai pakai jurnal reseller ATAU user masih
-            // reseller aktif saat order selesai.
-            $isResellerOrder = $order->reseller_counted_at !== null
-                || \App\Models\Customer::query()
-                    ->where('user_id', $order->user_id)
-                    ->where('reseller_status', 'aktif')
-                    ->exists();
-            if ($isResellerOrder) {
+            if ($this->isResellerOrder($order)) {
                 return;
             }
 

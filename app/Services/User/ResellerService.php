@@ -74,7 +74,7 @@ class ResellerService
     }
 
     /**
-     * Evaluasi tier reseller dari window: r1 (> t1) → r2 (> t2) → r3 (> t3),
+     * Evaluasi tier reseller dari window: r1 (>= t1) → r2 (>= t2) → r3 (>= t3),
      * atau null (belum/tidak memenuhi tier mana pun) — tier DAPAT TURUN.
      * Pending/ditangguhkan tidak dievaluasi (diperlakukan seperti buyer).
      */
@@ -93,9 +93,10 @@ class ResellerService
         $t3 = $this->threshold(3);
 
         $tier = match (true) {
-            $basis > $t3 => 'r3',
-            $basis > $t2 => 'r2',
-            $basis > $t1 => 'r1',
+            $basis <= 0 => null,
+            $basis >= $t3 => 'r3',
+            $basis >= $t2 => 'r2',
+            $basis >= $t1 => 'r1',
             default => null,
         };
 
@@ -104,12 +105,40 @@ class ResellerService
         return $tier;
     }
 
-    /** % potongan reseller saat ini (0 kalau bukan reseller aktif / belum ber-tier). */
+    /**
+     * Aktifkan Sócio otomatis setelah email terverifikasi (revisi v4.21 —
+     * tanpa antrian ACC manual). Status ditangguhkan tidak ikut diaktifkan.
+     */
+    public function activateOnVerifiedEmail(User $user): ?Customer
+    {
+        $customer = Customer::firstWhere('user_id', $user->id);
+
+        if (! $customer || ! in_array($customer->reseller_status, ['pending', 'aktif'], true)) {
+            return null;
+        }
+
+        $customer->update([
+            'reseller_status' => 'aktif',
+            'reseller_acc_at' => $customer->reseller_acc_at ?? now(),
+        ]);
+
+        $this->applyResellerTier($user);
+
+        return $customer;
+    }
+
+    /**
+     * % potongan reseller saat ini (0 kalau bukan reseller aktif / belum ber-tier).
+     *
+     * Benefit ikut terkunci selama email belum terverifikasi: email adalah identitas
+     * akun (revisi v4.21), jadi ganti email = aktivasi Sócio tertunda sampai email
+     * baru diverifikasi (VerifyEmailController mengaktifkan lagi otomatis).
+     */
     public function diskonPersen(User $user): float
     {
         $customer = Customer::firstWhere('user_id', $user->id);
 
-        if (! $customer || ! $customer->isResellerAktif() || $customer->reseller_tier === null) {
+        if (! $customer || ! $customer->isResellerAktif() || $customer->reseller_tier === null || ! $user->hasVerifiedEmail()) {
             return 0.0;
         }
 
@@ -149,6 +178,96 @@ class ResellerService
         $diskon = $this->diskonPersen($user);
 
         return $diskon > 0 ? max(0, $hargaNormal * (1 - $diskon / 100)) : $hargaNormal;
+    }
+
+    /**
+     * Data tangga harga untuk dashboard Sócio: tiga jenjang (ambang + potongan),
+     * posisi sekarang, dan sisa belanja ke jenjang berikutnya.
+     *
+     * @return array{status: string|null, tiers: array<int, array{key: string, label: string, roman: string, threshold: float, diskon: float}>, current: string|null, next: string|null, belanja: float, sisa: float|null, progress_pct: float, window_months: int, diskon_aktif: float, terkunci: bool}
+     */
+    public function progress(Customer $customer): array
+    {
+        $belanja = $this->windowSum($customer);
+        $months = max(1, (int) setting('reseller_window_months', 12));
+        $romans = ['r1' => 'I', 'r2' => 'II', 'r3' => 'III'];
+
+        $tiers = [];
+
+        foreach ($romans as $key => $roman) {
+            $n = (int) substr($key, 1);
+            $tiers[] = [
+                'key' => $key,
+                'label' => 'Sócio '.$roman,
+                'roman' => $roman,
+                'threshold' => $this->threshold($n),
+                'diskon' => (float) setting("reseller_t{$n}_diskon", (string) [1 => 3, 2 => 5, 3 => 8][$n]),
+            ];
+        }
+
+        $current = null;
+        $next = $tiers[0];
+
+        foreach ($tiers as $tier) {
+            if ($belanja >= $tier['threshold']) {
+                $current = $tier['key'];
+                $next = null;
+            } elseif ($next === null) {
+                $next = $tier;
+            }
+        }
+
+        // Bar mengisi dari ambang jenjang sekarang ke ambang jenjang berikutnya.
+        $floor = 0.0;
+
+        foreach ($tiers as $tier) {
+            if ($current !== null && $tier['key'] === $current) {
+                $floor = $tier['threshold'];
+            }
+        }
+
+        $progressPct = 100.0;
+
+        if ($next !== null) {
+            $span = max(1.0, $next['threshold'] - $floor);
+            $progressPct = round(min(100, max(0, ($belanja - $floor) / $span * 100)), 1);
+        }
+
+        $user = $customer->user;
+        $terkunci = $user !== null && ! $user->hasVerifiedEmail();
+
+        return [
+            'status' => $customer->reseller_status,
+            'tiers' => $tiers,
+            'current' => $current,
+            'next' => $next['key'] ?? null,
+            'belanja' => $belanja,
+            'sisa' => $next !== null ? max(0.0, $next['threshold'] - $belanja) : null,
+            'progress_pct' => $progressPct,
+            'window_months' => $months,
+            'diskon_aktif' => $terkunci ? 0.0 : $this->currentFor($customer, $tiers, $current),
+            'terkunci' => $terkunci,
+        ];
+    }
+
+    /**
+     * Potongan aktif dari tangga yang sudah dihitung (tanpa query ulang).
+     *
+     * @param  array<int, array{key: string, label: string, roman: string, threshold: float, diskon: float}>  $tiers
+     */
+    private function currentFor(Customer $customer, array $tiers, ?string $current): float
+    {
+        if (! $customer->isResellerAktif() || $current === null) {
+            return 0.0;
+        }
+
+        foreach ($tiers as $tier) {
+            if ($tier['key'] === $current) {
+                return $tier['diskon'] >= (float) setting('profit_percent', 11) ? 0.0 : $tier['diskon'];
+            }
+        }
+
+        return 0.0;
     }
 
     /** Ambang min belanja tier-n (id 1..3). */

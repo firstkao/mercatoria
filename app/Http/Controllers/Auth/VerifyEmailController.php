@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\AuthLog;
 use App\Models\Crush;
+use App\Models\Customer;
 use App\Models\User;
+use App\Services\User\ResellerService;
+use App\Services\User\UserNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -33,6 +36,13 @@ class VerifyEmailController extends Controller
             return redirect('/');
         }
 
+        // Revisi v4.21: Sócio tidak lagi lewat ACC admin — verifikasi email adalah
+        // gerbang aktivasi. Cek status SEBELUM update agar pesan hanya muncul sekali.
+        $wasPendingReseller = Customer::query()
+            ->where('user_id', $user->id)
+            ->where('reseller_status', 'pending')
+            ->exists();
+
         // PRD 7.4: "Setelah verifikasi -> role = Crush" (naik ke Customer hanya lewat order terverifikasi).
         // Role yang sudah lebih tinggi (customer yang verifikasi ulang setelah ganti email) tidak diturunkan.
         $user->forceFill([
@@ -44,12 +54,28 @@ class VerifyEmailController extends Controller
             Crush::firstOrCreate(['user_id' => $user->id]);
         }
 
+        app(ResellerService::class)->activateOnVerifiedEmail($user);
+
+        if ($wasPendingReseller) {
+            app(UserNotificationService::class)->notify(
+                $user,
+                'reseller_status',
+                'Akun Sócio kamu aktif!',
+                '/reseller',
+                'Email terverifikasi — harga khusus Sócio sudah otomatis berlaku. Capai min. belanja tier untuk dapat potongan lebih besar.'
+            );
+        }
+
         // Umpan pemilik 4 Des: verifikasi email tercatat di Log Sistem.
         AuthLog::record(AuthLog::ACTION_EMAIL_VERIFIED, $user->email, $user->id);
 
-        return $request->user()
+        $redirect = $request->user()
             ? redirect()->route('dashboard')
             : redirect('/login');
+
+        return $wasPendingReseller
+            ? $redirect->with('status', 'Email terverifikasi. Akun Sócio kamu otomatis aktif — harga khusus sudah berlaku.')
+            : $redirect;
     }
 
     public function resend(Request $request): RedirectResponse

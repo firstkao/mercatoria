@@ -1,45 +1,64 @@
 <?php
 
+use App\Http\Middleware\EnsureCheckoutReady;
+use App\Models\ActivityLog;
+use App\Models\Cart;
+use App\Models\CoinTransaction;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderStatus;
+use App\Models\Setting;
 use App\Models\User;
 use App\Models\UserNotification;
+use App\Notifications\VerifyEmailNotification;
 use App\Services\Cart\CheckoutService;
 use App\Services\Order\OrderStatusService;
 use App\Services\Order\ShippingCalculatorService;
 use App\Services\User\ResellerService;
 use App\Services\User\UserTierService;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
 
 /** Tulis setting uji lalu invalidate cache gabungan settings. */
 function setSettings(array $kv): void
 {
     foreach ($kv as $key => $value) {
-        \App\Models\Setting::updateOrCreate(
+        Setting::updateOrCreate(
             ['key' => $key],
             ['value' => (string) $value, 'type' => 'string', 'group' => 'reseller']
         );
     }
-    \Illuminate\Support\Facades\Cache::forget('app_settings_all');
+    Cache::forget('app_settings_all');
 }
 
-test('ajukan reseller: user login cukup satu klik menjadi pending + bell admin', function () {
+test('ajukan reseller oleh user terverifikasi: langsung aktif tanpa ACC admin', function () {
     $user = User::factory()->create();
 
-    $this->actingAs($user)->post(route('reseller.apply'))->assertRedirect(route('reseller.show'));
+    $this->actingAs($user)->post(route('reseller.apply'))
+        ->assertRedirect(route('reseller.show'))
+        ->assertSessionHas('status');
 
     // Relasi user di-cache pada instance yang sama selama request POST —
     // cek lewat query langsung (row dibuat middleware/controller siapa duluan).
     $customer = Customer::where('user_id', $user->id)->first();
-    expect($customer)->not->toBeNull()->and($customer->reseller_status)->toBe('pending');
+    expect($customer)->not->toBeNull()
+        ->and($customer->reseller_status)->toBe('aktif')
+        ->and($customer->reseller_acc_at)->not->toBeNull()
+        ->and(Route::has('office.reseller.acc'))->toBeFalse()
+        ->and(Route::has('office.reseller.tolak'))->toBeFalse();
 });
 
-test('daftar Sócio punya form sendiri, bukan register buyer', function () {
+test('daftar Sócio punya form sendiri tanpa tanggal lahir & referral', function () {
     $html = $this->get(route('reseller.daftar'))->assertOk()->getContent();
     expect($html)->toContain('Daftar Program Sócio')
-        ->toContain('Ajukan Jadi Sócio')
-        // jalur Sócio tanpa atribusi referral
+        ->toContain('Daftar &amp; Aktifkan Sócio')
+        ->not->toContain('name="tgl_lahir"')
+        ->not->toContain('name="referral_code"')
         ->not->toContain('Kode Undangan');
 
     // user yang sudah login diarahkan ke halaman status, bukan form.
@@ -47,53 +66,81 @@ test('daftar Sócio punya form sendiri, bukan register buyer', function () {
     $this->actingAs($user)->get(route('reseller.daftar'))->assertRedirect(route('reseller.show'));
 });
 
-use App\Models\ActivityLog;
+test('POST daftar Sócio: akun pending, email verifikasi terkirim, tanpa tgl lahir', function () {
+    Notification::fake();
 
-test('POST daftar Sócio: akun dibuat, row Customer langsung pending, bell admin', function () {
-    $this->post(route('reseller.daftar.store'), registerPayload([
+    $payload = registerPayload([
         'email' => 'socio-daftar@example.com',
         'no_hp' => '081234567001',
-    ]))->assertRedirect(route('reseller.show'))->assertSessionHas('status');
+    ]);
+    unset($payload['tgl_lahir']);
 
-    $user = User::where('email', 'socio-daftar@example.com')->first();
+    $this->post(route('reseller.daftar.store'), $payload)
+        ->assertRedirect(route('reseller.show'))
+        ->assertSessionHas('status');
+
+    $user = User::where('email', 'socio-daftar@example.com')->firstOrFail();
     $customer = Customer::where('user_id', $user->id)->first();
     expect($user->role)->toBe(User::ROLE_CRUSH)
+        ->and($user->email_verified_at)->toBeNull()
+        ->and($user->tgl_lahir)->toBeNull()
         ->and($customer)->not->toBeNull()
         ->and($customer->reseller_status)->toBe('pending')
-        ->and($customer->reseller_acc_at)->toBeNull()
+        ->and($customer->reseller_acc_at)->not->toBeNull()
         ->and(Auth::id())->toBe($user->id)
         ->and(ActivityLog::where('user_id', $user->id)->where('action', 'register')->exists())->toBeTrue();
+
+    Notification::assertSentTo($user, VerifyEmailNotification::class);
 });
 
-test('ajukan dobel ditolak aman (tetap pending, tidak overwrite)', function () {
-    [$user, $customer] = tierUser();
-    $customer->update(['reseller_status' => 'pending']);
+test('verifikasi email mengaktifkan Sócio otomatis dengan clock purge tetap dari daftar', function () {
+    $user = User::factory()->unverified()->create(['role' => User::ROLE_CRUSH]);
+    $customer = Customer::factory()->create([
+        'user_id' => $user->id,
+        'reseller_status' => 'pending',
+        'reseller_acc_at' => now()->subDays(3),
+    ]);
 
-    $this->actingAs($user)
-        ->post(route('reseller.apply'))
-        ->assertRedirect()
-        ->assertSessionHas('error');
+    $url = URL::temporarySignedRoute('verification.verify', now()->addMinutes(60), [
+        'id' => $user->id,
+        'hash' => sha1($user->getEmailForVerification()),
+    ]);
 
-    expect($customer->fresh()->reseller_status)->toBe('pending');
-});
-
-test('ACC admin: aktif + tanggal ACC + tanpa tier; tolak menormalkan status', function () {
-    [$user, $customer] = tierUser();
-    $customer->update(['reseller_status' => 'pending']);
-    $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-
-    $this->actingAs($admin)->post(route('office.reseller.acc', $user->id))->assertRedirect();
+    $this->actingAs($user)->get($url)->assertRedirect(route('dashboard'));
 
     $customer->refresh();
     expect($customer->reseller_status)->toBe('aktif')
-        ->and($customer->reseller_acc_at)->not->toBeNull()
-        ->and($customer->reseller_tier)->toBeNull()
-        ->and($this->get(route('office.reseller.index'))->assertOk()->getContent())->toContain('Reseller Aktif');
+        ->and($customer->reseller_acc_at->toDateString())->toBe(now()->subDays(3)->toDateString())
+        ->and(UserNotification::where('user_id', $user->id)->where('type', 'reseller_status')->count())->toBe(1);
+});
 
-    $customer->update(['reseller_status' => 'pending']);
-    $this->actingAs($admin)->post(route('office.reseller.tolak', $user->id))->assertRedirect();
-    expect($customer->fresh()->reseller_status)->toBe('none')
-        ->and($customer->fresh()->reseller_acc_at)->toBeNull();
+test('ajukan dobel aman: yang sudah aktif tidak ditimpa', function () {
+    [$user, $customer] = tierUser();
+
+    $this->actingAs($user)->post(route('reseller.apply'))->assertRedirect(route('reseller.show'));
+    expect($customer->fresh()->reseller_status)->toBe('aktif');
+
+    $this->actingAs($user)->post(route('reseller.apply'))
+        ->assertRedirect(route('reseller.show'))
+        ->assertSessionHas('status');
+
+    expect($customer->fresh()->reseller_status)->toBe('aktif');
+});
+
+test('admin reseller tanpa ACC: daftar aktif + suspend/aktifkan tetap ada', function () {
+    [$user, $customer] = tierUser();
+    $customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()]);
+    $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+    $html = $this->actingAs($admin)->get(route('office.reseller.index'))->assertOk()->getContent();
+    expect($html)->toContain('Reseller Aktif')
+        ->not->toContain('ACC pengajuan');
+
+    $this->actingAs($admin)->post(route('office.reseller.suspend', $user->id))->assertRedirect();
+    expect($customer->fresh()->reseller_status)->toBe('ditangguhkan');
+
+    $this->actingAs($admin)->post(route('office.reseller.aktifkan', $user->id))->assertRedirect();
+    expect($customer->fresh()->reseller_status)->toBe('aktif');
 });
 
 test('harga reseller dari satu sumber kalkulator: guest normal, dipotong r1, di atas margin dipadamkan', function () {
@@ -136,7 +183,7 @@ test('checkout sócio: scheme dp dipaksa fp, koin ditolak, integritas bonus_note
     ])->assertSessionHasErrors(['scheme', 'discount_type']);
 
     // Lewat service: dp dipaksa fp; bonus_note masuk; split box dilewati.
-    $cart = \App\Models\Cart::factory()->create([
+    $cart = Cart::factory()->create([
         'user_id' => $user->id,
         'product_id' => productFinal255()->id,
         'qty' => 1,
@@ -164,8 +211,8 @@ test('order reseller terhitung ke jurnal reseller, TIDAK menyentuh tier MVP', fu
     $order = Order::factory()->create([
         'user_id' => $user->id,
         'status' => OrderStatus::MenungguPembayaran->value,
-        'total' => 4000000,
-        'subtotal' => 4000000,
+        'total' => 3000000,
+        'subtotal' => 3000000,
         'scheme' => 'fp',
     ]);
 
@@ -176,19 +223,68 @@ test('order reseller terhitung ke jurnal reseller, TIDAK menyentuh tier MVP', fu
     $order->refresh();
 
     expect($order->reseller_counted_at)->not->toBeNull()
-        ->and((float) $order->reseller_counted_amount)->toBe(4000000.0)
+        ->and((float) $order->reseller_counted_amount)->toBe(3000000.0)
         // tier MVP tidak tersentuh
         ->and($order->tier_counted_at)->toBeNull()
         ->and((float) $customer->fresh()->total_belanja)->toBe(0.0)
-        // tier reseller naik: 4 jt > ambang I (3 jt default)
+        // tier reseller naik tepat di ambang I (3 jt default, inklusif)
         ->and($customer->fresh()->reseller_tier)->toBe('r1')
         // window fallback untuk mvp progress tetap kosong karena jurnal berbeda
-        ->and(app(ResellerService::class)->windowSum($customer->fresh()))->toBe(4000000.0);
+        ->and(app(ResellerService::class)->windowSum($customer->fresh()))->toBe(3000000.0);
 
     // Refund full: jurnal reseller diangkat; tier hilang (window 0).
     app(UserTierService::class)->uncount($order);
     expect($order->fresh()->reseller_counted_at)->toBeNull()
         ->and($customer->fresh()->reseller_tier)->toBeNull();
+});
+
+test('diskon reseller baru diberikan setelah min belanja tier tercapai', function () {
+    [$user, $customer] = tierUser();
+    $customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()]);
+
+    // Di bawah ambang: belum ada diskon walau status aktif.
+    $order = Order::factory()->create([
+        'user_id' => $user->id,
+        'status' => OrderStatus::MenungguPembayaran->value,
+        'total' => 2999999,
+        'subtotal' => 2999999,
+        'scheme' => 'fp',
+    ]);
+
+    $statuses = app(OrderStatusService::class);
+    foreach ([OrderStatus::Ditahan, OrderStatus::PembayaranDiterima, OrderStatus::SedangDiproses] as $status) {
+        $statuses->changeStatus($order, $status, 'admin');
+    }
+
+    expect($customer->fresh()->reseller_tier)->toBeNull();
+    $this->actingAs($user);
+    expect(app(ResellerService::class)->currentDiskonPersen())->toBe(0.0);
+});
+
+test('Sócio aktif boleh checkout tanpa tanggal lahir', function () {
+    [$user, $customer] = tierUser(['tgl_lahir' => null]);
+    $customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()]);
+
+    $request = Request::create('/checkout', 'POST');
+    $request->setUserResolver(fn () => $user);
+
+    $response = app(EnsureCheckoutReady::class)->handle($request, fn () => response('ok'));
+
+    expect($response->getContent())->toBe('ok');
+});
+
+test('dashboard Sócio menyembunyikan koin, voucher, referral, dan absen', function () {
+    [$user, $customer] = tierUser();
+    $customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()]);
+
+    $html = $this->actingAs($user)->get(route('dashboard'))->assertOk()->getContent();
+    expect($html)->not->toContain('Koin Aktif')
+        ->not->toContain('Undang Teman')
+        ->not->toContain('Absen Harian');
+
+    $this->actingAs($user)->get(route('profile.coins'))->assertRedirect(route('dashboard'));
+    $this->actingAs($user)->get(route('profile.wallet'))->assertRedirect(route('dashboard'));
+    $this->actingAs($user)->get(route('profile.referral'))->assertRedirect(route('dashboard'));
 });
 
 test('koin tidak diberikan untuk order reseller yang selesai', function () {
@@ -219,36 +315,42 @@ test('koin tidak diberikan untuk order reseller yang selesai', function () {
     }
     $order->refresh();
 
-    expect(\App\Models\CoinTransaction::where('order_id', $order->id)
-        ->where('type', \App\Models\CoinTransaction::TYPE_EARNED_ORDER)->count())->toBe(0);
+    expect(CoinTransaction::where('order_id', $order->id)
+        ->where('type', CoinTransaction::TYPE_EARNED_ORDER)->count())->toBe(0);
 });
 
-test('purge 52.4: reseller 90 hari tanpa order terhapus permanen; yang sudah order aman', function () {
+test('purge 52.4: pending/aktif 30 hari sejak daftar tanpa order dihapus permanen', function () {
+    setSettings(['reseller_purge_days' => '30']);
+
     [$idle, $idleCustomer] = tierUser();
     $idleCustomer->update([
         'reseller_status' => 'aktif',
-        'reseller_acc_at' => now()->subDays(91),
+        'reseller_acc_at' => now()->subDays(31),
         'reseller_tier' => 'r1',
     ]);
 
+    [$pending, $pendingCustomer] = tierUser();
+    $pendingCustomer->update(['reseller_status' => 'pending', 'reseller_acc_at' => now()->subDays(31)]);
+
     [$bekerja, $bekerjaCustomer] = tierUser();
-    $bekerjaCustomer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()->subDays(91)]);
+    $bekerjaCustomer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()->subDays(31)]);
     Order::factory()->create(['user_id' => $bekerja->id, 'status' => OrderStatus::Selesai->value]);
 
-    // Peringatan H-7: bell ke reseller yang tepat 83 hari sejak ACC.
+    // Peringatan H-7: bell ke reseller yang tepat 23 hari sejak daftar.
     [$h7, $h7Customer] = tierUser();
-    $h7Customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()->subDays(83)]);
+    $h7Customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()->subDays(23)]);
 
     $this->artisan('reseller:purge-inactive')->assertSuccessful();
 
     expect(User::find($idle->id))->toBeNull()
         ->and(Customer::where('user_id', $idle->id)->exists())->toBeFalse()
+        ->and(User::find($pending->id))->toBeNull()
         ->and(User::find($h7->id))->not->toBeNull()
-        ->and(UserNotification::where('user_id', $h7->id)->whereIn('type', ['state_warning'])->count())->toBe(1)
+        ->and(UserNotification::where('user_id', $h7->id)->where('type', 'state_warning')->count())->toBe(1)
         ->and(User::find($bekerja->id))->not->toBeNull();
 });
 
-test('purge tidak menyentuh reseller pending; purge 0 hari = nonaktif', function () {
+test('purge 0 hari = nonaktif', function () {
     [$pending, $pendingCustomer] = tierUser();
     $pendingCustomer->update(['reseller_status' => 'pending', 'reseller_acc_at' => now()->subDays(200)]);
 
@@ -257,7 +359,25 @@ test('purge tidak menyentuh reseller pending; purge 0 hari = nonaktif', function
 
     expect(User::find($pending->id))->not->toBeNull();
     // pulihkan default untuk test lain
-    setSettings(['reseller_purge_days' => '90']);
+    setSettings(['reseller_purge_days' => '30']);
+});
+
+test('email yang sudah terdaftar tidak bisa dipakai lintas peran', function () {
+    // Buyer -> tidak bisa daftar Sócio.
+    $buyer = User::factory()->create(['email' => 'buyer-lintas@example.com']);
+    $this->post(route('reseller.daftar.store'), registerPayload([
+        'email' => $buyer->email,
+        'no_hp' => '081234567777',
+    ]))->assertSessionHasErrors('email');
+    expect(User::where('email', 'buyer-lintas@example.com')->count())->toBe(1);
+
+    // Sócio -> tidak bisa daftar buyer (email sama, nomor beda).
+    [$socio] = tierUser();
+    $this->post('/register', registerPayload([
+        'email' => $socio->email,
+        'no_hp' => '081234567778',
+    ]))->assertSessionHasErrors('email');
+    expect(User::where('email', $socio->email)->count())->toBe(1);
 });
 
 test('jadwal reseller:purge-inactive terdaftar 04:30 WIB', function () {
@@ -268,3 +388,189 @@ test('jadwal reseller:purge-inactive terdaftar 04:30 WIB', function () {
         ->and((string) $find('reseller:purge-inactive')->expression)->toBe('30 4 * * *')
         ->and($find('reseller:purge-inactive')->timezone)->toBe('Asia/Jakarta');
 });
+test('order Sócio tidak menghasilkan bonus referee/referral (koin)', function () {
+    [$referrer] = tierUser();
+    [$socio, $socioCustomer] = tierUser(['referred_by' => $referrer->id]);
+    $socioCustomer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()]);
+
+    $order = Order::factory()->create([
+        'user_id' => $socio->id,
+        'status' => OrderStatus::MenungguPembayaran->value,
+        'total' => 500000,
+        'subtotal' => 500000,
+        'scheme' => 'fp',
+    ]);
+
+    $statuses = app(OrderStatusService::class);
+    foreach ([
+        OrderStatus::Ditahan,
+        OrderStatus::PembayaranDiterima,
+        OrderStatus::SedangDiproses,
+        OrderStatus::SampaiWhChina,
+        OrderStatus::DikirimKeIndonesia,
+        OrderStatus::BeaCukai,
+        OrderStatus::SampaiWhIndonesia,
+        OrderStatus::MenungguPelunasanPengambilan,
+        OrderStatus::Selesai,
+    ] as $status) {
+        $statuses->changeStatus($order, $status, 'admin');
+    }
+
+    $rewardTypes = [
+        CoinTransaction::TYPE_EARNED_REFERRAL_REFEREE,
+        CoinTransaction::TYPE_EARNED_REFERRAL_REFERRER,
+    ];
+
+    expect(CoinTransaction::whereIn('type', $rewardTypes)->count())->toBe(0);
+});
+
+test('Sócio: checkout tanpa warning tanggal lahir, tapi verifikasi email tetap wajib', function () {
+    [$user, $customer] = tierUser(['tgl_lahir' => null]);
+    $customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()]);
+
+    $cart = Cart::factory()->create([
+        'user_id' => $user->id,
+        'product_id' => productFinal255()->id,
+        'qty' => 1,
+    ]);
+
+    $html = $this->actingAs($user)
+        ->get(route('checkout.show', ['items' => [$cart->id]]))
+        ->assertOk()
+        ->getContent();
+
+    expect($html)->not->toContain('Tanggal lahir belum diisi')
+        ->not->toContain('Bayar 50% dulu')
+        ->not->toContain('Gunakan Koin');
+
+    // Email belum terverifikasi → gate order tetap menolak (gate kanonik: CheckoutGateTest).
+    [$unverified, $unverifiedCustomer] = tierUser(['tgl_lahir' => null]);
+    $unverified->forceFill(['email_verified_at' => null])->save();
+    $unverifiedCustomer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()]);
+
+    $unverifiedCart = Cart::factory()->create([
+        'user_id' => $unverified->id,
+        'product_id' => productFinal255()->id,
+        'qty' => 1,
+    ]);
+
+    $this->actingAs($unverified->refresh())->post('/checkout', checkoutPayload([
+        'cart_item_ids' => [$unverifiedCart->id],
+    ]))->assertRedirect();
+});
+
+test('email adalah identitas: user biasa tidak bisa mendaftar/mengganti email yang dipakai Sócio (dan sebaliknya)', function () {
+    [$socio, $socioCustomer] = tierUser();
+    $socioCustomer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()]);
+
+    // Pendaftaran akun biasa dengan email Sócio ditolak.
+    $this->post(route('register.store'), [
+        'name' => 'Penyusup',
+        'email' => strtoupper($socio->email),
+        'no_hp' => '081234567890',
+        'tgl_lahir' => '2000-01-01',
+        'password' => 'rahasia12345',
+        'password_confirmation' => 'rahasia12345',
+    ])->assertSessionHasErrors('email');
+
+    expect(User::where('email', strtolower($socio->email))->count())->toBe(1);
+
+    // Ganti email ke email Sócio lain juga ditolak.
+    $buyer = User::factory()->create();
+    $this->actingAs($buyer)->put(route('profile.update'), [
+        'name' => $buyer->name,
+        'email' => $socio->email,
+        'no_hp' => '081234567891',
+        'provinsi' => 'DKI Jakarta',
+        'kota' => 'Jakarta Selatan',
+        'kecamatan' => 'Kebayoran Baru',
+        'alamat' => 'Jl. Test No. 12, Kebayoran Baru',
+        'kode_pos' => '12110',
+    ])->assertSessionHasErrors('email');
+
+    expect(User::find($buyer->id)->email)->not->toBe(strtolower($socio->email));
+});
+
+test('ganti email Sócio mengunci benefit sampai email baru terverifikasi', function () {
+    [$user, $customer] = tierUser();
+    $customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now(), 'reseller_tier' => 'r1']);
+    $this->actingAs($user);
+
+    expect(app(ResellerService::class)->currentDiskonPersen())->toBeGreaterThan(0.0);
+
+    $user->forceFill(['email_verified_at' => null])->save();
+    $user->refresh();
+
+    expect(app(ResellerService::class)->currentDiskonPersen())->toBe(0.0);
+});
+
+test('dashboard Sócio memakai tangga harga Sócio, bukan rail tier MVP', function () {
+    [$user, $customer] = tierUser();
+    $customer->update(['reseller_status' => 'aktif', 'reseller_tier' => 'r2', 'reseller_acc_at' => now()->subMonth()]);
+
+    Order::factory()->create([
+        'user_id' => $user->id,
+        'status' => 'selesai',
+        'reseller_counted_amount' => 10_500_000,
+        'reseller_counted_at' => now()->subWeek(),
+    ]);
+
+    $html = $this->actingAs($user)->get(route('dashboard'))->assertOk()->getContent();
+
+    expect($html)->toContain('Harga Sócio')
+        ->toContain('Sócio II')
+        ->toContain('Rp 10.500.000')
+        ->toContain('Rp 25.000.000')
+        ->not->toContain('Progress Tier');
+});
+
+test('dashboard Sócio merangkum pesanan yang sedang di jalan saja', function () {
+    [$user, $customer] = tierUser();
+    $customer->update(['reseller_status' => 'aktif', 'reseller_tier' => 'r1', 'reseller_acc_at' => now()]);
+
+    $jalan = Order::factory()->create(['user_id' => $user->id, 'status' => 'bea_cukai']);
+    $selesai = Order::factory()->create(['user_id' => $user->id, 'status' => 'selesai']);
+
+    $html = $this->actingAs($user)->get(route('dashboard'))->assertOk()->getContent();
+
+    expect($html)->toContain('Sedang di Jalan (1)')
+        ->toContain($jalan->no_order)
+        ->not->toContain($selesai->no_order);
+});
+
+test('dashboard pembeli tetap memakai rail tier MVP dan tanpa papan harga Sócio', function () {
+    [$user] = tierUser();
+
+    $html = $this->actingAs($user)->get(route('dashboard'))->assertOk()->getContent();
+
+    expect($html)->toContain('Progress Tier')
+        ->not->toContain('Harga Sócio');
+});
+
+test('progress tangga Sócio: jenjang, sisa belanja, dan potongan aktif', function () {
+    [$user, $customer] = tierUser();
+    $customer->update(['reseller_status' => 'aktif', 'reseller_tier' => 'r2']);
+
+    Order::factory()->create([
+        'user_id' => $user->id,
+        'status' => 'selesai',
+        'reseller_counted_amount' => 12_000_000,
+        'reseller_counted_at' => now()->subWeek(),
+    ]);
+
+    $progress = app(ResellerService::class)->progress($customer->fresh());
+
+    expect($progress['tiers'])->toHaveCount(3)
+        ->and($progress['current'])->toBe('r2')
+        ->and($progress['next'])->toBe('r3')
+        ->and($progress['sisa'])->toEqual(13_000_000.0)
+        ->and($progress['diskon_aktif'])->toEqual(5.0);
+
+    // Email belum terverifikasi = harga Sócio belum berlaku.
+    $user->forceFill(['email_verified_at' => null])->save();
+    $terkunci = app(ResellerService::class)->progress($customer->fresh());
+
+    expect($terkunci['terkunci'])->toBeTrue()
+        ->and($terkunci['diskon_aktif'])->toEqual(0.0);
+});
+

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Models\Customer;
 use App\Models\User;
 use App\Services\User\CheckInService;
 use Illuminate\Http\JsonResponse;
@@ -20,6 +21,21 @@ class CheckInController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
+
+        $isReseller = Customer::query()
+            ->where('user_id', $user->id)
+            ->whereNotIn('reseller_status', ['none'])
+            ->whereNotNull('reseller_status')
+            ->exists();
+
+        if ($isReseller) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Absen harian tidak tersedia untuk akun Sócio.'], 403);
+            }
+
+            return redirect()->route('dashboard')
+                ->with('error', 'Absen harian tidak tersedia untuk akun Sócio.');
+        }
 
         $result = $service->checkIn($user);
 

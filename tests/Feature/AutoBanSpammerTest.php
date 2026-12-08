@@ -71,7 +71,8 @@ test('registrasi yang lolos validasi mereset hitungan gagal identitas', function
         'no_hp' => '081234000111',
     ]))->assertRedirect(route('verification.notice'));
 
-    expect(User::where('email', 'RESET@Example.com')->exists())->toBeTrue()
+    // Email disimpan huruf kecil (normalisasi RegisterRequest) — satu identitas.
+    expect(User::where('email', 'reset@example.com')->exists())->toBeTrue()
         ->and(Cache::get($emailKey))->toBeNull()
         ->and(Cache::get($phoneKey))->toBeNull();
 });

@@ -21,6 +21,12 @@ class DeveloperSeeder extends Seeder
             [
                 'name' => 'BluePoch',
                 'is_active' => true,
+
+            ],
+            [
+                'name' => 'Happy Elements',
+                'is_active' => true,
+
             ],
             [
                 'name' => 'HyperGryph',
@@ -53,7 +59,7 @@ class DeveloperSeeder extends Seeder
             [
                 'name' => 'Yongshi Technology',
                 'is_active' => true,
-            ],          
+            ],
         ];
 
         foreach ($developers as $dev) {

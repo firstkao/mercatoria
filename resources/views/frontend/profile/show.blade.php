@@ -5,6 +5,15 @@
 @section('content')
     @include('frontend.partials._account-style')
 
+    @php
+        // Sócio memakai tangga harga sendiri (Sócio I–III), bukan rail tier MVP:
+        // order reseller tidak pernah menambah belanja MVP, jadi rail MVP mustahil naik.
+        $socioStatus = $reseller['status'] ?? null;
+        $socioNow = $reseller ? collect($reseller['tiers'])->firstWhere('key', $reseller['current']) : null;
+        $socioNext = $reseller ? collect($reseller['tiers'])->firstWhere('key', $reseller['next']) : null;
+        $socioRate = fn ($v) => rtrim(rtrim(number_format((float) $v, 1, ',', '.'), '0'), ',');
+    @endphp
+
     <div class="ac-box">
 
         <div class="ac-head">
@@ -13,7 +22,9 @@
                 <p class="ac-lead">Selamat datang, {{ $user->name }}</p>
                 <div class="ac-meta">
                     <x-user-badge :value="$stateBadge" type="state" />
-                    @if ($tierBadge)
+                    @if ($socioNow)
+                        <x-user-badge :value="'Sócio '.$socioNow['roman']" type="tier" />
+                    @elseif ($tierBadge)
                         <x-user-badge :value="$tierBadge" type="tier" />
                     @endif
                     <span>Terdaftar sejak {{ $user->created_at->translatedFormat('d F Y') }}</span>
@@ -53,7 +64,7 @@
 
         @include('frontend.partials._ac-flash')
 
-        @if ($isBirthday)
+        @if (! $isReseller && $isBirthday)
             <div class="ac-bday">
                 <div class="ac-bday-copy">
                     <p class="ac-bday-title">Selamat Ulang Tahun, {{ explode(' ', trim($user->name))[0] }}!</p>
@@ -75,6 +86,53 @@
             </div>
         @endif
 
+        @if ($reseller)
+            <section class="soc" aria-labelledby="soc-title">
+                <div class="soc-head">
+                    <h2 id="soc-title">Harga Sócio</h2>
+                    <p>Potongan berlaku otomatis di checkout, dihitung dari total belanja {{ $reseller['window_months'] }} bulan terakhir.</p>
+                </div>
+
+                <ol class="soc-board">
+                    @foreach ($reseller['tiers'] as $tier)
+                        @php $isNow = $tier['key'] === $reseller['current']; @endphp
+                        <li class="soc-rung {{ $isNow ? 'is-now' : '' }}">
+                            @if ($isNow)
+                                <span class="soc-tag">Tier kamu</span>
+                            @endif
+                            <p class="soc-rung-k">{{ $tier['label'] }}</p>
+                            <p class="soc-rung-v">
+                                <span class="soc-n">{{ $socioRate($tier['diskon']) }}</span><span class="soc-u">%</span>
+                            </p>
+                            <p class="soc-rung-m">min. <span class="soc-n">{{ format_rp($tier['threshold']) }}</span></p>
+                        </li>
+                    @endforeach
+                </ol>
+
+                <div class="soc-meter">
+                    <div class="soc-meter-top">
+                        <span>Belanja {{ $reseller['window_months'] }} bulan terakhir</span>
+                        <span class="soc-n">
+                            {{ format_rp($reseller['belanja']) }}@if ($socioNext)<span class="soc-of"> / {{ format_rp($socioNext['threshold']) }}</span>@endif
+                        </span>
+                    </div>
+                    <div class="soc-track" role="img" aria-label="Belanja {{ format_rp($reseller['belanja']) }}{{ $reseller['progress_pct'] > 0 ? ', '.$reseller['progress_pct'].'% menuju '.($socioNext['label'] ?? 'jenjang tertinggi') : '' }}">
+                        <span class="soc-fill" style="width: {{ $reseller['progress_pct'] }}%"></span>
+                    </div>
+                    <p class="soc-note">
+                        @if ($reseller['terkunci'])
+                            Email <b>{{ $user->email }}</b> belum diverifikasi — harga Sócio baru berlaku setelah verifikasi.
+                        @elseif ($socioStatus !== 'aktif')
+                            Akun Sócio kamu sedang ditangguhkan. Harga khusus tidak berlaku sampai status dipulihkan admin.
+                        @elseif ($socioNext)
+                            <b>{{ format_rp($reseller['sisa']) }}</b> lagi ke {{ $socioNext['label'] }} ({{ $socioRate($socioNext['diskon']) }}%).
+                        @elseif ($socioNow)
+                            Kamu sudah di jenjang tertinggi — potongan {{ $socioRate($socioNow['diskon']) }}% berlaku di setiap order.
+                        @endif
+                    </p>
+                </div>
+            </section>
+        @else
         @isset($tierProgress)
             @php
                 // Rail tier absolut: posisi node = ambang settings relatif ke platinum;
@@ -132,26 +190,39 @@
                 @endif
             </div>
         @endisset
+        @endif
 
-        <div class="ac-stats">
+        <div class="ac-stats {{ $isReseller ? 'is-socio' : '' }}">
             <div class="ac-stat">
                 <p class="ac-stat-l">Total Pesanan</p>
                 <p class="ac-stat-v">{{ $totalOrders }}</p>
             </div>
-            <div class="ac-stat">
-                <p class="ac-stat-l">Total Belanja</p>
-                <p class="ac-stat-v">{{ format_rp($totalBelanja) }}</p>
-            </div>
-            <div class="ac-stat">
-                <p class="ac-stat-l">Koin Aktif</p>
-                <p class="ac-stat-v">{{ number_format($coinBalance, 0, ',', '.') }}</p>
-            </div>
-            <div class="ac-stat">
-                <p class="ac-stat-l">Undang Teman</p>
-                <p class="ac-stat-v">{{ $undangBerhasil }} Berhasil</p>
-            </div>
+            @if ($isReseller)
+                <div class="ac-stat">
+                    <p class="ac-stat-l">Belanja {{ $reseller['window_months'] }} Bulan</p>
+                    <p class="ac-stat-v">{{ format_rp($reseller['belanja']) }}</p>
+                </div>
+                <div class="ac-stat">
+                    <p class="ac-stat-l">Pesanan Selesai</p>
+                    <p class="ac-stat-v">{{ $jumlahSelesai }}</p>
+                </div>
+            @else
+                <div class="ac-stat">
+                    <p class="ac-stat-l">Total Belanja</p>
+                    <p class="ac-stat-v">{{ format_rp($totalBelanja) }}</p>
+                </div>
+                <div class="ac-stat">
+                    <p class="ac-stat-l">Koin Aktif</p>
+                    <p class="ac-stat-v">{{ number_format($coinBalance, 0, ',', '.') }}</p>
+                </div>
+                <div class="ac-stat">
+                    <p class="ac-stat-l">Undang Teman</p>
+                    <p class="ac-stat-v">{{ $undangBerhasil }} Berhasil</p>
+                </div>
+            @endif
         </div>
 
+        @unless ($isReseller)
         @php $ci = $checkin; @endphp
         <section class="ac-sec" id="ci-card">
             <div class="ac-sec-h">
@@ -191,6 +262,8 @@
             </div>
         </section>
 
+        @endunless
+
         @include('frontend.partials._account-nav', ['active' => 'tagihan'])
 
         <section class="ac-sec">
@@ -225,10 +298,33 @@
             @endif
         </section>
 
+        @if ($isReseller && $pesananBerjalan->isNotEmpty())
+            <section class="ac-sec">
+                <div class="ac-sec-h">
+                    <h2>Sedang di Jalan ({{ $jumlahBerjalan }})</h2>
+                    <a href="{{ route('orders.index') }}" class="ac-link">Semua pesanan</a>
+                </div>
+                <div class="ac-rows">
+                    @foreach ($pesananBerjalan as $order)
+                        <div class="ac-row">
+                            <div>
+                                <p class="ac-row-t">{{ $order->no_order }}</p>
+                                <p class="ac-row-s">
+                                    {{ \App\Models\OrderStatus::tryFrom($order->status)?->label() ?? ucfirst(str_replace('_', ' ', $order->status)) }}
+                                    · {{ format_rp($order->total) }}
+                                </p>
+                            </div>
+                            <a href="{{ route('orders.show', $order->no_order) }}" class="ac-btn is-ghost is-sm">Lacak</a>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
         {{-- Daftar pesanan lengkap pindah ke tab "Pesanan Saya" (orders.index) —
              dashboard kini fokus tagihan saja. --}}
 
-        @if ($showCheckinModal)
+        @if (! $isReseller && $showCheckinModal)
             <dialog id="ci-modal" class="ac-modal">
                 <div class="ac-modal-body">
                     <h3 class="ac-modal-title">Absen Harian</h3>

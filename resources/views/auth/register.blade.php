@@ -37,13 +37,13 @@
             @if ($socio)
                 <div class="au-note">
                     <x-icons.exclamation-triangle-fill class="au-ico" width="18" height="18" />
-                    <span>Setelah daftar, ajuanmu langsung masuk antrian ACC admin. Harga khusus Sócio baru aktif setelah di-ACC — kamu dikabari lewat notifikasi.</span>
+                    <span>Setelah daftar, verifikasi email. Begitu email terverifikasi, akun Sócio otomatis aktif (tanpa ACC admin) dan harga khusus langsung berlaku.</span>
                 </div>
             @endif
 
             <div class="au-note">
                 <x-icons.exclamation-triangle-fill class="au-ico" width="18" height="18" />
-                <span>Akun baru hanya bisa membuka 10 detail produk dan terhapus otomatis 30 hari setelah mendaftar jika belum ada pembayaran.</span>
+                <span>{{ $socio ? 'Akun Sócio yang belum pernah order dalam 30 hari sejak daftar akan dihapus otomatis.' : 'Akun baru hanya bisa membuka 10 detail produk dan terhapus otomatis 30 hari setelah mendaftar jika belum ada pembayaran.' }}</span>
             </div>
 
             <div class="au-hr"></div>
@@ -69,11 +69,13 @@
                         @error('name')<p id="name-err" class="au-err">{{ $message }}</p>@enderror
                     </div>
 
-                    <div>
-                        <label for="tgl_lahir" class="au-label">Tanggal Lahir <i>*</i> <small>(Tidak bisa diubah)</small></label>
-                        <input type="date" name="tgl_lahir" id="tgl_lahir" value="{{ old('tgl_lahir') }}" required max="{{ now()->toDateString() }}" min="1900-01-01" aria-describedby="tgl_lahir-err" class="au-input {{ $errors->has('tgl_lahir') ? 'is-invalid' : '' }}">
-                        @error('tgl_lahir')<p id="tgl_lahir-err" class="au-err">{{ $message }}</p>@enderror
-                    </div>
+                    @unless ($socio)
+                        <div>
+                            <label for="tgl_lahir" class="au-label">Tanggal Lahir <i>*</i> <small>(Tidak bisa diubah)</small></label>
+                            <input type="date" name="tgl_lahir" id="tgl_lahir" value="{{ old('tgl_lahir') }}" required max="{{ now()->toDateString() }}" min="1900-01-01" aria-describedby="tgl_lahir-err" class="au-input {{ $errors->has('tgl_lahir') ? 'is-invalid' : '' }}">
+                            @error('tgl_lahir')<p id="tgl_lahir-err" class="au-err">{{ $message }}</p>@enderror
+                        </div>
+                    @endunless
 
                     <div>
                         <label for="no_hp" class="au-label">No HP (WhatsApp) <i>*</i></label>
@@ -289,7 +291,7 @@
 
                 <x-turnstile />
 
-                <button type="submit" class="au-btn">{{ $socio ? 'Daftar & Ajukan Jadi Sócio' : 'Daftar Sekarang' }}</button>
+                <button type="submit" class="au-btn">{{ $socio ? 'Daftar & Aktifkan Sócio' : 'Daftar Sekarang' }}</button>
 
                 @if ($socio)
                     <p class="au-center">

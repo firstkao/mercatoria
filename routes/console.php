@@ -16,7 +16,8 @@ Schedule::command('customer:update-tier')->dailyAt('02:30')->timezone('Asia/Jaka
 Schedule::command('log:purge')->dailyAt('03:00')->timezone('Asia/Jakarta');
 Schedule::command('notification:purge')->dailyAt('03:30')->timezone('Asia/Jakarta');
 Schedule::command('user:purge-crush')->dailyAt('04:00')->timezone('Asia/Jakarta');
-// PRD 52.4: purge reseller aktif tanpa order 90 hari sejak ACC (permanen, ala Crush).
+// PRD 52.4 v4.21: purge PERMANEN reseller (pending + aktif) tanpa order sama sekali
+// dalam reseller_purge_days (30) hari sejak daftar — jam lifecycle = reseller_acc_at.
 Schedule::command('reseller:purge-inactive')->dailyAt('04:30')->timezone('Asia/Jakarta');
 Schedule::command('spammer:recheck-grace')->dailyAt('05:30')->timezone('Asia/Jakarta');
 Schedule::command('spammer:purge-ips')->dailyAt('05:45')->timezone('Asia/Jakarta');

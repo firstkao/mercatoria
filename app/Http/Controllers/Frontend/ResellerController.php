@@ -3,21 +3,23 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Auth\RegisterRequest;
+use App\Http\Requests\Auth\ResellerRegisterRequest;
 use App\Models\ActivityLog;
 use App\Models\AuthLog;
 use App\Models\Customer;
 use App\Models\User;
-use App\Services\Admin\AdminNotificationService;
 use App\Services\Seo\Ga4EventService;
+use App\Services\User\ResellerService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 /**
- * Program Reseller / Sócio (PRD §52 v4.20).
- * Halaman publik = penjelasan program + CTA ajukan (status-aware).
+ * Program Reseller / Sócio (PRD §52 v4.21).
+ *
+ * Tidak ada ACC/tolak manual: pendaftaran langsung membuat row Customer
+ * berstatus pending, lalu verifikasi email mengaktifkannya otomatis.
  */
 class ResellerController extends Controller
 {
@@ -26,9 +28,17 @@ class ResellerController extends Controller
         $user = $request->user();
         $customer = $user ? Customer::firstWhere('user_id', $user->id) : null;
 
+        // Jaring pengaman untuk row pending yang email-nya sudah terverifikasi
+        // (mis. verifikasi terjadi sebelum deploy v4.21) — aktif otomatis.
+        if ($user && $customer?->reseller_status === 'pending' && $user->hasVerifiedEmail()) {
+            app(ResellerService::class)->activateOnVerifiedEmail($user);
+            $customer->refresh();
+        }
+
         return view('frontend.reseller.show', [
             'resellerStatus' => $customer !== null ? $customer->reseller_status : ($user ? 'none' : null),
             'resellerTier' => $customer?->reseller_tier,
+            'resellerEmailVerified' => $user?->hasVerifiedEmail() ?? false,
         ]);
     }
 
@@ -44,12 +54,11 @@ class ResellerController extends Controller
 
     /**
      * Simpan pendaftaran Sócio: akun dibuat (state Crush) + row Customer LANGSUNG
-     * berstatus pending, sehingga ALUR-nya sendiri — beda dari buyer yang row
-     * Customer-nya baru muncul saat order pertama. Honeypot/turnstile/throttle +
-     * buyer protection + grant spam tetap jalan (RegisterRequest), tanpa atribusi
-     * referral karena jalurnya bukan tautan undangan.
+     * berstatus pending. Harga khusus baru aktif setelah email diverifikasi —
+     * tidak ada antrian ACC admin. Honeypot/turnstile/throttle + buyer protection
+     * + auto-ban spam tetap jalan lewat ResellerRegisterRequest.
      */
-    public function storeDaftar(RegisterRequest $request): RedirectResponse
+    public function storeDaftar(ResellerRegisterRequest $request): RedirectResponse
     {
         $data = $request->userData();
 
@@ -63,7 +72,9 @@ class ResellerController extends Controller
             'current_state' => 'crush',
             'tier' => 'classic',
             'total_belanja' => 0,
-            'reseller_status' => 'pending', // langsung masuk antrian ACC admin
+            'reseller_status' => 'pending',
+            // Dasar purge/batas 30 hari: sejak daftar, bukan sejak ACC (tanpa ACC).
+            'reseller_acc_at' => now(),
             'state_updated_at' => now(),
         ]);
 
@@ -74,18 +85,11 @@ class ResellerController extends Controller
         ActivityLog::record('register', 'Registrasi via program Sócio');
         AuthLog::record(AuthLog::ACTION_REGISTER, $user->email, $user->id);
 
-        // PRD §52.1: ACC manual admin — masukkan antrian, kabari admin sekali.
-        app(AdminNotificationService::class)->notify(
-            'reseller_daftar',
-            $user->name.' daftar jadi reseller (form Sócio)',
-            '/office/reseller'
-        );
-
         app(Ga4EventService::class)->track('reseller_apply', ['user_id' => $user->id, 'via' => 'form']);
 
         return redirect()->route('reseller.show')->with(
             'status',
-            'Akun dibuat & ajuan Sócio masuk antrian ACC admin. Verifikasi email dulu ya — links dikirim ke inbox kamu.'
+            'Akun dibuat. Cek email untuk verifikasi — akun Sócio otomatis aktif setelah email terverifikasi (tanpa ACC admin).'
         );
     }
 
@@ -109,26 +113,32 @@ class ResellerController extends Controller
             ]);
         }
 
-        if ($customer->reseller_status !== null && $customer->reseller_status !== 'none') {
-            return back()->with('error', 'Ajukan kamu sudah ada di sistem — tunggu keputusan admin.');
+        if ($customer->reseller_status === 'aktif') {
+            return redirect()->route('reseller.show')
+                ->with('status', 'Kamu sudah Sócio aktif — harga khusus otomatis berlaku saat login.');
         }
 
-        if ($user->role === User::ROLE_CRUSH && ! $user->email_verified_at) {
-            return back()->with('error', 'Verifikasi email kamu dulu sebelum mengajukan menjadi Sócio.');
+        if ($customer->reseller_status === 'ditangguhkan') {
+            return back()->with('error', 'Status Sócio-mu ditangguhkan — hubungi admin untuk info lebih lanjut.');
         }
 
-        $customer->reseller_status = 'pending';
+        $customer->fill([
+            'reseller_status' => 'pending',
+            'reseller_acc_at' => $customer->reseller_acc_at ?? now(),
+        ]);
         $customer->save();
 
-        // PRD §52.1: ACC manual admin — masukkan antrian, kabari admin sekali.
-        app(AdminNotificationService::class)->notify(
-            'reseller_daftar',
-            $user->name.' mengajukan jadi reseller',
-            '/office/reseller'
-        );
+        $activated = $user->hasVerifiedEmail()
+            ? app(ResellerService::class)->activateOnVerifiedEmail($user)
+            : null;
 
         app(Ga4EventService::class)->track('reseller_apply', ['user_id' => $user->id]);
 
-        return redirect()->route('reseller.show')->with('status', 'Ajuan diterima — tunggu ACC admin.');
+        return redirect()->route('reseller.show')->with(
+            'status',
+            $activated !== null
+                ? 'Selamat! Kamu resmi jadi Sócio — harga khusus sudah berlaku. Capai min. belanja tier untuk potongan lebih besar.'
+                : 'Ajuan diterima. Verifikasi email dulu — akun Sócio otomatis aktif setelah email terverifikasi (tanpa ACC admin).'
+        );
     }
 }

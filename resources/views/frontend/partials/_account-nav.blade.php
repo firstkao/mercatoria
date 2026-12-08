@@ -10,6 +10,12 @@
         'referral' => [route('profile.referral'), 'Undang Teman'],
         'edit' => [route('profile.edit'), 'Edit Profil'],
     ];
+
+    // Revisi v4.21: akun Sócio tidak memakai koin, voucher, dan referral.
+    $navCustomer = auth()->user()?->customer;
+    if ($navCustomer !== null && ! in_array($navCustomer->reseller_status, [null, 'none'], true)) {
+        unset($accountTabs['coins'], $accountTabs['wallet'], $accountTabs['referral']);
+    }
 @endphp
 <nav class="ac-tabs" aria-label="Menu akun">
     @foreach ($accountTabs as $key => [$url, $label])
