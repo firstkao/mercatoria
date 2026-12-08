@@ -203,9 +203,10 @@ class SplitBoxService
     }
 
     /**
-     * Tutup kloter (PRD 49.11). Return = jumlah order terdampak: pemilik
-     * pembayaran terverifikasi dapat PERMINTAAN refund (transfer manual),
-     * sisanya dibatalkan ala slot_sold (koin/voucher dikembalikan).
+     * Tutup kloter (PRD 49.11). Return = jumlah order terdampak: pembayaran
+     * terverifikasi → PERMINTAAN refund (transfer manual); tanpa verifikasi →
+     * dibatalkan ala slot_sold (koin/voucher dikembalikan); status denda/hangus
+     * → dibiarkan untuk keputusan admin (bell, tanpa perubahan status).
      */
     public function closeBatchAndRefund(SplitBoxBatch $batch, User $admin): int
     {
@@ -242,6 +243,7 @@ class SplitBoxService
             $refunds = app(RefundService::class);
             $refunded = 0;
             $cancelled = 0;
+            $needAdmin = 0;
 
             foreach ($orders as $order) {
                 // Order TANPA pembayaran terverifikasi (mis. bukti baru diunggah, belum
@@ -257,16 +259,29 @@ class SplitBoxService
                     ->exists();
 
                 if (! $hasVerifiedPayment) {
-                    $order->update(['cancel_reason' => Order::CANCEL_SLOT_SOLD]);
+                    // Pembatalan ala slot_sold hanya sah dari jalur pembayaran
+                    // (MenungguPembayaran/Ditahan → PembayaranGagal). Status jalur
+                    // khusus (mis. MenungguDenda dengan bukti denda masih pending,
+                    // atau Hangus) TIDAK punya transisi ke PembayaranGagal — paksaan
+                    // akan melempar InvalidOrderTransitionException dan merollback
+                    // seluruh tutup kloter lagi. Untuk itu: tandai lewat bell, biarkan
+                    // admin memutuskan lewat jalurnya masing-masing.
+                    $canCancel = OrderStatus::tryFrom($order->status)?->canTransitionTo(OrderStatus::PembayaranGagal->value) ?? false;
 
-                    app(OrderStatusService::class)->changeStatus(
-                        $order,
-                        OrderStatus::PembayaranGagal->value,
-                        'admin',
-                        'Kloter ditutup tidak terpenuhi'
-                    );
+                    if ($canCancel) {
+                        $order->update(['cancel_reason' => Order::CANCEL_SLOT_SOLD]);
 
-                    $cancelled++;
+                        app(OrderStatusService::class)->changeStatus(
+                            $order,
+                            OrderStatus::PembayaranGagal->value,
+                            'admin',
+                            'Kloter ditutup tidak terpenuhi'
+                        );
+
+                        $cancelled++;
+                    } else {
+                        $needAdmin++;
+                    }
 
                     continue;
                 }
@@ -281,16 +296,17 @@ class SplitBoxService
                 $refunded++;
             }
 
-            if ($cancelled > 0) {
+            if ($cancelled > 0 || $needAdmin > 0) {
                 app(AdminNotificationService::class)->notify(
                     'split_batch_cancelled',
                     'Tutup kloter #'.$batch->batch_no.' SplitBox #'.$batch->split_box_id.': '.
-                        $cancelled.' order tanpa pembayaran terverifikasi dibatalkan (koin/voucher dikembalikan).',
+                        ($cancelled > 0 ? $cancelled.' order tanpa pembayaran terverifikasi dibatalkan (koin/voucher dikembalikan). ' : '').
+                        ($needAdmin > 0 ? $needAdmin.' order di status denda/hangus — proses manual di detail pesanan.' : ''),
                     '/office/split-boxes/'.$batch->split_box_id.'/batches'
                 );
             }
 
-            return $refunded + $cancelled;
+            return $refunded + $cancelled + $needAdmin;
         });
     }
 

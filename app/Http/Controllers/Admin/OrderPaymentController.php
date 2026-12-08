@@ -97,9 +97,10 @@ class OrderPaymentController extends Controller
         }
 
         // Umpan pemilik 4 Des: jalur sukses normal jangan senyap — semua aksi lain di halaman
-        // ini kasih flash, ini satu-satunya yang diam.
+        // ini kasih flash, ini satu-satunya yang diam. Label status dibaca dari order:
+        // verifikasi bukti denda misalnya lanjut ke Menunggu Pelunasan, bukan Pembayaran Diterima.
         return redirect()->route('office.orders.show', $order->no_order)
-            ->with('status', 'Bukti bayar diverifikasi — pesanan lanjut ke '.order_status_label(OrderStatus::PembayaranDiterima->value).'.');
+            ->with('status', 'Bukti bayar diverifikasi — pesanan lanjut ke '.order_status_label($order->status).'.');
     }
 
     public function reject(Request $request, Order $order, Payment $payment): RedirectResponse
