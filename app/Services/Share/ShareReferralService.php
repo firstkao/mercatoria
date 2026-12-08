@@ -3,6 +3,7 @@
 namespace App\Services\Share;
 
 use App\Models\CoinTransaction;
+use App\Models\Customer;
 use App\Models\Product;
 use App\Models\ShareClick;
 use App\Models\User;
@@ -23,6 +24,10 @@ class ShareReferralService
      * `?ref={kode}` — 5 koin per IP unik per link, hanya IP Indonesia
      * (bila setting `share_restrict_id_only` aktif). Klik dari IP di luar
      * Indonesia tetap dicatat untuk analitik, tanpa koin.
+     *
+     * Pemilik kode Sócio (reseller_status != 'none') TIDAK menerima koin share
+     * (PRD §52.3 / v4.21: tanpa koin dari pipa reseller); kliknya tetap
+     * tercatat untuk analitik.
      */
     public function track(Request $request, Product $product): void
     {
@@ -59,6 +64,14 @@ class ShareReferralService
         $ip = (string) $request->ip();
         $country = $this->countryOf($ip);
 
+        // Sócio tidak menerima koin share (PRD §52.3 / v4.21) — berlaku untuk
+        // pending/aktif/ditangguhkan (benefit buyer memang disembunyikan untuk
+        // ketiga status itu).
+        $ownerIsReseller = Customer::query()
+            ->where('user_id', $owner->id)
+            ->where('reseller_status', '!=', 'none')
+            ->exists();
+
         DB::transaction(function () use ($owner, $product, $ip, $country, $ga4) {
             $alreadyClicked = ShareClick::query()
                 ->where('product_id', $product->id)
@@ -79,6 +92,13 @@ class ShareReferralService
                 ]);
             } catch (UniqueConstraintViolationException) {
                 // IP sama datang bersamaan — koin cukup diberikan sekali.
+                return;
+            }
+
+            if ($ownerIsReseller) {
+                // Sócio: klik tercatat (analitik), tapi tanpa koin.
+                $ga4->track('share_reward_skipped_reseller', ['product_slug' => $product->slug]);
+
                 return;
             }
 

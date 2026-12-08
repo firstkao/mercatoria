@@ -21,6 +21,7 @@ class Ga4EventService
         // User
         'sign_up', 'login', 'email_verified', 'role_upgraded_to_customer', 'crush_auto_deleted',
         'referral_click', 'referral_signup', 'referral_reward_given', 'guest_redirected_to_login',
+        'reseller_apply',
         'view_limit_reached', 'spammer_added', 'spammer_unblocked', 'mvp_tier_upgraded',
         'user_state_changed', 'state_warning_h7_sent', 'blocked_user_unblocked', 'view_counter_reset',
         // Katalog
@@ -37,6 +38,7 @@ class Ga4EventService
         'birthday_reward_received',
         // Share
         'share_product', 'share_link_click', 'share_reward_granted', 'share_reward_skipped_non_id',
+        'share_reward_skipped_reseller',
         // Order
         'view_orders', 'view_order_detail', 'view_order_timeline', 'payment_method_viewed',
         'bulk_status_update', 'click_bayar_unggah_bukti',

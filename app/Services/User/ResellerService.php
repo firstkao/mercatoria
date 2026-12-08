@@ -9,10 +9,10 @@ use App\Models\User;
 /**
  * Tier & benefit program Reseller (PRD §52, v4.20).
  *
- * Mirip idiom tier MVP (window bergulir — lihat UserTierService), tetapi:
+ * Mirip idiom tier MVP (window bergulir — lihat UserTierService), tetapi beda pipa:
  * - kolom pembandingnya TERPISAH: orders.reseller_counted_at/reseller_counted_amount;
  * - order reseller tidak pernah masuk tier MVP (dikecualikan di countOrder/uncount);
- * - tier bermayam: Reseller I/II/III dengan potongan harga, tanpa reward;
+ * - tier reseller naik-turun mengikuti window: Sócio I/II/III dengan potongan harga, tanpa reward;
  * - potongan tier wajib < profit_percent (validasi settings).
  */
 class ResellerService
@@ -46,7 +46,7 @@ class ResellerService
 
         $deduction = $amount ?? (float) ($order->reseller_counted_amount ?? 0);
 
-        // Kurangi amount tercatat; kalai lunas (0) order berhenti dihitung dari window.
+        // Kurangi amount tercatat; kalau lunas (0) order berhenti dihitung dari window.
         $remaining = max(0, (float) $order->reseller_counted_amount - $deduction);
         if ($remaining <= 0) {
             $order->forceFill(['reseller_counted_at' => null, 'reseller_counted_amount' => null])->save();

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\CoinTransaction;
+use App\Models\Customer;
 use App\Models\User;
 use App\Models\UserVoucher;
 use App\Models\Voucher;
@@ -30,6 +31,18 @@ class SendBirthdayRewards extends Command
         $vouchersGranted = 0;
 
         foreach ($users as $user) {
+            // Sócio tidak menerima kado ulang tahun (PRD §52.3 / v4.21: benefit
+            // buyer — koin, voucher, absen — disembunyikan; Sócio murni harga
+            // khusus per tier). Berlaku untuk pending/aktif/ditangguhkan.
+            $isReseller = Customer::query()
+                ->where('user_id', $user->id)
+                ->where('reseller_status', '!=', 'none')
+                ->exists();
+
+            if ($isReseller) {
+                continue;
+            }
+
             $alreadyRewarded = CoinTransaction::query()
                 ->where('user_id', $user->id)
                 ->where('type', CoinTransaction::TYPE_EARNED_BIRTHDAY)

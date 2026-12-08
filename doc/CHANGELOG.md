@@ -2,6 +2,26 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Sócio v4.21 lanjutan: 3 kebocoran benefit ditutup + PRD §52 disinkron
+
+Lanjutan pekerjaan agent Sócio (kena limit). Keputusan pemilik 8 Des (jawaban audit): Sócio ≠ customer — murni harga khusus per tier (jualan bagus → tier naik → diskon naik); semua benefit buyer mati untuk `reseller_status != none`; label harga khusus TIDAK dibuat (harga auto berubah saat Sócio login); email satu identitas lintas peran (sudah di-enforce). Jawaban pemilik menolak butir #2 plan (label) — tidak dibangun.
+
+**Celah 1 — koin share ke Sócio:** `ShareReferralService::track()` kini skip koin untuk pemilik kode dengan `reseller_status != none` (pending/aktif/ditangguhkan); klik tetap tercatat di `share_clicks` untuk analitik, GA4 `share_reward_skipped_reseller` baru di taksonomi.
+
+**Celah 2 — kado ulang tahun ke Sócio:** `SendBirthdayRewards` (koin 5.000 + voucher tier Silver/Gold/Platinum) kini skip user dengan `reseller_status != none` — kasus khas eks-buyer jadi Sócio yang membawa `tgl_lahir` + tier MVP; kasus ini sah karena satu email = satu identitas, jadi akun Sócio bisa punya riwayat buyer bila dia apply dari akun lama. Sócio tidak mengisi tanggal lahir dan memang tidak menerima apa pun darinya (keputusan pemilik).
+
+**Celah 3 — voucher ulang tahun Mercatoria ke Sócio:** `GrantAnniversaryRewards` menambah guard `reseller_status = none` di query (eks-buyer Sócio menyimpan `current_state=MVP` + tier milik masa buyer-nya).
+
+**Dokumen:** PRD §52 disinkron ke v4.21 (`doc/PRD Mercatoria v4.18.html`) — blok Amandemen v4.21 di atas §52; §52.1 tanpa ACC (aktivasi otomatis via verifikasi email, menu admin hanya suspend/aktifkan); §52.2 tabel ambang jadi `≥` (inklusif) + label "Harga Reseller" dicoret, diganti harga otomatis per tier; §52.3 check-in/share/ultah yang lama berbanding terbalik untuk Sócio; §52.4 purge 30 hari sejak DAFTAR untuk pending+aktif (90 hari sejak ACC dihapus). Deviasi §52.3 (check-in diblokir) dicatat resmi sebagai **D12** di `doc/DEVIASI-PRD.md`.
+
+**GA4:** `reseller_apply` (dipanggil `Frontend\ResellerController`) + `share_reward_skipped_reseller` terdaftar di `Ga4EventService::TAXONOMY` (lupak dari audit #23).
+
+**Kosmetik:** typo komentar `ResellerService` (bermayam→naik-turun, kalai→kalau, tajuk pipa).
+
+**Test:** 3 test regresi sudah DITULIS tapi ditolak permission-guard saat append ke `ResellerTest.php` (session lama masih memegang aturan “jangan sentuh alur reseller”) — **butuh konfirmasi eksplisit pemilik**, lalu jalankan `composer test` + `composer analyse`.
+
+**Deploy v2 (tambahan):** `app/Services/Share/ShareReferralService.php`, `app/Console/Commands/SendBirthdayRewards.php`, `app/Console/Commands/GrantAnniversaryRewards.php`, `app/Services/Seo/Ga4EventService.php`, `app/Services/User/ResellerService.php` → tanpa migrasi; deploy biasa.
+
 ## 2026-12-08 (lanjutan) — Audit alur umum (non-reseller): tutup kloter, verifikasi denda, keranjang, pembersihan kode
 
 **Celah — Tutup & Refund kloter gagal total saat ada order `Ditahan` yang buktinya belum diverifikasi:** `SplitBoxService::closeBatchAndRefund()` memanggil `requestFull()` untuk SEMUA order terdampak; untuk order tanpa pembayaran terverifikasi cap `RefundService::assertRefundCapWithinTransaction()` melempar ValidationException yang merollback SELURUH transaksi tutup kloter (kloter tak jadi ditutup, pesan "Nominal refund melebihi sisa pembayaran terverifikasi" membingungkan), dan admin tidak bisa keluar dari buntu: verify bukti diblokir `pendingRefundMessage` karena ada refund `requested`, sementara refund `requested` tak pernah bisa `complete()` karena cap yang sama. Kini order tanpa pembayaran terverifikasi ditangani ala slot_sold (PRD 49.6): `cancel_reason = slot_sold`, status PembayaranGagal via `changeStatus` (koin/voucher otomatis dikembalikan, slot dilepas), dengan guard `canTransitionTo`: transisi ke PembayaranGagal hanya sah dari jalur pembayaran (MenungguPembayaran/Ditahan); order di status denda/hangus TIDAK dipaksa (akan InvalidOrderTransitionException lagi) melainkan dicatat di bell admin untuk proses manual, supaya tutup kloter sudah pasti tidak gagal lagi. Bell buyer tetap dari side-effect `split_slot_sold`. Return method kini = jumlah order terdampak (refund + pembatalan + butuh admin) — flash controller/Livewire menyesuaikan.

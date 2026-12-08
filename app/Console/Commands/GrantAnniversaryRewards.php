@@ -20,9 +20,13 @@ class GrantAnniversaryRewards extends Command
         $year = now()->format('Y');
         $granted = 0;
 
+        // Sócio tidak menerima kado (PRD §52.3 / v4.21 — tanpa koin/voucher):
+        // eks-buyer yang naik jadi Sócio menyimpan tier/state MVP milik masa
+        // buyer-nya, jadi guardnya di query, bukan di state.
         $customers = Customer::query()
             ->whereIn('tier', ['gold', 'platinum'])
             ->where('current_state', 'MVP')
+            ->where('reseller_status', 'none')
             ->whereHas('user')
             ->with('user')
             ->get();
