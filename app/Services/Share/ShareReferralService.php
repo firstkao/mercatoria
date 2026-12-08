@@ -102,6 +102,15 @@ class ShareReferralService
                 return;
             }
 
+            // Akun yang belum verifikasi email tidak menerima benefit (keputusan
+            // pemilik 8 Des 2026: “belum verif = tidak bisa ngapa-ngapain”) —
+            // koin share baru mengalir setelah verifikasi. Klik tetap tercatat.
+            if (! $owner->hasVerifiedEmail()) {
+                $ga4->track('share_reward_skipped_unverified', ['product_slug' => $product->slug]);
+
+                return;
+            }
+
             if (! (bool) setting('share_restrict_id_only', true) || $country === 'ID') {
                 // Cap harian per pemilik kode (temuan audit run-1 share-mint.
                 // uncapped-credit-per-owner): farming IP rotasi/IPv6 prefix tidak

@@ -22,6 +22,18 @@ class CheckInController extends Controller
         /** @var User $user */
         $user = $request->user();
 
+        // Akun yang belum verifikasi email tidak menerima benefit (keputusan
+        // pemilik 8 Des 2026): absen + koin baru berlaku setelah verifikasi.
+        if (! $user->hasVerifiedEmail()) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Verifikasi email dulu untuk bisa absen dan dapat koin.'], 403);
+            }
+
+            return redirect()
+                ->route('dashboard')
+                ->with('error', 'Verifikasi email dulu untuk bisa absen dan dapat koin.');
+        }
+
         $isReseller = Customer::query()
             ->where('user_id', $user->id)
             ->whereNotIn('reseller_status', ['none'])

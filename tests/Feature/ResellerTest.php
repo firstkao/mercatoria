@@ -679,4 +679,14 @@ test('benefit mati sejak PENDING: split box picker ditolak + checkout tanpa DP/k
         'discount_type' => 'coin',
         'coin_amount' => 10,
     ])->assertSessionHasErrors(['scheme', 'discount_type']);
+
+    // Keranjang juga tidak bisa diisi sebelum verifikasi — world menunggu-verify saja.
+    $product = productFinal255();
+    $this->post(route('cart.store'), [
+        'product_id' => $product->id,
+        'qty' => 1,
+    ])->assertRedirect(route('dashboard'))
+        ->assertSessionHas('error');
+
+    expect(Cart::where('user_id', $user->id)->count())->toBe(0);
 });

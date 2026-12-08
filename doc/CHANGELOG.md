@@ -2,6 +2,18 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — “Belum verif = tidak bisa ngapa-ngapain”: benefit koin di-tahan sampai verifikasi
+
+Klarifikasi pemilik: pending Sócio = akun yang belum verifikasi email; aktif otomatis begitu email terverifikasi (tanpa ACC). Pemilik wanti-wanti: sebelum verifikasi, isinya hanya dashboard/profil. Gerbang checkout untuk SEMUA akun belum-verif sudah ada (`EnsureCheckoutReady`); lubang yang masih bocor kini ditutup:
+
+- **Keranjang socio pending** ditolak (`CartController@store`) — pesan “Verifikasi email dulu — Sócio baru aktif setelah email terverifikasi”. Buyer belum-verif tetap boleh mengisi keranjang; yang menahan mereka di checkout tetap gerbang email.
+- **Absen harian** untuk akun belum-verif ditolak (`CheckInController`) — koin harian baru mengalir setelah verifikasi.
+- **Koin share** tidak diberikan ke pemilik ref yang belum terverifikasi (`ShareReferralService`) — klik tetap tercatat untuk analitik; setelah verifikasi, klik berikutnya mengalir normal.
+- Test baru `UnverifiedBenefitTest` (absen ditolak; owner unverified tanpa koin → setelah verify dapat) + keranjang socio pending di `ResellerTest`.
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
+**Deploy:** `app/Http/Controllers/Frontend/CartController.php`, `app/Http/Controllers/Frontend/CheckInController.php`, `app/Services/Share/ShareReferralService.php`, `tests/Feature/UnverifiedBenefitTest.php`, `tests/Feature/ResellerTest.php`.
+
 ## 2026-12-08 (lanjutan) — Audit ronde 7: lubang split box & gate benefit Sócio “aktif-saja”
 
 Sweep katalog/cart/checkout menemukan pola konsisten: hampir semua gate “Sócio tidak boleh X” tadi dicek dengan `reseller_status = 'aktif'` saja, padahal keputusan v4.21 benefit buyer mati untuk SEMUA status non-none. Konsekuensi konkret yang bocor: **Sócio pending masih melihat picker Split Box** di halaman produk dan **bisa ikut split box via Livewire langsung** (jadi kotak program, padahal PRD: tanpa split box), plus checkout pending masih bisa mencoba DP/koin/voucher lewat request.

@@ -7,6 +7,7 @@ use App\Http\Requests\Frontend\AddToCartRequest;
 use App\Models\ActivityLog;
 use App\Models\Cart;
 use App\Models\Coin;
+use App\Models\Customer;
 use App\Models\Product;
 use App\Models\UserNotification;
 use App\Models\UserVoucher;
@@ -54,6 +55,21 @@ class CartController extends Controller
 
     public function store(AddToCartRequest $request): RedirectResponse|JsonResponse
     {
+        $user = $request->user();
+
+        // Sócio yang belum verifikasi email: statusnya murni “menunggu verifikasi”
+        // (keputusan pemilik 8 Des 2026) — isinya hanya dashboard & profil, jadi
+        // keranjang tidak diberi isi sampai email terverifikasi.
+        $pendingCustomer = Customer::firstWhere('user_id', $user->id);
+
+        if ($pendingCustomer?->isSocio() && ! $user->hasVerifiedEmail()) {
+            $message = 'Verifikasi email dulu — Sócio baru aktif setelah email terverifikasi (harga khusus langsung jalan).';
+
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $message], 403)
+                : redirect()->route('dashboard')->with('error', $message);
+        }
+
         $product = Product::findOrFail($request->input('product_id'));
         $variant = $request->filled('variant_id')
             ? $product->variants()->findOrFail($request->input('variant_id'))
