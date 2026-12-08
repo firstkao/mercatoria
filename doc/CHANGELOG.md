@@ -20,6 +20,17 @@ Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area
 
 **Deploy v2 (tambahan):** `app/Services/SplitBox/SplitBoxService.php`, `app/Http/Controllers/Admin/SplitBoxBatchController.php`, `app/Livewire/SplitBoxManager.php`, `app/Http/Controllers/Admin/OrderPaymentController.php`, `app/Services/Cart/CartService.php`, `app/Services/Cart/CheckoutService.php`, `app/Console/Commands/ExpireCoins.php`, `app/Console/Commands/CheckSplitBoxBatches.php`, `app/Services/Payment/RefundService.php`, `app/Models/CoinTransaction.php`, `tests/Feature/SplitBoxBatchTest.php`, `tests/Feature/RefundTest.php` → `view:clear` + `route:clear`.
 
+**Tersisa / bisa diambil agent lain (jalur reseller/Sócio SENGAJA dihindari — sedang dikerjakan terpisah):**
+
+1. **WAJIB dulu:** jalankan `composer test` + `composer analyse` — sesi audit ini (PHP tidak tersedia di shell) tidak mengeksekusi test baru; kirim output bila merah.
+2. P1 **#9** — countdown/timer CO belum muncul di daftar order; "Tagihan Menunggu" belum ada di `/orders`. Detail di `doc/AUDIT-PRD-vs-KODE.md` (Gap P1).
+3. P1 **#19** — filter ketersediaan "Kosong" selalu kosong; urutan "Relevansi" belum ada.
+4. P1 **#27** — tombol bulk mark read/unread/delete di pusat notifikasi belum punya handler/route.
+5. **Listener generik `OrderStatusChanged`** (backlog audit #11) wajib skip transisi `ditahan → menunggu_pembayaran` (sudah dikirim email `payment_rejected`) — risiko double email bila dibuat polos.
+6. **Residual tutup kloter:** order denda/hangus yang terdampak ditutup kloter kini dibiarkan ke keputusan admin lewat bell `split_batch_cancelled` — kalau mau otomatis penuh, butuh keputusan pemilik: transisi apa yang sah untuk order di jalur denda yang barangnya tak akan datang.
+7. **Produksi:** `SESSION_SECURE_COOKIE=true` di VPS HTTPS (punya `.env`, bukan `.env.example`) + verifikasi konkurensi Split Box manual di VPS per `doc/OPS-DEPLOY.md`.
+8. **By-design, jangan "diperbaiki":** fee QRIS menyampai ke pembayaran DP (fee kanal bayar web; pelunasan via marketplace); `coin:expire` deduksi `min(lot, balance)` dengan asumsi FIFO satu-saldo (tanpa ledger per-lot); guard `PaymentMethod` di `placeOrder()` sengaja longgar karena gate sebenarnya di `CheckoutRequest`.
+
 ## 2026-12-08 (lanjutan) — Audit Sócio & tier MVP: 4 celah ditutup
 
 **Celah 1 — bonus referral bocor ke Sócio:** `OrderStatusService::creditRefereeFirstPayment()` dan `creditReferrerFirstOrder()` hanya mengecek `referred_by`, jadi akun Sócio lama (yang dulu daftar lewat form buyer dan punya kode undangan) tetap mengumpulkan koin referee/referrer — padahal koin bukan benefit Sócio. Guard `creditOrderCompletion()` (koin 1% saat Selesai) diangkat jadi helper `isResellerOrder()` dan kini dipakai KETIGA jalur reward: order yang dinilai pakai jurnal reseller (`reseller_counted_at`) ATAU user masih Sócio aktif = tanpa koin sama sekali.
