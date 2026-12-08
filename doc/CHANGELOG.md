@@ -2,6 +2,16 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit run-5: purge Crush bisa menghapus Sócio aktif diam-diam
+
+Sapuan: auth request (lockout/reset), katalog/home/search + filter, PaymentMethod/Page/Notification/Log admin, ImageOptimizer, EmailTemplateService, ProtectImages, RegisterRequest/ResellerRegisterRequest.
+
+- **FIX — `user:purge-crush` bisa menghapus Sócio aktif**: akun Sócio tetap `role = crush`; purge Crush (30 hari sejak verifikasi email, jam berbeda dari purge reseller) tidak tahu soal Sócio — skenario: Sócio ditangguhkan lama, diaktifkan ulang admin (`reseller_acc_at` di-reset, jatah purge reseller 30 hari mulai lagi), malam itu juga purge crush menghapus akunnya tanpa H-7 Sócio. Kini query notif + delete mengecualikan user dengan customer `reseller_status` non-`none` (di luar transaksi dan dalam re-check terkunci).
+- Bersih: RegisterRequest (buyer protection + pesan identitas seragam + anti-switch), ResellerRegisterRequest (inherit tanpa tgl_lahir/referral), LoginRequest (lockout 2 lapis + clear on success), katalog & home & search (parameterized ORDER BY, visible scope), filter service (binding aman), PaymentMethod admin (guard dipakai order), Page CMS (clean_html), Log export admin, ProtectImages, GA4 MP (fire-forget).
+- **Test belum dieksekusi** (PHP tak tersedia): `composer test` + `composer analyse` wajib sebelum deploy.
+
+**Deploy:** `app/Console/Commands/PurgeCrushAccounts.php`.
+
 ## 2026-12-08 (lanjutan) — Sócio wajib akun terpisah: jalur konversi “satu klik” dibongkar (D13)
 
 Keputusan pemilik 8 Des 2026 (revisi): buyer yang sudah punya akun **tidak boleh mengonversi akunnya** jadi Sócio — program Sócio wajib akun terpisah dengan email yang berbeda dari akun buyer. Ini memangkas dari akar kelas bug “eks-buyer jadi Sócio” (koin ultah/anniversary/share/referral yang nyangkut).
