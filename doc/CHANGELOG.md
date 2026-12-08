@@ -2,6 +2,13 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit ronde 20 (bersih)
+
+- Sweep bersih: `config/order_statuses.php`, `config/mercatoria.php`, `config/purifier.php` (profil `preorder` — GrapesJS style di luar inline, `<style>` disanitasi `sanitize_css`; catatan risiko diterima: skema `data:` untuk URI diperlukan img base64 — hanya admin yang menulis konten). Upload admin (`PageAssetController`, `PreorderAssetController`, `GameController`, `HeroSlideController`, `DocumentDesignController`) — nama file acak + ekstensi dari server, mime check berbasis ISI file — SVG menyamar ber-ekstensi `.jpg` pasti ditolak (validasi mengikuti isi, bukan nama), dan saat tayang `mime_content_type` juga mengikuti isi sehingga content-type tak bisa dipalsukan nama file. Role elevation di `UserController::store` hanya `super_admin`; AdminLog di semua mutasi.
+- `LogController` — filter parameterized, retensi dikelola `log:purge` (kini + CartReminder, ronde 19).
+- Tanpa perubahan kode.
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
 ## 2026-12-08 (lanjutan) — Audit ronde 19
 
 - **`cart_reminders` tumbuh tanpa pembersihan** — 1 baris/user per siklus reminder (default 30 menit) selama barang masih di keranjang, dan tabel tidak pernah dikosongkan (hanya baris < interval reminder yang dibaca). Fix: `log:purge` kini ikut menghapus baris lebih tua dari 1 hari.
