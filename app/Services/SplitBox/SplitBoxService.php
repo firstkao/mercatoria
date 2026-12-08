@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderItemSplitAllocation;
 use App\Models\OrderStatus;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\SplitBox;
 use App\Models\SplitBoxBatch;
@@ -201,6 +202,11 @@ class SplitBoxService
         });
     }
 
+    /**
+     * Tutup kloter (PRD 49.11). Return = jumlah order terdampak: pemilik
+     * pembayaran terverifikasi dapat PERMINTAAN refund (transfer manual),
+     * sisanya dibatalkan ala slot_sold (koin/voucher dikembalikan).
+     */
     public function closeBatchAndRefund(SplitBoxBatch $batch, User $admin): int
     {
         return DB::transaction(function () use ($batch, $admin) {
@@ -234,9 +240,37 @@ class SplitBoxService
             $orders = Order::whereIn('id', $orderIds)->orderBy('id')->lockForUpdate()->get();
 
             $refunds = app(RefundService::class);
-            $count = 0;
+            $refunded = 0;
+            $cancelled = 0;
 
             foreach ($orders as $order) {
+                // Order TANPA pembayaran terverifikasi (mis. bukti baru diunggah, belum
+                // diverifikasi) tidak punya dasar refund — cap RefundService akan menolak,
+                // dan dulu hal itu membuat SEKALI tutup kloter gagal total (rollback
+                // seluruh transaksi), sembari verifikasi bukti order itu terblokir oleh
+                // refund request-nya sendiri. Perlakukan ala slot_sold (PRD 49.6):
+                // koin/voucher dikembalikan, order PembayaranGagal, slotnya ikut
+                // dilepas — bukan uang direfund.
+                $hasVerifiedPayment = $order->payments()
+                    ->where('status', Payment::STATUS_VERIFIED)
+                    ->where('type', '!=', Payment::TYPE_REFUND)
+                    ->exists();
+
+                if (! $hasVerifiedPayment) {
+                    $order->update(['cancel_reason' => Order::CANCEL_SLOT_SOLD]);
+
+                    app(OrderStatusService::class)->changeStatus(
+                        $order,
+                        OrderStatus::PembayaranGagal->value,
+                        'admin',
+                        'Kloter ditutup tidak terpenuhi'
+                    );
+
+                    $cancelled++;
+
+                    continue;
+                }
+
                 $refunds->requestFull($order, 'Slot split box tidak terpenuhi', $admin);
                 app(UserNotificationService::class)->notify(
                     $order->user,
@@ -244,10 +278,19 @@ class SplitBoxService
                     'Kloter Split Box dibatalkan, refund sedang diproses Admin.',
                     '/profile/orders/'.$order->no_order
                 );
-                $count++;
+                $refunded++;
             }
 
-            return $count;
+            if ($cancelled > 0) {
+                app(AdminNotificationService::class)->notify(
+                    'split_batch_cancelled',
+                    'Tutup kloter #'.$batch->batch_no.' SplitBox #'.$batch->split_box_id.': '.
+                        $cancelled.' order tanpa pembayaran terverifikasi dibatalkan (koin/voucher dikembalikan).',
+                    '/office/split-boxes/'.$batch->split_box_id.'/batches'
+                );
+            }
+
+            return $refunded + $cancelled;
         });
     }
 

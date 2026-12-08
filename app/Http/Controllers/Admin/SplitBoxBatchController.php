@@ -70,6 +70,6 @@ class SplitBoxBatchController extends Controller
             'refund_count' => $count,
         ]);
 
-        return redirect()->back()->with('status', "Kloter ditutup. {$count} permintaan refund dibuat (transfer manual).");
+        return redirect()->back()->with('status', "Kloter ditutup. {$count} order terdampak — refund manual untuk pembayaran terverifikasi; order tanpa pembayaran terverifikasi dibatalkan (koin/voucher dikembalikan).");
     }
 }

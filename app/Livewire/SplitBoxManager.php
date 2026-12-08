@@ -139,7 +139,7 @@ class SplitBoxManager extends Component
 
         $count = $splitBox->closeBatchAndRefund($batch, auth()->user());
 
-        $this->statusMessage = "Kloter ditutup. {$count} permintaan refund dibuat (transfer manual).";
+        $this->statusMessage = "Kloter ditutup. {$count} order terdampak — refund manual untuk pembayaran terverifikasi; order tanpa pembayaran terverifikasi dibatalkan (koin/voucher dikembalikan).";
         $this->statusIsError = false;
         $this->refreshData();
     }

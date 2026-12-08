@@ -104,7 +104,7 @@ class RefundService
             // (1) tidak boleh ada permintaan refund pending — kalau request itu
             //     kemudian diselesaikan admin, uang keluar dua kali;
             // (2) order yang sudah Dana Dikembalikan tidak boleh direfund lagi —
-            //     semua jalur refund penuh (complete/autoFull/directRefund)
+            //     semua jalur refund penuh (complete/directRefund)
             //     berakhir di status ini, jadi ini menyekat refund kedua atas
             //     uang yang sama (double payout + reversal tier ganda).
             // (3) order yang belum pernah punya pembayaran terverifikasi tidak
@@ -436,45 +436,6 @@ class RefundService
         );
 
         return $refund->refresh();
-    }
-
-    /**
-     * Split box (PRD 49.11): refund full OTOMATIS saat kloter ditutup tidak terpenuhi —
-     * langsung completed tanpa fase requested, cukup 1 notif "dana sudah dikembalikan".
-     */
-    public function autoFull(Order $order, string $reason, User $admin): Refund
-    {
-        // ATOMIC (uang): koin/voucher + record refund + status order + notif — satu transaksi.
-        return DB::transaction(function () use ($order, $reason, $admin) {
-            $this->returnDiscounts($order);
-
-            $refund = Refund::create([
-                'order_id' => $order->id,
-                'type' => Refund::TYPE_FULL,
-                'amount' => (float) $order->tagihan_web,
-                'reason' => $reason,
-                'status' => Refund::STATUS_COMPLETED,
-                'requested_by' => $admin->id,
-                'handled_by' => $admin->id,
-                'completed_at' => now(),
-            ]);
-
-            app(OrderStatusService::class)->changeStatus(
-                $order,
-                OrderStatus::DanaDikembalikan->value,
-                'admin',
-                $reason
-            );
-
-            $this->notifications->notify(
-                $order->user,
-                'refund_completed',
-                $this->completedMessage($order),
-                '/profile/orders/'.$order->no_order
-            );
-
-            return $refund;
-        });
     }
 
     private function request(Order $order, string $type, float $amount, string $reason, User $admin): Refund

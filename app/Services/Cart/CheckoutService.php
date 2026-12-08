@@ -88,6 +88,10 @@ class CheckoutService
                 ]);
             }
 
+            // Guard DB hanya menolak metode yang ADA lalu dinonaktifkan admin — tabel
+            // ini bisa kosong (env test tanpa PaymentMethodSeeder), jadi kode tak dikenal
+            // tidak bisa ditolak di sini. Validasi kode yang sesungguhnya ada di
+            // CheckoutRequest ('in:bca,qris,shopeepay').
             if (PaymentMethod::where('code', $data['payment_method'])->where('is_active', false)->exists()) {
                 throw ValidationException::withMessages([
                     'payment_method' => 'Metode pembayaran tidak tersedia.',

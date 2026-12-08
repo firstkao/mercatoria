@@ -45,7 +45,17 @@ class OrderPaymentController extends Controller
 
             if ($payment->type === Payment::TYPE_PENALTY) {
                 // PRD 51.1: denda terverifikasi → Menunggu Pelunasan & Pengambilan (timer CO baru).
-                app(LatePenaltyService::class)->markPaid($order);
+                // Race vs cron `orders:expire-penalties`: order bisa sudah kembali ke Hangus
+                // saat admin klik verifikasi. markPaid() akan melempar transisi tidak sah
+                // (Hangus tidak bisa langsung ke Pelunasan) sebagai 500 — cegah: denda
+                // tetap terverifikasi (uang masuk nyata), status dipulihkan lewat
+                // Buka Kunci via Denda di detail pesanan.
+                if ($order->status !== OrderStatus::MenungguDenda->value) {
+                    $statusBlocked = 'Denda terverifikasi, tapi order sudah lewat dari Menunggu Denda ('
+                        .order_status_label($order->status).'). Pulihkan status lewat tombol Buka Kunci via Denda.';
+                } else {
+                    app(LatePenaltyService::class)->markPaid($order);
+                }
             } elseif (! $orderAlreadyFailed) {
                 try {
                     $this->statuses->changeStatus($order, 'pembayaran_diterima', 'admin', 'Bukti bayar diverifikasi');

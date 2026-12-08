@@ -2,6 +2,24 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit alur umum (non-reseller): tutup kloter, verifikasi denda, keranjang, pembersihan kode
+
+**Celah — Tutup & Refund kloter gagal total saat ada order `Ditahan` yang buktinya belum diverifikasi:** `SplitBoxService::closeBatchAndRefund()` memanggil `requestFull()` untuk SEMUA order terdampak; untuk order tanpa pembayaran terverifikasi cap `RefundService::assertRefundCapWithinTransaction()` melempar ValidationException yang merollback SELURUH transaksi tutup kloter (kloter tak jadi ditutup, pesan "Nominal refund melebihi sisa pembayaran terverifikasi" membingungkan), dan admin tidak bisa keluar dari buntu: verify bukti diblokir `pendingRefundMessage` karena ada refund `requested`, sementara refund `requested` tak pernah bisa `complete()` karena cap yang sama. Kini order tanpa pembayaran terverifikasi ditangani ala slot_sold (PRD 49.6): `cancel_reason = slot_sold`, status PembayaranGagal via `changeStatus` (koin/voucher otomatis dikembalikan, slot dilepas), bukan direfund; bell admin dicatat, bell buyer tetap dari side-effect `split_slot_sold`. Return method kini = jumlah order terdampak (refund + pembatalan) — flash controller/Livewire menyesuaikan.
+
+**Celah — verifikasi bukti denda bisa 500 bila cron menyusul:** race vs `orders:expire-penalties` — order kembali ke Hangus saat admin klik verifikasi; `markPaid()` (Hangus → Pelunasan) melempar transisi tidak sah tanpa penanganan di cabang penalty `OrderPaymentController::verify()`. Kini verifikasi bukti denda di status selain Menunggu Denda tetap menyimpan payment terverifikasi (uang masuk nyata) dan admin diarahkan lewat flash ke Buka Kunci via Denda — bukan 500.
+
+**Keranjang:** `CartService::add()` tidak lagi menimpa qty baris yang bagian bundel Split Box (ada `bundle_group_id`/`split_box_slot_id`) — add produk biasa untuk varian yang sama kini membuat baris terpisah (carts tanpa unique constraint; checkout tetap revalidasi pair). Dulu merge by user+produk+varian diam-diam mengubah kuantitas pilihan picker.
+
+**Keputusan pemilik dikonfirmasi (bukan bug):** fee QRIS MEMANG menyatu ke pembayaran DP (fee kanal bayar web, threshold 500rb); pelunasan lewat marketplace dengan fee yang eksplisit. Hitungan sisa pelunasan/settlement memakai `total − pembayaran` apa adanya — jangan "diperbaiki" tanpa keputusan baru.
+
+**Klarifikasi perilaku:** `coin:expire` menutup lot walau deduksi parsial (`min(nominal lot, balance)`) — konsisten dengan asumsi dompet satu-saldo + pengeluaran FIFO; komentar ditambahkan supaya tidak "diperbaiki" tanpa ledger per-lot.
+
+**Pembersihan:** `RefundService::autoFull()` dihapus (dead code — jalur kloter memakai `requestFull()` sejak P1 #2 ditutup); konstanta mati `CoinTransaction::TYPE_HANGUS_PAYMENT_FAILED` dihapus; komentar `CheckSplitBoxBatches` dinormalisasi (jadwal nyata harian 08:30 WIB, bukan 30 menit); guard `PaymentMethod` di `placeOrder()` diberi komentar bahwa gate sesungguhnya di `CheckoutRequest` (tabel kosong di env test tidak boleh memblokir checkout).
+
+**Test:** `SplitBoxBatchTest.php` +1 — order bukti belum terverifikasi saat tutup kloter dibatalkan ala slot_sold (koin kembali penuh, tanpa refund, kloter cancelled). **Belum dijalankan:** PHP tidak tersedia di sesi kerja ini — jalankan `composer test` dan `composer analyse` sebelum deploy.
+
+**Deploy v2 (tambahan):** `app/Services/SplitBox/SplitBoxService.php`, `app/Http/Controllers/Admin/SplitBoxBatchController.php`, `app/Livewire/SplitBoxManager.php`, `app/Http/Controllers/Admin/OrderPaymentController.php`, `app/Services/Cart/CartService.php`, `app/Services/Cart/CheckoutService.php`, `app/Console/Commands/ExpireCoins.php`, `app/Console/Commands/CheckSplitBoxBatches.php`, `app/Services/Payment/RefundService.php`, `app/Models/CoinTransaction.php`, `tests/Feature/SplitBoxBatchTest.php`, `tests/Feature/RefundTest.php` → `view:clear` + `route:clear`.
+
 ## 2026-12-08 (lanjutan) — Audit Sócio & tier MVP: 4 celah ditutup
 
 **Celah 1 — bonus referral bocor ke Sócio:** `OrderStatusService::creditRefereeFirstPayment()` dan `creditReferrerFirstOrder()` hanya mengecek `referred_by`, jadi akun Sócio lama (yang dulu daftar lewat form buyer dan punya kode undangan) tetap mengumpulkan koin referee/referrer — padahal koin bukan benefit Sócio. Guard `creditOrderCompletion()` (koin 1% saat Selesai) diangkat jadi helper `isResellerOrder()` dan kini dipakai KETIGA jalur reward: order yang dinilai pakai jurnal reseller (`reseller_counted_at`) ATAU user masih Sócio aktif = tanpa koin sama sekali.

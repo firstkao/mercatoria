@@ -48,6 +48,11 @@ class ExpireCoins extends Command
 
         foreach ($lots as $lot) {
             // Cek idempoten + saldo dalam satu transaksi dengan row lock; lot dengan note "lot:{id}" sudah diproses = lewati.
+            // Deduksi = min(nominal lot, balance): wallet ini satu-saldo dan koin fungsional
+            // — asumsi pengeluaran FIFO (lot lama dipakai dulu), jadi kalau balance < nominal
+            // lot, sisanya memang sudah terpakai dan lot boleh ditutup tanpa ledger per-lot.
+            // Jangan "perbaiki" jadi nominal penuh tanpa ledger: itu bisa menarik balance
+            // jadi negatif/menambah tuntas koin lot yang masih aktif.
             $processed = DB::transaction(function () use ($lot): bool {
                 $coin = Coin::where('user_id', $lot->user_id)->lockForUpdate()->first();
 

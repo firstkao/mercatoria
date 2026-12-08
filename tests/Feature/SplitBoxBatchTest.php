@@ -45,6 +45,40 @@ test('tutup kloter dan refund semua mengembalikan status order', function () {
     expect($orderA->fresh()->status)->toBe('dana_dikembalikan');
 });
 
+test('order tanpa pembayaran terverifikasi saat tutup kloter: dibatalkan ala slot_sold, bukan direfund', function () {
+    // Regresi (temuan audit 8 Des): dulu requestFull untuk order Ditahan yang
+    // buktinya masih PENDING melempar cap refund (paid terverifikasi = 0) dan
+    // ROLLBACK seluruh transaksi tutup kloter — kloter tak bisa ditutup dengan
+    // pesan membingungkan, sambil verifikasi buktinya terblokir refund request.
+    $fx = splitBoxFixture(stockPerSlot: 2);
+    \App\Models\Coin::factory()->create(['user_id' => $fx['user']->id, 'balance' => 100]);
+    [$user, $order] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']], 1, [
+        'discount_type' => 'coin',
+        'coin_amount' => 50,
+    ]);
+
+    // Upload → Ditahan, bukti PENDING (belum diverifikasi), slot terkunci + alokasi.
+    $this->actingAs($fx['user'])->post("/profile/orders/{$order->no_order}/payments", [
+        'proof' => UploadedFile::fake()->image('bukti.jpg'),
+    ]);
+    expect($order->fresh()->status)->toBe('ditahan')
+        ->and((int) \App\Models\Coin::where('user_id', $fx['user']->id)->value('balance'))->toBe(50);
+
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin);
+    $affected = app(\App\Services\SplitBox\SplitBoxService::class)->closeBatchAndRefund($fx['batch'], $admin);
+
+    expect($affected)->toBe(1)
+        ->and($fx['batch']->fresh()->status)->toBe(SplitBoxBatch::STATUS_CANCELLED)
+        ->and($order->fresh()->status)->toBe('pembayaran_gagal')
+        ->and($order->fresh()->cancel_reason)->toBe(\App\Models\Order::CANCEL_SLOT_SOLD)
+        // slot_sold: koin dikembalikan penuh (PRD 49.6), bukan hangus, bukan refund uang.
+        ->and((int) \App\Models\Coin::where('user_id', $fx['user']->id)->value('balance'))->toBe(100)
+        ->and(Refund::where('order_id', $order->id)->exists())->toBeFalse()
+        ->and(\App\Models\UserNotification::where('user_id', $user->id)->where('type', 'split_slot_sold')->exists())->toBeTrue();
+});
+
 test('komponen SplitBoxManager dapat dirender dan menutup kloter sebagai permintaan refund', function () {
     $admin = User::factory()->admin()->create();
     $fx = splitBoxFixture(stockPerSlot: 1);

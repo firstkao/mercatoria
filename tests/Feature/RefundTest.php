@@ -184,7 +184,8 @@ test('pengembalian koin voucher tidak memicu jalur forfeit', function () {
     $refund = app(RefundService::class)->requestFull($order, 'Kosong', $admin);
     app(RefundService::class)->complete($refund, $admin);
 
-    // Forfeit = TYPE_FORFEIT_AT_CHECKOUT / TYPE_HANGUS_PAYMENT_FAILED — tidak boleh ada
+    // Forfeit = TYPE_FORFEIT_AT_CHECKOUT / hangus_payment_failed (string lama yang
+    // sudah tak diproduksi konstantanya) — tidak boleh ada
     expect(CoinTransaction::where('order_id', $order->id)->where('type', 'forfeit_at_checkout')->exists())->toBeFalse()
         ->and(CoinTransaction::where('order_id', $order->id)->where('type', 'hangus_payment_failed')->exists())->toBeFalse()
         ->and(CoinTransaction::where('order_id', $order->id)->where('type', 'refund_returned')->exists())->toBeTrue();

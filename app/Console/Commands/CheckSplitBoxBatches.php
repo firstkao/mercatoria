@@ -24,8 +24,9 @@ class CheckSplitBoxBatches extends Command
         foreach ($overdue as $batch) {
             $title = "Kloter #{$batch->batch_no} SplitBox #{$batch->split_box_id} terbuka melewati batas isi. Tutup + refund atau perpanjang closes_at.";
 
-            // Cron jalan tiap 30 menit — tanpa dedup, bell admin membanjiri 48x/hari
-            // per kloter. Sama seperti pola 1x/hari di SplitBoxService::maybeAutoOpenBatch.
+            // Jadwal resmi harian 08:30 WIB, tapi dedup per-hari tetap dipertahankan:
+            // bila admin menaikkan frekuensi jadwal, bell tidak membanjiri. Sama
+            // seperti pola 1x/hari di SplitBoxService::maybeAutoOpenBatch.
             $alreadyNotified = AdminNotification::query()
                 ->where('type', 'split_batch_expired')
                 ->where('title', $title)
