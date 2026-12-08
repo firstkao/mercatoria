@@ -2,6 +2,19 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit run-2: 1 bug kritis share + blok Sócio pakai share link
+
+Audit menyeluruh pasca-rangkaian Sócio (cron, refund, inject, checkout, auth, kurasi, bot, admin).
+
+- **BUG KRITIS ditemukan & diperbaiki** — `ShareReferralService::track()`: variabel `$ownerIsReseller` TIDAK dimasukkan ke daftar `use (...)` closure transaksi → PHP membacanya sebagai variabel tak-terdefinisi (falsy) dan guard koin-share untuk Sócio **tak pernah jalan**; Sócio masih menerima koin share. Diperbaiki: `$ownerIsReseller` ikut di-use. (Test guard-nya sudah ada, tetapi suite belum dieksekusi di sesi ini — bug ini persis dibuktikan oleh test itu.)
+- **Sócio tidak bisa MEMAKAI share link** (arah baru pemilik; sebelumnya cuma koin pemilik-kode yang dimatikan): blok “Bagikan Produk Ini” disembunyikan di detail produk + share URL tanpa `?ref`, dan POST `/share` untuk status non-`none` ditolak dengan pesan jelas (payar UI + payar server). Test baru di `ResellerTest`.
+- **Komentar `PurgeRetainedLogs` dikoreksi**: default `log_retention_days` = 3 hari itu deviasi **D2** (keputusan pemilik), bukan PRD 39.7 “30 hari” — komentar dulu salah mengklaim PRD; kode tidak diubah.
+- **Temuan low yang dilaporkan, tidak diubah**: (a) inject order bisa mendebit koin sedikit lebih besar dari geometri diskon yang tersisa (koin di-cap subtotal, tidak dikurangi diskon manual/voucher dulu — admin-only, dampak kecil); (b) `updatePaymentOptions` tidak menolak metode yang usai dinonaktifkan admin (baru ditolak saat buat order); (c) halaman CMS & preorder-baru masih terbaca tanpa login (promo/informasi) — perlu konfirmasi pemilik bila mau diseragamkan di balik dinding login.
+- Area yang diperiksa dan bersih: semua cron pasif (purge reseller/crush/spammer, expire order/penalty/preorder, cart reminder, sold_count sync, cooldown share cap, absen & koin), CheckoutService/CheckoutRequest (koin 5% cap, voucher single-use, Sócio dipaksa FP), RefundService/RefundController (cap anti dobel-payout), InjectOrder, OrderStatusController, UserStateService (kuota view Crush), AllowCrawlerOrAuth + CrawlerVerifier + gate game-page.
+- **Test belum dieksekusi** (PHP tak tersedia): `composer test` + `composer analyse` wajib sebelum deploy.
+
+**Deploy:** `app/Services/Share/ShareReferralService.php`, `app/Http/Controllers/Frontend/ShareController.php`, `resources/views/frontend/product/show.blade.php`, `app/Console/Commands/PurgeRetainedLogs.php`, `tests/Feature/ResellerTest.php`.
+
 ## 2026-12-08 (lanjutan) — Sócio: badge admin “punya reseller” + migrasi pembersih setting lama
 
 Konfirmasi pemilik 8 Des: dashboard/katalog/detail/cart/checkout/pay reseller **tetap satu pipa dengan buyer** (sudah begitu — harga otomatis per tier lewat kalkulator), form daftar Sócio tetap halaman sendiri, admin cukup ditandai bahwa pesanan milik reseller.

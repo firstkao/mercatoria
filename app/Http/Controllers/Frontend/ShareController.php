@@ -25,6 +25,13 @@ class ShareController extends Controller
             return redirect()->route('login');
         }
 
+        // PRD §52.3 / v4.21: Sócio tidak bisa memakai share link — share (+koin)
+        // adalah program buyer. Blok ini pagar kedua di bawah UI yang disembunyikan.
+        if (\App\Models\Customer::query()->where('user_id', $user->id)->where('reseller_status', '!=', 'none')->exists()) {
+            return redirect()->to(route('product.show', [$product->game->slug, $product->slug]))
+                ->with('error', 'Program share tidak tersedia untuk akun Sócio — share link adalah benefit buyer.');
+        }
+
         return redirect()->to(route('product.show', [
             $product->game->slug,
             $product->slug,

@@ -617,3 +617,24 @@ test('Sócio tidak menerima voucher ulang tahun Mercatoria (reward:anniversary)'
 
     expect(\App\Models\UserVoucher::where('user_id', $user->id)->count())->toBe(0);
 });
+
+test('Sócio tidak bisa memakai share link — POST /share diblok + UI disembunyikan (PRD §52.3 / v4.21)', function () {
+    [$user, $customer] = tierUser();
+    $customer->update(['reseller_status' => 'aktif', 'reseller_tier' => 'classic']);
+
+    $fx = splitBoxFixture();
+
+    // Pagar kedua (server): POST /share tidak mengembalikan link ber-ref.
+    $response = $this->actingAs($user)->post(route('share.store', $fx['product']->slug));
+    $target = route('product.show', [$fx['product']->game->slug, $fx['product']->slug]);
+
+    expect($response->getStatusCode())->toBe(302)
+        ->and($response->getTargetUrl())->toBe($target);
+
+    // Pagar pertama (UI): blok share tidak dirender sama sekali + URL bersih tanpa ?ref.
+    $html = $this->actingAs($user)->get(route('product.show', [$fx['product']->game->slug, $fx['product']->slug]))->getContent();
+
+    expect($html)->not->toContain('pp-share')
+        ->not->toContain('Bagikan Produk Ini')
+        ->and(strpos($html, '?ref=') === false)->toBeTrue();
+});

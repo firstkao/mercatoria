@@ -5,7 +5,15 @@
 @section('content')
     @php
         $mainPath = $variant?->image_path ?? $product->image_path;
-        $shareUrl = request()->getSchemeAndHttpHost().'/'.$game->slug.'/'.$product->slug.(auth()->user() ? '?ref='.auth()->user()->referral_code : '');
+        // PRD §52.3 / v4.21: Sócio tidak bisa memakai share link — fitur share
+        // (dan +koin-nya) adalah benefit buyer; blok share disembunyikan + POST
+        // /share ditolak di ShareController.
+        $isSocio = auth()->check() && \App\Models\Customer::query()
+            ->where('user_id', auth()->id())
+            ->where('reseller_status', '!=', 'none')
+            ->exists();
+        $shareUrl = request()->getSchemeAndHttpHost().'/'.$game->slug.'/'.$product->slug
+            .(auth()->check() && ! $isSocio ? '?ref='.auth()->user()->referral_code : '');
         $thumbs = collect();
         if ($product->image_path) {
             $thumbs->push(['path' => $product->image_path, 'label' => 'Produk']);
@@ -213,6 +221,7 @@
 
                     <hr class="pp-hr is-2">
 
+                    @if (! $isSocio)
                     <div class="pp-share">
                         <p class="pp-share-title">Bagikan Produk Ini</p>
                         @auth
@@ -245,6 +254,7 @@
                             </a>
                         </div>
                     </div>
+                    @endif
 
                     <div class="pp-pay">
                         <b>Jaminan Pembayaran Aman</b>

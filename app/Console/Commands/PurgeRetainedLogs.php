@@ -21,7 +21,7 @@ class PurgeRetainedLogs extends Command
      *
      * @var string
      */
-    protected $description = 'Hapus activity/auth/admin log yang lebih tua dari 30 hari (PRD 39.7)';
+    protected $description = 'Hapus activity/auth/admin log yang lebih tua dari log_retention_days (default 3 hari — deviasi D2)';
 
     public function handle(): int
     {

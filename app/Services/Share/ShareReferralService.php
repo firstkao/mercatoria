@@ -72,7 +72,7 @@ class ShareReferralService
             ->where('reseller_status', '!=', 'none')
             ->exists();
 
-        DB::transaction(function () use ($owner, $product, $ip, $country, $ga4) {
+        DB::transaction(function () use ($owner, $ownerIsReseller, $product, $ip, $country, $ga4) {
             $alreadyClicked = ShareClick::query()
                 ->where('product_id', $product->id)
                 ->where('ip_address', $ip)
