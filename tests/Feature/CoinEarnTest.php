@@ -159,3 +159,38 @@ test('bonus referrer kena cap bulanan — farming multi-akun berhenti di batas (
     expect((int) Coin::where('user_id', $referrer->id)->value('balance'))->toBe(6000)
         ->and(CoinTransaction::where('user_id', $referrer->id)->where('type', 'earned_referral_referrer')->count())->toBe(2);
 });
+
+test('referrer Sócio tidak menerima bonus referral 3.000 (pipa ke-4 ditutup audit run-4)', function () {
+    [$referrer, $referrerCustomer] = tierUser();
+    $referrerCustomer->update(['reseller_status' => 'aktif', 'reseller_tier' => 'classic']);
+
+    $referee = User::factory()->create(['referred_by' => $referrer->id]);
+    Coin::factory()->create(['user_id' => $referee->id, 'balance' => 0]);
+    $cart = Cart::factory()->create(['user_id' => $referee->id, 'product_id' => productFinal255()->id, 'qty' => 1]);
+
+    $order = app(CheckoutService::class)->placeOrder($referee, [$cart->id], [
+        'platform' => 'toco', 'scheme' => 'fp', 'payment_method' => 'bca', 'discount_type' => 'none', 'customer_note' => null,
+    ]);
+
+    advanceToSelesai($order);
+
+    expect(Coin::where('user_id', $referrer->id)->exists())->toBeFalse()
+        ->and(CoinTransaction::where('user_id', $referrer->id)->where('type', 'earned_referral_referrer')->exists())->toBeFalse();
+});
+
+test('koin order selesai (1%) mati untuk Sócio pending — bukan cuma aktif (v4.21)', function () {
+    [$user, $customer] = tierUser();
+    // Eks-buyer dengan saldo koin & order punya auto-rekaman pipa buyer, lalu
+    // status naik jadi Sócio pending sebelum order mencapai Selesai.
+    Coin::factory()->create(['user_id' => $user->id, 'balance' => 0]);
+    $customer->update(['reseller_status' => 'pending']);
+
+    $cart = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id, 'qty' => 1]);
+    $order = app(CheckoutService::class)->placeOrder($user, [$cart->id], [
+        'platform' => 'toco', 'scheme' => 'fp', 'payment_method' => 'bca', 'discount_type' => 'none', 'customer_note' => null,
+    ]);
+
+    advanceToSelesai($order);
+
+    expect(CoinTransaction::where('user_id', $user->id)->where('type', 'earned_order')->exists())->toBeFalse();
+});

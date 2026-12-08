@@ -2,6 +2,18 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit run-4: 2 pipa koin terakhir Sócio ditutup
+
+Sapuan ke Admin ProductController (pricing/varian/bulk), OrderPaymentController & SplitBoxBatchController, profil koin/voucher, auth (2FA/logout), TrackVisitor, CoinWalletService, NotifyExpiringCoins.
+
+- **REFERRER — koin referral 3.000**: referrer yang sudah jadi Sócio (pending/aktif/ditangguhkan) tetap dapat bonus saat referee selesaikan order pertama — pipa ke-4 yang lupa dari kebijakan “Sócio murni harga, semua benefit buyer mati”. ditutup: `creditReferrerFirstOrder` guard status non-`none` di referrer.
+- **REFEREE & KOIN ORDER SELESAI (1%)**: guard lama (`isResellerOrder`) hanya menangkap status `aktif` atau order berjurnal reseller — Sócio **pending** yang membayar order-nya sebagai buyer biasa masih mendapat koin 1.000 (referee) & koin 1% saat order selesai. Guard diperketat ke semua status non-`none` (v4.21).
+- **Test**: 2 regression dalam `CoinEarnTest` (referrer Sócio 0 koin; koin order-selesai mati untuk Sócio pending).
+- Area lain bersih: ProductController jinjing penuh (sync variants/attributes/SKU unik, bulk, enforcePublishRules, splitBox uniform guard, duplikat/preview), guard refund-pending di verifikasi pembayaran, closeRefund dobel kloter, profil Sócio (koin/wallet/undang ditolak seragam), klaim voucher publik idempoten, 2FA + session regen, TrackVisitor, CoinWalletService (lock + saldo cek), NotifyExpiringCoins.
+- **Test belum dieksekusi** (PHP tak tersedia): `composer test` + `composer analyse` wajib sebelum deploy.
+
+**Deploy:** `app/Services/Order/OrderStatusService.php`, `tests/Feature/CoinEarnTest.php`.
+
 ## 2026-12-08 (lanjutan) — Audit run-3: aktivasi Sócio di verifikasi-email manual admin + cron kedaluwarsa voucher
 
 Sapuan lanjutan: profil/koin, cart/checkout sisa, voucher admin, user admin, laporan, dashboard, search/filter, state middleware, ga4 server-side, SplitBoxManager.

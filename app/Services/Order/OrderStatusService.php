@@ -552,7 +552,12 @@ class OrderStatusService
         // yang kedua melihat completedCount = 2 dan berhenti (tidak dobel 3.000).
         $referrer = User::find($referee->referred_by);
 
-        if (! $referrer || $this->isSelfReferral($referrer, $referee)) {
+        // Pipa ke-4 yang ditutup audit run-4: referrer Sócio tidak boleh
+        // memanen koin referral — share/koin/voucher sudah mati untuk semua
+        // status non-`none`, referral termasuk benefit buyer yang senasib.
+        if (! $referrer
+            || $this->isSelfReferral($referrer, $referee)
+            || Customer::query()->where('user_id', $referrer->id)->where('reseller_status', '!=', 'none')->exists()) {
             return;
         }
 
@@ -598,16 +603,18 @@ class OrderStatusService
     }
 
     /**
-     * PRD §52 (v4.20): order Sócio tidak menghasilkan koin — benefit Sócio murni
-     * lewat harga khusus (keputusan pemilik). Guard: order yang dinilai pakai
-     * jurnal reseller ATAU user masih reseller aktif saat reward dibayar.
+     * PRD §52 (v4.20 → v4.21): order Sócio tidak menghasilkan koin — benefit
+     * Sócio murni lewat harga khusus (keputusan pemilik). Guard empat kali:
+     * (1) order dihitung pakai jurnal reseller, ATAU (2) user masih reseller
+     * non-`none` (pending/aktif/ditangguhkan) saat reward dibayar — v4.21
+     * menutup celah eks-Sócio yang membayar order-nya sebagai buyer biasa.
      */
     private function isResellerOrder(Order $order): bool
     {
         return $order->reseller_counted_at !== null
             || Customer::query()
                 ->where('user_id', $order->user_id)
-                ->where('reseller_status', 'aktif')
+                ->whereIn('reseller_status', ['pending', 'aktif', 'ditangguhkan'])
                 ->exists();
     }
 
