@@ -2,6 +2,18 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit ronde 10 (ronde bersih)
+
+Sweep lifecycle uang & timer + pipa koin/referral:
+
+- `ExpireUnpaidOrders` (Pembayaran Gagal + email), `ExpireUnclaimedOrders` (Hangus + bell), `ExpirePenalties` (kembali Hangus → Hangus Permanen; transisi `Hangus→HangusPermanen` legal di state machine), `RecheckUnblockGrace` (grace gagal → Blocked + identitas terkunci). **Fix kecil**: re-block dari grace sekarang juga mengisi `banned_at` (paritas jalur blokir lain).
+- `RefundService` penuh: lock baris order + cap uang di dalam transaksi, DP kredit sisa dulu, share diskon proporsional FP, hangus koin/voucher partial via `DiscountForfeitureService` (idempoten, slot_sold = return) — tanpa temuan.
+- `OrderStatusService` pipa koin: referee/referrer/completion diguard `isResellerOrder` (jurnal + status non-none) ✓ tetap terkunci.
+- Admin search/notification/order-status (ubah tanggal + status), InjectOrder clamp, claim voucher publik (tanpa kuota = by design), 2FA OTP (hash_equals + 5 percobaan) ✓.
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
+**Deploy:** `app/Console/Commands/RecheckUnblockGrace.php`.
+
 ## 2026-12-08 (lanjutan) — Audit ronde 9: pencarian nama game persis
 
 - **BUG pencarian**: keyword yang PERSIS sama dengan nama game (mis. `Arknights: Endfield`) membuat `game_id` di-AND-kan dengan deep-LIKE — produk game itu yang namanya tidak mengandung kata kunci ikut hilang (hasil nol untuk pencarian paling natural). Fix: deep-LIKE **OR** `game_id` (audit r9), produk game lain tetap tidak bocor.

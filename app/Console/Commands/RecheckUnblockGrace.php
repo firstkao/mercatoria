@@ -53,7 +53,7 @@ class RecheckUnblockGrace extends Command
                     })
                     ->first();
 
-                $spammer?->update(['status' => Spammer::STATUS_BLOCKED]);
+                $spammer?->update(['status' => Spammer::STATUS_BLOCKED, 'banned_at' => now()]);
 
                 $count++;
             });
