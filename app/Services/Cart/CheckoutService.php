@@ -261,6 +261,14 @@ class CheckoutService
                 ]);
             }
 
+            // Guard paraitas placeOrder: metode yang usai dinonaktifkan admin
+            // tidak boleh dicap via ganti opsi pembayaran (temuan audit run-2).
+            if (PaymentMethod::where('code', $data['payment_method'])->where('is_active', false)->exists()) {
+                throw ValidationException::withMessages([
+                    'payment_method' => 'Metode pembayaran tidak tersedia.',
+                ]);
+            }
+
             if ($order->status !== OrderStatus::MenungguPembayaran->value) {
                 throw ValidationException::withMessages([
                     'status' => 'Pilihan pembayaran hanya bisa diubah saat order masih menunggu pembayaran.',

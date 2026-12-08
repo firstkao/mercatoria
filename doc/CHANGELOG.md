@@ -2,6 +2,18 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — 3 temuan low ditutup + share khusus Sócio digilir total
+
+Arah pemilik (“gas fix semuanya”) + penetapan alumni: detail produk untuk login reseller tidak boleh menampilkan kolom share & tulisan koin sama sekali.
+
+- **Detail produk untuk Sócio**: kolom share (judul, tulisan “Bagikan & dapatkan +5 koin”, tombol Salin/WhatsApp/Facebook/X/Threads) **tidak dirender sama sekali**; share URL juga dibersihkan dari `?ref`. Halaman referral (`/profile/undang`) sudah lebih dulu menolak Sócio lewat `denyResellerFeature`.
+- **Inject order lama**: koin di-clamp ke sisa subtotal setelah diskon manual + voucher — dulu di-cap subtotal penuh, sehingga kombinasi diskon bisa mendebit koin lebih besar dari keuntungan yang benar-benar didapat user.
+- **Update opsi pembayaran**: metode yang usai dinonaktifkan admin kini ditolak (paritas dengan guard saat buat order).
+- **Gerbang login jadi satu pintu** untuk semua halaman publik: katalog, game, halaman CMS (FAQ,dll), dan `preorder-baru` — manusia tanpa login dilarang keras lihat-lihat dan dipantulkan ke login; bot terverifikasi (DNS) tetap boleh untuk SEO (PRD 7.2/8.8).
+- **Test belum dieksekusi** (PHP tak tersedia): `composer test` + `composer analyse` wajib sebelum deploy.
+
+**Deploy:** `app/Services/Cart/CheckoutService.php`, `app/Http/Controllers/Admin/InjectOrderController.php`, `app/Http/Controllers/Frontend/PublicSlugController.php`.
+
 ## 2026-12-08 (lanjutan) — Audit run-2: 1 bug kritis share + blok Sócio pakai share link
 
 Audit menyeluruh pasca-rangkaian Sócio (cron, refund, inject, checkout, auth, kurasi, bot, admin).

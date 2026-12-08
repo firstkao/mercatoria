@@ -142,9 +142,6 @@ class InjectOrderController extends Controller
 
             $manualDiscount = min((float) ($data['discount_amount'] ?? 0), $subtotal);
 
-            // Guard "tanpa efek samping" dicabut atas keputusan Tech Lead:
-            // inject order ikut memotong saldo koin & memakai voucher user secara nyata.
-            $coinAmount = (int) min((int) ($data['coin_amount'] ?? 0), (int) floor($subtotal));
             $userVoucher = null;
             $voucherAmount = 0.0;
 
@@ -169,6 +166,14 @@ class InjectOrderController extends Controller
                     ]);
                 }
             }
+
+            // Guard "tanpa efek samping" dicabut atas keputusan Tech Lead:
+            // inject order ikut memotong saldo koin & memakai voucher user secara nyata.
+            // Audit run-2: koin di-clamp ke SISA subtotal setelah diskon manual/voucher —
+            // dulu di-cap subtotal penuh, jadi kombinasi manual+voucher+koin bisa
+            // mendebit koin lebih besar dari keuntungan diskon yang benar-benar didapat user.
+            $sisaUntukKoin = max(0.0, $subtotal - $manualDiscount - $voucherAmount);
+            $coinAmount = (int) min((int) ($data['coin_amount'] ?? 0), (int) floor($sisaUntukKoin));
 
             $discount = min($manualDiscount + $coinAmount + $voucherAmount, $subtotal);
             $total = max(0, $subtotal - $discount);

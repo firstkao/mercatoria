@@ -22,6 +22,18 @@ class PublicSlugController extends Controller
 
     public function show(Request $request, string $slug): View|RedirectResponse
     {
+        // Satu gerbang untuk SEMUA halaman publik (keputusan pemilik 8 Des “dilarang
+        // keras liat-liat”): katalog, game, halaman CMS, dan preorder wajib akun —
+        // manusia tanpa login dipantulkan ke login; bot terverifikasi tetap boleh
+        // membaca untuk SEO (PRD 7.2/8.8).
+        if (! $request->user() && ! $this->crawler->mayReadCatalog($request)) {
+            app(\App\Services\Seo\Ga4EventService::class)->track('guest_redirected_to_login', [
+                'url_path' => '/'.$slug,
+            ]);
+
+            return redirect()->guest(route('login'));
+        }
+
         $page = Page::where('slug', $slug)->first();
 
         if ($page) {
@@ -106,13 +118,7 @@ class PublicSlugController extends Controller
             return view('coming-soon');
         }
 
-        // Manusia wajib login; crawler tetap boleh membaca katalog untuk SEO.
-        // Kebijakan satu pintu (PRD 8.8): crawler pencarian wajib terverifikasi
-        // DNS — UA `Googlebot` palsu tidak boleh membaca halaman game anonim.
-        if (! $request->user() && ! $this->crawler->mayReadCatalog($request)) {
-            return redirect()->guest(route('login'));
-        }
-
+        // Bot tanpa bukti DNS = manusia (PRD 8.8) — sudah tersaring di gerbang atas.
         $game = Game::where('slug', $slug)->firstOrFail();
 
         return $this->catalog->game($request, $game);
