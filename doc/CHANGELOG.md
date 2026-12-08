@@ -2,6 +2,17 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit ronde 13 (bersih)
+
+- Sweep inti: `OrderStatusService::changeStatus` (transaksi + row lock + gate status dari DB, timer pickup/payment_deadline/hangus_at, timeline satu-pintu) + `applySideEffects` (forfeit/ganti status, pelepasan slot TIDAK saat Hangus, count tier idempotent, uncount refund full/partial — dipastikan tidak dobel-hitung karena hanya satu jalur yang jalan), `recordSettlementOnCompletion` (idempoten, hanya DP), pipa koin referral (semua guard `isResellerOrder` utuh).
+- `Admin/ProductController` store/update/enforcePublishRules/duplicate/split-clone: transaksi tunggal, draft auto bila tak layak terbit, variable dipaksa harga di varian, slug unik ✓.
+- FIFO koin (`coin:expire`): by design, deduct = min(lot, saldo), dedup `lot:{id}` — tidak diubah (keputusan pemilik).
+- TagController (slug unik + tag terpakai tidak bisa dihapus), HomeController, MerchCategoryService (stoplist game + kata pengisi), notifikasi bell services ✓.
+- Fix kosmetik: docblock `priceBounds` (karakter nyasar).
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
+**Deploy:** `app/Http/Controllers/Frontend/CatalogController.php`.
+
 ## 2026-12-08 (lanjutan) — Audit ronde 12
 
 - **FIX kecil**: `payments:purge-proofs` menghapus file bukti untuk order terminal tapi meninggalkan `file_path` menunjuk file yang sudah tidak ada → “Lihat Bukti” di detail order = tautan mati 404. Kini kolom ikut dinolkan setelah unlink; view memakai `filled(file_path)` jadi tampil “—”. Test diperluas.

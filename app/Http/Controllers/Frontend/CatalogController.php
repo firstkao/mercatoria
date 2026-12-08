@@ -131,7 +131,7 @@ class CatalogController extends Controller
 
     /**
      * Batas slider harga: min/max harga tayang (final_price_bersih) produk
-n     * terlihat pada konteks ini — dihitung sekali lalu di-cache 10 menit karena
+     * terlihat pada konteks ini — dihitung sekali lalu di-cache 10 menit karena
      * perhitungan per-produk mahal (ongkir + diskon di PHP).
      */
     private function priceBounds(?Game $game, ?Developer $developer, ?MerchCategory $category): array
