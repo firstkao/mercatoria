@@ -2,6 +2,18 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Sócio bukan Crush: akun reseller jadi customer + tier Classic sejak daftar
+
+Klarifikasi pemilik: reseller beda alur — bukan mesin state buyer; status mereka (verif atau belum) adalah **Classic**.
+
+- **`storeDaftar`**: role langsung `customer` (bukan `crush`) dan `current_state = 'MVP'`, tier tetap `classic` — menghilangkan kuota view 10x, countdown auto-delete, dan simbol Crush untuk akun Sócio.
+- **`VerifyEmailController`**: Sócio pending yang masih ber-rol crush (sisa sebelum aturan ini) dinaikkan ke `customer` saat verifikasi; tanpa row Crush baru.
+- **`user:update-state`**: Sócio (semua status non-`none`) dikeluarkan dari mesin MVP→Ex→ONS→Blocked — tanpa guard ini Sócio bisa “diblokir katalog” hanya karena tidak berganti pembeli.
+- **Test**: ekspektasi role daftar Sócio diperbarui (`customer`); test verifikasi tak lagi memaksakan role crush.
+- **Test belum dieksekusi** (PHP tak tersedia): `composer test` + `composer analyse` wajib sebelum deploy.
+
+**Deploy:** `app/Http/Controllers/Frontend/ResellerController.php`, `app/Http/Controllers/Auth/VerifyEmailController.php`, `app/Console/Commands/UpdateUserState.php`, `tests/Feature/ResellerTest.php`.
+
 ## 2026-12-08 (lanjutan) — Audit run-5: purge Crush bisa menghapus Sócio aktif diam-diam
 
 Sapuan: auth request (lockout/reset), katalog/home/search + filter, PaymentMethod/Page/Notification/Log admin, ImageOptimizer, EmailTemplateService, ProtectImages, RegisterRequest/ResellerRegisterRequest.

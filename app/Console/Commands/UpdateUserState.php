@@ -27,6 +27,13 @@ class UpdateUserState extends Command
             ->whereIn('current_state', ['MVP', 'Ex', 'ONS'])
             ->with('user')
             ->each(function (Customer $customer) use ($notifications, &$changed, $exDays, $onsDays, $notifyH7): void {
+                // Sócio (semua status non-none) tidak ikut mesin state buyer —
+                // akun mereka tidak didorong beli; MVP→Ex→Blocked akan mengunci
+                // katalog Sócio yang gak “membeli” (maklumat salah sasaran).
+                if (in_array($customer->reseller_status, ['pending', 'aktif', 'ditangguhkan'], true)) {
+                    return;
+                }
+
                 $user = $customer->user;
 
                 if (! $user || ! $user->orders()->exists()) {

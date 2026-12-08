@@ -43,6 +43,13 @@ class VerifyEmailController extends Controller
             ->where('reseller_status', 'pending')
             ->exists();
 
+        // Sócio bukan Crush (beda alur, keputusan pemilik 8 Des 2026): pending
+        // Sócio yang masih ber-rol crush (sisa sebelum aturan ini) dinaikkan ke
+        // customer saat verifikasi — mesin state buyer tidak berlaku untuk mereka.
+        if ($wasPendingReseller && $user->role !== User::ROLE_CUSTOMER) {
+            $user->forceFill(['role' => User::ROLE_CUSTOMER])->save();
+        }
+
         // PRD 7.4: "Setelah verifikasi -> role = Crush" (naik ke Customer hanya lewat order terverifikasi).
         // Role yang sudah lebih tinggi (customer yang verifikasi ulang setelah ganti email) tidak diturunkan.
         $user->forceFill([

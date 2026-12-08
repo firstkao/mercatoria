@@ -53,23 +53,26 @@ class ResellerController extends Controller
     }
 
     /**
-     * Simpan pendaftaran Sócio: akun dibuat (state Crush) + row Customer LANGSUNG
-     * berstatus pending. Harga khusus baru aktif setelah email diverifikasi —
-     * tidak ada antrian ACC admin. Honeypot/turnstile/throttle + buyer protection
-     * + auto-ban spam tetap jalan lewat ResellerRegisterRequest.
+     * Simpan pendaftaran Sócio: akun dibuat + row Customer LANGSUNG berstatus
+     * pending dengan tier Classic. Sócio TIDAK ber-rol Crush (beda alur —
+     * keputusan pemilik 8 Des 2026): kuota view, countdown auto-delete, dan
+     * mesin state buyer tidak berlaku untuk mereka, statuses apa pun.
+     * Harga khusus baru aktif setelah email diverifikasi — tanpa ACC admin.
+     * Honeypot/turnstile/throttle + buyer protection + auto-ban spam tetap
+     * jalan lewat ResellerRegisterRequest.
      */
     public function storeDaftar(ResellerRegisterRequest $request): RedirectResponse
     {
         $data = $request->userData();
 
         $user = User::create($data);
-        $user->forceFill(['role' => User::ROLE_CRUSH])->save();
+        $user->forceFill(['role' => User::ROLE_CUSTOMER])->save();
 
         Customer::create([
             'user_id' => $user->id,
             'email' => $user->email,
             'no_hp' => $user->no_hp,
-            'current_state' => 'crush',
+            'current_state' => 'MVP',
             'tier' => 'classic',
             'total_belanja' => 0,
             'reseller_status' => 'pending',

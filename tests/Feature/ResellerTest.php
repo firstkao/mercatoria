@@ -77,7 +77,7 @@ test('POST daftar Sócio: akun pending, email verifikasi terkirim, tanpa tgl lah
 
     $user = User::where('email', 'socio-daftar@example.com')->firstOrFail();
     $customer = Customer::where('user_id', $user->id)->first();
-    expect($user->role)->toBe(User::ROLE_CRUSH)
+    expect($user->role)->toBe(User::ROLE_CUSTOMER)
         ->and($user->email_verified_at)->toBeNull()
         ->and($user->tgl_lahir)->toBeNull()
         ->and($customer)->not->toBeNull()
@@ -90,7 +90,7 @@ test('POST daftar Sócio: akun pending, email verifikasi terkirim, tanpa tgl lah
 });
 
 test('verifikasi email mengaktifkan Sócio otomatis dengan clock purge tetap dari daftar', function () {
-    $user = User::factory()->unverified()->create(['role' => User::ROLE_CRUSH]);
+    $user = User::factory()->unverified()->create();
     $customer = Customer::factory()->create([
         'user_id' => $user->id,
         'reseller_status' => 'pending',
