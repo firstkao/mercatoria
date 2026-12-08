@@ -2,6 +2,14 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit ronde 19
+
+- **`cart_reminders` tumbuh tanpa pembersihan** — 1 baris/user per siklus reminder (default 30 menit) selama barang masih di keranjang, dan tabel tidak pernah dikosongkan (hanya baris < interval reminder yang dibaca). Fix: `log:purge` kini ikut menghapus baris lebih tua dari 1 hari.
+- Sweep bersih routing penuh: semua route admin berada dalam group `['auth','auth.session','admin']` (termasuk bukti bayar privat `/office/payment-proofs/*`), array-chain middleware borongan; `ProtectedImageController` — anti `..` + whitelist subfolder + whitelist ekstensi `/storage/*`, bukti bayar khusus admin `Cache-Control: private`, decoy hotlink anti-referer.
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
+**Deploy:** `app/Console/Commands/PurgeRetainedLogs.php`.
+
 ## 2026-12-08 (lanjutan) — Audit ronde 18
 
 - **Email template: nilai user disuntik mentah ke body HTML** — `EmailTemplateService::replace()` memasukkan `{{nama_user}}`/`{{no_hp}}`/`{{email}}` tanpa escape ke body template dari DB; profil berisi markup ikut mentah ke email. Fix: escape `htmlspecialchars` untuk 3 variabel teks-bebas user pada **body saja** (subject = header teks polos, tidak boleh tampil `&amp;`); variabel sistem (no_order/total/link) mentah by design. Berlaku juga untuk `renderSample` (preview admin).

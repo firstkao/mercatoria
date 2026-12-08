@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\ActivityLog;
 use App\Models\AdminLog;
 use App\Models\AuthLog;
+use App\Models\CartReminder;
 use Illuminate\Console\Command;
 
 class PurgeRetainedLogs extends Command
@@ -31,6 +32,11 @@ class PurgeRetainedLogs extends Command
         $deleted += ActivityLog::where('created_at', '<', $threshold)->delete();
         $deleted += AuthLog::where('created_at', '<', $threshold)->delete();
         $deleted += AdminLog::where('created_at', '<', $threshold)->delete();
+
+        // Audit ronde 19: cart_reminders tumbuh 1 baris/user per siklus reminder
+        // selama barang masih di keranjang — tanpa pengersapan tabel jadi bui.
+        // Baris lama tidak dipakai lagi (hanya cek created_at > interval).
+        $deleted += CartReminder::where('created_at', '<', now()->subDay())->delete();
 
         $this->info("{$deleted} baris log dihapus (retensi {$threshold->toDateString()}).");
 
