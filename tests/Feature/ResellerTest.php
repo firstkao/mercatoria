@@ -25,6 +25,8 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 
 /** Tulis setting uji lalu invalidate cache gabungan settings. */
+// Catatan: dengan jendela purge via setting, H-7 = purge_days - 7.
+
 function setSettings(array $kv): void
 {
     foreach ($kv as $key => $value) {
@@ -321,8 +323,8 @@ test('koin tidak diberikan untuk order reseller yang selesai', function () {
         ->where('type', CoinTransaction::TYPE_EARNED_ORDER)->count())->toBe(0);
 });
 
-test('purge 52.4: pending/aktif 30 hari sejak daftar tanpa order dihapus permanen', function () {
-    setSettings(['reseller_purge_days' => '30']);
+test('purge 52.4: pending/aktif tanpa order sejak daftar dihapus permanen (jendela via setting)', function () {
+    setSettings(['reseller_purge_days' => '14']);
 
     [$idle, $idleCustomer] = tierUser();
     $idleCustomer->update([
@@ -338,9 +340,9 @@ test('purge 52.4: pending/aktif 30 hari sejak daftar tanpa order dihapus permane
     $bekerjaCustomer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()->subDays(31)]);
     Order::factory()->create(['user_id' => $bekerja->id, 'status' => OrderStatus::Selesai->value]);
 
-    // Peringatan H-7: bell ke reseller yang tepat 23 hari sejak daftar.
+    // Peringatan H-7: bell ke reseller tepat 7 hari sebelum purge (jendela 14).
     [$h7, $h7Customer] = tierUser();
-    $h7Customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()->subDays(23)]);
+    $h7Customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()->subDays(7)]);
 
     $this->artisan('reseller:purge-inactive')->assertSuccessful();
 
@@ -361,7 +363,7 @@ test('purge 0 hari = nonaktif', function () {
 
     expect(User::find($pending->id))->not->toBeNull();
     // pulihkan default untuk test lain
-    setSettings(['reseller_purge_days' => '30']);
+    setSettings(['reseller_purge_days' => '14']);
 });
 
 test('email yang sudah terdaftar tidak bisa dipakai lintas peran', function () {

@@ -12,6 +12,9 @@ class Spammer extends Model
 
     public const REASON_NO_PURCHASE_3X = 'no_purchase_3x';
 
+    /** Identitas yang 3x kena purge Sócio (tanpa order) → spammer permanen. */
+    public const MAX_PURGE_STRIKES = 3;
+
     public const REASON_MANUAL = 'manual';
 
     public const REASON_AUTO_BAN = 'auto_ban';
@@ -32,6 +35,7 @@ class Spammer extends Model
         'reason',
         'status',
         'unblock_count',
+        'purge_strikes',
         'banned_at',
     ];
 
@@ -39,6 +43,7 @@ class Spammer extends Model
     {
         return [
             'unblock_count' => 'integer',
+            'purge_strikes' => 'integer',
             'banned_at' => 'datetime',
         ];
     }

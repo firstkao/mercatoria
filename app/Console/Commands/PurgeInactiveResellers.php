@@ -142,24 +142,25 @@ class PurgeInactiveResellers extends Command
         }
 
         if (! $spammer) {
-            // Strike pertama: baris watchlist (belum memblokir apa pun).
+            // Strike pertama: baris watchlist (belum memblokir apa pun). Hitungan
+            // purge di kolom sendiri — TIDAK menumpuk dengan unblock_count (angka
+            // buka-blokir admin, PRD 10.4).
             Spammer::create([
                 'email' => $email !== '' ? $email : null,
                 'no_hp' => $noHp !== '' ? $noHp : null,
                 'reason' => Spammer::REASON_NO_PURCHASE_3X,
                 'status' => Spammer::STATUS_WATCHLIST,
-                'unblock_count' => 1,
+                'unblock_count' => 0,
+                'purge_strikes' => 1,
             ]);
 
             return;
         }
 
-        // Kolom unblock_count dipakai ulang sebagai hitungan durasi kecerobohan —
-        // satu identitas, 3x purge = permanen.
-        $spammer->increment('unblock_count');
+        $spammer->increment('purge_strikes');
         $spammer->refresh();
 
-        if ($spammer->unblock_count >= 3) {
+        if ($spammer->purge_strikes >= Spammer::MAX_PURGE_STRIKES) {
             $spammer->forceFill([
                 'status' => Spammer::STATUS_BLOCKED,
                 'banned_at' => now(),

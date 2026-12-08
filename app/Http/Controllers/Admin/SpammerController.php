@@ -74,14 +74,18 @@ class SpammerController extends Controller
             return back()->with('error', 'Batas buka blokir sudah habis (2x). Identitas ini Blocked Permanen.');
         }
 
-        [$old, $new] = AdminLog::diff($spammer, ['status', 'unblock_count'], [
+        [$old, $new] = AdminLog::diff($spammer, ['status', 'unblock_count', 'purge_strikes'], [
             'status' => Spammer::STATUS_WATCHLIST,
             'unblock_count' => $spammer->unblock_count + 1,
+            // Admin membebaskan dengan sengaja → hitungan purge Sócio mulai dari nol;
+            // tanpa reset, strike berikutnya langsung memblokir lagi di atas keputusan admin.
+            'purge_strikes' => 0,
         ]);
 
         $spammer->update([
             'status' => Spammer::STATUS_WATCHLIST,
             'unblock_count' => $spammer->unblock_count + 1,
+            'purge_strikes' => 0,
         ]);
 
         AdminLog::record($request->user(), 'update', 'Spammer', $spammer->id, $old, $new, 'Unblock spammer manual');

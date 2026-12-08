@@ -64,6 +64,16 @@ class CustomerRankController extends Controller
     {
         abort_unless($user->role === User::ROLE_CUSTOMER, 404);
 
+        // Sócio (status non-none): benefit buyer mati (PRD §52.3) — gift koin/voucher
+        // hanya jadi saldo yang tak pernah bisa mereka lihat/pakai (halaman koin
+        // digate denyResellerFeature). Kirim gift via halaman ini ditolak.
+        $customer = Customer::firstWhere('user_id', $user->id);
+        abort_unless($customer, 404);
+
+        if (! in_array($customer->reseller_status, [null, 'none'], true)) {
+            return back()->with('error', 'Gift hanya untuk pembeli — akun Sócio tidak menerima benefit buyer (PRD §52.3).');
+        }
+
         $data = $request->validate([
             'type' => ['required', 'in:'.implode(',', [UserGift::TYPE_COIN, UserGift::TYPE_VOUCHER, UserGift::TYPE_GIFT_BOX])],
             'coin_amount' => ['required_if:type,koin', 'nullable', 'integer', 'min:1', 'max:100000000'],

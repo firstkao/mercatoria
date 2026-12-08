@@ -17,7 +17,8 @@ Schedule::command('log:purge')->dailyAt('03:00')->timezone('Asia/Jakarta');
 Schedule::command('notification:purge')->dailyAt('03:30')->timezone('Asia/Jakarta');
 Schedule::command('user:purge-crush')->dailyAt('04:00')->timezone('Asia/Jakarta');
 // PRD 52.4 v4.21: purge PERMANEN reseller (pending + aktif) tanpa order sama sekali
-// dalam reseller_purge_days (30) hari sejak daftar — jam lifecycle = reseller_acc_at.
+// dalam reseller_purge_days (default 14 — keputusan pemilik 8 Des 2026) hari sejak
+// daftar — jam lifecycle = reseller_acc_at. Setiap purge dihitung; 3x = spammer permanen.
 Schedule::command('reseller:purge-inactive')->dailyAt('04:30')->timezone('Asia/Jakarta');
 Schedule::command('spammer:recheck-grace')->dailyAt('05:30')->timezone('Asia/Jakarta');
 Schedule::command('spammer:purge-ips')->dailyAt('05:45')->timezone('Asia/Jakarta');

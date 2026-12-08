@@ -46,7 +46,7 @@ class ResellerController extends Controller
                 ->where('reseller_status', 'ditangguhkan')
                 ->orderBy('email')
                 ->get(),
-            'purgeDays' => (int) setting('reseller_purge_days', 30),
+            'purgeDays' => (int) setting('reseller_purge_days', 14),
         ]);
     }
 

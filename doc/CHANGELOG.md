@@ -2,6 +2,18 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit ronde 6
+
+- **BUG (inter-mekanisme purge-strike)**: kolom `unblock_count` tadi dipakai ulang sebagai hitungan purge — padahal itu angka “buka-blokir admin” (PRD 10.4, `isPermanent` ≥ 2). Unblok admin pada baris watchlist bisa memicu block permanen sebelum 3x purge sungguhan. **Fix**: kolom baru `spammers.purge_strikes` (migration `2026_12_08_110000_add_purge_strikes_to_spammers`), purge command memakainya (`Spammer::MAX_PURGE_STRIKES = 3`), dan **unblock admin me-reset `purge_strikes` ke 0** — keputusan admin dihormati, strike berikutnya mulai dari 1.
+- **Gift admin pada Sócio ditolak**: `CustomerRankController@gift` menolak penerima berstatus non-`none` — koin gift hanya jadi saldo yang halamannya digate `denyResellerFeature` (tidak bisa dilihat/dipakai).
+- `Admin/ResellerController@index`: fallback `reseller_purge_days` masih 30 → 14.
+- routes/console.php: komentar purge diperbarui (30 → 14 + strike 3x).
+- Test baru `ResellerPurgeStrikeTest`: 4 kasus (watchlist → blocked di strike ke-3, rotasi email via no HP, reset unblock admin, baris blocked lama TIDAK ditimpa), plus purge test lama diremu sesuai jendela 14 (H-7 = hari ke-7).
+- Sweep modul yang jarang tersentuh (Spammer/CustomerRank/CheckIn/Search/Turnstile/CrawlerVerifier/UpdateCustomerTier/UserTierService/SplitBox): tanpa temuan baru selain yang diperbaiki di atas.
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
+**Deploy:** `database/migrations/2026_12_08_110000_add_purge_strikes_to_spammers.php`, `app/Models/Spammer.php`, `app/Console/Commands/PurgeInactiveResellers.php`, `app/Http/Controllers/Admin/SpammerController.php`, `app/Http/Controllers/Admin/CustomerRankController.php`, `app/Http/Controllers/Admin/ResellerController.php`, `routes/console.php`, `tests/Feature/ResellerPurgeStrikeTest.php`, `tests/Feature/ResellerTest.php`.
+
 ## 2026-12-08 (lanjutan) — Tangga tier Sócio final: Classic identitas 0%, Silver 500 rb
 
 Keputusan pemilik 8 Des 2026 (jawaban atas pertanyaan refund di first purchase):
