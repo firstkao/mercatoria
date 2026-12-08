@@ -49,7 +49,12 @@ class PurgePaymentProofs extends Command
         $deleted = 0;
         foreach ($payments as $payment) {
             $absolute = storage_path('app/private/'.$payment->file_path);
+
             if (is_file($absolute) && @unlink($absolute)) {
+                // Kolom ikut dinolkan (audit ronde 12): tanpa ini "Lihat Bukti" di
+                // detail order jadi tautan mati 404 ke file yang sudah tidak ada.
+                // View memakai filled(file_path) — setelah null tampil “—”.
+                $payment->forceFill(['file_path' => null])->save();
                 $deleted++;
             }
         }

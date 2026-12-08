@@ -34,7 +34,9 @@ test('file bukti transfer terhapus saat order selesai', function () {
     advanceToSelesai($order);
     $this->artisan('payments:purge-proofs')->assertSuccessful();
 
-    expect(file_exists(storage_path('app/private/'.$path)))->toBeFalse();
+    expect(file_exists(storage_path('app/private/'.$path)))->toBeFalse()
+        // Kolom ikut dinolkan — “Lihat Bukti” tidak meninggalkan tautan mati.
+        ->and($order->payments()->first()->fresh()->file_path)->toBeNull();
 });
 
 test('file bukti transfer tetap untuk order aktif', function () {

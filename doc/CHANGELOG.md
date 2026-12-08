@@ -2,6 +2,14 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit ronde 12
+
+- **FIX kecil**: `payments:purge-proofs` menghapus file bukti untuk order terminal tapi meninggalkan `file_path` menunjuk file yang sudah tidak ada → “Lihat Bukti” di detail order = tautan mati 404. Kini kolom ikut dinolkan setelah unlink; view memakai `filled(file_path)` jadi tampil “—”. Test diperluas.
+- Sweep bersih: `ProtectedImageController` (anti path traversal: basename, blok `..` pasca-normalisasi backslash, whitelist folder, regex ekstensi), `CleanupOrphanStorage` (default pindah ke orphan-backup/, bukan hapus; refs dipetakan dari 7 tabel + scan src di HTML CMS), `ExpirePreorderPage` (hapus entri lewat tanggal + foto yang tak dipakai entri lain), `PurgeOldNotifications`/`PurgeExpiredSpammerIps`, `UpdateUserState` (Sócio tetap di-skip), `syncVariants` admin (SKU unik, split box seragam dicek post-transaction), `bulkStatus` admin (per-order transaksional, skip tanpa rollback massal), `EmailTemplateService` (preview memakai data sampel statis — tidak ada injeksi dari data user ke halaman admin).
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
+**Deploy:** `app/Console/Commands/PurgePaymentProofs.php`, `tests/Feature/PaymentProofCleanupTest.php`.
+
 ## 2026-12-08 (lanjutan) — Audit ronde 11: guard pending refund di dalam lock + tutup kloter anti-gagal-total
 
 - **BUG (check-then-act)**: `RefundService::request()` membuat baris `requested` tanpa guard di dalam lock — dua admin yang mengklik requestFull/Partial serentak (atau jalur tutup kloter yang memanggil `requestFull` langsung) bisa membuat **dua refund pending untuk satu order**, yang nantinya bikin `complete()` kedua melempar transisi tidak sah (500) walau uang masih dicekong cap. Fix: guard `blockedReason` kini SAH di dalam `request()` (pending exists / sudah Dana Dikembalikan / belum ada pembayaran terverifikasi) — paritas dengan `refundItems()`.
