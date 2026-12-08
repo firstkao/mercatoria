@@ -2,6 +2,20 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Sócio wajib akun terpisah: jalur konversi “satu klik” dibongkar (D13)
+
+Keputusan pemilik 8 Des 2026 (revisi): buyer yang sudah punya akun **tidak boleh mengonversi akunnya** jadi Sócio — program Sócio wajib akun terpisah dengan email yang berbeda dari akun buyer. Ini memangkas dari akar kelas bug “eks-buyer jadi Sócio” (koin ultah/anniversary/share/referral yang nyangkut).
+
+- **`ResellerController::apply()`** tidak lagi membuat `pending` dari akun yang sudah login — hanya memberi pesan: logout dulu, daftar lewat form `/reseller` dengan email berbeda. Route tetap hidup untuk menjawab tautan lama.
+- **`/reseller`**: CTA “DAFTAR JADI SÓCIO” (form POST) untuk buyer yang login diganti pesan + tombol *Logout & Daftar Sócio*; tulisan “Masuk & ajukan satu klik” untuk tamu diganti info akun terpisah.
+- **Koin referral & koin order-selesai disekat untuk semua status Sócio** (pipa ke-4, temuan audit run-4): koin referral 3.000 tidak diberikan ke referrer Sócio; guard `isResellerOrder` diperketat dari hanya `aktif` menjadi semua status non-`none` (pending/aktif/ditangguhkan) — menutup Sócio pending yang membayar order-nya sebagai buyer biasa.
+- **Penjelasan**: `?ref=` dibaca global di semua URL (cookie atribusi 30 hari + param di register), jadi meski tombol share disembunyikan, Sócio masih bisa mengetik link manual — guard server tetap diperlukan.
+- **PRD §52 Amandemen & §52.1 disesuaikan + deviasi D13** dicatat.
+- **Test**: dua test konversi diganti menjadi test penolakan konversi + informasi Sócio aktif; 2 test koin baru di `CoinEarnTest`.
+- **Test belum dieksekusi** (PHP tak tersedia): `composer test` + `composer analyse` wajib sebelum deploy.
+
+**Deploy:** `app/Http/Controllers/Frontend/ResellerController.php`, `app/Services/Order/OrderStatusService.php`, `resources/views/frontend/reseller/show.blade.php`, `tests/Feature/ResellerTest.php`, `tests/Feature/CoinEarnTest.php`, `doc/PRD Mercatoria v4.18.html`, `doc/DEVIASI-PRD.md`.
+
 ## 2026-12-08 (lanjutan) — Audit run-4: 2 pipa koin terakhir Sócio ditutup
 
 Sapuan ke Admin ProductController (pricing/varian/bulk), OrderPaymentController & SplitBoxBatchController, profil koin/voucher, auth (2FA/logout), TrackVisitor, CoinWalletService, NotifyExpiringCoins.

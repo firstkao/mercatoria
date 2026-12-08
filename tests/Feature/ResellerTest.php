@@ -36,19 +36,15 @@ function setSettings(array $kv): void
     Cache::forget('app_settings_all');
 }
 
-test('ajukan reseller oleh user terverifikasi: langsung aktif tanpa ACC admin', function () {
+test('buyer existing tidak bisa konversi jadi Sócio — wajib akun terpisah email beda (PRD §52.1)', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)->post(route('reseller.apply'))
         ->assertRedirect(route('reseller.show'))
-        ->assertSessionHas('status');
+        ->assertSessionHas('error');
 
-    // Relasi user di-cache pada instance yang sama selama request POST —
-    // cek lewat query langsung (row dibuat middleware/controller siapa duluan).
-    $customer = Customer::where('user_id', $user->id)->first();
-    expect($customer)->not->toBeNull()
-        ->and($customer->reseller_status)->toBe('aktif')
-        ->and($customer->reseller_acc_at)->not->toBeNull()
+    // Tidak ada row Customer yang dibuat — jalur konversi satu klik sudah dibongkar.
+    expect(Customer::where('user_id', $user->id)->exists())->toBeFalse()
         ->and(Route::has('office.reseller.acc'))->toBeFalse()
         ->and(Route::has('office.reseller.tolak'))->toBeFalse();
 });
@@ -114,11 +110,9 @@ test('verifikasi email mengaktifkan Sócio otomatis dengan clock purge tetap dar
         ->and(UserNotification::where('user_id', $user->id)->where('type', 'reseller_status')->count())->toBe(1);
 });
 
-test('ajukan dobel aman: yang sudah aktif tidak ditimpa', function () {
+test('Sócio aktif yang klik jalur ajukan lama tetap informatif, bukan ditolak kasar', function () {
     [$user, $customer] = tierUser();
-
-    $this->actingAs($user)->post(route('reseller.apply'))->assertRedirect(route('reseller.show'));
-    expect($customer->fresh()->reseller_status)->toBe('aktif');
+    $customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()]);
 
     $this->actingAs($user)->post(route('reseller.apply'))
         ->assertRedirect(route('reseller.show'))

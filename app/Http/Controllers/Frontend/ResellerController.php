@@ -94,51 +94,30 @@ class ResellerController extends Controller
     }
 
     /**
-     * Ajukan jadi Sócio: user yang sudah punya akun cukup satu klik.
-     * Pengunjung baru diarahkan daftar akun dulu (alur register biasa).
+     * PRD §52.1 (keputusan pemilik 8 Des 2026 — revisi): Sócio wajib akun
+     * TERPISAH dengan email yang BERBEDA dari akun buyer. Buyer yang sudah
+     * login tidak boleh mengonversi akunnya jadi reseller — jalur "satu klik"
+     * dibongkar agar tidak ada lagi akun yang bawa riwayat buyer (tier, koin,
+     * state) ke program Sócio. Route dibiarkan hidup hanya untuk memberi
+     * pesan yang jelas (semua tautan lama mengarah ke sini).
      */
     public function apply(Request $request): RedirectResponse
     {
-        $user = $request->user();
-        $customer = Customer::firstOrNew(['user_id' => $user->id]);
+        $customer = Customer::firstWhere('user_id', $request->user()->id);
 
-        if (! $customer->exists) {
-            $customer->fill([
-                'email' => $user->email,
-                'no_hp' => $user->no_hp,
-                'current_state' => 'crush', // PRD 7.1: state user baru; naik MVP lewat order pertama.
-                'tier' => 'classic',
-                'total_belanja' => 0,
-                'state_updated_at' => now(),
-            ]);
-        }
-
-        if ($customer->reseller_status === 'aktif') {
+        if ($customer?->reseller_status === 'aktif') {
             return redirect()->route('reseller.show')
                 ->with('status', 'Kamu sudah Sócio aktif — harga khusus otomatis berlaku saat login.');
         }
 
-        if ($customer->reseller_status === 'ditangguhkan') {
-            return back()->with('error', 'Status Sócio-mu ditangguhkan — hubungi admin untuk info lebih lanjut.');
+        if ($customer?->reseller_status === 'ditangguhkan') {
+            return redirect()->route('reseller.show')
+                ->with('error', 'Status Sócio-mu ditangguhkan — hubungi admin untuk info lebih lanjut.');
         }
 
-        $customer->fill([
-            'reseller_status' => 'pending',
-            'reseller_acc_at' => $customer->reseller_acc_at ?? now(),
-        ]);
-        $customer->save();
-
-        $activated = $user->hasVerifiedEmail()
-            ? app(ResellerService::class)->activateOnVerifiedEmail($user)
-            : null;
-
-        app(Ga4EventService::class)->track('reseller_apply', ['user_id' => $user->id]);
-
         return redirect()->route('reseller.show')->with(
-            'status',
-            $activated !== null
-                ? 'Selamat! Kamu resmi jadi Sócio — harga khusus sudah berlaku. Capai min. belanja tier untuk potongan lebih besar.'
-                : 'Ajuan diterima. Verifikasi email dulu — akun Sócio otomatis aktif setelah email terverifikasi (tanpa ACC admin).'
+            'error',
+            'Sócio wajib memakai akun terpisah dengan email yang berbeda dari akun buyer-mu. Logout dulu lalu daftar lewat form pendaftaran Sócio.'
         );
     }
 }
