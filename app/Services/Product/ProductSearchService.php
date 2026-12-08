@@ -40,12 +40,10 @@ class ProductSearchService
             $like = '%'.addcslashes($q, '%_\\').'%';
 
             $query->where(function (Builder $sub) use ($like, $matchedGame) {
-                // Kalau match nama game → batasi hanya produk dari game itu
-                if ($matchedGame) {
-                    $sub->where('products.game_id', $matchedGame->id);
-                }
-
-                // Tetap deep search di dalam scope yang sudah dibatasi
+                // Audit ronde 9: keyword yang persis nama game harus menampilkan
+                // SEMUA produk game itu — tadi game_id di-AND-kan dengan deep-LIKE,
+                // jadi produk bernama tidak khas ("Merchandise Biasa") ikut hilang
+                // (hasil nol untuk pencarian nama game yang paling natural).
                 $sub->where(function (Builder $inner) use ($like) {
                     $inner->where('products.name', 'LIKE', $like)
                         ->orWhere('products.sku', 'LIKE', $like)
@@ -59,6 +57,10 @@ class ProductSearchService
                         // P1 audit (§13.13): pencarian juga membaca nama kategori merch.
                         ->orWhereHas('merchCategory', fn (Builder $mq) => $mq->where('merch_categories.name', 'LIKE', $like));
                 });
+
+                if ($matchedGame) {
+                    $sub->orWhere('products.game_id', $matchedGame->id);
+                }
             });
 
             $query->orderByRaw(

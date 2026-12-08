@@ -64,6 +64,20 @@ test('cari dari nama game dan developer', function () {
         ->and(searchService()->search('HyperGryph')->total())->toBe(1);
 });
 
+test('audit r9: keyword persis nama game menampilkan SEMUA produk game itu (OR, bukan AND)', function () {
+    $game = Game::factory()->create(['name' => 'Arknights: Endfield']);
+    Product::factory()->create(['name' => 'Merchandise Biasa', 'game_id' => $game->id]);
+    Product::factory()->create(['name' => 'Poster Endfield', 'game_id' => $game->id]);
+    $gameLain = Game::factory()->create(['name' => 'Game Lain']);
+    Product::factory()->create(['name' => 'Item Game Lain', 'game_id' => $gameLain->id]);
+
+    // Nama game persis → dua-dua produk game itu keluar, meski "Merchandise Biasa"
+    // tidak mengandung kata kunci; produk game lain tetap tidak bocor.
+    $result = searchService()->search('Arknights: Endfield');
+
+    expect($result->total())->toBe(2);
+});
+
 test('produk nonaktif tidak muncul di hasil pencarian', function () {
     Product::factory()->create(['name' => 'Produk Aktif', 'is_active' => true]);
     Product::factory()->create(['name' => 'Produk Mati', 'is_active' => false]);

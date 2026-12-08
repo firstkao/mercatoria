@@ -2,6 +2,15 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit ronde 9: pencarian nama game persis
+
+- **BUG pencarian**: keyword yang PERSIS sama dengan nama game (mis. `Arknights: Endfield`) membuat `game_id` di-AND-kan dengan deep-LIKE — produk game itu yang namanya tidak mengandung kata kunci ikut hilang (hasil nol untuk pencarian paling natural). Fix: deep-LIKE **OR** `game_id` (audit r9), produk game lain tetap tidak bocor.
+- Test baru: exact game-name search mengembalikan semua produk game tsb.
+- Sweep bersih: `ShippingCalculatorService` (sumber tunggal harga: ongkir 3 komponen, CEILING sekali, kerah diskon reseller < profit, fee QRIS, max koin 5%) — semua komponen konsisten; voucher claim/resolve/markUsed (lock + where status=active); katalog (visible + filter), Page CMS (`clean_html`), PageAsset upload (mimes+6MB), HeroSlide/Game upload, CartAbandonment, cart reminder, NotifyExpiringCoins (dedup per H-30/7/1), SyncSoldCount, sort admin (whitelist kolom+arah), timezone WIB global (checkin streak & cron konsisten).
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
+**Deploy:** `app/Services/Product/ProductSearchService.php`, `tests/Feature/ProductSearchTest.php`.
+
 ## 2026-12-08 (lanjutan) — Audit ronde 8
 
 Sweep katalog/search/filter, voucher issue/revoke, paymen admin verify/reject, dashboard & report, dan routing publik:
