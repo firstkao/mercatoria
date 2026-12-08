@@ -23,6 +23,8 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
+use Livewire\Livewire;
+use App\Livewire\SplitBoxPicker;
 
 /** Tulis setting uji lalu invalidate cache gabungan settings. */
 // Catatan: dengan jendela purge via setting, H-7 = purge_days - 7.
@@ -641,4 +643,40 @@ test('Sócio tidak bisa memakai share link — POST /share diblok + UI disembuny
     expect($html)->not->toContain('pp-share')
         ->not->toContain('Bagikan Produk Ini')
         ->and(strpos($html, '?ref=') === false)->toBeTrue();
+});
+
+test('benefit mati sejak PENDING: split box picker ditolak + checkout tanpa DP/koin/voucher (bukan hanya aktif)', function () {
+    [$user, $customer] = tierUser();
+    // PENDING — belum aktif; benefit buyer harus tetap mati.
+    $customer->update(['reseller_status' => 'pending', 'reseller_tier' => 'classic']);
+
+    $fx = splitBoxFixture();
+    $product = $fx['product'];
+    $product->update(['is_split_box' => true]);
+
+    $this->actingAs($user);
+
+    // UI picker disembunyikan di halaman produk untuk semua socio non-none.
+    // UI picker disembunyikan di halaman produk untuk semua socio non-none.
+    $html = $this->get(route('product.show', [$product->game->slug, $product->slug]))->getContent();
+    expect($html)->not->toContain('Pilih Karakter (Split Box)');
+
+    // Pagar server: kedua livewire ditolak walau dipanggil langsung.
+    Livewire::test(SplitBoxPicker::class, ['product' => $product])
+        ->call('increment', $fx['normalA']->id)
+        ->call('increment', $fx['normalB']->id)
+        ->call('addToCart')
+        ->assertSee('Split Box tidak tersedia untuk akun Sócio.');
+
+    expect(Cart::where('user_id', $user->id)->count())->toBe(0);
+
+    // Checkout: koin & voucher & DP ditolak juga saat pending.
+    $this->post(route('checkout.store'), [
+        'cart_item_ids' => [1],
+        'platform' => 'toco',
+        'scheme' => 'dp',
+        'payment_method' => 'bca',
+        'discount_type' => 'coin',
+        'coin_amount' => 10,
+    ])->assertSessionHasErrors(['scheme', 'discount_type']);
 });

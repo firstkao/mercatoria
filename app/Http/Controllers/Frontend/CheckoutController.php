@@ -62,8 +62,8 @@ class CheckoutController extends Controller
                 ->get(),
             // PRD §52 v4.20: Sócio aktif — tanpa DP/koin/voucher/split box + field Catatan Bonusan.
             // 'needsDob' false untuk Sócio: mereka tidak mengisi tanggal lahir saat daftar (revisi v4.21).
-            'isReseller' => $customer?->isResellerAktif() ?? false,
-            'needsDob' => ! $customer?->isResellerAktif() && ! $request->user()->hasCompletedProfile(),
+            'isReseller' => $customer?->isSocio() ?? false,
+            'needsDob' => ! $customer?->isSocio() && ! $request->user()->hasCompletedProfile(),
         ]);
     }
 

@@ -2,6 +2,19 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit ronde 7: lubang split box & gate benefit Sócio “aktif-saja”
+
+Sweep katalog/cart/checkout menemukan pola konsisten: hampir semua gate “Sócio tidak boleh X” tadi dicek dengan `reseller_status = 'aktif'` saja, padahal keputusan v4.21 benefit buyer mati untuk SEMUA status non-none. Konsekuensi konkret yang bocor: **Sócio pending masih melihat picker Split Box** di halaman produk dan **bisa ikut split box via Livewire langsung** (jadi kotak program, padahal PRD: tanpa split box), plus checkout pending masih bisa mencoba DP/koin/voucher lewat request.
+
+- Model baru `Customer::isSocio()` — pending/aktif/ditangguhkan semuanya; harga khusus TETAP aktif-only (`isResellerAktif`, kalkulator diskon) — tidak diubah.
+- **Split box**: `SplitBoxPicker::addToCart` kini menolak semua Socio (pagar server); UI picker disembunyikan untuk semua non-none (`product/show.blade.php`, flag kini `isSocio`).
+- **Checkout**: koin/voucher/ditolak + DP ditolak + slider split box dilewati untuk semua non-none — `CheckoutService` (2 titik), `CheckoutController` (isReseller/needsDob), `EnsureCheckoutReady` (gerbang tgl lahir), `CheckoutRequest` (validasi koin/voucher/dp).
+- Jurnal tier TIDAK diubah: order dari socio pending masih dijurnal jalur MVP (merek belum aktif); hanya benefit/regulasi yang dinegaskan.
+- Test baru: pending picker hidung ditolak + checkout dp/koin ditolak; test share-aktif existing tetap.
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
+**Deploy:** `app/Models/Customer.php`, `app/Services/Cart/CheckoutService.php`, `app/Http/Controllers/Frontend/CheckoutController.php`, `app/Http/Controllers/Frontend/ProductController.php`, `app/Http/Middleware/EnsureCheckoutReady.php`, `app/Http/Requests/Frontend/CheckoutRequest.php`, `app/Livewire/SplitBoxPicker.php`, `resources/views/frontend/product/show.blade.php`, `tests/Feature/ResellerTest.php`.
+
 ## 2026-12-08 (lanjutan) — Audit ronde 6
 
 - **BUG (inter-mekanisme purge-strike)**: kolom `unblock_count` tadi dipakai ulang sebagai hitungan purge — padahal itu angka “buka-blokir admin” (PRD 10.4, `isPermanent` ≥ 2). Unblok admin pada baris watchlist bisa memicu block permanen sebelum 3x purge sungguhan. **Fix**: kolom baru `spammers.purge_strikes` (migration `2026_12_08_110000_add_purge_strikes_to_spammers`), purge command memakainya (`Spammer::MAX_PURGE_STRIKES = 3`), dan **unblock admin me-reset `purge_strikes` ke 0** — keputusan admin dihormati, strike berikutnya mulai dari 1.

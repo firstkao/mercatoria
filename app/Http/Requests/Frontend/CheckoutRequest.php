@@ -74,9 +74,10 @@ class CheckoutRequest extends FormRequest
                 $validator->errors()->add('user_voucher_id', 'Pilih voucher yang akan dipakai.');
             }
 
-            // PRD §52 v4.20: Sócio aktif — koin & voucher bukan benefit Sócio; skema wajib fp.
+            // PRD §52 v4.21: koin & voucher MATI untuk semua status Sócio (bukan
+            // hanya aktif); skema wajib fp.
             $customer = Customer::firstWhere('user_id', $this->user()?->id);
-            if ($customer?->isResellerAktif()) {
+            if ($customer?->isSocio()) {
                 if ($this->filled('discount_type') && $type !== null) {
                     $validator->errors()->add('discount_type', 'Koin dan voucher tidak dapat dipakai pada order reseller.');
                 }

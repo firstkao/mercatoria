@@ -168,8 +168,9 @@ class ProductController extends Controller
             'kuotaViewTotal' => $viewUsage['total'] ?? null,
             'related' => $related,
             'shipping' => $this->shipping,
-            // PRD §52 v4.20: Sócio aktif tidak ikut split box + label harga reseller.
-            'isResellerAktif' => \App\Models\Customer::where('user_id', auth()->id())->where('reseller_status', 'aktif')->exists(),
+            // PRD §52 v4.21: split box disembunyikan untuk semua Sócio (non-none).
+            'isSocio' => \App\Models\Customer::where('user_id', auth()->id())
+                ->whereNotNull('reseller_status')->where('reseller_status', '!=', 'none')->exists(),
             // P1 #24: meta og/twitter + JSON-LD Product/Offers/BreadcrumbList.
             'seo' => $seo['seo'],
             'jsonLd' => $seo['jsonLd'],

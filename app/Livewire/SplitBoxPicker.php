@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Cart;
+use App\Models\Customer;
 use App\Models\Product;
 use App\Models\SplitBoxBatch;
 use App\Services\SplitBox\SplitBoxService;
@@ -46,6 +47,18 @@ class SplitBoxPicker extends Component
 
     public function addToCart(SplitBoxService $splitBox): void
     {
+        // PRD §52.3 v4.21: split box bukan benefit Sócio — SEMUA status non-none
+        // (pending/aktif/ditangguhkan) ditolak, bukan cuma aktif. Pagar server;
+        // UI picker memang disembunyikan saat aktif, pending tetap bisa melihat.
+        $customer = Customer::firstWhere('user_id', auth()->id());
+
+        if ($customer?->isSocio()) {
+            $this->message = 'Split Box tidak tersedia untuk akun Sócio.';
+            $this->messageIsError = true;
+
+            return;
+        }
+
         if (! $this->product->splitBox) {
             $this->message = 'Produk ini bukan split box.';
             $this->messageIsError = true;

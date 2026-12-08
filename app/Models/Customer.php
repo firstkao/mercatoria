@@ -58,6 +58,16 @@ class Customer extends Model
     }
 
     /** PRD §52: harga khusus & treatment reseller hanya berlaku saat AKTIF. */
+    /**
+     * Akun Sócio dalam status apa pun (pending/aktif/ditangguhkan). Benefit buyer
+     * (koin, voucher, split box, DP, absen, gift) MATI untuk semua status ini
+     * (PRD §52.3 v4.21); sementara harga khusus baru berlaku saat aktif.
+     */
+    public function isSocio(): bool
+    {
+        return $this->reseller_status !== null && $this->reseller_status !== 'none';
+    }
+
     public function isResellerAktif(): bool
     {
         return $this->reseller_status === 'aktif';

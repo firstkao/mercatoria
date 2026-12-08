@@ -23,10 +23,12 @@ class EnsureCheckoutReady
         }
 
         // Sócio tidak mengisi tanggal lahir saat daftar — verifikasi email sudah
-        // cukup sebagai gerbang order (revisi v4.21).
+        // cukup sebagai gerbang order (revisi v4.21; semua status Sócio, bukan
+        // hanya aktif — benefit/regulasi buyer mati sejak pending).
         $isReseller = Customer::query()
             ->where('user_id', $user->id)
-            ->where('reseller_status', 'aktif')
+            ->whereNotNull('reseller_status')
+            ->where('reseller_status', '!=', 'none')
             ->exists();
 
         if (! $isReseller && ! $user->hasCompletedProfile()) {

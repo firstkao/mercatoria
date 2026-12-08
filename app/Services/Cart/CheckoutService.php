@@ -46,9 +46,13 @@ class CheckoutService
      */
     public function placeOrder(User $user, array $cartItemIds, array $data): Order
     {
-        // PRD §52 v4.20: Sócio aktif bayar LUNAS PENUH di muka (tanpa DP) —
-        // server-side sumber kebenaran; UI checkout tidak menampilkan opsi DP.
-        $isReseller = Customer::where('user_id', $user->id)->where('reseller_status', 'aktif')->exists();
+        // PRD §52 v4.21: koin, voucher, split box, dan DP MATI untuk SEMUA status
+        // Sócio (pending/aktif/ditangguhkan) — keputusan pemilik, bukan hanya aktif;
+        // harga khusus baru berjalan untuk aktif (lihat kalkulator diskon).
+        $isReseller = Customer::where('user_id', $user->id)
+            ->whereNotNull('reseller_status')
+            ->where('reseller_status', '!=', 'none')
+            ->exists();
         if ($isReseller) {
             $data['scheme'] = 'fp';
             // Koin & voucher bukan benefit Sócio (keputusan pemilik).
@@ -255,7 +259,8 @@ class CheckoutService
             }
 
             // PRD §52: Sócio tidak pernah bisa beralih ke DP.
-            if ($data['scheme'] === 'dp' && Customer::where('user_id', $user->id)->where('reseller_status', 'aktif')->exists()) {
+            if ($data['scheme'] === 'dp' && Customer::where('user_id', $user->id)
+                ->whereNotNull('reseller_status')->where('reseller_status', '!=', 'none')->exists()) {
                 throw ValidationException::withMessages([
                     'scheme' => 'Order reseller hanya menerima pembayaran lunas penuh di muka.',
                 ]);
