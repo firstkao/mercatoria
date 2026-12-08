@@ -411,7 +411,7 @@ class SettingsController extends Controller
             ['key' => 'reseller_gold_diskon', 'group' => 'reseller', 'type' => 'string', 'value' => '3', 'description' => 'Potongan harga Sócio Gold (%) — wajib di bawah profit_percent.'],
             ['key' => 'reseller_platinum_threshold', 'group' => 'reseller', 'type' => 'int', 'value' => '5000000', 'description' => 'Min. belanja (window) Sócio Platinum.'],
             ['key' => 'reseller_platinum_diskon', 'group' => 'reseller', 'type' => 'string', 'value' => '5', 'description' => 'Potongan harga Sócio Platinum (%) — wajib di bawah profit_percent.'],
-            ['key' => 'reseller_purge_days', 'group' => 'reseller', 'type' => 'int', 'value' => '30', 'description' => 'Hari sejak daftar reseller tanpa order sama sekali sebelum purge PERMANEN (0 = nonaktif).'],
+            ['key' => 'reseller_purge_days', 'group' => 'reseller', 'type' => 'int', 'value' => '14', 'description' => 'Hari sejak daftar reseller tanpa order sama sekali sebelum purge PERMANEN — setiap purge dihitung; 3x = spammer permanen (0 = nonaktif).'],
             ['key' => 'reward_min_belanja_gold', 'group' => 'tier', 'type' => 'int', 'value' => '200000', 'description' => 'Min. belanja voucher reward tier Gold.'],
             ['key' => 'reward_min_belanja_platinum', 'group' => 'tier', 'type' => 'int', 'value' => '300000', 'description' => 'Min. belanja voucher reward tier Platinum.'],
             ['key' => 'reward_expiry_days', 'group' => 'tier', 'type' => 'int', 'value' => '60', 'description' => 'Masa berlaku voucher reward tier (hari).'],

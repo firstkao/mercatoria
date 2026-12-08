@@ -65,7 +65,7 @@
                 <li>Presale dan barang reguler <strong>wajib dipisah order</strong> — biar barang regulermu tidak ketahan tunggu presale (order Sócio memang tidak ikut gabung split box).</li>
                 <li>Barang PO sering dapat <strong>bonus bundelan dari official</strong> (photocard, can badge, dll). Saat checkout kamu bisa menulis <strong>Catatan Bonusan</strong> — bonusan apa yang kamu mau per item, kami ikuti saat CO selama stoknya ada.</li>
                 <li>Verifikasi email dulu — begitu email terverifikasi, status Sócio otomatis aktif tanpa antrian ACC admin.</li>
-                <li>Status &amp; harga khusus butuh aktivitas: <strong>1 bulan sejak daftar tanpa order sama sekali = akun &amp; status dihapus permanen</strong> (tidak bisa dipulihkan; daftar ulang dari nol). Sudah pernah order? Aman — yang bisa kejadian hanya turun jenjang kalau belanja 12 bulan terakhir berkurang.</li>
+                <li>Status &amp; harga khusus butuh aktivitas: <strong>14 hari sejak daftar tanpa order sama sekali = akun &amp; status dihapus permanen</strong> (tidak bisa dipulihkan; daftar ulang dari nol, dan 3x kena purge = identitas ditandai spammer — tidak bisa daftar lagi). Sudah pernah order? Aman — yang bisa kejadian hanya turun jenjang kalau belanja 12 bulan terakhir berkurang.</li>
                 <li>Keluhan untuk barang presale tidak bisa kami terima — itu sepenuhnya tergantung official. Yang kami jamin: kamu selalu punya info status terbaru.</li>
             </ul>
         </div>

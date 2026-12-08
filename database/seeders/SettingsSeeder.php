@@ -86,7 +86,7 @@ class SettingsSeeder extends Seeder
         ['key' => 'reseller_gold_diskon', 'value' => '3', 'type' => 'string', 'group' => 'reseller', 'description' => 'Potongan harga Sócio Gold (%) — wajib di bawah profit_percent.'],
         ['key' => 'reseller_platinum_threshold', 'value' => '5000000', 'type' => 'int', 'group' => 'reseller', 'description' => 'Min. belanja (window) Sócio Platinum.'],
         ['key' => 'reseller_platinum_diskon', 'value' => '5', 'type' => 'string', 'group' => 'reseller', 'description' => 'Potongan harga Sócio Platinum (%) — wajib di bawah profit_percent.'],
-        ['key' => 'reseller_purge_days', 'value' => '30', 'type' => 'int', 'group' => 'reseller', 'description' => 'Hari sejak daftar reseller tanpa order sama sekali sebelum purge PERMANEN (0 = nonaktif).'],
+        ['key' => 'reseller_purge_days', 'value' => '14', 'type' => 'int', 'group' => 'reseller', 'description' => 'Hari sejak daftar reseller tanpa order sama sekali sebelum purge PERMANEN — setiap purge dihitung; 3x = spammer permanen (0 = nonaktif).'],
 
         // Late penalty / split box
         ['key' => 'late_penalty_per_day', 'value' => '1000', 'type' => 'int', 'group' => 'penalty', 'description' => 'Denda keterlambatan CO per hari (flat, IDR).'],

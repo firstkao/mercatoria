@@ -2,6 +2,18 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Anti-manfaat-web: purge reseller 3x = spammer permanen + default purge 14 hari
+
+Keputusan pemilik 8 Des 2026:
+
+- **Setiap purge reseller dihitung** (PurgeInactiveResellers): identitas (email OR no HP — ganti email tidak lolos) mendapat strike; **3x purge → Spammer permanen** (`reason = no_purchase_3x`, `status = blocked`) — tidak bisa register/login lagi dengan identitas itu. Baris watchlist dibuat di strike pertama; hitungan pakai `unblock_count` (durasi kecobabohan), semuanya di DB (bukan cache) supaya tiga kejadian yang berjarak berminggu-minggu tetap terhitung; bell admin saat permanen.
+- **Default purge 30 → 14 hari** (pemilik: 30 kelamaan) — SettingsSeeder, ensureDefaultSettings, fallback command, PRD §52, dan teks di `/reseller`.
+- **Sócio tanpa kuota view** (explicit): `UserStateService::isViewLimited()` mengembalikan `false` untuk semua status sócio non-`none` — fitur kuota-view buyer tidak pernah berlaku untuk mereka (recordView short-circuit ikut).
+- **Tier Sócio vs tier pelanggan = sistem terpisah** ditegaskan di PRD §52.2: kolom, setting, jurnal order, dan reward masing-masing tidak saling menyentuh.
+- **Test belum dieksekusi** (PHP tak tersedia): `composer test` + `composer analyse` wajib sebelum deploy.
+
+**Deploy:** `app/Console/Commands/PurgeInactiveResellers.php`, `app/Services/User/UserStateService.php`, `database/seeders/SettingsSeeder.php`, `app/Http/Controllers/Admin/SettingsController.php`, `resources/views/frontend/reseller/show.blade.php`, `doc/PRD Mercatoria v4.18.html`.
+
 ## 2026-12-08 (lanjutan) — Sócio bukan Crush: akun reseller jadi customer + tier Classic sejak daftar
 
 Klarifikasi pemilik: reseller beda alur — bukan mesin state buyer; status mereka (verif atau belum) adalah **Classic**.

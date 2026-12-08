@@ -3,15 +3,19 @@
 namespace App\Console\Commands;
 
 use App\Models\Customer;
+use App\Models\Spammer;
 use App\Models\User;
+use App\Services\Admin\AdminNotificationService;
 use App\Services\User\UserNotificationService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 /**
  * PRD §52.4 (revisi v4.21): reseller (pending maupun aktif) yang belum pernah
- * punya order sama sekali dalam `reseller_purge_days` (default 30) hari sejak
- * DAFTAR dihapus PERMANEN — akun + customer + data pendaftaran; koin hangus.
+ * punya order sama sekali dalam `reseller_purge_days` (default 14 — keputusan
+ * pemilik: 30 hari terlalu lama) sejak DAFTAR dihapus PERMANEN — akun +
+ * customer + data pendaftaran; koin hangus. Setiap purge dihitung; 3x purge
+ * pada satu identitas → spammer permanen (blokir dari register & login).
  *
  * Tanpa ACC manual, patokan "sejak daftar" disimpan di reseller_acc_at saat
  * pendaftaran (pending), jadi akun yang telat verifikasi tetap dihitung dari
@@ -26,7 +30,7 @@ class PurgeInactiveResellers extends Command
 
     public function handle(UserNotificationService $notifications): int
     {
-        $days = (int) setting('reseller_purge_days', 30);
+        $days = (int) setting('reseller_purge_days', 14);
 
         if ($days <= 0) {
             $this->info('reseller_purge_days = 0 — purge nonaktif.');
@@ -103,6 +107,8 @@ class PurgeInactiveResellers extends Command
                         return;
                     }
 
+                    $this->recordPurgeStrike($locked, $notifications);
+
                     $locked->delete(); // cascade customer + koin/reseller data (FK on delete).
                     $count++;
                 });
@@ -111,5 +117,59 @@ class PurgeInactiveResellers extends Command
         $this->info("{$count} reseller pasif dihapus.");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Setiap purge dihitung sebagai “cuma manfaatin web tanpa beli” (keputusan
+     * pemilik 8 Des 2026): identitas yang 3x kena purge — cukup lewat email ATAU
+     * no HP, walau ganti email — masuk daftar spammer permanen (status blocked)
+     * sehingga tidak bisa dipakai daftar/register lagi. Semua angka nyata di DB
+     * (bukan cache) supaya tiga kejadian yang berjarak bulanan tetap terhitung.
+     */
+    private function recordPurgeStrike(User $user, UserNotificationService $notifications): void
+    {
+        $email = strtolower((string) ($user->email ?? ''));
+        $noHp = (string) ($user->no_hp ?? '');
+
+        $spammer = Spammer::query()
+            ->when($email !== '', fn ($q) => $q->orWhere('email', $email))
+            ->when($noHp !== '', fn ($q) => $q->orWhere('no_hp', $noHp))
+            ->orderByDesc('id')
+            ->first();
+
+        if ($spammer && $spammer->status === Spammer::STATUS_BLOCKED) {
+            return; // Identitas sudah terkunci permanen — strike tidak menumpuk.
+        }
+
+        if (! $spammer) {
+            // Strike pertama: baris watchlist (belum memblokir apa pun).
+            Spammer::create([
+                'email' => $email !== '' ? $email : null,
+                'no_hp' => $noHp !== '' ? $noHp : null,
+                'reason' => Spammer::REASON_NO_PURCHASE_3X,
+                'status' => Spammer::STATUS_WATCHLIST,
+                'unblock_count' => 1,
+            ]);
+
+            return;
+        }
+
+        // Kolom unblock_count dipakai ulang sebagai hitungan durasi kecerobohan —
+        // satu identitas, 3x purge = permanen.
+        $spammer->increment('unblock_count');
+        $spammer->refresh();
+
+        if ($spammer->unblock_count >= 3) {
+            $spammer->forceFill([
+                'status' => Spammer::STATUS_BLOCKED,
+                'banned_at' => now(),
+            ])->save();
+
+            app(AdminNotificationService::class)->notify(
+                'spammer_baru',
+                'Spammer permanen (3x purge Sócio tanpa order): '.($spammer->email ?: $spammer->no_hp),
+                '/office/spammers'
+            );
+        }
     }
 }

@@ -42,6 +42,14 @@ class UserStateService
 
     public function isViewLimited(User $user): bool
     {
+        // Sócio tidak punya kuota view produk — fitur buyer itu; reseller bebas
+        // menelusuri katalog apa adanya (keputusan pemilik 8 Des 2026).
+        $customer = $user->customer;
+
+        if ($customer !== null && ! in_array($customer->reseller_status, [null, 'none'], true)) {
+            return false;
+        }
+
         return in_array($this->stateName($user), self::VIEW_LIMITED, true);
     }
 
