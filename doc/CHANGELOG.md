@@ -31,6 +31,21 @@ Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area
 7. **Produksi:** `SESSION_SECURE_COOKIE=true` di VPS HTTPS (punya `.env`, bukan `.env.example`) + verifikasi konkurensi Split Box manual di VPS per `doc/OPS-DEPLOY.md`.
 8. **By-design, jangan "diperbaiki":** fee QRIS menyampai ke pembayaran DP (fee kanal bayar web; pelunasan via marketplace); `coin:expire` deduksi `min(lot, balance)` dengan asumsi FIFO satu-saldo (tanpa ledger per-lot); guard `PaymentMethod` di `placeOrder()` sengaja longgar karena gate sebenarnya di `CheckoutRequest`.
 
+**Audit Sócio/reseller 8 Des (agent pembuat kena limit — hasil audit sebelum lanjut; kebocoran benefit & dokumentasi):**
+
+1. **Tiga kebocoran benefit buyer ke Sócio di jalur non-web** — ketiganya TAK dicover test (`ResellerTest` 25 test tidak menyentuh share/birthday/anniversary):
+   a. `ShareReferralService::track()` — link share Sócio yang dibuka pengunjung tetap menghasilkan ±5 koin share untuk pemilik link (PRD §52.3: "tanpa koin share/referral dari pipa reseller"; v4.21: tanpa koin).
+   b. `SendBirthdayRewards` — koin 5.000 + voucher tier Silver/Gold/Platinum dikredit ke Sócio yang punya `tgl_lahir` (kasus khas: eks-buyer jadi Sócio) — padahal v4.21 menyembunyikan absen/ultah/koin dari Sócio.
+   c. `GrantAnniversaryRewards` — voucher ANIV Gold/Platinum MVP ke Sócio (eks-buyer mempertahankan `current_state=MVP` + tier); keputusan pemilik: Sócio tanpa koin/voucher.
+   Perlakuan yang konsisten dengan v4.21: ketiga jalur skip total untuk user dengan `reseller_status != 'none'` (tak peduli tier MVP yang tersisa — Sócio bukan penerima reward) + test regresi ketiganya.
+2. **Label "Harga Reseller" tidak ada di manapun** (grep nol) — §52.2 mensyaratkan harga + label "Harga Reseller" di kartu & detail produk & checkout. Harga sudah benar (dipotong lewat satu sumber kalkulator); label belum.
+3. **PRD §52 belum disinkron ke keputusan v4.21** — §52.1 masih "ACC manual admin — tidak ada ACC otomatis", §52.4 masih "90 hari sejak ACC" (kode: tanpa ACC, 30 hari sejak daftar), §52.3 masih "koin check-in harian tetap berjalan" (kode v4.21: diblokir). Bahaya persis peringatan di `doc/AUDIT-PRD-vs-KODE.md`: agent berikutnya membaca PRD dan "memperbaiki" kode yang benar. Edit PRD HTML §52 + catat deviasi §52.3 di `doc/DEVIASI-PRD.md` bila pemilik tidak mau blok PRD diedit.
+4. **GA4**: `reseller_apply` dipanggil di `Frontend\ResellerController` tapi TIDAK terdaftar di `Ga4EventService::TAXONOMY` — track() tidak menolak kode asing sehingga event tetap barang, tapi taksonomi (audit #23) lupak: tambahkan daftarnya.
+5. **Artefak**: `public/_review-frame.html` (iframe dashboard 390/768 buat review manual) tersisa di repo & akan ikut deploy — hapus.
+6. Kosmetik: typo komentar `ResellerService` ("bermayam", "kalai", "ledge").
+
+Yang terverifikasi KERAS (arsip audit Sócio): aktivasi via verifikasi email, form tanpa tgl_lahir/referral, purge 30 hari (pending+aktif, guard order + lock), benefit disembunyikan di dashboard/route, diskon tier inklusif & < profit_percent (validasi settings ✓ rumus `lt:profit_percent` aman karena form settings memposting semua kunci), bonus_note tersambung (migrasi + request + CheckoutService), checkout Sócio FP-paksa, jurnal tier reseller terpisah dari tier MVP, 25 test ResellerTest + suite 1359 lulus (catatan: sudah dijalankan sebelum limit, BUKAN di sesi ini).
+
 ## 2026-12-08 (lanjutan) — Audit Sócio & tier MVP: 4 celah ditutup
 
 **Celah 1 — bonus referral bocor ke Sócio:** `OrderStatusService::creditRefereeFirstPayment()` dan `creditReferrerFirstOrder()` hanya mengecek `referred_by`, jadi akun Sócio lama (yang dulu daftar lewat form buyer dan punya kode undangan) tetap mengumpulkan koin referee/referrer — padahal koin bukan benefit Sócio. Guard `creditOrderCompletion()` (koin 1% saat Selesai) diangkat jadi helper `isResellerOrder()` dan kini dipakai KETIGA jalur reward: order yang dinilai pakai jurnal reseller (`reseller_counted_at`) ATAU user masih Sócio aktif = tanpa koin sama sekali.
