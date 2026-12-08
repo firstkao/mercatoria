@@ -35,35 +35,6 @@ Mercatoria adalah aplikasi web Laravel untuk menjual merchandise IP Tiongkok (ga
 - `doc/` — dokumentasi produk: `PRD Mercatoria v4.18.html` (sumber kebenaran), `Skema Database`, `Design Spec`, `AUDIT-PRD-vs-KODE.md`, `DEVIASI-PRD.md` (keputusan pemilik yang sengaja menyalahi PRD), `CHANGELOG.md` (log perubahan harian).
 - `DESIGN.md` / `DESIGN-ADMIN.md` — design system storefront dan panel admin.
 
-## Memulai
-
-Prasyarat: PHP 8.5, Composer, Node.js + npm, dan MySQL 8 (atau biarkan SQLite untuk percobaan lokal).
-
-```sh
-composer install
-cp .env.example .env
-php artisan key:generate
-php artisan migrate --seed   # sesuaikan DB_CONNECTION/DB_* di .env
-npm install
-npm run build
-```
-
-Jalankan server:
-
-```sh
-composer run dev   # `php artisan dev`
-```
-
-Atau terpisah: `php artisan serve`, `npm run dev`, dan `php artisan schedule:work` untuk cron harian (zona waktu WIB).
-
-Variabel yang perlu diisi untuk produksi: koneksi database, SMTP, `TURNSTILE_SITE_KEY`/`TURNSTILE_SECRET_KEY` (proteksi form; kontrol harian tetap di `/office/settings`). `TURNSTILE_REQUIRED` hanya override darurat, menang atas setting database.
-
-Shortcut composer yang tersedia:
-
-- `composer test` — jalankan suite Pest.
-- `composer analyse` — Pint (test) + PHPStan.
-- `composer setup` — instalasi dari nol (install, key, migrate, npm install + build).
-
 ## Konvensi produk yang perlu diketahui
 
 - Zona waktu WIB di semua tampilan dan tenggat; seluruh antarmuka berbahasa Indonesia.
