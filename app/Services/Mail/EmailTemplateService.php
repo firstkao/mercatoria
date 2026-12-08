@@ -70,9 +70,11 @@ class EmailTemplateService
             'nama_toko' => (string) config('app.name'),
         ], $variables);
 
+        // Subject = header teks polos → tanpa HTML-escape (tidak boleh tampil
+        // `&amp;`). Body = HTML → nilai user di-escape.
         return [
-            'subject' => $this->replace($template->subject, $variables),
-            'body' => $this->replace($template->body, $variables),
+            'subject' => $this->replace($template->subject, $variables, false),
+            'body' => $this->replace($template->body, $variables, true),
         ];
     }
 
@@ -97,8 +99,8 @@ class EmailTemplateService
         ];
 
         return [
-            'subject' => $this->replace($template->subject, $variables),
-            'body' => $this->replace($template->body, $variables),
+            'subject' => $this->replace($template->subject, $variables, false),
+            'body' => $this->replace($template->body, $variables, true),
         ];
     }
 
@@ -296,10 +298,23 @@ class EmailTemplateService
     /**
      * @param  array<string, mixed>  $variables
      */
-    private function replace(string $text, array $variables): string
+    private function replace(string $text, array $variables, bool $escapeUserInput = true): string
     {
+        // Audit ronde 18: body template dari DB adalah HTML — nilai teks-bebas
+        // milik user (nama/no HP/email) harus di-escape sebelum disuntik, bila
+        // tidak profil berisi `<img src=x onerror=…>` ikut mentah ke email.
+        // Variabel lain berasal dari sistem (no_order, total, link dsb.).
+        // Subject bukan konteks HTML → tidak di-escape.
+        $untrusted = ['nama_user', 'no_hp', 'email'];
+
         foreach (self::VARIABLES as $var) {
-            $text = str_replace('{{'.$var.'}}', (string) ($variables[$var] ?? ''), $text);
+            $value = (string) ($variables[$var] ?? '');
+
+            if ($escapeUserInput && in_array($var, $untrusted, true)) {
+                $value = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+            }
+
+            $text = str_replace('{{'.$var.'}}', $value, $text);
         }
 
         return $text;

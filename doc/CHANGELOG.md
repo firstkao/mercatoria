@@ -2,6 +2,14 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Audit ronde 18
+
+- **Email template: nilai user disuntik mentah ke body HTML** — `EmailTemplateService::replace()` memasukkan `{{nama_user}}`/`{{no_hp}}`/`{{email}}` tanpa escape ke body template dari DB; profil berisi markup ikut mentah ke email. Fix: escape `htmlspecialchars` untuk 3 variabel teks-bebas user pada **body saja** (subject = header teks polos, tidak boleh tampil `&amp;`); variabel sistem (no_order/total/link) mentah by design. Berlaku juga untuk `renderSample` (preview admin).
+- Sweep bersih (area belum tersentuh): `OrderStatusChanged` (`ShouldDispatchAfterCommit` + SerializesModels ✓), `SuppressCustomerEmailWhenPaused` (kill-switch 24.5, admin email dikecualikan, signature anti-dobel-catat), `CrawlerVerifier` + `DnsHostResolver` (reverse+forward DNS, AI/social sengaja tak diberi pengecualian ban), `TurnstileService` (recovery path env-first), `SoldCountService` (sync idempotent: exclude Pembayaran Gagal/Dana Dikembalikan, penalti tidak dihitung, refund mengurangi), `OrderTimelineService` (cabang kloter), `ImageOptimizerService`.
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
+**Deploy:** `app/Services/Mail/EmailTemplateService.php`.
+
 ## 2026-12-08 (lanjutan) — Audit ronde 17
 
 - **Blade XSS sweep penuh (raw `{!! !!}`)** untuk semua raw output di views: semuanya konteks aman (CMS `faq_to_details`/`$legacyHtml` sudah misi `clean_html` saat save; shipping-label lewat `e()`; `$warnIcon` konstanta controller). Hard-hening: `admin/orders/inject.blade.php` — embed JSON ke konteks `<script>` kini semua memakai flag `JSON_HEX_*` (sebelumnya `products`, `coinBalances`, `userVouchers` polos; nama produk/voucher bisa memuat `</script>`).
