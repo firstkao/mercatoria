@@ -3325,9 +3325,10 @@ Progress menuju tier (Classic &gt; Rp 0, Silver &gt; Rp 1.000.000, Gold &gt; Rp 
 <h3>52.2 Tier Reseller &amp; Harga</h3>
 <table>
   <tr><th>Tier</th><th>Min belanja reseller (window 12 bulan)</th><th>Potongan harga</th></tr>
-  <tr><td>Sócio I</td><td>≥ Rp 3.000.000</td><td>3%</td></tr>
-  <tr><td>Sócio II</td><td>≥ Rp 10.000.000</td><td>5%</td></tr>
-  <tr><td>Sócio III</td><td>≥ Rp 25.000.000</td><td>8%</td></tr>
+  <tr><td>Sócio Classic</td><td>≥ Rp 500.000</td><td>1%</td></tr>
+  <tr><td>Sócio Silver</td><td>≥ Rp 1.000.000</td><td>2%</td></tr>
+  <tr><td>Sócio Gold</td><td>≥ Rp 2.000.000</td><td>3%</td></tr>
+  <tr><td>Sócio Platinum</td><td>≥ Rp 5.000.000</td><td>5%</td></tr>
 </table>
 <ul>
   <li><strong>Basis window 12 bulan, idiom yang sama dengan tier MVP</strong> (§50/D11): Σ nilai order reseller yang terhitung dalam 12 bulan terakhir; tier <strong>dapat turun</strong> saat window bergeser; evaluasi via cron harian. Data pembandingnya kolom <code>tier_counted_*</code> miliknya sendiri — order reseller TIDAK dihitung ke tier MVP (terpisah, tidak nyampur).</li>
@@ -3355,11 +3356,11 @@ Progress menuju tier (Classic &gt; Rp 0, Silver &gt; Rp 1.000.000, Gold &gt; Rp 
   <li>Karena target purge <strong>tidak memiliki order</strong>, larangan hard-delete Customer (bullet #9 v4.10–v4.18) tidak menyentuh pembukuan — konsisten dengan precedent auto-delete Crush 30 hari (HARD DELETE).</li>
   <li>Jendela 30 hari dihitung dari <strong>tanggal daftar</strong> (<code>reseller_acc_at</code> diisi saat daftar dan DIPERTAHANKAN saat aktivasi, jadi tidak ikut bergeser), bukan dari order terakhir. Reseller yang sudah pernah order <strong>tidak pernah kena purge</strong> — decay mereka hanya turun tier via window (§52.2) atau ditangguhkan manual oleh admin; status <code>ditangguhkan</code> tidak kena purge (keputusan admin yang menahan).</li>
   <li>Cron <code>reseller:purge-inactive</code> harian (VPS-only): <strong>notif peringatan H-7</strong> sebelum purge, lalu hapus.</li>
-  <li>Setting grup <code>reseller</code>: <code>reseller_purge_days</code> (v4.21: default <strong>30</strong>), <code>reseller_window_months</code> (12), <code>reseller_t1_threshold</code> (3.000.000), <code>reseller_t1_diskon</code> (3), <code>reseller_t2_threshold</code> (10.000.000), <code>reseller_t2_diskon</code> (5), <code>reseller_t3_threshold</code> (25.000.000), <code>reseller_t3_diskon</code> (8).</li>
+  <li>Setting grup <code>reseller</code>: <code>reseller_purge_days</code> (v4.21: default <strong>30</strong>), <code>reseller_window_months</code> (12), <code>reseller_classic_threshold</code> (500.000), <code>reseller_classic_diskon</code> (1), <code>reseller_silver_threshold</code> (1.000.000), <code>reseller_silver_diskon</code> (2), <code>reseller_gold_threshold</code> (2.000.000), <code>reseller_gold_diskon</code> (3), <code>reseller_platinum_threshold</code> (5.000.000), <code>reseller_platinum_diskon</code> (5) — tangga Classic → Silver → Gold → Platinum, ambang inklusif (≥); semua angka bisa diubah di <code>/office/settings</code> (v4.21).</li>
 </ul>
 
 <div class="note-info">
-<strong>Catatan keputusan diskusi 7 Des 2026:</strong> untuk reseller, <em>hanya harga yang berkurang</em> — tiap tier syaratnya min belanja, tanpa MOQ, tanpa koin/voucher, tanpa split box, potongan wajib di bawah margin 11%, purge 3 bulan permanen tanpa undo. Harga buyer tidak berubah sama sekali — perbedaan harga untuk buyer tetap ditolak (D11).
+<strong>Catatan keputusan diskusi 7 Des 2026:</strong> untuk reseller, <em>hanya harga yang berkurang</em> — tiap tier syaratnya min belanja, tanpa MOQ, tanpa koin/voucher, tanpa split box, potongan wajib di bawah margin 11%, purge permanen tanpa undo (30 hari sejak daftar — v4.21). Harga buyer tidak berubah sama sekali — perbedaan harga untuk buyer tetap ditolak (D11).
 </div>
 
 <hr>

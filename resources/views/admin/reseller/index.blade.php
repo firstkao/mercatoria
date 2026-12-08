@@ -45,8 +45,8 @@
                                 <div style="font-size:12px; color:#757575;">{{ $c->user?->email }}</div>
                             </td>
                             <td>
-                                <span class="rs-adm-pill" style="background:{{ ['r1' => '#EAF6EE', 'r2' => '#FBF3DF', 'r3' => '#F0EAF6'][$t['tier']] ?? '#EEEEEE' }}; color:{{ ['r1' => '#167A3D', 'r2' => '#8A6A15', 'r3' => '#5B2E90'][$t['tier']] ?? '#555555' }};">
-                                    {{ ['r1' => 'Sócio I', 'r2' => 'Sócio II', 'r3' => 'Sócio III'][$t['tier']] ?? 'Tanpa tier' }}
+                                <span class="rs-adm-pill" style="background:{{ ['classic' => '#EAF6EE', 'silver' => '#EAF4FA', 'gold' => '#FBF3DF', 'platinum' => '#F0EAF6'][$t['tier']] ?? '#EEEEEE' }}; color:{{ ['classic' => '#167A3D', 'silver' => '#0C6FA6', 'gold' => '#8A6A15', 'platinum' => '#5B2E90'][$t['tier']] ?? '#555555' }};">
+                                    {{ ['classic' => 'Sócio Classic', 'silver' => 'Sócio Silver', 'gold' => 'Sócio Gold', 'platinum' => 'Sócio Platinum'][$t['tier']] ?? 'Tanpa tier' }}
                                 </span>
                             </td>
                             <td style="text-align:right; color:#26222f;" class="dv-mono">{{ format_rp((float) ($t['window'] ?? 0)) }}</td>

@@ -21,10 +21,11 @@
         'MVP Gold' => ['bg' => '#FFC107', 'text' => '#212121', 'icon' => 'trophy', 'ring' => 'rgba(0,0,0,.12)'],
         'MVP Platinum' => ['bg' => '#0277BD', 'text' => '#FFFFFF', 'icon' => 'sparkles', 'ring' => 'rgba(255,255,255,.22)'],
         // Sócio = jenjang harga mitra. Ramp monokrom ink: makin tinggi jenjang,
-        // makin pekat — satu program, tiga rung.
-        'Sócio I' => ['bg' => '#ECECF1', 'text' => '#26222F', 'icon' => 'tag-fill', 'ring' => 'rgba(38,34,47,.14)'],
-        'Sócio II' => ['bg' => '#6E6879', 'text' => '#FFFFFF', 'icon' => 'trophy', 'ring' => 'rgba(255,255,255,.24)'],
-        'Sócio III' => ['bg' => '#26222F', 'text' => '#FFFFFF', 'icon' => 'sparkles', 'ring' => 'rgba(255,255,255,.24)'],
+        // makin pekat — satu program, empat rung.
+        'Sócio Classic' => ['bg' => '#ECECF1', 'text' => '#26222F', 'icon' => 'tag-fill', 'ring' => 'rgba(38,34,47,.14)'],
+        'Sócio Silver' => ['bg' => '#B0BEC5', 'text' => '#212121', 'icon' => 'trophy', 'ring' => 'rgba(0,0,0,.12)'],
+        'Sócio Gold' => ['bg' => '#6E6879', 'text' => '#FFFFFF', 'icon' => 'trophy', 'ring' => 'rgba(255,255,255,.24)'],
+        'Sócio Platinum' => ['bg' => '#26222F', 'text' => '#FFFFFF', 'icon' => 'sparkles', 'ring' => 'rgba(255,255,255,.24)'],
     ];
     $map = $type === 'tier' ? $tier : $state;
     $meta = $map[$value] ?? ['bg' => '#F1F0F4', 'text' => '#555555', 'icon' => null, 'ring' => 'rgba(38,34,47,.14)'];

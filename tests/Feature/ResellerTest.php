@@ -143,7 +143,7 @@ test('admin reseller tanpa ACC: daftar aktif + suspend/aktifkan tetap ada', func
     expect($customer->fresh()->reseller_status)->toBe('aktif');
 });
 
-test('harga reseller dari satu sumber kalkulator: guest normal, dipotong r1, di atas margin dipadamkan', function () {
+test('harga reseller dari satu sumber kalkulator: guest normal, dipotong Classic, di atas margin dipadamkan', function () {
     $shipping = app(ShippingCalculatorService::class);
     $product = productFinal255();
 
@@ -153,24 +153,24 @@ test('harga reseller dari satu sumber kalkulator: guest normal, dipotong r1, di 
     expect($shipping->calculateItemShipping($product)['final_price_bersih'])->toBe($asli)
         ->and(app(ResellerService::class)->currentDiskonPersen())->toBe(0.0);
 
-    // Sócio I (3%): potongan dihitung dari harga pasca-diskon RMB.
+    // Sócio Classic (1%): potongan dihitung dari harga pasca-diskon RMB.
     [$user, $customer] = tierUser();
-    $customer->update(['reseller_status' => 'aktif', 'reseller_tier' => 'r1']);
+    $customer->update(['reseller_status' => 'aktif', 'reseller_tier' => 'classic']);
     $this->actingAs($user);
 
-    $potongan = (float) round($asli * 3 / 100);
+    $potongan = (float) round($asli * 1 / 100);
     expect((float) $shipping->calculateItemShipping($product)['final_price_bersih'])->toBe($asli - $potongan);
 
     // Kerah pengaman: diskon ≥ profit_percent → 0.
-    setSettings(['reseller_t3_diskon' => '15']);
-    $customer->update(['reseller_tier' => 'r3']);
+    setSettings(['reseller_platinum_diskon' => '15']);
+    $customer->update(['reseller_tier' => 'platinum']);
     expect(app(ResellerService::class)->currentDiskonPersen())->toBe(0.0)
         ->and((float) $shipping->calculateItemShipping($product)['final_price_bersih'])->toBe((float) $asli);
 });
 
 test('checkout sócio: scheme dp dipaksa fp, koin ditolak, integritas bonus_note & split box', function () {
     [$user, $customer] = tierUser();
-    $customer->update(['reseller_status' => 'aktif', 'reseller_tier' => 'r1']);
+    $customer->update(['reseller_status' => 'aktif', 'reseller_tier' => 'classic']);
 
     // Validasi request: koin ditolak, dp ditolak.
     $this->actingAs($user)->post(route('checkout.store'), [
@@ -227,8 +227,8 @@ test('order reseller terhitung ke jurnal reseller, TIDAK menyentuh tier MVP', fu
         // tier MVP tidak tersentuh
         ->and($order->tier_counted_at)->toBeNull()
         ->and((float) $customer->fresh()->total_belanja)->toBe(0.0)
-        // tier reseller naik tepat di ambang I (3 jt default, inklusif)
-        ->and($customer->fresh()->reseller_tier)->toBe('r1')
+        // tier reseller naik tepat di ambang Classic (500 rb default, inklusif)
+        ->and($customer->fresh()->reseller_tier)->toBe('classic')
         // window fallback untuk mvp progress tetap kosong karena jurnal berbeda
         ->and(app(ResellerService::class)->windowSum($customer->fresh()))->toBe(3000000.0);
 
@@ -242,12 +242,12 @@ test('diskon reseller baru diberikan setelah min belanja tier tercapai', functio
     [$user, $customer] = tierUser();
     $customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()]);
 
-    // Di bawah ambang: belum ada diskon walau status aktif.
+    // Di bawah ambang Classic (500 rb): belum ada diskon walau status aktif.
     $order = Order::factory()->create([
         'user_id' => $user->id,
         'status' => OrderStatus::MenungguPembayaran->value,
-        'total' => 2999999,
-        'subtotal' => 2999999,
+        'total' => 499999,
+        'subtotal' => 499999,
         'scheme' => 'fp',
     ]);
 
@@ -326,7 +326,7 @@ test('purge 52.4: pending/aktif 30 hari sejak daftar tanpa order dihapus permane
     $idleCustomer->update([
         'reseller_status' => 'aktif',
         'reseller_acc_at' => now()->subDays(31),
-        'reseller_tier' => 'r1',
+        'reseller_tier' => 'classic',
     ]);
 
     [$pending, $pendingCustomer] = tierUser();
@@ -493,7 +493,7 @@ test('email adalah identitas: user biasa tidak bisa mendaftar/mengganti email ya
 
 test('ganti email Sócio mengunci benefit sampai email baru terverifikasi', function () {
     [$user, $customer] = tierUser();
-    $customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now(), 'reseller_tier' => 'r1']);
+    $customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now(), 'reseller_tier' => 'classic']);
     $this->actingAs($user);
 
     expect(app(ResellerService::class)->currentDiskonPersen())->toBeGreaterThan(0.0);
@@ -506,27 +506,27 @@ test('ganti email Sócio mengunci benefit sampai email baru terverifikasi', func
 
 test('dashboard Sócio memakai tangga harga Sócio, bukan rail tier MVP', function () {
     [$user, $customer] = tierUser();
-    $customer->update(['reseller_status' => 'aktif', 'reseller_tier' => 'r2', 'reseller_acc_at' => now()->subMonth()]);
+    $customer->update(['reseller_status' => 'aktif', 'reseller_tier' => 'silver', 'reseller_acc_at' => now()->subMonth()]);
 
     Order::factory()->create([
         'user_id' => $user->id,
         'status' => 'selesai',
-        'reseller_counted_amount' => 10_500_000,
+        'reseller_counted_amount' => 1_500_000,
         'reseller_counted_at' => now()->subWeek(),
     ]);
 
     $html = $this->actingAs($user)->get(route('dashboard'))->assertOk()->getContent();
 
     expect($html)->toContain('Harga Sócio')
-        ->toContain('Sócio II')
-        ->toContain('Rp 10.500.000')
-        ->toContain('Rp 25.000.000')
+        ->toContain('Sócio Silver')
+        ->toContain('Rp 1.500.000')
+        ->toContain('Rp 2.000.000')
         ->not->toContain('Progress Tier');
 });
 
 test('dashboard Sócio merangkum pesanan yang sedang di jalan saja', function () {
     [$user, $customer] = tierUser();
-    $customer->update(['reseller_status' => 'aktif', 'reseller_tier' => 'r1', 'reseller_acc_at' => now()]);
+    $customer->update(['reseller_status' => 'aktif', 'reseller_tier' => 'classic', 'reseller_acc_at' => now()]);
 
     $jalan = Order::factory()->create(['user_id' => $user->id, 'status' => 'bea_cukai']);
     $selesai = Order::factory()->create(['user_id' => $user->id, 'status' => 'selesai']);
@@ -549,22 +549,22 @@ test('dashboard pembeli tetap memakai rail tier MVP dan tanpa papan harga Sócio
 
 test('progress tangga Sócio: jenjang, sisa belanja, dan potongan aktif', function () {
     [$user, $customer] = tierUser();
-    $customer->update(['reseller_status' => 'aktif', 'reseller_tier' => 'r2']);
+    $customer->update(['reseller_status' => 'aktif', 'reseller_tier' => 'silver']);
 
     Order::factory()->create([
         'user_id' => $user->id,
         'status' => 'selesai',
-        'reseller_counted_amount' => 12_000_000,
+        'reseller_counted_amount' => 1_200_000,
         'reseller_counted_at' => now()->subWeek(),
     ]);
 
     $progress = app(ResellerService::class)->progress($customer->fresh());
 
-    expect($progress['tiers'])->toHaveCount(3)
-        ->and($progress['current'])->toBe('r2')
-        ->and($progress['next'])->toBe('r3')
-        ->and($progress['sisa'])->toEqual(13_000_000.0)
-        ->and($progress['diskon_aktif'])->toEqual(5.0);
+    expect($progress['tiers'])->toHaveCount(4)
+        ->and($progress['current'])->toBe('silver')
+        ->and($progress['next'])->toBe('gold')
+        ->and($progress['sisa'])->toEqual(800_000.0)
+        ->and($progress['diskon_aktif'])->toEqual(2.0);
 
     // Email belum terverifikasi = harga Sócio belum berlaku.
     $user->forceFill(['email_verified_at' => null])->save();
@@ -574,3 +574,46 @@ test('progress tangga Sócio: jenjang, sisa belanja, dan potongan aktif', functi
         ->and($terkunci['diskon_aktif'])->toEqual(0.0);
 });
 
+
+test('Sócio tidak menerima koin share — klik tetap tercatat (PRD §52.3 / v4.21)', function () {
+    setSettings(['share_restrict_id_only' => '0']);
+    $fx = splitBoxFixture();
+    $owner = User::factory()->create();
+    Customer::factory()->create(['user_id' => $owner->id, 'reseller_status' => 'aktif']);
+
+    // Pengunjung = user lain (katalog wajib login, PRD 8.8).
+    $visitor = User::factory()->create();
+
+    $this->actingAs($visitor)
+        ->get(route('product.show', [$fx['product']->game->slug, $fx['product']->slug, 'ref' => $owner->referral_code]))
+        ->assertOk();
+
+    // Analitik tetap jalan; koin tidak keluar.
+    expect(\App\Models\ShareClick::where('user_id', $owner->id)->exists())->toBeTrue()
+        ->and(CoinTransaction::where('user_id', $owner->id)->where('type', CoinTransaction::TYPE_EARNED_SHARE)->exists())->toBeFalse()
+        ->and(\App\Models\Coin::where('user_id', $owner->id)->exists())->toBeFalse();
+});
+
+test('Sócio tidak menerima bonus ulang tahun (koin + voucher tier) — v4.21', function () {
+    $this->travelTo(now()); // kunci waktu: tgl lahir "hari ini" tidak boleh lintas tengah malam
+
+    [$user, $customer] = tierUser(['tgl_lahir' => now()->subYears(25)->toDateString()]);
+    // Kasus khas: eks-buyer (tier Gold MVP) yang naik jadi Sócio.
+    $customer->update(['tier' => 'gold', 'reseller_status' => 'aktif']);
+
+    $this->artisan('user:birthday-bonus')->assertSuccessful();
+
+    expect(CoinTransaction::where('user_id', $user->id)->where('type', CoinTransaction::TYPE_EARNED_BIRTHDAY)->exists())->toBeFalse()
+        ->and(\App\Models\UserVoucher::where('user_id', $user->id)->exists())->toBeFalse();
+});
+
+test('Sócio tidak menerima voucher ulang tahun Mercatoria (reward:anniversary)', function () {
+    $this->travelTo('2026-10-14'); // tanggal pasti program (PRD 50.1)
+
+    [$user, $customer] = tierUser();
+    $customer->update(['tier' => 'platinum', 'reseller_status' => 'aktif']);
+
+    $this->artisan('reward:anniversary')->assertSuccessful();
+
+    expect(\App\Models\UserVoucher::where('user_id', $user->id)->count())->toBe(0);
+});

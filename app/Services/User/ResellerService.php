@@ -7,16 +7,32 @@ use App\Models\Order;
 use App\Models\User;
 
 /**
- * Tier & benefit program Reseller (PRD §52, v4.20).
+ * Tier & benefit program Reseller / Sócio (PRD §52, v4.21).
  *
  * Mirip idiom tier MVP (window bergulir — lihat UserTierService), tetapi beda pipa:
  * - kolom pembandingnya TERPISAH: orders.reseller_counted_at/reseller_counted_amount;
  * - order reseller tidak pernah masuk tier MVP (dikecualikan di countOrder/uncount);
- * - tier reseller naik-turun mengikuti window: Sócio I/II/III dengan potongan harga, tanpa reward;
- * - potongan tier wajib < profit_percent (validasi settings).
+ * - tangga tier Sócio: Classic (500 rb) → Silver → Gold → Platinum — makin bagus
+ *   penjualan, makin besar potongan; tanpa benefit buyer (check-in/koin/voucher);
+ * - semua ambang & potongan lewat setting (default aman, di bawah profit_percent);
+ * - potongan tier wajib < profit_percent (validasi settings + kerah pengaman).
  */
 class ResellerService
 {
+    /** Tangga tier Sócio dari bawah ke atas (PRD §52 v4.21). */
+    public const TIER_LADDER = ['classic', 'silver', 'gold', 'platinum'];
+
+    private const TIER_DISKON = [
+        'classic' => ['reseller_classic_diskon', 1],
+        'silver' => ['reseller_silver_diskon', 2],
+        'gold' => ['reseller_gold_diskon', 3],
+        'platinum' => ['reseller_platinum_diskon', 5],
+    ];
+
+    private const TIER_THRESHOLD_DEFAULT = [
+        'classic' => 500000, 'silver' => 1000000, 'gold' => 2000000, 'platinum' => 5000000,
+    ];
+
     /**
      * Kunci hitungan order ke tier reseller — dipanggil transisi status yang sama
      * dengan tier MVP (Sedang Diproses dst), idempotent via reseller_counted_at.
@@ -74,9 +90,9 @@ class ResellerService
     }
 
     /**
-     * Evaluasi tier reseller dari window: r1 (>= t1) → r2 (>= t2) → r3 (>= t3),
-     * atau null (belum/tidak memenuhi tier mana pun) — tier DAPAT TURUN.
-     * Pending/ditangguhkan tidak dievaluasi (diperlakukan seperti buyer).
+     * Evaluasi tier reseller dari window: ambang tertinggi yang tercapai menang
+     * (inclusive — persis di ambang sudah dapat), atau null bila belum mencapai
+     * ambang Classic — tier DAPAT TURUN. Pending/ditangguhkan tidak dievaluasi.
      */
     public function applyResellerTier(User $user): ?string
     {
@@ -88,17 +104,13 @@ class ResellerService
 
         $basis = $this->windowSum($customer);
 
-        $t1 = $this->threshold(1);
-        $t2 = $this->threshold(2);
-        $t3 = $this->threshold(3);
+        $tier = null;
 
-        $tier = match (true) {
-            $basis <= 0 => null,
-            $basis >= $t3 => 'r3',
-            $basis >= $t2 => 'r2',
-            $basis >= $t1 => 'r1',
-            default => null,
-        };
+        foreach (self::TIER_LADDER as $key) {
+            if ($basis > 0 && $basis >= $this->threshold($key)) {
+                $tier = $key;
+            }
+        }
 
         $customer->update(['reseller_tier' => $tier]);
 
@@ -142,13 +154,15 @@ class ResellerService
             return 0.0;
         }
 
-        $map = [
-            'r1' => ['reseller_t1_diskon', 3],
-            'r2' => ['reseller_t2_diskon', 5],
-            'r3' => ['reseller_t3_diskon', 8],
-        ];
+        // Nilai tier yang tak dikenal (mis. bekas r1/r2/r3 pada DB lama) → 0;
+        // cron harian customer:update-tier akan menulis ulang dengan tangga baru.
+        if (! isset(self::TIER_DISKON[$customer->reseller_tier])) {
+            return 0.0;
+        }
 
-        return (float) setting($map[$customer->reseller_tier][0], (string) $map[$customer->reseller_tier][1]);
+        [$key, $default] = self::TIER_DISKON[$customer->reseller_tier];
+
+        return (float) setting($key, (string) $default);
     }
 
     /**
@@ -172,36 +186,26 @@ class ResellerService
         return $diskon >= $margin ? 0.0 : $diskon;
     }
 
-    /** Harga barang setelah potongan reseller (IDR). */
-    public function hargaReseller(User $user, float $hargaNormal): float
-    {
-        $diskon = $this->diskonPersen($user);
-
-        return $diskon > 0 ? max(0, $hargaNormal * (1 - $diskon / 100)) : $hargaNormal;
-    }
-
     /**
-     * Data tangga harga untuk dashboard Sócio: tiga jenjang (ambang + potongan),
+     * Data tangga harga untuk dashboard Sócio: empat jenjang (ambang + potongan),
      * posisi sekarang, dan sisa belanja ke jenjang berikutnya.
      *
-     * @return array{status: string|null, tiers: array<int, array{key: string, label: string, roman: string, threshold: float, diskon: float}>, current: string|null, next: string|null, belanja: float, sisa: float|null, progress_pct: float, window_months: int, diskon_aktif: float, terkunci: bool}
+     * @return array{status: string|null, tiers: array<int, array{key: string, label: string, threshold: float, diskon: float}>, current: string|null, next: string|null, belanja: float, sisa: float|null, progress_pct: float, window_months: int, diskon_aktif: float, terkunci: bool}
      */
     public function progress(Customer $customer): array
     {
         $belanja = $this->windowSum($customer);
         $months = max(1, (int) setting('reseller_window_months', 12));
-        $romans = ['r1' => 'I', 'r2' => 'II', 'r3' => 'III'];
 
         $tiers = [];
 
-        foreach ($romans as $key => $roman) {
-            $n = (int) substr($key, 1);
+        foreach (self::TIER_LADDER as $key) {
+            [$diskonKey, $diskonDefault] = self::TIER_DISKON[$key];
             $tiers[] = [
                 'key' => $key,
-                'label' => 'Sócio '.$roman,
-                'roman' => $roman,
-                'threshold' => $this->threshold($n),
-                'diskon' => (float) setting("reseller_t{$n}_diskon", (string) [1 => 3, 2 => 5, 3 => 8][$n]),
+                'label' => 'Sócio '.ucfirst($key),
+                'threshold' => $this->threshold($key),
+                'diskon' => (float) setting($diskonKey, (string) $diskonDefault),
             ];
         }
 
@@ -253,7 +257,7 @@ class ResellerService
     /**
      * Potongan aktif dari tangga yang sudah dihitung (tanpa query ulang).
      *
-     * @param  array<int, array{key: string, label: string, roman: string, threshold: float, diskon: float}>  $tiers
+     * @param  array<int, array{key: string, label: string, threshold: float, diskon: float}>  $tiers
      */
     private function currentFor(Customer $customer, array $tiers, ?string $current): float
     {
@@ -270,12 +274,10 @@ class ResellerService
         return 0.0;
     }
 
-    /** Ambang min belanja tier-n (id 1..3). */
-    public function threshold(int $n): float
+    /** Ambang min belanja (window) tier Sócio — inklusif (>=). */
+    public function threshold(string $tier): float
     {
-        $defaults = [1 => 3000000, 2 => 10000000, 3 => 25000000];
-
-        return (float) setting("reseller_t{$n}_threshold", (string) $defaults[$n]);
+        return (float) setting("reseller_{$tier}_threshold", (string) self::TIER_THRESHOLD_DEFAULT[$tier]);
     }
 
     /**

@@ -78,12 +78,14 @@ class SettingsSeeder extends Seeder
 
         // Reseller (PRD §52 v4.20)
         ['key' => 'reseller_window_months', 'value' => '12', 'type' => 'int', 'group' => 'reseller', 'description' => 'Panjang window bergulir tier reseller (bulan).'],
-        ['key' => 'reseller_t1_threshold', 'value' => '3000000', 'type' => 'int', 'group' => 'reseller', 'description' => 'Min. belanja (window) Reseller I.'],
-        ['key' => 'reseller_t1_diskon', 'value' => '3', 'type' => 'string', 'group' => 'reseller', 'description' => 'Potongan harga Reseller I (%) — wajib di bawah profit_percent.'],
-        ['key' => 'reseller_t2_threshold', 'value' => '10000000', 'type' => 'int', 'group' => 'reseller', 'description' => 'Min. belanja (window) Reseller II.'],
-        ['key' => 'reseller_t2_diskon', 'value' => '5', 'type' => 'string', 'group' => 'reseller', 'description' => 'Potongan harga Reseller II (%) — wajib di bawah profit_percent.'],
-        ['key' => 'reseller_t3_threshold', 'value' => '25000000', 'type' => 'int', 'group' => 'reseller', 'description' => 'Min. belanja (window) Reseller III.'],
-        ['key' => 'reseller_t3_diskon', 'value' => '8', 'type' => 'string', 'group' => 'reseller', 'description' => 'Potongan harga Reseller III (%) — wajib di bawah profit_percent.'],
+        ['key' => 'reseller_classic_threshold', 'value' => '500000', 'type' => 'int', 'group' => 'reseller', 'description' => 'Min. belanja (window) Sócio Classic.'],
+        ['key' => 'reseller_classic_diskon', 'value' => '1', 'type' => 'string', 'group' => 'reseller', 'description' => 'Potongan harga Sócio Classic (%) — wajib di bawah profit_percent.'],
+        ['key' => 'reseller_silver_threshold', 'value' => '1000000', 'type' => 'int', 'group' => 'reseller', 'description' => 'Min. belanja (window) Sócio Silver.'],
+        ['key' => 'reseller_silver_diskon', 'value' => '2', 'type' => 'string', 'group' => 'reseller', 'description' => 'Potongan harga Sócio Silver (%) — wajib di bawah profit_percent.'],
+        ['key' => 'reseller_gold_threshold', 'value' => '2000000', 'type' => 'int', 'group' => 'reseller', 'description' => 'Min. belanja (window) Sócio Gold.'],
+        ['key' => 'reseller_gold_diskon', 'value' => '3', 'type' => 'string', 'group' => 'reseller', 'description' => 'Potongan harga Sócio Gold (%) — wajib di bawah profit_percent.'],
+        ['key' => 'reseller_platinum_threshold', 'value' => '5000000', 'type' => 'int', 'group' => 'reseller', 'description' => 'Min. belanja (window) Sócio Platinum.'],
+        ['key' => 'reseller_platinum_diskon', 'value' => '5', 'type' => 'string', 'group' => 'reseller', 'description' => 'Potongan harga Sócio Platinum (%) — wajib di bawah profit_percent.'],
         ['key' => 'reseller_purge_days', 'value' => '30', 'type' => 'int', 'group' => 'reseller', 'description' => 'Hari sejak daftar reseller tanpa order sama sekali sebelum purge PERMANEN (0 = nonaktif).'],
 
         // Late penalty / split box

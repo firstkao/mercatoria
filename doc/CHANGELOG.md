@@ -2,6 +2,30 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-08 (lanjutan) — Sócio v4.21: tangga tier baru Classic → Silver → Gold → Platinum
+
+Keputusan pemilik (8 Des 2026): Sócio masuk di **Classic** (min belanja 500 rb), lalu Silver → Gold → Platinum; mitra hanya dapat **11% per produk**, jadi diskon tier dibuat konservatif — semua angka tetap bisa diubah di `/office/settings`.
+
+- **Tangga baru** (`ResellerService::TIER_LADDER`): Classic ≥ 500 rb → **1%**, Silver ≥ 1 jt → **2%**, Gold ≥ 2 jt → **3%**, Platinum ≥ 5 jt → **5%** (inklusif `≥`; belum 500 rb = tanpa tier/diskon). Ambang Silver ke atas mengikuti ambang tier MVP (1/2/5 jt).
+- **Kolom `customers.reseller_tier` berubah nilai**: `r1/r2/r3` → `classic/silver/gold/platinum`. Nilai tier lama di DB sudah berjalan dijembatani: `diskonPersen()` mengembalikan 0 untuk nilai tak dikenal dan cron harian `customer:update-tier` menulis ulang dgn tangga baru — tanpa migra (alur repo: migration squashed / migrate fresh).
+- **Setting diperbarui** (SettingsSeeder + `SettingsController::ensureDefaultSettings` + VALID_KEYS + validasi `lt:profit_percent` per tier): `reseller_{classic,silver,gold,platinum}_{threshold,diskon}` menggantikan `reseller_t{1,2,3}_{threshold,diskon}` — DB lama cukup hapus 6 baris `reseller_t*` di `/office/settings` atau migrasi fresh.
+- **Tampilan**: tangga harga di `/reseller` (4 baris), dashboard Sócio (badge `Sócio <Tier>`), pill admin `/office/reseller` (4 warna tier).
+- **Migra `2026_12_08_005340_set_reseller_purge_days_thirty` dihapus** — nilai purge 30 sudah melekat di SettingsSeeder + ensureDefaultSettings (= “create setting”), cocok untuk kebiasaan `migrate fresh` di server lokal.
+- **PRD §52.2 & §52.4 diperbarui**: tabel tangga 4 tier + daftar setting baru.
+- **Test `ResellerTest` disesuaikan** ke tangga baru (ambang tepat Classic, sisa belanja Silver→Gold, kerah margin di Platinum, dashboard ‘Sócio Silver’).
+- **Test belum dieksekusi** (PHP tak tersedia di sesi ini): `composer test` + `composer analyse` wajib sebelum deploy.
+
+**Deploy:** `app/Services/User/ResellerService.php`, `app/Http/Controllers/Admin/SettingsController.php`, `database/seeders/SettingsSeeder.php`, `resources/views/frontend/reseller/show.blade.php`, `resources/views/frontend/profile/show.blade.php`, `resources/views/admin/reseller/index.blade.php`, `resources/views/components/user-badge.blade.php`, `tests/Feature/ResellerTest.php`, `doc/PRD Mercatoria v4.18.html`; hapus `database/migrations/2026_12_08_005340_set_reseller_purge_days_thirty.php` dari deploy lama (di repo sudah dihapus).
+
+## 2026-12-08 (lanjutan) — Sócio: 3 test regresi + hapus dead code `hargaReseller`
+
+Lanjutan sesi & otorisasi pemilik (“kamu boleh pegang alur reseller”):
+
+- **Test regresi 3 guard benefit** ditambahkan ke `ResellerTest.php` (+3): koin share TIDAK terbit untuk pemilik kode Sócio (klik tetap tercatat di `share_clicks`), bonus ulang tahun (koin + voucher tier) di-skip untuk Sócio eks-buyer bertier Gold, dan voucher `reward:anniversary` tidak keluar untuk Sócio bertier Platinum MVP.
+- **Dead code dihapus:** `ResellerService::hargaReseller()` — nol pemakaian; harga reseller memang selalu lewat satu sumber kalkulator (`ShippingCalculatorService::calculateItemShipping`), jadi helper ini jebakan jalur ganda.
+- **Belum dieksekusi** (PHP tak tersedia di sesi ini): `composer test` + `composer analyse` wajib sebelum deploy.
+- **Tangga tier berikutnya menunggu angka pemilik:** peta baru Classic (min belanja 500 rb) → Silver → Gold → Platinum dengan ambang & diskon yang dikonfirmasi pemilik; implementasi (kolom `reseller_tier`, settings t1–t3, dashboard, tests) menyusul setelah angka dikunci.
+
 ## 2026-12-08 (lanjutan) — Sócio v4.21 lanjutan: 3 kebocoran benefit ditutup + PRD §52 disinkron
 
 Lanjutan pekerjaan agent Sócio (kena limit). Keputusan pemilik 8 Des (jawaban audit): Sócio ≠ customer — murni harga khusus per tier (jualan bagus → tier naik → diskon naik); semua benefit buyer mati untuk `reseller_status != none`; label harga khusus TIDAK dibuat (harga auto berubah saat Sócio login); email satu identitas lintas peran (sudah di-enforce). Jawaban pemilik menolak butir #2 plan (label) — tidak dibangun.

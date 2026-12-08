@@ -6,7 +6,7 @@
     @include('frontend.partials._account-style')
 
     @php
-        // Sócio memakai tangga harga sendiri (Sócio I–III), bukan rail tier MVP:
+        // Sócio memakai tangga harga sendiri (Classic–Platinum), bukan rail tier MVP:
         // order reseller tidak pernah menambah belanja MVP, jadi rail MVP mustahil naik.
         $socioStatus = $reseller['status'] ?? null;
         $socioNow = $reseller ? collect($reseller['tiers'])->firstWhere('key', $reseller['current']) : null;
@@ -23,7 +23,7 @@
                 <div class="ac-meta">
                     <x-user-badge :value="$stateBadge" type="state" />
                     @if ($socioNow)
-                        <x-user-badge :value="'Sócio '.$socioNow['roman']" type="tier" />
+                        <x-user-badge :value="$socioNow['label']" type="tier" />
                     @elseif ($tierBadge)
                         <x-user-badge :value="$tierBadge" type="tier" />
                     @endif
