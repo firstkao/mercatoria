@@ -14,7 +14,9 @@ return new class extends Migration
             $table->string('type', 16)->default('fp');
             $table->string('method', 20);
             $table->decimal('amount', 14, 2)->nullable();
-            $table->string('file_path');
+            // Nullable: bukti transfer yang di-purge (payment:purge-proofs)
+            // menolkan kolom ini supaya "Lihat Bukti" tidak jadi tautan 404.
+            $table->string('file_path')->nullable();
             $table->string('status', 16)->default('pending');
             $table->foreignId('verified_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('verified_at')->nullable();

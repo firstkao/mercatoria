@@ -7,6 +7,7 @@ use App\Http\Middleware\DetectBotCrawler;
 use App\Models\Game;
 use App\Models\Page;
 use App\Models\PreorderPage;
+use App\Services\Seo\Ga4EventService;
 use App\Services\Seo\SeoMetaService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,7 +28,7 @@ class PublicSlugController extends Controller
         // manusia tanpa login dipantulkan ke login; bot terverifikasi tetap boleh
         // membaca untuk SEO (PRD 7.2/8.8).
         if (! $request->user() && ! $this->crawler->mayReadCatalog($request)) {
-            app(\App\Services\Seo\Ga4EventService::class)->track('guest_redirected_to_login', [
+            app(Ga4EventService::class)->track('guest_redirected_to_login', [
                 'url_path' => '/'.$slug,
             ]);
 

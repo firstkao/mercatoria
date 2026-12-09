@@ -121,14 +121,20 @@ test('UAT page CMS: draft lalu publish tampil publik', function () {
     $page = Page::where('slug', 'promo-akhir')->firstOrFail();
 
     auth()->logout();
-    $this->get('/promo-akhir')->assertNotFound();
+    // Kebijakan 8 Des 2026: tamu dipantulkan ke dinding login (bukan 404 publik).
+    $this->get('/promo-akhir')->assertRedirect('/login');
+    $this->flushSession();
+    $this->actingAs(User::factory()->create())->get('/promo-akhir')->assertNotFound();
 
+    $this->flushSession();
     $this->actingAs($this->admin);
     $this->put("/office/pages/{$page->id}", ['title' => 'Promo Akhir Tahun', 'slug' => 'promo-akhir', 'content' => '<p>Halo</p>', 'status' => 'publish'])
         ->assertSessionHasNoErrors();
 
     auth()->logout();
-    $this->get('/promo-akhir')->assertOk()->assertSee('Halo', false);
+    $this->get('/promo-akhir')->assertRedirect('/login');
+    $this->flushSession();
+    $this->actingAs(User::factory()->create())->get('/promo-akhir')->assertOk()->assertSee('Halo', false);
 });
 
 test('UAT page validasi: title kosong, status invalid, meta terlalu panjang', function () {

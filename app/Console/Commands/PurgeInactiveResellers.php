@@ -84,8 +84,8 @@ class PurgeInactiveResellers extends Command
             ->whereIn('reseller_status', ['pending', 'aktif'])
             ->where($clockElapsed)
             ->whereHas('user', fn ($q) => $q->whereDoesntHave('orders'))
-            ->each(function (Customer $customer) use (&$count, $clockElapsed): void {
-                DB::transaction(function () use ($customer, &$count, $clockElapsed): void {
+            ->each(function (Customer $customer) use (&$count, $clockElapsed, $notifications): void {
+                DB::transaction(function () use ($customer, &$count, $clockElapsed, $notifications): void {
                     $locked = User::query()
                         ->whereKey($customer->user_id)
                         ->whereDoesntHave('orders')
@@ -132,6 +132,12 @@ class PurgeInactiveResellers extends Command
         // Baris DB lama bisa masih berformat 08xx — normalkan (62xxx) supaya
         // gerbang register (yang membandingkan nomor ternormalisasi) tetap cocok.
         $noHp = normalize_phone((string) ($user->no_hp ?? ''));
+
+        // Tanpa ini, query di bawah tanpa syarat WHERE apa pun dan strike-nya
+        // menempel ke baris spammer orang lain.
+        if ($email === '' && $noHp === '') {
+            return;
+        }
 
         $spammer = Spammer::query()
             ->when($email !== '', fn ($q) => $q->orWhere('email', $email))

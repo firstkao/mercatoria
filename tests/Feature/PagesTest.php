@@ -87,7 +87,8 @@ test('halaman cms custom dirender sebagai rich text pada slug yang dipublikasika
         'status' => 'publish',
     ]);
 
-    $this->get('/informasi-karir')
+    $this->actingAs(User::factory()->create())
+        ->get('/informasi-karir')
         ->assertOk()
         ->assertSee('<strong>tim karir</strong>', false);
 });

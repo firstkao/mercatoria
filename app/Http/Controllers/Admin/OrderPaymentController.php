@@ -12,6 +12,7 @@ use App\Models\Refund;
 use App\Notifications\PaymentRejectedNotification;
 use App\Services\Order\LatePenaltyService;
 use App\Services\Order\OrderStatusService;
+use App\Services\Product\SoldCountService;
 use App\Services\Seo\Ga4EventService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -79,7 +80,7 @@ class OrderPaymentController extends Controller
             // Umpan pemilik 5 Des: produk terhitung terjual begitu ada pembayaran
             // terverifikasi (bukan nunggu Sedang Diproses). Tipe denda tidak ikut.
             if ($payment->type !== Payment::TYPE_PENALTY) {
-                app(\App\Services\Product\SoldCountService::class)->syncForOrder($order);
+                app(SoldCountService::class)->syncForOrder($order);
             }
         });
 

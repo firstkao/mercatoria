@@ -8,6 +8,8 @@ use App\Models\AdminLog;
 use App\Models\Spammer;
 use App\Models\User;
 use App\Models\VisitorTracking;
+use App\Services\User\ResellerService;
+use App\Services\User\UserNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -119,9 +121,9 @@ class UserController extends Controller
         // PRD §52.1 v4.21: verifikasi email adalah gerbang aktivasi Sócio —
         // jalur admin wajib sama dengan jalur user verifikasi sendiri
         // (temuan audit run-3: sebelumnya Sócio pending diam terus).
-        $activated = app(\App\Services\User\ResellerService::class)->activateOnVerifiedEmail($user);
+        $activated = app(ResellerService::class)->activateOnVerifiedEmail($user);
         if ($activated) {
-            app(\App\Services\User\UserNotificationService::class)->notify(
+            app(UserNotificationService::class)->notify(
                 $user, 'reseller_status', 'Akun Sócio kamu aktif!', '/reseller',
                 'Email terverifikasi — harga khusus Sócio sudah otomatis berlaku.'
             );
@@ -150,16 +152,19 @@ class UserController extends Controller
         foreach ($users as $user) {
             if ($user->is($request->user())) {
                 $skipped[] = ['name' => $user->name, 'reason' => 'Akun Anda sendiri'];
+
                 continue;
             }
 
             if ($user->isSuperAdmin()) {
                 $skipped[] = ['name' => $user->name, 'reason' => 'Akun super_admin'];
+
                 continue;
             }
 
             if ($user->orders()->exists()) {
                 $skipped[] = ['name' => $user->name, 'reason' => 'Punya riwayat order'];
+
                 continue;
             }
 

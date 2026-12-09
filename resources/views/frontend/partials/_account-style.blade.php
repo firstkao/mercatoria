@@ -178,8 +178,8 @@
     .ac-check input, .ac-row input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: #26222f; }
     /* Terbaca: redupkan lewat warna penuh yang lolos AA (bukan opacity —
        opacity .6 menjatuhkan kontras ke 2.85:1). Hierarki tetap dari weight. */
-    .ac-row.is-read .ac-row-t { color: #6f6f6f; font-weight: 400; }
-    .ac-row.is-read .ac-row-s { color: #6f6f6f; }
+    .ac-row.is-read .ac-row-t { color: #757575; font-weight: 400; }
+    .ac-row.is-read .ac-row-s { color: #757575; }
     .ac-row-main { display: flex; align-items: flex-start; gap: 14px; flex: 1 1 0; min-width: 0; }
     .ac-row-main input { margin-top: 4px; flex: none; }
     .ac-row-t.is-unread { font-weight: 700; }
@@ -255,7 +255,7 @@
     .ac-od-name { margin: 0; font-weight: 600; color: #26222f; }
     .ac-od-sub { margin: 2px 0 0; font-size: 12px; line-height: 18px; color: #555; }
     .ac-od-thumb { display: block; width: 52px; height: 52px; object-fit: cover; border: 1px solid #ddd; background: #fff; }
-    .ac-od-nofoto { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border: 1px solid #ddd; background: #fafafa; color: #757575; font-size: 10px; }
+    .ac-od-nofoto { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border: 1px solid #ddd; background: #f7f7f7; color: #757575; font-size: 10px; }
     .ac-od-refund-del { margin-left: 3px; color: #9E2B25; }
     .ac-od-refund { margin: 2px 0 0; font-size: 12px; line-height: 18px; color: #9E2B25; }
     .ac-od-refund-old { margin: 0; font-size: 12px; line-height: 18px; color: #757575; text-decoration: line-through; }

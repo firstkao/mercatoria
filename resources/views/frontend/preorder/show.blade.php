@@ -95,9 +95,9 @@
         .preorder-banner { margin-bottom: 14px; }
         .preorder-banner img { display: block; width: 100%; height: auto; border-radius: 12px; }
 
-        .preorder-bonus { margin: 0 0 20px; padding: 18px 22px; border: 1px solid #E5E7EB; border-radius: 12px; background: #F9FAFB; }
+        .preorder-bonus { margin: 0 0 20px; padding: 18px 22px; border: 1px solid #DDDDDD; border-radius: 12px; background: #F7F7F7; }
         .preorder-bonus-title { margin: 0 0 8px; font-size: 15px; font-weight: 700; color: #26222f; }
-        .preorder-bonus-text { margin: 0 0 6px; font-size: 14px; line-height: 1.7; color: #4B5563; }
+        .preorder-bonus-text { margin: 0 0 6px; font-size: 14px; line-height: 1.7; color: #555555; }
         .preorder-bonus-text:last-child { margin-bottom: 0; }
         .preorder-bonus-text strong { color: #26222f; }
 
@@ -110,7 +110,7 @@
            kolom karena grid 1fr (umpan pemilik 6 Des). */
         .preorder-cell img { display: block; width: auto; max-width: min(100%, 420px); height: auto;
             max-height: 460px; margin: 0 auto; border-radius: 8px; }
-        .preorder-note { margin-top: 6px; font-size: 12px; line-height: 1.5; color: #6B7280; text-align: center; }
+        .preorder-note { margin-top: 6px; font-size: 12px; line-height: 1.5; color: #757575; text-align: center; }
 
         @media (max-width: 640px) {
             /* Baris 3-5 foto jadi 2 kolom di HP agar foto masih terbaca. */

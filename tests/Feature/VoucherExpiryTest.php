@@ -3,7 +3,6 @@
 use App\Models\User;
 use App\Models\UserVoucher;
 use App\Models\Voucher;
-use Illuminate\Support\Facades\Artisan;
 
 test('voucher:expire menandai voucher ACTIVE yang lewat expires_at jadi EXPIRED, tanpa menyentuh voucher lain', function () {
     $voucher = Voucher::create([
@@ -36,7 +35,7 @@ test('voucher:expire menandai voucher ACTIVE yang lewat expires_at jadi EXPIRED,
         'expires_at' => now()->addDays(7),
     ]);
 
-    Artisan::command('vouchers:expire');
+    $this->artisan('vouchers:expire')->assertSuccessful();
 
     expect($kadaluarsa->fresh()->status)->toBe(UserVoucher::STATUS_EXPIRED)
         ->and($tanpaBatas->fresh()->status)->toBe(UserVoucher::STATUS_ACTIVE)

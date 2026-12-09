@@ -17,18 +17,23 @@ test('{slug}: halaman publish tampil, draft dan slug tak dikenal 404', function 
     Page::factory()->create(['slug' => 'halaman-a', 'status' => 'publish', 'title' => 'Halaman A']);
     Page::factory()->create(['slug' => 'halaman-b', 'status' => 'draft']);
 
-    $this->get('/halaman-a')->assertOk()->assertSee('Halaman A');
-    $this->get('/halaman-b')->assertNotFound();
-    // Manusia tanpa login diarahkan ke login; slug tak dikenal 404 untuk user login.
+    // Tamu murni dulu: dinding login untuk slug yang ada maupun yang tak dikenal
+    // (kebijakan 8 Des 2026); draft & slug tak dikenal 404 baru terlihat saat login.
+    $this->get('/halaman-a')->assertRedirect('/login');
     $this->get('/slug-tidak-ada')->assertRedirect('/login');
-    $this->actingAs(User::factory()->create())->get('/slug-tidak-ada')->assertNotFound();
+
+    $this->actingAs(User::factory()->create())->get('/halaman-a')->assertOk()->assertSee('Halaman A');
+    $this->get('/halaman-b')->assertNotFound();
+    $this->get('/slug-tidak-ada')->assertNotFound();
 });
 
 test('{slug}: preorder page publish tampil, draft 404', function () {
     PreorderPage::create(['title' => 'PO A', 'slug' => 'po-a', 'content' => '<p>isi</p>', 'status' => 'publish']);
     PreorderPage::create(['title' => 'PO B', 'slug' => 'po-b', 'content' => '<p>isi</p>', 'status' => 'draft']);
 
-    $this->get('/po-a')->assertOk();
+    $this->get('/po-a')->assertRedirect('/login');
+    $this->flushSession();
+    $this->actingAs(User::factory()->create())->get('/po-a')->assertOk();
     $this->get('/po-b')->assertNotFound();
 });
 

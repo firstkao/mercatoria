@@ -6,6 +6,7 @@ use App\Models\Coin;
 use App\Models\CoinTransaction;
 use App\Models\Payment;
 use App\Models\Refund;
+use App\Models\SplitBoxBatch;
 use App\Models\SplitBoxBatchSlot;
 use App\Models\User;
 use App\Models\UserNotification;
@@ -14,6 +15,7 @@ use App\Services\Cart\CheckoutService;
 use App\Services\Payment\RefundService;
 use App\Services\SplitBox\SplitBoxService;
 use App\Services\User\UserNotificationService;
+use Illuminate\Validation\ValidationException;
 
 function refundReady(array $orderPair): array
 {
@@ -332,7 +334,7 @@ test('refund per item menolak qty melebihi sisa', function () {
     $item = $order->items()->firstOrFail();
 
     expect(fn () => app(RefundService::class)->refundItems($order, [$item->id => 99], 'Kebanyakan', $admin))
-        ->toThrow(\Illuminate\Validation\ValidationException::class);
+        ->toThrow(ValidationException::class);
 
     expect($item->fresh()->refunded_qty)->toBe(0)
         ->and($order->refunds()->count())->toBe(0);
@@ -347,7 +349,7 @@ test('refund per item ditolak saat ada refund request pending (guard MEDIUM audi
     app(RefundService::class)->requestFull($order, 'Menunggu proses', $admin);
 
     expect(fn () => app(RefundService::class)->refundItems($order, [$item->id => 1], 'Sekalipun item', $admin))
-        ->toThrow(\Illuminate\Validation\ValidationException::class, 'Masih ada permintaan refund yang belum diproses untuk pesanan ini.');
+        ->toThrow(ValidationException::class, 'Masih ada permintaan refund yang belum diproses untuk pesanan ini.');
 
     expect($item->fresh()->refunded_qty)->toBe(0)
         // Hanya refund request yang pending — tidak ada refund completed baru.
@@ -367,7 +369,7 @@ test('refund per item ditolak pada order yang sudah dana_dikembalikan (guard MED
     $completedCount = $order->refunds()->where('status', Refund::STATUS_COMPLETED)->count();
 
     expect(fn () => app(RefundService::class)->refundItems($order->fresh(), [$item->id => 1], 'Refund kedua', $admin))
-        ->toThrow(\Illuminate\Validation\ValidationException::class, 'Pesanan sudah direfund penuh (status Dana Dikembalikan).');
+        ->toThrow(ValidationException::class, 'Pesanan sudah direfund penuh (status Dana Dikembalikan).');
 
     // Tidak ada refund completed kedua, refunded_qty tidak berubah.
     expect($order->refunds()->where('status', Refund::STATUS_COMPLETED)->count())->toBe($completedCount)
@@ -411,7 +413,7 @@ test('cap refund di-re-check dalam transaksi: requestPartial melebihi sisa ditol
     // Terverifikasi 255 rb — minta partial 300 rb → ditolak di level service,
     // bukan cuma controller (temuan LOW: cap di luar transaksi rawan race).
     expect(fn () => app(RefundService::class)->requestPartial($order, 300000.0, 'Kelebihan', $admin))
-        ->toThrow(\Illuminate\Validation\ValidationException::class, 'Nominal refund melebihi sisa pembayaran terverifikasi');
+        ->toThrow(ValidationException::class, 'Nominal refund melebihi sisa pembayaran terverifikasi');
 
     expect($order->refunds()->count())->toBe(0);
 });
@@ -424,9 +426,11 @@ test('cap refund: request kedua tidak boleh lolos setelah refund pertama diseles
     app(RefundService::class)->complete($a, $admin);
 
     // Sisa refundable = 255 - 200 = 55 rb. requestPartial B 100 rb harus ditolak
-    // karena cap dihitung ulang dari data terkunci di dalam transaksi.
+    // karena cap dihitung ulang dari data terkunci di dalam transaksi. Setelah
+    // complete() penuh sebelumnya status order Dana Dikembalikan — guard blocked
+    // (lebih spesifik) yang keluar, bukan cap.
     expect(fn () => app(RefundService::class)->requestPartial($order, 100000.0, 'Refund B', $admin))
-        ->toThrow(\Illuminate\Validation\ValidationException::class, 'Nominal refund melebihi sisa pembayaran terverifikasi');
+        ->toThrow(ValidationException::class, 'Pesanan sudah direfund penuh');
 
     expect($order->refunds()->where('status', Refund::STATUS_REQUESTED)->count())->toBe(0);
 });
@@ -440,7 +444,7 @@ test('guard pending di dalam lock: request kedua saat masih ada refund requested
     // Race dua admin: request kedua harus ditolak oleh guard di dalam lock —
     // bukan cuma andalkan cek controller di luar transaksi.
     expect(fn () => app(RefundService::class)->requestFull($order, 'Kedua', $admin))
-        ->toThrow(\Illuminate\Validation\ValidationException::class, 'Masih ada permintaan refund');
+        ->toThrow(ValidationException::class, 'Masih ada permintaan refund');
 
     expect($order->refunds()->where('status', Refund::STATUS_REQUESTED)->count())->toBe(1);
 });
@@ -448,11 +452,17 @@ test('guard pending di dalam lock: request kedua saat masih ada refund requested
 test('closeBatchAndRefund melompati order yang sudah punya refund pending — kloter tetap tertutup', function () {
     $admin = User::factory()->admin()->create();
     $f = splitBoxFixture();
-    $product = $f['product'];
-    $product->update(['is_split_box' => true]);
 
-    $order = placeTestOrder(); // 1 item
-    [$user] = refundReady($order);
+    [$user, $order] = placeSplitBoxOrder($f['user'], $f['product'], [$f['hot'], $f['normalA']]);
+    $order->update(['status' => 'ditahan']);
+
+    // Cap refund butuh pembayaran terverifikasi.
+    Payment::create([
+        'order_id' => $order->id, 'type' => Payment::TYPE_FULL, 'method' => 'bca',
+        'amount' => (float) $order->tagihan_web, 'file_path' => 'test/'.$order->no_order.'.jpg',
+        'status' => Payment::STATUS_VERIFIED, 'verified_by' => 1,
+        'verified_at' => now(), 'uploaded_at' => now(),
+    ]);
 
     // Kunci item ke slot batch.
     foreach ($order->items as $item) {
@@ -471,16 +481,23 @@ test('closeBatchAndRefund melompati order yang sudah punya refund pending — kl
         ->and($order->fresh()->status)->toBe('ditahan');
 
     // Batch tetap diproses (cancelled karena ada order terdampak).
-    expect($f['batch']->fresh()->status)->toBe(\App\Models\SplitBoxBatch::STATUS_CANCELLED);
+    expect($f['batch']->fresh()->status)->toBe(SplitBoxBatch::STATUS_CANCELLED);
 });
 
 test('audit r15: tutup kloter tidak gagal total bila order pernah direfund parsial', function () {
     $admin = User::factory()->admin()->create();
     $f = splitBoxFixture();
-    $f['product']->update(['is_split_box' => true]);
 
-    $order = placeTestOrder();
-    [$user, $order] = refundReady($order);
+    [$user, $order] = placeSplitBoxOrder($f['user'], $f['product'], [$f['hot'], $f['normalA']]);
+    $order->update(['status' => 'ditahan']);
+
+    // Cap refund butuh pembayaran terverifikasi.
+    Payment::create([
+        'order_id' => $order->id, 'type' => Payment::TYPE_FULL, 'method' => 'bca',
+        'amount' => (float) $order->tagihan_web, 'file_path' => 'test/'.$order->no_order.'.jpg',
+        'status' => Payment::STATUS_VERIFIED, 'verified_by' => 1,
+        'verified_at' => now(), 'uploaded_at' => now(),
+    ]);
 
     foreach ($order->items as $item) {
         $slot = collect([$f['hot'], $f['normalA'], $f['normalB']])->firstWhere('variant_id', $item->variant_id);
@@ -492,9 +509,12 @@ test('audit r15: tutup kloter tidak gagal total bila order pernah direfund parsi
     $partial = app(RefundService::class)->requestPartial($order, (float) $order->tagihan_web / 2, 'Sebagian barang', $admin);
     app(RefundService::class)->complete($partial, $admin);
 
-    // Tutup kloter: requestFull penuh akan ditolak cap — kloter tetap harus tertutup.
+    // Tutup kloter: requestFull penuh tidak lagi menyentuh order ini — refund
+    // parsial selesai memindahkan order ke Dana Dikembalikan dan slotnya sudah
+    // dilepas (PRD 49.6), jadi kloter tutup bersih (CLOSED), tanpa refund dobel.
     app(SplitBoxService::class)->closeBatchAndRefund($f['batch'], $admin);
 
-    expect($f['batch']->fresh()->status)->toBe(\App\Models\SplitBoxBatch::STATUS_CANCELLED)
+    expect($f['batch']->fresh()->status)->toBe(SplitBoxBatch::STATUS_CLOSED)
+        ->and($order->fresh()->status)->toBe('dana_dikembalikan')
         ->and(Refund::where('order_id', $order->id)->count())->toBe(1); // tidak ada refund dobel
 });

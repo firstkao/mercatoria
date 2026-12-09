@@ -14,7 +14,7 @@
                 #promo-bar p { font-size: 11px !important; line-height: 15px !important; }
             }
         </style>
-        <p style="margin:0;font-size:13px;line-height:19px;color:#000">
+        <p style="margin:0;font-size:13px;line-height:19px;color:#26222F">
             {{ $promoText }}
             @if ($promoCode !== '')
                 <strong style="color:#9E2B25">{{ $promoCode }}</strong>

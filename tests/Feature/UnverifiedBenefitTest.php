@@ -35,7 +35,7 @@ test('owner share yang belum verif tidak menerima koin — klik tetap tercatat',
 
     $position = new Position;
     $position->countryCode = 'ID';
-    Location::fake(['103.28.12.1' => $position]);
+    Location::fake(['103.28.12.1' => $position, '103.28.12.9' => $position]);
 
     $this->withServerVariables(['REMOTE_ADDR' => '103.28.12.1'])
         ->actingAs($visitor)

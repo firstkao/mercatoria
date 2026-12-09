@@ -1,15 +1,19 @@
 <?php
 
 use App\Http\Middleware\EnsureCheckoutReady;
+use App\Livewire\SplitBoxPicker;
 use App\Models\ActivityLog;
 use App\Models\Cart;
+use App\Models\Coin;
 use App\Models\CoinTransaction;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\Setting;
+use App\Models\ShareClick;
 use App\Models\User;
 use App\Models\UserNotification;
+use App\Models\UserVoucher;
 use App\Notifications\VerifyEmailNotification;
 use App\Services\Cart\CheckoutService;
 use App\Services\Order\OrderStatusService;
@@ -19,26 +23,13 @@ use App\Services\User\UserTierService;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
-use App\Livewire\SplitBoxPicker;
 
-/** Tulis setting uji lalu invalidate cache gabungan settings. */
 // Catatan: dengan jendela purge via setting, H-7 = purge_days - 7.
-
-function setSettings(array $kv): void
-{
-    foreach ($kv as $key => $value) {
-        Setting::updateOrCreate(
-            ['key' => $key],
-            ['value' => (string) $value, 'type' => 'string', 'group' => 'reseller']
-        );
-    }
-    Cache::forget('app_settings_all');
-}
+// Helper setSettings() kini global di tests/Pest.php.
 
 test('buyer existing tidak bisa konversi jadi Sócio — wajib akun terpisah email beda (PRD §52.1)', function () {
     $user = User::factory()->create();
@@ -167,7 +158,9 @@ test('harga reseller dari satu sumber kalkulator: guest normal, dipotong Classic
 
 test('checkout sócio: scheme dp dipaksa fp, koin ditolak, integritas bonus_note & split box', function () {
     [$user, $customer] = tierUser();
-    $customer->update(['reseller_status' => 'aktif', 'reseller_tier' => 'classic']);
+    // Silver (2%) — Classic memang 0% (identitas), jadi potongan harga hanya
+    // terbukti di jenjang yang punya potongan.
+    $customer->update(['reseller_status' => 'aktif', 'reseller_tier' => 'silver']);
 
     // Validasi request: koin ditolak, dp ditolak.
     $this->actingAs($user)->post(route('checkout.store'), [
@@ -499,7 +492,8 @@ test('email adalah identitas: user biasa tidak bisa mendaftar/mengganti email ya
 
 test('ganti email Sócio mengunci benefit sampai email baru terverifikasi', function () {
     [$user, $customer] = tierUser();
-    $customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now(), 'reseller_tier' => 'classic']);
+    // Silver (2%) — jenjang berpotongan; Classic = 0% sehingga tak bisa membuktikan kunci.
+    $customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now(), 'reseller_tier' => 'silver']);
     $this->actingAs($user);
 
     expect(app(ResellerService::class)->currentDiskonPersen())->toBeGreaterThan(0.0);
@@ -580,7 +574,6 @@ test('progress tangga Sócio: jenjang, sisa belanja, dan potongan aktif', functi
         ->and($terkunci['diskon_aktif'])->toEqual(0.0);
 });
 
-
 test('Sócio tidak menerima koin share — klik tetap tercatat (PRD §52.3 / v4.21)', function () {
     setSettings(['share_restrict_id_only' => '0']);
     $fx = splitBoxFixture();
@@ -595,9 +588,9 @@ test('Sócio tidak menerima koin share — klik tetap tercatat (PRD §52.3 / v4.
         ->assertOk();
 
     // Analitik tetap jalan; koin tidak keluar.
-    expect(\App\Models\ShareClick::where('user_id', $owner->id)->exists())->toBeTrue()
+    expect(ShareClick::where('user_id', $owner->id)->exists())->toBeTrue()
         ->and(CoinTransaction::where('user_id', $owner->id)->where('type', CoinTransaction::TYPE_EARNED_SHARE)->exists())->toBeFalse()
-        ->and(\App\Models\Coin::where('user_id', $owner->id)->exists())->toBeFalse();
+        ->and(Coin::where('user_id', $owner->id)->exists())->toBeFalse();
 });
 
 test('Sócio tidak menerima bonus ulang tahun (koin + voucher tier) — v4.21', function () {
@@ -610,7 +603,7 @@ test('Sócio tidak menerima bonus ulang tahun (koin + voucher tier) — v4.21', 
     $this->artisan('user:birthday-bonus')->assertSuccessful();
 
     expect(CoinTransaction::where('user_id', $user->id)->where('type', CoinTransaction::TYPE_EARNED_BIRTHDAY)->exists())->toBeFalse()
-        ->and(\App\Models\UserVoucher::where('user_id', $user->id)->exists())->toBeFalse();
+        ->and(UserVoucher::where('user_id', $user->id)->exists())->toBeFalse();
 });
 
 test('Sócio tidak menerima voucher ulang tahun Mercatoria (reward:anniversary)', function () {
@@ -621,7 +614,7 @@ test('Sócio tidak menerima voucher ulang tahun Mercatoria (reward:anniversary)'
 
     $this->artisan('reward:anniversary')->assertSuccessful();
 
-    expect(\App\Models\UserVoucher::where('user_id', $user->id)->count())->toBe(0);
+    expect(UserVoucher::where('user_id', $user->id)->count())->toBe(0);
 });
 
 test('Sócio tidak bisa memakai share link — POST /share diblok + UI disembunyikan (PRD §52.3 / v4.21)', function () {
@@ -657,7 +650,6 @@ test('benefit mati sejak PENDING: split box picker ditolak + checkout tanpa DP/k
     $this->actingAs($user);
 
     // UI picker disembunyikan di halaman produk untuk semua socio non-none.
-    // UI picker disembunyikan di halaman produk untuk semua socio non-none.
     $html = $this->get(route('product.show', [$product->game->slug, $product->slug]))->getContent();
     expect($html)->not->toContain('Pilih Karakter (Split Box)');
 
@@ -680,13 +672,18 @@ test('benefit mati sejak PENDING: split box picker ditolak + checkout tanpa DP/k
         'coin_amount' => 10,
     ])->assertSessionHasErrors(['scheme', 'discount_type']);
 
-    // Keranjang juga tidak bisa diisi sebelum verifikasi — world menunggu-verify saja.
+    // Keranjang juga tidak bisa diisi sebelum verifikasi — guard CartController
+    // menyalak untuk Sócio yang BELUM verifikasi email (tierUser() terverifikasi,
+    // jadi pakai akun Sócio pending terpisah yang unverified).
+    $unverified = User::factory()->unverified()->create();
+    Customer::factory()->create(['user_id' => $unverified->id, 'reseller_status' => 'pending']);
     $product = productFinal255();
-    $this->post(route('cart.store'), [
+    $this->flushSession(); // auth.session: sesi masih memegang user sebelumnya.
+    $this->actingAs($unverified)->post(route('cart.store'), [
         'product_id' => $product->id,
         'qty' => 1,
     ])->assertRedirect(route('dashboard'))
         ->assertSessionHas('error');
 
-    expect(Cart::where('user_id', $user->id)->count())->toBe(0);
+    expect(Cart::where('user_id', $unverified->id)->count())->toBe(0);
 });

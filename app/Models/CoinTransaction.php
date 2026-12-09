@@ -86,7 +86,6 @@ class CoinTransaction extends Model
             self::TYPE_EARNED_BIRTHDAY => 'Koin Ulang Tahun',
             self::TYPE_EARNED_CHECKIN => 'Koin Absen Harian',
             self::TYPE_EARNED_CHECKIN_BONUS => 'Bonus Absen 7 Hari',
-            self::TYPE_HANGUS_PAYMENT_FAILED => 'Hangus (Pembayaran Gagal)',
             self::TYPE_REFUND_RETURNED => 'Koin Refund',
             self::TYPE_EXPIRED => 'Koin Hangus (Expired)',
             self::TYPE_ADMIN_GIFT => 'Hadiah Admin',

@@ -18,6 +18,11 @@ return new class extends Migration
             $table->string('reason', 32);
             $table->string('status', 16)->default('blocked');
             $table->unsignedTinyInteger('unblock_count')->default(0);
+            // Hitungan purge Sócio TERPISAH dari unblock_count (keputusan pemilik
+            // 8 Des 2026): unblock_count = "berapa kali admin membuka blokir"
+            // (PRD 10.4); 3x purge tanpa order = spammer permanen, dan unblock
+            // admin me-reset hitungan ini ke nol.
+            $table->unsignedInteger('purge_strikes')->default(0);
             $table->timestamp('banned_at')->nullable();
             $table->timestamps();
 

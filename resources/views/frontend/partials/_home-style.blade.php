@@ -16,7 +16,7 @@
         /* Hero 1140×650 */
         .hp-hero { padding-top: 10px; }
         .hp-hero-box { position: relative; overflow: hidden; }
-        .hp-hero-track { position: relative; aspect-ratio: 1140 / 650; background: #1f2230; }
+        .hp-hero-track { position: relative; aspect-ratio: 1140 / 650; background: #26222F; }
         .hp-slide { position: absolute; inset: 0; display: none; }
         .hp-slide.is-on { display: block; }
         .hp-slide img { width: 100%; height: 100%; object-fit: cover; }
@@ -31,16 +31,16 @@
 
         /* Judul */
         .hp-h2 { margin: 52px 0 0; text-align: center; font-size: 50px; line-height: 60px; font-weight: 700; color: #26222f; }
-        .hp-sub { margin: 23px 0 0; text-align: center; font-size: 15px; line-height: 22px; font-weight: 700; color: #597480; }
+        .hp-sub { margin: 23px 0 0; text-align: center; font-size: 15px; line-height: 22px; font-weight: 700; color: #757575; }
 
         /* Grid game: 6 kolom × 173px */
         .hp-games { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 20px; row-gap: 20px; margin-top: 27px; }
         .hp-game { display: block; }
-        .hp-game-img { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: linear-gradient(160deg, #e4e8ef 0%, #cfd5df 100%); }
+        .hp-game-img { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: linear-gradient(160deg, #E8E8EC 0%, #C9C9D1 100%); }
         .hp-game-img > img { width: 100%; height: 100%; object-fit: cover; }
         .hp-game-ph { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; padding-bottom: 36px; font-size: 64px; line-height: 1; font-weight: 700; color: #6F7885; user-select: none; }
         .hp-game-label { position: absolute; left: 50%; bottom: 10px; width: 84%; transform: translateX(-50%); padding: 7px 4px; text-align: center; background: rgba(255,255,255,.9); }
-        .hp-game-label h3 { margin: 0; font-size: 13px; line-height: 22px; font-weight: 700; text-transform: uppercase; color: #222; }
+        .hp-game-label h3 { margin: 0; font-size: 13px; line-height: 22px; font-weight: 700; text-transform: uppercase; color: #26222F; }
 
         /* Merch baru: 7 kolom × 146px */
         .hp-merch-h { margin: 66px 0 0; text-align: center; font-size: 32px; line-height: 38px; font-weight: 700; color: #26222f; }

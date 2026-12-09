@@ -10,6 +10,7 @@ use App\Models\OrderItemSplitAllocation;
 use App\Models\OrderStatus;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Models\Refund;
 use App\Models\SplitBox;
 use App\Models\SplitBoxBatch;
 use App\Models\SplitBoxBatchSlot;
@@ -290,7 +291,7 @@ class SplitBoxService
                 // duluan) tidak boleh di-request lagi — guard baru di request() akan
                 // melempar dan merollback seluruh tutup kloter. Lewati: refund-nya
                 // sudah antre di jalur masing-masing.
-                if ($order->refunds()->where('status', \App\Models\Refund::STATUS_REQUESTED)->exists()) {
+                if ($order->refunds()->where('status', Refund::STATUS_REQUESTED)->exists()) {
                     $needAdmin++;
 
                     continue;
@@ -298,13 +299,13 @@ class SplitBoxService
 
                 // Order yang sudah Dana Dikembalikan tidak punya apa-apa lagi untuk
                 // direfund — lewati senyap.
-                if ($order->status === \App\Models\OrderStatus::DanaDikembalikan->value) {
+                if ($order->status === OrderStatus::DanaDikembalikan->value) {
                     continue;
                 }
 
                 try {
                     $refunds->requestFull($order, 'Slot split box tidak terpenuhi', $admin);
-                } catch (\Illuminate\Validation\ValidationException) {
+                } catch (ValidationException) {
                     // Audit ronde 15: order yang pernah direfund parsial punya sisa
                     // refundable < tagihan penuh — cap menolak. Jangan biarkan satu
                     // order merollback seluruh tutup kloter; serahkan ke admin.

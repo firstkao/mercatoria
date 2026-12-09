@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\ProductAttributeValue;
 use App\Models\ProductVariant;
+use App\Models\Setting;
 use App\Models\SplitBox;
 use App\Models\SplitBoxBatch;
 use App\Models\SplitBoxBatchSlot;
@@ -23,6 +24,7 @@ use App\Services\Order\OrderStatusService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -475,4 +477,16 @@ function tierUser(array $userAttrs = []): array
     ]);
 
     return [$user, $customer];
+}
+
+/** Tulis setting uji lalu invalidate cache gabungan settings (dipakai lintas test reseller/settings). */
+function setSettings(array $kv): void
+{
+    foreach ($kv as $key => $value) {
+        Setting::updateOrCreate(
+            ['key' => $key],
+            ['value' => (string) $value, 'type' => 'string', 'group' => 'reseller']
+        );
+    }
+    Cache::forget('app_settings_all');
 }

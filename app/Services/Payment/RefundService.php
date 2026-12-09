@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Models\UserVoucher;
 use App\Services\Admin\AdminNotificationService;
 use App\Services\Order\OrderStatusService;
+use App\Services\Product\SoldCountService;
 use App\Services\User\CoinWalletService;
 use App\Services\User\UserNotificationService;
 use App\Services\User\UserTierService;
@@ -297,7 +298,7 @@ class RefundService
             }
 
             // Umpan pemilik 5 Des: qty yang direfund mengurangi hitungan terjual produk.
-            app(\App\Services\Product\SoldCountService::class)->syncForOrder($order);
+            app(SoldCountService::class)->syncForOrder($order);
 
             return $refund;
         });
@@ -441,16 +442,12 @@ class RefundService
     private function request(Order $order, string $type, float $amount, string $reason, User $admin): Refund
     {
         return DB::transaction(function () use ($order, $type, $amount, $reason, $admin): Refund {
-            // Re-cek cap di dalam transaksi (baris order terkunci) — dua sesi admin
-            // yang bikin request serentak tidak boleh lolos berduaan melampaui
-            // sisa pembayaran terverifikasi (temuan audit run-1 LOW).
-            $this->assertRefundCapWithinTransaction($order, $amount);
-
             // Audit ronde 10: guard blockedReason harus SAH juga di dalam lock —
             // check-then-act di controller bisa lolos dua request pending untuk satu
             // order (dua admin klik bareng), dan request() juga dipanggil dari
             // jalur tanpa pemeriksaan (tutup kloter split box). Sama seperti
-            // disiplin refundItems():
+            // disiplin refundItems(). Guard Diletakkan SEBELUM cap-check supaya
+            // pesan yang keluar selalu penyebab utamanya (pending, bukan cap).
             $locked = Order::query()->whereKey($order->id)->lockForUpdate()->first() ?? $order;
 
             if ($locked->refunds()->where('status', Refund::STATUS_REQUESTED)->exists()) {
@@ -473,6 +470,11 @@ class RefundService
                     'amount' => 'Pesanan belum memiliki pembayaran terverifikasi.',
                 ]);
             }
+
+            // Re-cek cap di dalam transaksi (baris order terkunci) — dua sesi admin
+            // yang bikin request serentak tidak boleh lolos berduaan melampaui
+            // sisa pembayaran terverifikasi (temuan audit run-1 LOW).
+            $this->assertRefundCapWithinTransaction($order, $amount);
 
             $refund = Refund::create([
                 'order_id' => $order->id,
@@ -514,8 +516,8 @@ class RefundService
      * temuan audit run-1 LOW; disiplin yang sama dengan complete()).
      *
      * @param  int|null  $excludeRefundId  id refund yang sedang diselesaikan
-     *                                    (complete()) — nominalnya sendiri
-     *                                    tidak boleh ikut terhitung dua kali.
+     *                                     (complete()) — nominalnya sendiri
+     *                                     tidak boleh ikut terhitung dua kali.
      */
     private function assertRefundCapWithinTransaction(Order $order, float $amount, ?int $excludeRefundId = null): void
     {

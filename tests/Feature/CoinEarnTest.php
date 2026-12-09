@@ -3,9 +3,11 @@
 use App\Models\Cart;
 use App\Models\Coin;
 use App\Models\CoinTransaction;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\Cart\CheckoutService;
 use App\Services\Order\OrderStatusService;
+use Illuminate\Support\Facades\Cache;
 
 test('referral 3000 koin ke referrer saat referee selesaikan order pertama', function () {
     $referrer = User::factory()->create();
@@ -133,11 +135,11 @@ test('bonus referrer kena cap bulanan — farming multi-akun berhenti di batas (
     // Hardening temuan audit run-1 referral-chain.phone-only-identity-binding:
     // guard lama (id/HP sama) lolos untuk akun dengan HP berbeda; ekonomi farming
     // memang negatif, tapi cap bulanan menutupnya sepenuhnya. 0 = tanpa batas.
-    App\Models\Setting::updateOrCreate(
+    Setting::updateOrCreate(
         ['key' => 'coin_referral_referrer_monthly_cap'],
         ['value' => '2', 'type' => 'int', 'group' => 'coin', 'description' => 'test']
     );
-    Illuminate\Support\Facades\Cache::forget('app_settings_all');
+    Cache::forget('app_settings_all');
 
     $referrer = User::factory()->create();
     Coin::factory()->create(['user_id' => $referrer->id, 'balance' => 0]);

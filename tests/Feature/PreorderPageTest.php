@@ -137,7 +137,7 @@ test('semua banner aktif dari entri berbeda tampil gabung di /preorder-baru, diu
     PreorderPage::create(['title' => 'PO', 'slug' => 'preorder-d', 'status' => 'draft', 'content' => $block('preorder/draft.webp', null, null)]);
     PreorderPage::create(['title' => 'PO', 'slug' => 'preorder-e', 'status' => 'publish', 'content' => $block('preorder/lampau.webp', '2020-01-01', '2020-01-10')]);
 
-    $html = $this->get('/preorder-baru')->assertOk()->getContent();
+    $html = $this->actingAs(User::factory()->create())->get('/preorder-baru')->assertOk()->getContent();
 
     $posA = mb_strpos($html, 'preorder/a.webp');
     $posB = mb_strpos($html, 'preorder/b.webp');
@@ -158,7 +158,7 @@ test('tidak ada banner aktif di /preorder-baru = halaman menyusul (bukan error)'
         ]]),
     ]);
 
-    $this->get('/preorder-baru')->assertOk()->assertSee('Menyusul', false);
+    $this->actingAs(User::factory()->create())->get('/preorder-baru')->assertOk()->assertSee('Menyusul', false);
 });
 
 test('halaman preorder publish dengan konten legacy html tampil via slug langsung', function () {
@@ -170,7 +170,7 @@ test('halaman preorder publish dengan konten legacy html tampil via slug langsun
         'status' => 'publish',
     ]);
 
-    $this->get('/preorder-baru')
+    $this->actingAs(User::factory()->create())->get('/preorder-baru')
         ->assertOk()
         ->assertSee('<strong>Detail produk.</strong>', false)
         ->assertSee('name="description" content="Informasi preorder terbaru."', false);
@@ -185,7 +185,10 @@ test('halaman preorder draft tidak dapat diakses publik', function () {
     ]);
 
     // Slug tunggal = halaman gabungan; entri draf diabaikan → menyusul.
-    $this->get('/preorder-baru')->assertOk()->assertSee('Menyusul', false);
+    // Tamu: dinding login dulu (kebijakan 8 Des 2026), baru cek konten dengan akun.
+    $this->get('/preorder-baru')->assertRedirect('/login');
+    $this->flushSession();
+    $this->actingAs(User::factory()->create())->get('/preorder-baru')->assertOk()->assertSee('Menyusul', false);
 });
 
 test('guest tidak dapat mengelola halaman preorder', function () {
@@ -241,7 +244,7 @@ test('konten lama v3/v2 tampil sebagai satu banner (kompatibel lama)', function 
         ]),
     ]);
 
-    $html = $this->get('/preorder-baru')->assertOk()->getContent();
+    $html = $this->actingAs(User::factory()->create())->get('/preorder-baru')->assertOk()->getContent();
 
     expect(str_contains($html, 'Ketentuan Bonus'))->toBeTrue()
         ->and(str_contains($html, 'Januari 2027'))->toBeTrue()

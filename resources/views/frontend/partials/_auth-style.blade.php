@@ -29,8 +29,8 @@
     textarea.au-input { height: auto; padding: 10px 14px; resize: vertical; }
     .au-input::placeholder { color: #757575; }
     .au-input:focus { border-color: #26222f; }
-    .au-input:disabled { opacity: .5; cursor: not-allowed; background: #fafafa; }
-    .au-input[readonly] { background: #f7f7f7; color: #6f6f6f; }
+    .au-input:disabled { opacity: .5; cursor: not-allowed; background: #f7f7f7; }
+    .au-input[readonly] { background: #f7f7f7; color: #757575; }
 
     .au-err { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: #9E2B25; }
     .au-input.is-invalid { border-color: #9E2B25; }

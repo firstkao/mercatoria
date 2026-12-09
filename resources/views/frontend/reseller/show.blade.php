@@ -8,12 +8,12 @@
         .rs-hero { text-align: center; margin: 34px 0 10px; }
         .rs-hero h1 { margin: 0 0 10px; font-size: 30px; font-weight: 800; color: #26222f; }
         .rs-hero p { margin: 0 auto; max-width: 560px; font-size: 15px; line-height: 24px; color: #555; }
-        .rs-sec { margin-top: 34px; padding: 22px 20px; background: #fff; border: 1px solid #E7E5EA; border-radius: 14px; }
+        .rs-sec { margin-top: 34px; padding: 22px 20px; background: #fff; border: 1px solid #DDDDDD; border-radius: 14px; }
         .rs-sec h2 { margin: 0 0 12px; font-size: 17px; font-weight: 700; color: #26222f; }
-        .rs-sec ul { margin: 0; padding: 0 0 0 18px; display: grid; gap: 9px; font-size: 14px; line-height: 22px; color: #444; }
-        .rs-sec p { margin: 0; font-size: 14px; line-height: 22px; color: #444; }
+        .rs-sec ul { margin: 0; padding: 0 0 0 18px; display: grid; gap: 9px; font-size: 14px; line-height: 22px; color: #555; }
+        .rs-sec p { margin: 0; font-size: 14px; line-height: 22px; color: #555; }
         .rs-tier { width: 100%; border-collapse: collapse; margin-top: 4px; }
-        .rs-tier th, .rs-tier td { padding: 9px 10px; border-bottom: 1px solid #EFEDEF; font-size: 13.5px; color: #444; text-align: left; }
+        .rs-tier th, .rs-tier td { padding: 9px 10px; border-bottom: 1px solid #EEE; font-size: 13.5px; color: #555; text-align: left; }
         .rs-tier th { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; color: #757575; text-transform: uppercase; }
         .rs-cta { margin-top: 34px; text-align: center; }
         .rs-note { margin-top: 14px; padding: 10px 14px; border-radius: 10px; font-size: 13.5px; line-height: 20px; }

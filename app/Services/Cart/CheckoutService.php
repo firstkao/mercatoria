@@ -4,12 +4,12 @@ namespace App\Services\Cart;
 
 use App\Models\ActivityLog;
 use App\Models\Cart;
+use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderItemSnapshot;
 use App\Models\OrderStatus;
 use App\Models\OrderStatusLog;
-use App\Models\Customer;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
 use App\Models\SplitBoxSlot;

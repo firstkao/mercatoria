@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use App\Models\Customer;
-use App\Models\User;
 use App\Models\UserVoucher;
 use App\Models\Voucher;
 use App\Services\User\UserNotificationService;

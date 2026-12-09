@@ -1,11 +1,15 @@
 <?php
 
 use App\Livewire\SplitBoxManager;
+use App\Models\Coin;
+use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Refund;
 use App\Models\SplitBoxBatch;
 use App\Models\User;
+use App\Models\UserNotification;
 use App\Services\Payment\RefundService;
+use App\Services\SplitBox\SplitBoxService;
 use Illuminate\Http\UploadedFile;
 use Livewire\Livewire;
 
@@ -51,7 +55,7 @@ test('order tanpa pembayaran terverifikasi saat tutup kloter: dibatalkan ala slo
     // ROLLBACK seluruh transaksi tutup kloter — kloter tak bisa ditutup dengan
     // pesan membingungkan, sambil verifikasi buktinya terblokir refund request.
     $fx = splitBoxFixture(stockPerSlot: 2);
-    \App\Models\Coin::factory()->create(['user_id' => $fx['user']->id, 'balance' => 100]);
+    Coin::factory()->create(['user_id' => $fx['user']->id, 'balance' => 100]);
     [$user, $order] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']], 1, [
         'discount_type' => 'coin',
         'coin_amount' => 50,
@@ -62,21 +66,21 @@ test('order tanpa pembayaran terverifikasi saat tutup kloter: dibatalkan ala slo
         'proof' => UploadedFile::fake()->image('bukti.jpg'),
     ]);
     expect($order->fresh()->status)->toBe('ditahan')
-        ->and((int) \App\Models\Coin::where('user_id', $fx['user']->id)->value('balance'))->toBe(50);
+        ->and((int) Coin::where('user_id', $fx['user']->id)->value('balance'))->toBe(50);
 
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin);
-    $affected = app(\App\Services\SplitBox\SplitBoxService::class)->closeBatchAndRefund($fx['batch'], $admin);
+    $affected = app(SplitBoxService::class)->closeBatchAndRefund($fx['batch'], $admin);
 
     expect($affected)->toBe(1)
         ->and($fx['batch']->fresh()->status)->toBe(SplitBoxBatch::STATUS_CANCELLED)
         ->and($order->fresh()->status)->toBe('pembayaran_gagal')
-        ->and($order->fresh()->cancel_reason)->toBe(\App\Models\Order::CANCEL_SLOT_SOLD)
+        ->and($order->fresh()->cancel_reason)->toBe(Order::CANCEL_SLOT_SOLD)
         // slot_sold: koin dikembalikan penuh (PRD 49.6), bukan hangus, bukan refund uang.
-        ->and((int) \App\Models\Coin::where('user_id', $fx['user']->id)->value('balance'))->toBe(100)
+        ->and((int) Coin::where('user_id', $fx['user']->id)->value('balance'))->toBe(100)
         ->and(Refund::where('order_id', $order->id)->exists())->toBeFalse()
-        ->and(\App\Models\UserNotification::where('user_id', $user->id)->where('type', 'split_slot_sold')->exists())->toBeTrue();
+        ->and(UserNotification::where('user_id', $user->id)->where('type', 'split_slot_sold')->exists())->toBeTrue();
 });
 
 test('komponen SplitBoxManager dapat dirender dan menutup kloter sebagai permintaan refund', function () {
@@ -116,7 +120,7 @@ test('setClosesAt memperpanjang dan mengosongkan batas tutup kloter', function (
 test('form edit produk split box me-mount SplitBoxManager', function () {
     $fx = splitBoxFixture(stockPerSlot: 1);
 
-    \Pest\Laravel\actingAs(\App\Models\User::factory()->admin()->create(['no_hp' => '628000000002', 'alamat' => 'Jl. Admin 2']))
+    \Pest\Laravel\actingAs(User::factory()->admin()->create(['no_hp' => '628000000002', 'alamat' => 'Jl. Admin 2']))
         ->get(route('office.products.edit', $fx['product']))
         ->assertOk()
         ->assertSee('Split Box — Slot &amp; Kloter', false);
@@ -130,25 +134,25 @@ test('close-refund kloter yang sama dua kali tidak membuat refund ganda (guard L
     [$user, $order] = placeSplitBoxOrder($fx['user'], $fx['product'], [$fx['hot'], $fx['normalA']]);
 
     // Cap refund (aturan A revisi) butuh pembayaran terverifikasi.
-    App\Models\Payment::create([
-        'order_id' => $order->id, 'type' => App\Models\Payment::TYPE_FULL, 'method' => 'bca',
+    Payment::create([
+        'order_id' => $order->id, 'type' => Payment::TYPE_FULL, 'method' => 'bca',
         'amount' => (float) $order->tagihan_web, 'file_path' => 'test/'.$order->no_order.'.jpg',
-        'status' => App\Models\Payment::STATUS_VERIFIED, 'verified_by' => 1,
+        'status' => Payment::STATUS_VERIFIED, 'verified_by' => 1,
         'verified_at' => now(), 'uploaded_at' => now(),
     ]);
 
-    app(App\Services\SplitBox\SplitBoxService::class)->lockSlotsForOrder($order);
+    app(SplitBoxService::class)->lockSlotsForOrder($order);
 
-    $batch = App\Models\SplitBoxBatch::where('split_box_id', $fx['splitBox']->id)
-        ->where('status', App\Models\SplitBoxBatch::STATUS_OPEN)
+    $batch = SplitBoxBatch::where('split_box_id', $fx['splitBox']->id)
+        ->where('status', SplitBoxBatch::STATUS_OPEN)
         ->firstOrFail();
 
     $stale = (clone $batch)->refresh();
 
-    expect(app(App\Services\SplitBox\SplitBoxService::class)->closeBatchAndRefund($stale, $admin))->toBe(1)
+    expect(app(SplitBoxService::class)->closeBatchAndRefund($stale, $admin))->toBe(1)
         ->and(Refund::where('order_id', $order->id)->count())->toBe(1);
 
     // Panggilan kedua dengan status lama (OPEN) di memori → 0 refund baru.
-    expect(app(App\Services\SplitBox\SplitBoxService::class)->closeBatchAndRefund($stale, $admin))->toBe(0)
+    expect(app(SplitBoxService::class)->closeBatchAndRefund($stale, $admin))->toBe(0)
         ->and(Refund::where('order_id', $order->id)->count())->toBe(1);
 });

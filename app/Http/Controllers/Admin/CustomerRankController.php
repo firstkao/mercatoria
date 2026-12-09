@@ -68,7 +68,7 @@ class CustomerRankController extends Controller
         // hanya jadi saldo yang tak pernah bisa mereka lihat/pakai (halaman koin
         // digate denyResellerFeature). Kirim gift via halaman ini ditolak.
         $customer = Customer::firstWhere('user_id', $user->id);
-        abort_unless($customer, 404);
+        abort_unless($customer !== null, 404);
 
         if (! in_array($customer->reseller_status, [null, 'none'], true)) {
             return back()->with('error', 'Gift hanya untuk pembeli — akun Sócio tidak menerima benefit buyer (PRD §52.3).');
