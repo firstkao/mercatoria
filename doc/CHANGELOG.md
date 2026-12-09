@@ -2,6 +2,15 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-10 — Keputusan pemilik: cache/session/queue SEMUA database (tanpa driver file)
+
+- **Keputusan**: aplikasi ini rata-rata urusan transaksi — data tidak boleh terbelah antara file dan DB; backup/restore cukup SATU berkas SQLite (Litestream mengcover semuanya). Repo memang sudah default `database`; sisa jejak `file` hanya di template `.env` produksi di Tutorial VPS.
+- **Konsekuensi teknis di-install**: tiga penulis (web, worker, cron) berbagi satu file SQLite → `config/database.php` kini membaca `DB_BUSY_TIMEOUT`/`DB_JOURNAL_MODE`/`DB_SYNCHRONOUS` dari env (sebelumnya null). Default `.env.example` + template tutorial 4.3: **WAL + busy_timeout 5.000 + NORMAL** — pembaca tidak memblokir penulis, penulis menunggu alih-alih melempar `SQLITE_BUSY`; Litestream memang didesain di atas WAL.
+- Tutorial v2.1: tabel keputusan 1.1 & template `.env` 4.3 ditulis-ulang sesuai keputusan; baris troubleshooting `database is locked` kini mengarah ke WAL/busy_timeout dulu.
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
+**Deploy:** `config/database.php`, `.env.example`, `doc/Tutorial VPS Mercatoria.html`.
+
 ## 2026-12-09 — Lengkapi Tutorial VPS v2.1 (tuntas nol-bolong)
 
 - **Koreksi: sesi/cache bukan default `file` di repo** — tabel keputusan 1.1 dinyatakan `SESSION_DRIVER=file`, padahal `.env.example` default `database`. Diperbaiki + temukan dasar keputusan: template `.env` produksi sengaja menggeser sesi & cache ke `file` (satu VPS; kurangi konflik write lock di file SQLite yang sama) — queue tetap `database`; dicatat sebagai deviasi terdokumentasi di komentar .env.

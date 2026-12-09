@@ -131,7 +131,7 @@
   <tr><th>Keputusan</th><th>Alasan teknis</th></tr>
   <tr><td><strong>KVM 2, bukan KVM 1</strong></td><td>Queue worker standing + jadwal 23 cron + build aset saat deploy + proses gambar (<code>intervention/image</code>) — masing-masing makan core. 1 vCPU membuat deploy di jam ramai terasa melambat.</td></tr>
   <tr><td><strong>CloudPanel, bukan Webuzo/cPanel</strong></td><td>Ringan (satu site saja, tidak ada lisensi premium yang tergantung bundle), vhost template Laravel siap pakai, PHP per-site, Let's Encrypt satu klik.</td></tr>
-  <tr><td><strong>SQLite + queue database</strong></td><td>Sesuai repo: <code>config/database.php</code> &amp; <code>.env.example</code> default <code>DB_CONNECTION=sqlite</code>, <code>QUEUE_CONNECTION=database</code> (default sesi/cache juga <code>database</code>). Template <code>.env</code> produksi di 4.3 sengaja menggeser sesi &amp; cache ke <code>file</code>: satu VPS tidak butuh sesi di DB, dan tiap request yang menulis sesi ke file SQLite yang sama hanya menambah antrean-nya. Queue TETAP <code>database</code> (job harus persisten). Alur deploy pemilik adalah <code>migrate:fresh --seed</code> → tidak butuh MySQL server, memori lega untuk worker + PHP. Redis <em>opsional</em> nanti (lihat catatan di bawah).</td></tr>
+  <tr><td><strong>SQLite + semuanya database</strong></td><td>Sesuai repo DAN keputusan pemilik 10 Des: cache/session/queue semua <code>database</code> — aplikasi ini rata-rata urusan transaksi; data tidak boleh terbelah file vs DB, dan backup/restore cukup SATU berkas SQLite. Konsekuensi teknis (sudah di-install): tiga penulis (web, worker, cron) berbagi file itu → <code>WAL</code> + <code>busy_timeout</code> wajib (template 4.3) — pembaca tidak memblokir penulis, penulis menunggu alih-alih melempar <code>SQLITE_BUSY</code>. Alur deploy pemilik adalah <code>migrate:fresh --seed</code> → tidak butuh MySQL server, memori lega untuk worker + PHP. Redis opsional nanti (lihat catatan di bawah).</td></tr>
   <tr><td><strong>Hostinger Email untuk kirim + mailbox</strong></td><td>Satu layanan, satu panel, sudah familiar dari toko lama (WooCommerce) — reputasi domain yang sudah lama kirim email tidak diulang dari nol. Paket VPS tidak menyertakan email → Hostinger Email dibeli sebagai add-on. Batas kirim harian Hostinger Email memadai untuk volume ini (pembayaran manual = email rendah).</td></tr>
   <tr><td><strong>Litestream</strong></td><td>SQLite satu file → streaming backup kontinu ke S3-compatible termurah &amp; termudah. Restore = satu perintah.</td></tr>
 </table>
@@ -333,13 +333,18 @@ APP_TIMEZONE=Asia/Jakarta
 # ── Database: SQLite satu file (sesuai repo) ──
 DB_CONNECTION=sqlite
 
-# ── Cache/Session/Queue: tanpa Redis ──
-# Sesi & cache sengaja 'file' (deviasi terdokumentasi): satu VPS tak butuh
-# sesi di DB, dan tiap request yang menulis sesi ke file SQLite yang sama
-# hanya menambah antrean-nya. Job queue TETAP 'database' — harus persisten.
-CACHE_STORE=file
-SESSION_DRIVER=file
+# ── Cache/Session/Queue: SEMUA database (keputusan 10 Des — tanpa file) ──
+CACHE_STORE=database
+SESSION_DRIVER=database
 QUEUE_CONNECTION=database   # WAJIB untuk email non-blocking
+
+# ── SQLite wajib WAL: tiga penulis (web + worker + cron) satu file ──
+# Tanpa ini, kombinasi session/cache/queue di database membuat SQLITE_BUSY
+# saat ramai. WAL: pembaca tidak memblokir penulis; busy_timeout: penulis
+# menunggu, bukan melempar error. Litestream (Langkah 6) didesain di atas WAL.
+DB_BUSY_TIMEOUT=5000
+DB_JOURNAL_MODE=WAL
+DB_SYNCHRONOUS=NORMAL
 
 # ── Email (diisi setelah Langkah 5) ──
 MAIL_MAILER=smtp
@@ -535,7 +540,7 @@ echo "Deploy OK $(date)"</pre>
   <tr><td>Email masuk folder spam</td><td>SPF/DKIM/DMARC belum lengkap, atau sudah benar tapi IP/domain terlalu muda — tunggu 1–2 minggu reputasinya bertumbuh.</td></tr>
   <tr><td>Jadwal tidak jalan</td><td>Cron tidak tiap menit, atau timezone server bukan WIB → <code>php8.5 artisan schedule:list</code> + <code>timedatectl</code>.</td></tr>
   <tr><td>Render dokumen lambat saat ramai</td><td>Naikkan <code>memory_limit</code> di CloudPanel → PHP Config site (512M aman).</td></tr>
-  <tr><td>"database is locked" (SQLite)</td><td>Umumnya ada proses menulis paralel dipaksa bersamaan: pastikan hanya SATU worker queue. Kalau tetap, siapkan opsi MySQL (lihat 1.1).</td></tr>
+  <tr><td>"database is locked" / SQLITE_BUSY (SQLite)</td><td>WAL + <code>DB_BUSY_TIMEOUT</code> belum di-set di <code>.env</code> (lihat 4.3) — tanpa keduanya, web/worker/cron saling memaksa lock di satu file. Kalau WAL sudah aktif dan tetap terjadi, naikkan busy_timeout (10.000 ms) dan pastikan hanya SATU worker queue. Peningkatan paths: MySQL (lihat 1.1).</td></tr>
   <tr><td>Deploy gagal <code>npm run build</code> OOM</td><td>Swap belum aktif → cek <code>free -m</code>; atau build di komputer lokal lalu push hasil build (ikuti pola yang sudah jalan di setup dev kamu).</td></tr>
   <tr><td>Admin stuck di <code>/2fa/verify</code>, OTP tak datang</td><td>Mailbox admin belum aktif / MX belum ter-set (Langkah 5.1–6.2), atau SMTP credential salah. Blok kirim ulang-resend di halaman verifikasi pun butuh email — cek <code>storage/logs/laravel.log</code> untuk kegagalan SMTP.</td></tr>
   <tr><td>Login/register diblokir langsung (robot check)</td><td><code>TURNSTILE_SITE_KEY</code>/<code>TURNSTILE_SECRET_KEY</code> kosong di produksi sementing <code>turnstile_required</code> aktif — kode sengaja menutup akses (aman). Isi kunci, atau <code>TURNSTILE_REQUIRED=false</code> darurat saja sementara memperbaiki.</td></tr>

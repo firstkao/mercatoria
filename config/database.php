@@ -38,9 +38,15 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
-            'journal_mode' => null,
-            'synchronous' => null,
+            // Keputusan pemilik 10 Des: cache/session/queue SEMUA pilih database.
+            // Tiga penulis (web, worker, cron) berpatch di SATU file SQLite — tanpa
+            // WAL + busy_timeout mereka saling buat lock. WAL menulis paralel
+            // (reader tidak memblokir writer), busy_timeout membuat penulis menunggu
+            // alih-alih melempar SQLITE_BUSY. Litestream (backup streaming) juga
+            // didesain di atas WAL.
+            'busy_timeout' => env('DB_BUSY_TIMEOUT'),
+            'journal_mode' => env('DB_JOURNAL_MODE'),
+            'synchronous' => env('DB_SYNCHRONOUS'),
             'transaction_mode' => 'DEFERRED',
         ],
 
