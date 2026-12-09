@@ -320,10 +320,10 @@ php8.5 artisan tinker --execute="echo 'users='.\App\Models\User::count().' setti
 # front-page &amp; katalog cache bawaan produksi melayani 200 OK
 curl -sI https://mercatoria.id | head -1
 curl -s https://mercatoria.id/sitemap.xml | head -3</pre>
-<div class="note-danger"><strong>Login admin TIDAK bisa dites di langkah ini.</strong> Login admin wajib dua langkah (PRD 8.3): OTP 6 digit dikirim via email ke <code>admin@mercatoria.id</code> — yang berarti mailbox (Langkah 5) harus sudah aktif dulu. Verifikasi admin pertama adalah bagian akhir Langkah 5 (6.5). Yang dites di sini: site muncul, katalog bisa dibuka, konsumen uji bisa daftar + terima email verifikasi.</div>
+<div class="note-danger"><strong>Login admin TIDAK bisa dites di langkah ini.</strong> Login admin wajib dua langkah (PRD 8.3): OTP 6 digit dikirim via email ke alamat akun admin (<code>ADMIN_SEED_EMAIL</code>, template: <code>info@</code>) — yang berarti mailbox (Langkah 5) harus sudah aktif dulu. Verifikasi admin pertama adalah bagian akhir Langkah 5 (6.5). Yang dites di sini: site muncul, katalog bisa dibuka, konsumen uji bisa daftar + terima email verifikasi.</div>
 <div class="note">Kalau seed meledak dengan pesan <em>“email admin@mercatoria.id sudah terdaftar”</em> (ada orang lain yang duluan daftar alamat itu): tidak ada panel admin untuk memperbaikinya — tangan-kan langsung di DB, lalu seed ulang:
-<pre>php8.5 artisan tinker --execute="print_r(\App\Models\User::query()->where('email','admin@mercatoria.id')->get(['id','role','name'])->toArray());"
-php8.5 artisan tinker --execute="\App\Models\User::where('email','admin@mercatoria.id')->where('role','!=','admin')->update(['email'=>'squat-'.\App\Models\User::where('email','admin@mercatoria.id')->value('id').'@contoh.invalid']);"
+<pre>php8.5 artisan tinker --execute="print_r(\App\Models\User::query()->where('email','info@mercatoria.id')->get(['id','role','name'])->toArray());"
+php8.5 artisan tinker --execute="\App\Models\User::where('email','info@mercatoria.id')->where('role','!=','admin')->update(['email'=>'squat-'.\App\Models\User::where('email','info@mercatoria.id')->value('id').'@contoh.invalid']);"
 php8.5 artisan migrate:fresh --seed</pre></div>
 
 <h3>4.3 Template <code>.env</code> produksi</h3>
@@ -367,8 +367,10 @@ TURNSTILE_SECRET_KEY=&lt;0xXXXX dari Cloudflare&gt;
 # TURNSTILE_REQUIRED=false
 
 # ── Seed admin pertama (WAJIB di produksi) ──
-# AdminSeeder gagal keras di produksi tanpa ini: akun admin@mercatoria.id dibuat
-# dengan password dari var ini — default dilarang (pelajaran audit run-1).
+# AdminSeeder gagal keras di produksi tanpa password. ADMIN_SEED_EMAIL menentukan
+# alamat akun admin — set ke info@ supaya OTP dua langkah admin turun ke mailbox
+# yang memang dipantau (alias admin@ tidak dibutuhkan).
+ADMIN_SEED_EMAIL=info@mercatoria.id
 ADMIN_SEED_PASSWORD=&lt;password-admin-pertama-yang-kuat&gt;
 
 # jangan aktifkan debug pernah di produksi
@@ -430,7 +432,8 @@ stdout_logfile_maxbytes=10MB</pre>
 <div class="gui-header">hPanel → Email → Email Addon / Buat Domain Email</div>
 <ol>
   <li>Aktifkan untuk domain <code>mercatoria.id</code> — ikuti wizard; Hostinger otomatis menyiapkan <strong>MX</strong> + <strong>DKIM</strong> (+ SPF) di zona DNS yang dikelola hPanel.</li>
-  <li>Buat <strong>KETIGA</strong> mailbox yang memang dipakai kode (lihat 6.4): <code>cs@</code>, <code>info@</code>, <code>security@</code>. Kalau plan mailbox terbatas, <strong>1 mailbox + alias cukup dan aman</strong> (keputusan pemilik): SPF/DKIM/DMARC memverifikasi level <em>domain</em>, bukan alamat — alias tetap ter-signing dan aligned. Aturan satu-satunya: credential SMTP di aplikasi memakai mailbox sungguhan, bukan alias (lihat 6.3). Alias gak punya password SMTP sendiri.</li>
+  <li>Buat alamat-alamat yang dipakai kode. <strong>Versi lengkap</strong>: mailbox <code>cs@</code>, <code>info@</code>, <code>security@</code> + <code>admin@</code> (untuk OTP admin — lihat 6.4). <strong>Versi hemat yang aman (keputusan pemilik): <u>1 mailbox nyata (<code>info@</code>) + 4 alias</u></strong> — <code>cs@</code>, <code>security@</code>, <code>admin@</code> diteruskan (forward) ke <code>info@</code>. SPF/DKIM/DMARC memverifikasi level <em>domain</em>, bukan alamat — alias tetap ter-signing dan aligned; email yang datang ke keempat alamat tumpuk ke satu inbox <code>info@</code>, rapikan lewat filter/label. Aturan satu-satunya: credential SMTP di aplikasi memakai mailbox sungguhan, bukan alias (lihat 6.3). Alias tak punya password SMTP sendiri.
+  <div class="note-danger"><strong>Email akun admin ikut menentukan alias yang wajib:</strong> OTP dua langkah dikirim KE email akun admin yang dibuat seeder — defaultnya <code>admin@</code> (wajib ada alias), tapi template <code>.env</code> produksi di tutorial ini men-set <code>ADMIN_SEED_EMAIL=info@</code> supaya OTP turun langsung ke mailbox nyata yang aktif kamu pantau — maka <u>alias admin@ tidak dibutuhkan</u>. Kalau memilih default admin@, buat aliasnya.</div></li>
   <li>Catat password tiap mailbox — yang akan dipakai SMTP aplikasi di langkah 6.3.</li>
 </ol>
 
@@ -459,21 +462,22 @@ MAIL_FROM_NAME="${APP_NAME}"</pre>
 <p>Elektronik semua sudah siap; sekarang uji semuanya berantai, urut. Setiap butir di bawah HARUS sukses sebelum lanjut ke yang berikutnya:</p>
 <ol>
   <li><strong>Daftar akun Buyer uji</strong> dari jaringan biasa (bukan VPN) → email verifikasi tiba <strong>inbox</strong> (&lt; 1 menit) → klik link → dashboard terbuka sebagai Customer MVP.</li>
-  <li><strong>Login admin pertama</strong>: <code>https://mercatoria.id/office</code> → <code>admin@mercatoria.id</code> + password dari <code>ADMIN_SEED_PASSWORD</code> → diarahkan ke <code>/2fa/verify</code> → OTP 6 digit tiba di mailbox admin (cek juga folder spam; kalau benar-benar tidak datang gunakan tombol kirim ulang) → dashboard admin terbuka.</li>
+  <li><strong>Login admin pertama</strong>: <code>https://mercatoria.id/office</code> → email dari <code>ADMIN_SEED_EMAIL</code> (template: <code>info@mercatoria.id</code>) + password dari <code>ADMIN_SEED_PASSWORD</code> → diarahkan ke <code>/2fa/verify</code> → OTP 6 digit tiba di mailbox admin (cek juga folder spam; kalau benar-benar tidak datang gunakan tombol kirim ulang) → dashboard admin terbuka.</li>
   <li><strong>Ganti sandi admin</strong> di profil, <u>segera</u>. Sandi tercantum di <code>.env</code> server — jangan biarkan jadi sandi permanen.</li>
   <li><strong>Uji Turnstile</strong> terasa di tempatnya: logout, login lagi — captcha Cloudflare muncul di form login.<u>Jangan pernah set <code>TURNSTILE_REQUIRED=false</code> permanen</u> di produksi.</li>
   <li><strong>Uji email keluar berhalaman</strong>: buat order uji (bisa lewat <code>/office/orders/inject</code>) → verifikasi bayar → email notifikasi ke konsumen masuk inbox dengan pengirim <code>info@</code>.</li>
 </ol>
 <div class="note-success">Setelah langkah ini, semua jalur inti sudah terbuat: konsumen daftar &amp; verifikasi, admin masuk dengan dua langkah (OTP), email keluar dapat diandalkan. Lanjutkan Langkah 6 (backup) dan tutup dengan checklist 9.2 dari atas ke bawah sebagai ritual go-live.</div>
 
-<h3>6.4 Tiga identitas pengirim aplikasi (jangan dikurangi)</h3>
+<h3>6.4 Empat alamat yang dilayari aplikasi (jangan dikurangi)</h3>
 <table>
-  <tr><th>Alamat</th><th>Dipakai untuk</th><th>Diatur di</th></tr>
-  <tr><td><code>cs@mercatoria.id</code></td><td>Notifikasi bukti bayar ke admin + tampilan CS di invoice/receipt</td><td>Hard-coded + <code>/office → Pengaturan → Email</code> (key <code>email_cs</code>)</td></tr>
-  <tr><td><code>info@mercatoria.id</code></td><td>Notifikasi pelanggan: order dibuat, status berubah, bayar ditolak, reminder keranjang, voucher, gift</td><td><code>/office → Pengaturan → Email</code> (key <code>email_notification</code>)</td></tr>
-  <tr><td><code>security@mercatoria.id</code></td><td>OTP admin &amp; urusan keamanan</td><td><code>/office → Pengaturan → Email</code> (key <code>email_security</code>)</td></tr>
+  <tr><th>Alamat</th><th>Peran</th><th>Mailbox / alias</th><th>Diatur di</th></tr>
+  <tr><td><code>info@mercatoria.id</code></td><td>Pengirim notifikasi pelanggan (order dibuat, status, bayar ditolak, reminder, voucher, gift) + OTP email verifikasi akun</td><td><strong>MAILBOX nyata</strong> — juga satu-satunya credential SMTP (6.3)</td><td><code>MAIL_FROM_ADDRESS</code> + <code>/office → Pengaturan → Email</code> (key <code>email_notification</code>)</td></tr>
+  <tr><td><code>cs@mercatoria.id</code></td><td>Penerima notifikasi bukti bayar (server kirim ke sini) + tampilan CS di invoice/receipt</td><td>alias → forward ke <code>info@</code></td><td><code>/office → Pengaturan → Email</code> (key <code>email_cs</code>)</td></tr>
+  <tr><td><code>security@mercatoria.id</code></td><td>Pengirim OTP admin &amp; email urusan keamanan ( From hanya, tidak menerima)</td><td>alias → forward ke <code>info@</code></td><td><code>/office → Pengaturan → Email</code> (key <code>email_security</code>)</td></tr>
+  <tr><td><code>ADMIN_SEED_EMAIL</code> (default <code>admin@</code>; template menyet <code>info@</code>)</td><td><strong>PENERIMA OTP dua langkah admin</strong> + login admin sehari-hari</td><td><code>info@</code> = mailbox nyata yang sama (OTP langsung turun ke inbox yang dipantau). Kalau memakai default <code>admin@</code> → buat alias forward ke <code>info@</code></td><td><code>.env</code> <code>ADMIN_SEED_EMAIL</code> saat seeding — setelah akun ada, bisa diubah lewat profil admin</td></tr>
 </table>
-<p><code>MAIL_FROM_ADDRESS</code> di <code>.env</code> hanyalah fallback default (dipakai email verifikasi akun) — bukan daftar pengirim. Di sisi mailbox siapkan 3 mailbox, atau cs@ sungguhan + forward untuk dua lainnya.</p>
+<p><code>MAIL_FROM_ADDRESS</code> di <code>.env</code> hanyalah fallback default (dipakai email verifikasi akun) — bukan daftar pengirim. Kesimpulan setup hemat: <strong>1 mailbox nyata (<code>info@</code>) + 3 alias (<code>cs@</code>, <code>security@</code>, <code>admin@</code>)</strong>; balasan dari webmail akan tampil dari <code>info@</code> (identitas login mailbox) — deliverability aman, cuma beda nuansa tampilan.</p>
 
 <h1>7. Langkah 6 — Backup Otomatis</h1>
 
@@ -572,12 +576,12 @@ echo "Deploy OK $(date)"</pre>
   <tr><td>☐</td><td>DNS A record <code>@</code> + <code>www</code>; SSL Let's Encrypt aktif; redirect http/www ke https apex</td></tr>
   <tr><td>☐</td><td>Composer &amp; Node/npm ter-instal di server (<code>composer --version</code>, <code>node -v</code> OK)</td></tr>
   <tr><td>☐</td><td>Database MariaDB dibuat dari panel (4.1, utf8mb4); repo ter-clone via deploy key; <code>.env</code> produksi (termasuk <code>ADMIN_SEED_PASSWORD</code> + kredensial DB) sesuai 4.3; <code>migrate:fresh --seed</code> sukses</td></tr>
-  <tr><td>☐</td><td>User=1, Setting=112 via tinker (verifikasi 4.2b); login <code>/office</code> dengan <code>admin@mercatoria.id</code> sukses &amp; sandi diganti</td></tr>
+  <tr><td>☐</td><td>User=1, Setting=112 via tinker (verifikasi 4.2b); login <code>/office</code> dengan email admin (<code>ADMIN_SEED_EMAIL</code> = info@) sukses &amp; sandi diganti</td></tr>
   <tr><td>☐</td><td><code>storage:link</code> jalan — tes upload 1 produk + 1 bukti bayar dari <code>/office</code></td></tr>
   <tr><td>☐</td><td>Cron <code>schedule:run</code> tiap menit; <code>php8.5 artisan schedule:list</code> menampilkan 23 jadwal</td></tr>
   <tr><td>☐</td><td>Supervisor worker jalan; uji kirim email verifikasi &amp; tiba di inbox</td></tr>
-  <tr><td>☐</td><td>Hostinger Email aktif (3 mailbox), SPF/DKIM/DMARC terpasang, SMTP test kirim dari aplikasi sukses</td></tr>
-  <tr><td>☐</td><td>Mailbox cs@ aktif (MX benar) — balas 1 email dari sana</td></tr>
+  <tr><td>☐</td><td>Hostinger Email aktif (1 mailbox nyata + alias cs@/security@/admin@), SPF/DKIM/DMARC terpasang, SMTP test kirim dari aplikasi sukses</td></tr>
+  <tr><td>☐</td><td>Alias cs@ menangkap email (MX benar) — kirim 1 email uji ke cs@ dan buktikan turun di inbox info@; merespon dari webmail tampil dari info@</td></tr>
   <tr><td>☐</td><td>mysqldump harian jalan (.sql.gz muncul di /home/mercatoria/db-backups + terkirim ke bucket); <strong>test restore import</strong> OK; rclone sync storage OK</td></tr>
   <tr><td>☐</td><td>Transaksi uang sungguhan uji: order DP → unggah bukti → verifikasi → invoice cetak dari halaman order → terima email notifikasi</td></tr>
   <tr><td>☐</td><td>Snapshot VPS pertama dibuat via hPanel (cadangan system-level)</td></tr>

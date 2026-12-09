@@ -9,7 +9,15 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        $user = User::firstOrNew(['email' => 'admin@mercatoria.id']);
+        // Umpan pemilik 10 Des: email admin bisa dioverride via env supaya OTP dua
+        // langkah turun ke mailbox yang memang dipantau (mis. info@) tanpa perlu
+        // alias admin@if. Default tetap admin@mercatoria.id.
+        $email = strtolower(trim((string) getenv('ADMIN_SEED_EMAIL')));
+        if ($email === '') {
+            $email = 'admin@mercatoria.id';
+        }
+
+        $user = User::firstOrNew(['email' => $email]);
 
         // Umpan pemilik 6 Des (lubang eskalasi): email ini bisa didaftar orang
         // lain dulu (squatting) — registrasi terbuka, jadi customer/crush
@@ -28,7 +36,7 @@ class AdminSeeder extends Seeder
             // Penyelesaian manual: ganti email/hapus akun tsb lewat /office/users,
             // lalu seed ulang — bukan keputusan otomatis seeder.
             throw new \RuntimeException(
-                'AdminSeeder: email admin@mercatoria.id sudah terdaftar sebagai '
+                'AdminSeeder: email '.$email.' sudah terdaftar sebagai '
                 .$user->role.' oleh orang lain. Promote otomatis = eskalasi hak akses '
                 .'(password milik pendaftar, email ikut terverifikasi). Bereskan manual '
                 .'lewat /office/users (ganti email/hapus akun) lalu seed ulang.'

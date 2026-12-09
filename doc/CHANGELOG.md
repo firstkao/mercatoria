@@ -2,7 +2,24 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
-## 2026-12-10 — Tutorial VPS v2.2: kembali ke MariaDB native CloudPanel (keputusan pemilik “pakai yang disediakan stack”)
+## 2026-12-10 — ADMIN_SEED_EMAIL: alamat admin bisa dioverride (keputusan pemilik: admin login pakai info@)
+
+- Umpan pemilik: email admin (admin@) tidak akan pernah dipantau — lebih baik login admin pakai info@/security@ supaya **OTP 2FA turun ke mailbox nyata** tanpa alias admin@.
+- **Implementasi env, bukan hardcode**: `AdminSeeder` kini membaca `ADMIN_SEED_EMAIL` (default tetap `admin@mercatoria.id` — dev/test tak berubah); pesan anti-squat menyebut email yang dikonfigurasi. Password path (`ADMIN_SEED_PASSWORD`) kebal dari perubahan ini.
+- Tutorial: template `.env` menambah `ADMIN_SEED_EMAIL=info@mercatoria.id` → **alias admin@ tidak dibutuhkan** setup produksi tinggal 1 mailbox + 3 alias (cs@, security@ — admin@ hanya kalau memakai default); 6.4 tabel, 6.1 danger-note, 4.2 anti-squat (via tinker, email info@), 6.5 login & checklist disinkronkan.
+- Test baru 2 di `AdminSeederTest`: override env membuat akun info@ (bukan admin@) + pesan squat menyebut email yang dikonfigurasi.
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
+**Deploy:** `database/seeders/AdminSeeder.php`, `doc/Tutorial VPS Mercatoria.html`.
+
+## 2026-12-10 (sebelumnya) — Tutorial: mail setup diperjelas — 1 mailbox + 4 alias (admin@ ikut!)
+
+- Umpan pemilik: “di .env cuman 1 email?” + “cukup 1 alias saja?”. Jawabannya tertulis tegas sekarang:
+  - `.env` memang hanya 1 kredensial SMTP (login ke mailbox nyata `info@`) — pengirim cs@/security@ adalah **setting DB** (`email_cs`/`email_security`, bisa diubah admin tanpa deploy), header From sah karena SPF/DKIM level domain.
+  - Setup hemat: **1 mailbox nyata (info@) + 3 alias** — cs@ (notifikasi bukti bayar), security@ (pengirim OTP, tidak menerima), dan **admin@ yang ikut ditambahkan** — OTP 2FA admin dikirim ke email akun admin; tanpa alias ini surat OTP tidak berumah dan admin tak pernah bisa lewat 2FA.
+- 6.1 (dua belas verifikasi cantik lengkap + peringatan danger admin@), 6.4 jadi tabel empat alamat dengan peran mailbox/alias-nya; checklist go-live dirampungkan (uji alias menangkap email turun ke inbox info@).
+
+## 2026-12-10 (sebelumnya) — Tutorial VPS v2.2: kembali ke MariaDB native CloudPanel
 
 - **Keputusan**: jangan instal apa pun yang sudah disediakan panel — database = MariaDB bawaan template CloudPanel; SQLite + Litestream dipensiunkan dari tutorial (config repo tetap punya driver sqlite untuk dev).
 - Langkah baru 4.1: buat database + user + charset utf8mb4 dari panel (catat password untuk .env).

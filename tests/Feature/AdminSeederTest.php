@@ -102,3 +102,45 @@ test('AdminSeeder: admin yang sudah ada tidak disentuh sama sekali (profil & rol
         ->and($admin->name)->toBe('Nama Pemilik')
         ->and($admin->alamat)->toBe('Alamat Pemilik');
 });
+
+test('AdminSeeder: ADMIN_SEED_EMAIL mengoverride alamat admin — OTP nanti turun ke mailbox itu', function () {
+    // Umpan pemilik 10 Des: admin login pakai info@ supaya OTP 2FA turun ke
+    // mailbox nyata yang dipantau, tanpa perlu alias admin@.
+    $this->app->instance('env', 'production');
+    $_ENV['ADMIN_SEED_EMAIL'] = 'Info@Mercatoria.id';
+    putenv('ADMIN_SEED_EMAIL=Info@Mercatoria.id');
+    $_ENV['ADMIN_SEED_PASSWORD'] = 'rahasia-kuat-2026';
+    putenv('ADMIN_SEED_PASSWORD=rahasia-kuat-2026');
+
+    (new AdminSeeder)->run();
+
+    expect(User::where('email', 'admin@mercatoria.id')->exists())->toBeFalse()
+        ->and(User::where('email', 'info@mercatoria.id')->exists())->toBeTrue();
+
+    $user = User::where('email', 'info@mercatoria.id')->firstOrFail();
+    expect($user->role)->toBe(User::ROLE_SUPER_ADMIN)
+        ->and(Hash::check('rahasia-kuat-2026', $user->password))->toBeTrue();
+
+    putenv('ADMIN_SEED_EMAIL');
+    unset($_ENV['ADMIN_SEED_EMAIL']);
+    putenv('ADMIN_SEED_PASSWORD');
+    unset($_ENV['ADMIN_SEED_PASSWORD']);
+});
+
+test('AdminSeeder: pesan squat menyebut email yang dikonfigurasi, bukan admin@ bawaan', function () {
+    $this->app->instance('env', 'production');
+    $_ENV['ADMIN_SEED_EMAIL'] = 'info@mercatoria.id';
+    putenv('ADMIN_SEED_EMAIL=info@mercatoria.id');
+
+    // Akun pen-squat: customer biasa memakai email yang akan dipakai seeder.
+    User::factory()->create([
+        'email' => 'info@mercatoria.id',
+        'role' => User::ROLE_CUSTOMER,
+    ]);
+
+    expect(fn () => (new AdminSeeder)->run())
+        ->toThrow(RuntimeException::class, 'info@mercatoria.id sudah terdaftar sebagai customer');
+
+    putenv('ADMIN_SEED_EMAIL');
+    unset($_ENV['ADMIN_SEED_EMAIL']);
+});
