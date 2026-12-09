@@ -50,7 +50,7 @@
         @if ($hasBundle)
             <div class="ck-notice">
                 {!! $warnIcon !!}
-                <span>Slot Split Box baru terkunci setelah bukti bayar diupload; slot bisa diambil orang lain sebelum itu.</span>
+                <span>Slot Split Box baru terkunci setelah bukti bayar diunggah — sebelum itu slot bisa diambil orang lain.</span>
             </div>
         @endif
 
@@ -92,7 +92,7 @@
 
                     {{-- Produk --}}
                     <section class="ck-sec">
-                        <h2>Produk Dipesan</h2>
+                        <h2>Item Pesanan</h2>
                         <div class="ck-table-wrap">
                             <table class="ck-table">
                                 <thead>
@@ -148,15 +148,15 @@
                             <div class="ck-field">
                                 <span class="ck-label">Skema Pembayaran</span>
                                 <div class="ck-opts">
-                                    <label class="ck-opt"><input type="radio" name="scheme" value="fp" class="summary-trigger" checked><span>Bayar Penuh<small>Bayar 100%</small></span></label>
+                                    <label class="ck-opt"><input type="radio" name="scheme" value="fp" class="summary-trigger" checked><span>Bayar Penuh<small>Langsung lunas</small></span></label>
                                     @if (! $isReseller)
-                                        <label class="ck-opt"><input type="radio" name="scheme" value="dp" class="summary-trigger"><span>DP<small>Bayar 50% dulu</small></span></label>
+                                        <label class="ck-opt"><input type="radio" name="scheme" value="dp" class="summary-trigger"><span>DP<small>50% dulu, sisanya saat barang tiba</small></span></label>
                                     @endif
                                 </div>
                             </div>
 
                             <div class="ck-field">
-                                <label for="payment_method" class="ck-label">Metode Bayar</label>
+                                <label for="payment_method" class="ck-label">Metode Pembayaran</label>
                                 <select name="payment_method" id="payment_method" class="ck-input summary-trigger">
                                     @foreach ($methods as $method)
                                         <option value="{{ $method->code }}">{{ $method->name }}</option>
@@ -518,7 +518,7 @@
                 function showVoucherMsg(ok, text) {
                     if (!voucherMsg) return;
                     voucherMsg.style.display = '';
-                    voucherMsg.style.color = ok ? '#16A34A' : '#9E2B25';
+                    voucherMsg.style.color = ok ? '#167A3D' : '#9E2B25';
                     voucherMsg.textContent = text;
                 }
                 if (voucherApplyBtn) {

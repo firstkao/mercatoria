@@ -34,7 +34,7 @@
         <div class="rs-sec">
             <h2>Keuntungan jadi Sócio</h2>
             <ul>
-                <li><strong>Harga khusus berjenjang</strong> — potongan mulai 3%, naik sampai 8% sesuai total belanjamu
+                <li><strong>Harga khusus berjenjang</strong> — potongan mulai 2%, naik sampai 5% sesuai total belanjamu
                     dalam 12 bulan terakhir. Makin konsisten, makin murah.</li>
                 <li><strong>Semua urusan ribet kami yang ngurus</strong> — CO barang di China, gabung koli,
                     update status pengiriman sampai gudang Indonesia.</li>
@@ -57,24 +57,30 @@
         </div>
 
         <div class="rs-sec">
-            <h2>Aturan main</h2>
+            <h2>Ketentuan Program</h2>
             <ul>
-                <li>Pembayaran <strong>lunas penuh di muka</strong> — program Sócio tidak menerima DP.</li>
-                <li>Pesanan <strong>barang reguler</strong> diterima sampai <strong>tanggal 24 tiap bulan</strong> — biar pengiriman tetap on-time.</li>
-                <li>Pesanan <strong>presale</strong> diterima sampai <strong>H-2 sebelum preorder official tutup</strong>.</li>
-                <li>Presale dan barang reguler <strong>wajib dipisah order</strong> — biar barang regulermu tidak ketahan tunggu presale (order Sócio memang tidak ikut gabung split box).</li>
-                <li>Barang PO sering dapat <strong>bonus bundelan dari official</strong> (photocard, can badge, dll). Saat checkout kamu bisa menulis <strong>Catatan Bonusan</strong> — bonusan apa yang kamu mau per item, kami ikuti saat CO selama stoknya ada.</li>
-                <li>Verifikasi email dulu — begitu email terverifikasi, status Sócio otomatis aktif tanpa antrian ACC admin.</li>
-                <li>Status &amp; harga khusus butuh aktivitas: <strong>14 hari sejak daftar tanpa order sama sekali = akun &amp; status dihapus permanen</strong> (tidak bisa dipulihkan; daftar ulang dari nol, dan 3x kena purge = identitas ditandai spammer — tidak bisa daftar lagi). Sudah pernah order? Aman — yang bisa kejadian hanya turun jenjang kalau belanja 12 bulan terakhir berkurang.</li>
-                <li>Keluhan untuk barang presale tidak bisa kami terima — itu sepenuhnya tergantung official. Yang kami jamin: kamu selalu punya info status terbaru.</li>
+                <li>Sistem pembayaran <strong>lunas penuh di muka</strong> (tidak melayani pembayaran DP).</li>
+                <li>Batas pemesanan produk reguler setiap <strong>tanggal 24</strong> per bulan, sedangkan produk <em>presale</em> maksimal <strong>H-2</strong> sebelum masa <em>preorder</em> berakhir.</li>
+                <li>Pesanan produk <em>presale</em> dan reguler <strong>wajib dipisah</strong> — akun Sócio tidak termasuk dalam layanan penggabungan paket (<em>split box</em>).</li>
+                <li>Lakukan verifikasi email terlebih dahulu untuk mengaktifkan status dan harga khusus secara otomatis.</li>
+                <li>Jaga keaktifan akun dengan bertransaksi: <strong>akun tanpa pesanan dalam 14 hari sejak pendaftaran akan dihapus permanen</strong>.</li>
             </ul>
+            <details style="margin-top:12px;">
+                <summary style="font-size:13px; font-weight:600; color:#0C6FA6; cursor:pointer; text-decoration:underline; text-underline-offset:2px;">Syarat &amp; ketentuan lengkap</summary>
+                <ul style="margin-top:9px;">
+                    <li>Gunakan satu alamat email yang belum pernah terdaftar sebelumnya agar riwayat transaksi Sócio Anda tercatat secara terpisah dan mudah dilacak.</li>
+                    <li>Produk <em>preorder</em> sering kali menyertakan <strong>bonus resmi (<em>official freebies</em>)</strong> seperti <em>photocard</em>, <em>can badge</em>, dan lainnya. Cantumkan <strong>Catatan Bonus</strong> pada setiap item saat <em>checkout</em> — akan kami ajukan sesuai ketersediaan stok.</li>
+                    <li>Akun yang terhapus akibat tidak bertransaksi dalam 14 hari tidak dapat dipulihkan dan harus mendaftar ulang dari awal. <strong>Penghapusan sebanyak 3 kali akan ditandai sebagai <em>spam</em></strong> dan akses pendaftaran akan diblokir permanen. Apabila sudah pernah bertransaksi, akun tetap aman (hanya berpotensi mengalami penyesuaian tingkat keanggotaan jika total belanja 12 bulan terakhir menurun).</li>
+                    <li>Kami tidak melayani komplain terkait kondisi atau keterlambatan produk <em>presale</em> karena sepenuhnya bergantung pada pihak <em>official</em>. Namun, kami menjamin pembaruan informasi status pesanan secara berkala untuk Anda.</li>
+                </ul>
+            </details>
         </div>
 
         <div class="rs-cta">
             @if ($resellerStatus === null)
                 {{-- Tamu: form daftar Sócio sendiri (PRD §52.1) — bukan register buyer. --}}
                 <a href="{{ route('reseller.daftar') }}" class="btn-login w-full" style="display:inline-flex; align-items:center; justify-content:center; gap:8px; background:#26222F; color:#fff; border:0; border-radius:var(--radius,10px); padding:14px 34px; font-weight:700; font-size:14px; text-decoration:none;">Isi Form Pendaftaran Sócio</a>
-                <p style="margin:10px 0 0; font-size:13px; color:#757575;">Sudah punya akun buyer? Program Sócio wajib akun terpisah dengan email berbeda — daftar lewat form ini saja.</p>
+                <p style="margin:10px 0 0; font-size:13px; color:#757575;">Sudah punya akun reseller? <a href="{{ route('login', ['intent' => 'socio']) }}" style="color:#0C6FA6; text-decoration:underline; text-underline-offset:2px;">Log in ke akun reseller</a>.</p>
             @elseif ($resellerStatus === 'aktif')
                 <div class="rs-note" style="background:#EAF6EE; color:#167A3D;">Kamu Sócio aktif — harga khusus sudah tampil di semua produk saat kamu login. Tier kamu sekarang: <strong>{{ ['classic' => 'Sócio Classic', 'silver' => 'Sócio Silver', 'gold' => 'Sócio Gold', 'platinum' => 'Sócio Platinum'][$resellerTier ?? ''] ?? 'Sócio Classic' }}</strong>.</div>
             @elseif ($resellerStatus === 'pending')
@@ -96,10 +102,11 @@
                      Sócio wajib akun terpisah dengan email berbeda. Tidak ada lagi form ajukan satu klik. --}}
                 <div class="rs-note" style="background:#FBF3DF; color:#8A6A15;">
                     Akun buyer tidak bisa diubah jadi Sócio — program ini memakai akun terpisah dengan email berbeda.
-                    Logout dulu, lalu daftar lewat form di atas.
+                    Tombol di bawah mengeluarkanmu dan langsung membawa ke form Sócio: daftar dengan email yang <strong>berbeda</strong> dari akun buyer ini.
                     <form method="POST" action="{{ route('logout') }}" style="margin:10px 0 0;">
                         @csrf
-                        <button type="submit" style="background:#26222F; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; font-size:13px; cursor:pointer;">Logout &amp; Daftar Sócio</button>
+                        <input type="hidden" name="to_socio" value="1">
+                        <button type="submit" style="background:#26222F; color:#fff; border:0; border-radius:8px; padding:9px 16px; font-weight:600; font-size:13px; cursor:pointer;">Logout &amp; Lanjut ke Form Sócio</button>
                     </form>
                 </div>
             @endif

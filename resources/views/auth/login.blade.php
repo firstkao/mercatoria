@@ -1,9 +1,16 @@
 @extends('layouts.guest')
 
-@section('title', 'Masuk - MERCATORIA')
+@section('title', 'Masuk — MERCATORIA')
 
 @section('content')
     @include('frontend.partials._auth-style')
+
+    @php
+        // Sadar konteks: tamu yang datang dari dunia Sócio (link intent=socio)
+        // diarahkan ke form Sócio, bukan register buyer — akun Sócio memang
+        // wajib terpisah (PRD §52.1) dan di sinilah asal salah paham.
+        $socioIntent = request()->query('intent') === 'socio';
+    @endphp
 
     <div class="au">
         <div class="au-card">
@@ -48,7 +55,7 @@
                         <input type="checkbox" name="remember" value="1" style="margin:0">
                         Ingatkan saya
                     </label>
-                    <a href="{{ route('password.request') }}" class="au-link" style="font-size:13px">Lupa Password?</a>
+                    <a href="{{ route('password.request') }}" class="au-link" style="font-size:13px">Lupa Kata Sandi?</a>
                 </div>
 
                 <x-turnstile />
@@ -56,10 +63,21 @@
                 {{-- Guard double-submit (umpan: OTP terkirim 2x) — tombol mati segera setelah submit. --}}
                 <button type="submit" class="au-btn" data-login-submit>Masuk</button>
 
-                <p class="au-center">
-                    Belum punya akun?
-                    <a href="{{ route('register') }}" class="au-link">Daftar Sekarang</a>
-                </p>
+                @if ($socioIntent)
+                    <p class="au-center">
+                        Belum punya akun? Daftar jadi Sócio via
+                        <a href="{{ route('reseller.daftar') }}" class="au-link">form Sócio</a>.
+                    </p>
+                    <p class="au-center" style="margin:6px 0 0; font-size:12px; color:#757575;">
+                        Mau belanja biasa sebagai buyer? Daftar di
+                        <a href="{{ route('register') }}" class="au-link" style="font-size:12px">form buyer</a>.
+                    </p>
+                @else
+                    <p class="au-center">
+                        Belum punya akun?
+                        <a href="{{ route('register') }}" class="au-link">Daftar Sekarang</a>
+                    </p>
+                @endif
             </form>
         </div>
     </div>

@@ -1,6 +1,6 @@
 @extends('layouts.guest')
 
-@section('title', 'Lupa Password - MERCATORIA')
+@section('title', 'Lupa Kata Sandi — MERCATORIA')
 
 @section('content')
     @include('frontend.partials._auth-style')

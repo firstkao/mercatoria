@@ -29,7 +29,7 @@
                     </p>
                     <div class="au-note-actions" style="margin-left:28px">
                         <a href="{{ route('login') }}" class="au-btn is-sm">Masuk ke Akun Lama</a>
-                        <a href="{{ route('password.request') }}" class="au-btn is-sm is-ghost">Lupa Password? Reset Disini</a>
+                        <a href="{{ route('password.request') }}" class="au-btn is-sm is-ghost">Lupa Kata Sandi? Atur ulang di sini</a>
                     </div>
                 </div>
             @endif

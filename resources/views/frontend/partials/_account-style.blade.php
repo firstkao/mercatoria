@@ -206,6 +206,8 @@
     .ac-box .ac-btn:hover { background: #3f3a4a; border-color: #3f3a4a; }
     .ac-box .ac-btn.is-ghost { background: #fff; color: #26222f; border-color: #ddd; }
     .ac-box .ac-btn.is-ghost:hover { border-color: #26222f; background: #fff; }
+    /* Keadaan tidak aktif: paritas dengan gaya :disabled dunia au- input & ck-go. */
+    .ac-box .ac-btn:disabled { opacity: .55; cursor: not-allowed; }
     .ac-box .ac-btn.is-danger { color: #9E2B25; border-color: rgba(158,43,37,.4); }
     .ac-box .ac-btn.is-danger:hover { border-color: #9E2B25; }
     .ac-box .ac-btn.is-sm { height: 34px; padding: 0 16px; font-size: 12px; line-height: 32px; }

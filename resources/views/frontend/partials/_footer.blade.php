@@ -83,10 +83,8 @@
                                     return ['label' => $slug === 'faq' ? 'Tanya Jawab Umum' : $label, 'href' => route('page.'.$slug)];
                                 })
                                 ->filter()
-                                // PRD §52 v4.20: halaman Sócio (program reseller) punya rute sendiri,
-                                // bukan bagian loop CMS — ditambah manual di sini. Label pakai nama
-                                // program supaya gak nyampur dengan halaman CMS biasa.
-                                ->push(['label' => 'Sócio Mercatoria', 'href' => route('reseller.show')])
+                                // PRD §52 v4.20: Sócio cukup di header (navbar + menu mobile);
+                                // tidak diulang di kolom Jelajahi footer.
                                 ->sortBy('label', SORT_NATURAL | SORT_FLAG_CASE)
                                 ->values();
                         @endphp

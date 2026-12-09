@@ -97,6 +97,13 @@ input[type='number'] {
         }
         .pp-wrap *, .pp-wrap *::before, .pp-wrap *::after { box-sizing: border-box; }
         .pp-wrap a { color: inherit; text-decoration: none; }
+        /* Fokus keyboard dunia pp-* (produk) & ck-* (checkout): paritas dengan
+           cincin ink 2px dunia ac-/au-/hp- yang lain, bukan ring default browser. */
+        .pp-wrap :is(a, button, input, select, textarea, summary):focus-visible,
+        .ck-box :is(a, button, input, select, textarea, summary):focus-visible,
+        .pp-modal-overlay :is(a, button, input, select, textarea, summary):focus-visible {
+            outline: 2px solid #26222f; outline-offset: 2px;
+        }
 
         .pp-box {
             position: relative;

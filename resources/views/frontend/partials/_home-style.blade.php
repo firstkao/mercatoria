@@ -50,9 +50,9 @@
         .hp-card-img > img { width: 100%; height: 100%; object-fit: cover; }
         .hp-name { margin: 10px 0 0; font-size: 14px; line-height: 21px; font-weight: 500; color: #26222f; }
         .hp-price { margin: 8px 0 0; font-size: 14px; line-height: 21px; font-weight: 500; color: #0C6FA6; }
-        .hp-price s { color: rgba(0,0,0,.4); }
-        .hp-price i { font-style: normal; color: rgba(0,0,0,.4); }
-        .hp-empty { grid-column: 1 / -1; text-align: center; font-size: 14px; color: rgba(0,0,0,.45); }
+        .hp-price s { color: rgba(38,34,47,.4); }
+        .hp-price i { font-style: normal; color: rgba(38,34,47,.4); }
+        .hp-empty { grid-column: 1 / -1; text-align: center; font-size: 14px; color: rgba(38,34,47,.45); }
 
         /* Ribbon LIMITED / PRESALE */
         .hp-flag { position: absolute; top: 0; left: 0; z-index: 9; height: 21px; padding: 0 15px 0 9px; font-size: 15px; line-height: 21px; font-weight: 500; text-transform: uppercase; color: #fff;

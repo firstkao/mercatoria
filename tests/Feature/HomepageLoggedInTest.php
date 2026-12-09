@@ -32,7 +32,9 @@ test('homepage logged-in tampil sesuai desain', function () {
         ->assertSee('PRESALE')
         ->assertSee('Rp 510.000')
         ->assertSee('Blacklist')
-        ->assertSee('Sócio Mercatoria') // PRD §52 v4.20: label footer program Sócio
+        // Sócio tidak lagi di footer — cukup di navbar (header) per keputusan
+        // desain 9 Des: {@see \Tests\Feature\PagesTest} yang menguji link navbar.
+        ->assertDontSee('Sócio Mercatoria')
         ->assertSee('Pre-order Baru')
         ->assertSee('2022 MERCATORIA');
 });
