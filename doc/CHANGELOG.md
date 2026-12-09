@@ -2,6 +2,15 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-09 — Lengkapi Tutorial VPS v2.1
+
+- Perbaikan checklist deploy yang bisa bikin gagal di tengah jalan:
+  1. **Tooling server tidak pernah di-instal** — `composer install`/`npm ci` dipanggil sebelum Composer/Node ada (template CloudPanel hanya membawa PHP+nginx). Baru: subbab 3.5 — `apt git/unzip/curl`, Composer 2 via installer (+PHP 8.5), Node 22 LTS NodeSource; plus alternatif build-aset-di-lokal.
+  2. **Urutan salah**: `key:generate` dipanggil sebelum `.env` ada (pasti gagal). Baru: `cp .env.example .env` → isi → `key:generate` → `touch database.sqlite` + izin grup (`database/.gitignore` mengecualikan file DB, jadi selalu harus dibuat manual).
+  3. **`ADMIN_SEED_PASSWORD` tidak ada** di template `.env` — `AdminSeeder` gagal keras di produksi tanpa itu, jadi `migrate:fresh --seed` di VPS pasti macet. Template + checklist diperbarui; login admin pertama (`/office`, `admin@mercatoria.id`) + peringatan anti-squat email admin ditulis tegas.
+  4. **Verifikasi akhir deploy** baru: `migrate:status` (Pending=0), tinker count (users=1, settings=112), curl beranda/sitemap.
+- Versi dokumen dinaikkan ke v2.1; TOC & checklist go-live disinkronkan.
+
 ## 2026-12-09 — Audit validasi Settings (lanjutan kerja agent lain: refactor SettingsCatalog)
 
 - **Bug validasi ganda: `reseller_*_diskon` di dua arm `match(true)`** — key itu ada di `$numericKeys` (arm numeric) DAN di arm reseller dengan `lt:profit_percent`; `match(true)` first-match-wins → aturan `lt:profit_percent` (PRD §52: diskon wajib di bawah profit_percent) jadi kode mati. Fix: keluarkan dari `$numericKeys` supaya arm reseller yang terpakai.

@@ -5,7 +5,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tutorial VPS Mercatoria v2.0 — Hostinger KVM 2 (Region Indonesia) + CloudPanel + PHP 8.5 + Laravel 13 + SQLite + Hostinger Email + Litestream</title>
+<title>Tutorial VPS Mercatoria v2.1 — Hostinger KVM 2 (Region Indonesia) + CloudPanel + PHP 8.5 + Laravel 13 + SQLite + Hostinger Email + Litestream</title>
 <!--[if gte mso 9]>
 <xml>
   <w:WordDocument>
@@ -69,7 +69,7 @@
   <h1>TUTORIAL VPS MERCATORIA</h1>
   <div class="subtitle">Setup Lengkap &amp; Mandiri: Hostinger VPS KVM 2 (Region Indonesia) + CloudPanel v2 + PHP 8.5 + Laravel 13 + SQLite + Hostinger Email + Litestream</div>
   <div class="meta">
-    <p><strong>Versi Dokumen:</strong> 2.0 — Rewrite pasca keputusan hosting (Des 2026)</p>
+    <p><strong>Versi Dokumen:</strong> 2.1 — Rewrite pasca keputusan hosting (Des 2026); v2.1 melengkapi: instal Composer &amp; Node di server, urutan <code>.env</code> yang benar sebelum <code>key:generate</code>, pembuatan file SQLite + registrasi <code>ADMIN_SEED_PASSWORD</code> (wajib saat seed produksi), dan verifikasi login admin pertama</p>
     <p><strong>Perubahan utama dari v1.2:</strong> KVM 1 → <strong>KVM 2 Region Indonesia</strong>; MySQL 8.0 + Redis 7 → <strong>SQLite + Queue Database</strong> (sesuai kode &amp; alur deploy pemilik); email: <strong>Hostinger Email satu layanan</strong> (SMTP kirim + mailbox — sama seperti toko lama, bukan Brevo); tambah <strong>Backup Otomatis Litestream</strong></p>
     <p><strong>Spesifikasi Server:</strong> <strong>VPS Hostinger KVM 2</strong> (2 vCPU Dedicated · 8 GB RAM · 100 GB NVMe · unlimited BW)</p>
     <p><strong>Server Panel:</strong> <strong>CloudPanel v2</strong> di atas Ubuntu 24.04 LTS (Hostinger OS Template Resmi)</p>
@@ -85,9 +85,9 @@
   <h2>Daftar Isi — Tutorial VPS Mercatoria v2.0</h2>
   <ol>
     <li><strong>Ringkasan &amp; Arsitektur Deploy</strong> — wire diagram lengkap + alasan setiap keputusan stack</li>
-    <li><strong>Langkah 1 — Provisioning VPS di hPanel</strong> (KVM 2, Region Indonesia, Ubuntu 24.04 + CloudPanel, SSH key, swap, firewall)</li>
+    <li><strong>Langkah 1 — Provisioning VPS di hPanel</strong> (KVM 2, Region Indonesia, Ubuntu 24.04 + CloudPanel, SSH key, swap, firewall, Composer &amp; Node/npm)</li>
     <li><strong>Langkah 2 — Site <code>mercatoria.id</code> + PHP 8.5 + SSL</strong> di CloudPanel (vhost Laravel, Let's Encrypt, redirect www)</li>
-    <li><strong>Langkah 3 — Deploy Aplikasi</strong> (deploy key GitHub, <code>.env</code> produksi, <code>migrate:fresh --seed</code>, <code>storage:link</code>, build aset, izin folder)</li>
+    <li><strong>Langkah 3 — Deploy Aplikasi</strong> (deploy key GitHub, clone dari GitHub, <code>.env</code> produksi + <code>ADMIN_SEED_PASSWORD</code>, membuat file SQLite beserta izinnya, <code>migrate:fresh --seed</code>, <code>storage:link</code>, build aset, verifikasi &amp; login admin pertama)</li>
     <li><strong>Langkah 4 — Cron Scheduler (23 Jadwal WIB) + Supervisor Queue Worker</strong></li>
     <li><strong>Langkah 5 — Email via Hostinger Email</strong> (SMTP kirim keluar + mailbox cs@/info@/security@ + DNS SPF/DKIM/DMARC)</li>
     <li><strong>Langkah 6 — Backup Otomatis</strong> (Litestream untuk SQLite + rclone untuk foto/bukti bayar + test restore)</li>
@@ -232,6 +232,23 @@ php -v</pre>
 
 <div class="note-info"><strong>Opsional tapi disarankan:</strong> pasang <strong>Cloudflare (plan gratis)</strong> di depan server (Proxy ON, SSL mode <em>Full strict</em>) untuk CDN statis + lapisan DDoS. Katalog publik sudah memakai aturan crawler terverifikasi di aplikasi, jadi jangan aktifkan challenge ganda yang mengganggu SEO.</div>
 
+<h3>3.5 Instal Composer &amp; Node/npm (alat CLI — template CloudPanel TIDAK membawanya)</h3>
+<p>Template CloudPanel menginstal PHP + nginx saja. Langkah 3 mengharuskan <code>composer install</code> dan <code>npm ci</code> — keduanya tidak ada sampai kamu memasangnya sekali, di sini:</p>
+<div class="cmd-header">Di server — sebagai root (sekali seumur server)</div>
+<pre># Git + unzip (prasyarat composer itu sendiri)
+apt update &amp;&amp; apt install -y git unzip curl
+
+# Composer 2 — pakai PHP 8.5 yang sudah ada di server
+curl -sS https://getcomposer.org/installer | php8.5 -- --install-dir=/usr/local/bin --filename=composer --version=2.8.10
+
+# Node.js 22 LTS (untuk `npm ci &amp;&amp; npm run build` aset Vite) — via NodeSource
+curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+apt install -y nodejs
+
+# Verifikasi — masing-masing harus mencetak versi
+composer --version &amp;&amp; node -v &amp;&amp; npm -v &amp;&amp; su mercatoria -c 'php -v'</pre>
+<div class="note-info">Alur alternatif kalau tidak mau pasang Node di server: build aset di komputer lokal (<code>npm ci &amp;&amp; npm run build</code>) lalu push hasil <code>public/build</code> ke git, dan di server cukup <code>composer install</code> tanpa langkah npm. Pilih satu — jangan keduanya.</div>
+
 <h1>4. Langkah 3 — Deploy Aplikasi</h1>
 
 <div class="story-box">
@@ -244,24 +261,48 @@ php -v</pre>
 ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N ""
 cat ~/.ssh/id_ed25519.pub     # tempel ke GitHub → repo → Settings → Deploy keys (read-only)</pre>
 
-<h3>4.2 Clone &amp; pasang</h3>
+<h3>4.2 Clone dari GitHub &amp; pasang — urutannya PENTING</h3>
 <div class="cmd-header">Di server — sebagai site user mercatoria</div>
 <pre>cd /home/mercatoria/htdocs/mercatoria.id
+
 git clone -b main git@github.com:USERNAME/mercatoria.git .
 
-php8.5 artisan key:generate
-touch database/database.sqlite
-
-# .env produksi — lihat template 4.3
+# 1. Basis .env = salin contoh repo (jangan tulis dari nol) — lihat template 4.3
+#    WAJIB isi ADMIN_SEED_PASSWORD di file ini sebelum seed (lihat catatan di bawah)
+cp .env.example .env
 nano .env
 
-composer install --no-dev --optimize-autoloader
-php8.5 artisan migrate:fresh --seed
-php8.5 artisan storage:link
+# 2. Baru key:generate — butuh .env yang SUDAH ADA (tanpa itu perintah ini gagal)
+php8.5 artisan key:generate
 
+# 3. Database: file SQLite TIDAK di-clone dari git (dikecualikan di database/.gitignore).
+#    Buat kosong lalu beri izin ke grup web SEKARANG — migrate butuh akses tulis ke file ini.
+touch database/database.sqlite
+chgrp www-data database/database.sqlite &amp;&amp; chmod 664 database/database.sqlite
+
+# 4. Dependensi + build aset
+composer install --no-dev --optimize-autoloader
 npm ci &amp;&amp; npm run build
 
+# 5. Migrasi + seed. Di produksi ini MERUNTUHKAN DB (tepat — masih kosong) dan
+#    WAJIB .env sudah berisi ADMIN_SEED_PASSWORD, kalau tidak seeder berhenti keras.
+php8.5 artisan migrate:fresh --seed
+
+# 6. Link storage publik + cache kalibrasi produksi
+php8.5 artisan storage:link
 php8.5 artisan optimize</pre>
+<div class="note-success"><strong>Verifikasi semua sudah di-instal dengan benar:</strong></div>
+<pre># migrasi: semua baris "Yes" — angka Pending harus 0
+php8.5 artisan migrate:status | grep -c Pending
+
+# tabel terisi: 3 baris ini wajib mencetak angka &gt; 0
+php8.5 artisan tinker --execute="echo 'users='.\App\Models\User::count().' settings='.\App\Models\Setting::count().' games='.\App\Models\Game::count();"
+# → diharapkan: users=1 (admin) settings=112 games=… sejumlah seeder
+
+# front-page &amp; katalog cache bawaan produksi melayani 200 OK
+curl -sI https://mercatoria.id | head -1
+curl -s https://mercatoria.id/sitemap.xml | head -3</pre>
+<div class="note-success"><strong>Login admin pertama:</strong> <code>https://mercatoria.id/office</code> → <code>admin@mercatoria.id</code> dengan password dari <code>ADMIN_SEED_PASSWORD</code> (dibuat oleh <code>AdminSeeder</code>). <u>Segera ganti sandinya</u> setelah login — dua-verifikasi admin siapkan setiap urutan berikutnya. Seeder menolak mempromosikan akun customer/crush yang keburu daftar memakai email admin (pen-dwell) — jika error itu muncul, ganti email akun tsb / rentetan di <code>/office/users</code> lalu seed ulang.</div>
 
 <h3>4.3 Template <code>.env</code> produksi</h3>
 <div class="file-header">.env (produksi — sesuai default repo)</div>
@@ -287,6 +328,11 @@ MAIL_USERNAME=info@mercatoria.id      # mailbox nyata (lihat Langkah 5)
 MAIL_PASSWORD=&lt;password mailbox&gt;
 MAIL_FROM_ADDRESS="info@mercatoria.id"
 MAIL_FROM_NAME="${APP_NAME}"
+
+# ── Seed admin pertama (WAJIB di produksi) ──
+# AdminSeeder gagal keras di produksi tanpa ini: akun admin@mercatoria.id dibuat
+# dengan password dari var ini — default dilarang (pelajaran audit run-1).
+ADMIN_SEED_PASSWORD=&lt;password-admin-pertama-yang-kuat&gt;
 
 # jangan aktifkan debug pernah di produksi
 APP_DEBUG=false
@@ -459,7 +505,9 @@ echo "Deploy OK $(date)"</pre>
   <tr><td>☐</td><td>Login SSH pakai key, <code>PasswordAuthentication no</code>, firewall 22/80/443 saja, 2FA admin CloudPanel</td></tr>
   <tr><td>☐</td><td>Swap 2 GB aktif, timezone <code>Asia/Jakarta</code></td></tr>
   <tr><td>☐</td><td>DNS A record <code>@</code> + <code>www</code>; SSL Let's Encrypt aktif; redirect http/www ke https apex</td></tr>
-  <tr><td>☐</td><td>Repo ter-clone via deploy key; <code>.env</code> produksi isinya sesuai 4.3; <code>migrate:fresh --seed</code> sukses</td></tr>
+  <tr><td>☐</td><td>Composer &amp; Node/npm ter-instal di server (<code>composer --version</code>, <code>node -v</code> OK)</td></tr>
+  <tr><td>☐</td><td>Repo ter-clone via deploy key; <code>.env</code> produksi (termasuk <code>ADMIN_SEED_PASSWORD</code>) sesuai 4.3; file SQLite dibuat + izinnya benar; <code>migrate:fresh --seed</code> sukses</td></tr>
+  <tr><td>☐</td><td>User=1, Setting=112 via tinker (verifikasi 4.2b); login <code>/office</code> dengan <code>admin@mercatoria.id</code> sukses &amp; sandi diganti</td></tr>
   <tr><td>☐</td><td><code>storage:link</code> jalan — tes upload 1 produk + 1 bukti bayar dari <code>/office</code></td></tr>
   <tr><td>☐</td><td>Cron <code>schedule:run</code> tiap menit; <code>php8.5 artisan schedule:list</code> menampilkan 23 jadwal</td></tr>
   <tr><td>☐</td><td>Supervisor worker jalan; uji kirim email verifikasi &amp; tiba di inbox</td></tr>
