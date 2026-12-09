@@ -236,7 +236,7 @@ php -v</pre>
 <p>Template CloudPanel menginstal PHP + nginx saja. Langkah 3 mengharuskan <code>composer install</code> dan <code>npm ci</code> — keduanya tidak ada sampai kamu memasangnya sekali, di sini:</p>
 <div class="cmd-header">Di server — sebagai root (sekali seumur server)</div>
 <pre># Git + unzip (prasyarat composer itu sendiri)
-apt update &amp;&amp; apt install -y git unzip curl
+apt update &amp;&amp; apt install -y git unzip curl sqlite3
 
 # Composer 2 — pakai PHP 8.5 yang sudah ada di server
 curl -sS https://getcomposer.org/installer | php8.5 -- --install-dir=/usr/local/bin --filename=composer --version=2.8.10
@@ -247,7 +247,17 @@ apt install -y nodejs
 
 # Verifikasi — masing-masing harus mencetak versi
 composer --version &amp;&amp; node -v &amp;&amp; npm -v &amp;&amp; su mercatoria -c 'php -v'</pre>
-<div class="note-info">Alur alternatif kalau tidak mau pasang Node di server: build aset di komputer lokal (<code>npm ci &amp;&amp; npm run build</code>) lalu push hasil <code>public/build</code> ke git, dan di server cukup <code>composer install</code> tanpa langkah npm. Pilih satu — jangan keduanya.</div>
+<div class="note-info">Alur alternatif kalau tidak mau pasang Node di server: build aset di komputer lokal (<code>npm ci &amp;&amp; npm run build</code>) lalu push hasil <code>public/build</code> ke git, dan di server cukup <code>composer install</code> tanpa langkah npm. Pilih satu — jangan keduanya. <code>sqlite3</code> ikut di-instal untuk test restore backup (7.3).</div>
+
+<h3>3.6 Konfigurasi PHP site (upload &amp; memori — jangan pakai default)</h3>
+<p>Default PHP membatasi upload <strong>2 MB</strong> — padahal admin mencipula gambar hingga <strong>6 MB</strong> (editor halaman CMS) dan foto produk beresolusi besar. Tanpa pengaturan ini, unggah besar gagal senyap (413) yang sekilas terasa seperti “bug aplikasi”.</p>
+<div class="gui-header">CloudPanel → Sites → mercatoria.id → PHP Config</div>
+<div class="wire">upload_max_filesize  : 30M
+post_max_size        : 35M
+memory_limit         : 512M   ← render PDF invoice &amp; resize gambar butuh ruang
+max_execution_time   : 120
+opcache              : ON (default CloudPanel — biarkan)</div>
+<div class="note-info">Setelah mengubah PHP Config, CloudPanel memuat ulang PHP-FPM otomatis. Verifikasi: <code>php8.5 -r 'echo ini_get("upload_max_filesize");'</code> harus <code>30M</code>.</div>
 
 <h1>4. Langkah 3 — Deploy Aplikasi</h1>
 
@@ -264,6 +274,10 @@ cat ~/.ssh/id_ed25519.pub     # tempel ke GitHub → repo → Settings → Deplo
 <h3>4.2 Clone dari GitHub &amp; pasang — urutannya PENTING</h3>
 <div class="cmd-header">Di server — sebagai site user mercatoria</div>
 <pre>cd /home/mercatoria/htdocs/mercatoria.id
+
+# Kosongkan file sisa bawaan CloudPanel (index.html) — git clone menolak
+# menulis ke folder yang tidak kosong.
+find . -mindepth 1 -maxdepth 1 -delete
 
 git clone -b main git@github.com:USERNAME/mercatoria.git .
 
@@ -302,7 +316,11 @@ php8.5 artisan tinker --execute="echo 'users='.\App\Models\User::count().' setti
 # front-page &amp; katalog cache bawaan produksi melayani 200 OK
 curl -sI https://mercatoria.id | head -1
 curl -s https://mercatoria.id/sitemap.xml | head -3</pre>
-<div class="note-success"><strong>Login admin pertama:</strong> <code>https://mercatoria.id/office</code> → <code>admin@mercatoria.id</code> dengan password dari <code>ADMIN_SEED_PASSWORD</code> (dibuat oleh <code>AdminSeeder</code>). <u>Segera ganti sandinya</u> setelah login — dua-verifikasi admin siapkan setiap urutan berikutnya. Seeder menolak mempromosikan akun customer/crush yang keburu daftar memakai email admin (pen-dwell) — jika error itu muncul, ganti email akun tsb / rentetan di <code>/office/users</code> lalu seed ulang.</div>
+<div class="note-danger"><strong>Login admin TIDAK bisa dites di langkah ini.</strong> Login admin wajib dua langkah (PRD 8.3): OTP 6 digit dikirim via email ke <code>admin@mercatoria.id</code> — yang berarti mailbox (Langkah 5) harus sudah aktif dulu. Verifikasi admin pertama adalah bagian akhir Langkah 5 (6.5). Yang dites di sini: site muncul, katalog bisa dibuka, konsumen uji bisa daftar + terima email verifikasi.</div>
+<div class="note">Kalau seed meledak dengan pesan <em>“email admin@mercatoria.id sudah terdaftar”</em> (ada orang lain yang duluan daftar alamat itu): tidak ada panel admin untuk memperbaikinya — tangan-kan langsung di DB, lalu seed ulang:
+<pre>sqlite3 database/database.sqlite "SELECT id, role, name FROM users WHERE email='admin@mercatoria.id';"
+sqlite3 database/database.sqlite "UPDATE users SET email='squat-'||id||'@contoh.invalid' WHERE email='admin@mercatoria.id' AND role != 'admin';"
+php8.5 artisan migrate:fresh --seed</pre></div>
 
 <h3>4.3 Template <code>.env</code> produksi</h3>
 <div class="file-header">.env (produksi — sesuai default repo)</div>
@@ -328,6 +346,15 @@ MAIL_USERNAME=info@mercatoria.id      # mailbox nyata (lihat Langkah 5)
 MAIL_PASSWORD=&lt;password mailbox&gt;
 MAIL_FROM_ADDRESS="info@mercatoria.id"
 MAIL_FROM_NAME="${APP_NAME}"
+
+# ── Proteksi anti-bot (reaksi login/register gagal di produksi!) ──
+# Turnstile wajib di produksi: tanpa SIGNUP kredensial ini, login &amp; register
+# DIBLOKIR total (TurnstileService menutup akses bila secret kosong di produksi).
+# Kunci dapatkan di https://dash.cloudflare.com → Turnstile (per key: 1 site).
+TURNSTILE_SITE_KEY=&lt;0xXXXX dari Cloudflare&gt;
+TURNSTILE_SECRET_KEY=&lt;0xXXXX dari Cloudflare&gt;
+# Darurat hanya kalau kunci belum terisi (jangan permanen di produksi):
+# TURNSTILE_REQUIRED=false
 
 # ── Seed admin pertama (WAJIB di produksi) ──
 # AdminSeeder gagal keras di produksi tanpa ini: akun admin@mercatoria.id dibuat
@@ -419,6 +446,17 @@ MAIL_FROM_NAME="${APP_NAME}"</pre>
 
 <div class="note-info"><strong>Alternatif gratis (jika suatu saat dibutuhkan):</strong> Brevo free 300 email/hari sebagai SMTP relay terpisah. Sifatnya opsional — tidak perlu disetup sekarang.</div>
 
+<h3>6.5 Verifikasi akhir — uji berantai end-to-end (termasuk login admin pertama)</h3>
+<p>Elektronik semua sudah siap; sekarang uji semuanya berantai, urut. Setiap butir di bawah HARUS sukses sebelum lanjut ke yang berikutnya:</p>
+<ol>
+  <li><strong>Daftar akun Buyer uji</strong> dari jaringan biasa (bukan VPN) → email verifikasi tiba <strong>inbox</strong> (&lt; 1 menit) → klik link → dashboard terbuka sebagai Customer MVP.</li>
+  <li><strong>Login admin pertama</strong>: <code>https://mercatoria.id/office</code> → <code>admin@mercatoria.id</code> + password dari <code>ADMIN_SEED_PASSWORD</code> → diarahkan ke <code>/2fa/verify</code> → OTP 6 digit tiba di mailbox admin (cek juga folder spam; kalau benar-benar tidak datang gunakan tombol kirim ulang) → dashboard admin terbuka.</li>
+  <li><strong>Ganti sandi admin</strong> di profil, <u>segera</u>. Sandi tercantum di <code>.env</code> server — jangan biarkan jadi sandi permanen.</li>
+  <li><strong>Uji Turnstile</strong> terasa di tempatnya: logout, login lagi — captcha Cloudflare muncul di form login.<u>Jangan pernah set <code>TURNSTILE_REQUIRED=false</code> permanen</u> di produksi.</li>
+  <li><strong>Uji email keluar berhalaman</strong>: buat order uji (bisa lewat <code>/office/orders/inject</code>) → verifikasi bayar → email notifikasi ke konsumen masuk inbox dengan pengirim <code>info@</code>.</li>
+</ol>
+<div class="note-success">Setelah langkah ini, semua jalur inti sudah terbuat: konsumen daftar &amp; verifikasi, admin masuk dengan dua langkah (OTP), email keluar dapat diandalkan. Lanjutkan Langkah 6 (backup) dan tutup dengan checklist 9.2 dari atas ke bawah sebagai ritual go-live.</div>
+
 <h3>6.4 Tiga identitas pengirim aplikasi (jangan dikurangi)</h3>
 <table>
   <tr><th>Alamat</th><th>Dipakai untuk</th><th>Diatur di</th></tr>
@@ -496,6 +534,9 @@ echo "Deploy OK $(date)"</pre>
   <tr><td>Render dokumen lambat saat ramai</td><td>Naikkan <code>memory_limit</code> di CloudPanel → PHP Config site (512M aman).</td></tr>
   <tr><td>"database is locked" (SQLite)</td><td>Umumnya ada proses menulis paralel dipaksa bersamaan: pastikan hanya SATU worker queue. Kalau tetap, siapkan opsi MySQL (lihat 1.1).</td></tr>
   <tr><td>Deploy gagal <code>npm run build</code> OOM</td><td>Swap belum aktif → cek <code>free -m</code>; atau build di komputer lokal lalu push hasil build (ikuti pola yang sudah jalan di setup dev kamu).</td></tr>
+  <tr><td>Admin stuck di <code>/2fa/verify</code>, OTP tak datang</td><td>Mailbox admin belum aktif / MX belum ter-set (Langkah 5.1–6.2), atau SMTP credential salah. Blok kirim ulang-resend di halaman verifikasi pun butuh email — cek <code>storage/logs/laravel.log</code> untuk kegagalan SMTP.</td></tr>
+  <tr><td>Login/register diblokir langsung (robot check)</td><td><code>TURNSTILE_SITE_KEY</code>/<code>TURNSTILE_SECRET_KEY</code> kosong di produksi sementing <code>turnstile_required</code> aktif — kode sengaja menutup akses (aman). Isi kunci, atau <code>TURNSTILE_REQUIRED=false</code> darurat saja sementara memperbaiki.</td></tr>
+  <tr><td>Upload gambar besar gagal senyap (413)</td><td><code>upload_max_filesize</code> masih default 2M — set via CloudPanel PHP Config (3.6).</td></tr>
 </table>
 
 <h3>9.2 Checklist Go-live (DoD)</h3>

@@ -2,7 +2,16 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
-## 2026-12-09 — Lengkapi Tutorial VPS v2.1
+## 2026-12-09 — Lengkapi Tutorial VPS v2.1 (tuntas nol-bolong)
+
+- **Login admin ternyata 2FA-email (PRD 8.3)** — OTP dikirim via email, jadi “uji login admin” di Langkah 3 mustahil sebelum mailbox ada. Diubah: Langkah 3 diberi blok danger tegas (login admin dites di Langkah 5); subbab baru 6.5 — uji berantai end-to-end (daftar → verif → login admin + OTP → ganti sandi → order uji).
+- **Turnstile wajib produksi** tidak ada di template `.env`: tanpa kunci, login & register diblokir total. Template kini mencakup `TURNSTILE_SITE_KEY/SECRET` + baris darurat `TURNSTILE_REQUIRED=false` (jangan permanen); baris troubleshooting baru.
+- **PHP default upload 2M vs admin butuh 6M** — subbab baru 3.6 (PHP Config: upload 30M/post 35M/memory 512M/execution 120); troubleshooting row baru.
+- Anti-squat email admin: instruksi perbaikan manual via `sqlite3` (skenario seed gagal = belum ada panel admin).
+- `git clone . ` ke folder CloudPanel yang masih berisi `index.html` akan menolak; langkah kosongkan folder bawaan ditambahkan (`find -mindepth 1 -maxdepth 1 -delete`). `sqlite3` CLI ikut di-instal (3.5) untuk test restore 7.3.
+- Rangkaian v2.1 sebelumnya: instal Composer/Node, urutan `.env` → `key:generate`, buat SQLite + izin, `ADMIN_SEED_PASSWORD` wajib saat seed produksi, verifikasi tinker/migrate status.
+
+## 2026-12-09 (gelombang pertama) — Lengkapi Tutorial VPS v2.1
 
 - Perbaikan checklist deploy yang bisa bikin gagal di tengah jalan:
   1. **Tooling server tidak pernah di-instal** — `composer install`/`npm ci` dipanggil sebelum Composer/Node ada (template CloudPanel hanya membawa PHP+nginx). Baru: subbab 3.5 — `apt git/unzip/curl`, Composer 2 via installer (+PHP 8.5), Node 22 LTS NodeSource; plus alternatif build-aset-di-lokal.
