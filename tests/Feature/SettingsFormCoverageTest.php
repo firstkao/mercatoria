@@ -110,3 +110,13 @@ test('diskon tier reseller wajib di bawah profit_percent (lt bukan kode mati)', 
         ],
     ])->assertSessionHasNoErrors();
 });
+
+test('layout admin hanya boleh menyentuh kill-switch email — bukan setting lain', function () {
+    // Umpan audit: kecurigaan input setting dobel (topbar vs tab). Topbar killed
+    // there adalah form TERSAPISIR sendiri (quick-toggle), jadi tidak ikut
+    // submit form Settings — tapi jaga supaya tak ada key lain yang tertiru.
+    $layout = (string) file_get_contents(resource_path('views/admin/layouts/admin.blade.php'));
+
+    preg_match_all('/settings\[([a-z0-9_]+)\]/', $layout, $m);
+    expect($m[1])->toBe(['pause_customer_emails']);
+});
