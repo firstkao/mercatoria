@@ -4,6 +4,8 @@ Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area
 
 ## 2026-12-09 — Lengkapi Tutorial VPS v2.1 (tuntas nol-bolong)
 
+- **Koreksi: sesi/cache bukan default `file` di repo** — tabel keputusan 1.1 dinyatakan `SESSION_DRIVER=file`, padahal `.env.example` default `database`. Diperbaiki + temukan dasar keputusan: template `.env` produksi sengaja menggeser sesi & cache ke `file` (satu VPS; kurangi konflik write lock di file SQLite yang sama) — queue tetap `database`; dicatat sebagai deviasi terdokumentasi di komentar .env.
+
 - **Login admin ternyata 2FA-email (PRD 8.3)** — OTP dikirim via email, jadi “uji login admin” di Langkah 3 mustahil sebelum mailbox ada. Diubah: Langkah 3 diberi blok danger tegas (login admin dites di Langkah 5); subbab baru 6.5 — uji berantai end-to-end (daftar → verif → login admin + OTP → ganti sandi → order uji).
 - **Turnstile wajib produksi** tidak ada di template `.env`: tanpa kunci, login & register diblokir total. Template kini mencakup `TURNSTILE_SITE_KEY/SECRET` + baris darurat `TURNSTILE_REQUIRED=false` (jangan permanen); baris troubleshooting baru.
 - **PHP default upload 2M vs admin butuh 6M** — subbab baru 3.6 (PHP Config: upload 30M/post 35M/memory 512M/execution 120); troubleshooting row baru.

@@ -131,7 +131,7 @@
   <tr><th>Keputusan</th><th>Alasan teknis</th></tr>
   <tr><td><strong>KVM 2, bukan KVM 1</strong></td><td>Queue worker standing + jadwal 23 cron + build aset saat deploy + proses gambar (<code>intervention/image</code>) — masing-masing makan core. 1 vCPU membuat deploy di jam ramai terasa melambat.</td></tr>
   <tr><td><strong>CloudPanel, bukan Webuzo/cPanel</strong></td><td>Ringan (satu site saja, tidak ada lisensi premium yang tergantung bundle), vhost template Laravel siap pakai, PHP per-site, Let's Encrypt satu klik.</td></tr>
-  <tr><td><strong>SQLite + queue database</strong></td><td>Sesuai repo: <code>config/database.php</code> &amp; <code>.env.example</code> default <code>DB_CONNECTION=sqlite</code>, <code>QUEUE_CONNECTION=database</code>, <code>SESSION_DRIVER=file</code>. Alur deploy pemilik adalah <code>migrate:fresh --seed</code> → tidak butuh MySQL server, memori lega untuk worker + PHP. Redis <em>opsional</em> nanti (lihat catatan di bawah).</td></tr>
+  <tr><td><strong>SQLite + queue database</strong></td><td>Sesuai repo: <code>config/database.php</code> &amp; <code>.env.example</code> default <code>DB_CONNECTION=sqlite</code>, <code>QUEUE_CONNECTION=database</code> (default sesi/cache juga <code>database</code>). Template <code>.env</code> produksi di 4.3 sengaja menggeser sesi &amp; cache ke <code>file</code>: satu VPS tidak butuh sesi di DB, dan tiap request yang menulis sesi ke file SQLite yang sama hanya menambah antrean-nya. Queue TETAP <code>database</code> (job harus persisten). Alur deploy pemilik adalah <code>migrate:fresh --seed</code> → tidak butuh MySQL server, memori lega untuk worker + PHP. Redis <em>opsional</em> nanti (lihat catatan di bawah).</td></tr>
   <tr><td><strong>Hostinger Email untuk kirim + mailbox</strong></td><td>Satu layanan, satu panel, sudah familiar dari toko lama (WooCommerce) — reputasi domain yang sudah lama kirim email tidak diulang dari nol. Paket VPS tidak menyertakan email → Hostinger Email dibeli sebagai add-on. Batas kirim harian Hostinger Email memadai untuk volume ini (pembayaran manual = email rendah).</td></tr>
   <tr><td><strong>Litestream</strong></td><td>SQLite satu file → streaming backup kontinu ke S3-compatible termurah &amp; termudah. Restore = satu perintah.</td></tr>
 </table>
@@ -334,7 +334,10 @@ APP_TIMEZONE=Asia/Jakarta
 DB_CONNECTION=sqlite
 
 # ── Cache/Session/Queue: tanpa Redis ──
-CACHE_STORE=file            # naik ke 'database' bila kesibukan mulai ramai
+# Sesi & cache sengaja 'file' (deviasi terdokumentasi): satu VPS tak butuh
+# sesi di DB, dan tiap request yang menulis sesi ke file SQLite yang sama
+# hanya menambah antrean-nya. Job queue TETAP 'database' — harus persisten.
+CACHE_STORE=file
 SESSION_DRIVER=file
 QUEUE_CONNECTION=database   # WAJIB untuk email non-blocking
 
