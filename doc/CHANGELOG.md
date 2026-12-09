@@ -2,6 +2,18 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-10 — Tutorial VPS v2.2: kembali ke MariaDB native CloudPanel (keputusan pemilik “pakai yang disediakan stack”)
+
+- **Keputusan**: jangan instal apa pun yang sudah disediakan panel — database = MariaDB bawaan template CloudPanel; SQLite + Litestream dipensiunkan dari tutorial (config repo tetap punya driver sqlite untuk dev).
+- Langkah baru 4.1: buat database + user + charset utf8mb4 dari panel (catat password untuk .env).
+- Template `.env` produksi: `DB_CONNECTION=mysql` + kredensial panel; blok WAL/busy_timeout dipensiunkan (SQLite-only); CACHE/SESSION/QUEUE tetap semua `database` (keputusan foto sebelumnya tetap berlaku).
+- Ekstensi PHP: cek `pdo_mysql`; fallback apt tambah `php8.5-mysql`; `sqlite3` CLI tukar `mariadb-client` (untuk test restore).
+- Backup (Langkah 6) ditulis-ulang: `/home/mercatoria/db-backup.sh` — mysqldump `--single-transaction` 02:45 WIB (setelah blok cron 02:00–02:30 aplikasi), retensi 14 hari lokal, kirim ke bucket via rclone; test restore = import ke DB latihan + `SELECT COUNT(*) FROM orders`.
+- Anti-squat email admin kini via `php8.5 artisan tinker` (bukan sqlite3 CLI); troubleshooting SQLite ditukar baris MySQL (Access denied / SHOW PROCESSLIST); checklist go-live ikut sinkron; versi dokumen 2.2.
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
+**Deploy:** `doc/Tutorial VPS Mercatoria.html`, `.env.example`, `config/database.php`.
+
 ## 2026-12-10 — Keputusan pemilik: cache/session/queue SEMUA database (tanpa driver file)
 
 - **Keputusan**: aplikasi ini rata-rata urusan transaksi — data tidak boleh terbelah antara file dan DB; backup/restore cukup SATU berkas SQLite (Litestream mengcover semuanya). Repo memang sudah default `database`; sisa jejak `file` hanya di template `.env` produksi di Tutorial VPS.

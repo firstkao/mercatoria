@@ -5,7 +5,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tutorial VPS Mercatoria v2.1 — Hostinger KVM 2 (Region Indonesia) + CloudPanel + PHP 8.5 + Laravel 13 + SQLite + Hostinger Email + Litestream</title>
+<title>Tutorial VPS Mercatoria v2.2 — Hostinger KVM 2 (Region Indonesia) + CloudPanel + PHP 8.5 + Laravel 13 + MariaDB + Hostinger Email</title>
 <!--[if gte mso 9]>
 <xml>
   <w:WordDocument>
@@ -67,14 +67,14 @@
 
 <div class="cover">
   <h1>TUTORIAL VPS MERCATORIA</h1>
-  <div class="subtitle">Setup Lengkap &amp; Mandiri: Hostinger VPS KVM 2 (Region Indonesia) + CloudPanel v2 + PHP 8.5 + Laravel 13 + SQLite + Hostinger Email + Litestream</div>
+  <div class="subtitle">Setup Lengkap &amp; Mandiri: Hostinger VPS KVM 2 (Region Indonesia) + CloudPanel v2 + PHP 8.5 + Laravel 13 + MariaDB (native CloudPanel) + Hostinger Email</div>
   <div class="meta">
-    <p><strong>Versi Dokumen:</strong> 2.1 — Rewrite pasca keputusan hosting (Des 2026); v2.1 melengkapi: instal Composer &amp; Node di server, urutan <code>.env</code> yang benar sebelum <code>key:generate</code>, pembuatan file SQLite + registrasi <code>ADMIN_SEED_PASSWORD</code> (wajib saat seed produksi), dan verifikasi login admin pertama</p>
-    <p><strong>Perubahan utama dari v1.2:</strong> KVM 1 → <strong>KVM 2 Region Indonesia</strong>; MySQL 8.0 + Redis 7 → <strong>SQLite + Queue Database</strong> (sesuai kode &amp; alur deploy pemilik); email: <strong>Hostinger Email satu layanan</strong> (SMTP kirim + mailbox — sama seperti toko lama, bukan Brevo); tambah <strong>Backup Otomatis Litestream</strong></p>
+    <p><strong>Versi Dokumen:</strong> 2.2 — Rewrite pasca keputusan hosting (Des 2026). v2.1: instal Composer &amp; Node, urutan <code>.env</code> yang benar sebelum <code>key:generate</code>, <code>ADMIN_SEED_PASSWORD</code>, verifikasi login admin. <strong>v2.2: keputusan pemilik 10 Des — pakai yang native saja: database beralih ke MariaDB/MySQL yang disediakan CloudPanel (SQLite &amp; Litestream dipensiunkan)</strong>, backup = <code>mysqldump</code> harian + <code>rclone</code></p>
+    <p><strong>Perubahan utama dari v1.2:</strong> KVM 1 → <strong>KVM 2 Region Indonesia</strong>; MySQL 8.0 + Redis 7 → <strong>MariaDB (native CloudPanel) + Queue Database</strong> (tanpa Redis, tanpa daemon tambahan); email: <strong>Hostinger Email satu layanan</strong> (SMTP kirim + mailbox — sama seperti toko lama, bukan Brevo); backup otomatis <strong>mysqldump harian + rclone</strong></p>
     <p><strong>Spesifikasi Server:</strong> <strong>VPS Hostinger KVM 2</strong> (2 vCPU Dedicated · 8 GB RAM · 100 GB NVMe · unlimited BW)</p>
     <p><strong>Server Panel:</strong> <strong>CloudPanel v2</strong> di atas Ubuntu 24.04 LTS (Hostinger OS Template Resmi)</p>
     <p><strong>Runtime &amp; Framework:</strong> <strong>PHP 8.5 (<code>/usr/bin/php8.5</code> + OPcache)</strong> &amp; <strong>Laravel 13.x (<code>laravel/framework:^13.17</code>)</strong></p>
-    <p><strong>Database &amp; Queue:</strong> <strong>SQLite</strong> (satu file, backup streaming Litestream) + <strong>QUEUE_CONNECTION=database</strong> (tanpa Redis)</p>
+    <p><strong>Database &amp; Queue:</strong> <strong>MariaDB</strong> yang disediakan template CloudPanel (database + user dibuat dari panel) + <strong>QUEUE_CONNECTION=database</strong> — cache/session/queue semua ke DB, tanpa Redis, tanpa driver file</p>
     <p><strong>Email:</strong> <strong>Hostinger Email</strong> satu layanan: SMTP <code>smtp.hostinger.com</code> untuk kirim + mailbox <code>cs@/info@/security@</code> — paket VPS tidak menyertakan email, Hostinger Email dibeli sebagai add-on</p>
     <p><strong>Path Proyek CloudPanel:</strong> <code>/home/mercatoria/htdocs/mercatoria.id</code> (Site User: <code>mercatoria</code>)</p>
     <p><strong>Domain &amp; Timezone:</strong> <code>mercatoria.id</code> (Admin: <code>/office</code>) · WIB (<code>Asia/Jakarta</code>, GMT+7)</p>
@@ -87,10 +87,10 @@
     <li><strong>Ringkasan &amp; Arsitektur Deploy</strong> — wire diagram lengkap + alasan setiap keputusan stack</li>
     <li><strong>Langkah 1 — Provisioning VPS di hPanel</strong> (KVM 2, Region Indonesia, Ubuntu 24.04 + CloudPanel, SSH key, swap, firewall, Composer &amp; Node/npm)</li>
     <li><strong>Langkah 2 — Site <code>mercatoria.id</code> + PHP 8.5 + SSL</strong> di CloudPanel (vhost Laravel, Let's Encrypt, redirect www)</li>
-    <li><strong>Langkah 3 — Deploy Aplikasi</strong> (deploy key GitHub, clone dari GitHub, <code>.env</code> produksi + <code>ADMIN_SEED_PASSWORD</code>, membuat file SQLite beserta izinnya, <code>migrate:fresh --seed</code>, <code>storage:link</code>, build aset, verifikasi &amp; login admin pertama)</li>
+    <li><strong>Langkah 3 — Deploy Aplikasi</strong> (deploy key GitHub, clone dari GitHub, <strong>database MariaDB dari CloudPanel</strong>, <code>.env</code> produksi + <code>ADMIN_SEED_PASSWORD</code>, <code>migrate:fresh --seed</code>, <code>storage:link</code>, build aset, verifikasi &amp; login admin pertama)</li>
     <li><strong>Langkah 4 — Cron Scheduler (23 Jadwal WIB) + Supervisor Queue Worker</strong></li>
     <li><strong>Langkah 5 — Email via Hostinger Email</strong> (SMTP kirim keluar + mailbox cs@/info@/security@ + DNS SPF/DKIM/DMARC)</li>
-    <li><strong>Langkah 6 — Backup Otomatis</strong> (Litestream untuk SQLite + rclone untuk foto/bukti bayar + test restore)</li>
+    <li><strong>Langkah 6 — Backup Otomatis</strong> (mysqldump harian untuk MariaDB + rclone untuk foto/bukti bayar + test restore)</li>
     <li><strong>Script <code>deploy.sh</code></strong> untuk ritual update + peringatan <code>migrate:fresh</code> di data hidup</li>
     <li><strong>Troubleshooting</strong> 9 masalah umum + <strong>Checklist Go-live</strong> (DoD)</li>
   </ol>
@@ -109,7 +109,7 @@
 │                                                                                        │
 │  nginx ──► PHP-FPM 8.5 ──► Laravel 13 (mercatoria.id)                                  │
 │                │                    │                                                  │
-│                │                    ├─ data    : database/database.sqlite (SATU FILE)  │
+│                │                    ├─ data    : MariaDB (native CloudPanel, UTF-8mb4) │
 │                │                    ├─ job     : tabel jobs (QUEUE_CONNECTION=database)│
 │                │                    ├─ storage : app/private/{originals,payment-proofs,│
 │                │                    │            documents,products,preorder,pages}    │
@@ -117,7 +117,7 @@
 │                │                                                                       │
 │  schedule:run (cron tiap menit — 23 jadwal 02:00–08:40 WIB + 1 weekly)                 │
 │  supervisor: php artisan queue:work (email verifikasi &amp; notifikasi)                   │
-│  litestream: SQLite → bucket S3 (restore satu perintah)                                │
+│  mysqldump: DB → gzip → bucket S3 (rclone, restore = import satu file)                 │
 │  rclone: storage/ → bucket sama (foto produk &amp; bukti bayar)                           │
 └───────────────┬──────────────────────────────────────────────┬───────────────────────┘
                 │ SMTP (587, smtp.hostinger.com)               │ SMTP/IMAP mailbox
@@ -131,9 +131,9 @@
   <tr><th>Keputusan</th><th>Alasan teknis</th></tr>
   <tr><td><strong>KVM 2, bukan KVM 1</strong></td><td>Queue worker standing + jadwal 23 cron + build aset saat deploy + proses gambar (<code>intervention/image</code>) — masing-masing makan core. 1 vCPU membuat deploy di jam ramai terasa melambat.</td></tr>
   <tr><td><strong>CloudPanel, bukan Webuzo/cPanel</strong></td><td>Ringan (satu site saja, tidak ada lisensi premium yang tergantung bundle), vhost template Laravel siap pakai, PHP per-site, Let's Encrypt satu klik.</td></tr>
-  <tr><td><strong>SQLite + semuanya database</strong></td><td>Sesuai repo DAN keputusan pemilik 10 Des: cache/session/queue semua <code>database</code> — aplikasi ini rata-rata urusan transaksi; data tidak boleh terbelah file vs DB, dan backup/restore cukup SATU berkas SQLite. Konsekuensi teknis (sudah di-install): tiga penulis (web, worker, cron) berbagi file itu → <code>WAL</code> + <code>busy_timeout</code> wajib (template 4.3) — pembaca tidak memblokir penulis, penulis menunggu alih-alih melempar <code>SQLITE_BUSY</code>. Alur deploy pemilik adalah <code>migrate:fresh --seed</code> → tidak butuh MySQL server, memori lega untuk worker + PHP. Redis opsional nanti (lihat catatan di bawah).</td></tr>
+  <tr><td><strong>MariaDB native CloudPanel + cache/session/queue semua database</strong></td><td>Sesuai repo DAN keputusan pemilik 10 Des: <em>pakai yang disediakan stack, jangan instal ekstra</em> — template CloudPanel membawa MariaDB siap jalan, jadi database dibuat dari panel (nama, user, password) tanpa daemon tambahan yang harus dipasang/di-maintain. Cache/session/queue semuanya <code>database</code> — aplikasi ini rata-rata urusan transaksi; data tidak terbelah, dan lisensi/perawatan mengikuti panel. Kode tidak perlu tersentuh: <code>DB_CONNECTION=mysql</code> + kredensial panel di <code>.env</code>. Redis opsional nanti (lihat catatan di bawah).</td></tr>
   <tr><td><strong>Hostinger Email untuk kirim + mailbox</strong></td><td>Satu layanan, satu panel, sudah familiar dari toko lama (WooCommerce) — reputasi domain yang sudah lama kirim email tidak diulang dari nol. Paket VPS tidak menyertakan email → Hostinger Email dibeli sebagai add-on. Batas kirim harian Hostinger Email memadai untuk volume ini (pembayaran manual = email rendah).</td></tr>
-  <tr><td><strong>Litestream</strong></td><td>SQLite satu file → streaming backup kontinu ke S3-compatible termurah &amp; termudah. Restore = satu perintah.</td></tr>
+  <tr><td><strong>mysqldump + rclone</strong></td><td>Database = <code>mysqldump --single-transaction</code> harian (konsisten walau web jalan) + gzip + dikirim ke bucket lewat rclone yang sama dengan file storage. Restore = import satu file SQL — satu langkah mental, bukan komponen baru (Litestream dipensiunkan bersama SQLite).</td></tr>
 </table>
 
 <div class="note-info"><strong>Naik kelas nanti tidak repot:</strong> seandainya traffic naik dan butuh MySQL/Redis, <code>config/database.php</code> Laravel siap keduanya — cukup ubah <code>.env</code> + paket DB CloudPanel, tanpa refactor kode. Jangan naik kelas sebelum ada alasan ukur.</div>
@@ -223,8 +223,8 @@ Space Quota      : Unlimited (default)</div>
 php -v</pre>
 
 <h3>3.3 Ekstensi PHP 8.5 yang dibutuhkan kode ini</h3>
-<pre>php8.5 -m | grep -iE 'sqlite|mbstring|gd|zip|intl|dom|curl|fileinfo'</pre>
-<p>Template Hostinger umumnya lengkap. Kalau ada yang kurang: <code>sudo apt install php8.5-sqlite3 php8.5-mbstring php8.5-gd php8.5-zip php8.5-intl php8.5-curl php8.5-xml</code>.</p>
+<pre>php8.5 -m | grep -iE 'mysql|pdo|mbstring|gd|zip|intl|dom|curl|fileinfo'</pre>
+<p>Template Hostinger umumnya lengkap (termasuk <code>pdo_mysql</code> untuk MariaDB). Kalau ada yang kurang: <code>sudo apt install php8.5-mysql php8.5-sqlite3 php8.5-mbstring php8.5-gd php8.5-zip php8.5-intl php8.5-curl php8.5-xml</code>.</p>
 
 <h3>3.4 SSL + redirect www</h3>
 <div class="gui-header">CloudPanel → Sites → mercatoria.id → SSL/TLS</div>
@@ -236,7 +236,7 @@ php -v</pre>
 <p>Template CloudPanel menginstal PHP + nginx saja. Langkah 3 mengharuskan <code>composer install</code> dan <code>npm ci</code> — keduanya tidak ada sampai kamu memasangnya sekali, di sini:</p>
 <div class="cmd-header">Di server — sebagai root (sekali seumur server)</div>
 <pre># Git + unzip (prasyarat composer itu sendiri)
-apt update &amp;&amp; apt install -y git unzip curl sqlite3
+apt update &amp;&amp; apt install -y git unzip curl mariadb-client
 
 # Composer 2 — pakai PHP 8.5 yang sudah ada di server
 curl -sS https://getcomposer.org/installer | php8.5 -- --install-dir=/usr/local/bin --filename=composer --version=2.8.10
@@ -247,7 +247,7 @@ apt install -y nodejs
 
 # Verifikasi — masing-masing harus mencetak versi
 composer --version &amp;&amp; node -v &amp;&amp; npm -v &amp;&amp; su mercatoria -c 'php -v'</pre>
-<div class="note-info">Alur alternatif kalau tidak mau pasang Node di server: build aset di komputer lokal (<code>npm ci &amp;&amp; npm run build</code>) lalu push hasil <code>public/build</code> ke git, dan di server cukup <code>composer install</code> tanpa langkah npm. Pilih satu — jangan keduanya. <code>sqlite3</code> ikut di-instal untuk test restore backup (7.3).</div>
+<div class="note-info">Alur alternatif kalau tidak mau pasang Node di server: build aset di komputer lokal (<code>npm ci &amp;&amp; npm run build</code>) lalu push hasil <code>public/build</code> ke git, dan di server cukup <code>composer install</code> tanpa langkah npm. Pilih satu — jangan keduanya. <code>mariadb-client</code> ikut di-instal untuk test restore backup (7.3).</div>
 
 <h3>3.6 Konfigurasi PHP site (upload &amp; memori — jangan pakai default)</h3>
 <p>Default PHP membatasi upload <strong>2 MB</strong> — padahal admin mencipula gambar hingga <strong>6 MB</strong> (editor halaman CMS) dan foto produk beresolusi besar. Tanpa pengaturan ini, unggah besar gagal senyap (413) yang sekilas terasa seperti “bug aplikasi”.</p>
@@ -271,6 +271,14 @@ opcache              : ON (default CloudPanel — biarkan)</div>
 ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N ""
 cat ~/.ssh/id_ed25519.pub     # tempel ke GitHub → repo → Settings → Deploy keys (read-only)</pre>
 
+<h3>4.1 Database MariaDB di CloudPanel (yang native dari panel)</h3>
+<div class="gui-header">CloudPanel → Databases (atau Sites → mercatoria.id → Databases) → Add Database</div>
+<div class="wire">Name      : mercatoria
+User      : mercatoria
+Password  : (generate — CATAT, dipakai di .env)
+Charset   : utf8mb4   ← jangan diubah: emoji &amp; karakter Mandarin order/invoice butuh ini</div>
+<p>Selesai — tidak ada install apa pun: MariaDB bawaan template sudah berjalan, ini justru salah satu sisi bagusnya memakai yang native panel (<code>systemctl status mariadb</code> kalau mau lihat serve). MariaDB dan kompatibel MySQL — Laravel 13 memakai driver <code>mysql</code> standar.</p>
+
 <h3>4.2 Clone dari GitHub &amp; pasang — urutannya PENTING</h3>
 <div class="cmd-header">Di server — sebagai site user mercatoria</div>
 <pre>cd /home/mercatoria/htdocs/mercatoria.id
@@ -289,12 +297,7 @@ nano .env
 # 2. Baru key:generate — butuh .env yang SUDAH ADA (tanpa itu perintah ini gagal)
 php8.5 artisan key:generate
 
-# 3. Database: file SQLite TIDAK di-clone dari git (dikecualikan di database/.gitignore).
-#    Buat kosong lalu beri izin ke grup web SEKARANG — migrate butuh akses tulis ke file ini.
-touch database/database.sqlite
-chgrp www-data database/database.sqlite &amp;&amp; chmod 664 database/database.sqlite
-
-# 4. Dependensi + build aset
+# 3. Dependensi + build aset
 composer install --no-dev --optimize-autoloader
 npm ci &amp;&amp; npm run build
 
@@ -306,8 +309,9 @@ php8.5 artisan migrate:fresh --seed
 php8.5 artisan storage:link
 php8.5 artisan optimize</pre>
 <div class="note-success"><strong>Verifikasi semua sudah di-instal dengan benar:</strong></div>
-<pre># migrasi: semua baris "Yes" — angka Pending harus 0
+<pre># migrasi: semua baris "Yes" — angka Pending harus 0, dan driver yang terpakai mysql
 php8.5 artisan migrate:status | grep -c Pending
+php8.5 artisan db:show | head -5
 
 # tabel terisi: 3 baris ini wajib mencetak angka &gt; 0
 php8.5 artisan tinker --execute="echo 'users='.\App\Models\User::count().' settings='.\App\Models\Setting::count().' games='.\App\Models\Game::count();"
@@ -318,8 +322,8 @@ curl -sI https://mercatoria.id | head -1
 curl -s https://mercatoria.id/sitemap.xml | head -3</pre>
 <div class="note-danger"><strong>Login admin TIDAK bisa dites di langkah ini.</strong> Login admin wajib dua langkah (PRD 8.3): OTP 6 digit dikirim via email ke <code>admin@mercatoria.id</code> — yang berarti mailbox (Langkah 5) harus sudah aktif dulu. Verifikasi admin pertama adalah bagian akhir Langkah 5 (6.5). Yang dites di sini: site muncul, katalog bisa dibuka, konsumen uji bisa daftar + terima email verifikasi.</div>
 <div class="note">Kalau seed meledak dengan pesan <em>“email admin@mercatoria.id sudah terdaftar”</em> (ada orang lain yang duluan daftar alamat itu): tidak ada panel admin untuk memperbaikinya — tangan-kan langsung di DB, lalu seed ulang:
-<pre>sqlite3 database/database.sqlite "SELECT id, role, name FROM users WHERE email='admin@mercatoria.id';"
-sqlite3 database/database.sqlite "UPDATE users SET email='squat-'||id||'@contoh.invalid' WHERE email='admin@mercatoria.id' AND role != 'admin';"
+<pre>php8.5 artisan tinker --execute="print_r(\App\Models\User::query()->where('email','admin@mercatoria.id')->get(['id','role','name'])->toArray());"
+php8.5 artisan tinker --execute="\App\Models\User::where('email','admin@mercatoria.id')->where('role','!=','admin')->update(['email'=>'squat-'.\App\Models\User::where('email','admin@mercatoria.id')->value('id').'@contoh.invalid']);"
 php8.5 artisan migrate:fresh --seed</pre></div>
 
 <h3>4.3 Template <code>.env</code> produksi</h3>
@@ -330,21 +334,19 @@ APP_URL=https://mercatoria.id
 APP_LOCALE=id
 APP_TIMEZONE=Asia/Jakarta
 
-# ── Database: SQLite satu file (sesuai repo) ──
-DB_CONNECTION=sqlite
+# ── Database: MariaDB native CloudPanel (keputusan 10 Des — pakai yang disediakan) ──
+# Kredensial = yang dibuat di 4.1. Host 127.0.0.1: DB di satu server yang sama.
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=mercatoria
+DB_USERNAME=mercatoria
+DB_PASSWORD=&lt;password database dari CloudPanel&gt;
 
-# ── Cache/Session/Queue: SEMUA database (keputusan 10 Des — tanpa file) ──
+# ── Cache/Session/Queue: SEMUA database (tanpa Redis, tanpa driver file) ──
 CACHE_STORE=database
 SESSION_DRIVER=database
 QUEUE_CONNECTION=database   # WAJIB untuk email non-blocking
-
-# ── SQLite wajib WAL: tiga penulis (web + worker + cron) satu file ──
-# Tanpa ini, kombinasi session/cache/queue di database membuat SQLITE_BUSY
-# saat ramai. WAL: pembaca tidak memblokir penulis; busy_timeout: penulis
-# menunggu, bukan melempar error. Litestream (Langkah 6) didesain di atas WAL.
-DB_BUSY_TIMEOUT=5000
-DB_JOURNAL_MODE=WAL
-DB_SYNCHRONOUS=NORMAL
 
 # ── Email (diisi setelah Langkah 5) ──
 MAIL_MAILER=smtp
@@ -375,8 +377,7 @@ LOG_LEVEL=warning</pre>
 
 <h3>4.4 Izin folder (CloudPanel memakai grup <code>www-data</code>)</h3>
 <div class="cmd-header">Di server — one-shot</div>
-<pre>chgrp www-data database/database.sqlite &amp;&amp; chmod 664 database/database.sqlite
-chgrp -R www-data storage bootstrap/cache database
+<pre>chgrp -R www-data storage bootstrap/cache
 chmod -R ug+rwX storage bootstrap/cache</pre>
 
 <h3>4.5 Struktur storage yang dipakai aplikasi (fakta dari kode)</h3>
@@ -476,26 +477,27 @@ MAIL_FROM_NAME="${APP_NAME}"</pre>
 
 <h1>7. Langkah 6 — Backup Otomatis</h1>
 
-<h3>7.1 Litestream untuk SQLite (streaming, bukan snapshot)</h3>
-<div class="cmd-header">Di server — sebagai root</div>
-<pre>curl -L https://github.com/benbjohnson/litestream/releases/latest/download/litestream-linux-amd64.tar.gz \
-  | tar xz -C /usr/local/bin
+<h3>7.1 Dump database MariaDB harian (mysqldump — konsisten tanpa mematikan web)</h3>
+<div class="file-header">/home/mercatoria/db-backup.sh (chmod +x — kredensial = yang dibuat di 4.1)</div>
+<pre>#!/usr/bin/env bash
+set -euo pipefail
+STAMP=$(date +%F_%H%M)
+OUT=/home/mercatoria/db-backups
+mkdir -p "$OUT"
 
-useradd -d /var/lib/litestream -s /usr/sbin/nologin litestream
+mysqldump --single-transaction --quick --triggers --routines \
+  -h 127.0.0.1 -P 3306 -u mercatoria -p'&lt;password-database-dari-4.1&gt;' mercatoria \
+  | gzip &gt; "$OUT/mercatoria-$STAMP.sql.gz"
 
-nano /etc/litestream.yml
-systemctl enable --now litestream
-litestream replicate -config /etc/litestream.yml -exec "echo OK"   # smoke test</pre>
-<div class="file-header">/etc/litestream.yml</div>
-<pre>dbs:
-  - path: /home/mercatoria/htdocs/mercatoria.id/database/database.sqlite
-    replicas:
-      - type: s3
-        bucket: mercatoria-backup
-        path: db
-        endpoint: &lt;endpoint-bucket&gt;        # Hostinger Object Storage / Cloudflare R2 (10 GB gratis)
-        access-key-id: &lt;KEY&gt;
-        secret-access-key: &lt;SECRET&gt;</pre>
+# Simpan 14 hari di server; sisanya rclone yang kirim ke bucket.
+find "$OUT" -name '*.sql.gz' -mtime +14 -delete
+
+# Kirim ke bucket yang sama dengan storage (merge dengan cron rclone lokal)
+rclone copy "$OUT" remote:mercatoria-files/db-backups --max-age 48h</pre>
+<div class="cmd-header">Cron — sebagai root: <code>crontab -e</code></div>
+<pre># 02:45 WIB — SETELAH blok 02:00-02:30 (state & tier update) selesai: snapshot harian terambil dari data yang sudah rapi
+45 2 * * * /home/mercatoria/db-backup.sh &gt;&gt; /home/mercatoria/db-backup.log 2&gt;&amp;1</pre>
+<div class="note"><strong><code>--single-transaction</code> adalah kuncinya:</strong> dump berjalan di dalam SATU transaksi — data konsisten InnoDB/MariaDB tanpa mematikan site (tanpa flush-table). Dump berukuran beberapa MB untuk skala ini; bucket jauh lebih besar dari itu.</div>
 
 <h3>7.2 rclone untuk storage (foto produk + bukti bayar + Desain Dokumen)</h3>
 <pre>apt install rclone
@@ -503,8 +505,21 @@ rclone config     # buat remote bernama 'remote' ke bucket yang sama
 (sudo crontab -l; echo '30 1 * * * rclone sync /home/mercatoria/htdocs/mercatoria.id/storage/app remote:mercatoria-files') | sudo crontab -</pre>
 
 <h3>7.3 Test restore (WAJIB — backup yang belum pernah di-restore bukan backup)</h3>
-<pre>litestream restore -o /tmp/test.sqlite s3://mercatoria-backup/db
-sqlite3 /tmp/test.sqlite "SELECT COUNT(*) FROM orders;"   # angka &gt; 0 = jalan</pre>
+<pre># 1) Ambil dump termuda dari bucket
+rclone copy remote:mercatoria-files/db-backups /tmp/restore-test
+
+# 2) Database latihan — dibuat SEKALI lewat SQL panel (hanya untuk latihan)
+mysql -h 127.0.0.1 -u mercatoria -p'&lt;password DB dari 4.1&gt;' \
+  -e "CREATE DATABASE IF NOT EXISTS mercatoria_restore"
+
+# 3) Import dump termuda (zcat = decompress gzip sambil memasukkan)
+zcat /tmp/restore-test/mercatoria-TERBARU.sql.gz \
+  | mysql -h 127.0.0.1 -u mercatoria -p'&lt;password DB dari 4.1&gt;' mercatoria_restore
+
+# 4) Verifikasi isi
+mysql -h 127.0.0.1 -u mercatoria -p'&lt;password DB dari 4.1&gt;' \
+  -e "SELECT COUNT(*) AS orders FROM mercatoria_restore.orders;"   # angka &gt; 0 = jalan</pre>
+<div class="note">Database latihan ini bukan untuk dipakai aplikasi — setelah test selesai bisa di-drop. Yang penting proses import pernah dilakukan sampai selesai, jadi saat kecelakaan sesungguhnya tidak ada langkah yang baru pertama kali dicoba. Password database di script backup berbentuk plain text di server — batasi izinnya: <code>chmod 700 /home/mercatoria/db-backup.sh</code> dan jangan pernah commit file itu ke git.</div>
 
 <h1>8. Ritual Update — Script <code>deploy.sh</code></h1>
 
@@ -540,7 +555,8 @@ echo "Deploy OK $(date)"</pre>
   <tr><td>Email masuk folder spam</td><td>SPF/DKIM/DMARC belum lengkap, atau sudah benar tapi IP/domain terlalu muda — tunggu 1–2 minggu reputasinya bertumbuh.</td></tr>
   <tr><td>Jadwal tidak jalan</td><td>Cron tidak tiap menit, atau timezone server bukan WIB → <code>php8.5 artisan schedule:list</code> + <code>timedatectl</code>.</td></tr>
   <tr><td>Render dokumen lambat saat ramai</td><td>Naikkan <code>memory_limit</code> di CloudPanel → PHP Config site (512M aman).</td></tr>
-  <tr><td>"database is locked" / SQLITE_BUSY (SQLite)</td><td>WAL + <code>DB_BUSY_TIMEOUT</code> belum di-set di <code>.env</code> (lihat 4.3) — tanpa keduanya, web/worker/cron saling memaksa lock di satu file. Kalau WAL sudah aktif dan tetap terjadi, naikkan busy_timeout (10.000 ms) dan pastikan hanya SATU worker queue. Peningkatan paths: MySQL (lihat 1.1).</td></tr>
+  <tr><td>SQLSTATE[HY000]: Access denied / connection refused</td><td>Kredensial <code>.env</code> (DB_DATABASE/USERNAME/PASSWORD) tidak cocok dengan database yang dibuat di CloudPanel (4.1), atau MariaDB tidak berjalan — <code>systemctl status mariadb</code>. Charset default utf8mb4 dari panel jangan diubah.</td></tr>
+  <tr><td>Halaman lambat &amp; query menumpuk saat ramai</td><td>Cek <code>SHOW PROCESSLIST;</code> via klien mysql — biasanya job gagal terus-retry membeludak, atau cache config belum <code>php8.5 artisan optimize</code>. Pertimbangkan naik paket hanya bila CPU terus &gt; 80%.</td></tr>
   <tr><td>Deploy gagal <code>npm run build</code> OOM</td><td>Swap belum aktif → cek <code>free -m</code>; atau build di komputer lokal lalu push hasil build (ikuti pola yang sudah jalan di setup dev kamu).</td></tr>
   <tr><td>Admin stuck di <code>/2fa/verify</code>, OTP tak datang</td><td>Mailbox admin belum aktif / MX belum ter-set (Langkah 5.1–6.2), atau SMTP credential salah. Blok kirim ulang-resend di halaman verifikasi pun butuh email — cek <code>storage/logs/laravel.log</code> untuk kegagalan SMTP.</td></tr>
   <tr><td>Login/register diblokir langsung (robot check)</td><td><code>TURNSTILE_SITE_KEY</code>/<code>TURNSTILE_SECRET_KEY</code> kosong di produksi sementing <code>turnstile_required</code> aktif — kode sengaja menutup akses (aman). Isi kunci, atau <code>TURNSTILE_REQUIRED=false</code> darurat saja sementara memperbaiki.</td></tr>
@@ -555,20 +571,20 @@ echo "Deploy OK $(date)"</pre>
   <tr><td>☐</td><td>Swap 2 GB aktif, timezone <code>Asia/Jakarta</code></td></tr>
   <tr><td>☐</td><td>DNS A record <code>@</code> + <code>www</code>; SSL Let's Encrypt aktif; redirect http/www ke https apex</td></tr>
   <tr><td>☐</td><td>Composer &amp; Node/npm ter-instal di server (<code>composer --version</code>, <code>node -v</code> OK)</td></tr>
-  <tr><td>☐</td><td>Repo ter-clone via deploy key; <code>.env</code> produksi (termasuk <code>ADMIN_SEED_PASSWORD</code>) sesuai 4.3; file SQLite dibuat + izinnya benar; <code>migrate:fresh --seed</code> sukses</td></tr>
+  <tr><td>☐</td><td>Database MariaDB dibuat dari panel (4.1, utf8mb4); repo ter-clone via deploy key; <code>.env</code> produksi (termasuk <code>ADMIN_SEED_PASSWORD</code> + kredensial DB) sesuai 4.3; <code>migrate:fresh --seed</code> sukses</td></tr>
   <tr><td>☐</td><td>User=1, Setting=112 via tinker (verifikasi 4.2b); login <code>/office</code> dengan <code>admin@mercatoria.id</code> sukses &amp; sandi diganti</td></tr>
   <tr><td>☐</td><td><code>storage:link</code> jalan — tes upload 1 produk + 1 bukti bayar dari <code>/office</code></td></tr>
   <tr><td>☐</td><td>Cron <code>schedule:run</code> tiap menit; <code>php8.5 artisan schedule:list</code> menampilkan 23 jadwal</td></tr>
   <tr><td>☐</td><td>Supervisor worker jalan; uji kirim email verifikasi &amp; tiba di inbox</td></tr>
   <tr><td>☐</td><td>Hostinger Email aktif (3 mailbox), SPF/DKIM/DMARC terpasang, SMTP test kirim dari aplikasi sukses</td></tr>
   <tr><td>☐</td><td>Mailbox cs@ aktif (MX benar) — balas 1 email dari sana</td></tr>
-  <tr><td>☐</td><td>Litestream mereplikasi; <strong>test restore</strong> OK; rclone sync storage OK</td></tr>
+  <tr><td>☐</td><td>mysqldump harian jalan (.sql.gz muncul di /home/mercatoria/db-backups + terkirim ke bucket); <strong>test restore import</strong> OK; rclone sync storage OK</td></tr>
   <tr><td>☐</td><td>Transaksi uang sungguhan uji: order DP → unggah bukti → verifikasi → invoice cetak dari halaman order → terima email notifikasi</td></tr>
   <tr><td>☐</td><td>Snapshot VPS pertama dibuat via hPanel (cadangan system-level)</td></tr>
 </table>
 
 <hr>
-<p style="text-align:center; color:#888; font-size:10pt;">Tutorial VPS Mercatoria v2.0 · perturunkan tangan dari dokumen Sprint 0 v1.2 · disinkronkan ke kode: Laravel 13.17 · PHP ^8.5 · SQLite · QUEUE_CONNECTION=database · 23 jadwal · font CJK wajib ikut deploy</p>
+<p style="text-align:center; color:#888; font-size:10pt;">Tutorial VPS Mercatoria v2.2 · lanjutan dokumen Sprint 0 v1.2 · disinkronkan ke kode: Laravel 13.17 · PHP ^8.5 · MariaDB (native CloudPanel) · CACHE/SESSION/QUEUE=database · 23 jadwal · font CJK wajib ikut deploy</p>
 
 </body>
 </html>
