@@ -19,6 +19,12 @@ class LoginController extends Controller
         return view('auth.login');
     }
 
+    /** Login Sócio (PRD §52.1): form sama, konteks beda — CTA daftar mengarah ke form Sócio. */
+    public function createSocio(): View
+    {
+        return view('auth.login', ['socio' => true]);
+    }
+
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
@@ -66,6 +72,12 @@ class LoginController extends Controller
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        // Halaman Sócio (PRD §52.1): buyer yang diminta keluar untuk daftar Sócio
+        // langsung dibawa ke form Sócio — bukan ditinggal di /login mencari-cari lagi.
+        if ($request->boolean('to_socio')) {
+            return redirect()->route('reseller.daftar');
+        }
 
         return redirect('/login');
     }

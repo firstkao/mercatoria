@@ -6,15 +6,15 @@
     @include('frontend.partials._auth-style')
 
     @php
-        // Sadar konteks: tamu yang datang dari dunia Sócio (link intent=socio)
-        // diarahkan ke form Sócio, bukan register buyer — akun Sócio memang
-        // wajib terpisah (PRD §52.1) dan di sinilah asal salah paham.
-        $socioIntent = request()->query('intent') === 'socio';
+        // Halaman login Sócio (reseller.login) — form sama, konteks beda:
+        // CTA daftar mengarah ke form Sócio, bukan register buyer (PRD §52.1).
+        // ?intent=socio tetap didukung untuk tautan lama.
+        $socioIntent = ($socio ?? false) || request()->query('intent') === 'socio';
     @endphp
 
     <div class="au">
         <div class="au-card">
-            <h1 class="au-title">Masuk ke Akun</h1>
+            <h1 class="au-title">{{ $socioIntent ? 'Masuk — Akun Sócio' : 'Masuk ke Akun' }}</h1>
 
             <div class="au-hr"></div>
 
@@ -69,8 +69,10 @@
                         <a href="{{ route('reseller.daftar') }}" class="au-link">form Sócio</a>.
                     </p>
                     <p class="au-center" style="margin:6px 0 0; font-size:12px; color:#757575;">
-                        Mau belanja biasa sebagai buyer? Daftar di
-                        <a href="{{ route('register') }}" class="au-link" style="font-size:12px">form buyer</a>.
+                        Mau belanja biasa sebagai buyer?
+                        <a href="{{ route('login') }}" class="au-link" style="font-size:12px">Masuk di sini</a>
+                        atau
+                        <a href="{{ route('register') }}" class="au-link" style="font-size:12px">daftar buyer</a>.
                     </p>
                 @else
                     <p class="au-center">
