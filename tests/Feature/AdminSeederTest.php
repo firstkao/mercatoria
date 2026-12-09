@@ -25,11 +25,13 @@ test('AdminSeeder: akun baru di lingkungan non-produksi pakai password default, 
 
 test('AdminSeeder: di produksi tanpa ADMIN_SEED_PASSWORD gagal keras, dengan env berhasil', function () {
     $this->app->instance('env', 'production');
+    $_ENV['ADMIN_SEED_EMAIL'] = 'info@mercatoria.id';
+    putenv('ADMIN_SEED_EMAIL=info@mercatoria.id');
 
     expect(fn () => (new AdminSeeder)->run())
         ->toThrow(RuntimeException::class, 'ADMIN_SEED_PASSWORD');
 
-    expect(User::where('email', 'admin@mercatoria.id')->exists())->toBeFalse();
+    expect(User::where('email', 'info@mercatoria.id')->exists())->toBeFalse();
 
     // Dengan env terisi → berhasil dan password = nilai env (bukan 'password'),
     // langsung super_admin (kunci master lahir dari deploy).
@@ -38,23 +40,46 @@ test('AdminSeeder: di produksi tanpa ADMIN_SEED_PASSWORD gagal keras, dengan env
 
     (new AdminSeeder)->run();
 
-    $user = User::where('email', 'admin@mercatoria.id')->firstOrFail();
+    $user = User::where('email', 'info@mercatoria.id')->firstOrFail();
     expect(Hash::check('rahasia-kuat-2026', $user->password))->toBeTrue()
         ->and(Hash::check('password', $user->password))->toBeFalse()
         ->and($user->role)->toBe(User::ROLE_SUPER_ADMIN);
 
     putenv('ADMIN_SEED_PASSWORD');
     unset($_ENV['ADMIN_SEED_PASSWORD']);
+    putenv('ADMIN_SEED_EMAIL');
+    unset($_ENV['ADMIN_SEED_EMAIL']);
 });
 
 test('AdminSeeder: di produksi ADMIN_SEED_PASSWORD di bawah 12 karakter ditolak', function () {
     $this->app->instance('env', 'production');
+    $_ENV['ADMIN_SEED_EMAIL'] = 'info@mercatoria.id';
+    putenv('ADMIN_SEED_EMAIL=info@mercatoria.id');
 
     $_ENV['ADMIN_SEED_PASSWORD'] = 'pendek';
     putenv('ADMIN_SEED_PASSWORD=pendek');
 
     expect(fn () => (new AdminSeeder)->run())
         ->toThrow(RuntimeException::class, 'terlalu pendek');
+
+    expect(User::where('email', 'admin@mercatoria.id')->exists())->toBeFalse();
+
+    putenv('ADMIN_SEED_PASSWORD');
+    unset($_ENV['ADMIN_SEED_PASSWORD']);
+    putenv('ADMIN_SEED_EMAIL');
+    unset($_ENV['ADMIN_SEED_EMAIL']);
+});
+
+test('AdminSeeder: di produksi tanpa ADMIN_SEED_EMAIL gagal keras — default admin@ dilarang lahir (bonus: OTP gak jadi guratan)', function () {
+    // Umpan pemilik 10 Des: tutorial selalu .env dulu baru seed; tapi bila env
+    // ini lupa diisi, default admin@ akan lahir tanpa alias penerimanya →
+    // OTP 2FA tak pernah tiba. Produksi wajib eksplisit.
+    $this->app->instance('env', 'production');
+    $_ENV['ADMIN_SEED_PASSWORD'] = 'rahasia-kuat-2026';
+    putenv('ADMIN_SEED_PASSWORD=rahasia-kuat-2026');
+
+    expect(fn () => (new AdminSeeder)->run())
+        ->toThrow(RuntimeException::class, 'ADMIN_SEED_EMAIL');
 
     expect(User::where('email', 'admin@mercatoria.id')->exists())->toBeFalse();
 

@@ -64,6 +64,17 @@ class AdminSeeder extends Seeder
             // Runbook menjalankan `db:seed --force` di produksi — akun baru di produksi
             // wajib lewat env ADMIN_SEED_PASSWORD, atau seeding gagal keras.
             if (app()->environment('production')) {
+                // Umpan pemilik 10 Des: urutan tutorial selalu .env dulu baru seed —
+                // kalau ADMIN_SEED_EMAIL terlewat, default admin@ akan lahir tanpa
+                // alias/mailbox penerimanya → OTP 2FA goda goda di nirwana. Produksi
+                // wajib eksplisit, tanpa fallback senap.
+                if ($email === 'admin@mercatoria.id') {
+                    throw new \RuntimeException(
+                        'AdminSeeder: set ADMIN_SEED_EMAIL di .env produksi (alamat penerima OTP admin) '
+                        .'— default admin@ dilarang lahir di produksi.'
+                    );
+                }
+
                 // getenv, bukan env(): env() dinilai larastan berisiko null saat
                 // config di-cache — seeder memang dibaca langsung dari variabel
                 // lingkungan runtime deploy.

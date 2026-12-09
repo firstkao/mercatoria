@@ -2,6 +2,12 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-10 (tindak lanjut) — produksi wajib ADMIN_SEED_EMAIL eksplisit
+
+- Umpan pemilik: “.env di-set dulu baru seed — apakah aman?”. Jawabannya ya (env dibaca saat seed, DB di-fresh dulu, anti-squat lolos karena DB kosong; re-seed idempotent) — tapi jalannya dimatikan gelembung: kalau ADMIN_SEED_EMAIL lupa diisi, default admin@ lahir tanpa alias penerima → OTP 2FA gugur senap.
+- **Fix**: path produksi tetap bila `ADMIN_SEED_EMAIL` tidak eksplisit → `RuntimeException` (setara guard `ADMIN_SEED_PASSWORD` run-1). Default admin@ tetap normal di non-produksi.
+- Test baru + koreksi 2 test produksi yang kini wajib set email env; tutorial `.env` ditambah “JANGAN ganti ADMIN_SEED_EMAIL setelah seed pertama — lahir admin kedua; turunkan akun lama dulu”.
+
 ## 2026-12-10 — ADMIN_SEED_EMAIL: alamat admin bisa dioverride (keputusan pemilik: admin login pakai info@)
 
 - Umpan pemilik: email admin (admin@) tidak akan pernah dipantau — lebih baik login admin pakai info@/security@ supaya **OTP 2FA turun ke mailbox nyata** tanpa alias admin@.

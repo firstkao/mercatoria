@@ -367,9 +367,11 @@ TURNSTILE_SECRET_KEY=&lt;0xXXXX dari Cloudflare&gt;
 # TURNSTILE_REQUIRED=false
 
 # ── Seed admin pertama (WAJIB di produksi) ──
-# AdminSeeder gagal keras di produksi tanpa password. ADMIN_SEED_EMAIL menentukan
-# alamat akun admin — set ke info@ supaya OTP dua langkah admin turun ke mailbox
-# yang memang dipantau (alias admin@ tidak dibutuhkan).
+# AdminSeeder gagal keras di produksi tanpa keduanya — termasuk kalau
+# ADMIN_SEED_EMAIL terlewat (default admin@ dilarang lahir di produksi).
+# JANGAN ganti ADMIN_SEED_EMAIL setelah seed pertama → lahir admin KEDUA;
+# kalau memang mau ganti, turunkan dulu peran akun lama via /office/users.
+# Set ke info@ supaya OTP dua langkah admin turun ke mailbox yang dipantau.
 ADMIN_SEED_EMAIL=info@mercatoria.id
 ADMIN_SEED_PASSWORD=&lt;password-admin-pertama-yang-kuat&gt;
 
