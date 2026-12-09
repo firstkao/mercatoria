@@ -5,7 +5,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sprint 0 — Pre-Setup Foundation &amp; Tutorial Lengkap VPS Hostinger KVM 1 (CloudPanel + PHP 8.5 + Laravel 13) — Mercatoria v1.2 FINAL</title>
+<title>Tutorial VPS Mercatoria v2.0 — Hostinger KVM 2 (Region Indonesia) + CloudPanel + PHP 8.5 + Laravel 13 + SQLite + Hostinger Email + Litestream</title>
 <!--[if gte mso 9]>
 <xml>
   <w:WordDocument>
@@ -31,12 +31,6 @@
   tr:nth-child(even) td { background: #f5f7fa; }
   code { background: #f0f2f5; padding: 2px 5px; border-radius: 3px; font-family: 'Consolas', monospace; font-size: 9.5pt; color: #c0392b; }
   pre { background: #1e1e1e; color: #d4d4d4; border-left: 4px solid #4FC3F7; padding: 12px 16px; font-family: 'Consolas', 'Monaco', monospace; font-size: 9pt; line-height: 1.45; white-space: pre; page-break-inside: avoid; overflow-x: auto; border-radius: 4px; }
-  pre .cmt { color: #6A9955; }
-  pre .kw { color: #569CD6; }
-  pre .str { color: #CE9178; }
-  pre .fn { color: #DCDCAA; }
-  pre .cls { color: #4EC9B0; }
-  pre .dir { color: #C586C0; font-weight: bold; }
   .wire { background: #f8f9fa; border: 1px dashed #1a4d8f; padding: 12px 15px; font-family: 'Consolas', monospace; font-size: 8.8pt; line-height: 1.3; white-space: pre; overflow-x: auto; page-break-inside: avoid; color: #222; }
   .cover { text-align: center; padding: 75px 20px; page-break-after: always; }
   .cover h1 { font-size: 32pt; border: none; color: #1a4d8f; margin-bottom: 10px; }
@@ -72,1141 +66,412 @@
 <body>
 
 <div class="cover">
-  <h1>SPRINT 0 — PRE-SETUP FOUNDATION</h1>
-  <div class="subtitle">Tutorial Lengkap &amp; Mandiri Setup VPS Hostinger KVM 1 + CloudPanel v2 + PHP 8.5 + Laravel 13.x (EPIC-01)</div>
+  <h1>TUTORIAL VPS MERCATORIA</h1>
+  <div class="subtitle">Setup Lengkap &amp; Mandiri: Hostinger VPS KVM 2 (Region Indonesia) + CloudPanel v2 + PHP 8.5 + Laravel 13 + SQLite + Hostinger Email + Litestream</div>
   <div class="meta">
-    <p><strong>Versi Dokumen:</strong> 1.2 FINAL — Sinkron PRD v4.8 + AMANDEMEN v1 + Kode (Khusus PHP 8.5 &amp; Laravel 13.x)</p>
-    <p><strong>Tanggal:</strong> Sinkronisasi pasca-audit (PRD v4.8 / AMANDEMEN-v1)</p>
-    <p><strong>Referensi Utama:</strong> Backlog MVP v1.7 (Sprint 0 / EPIC-01: 8 Story · 24 Task · 34 SP)</p>
-    <p><strong>Referensi Selaras:</strong> PRD v4.8 · Design Spec v3.2 · Skema DB v1.6 · Struktur Folder v1.3 · Backlog v1.7</p>
-    <p><strong>Spesifikasi Server:</strong> <strong>VPS Hostinger KVM 1</strong> (1 vCPU Core · 4 GB RAM + 2 GB Swap · 50 GB NVMe · 4 TB BW)</p>
+    <p><strong>Versi Dokumen:</strong> 2.0 — Rewrite pasca keputusan hosting (Des 2026)</p>
+    <p><strong>Perubahan utama dari v1.2:</strong> KVM 1 → <strong>KVM 2 Region Indonesia</strong>; MySQL 8.0 + Redis 7 → <strong>SQLite + Queue Database</strong> (sesuai kode &amp; alur deploy pemilik); email: <strong>Hostinger Email satu layanan</strong> (SMTP kirim + mailbox — sama seperti toko lama, bukan Brevo); tambah <strong>Backup Otomatis Litestream</strong></p>
+    <p><strong>Spesifikasi Server:</strong> <strong>VPS Hostinger KVM 2</strong> (2 vCPU Dedicated · 8 GB RAM · 100 GB NVMe · unlimited BW)</p>
     <p><strong>Server Panel:</strong> <strong>CloudPanel v2</strong> di atas Ubuntu 24.04 LTS (Hostinger OS Template Resmi)</p>
-    <p><strong>Runtime &amp; Framework:</strong> <strong>PHP 8.5 (<code>/usr/bin/php8.5</code> + OPcache + JIT)</strong> &amp; <strong>Laravel 13.x (<code>laravel/framework:^13.0</code>)</strong></p>
-    <p><strong>Database &amp; Cache/Queue:</strong> <strong>MySQL 8.0</strong> (Buffer Pool 1 GB, WIB <code>+07:00</code>) + <strong>Redis 7 Server</strong> bawaan CloudPanel</p>
+    <p><strong>Runtime &amp; Framework:</strong> <strong>PHP 8.5 (<code>/usr/bin/php8.5</code> + OPcache)</strong> &amp; <strong>Laravel 13.x (<code>laravel/framework:^13.17</code>)</strong></p>
+    <p><strong>Database &amp; Queue:</strong> <strong>SQLite</strong> (satu file, backup streaming Litestream) + <strong>QUEUE_CONNECTION=database</strong> (tanpa Redis)</p>
+    <p><strong>Email:</strong> <strong>Hostinger Email</strong> satu layanan: SMTP <code>smtp.hostinger.com</code> untuk kirim + mailbox <code>cs@/info@/security@</code> — paket VPS tidak menyertakan email, Hostinger Email dibeli sebagai add-on</p>
     <p><strong>Path Proyek CloudPanel:</strong> <code>/home/mercatoria/htdocs/mercatoria.id</code> (Site User: <code>mercatoria</code>)</p>
     <p><strong>Domain &amp; Timezone:</strong> <code>mercatoria.id</code> (Admin: <code>/office</code>) · WIB (<code>Asia/Jakarta</code>, GMT+7)</p>
   </div>
 </div>
 
 <div class="toc">
-  <h2>Daftar Isi — Tutorial Sprint 0 (VPS Hostinger KVM 1 + CloudPanel + PHP 8.5 + Laravel 13.x)</h2>
+  <h2>Daftar Isi — Tutorial VPS Mercatoria v2.0</h2>
   <ol>
-    <li>Ringkasan Sprint 0 (EPIC-01: 8 Story · 24 Task · 34 SP) &amp; Arsitektur KVM 1 + CloudPanel + PHP 8.5 + Laravel 13</li>
-    <li><strong>Story EPIC-01-01 (5 SP):</strong> Instalasi Ubuntu 24.04 + CloudPanel di hPanel KVM 1, Timezone WIB, Swap 2 GB, Tuning MySQL 8.0 (4 GB RAM) &amp; Verifikasi Redis 7</li>
-    <li><strong>Story EPIC-01-02 (5 SP):</strong> Pembuatan PHP Site <code>mercatoria.id</code> (PHP 8.5), Tuning PHP 8.5-FPM Pool (<code>ondemand</code>) + OPcache/JIT &amp; Database MySQL 8.0</li>
-    <li><strong>Story EPIC-01-03 (3 SP):</strong> Login SSH Site User <code>mercatoria</code>, Instalasi Laravel 13.x, Struktur Folder v1.3, <code>helpers.php</code>, <code>bootstrap/app.php</code> &amp; <code>AppServiceProvider.php</code></li>
-    <li><strong>Story EPIC-01-04 (5 SP):</strong> Instalasi 8 Paket Composer (Tervalidasi PHP 8.5 &amp; Laravel 13), 7 Paket NPM, <code>vite.config.js</code>, <code>app.js</code> &amp; Tailwind 4 via @tailwindcss/vite</li>
-    <li><strong>Story EPIC-01-05 (3 SP):</strong> Konfigurasi <code>.env</code> Production (Redis + 3 SMTP Hostinger + <code>ADMIN_SEED_PASSWORD</code>), <code>config/mercatoria.php</code> &amp; Multi-Mailer <code>config/mail.php</code></li>
-    <li><strong>Story EPIC-01-06 (3 SP):</strong> Setup Storage Symlink, Folder Permanen <code>order-snapshots</code>, Folder Privat <code>originals</code> &amp; Konfigurasi DomPDF/Backup</li>
-    <li><strong>Story EPIC-01-07 (5 SP):</strong> Eksekusi 54 Migration Skema DB, Index Deep Variant Search &amp; 12 Seeder Data Awal (termasuk 91.541 baris wilayah Indonesia) menggunakan PHP 8.5</li>
-    <li><strong>Story EPIC-01-08 (5 SP):</strong> SSL Let's Encrypt, Vhost Nginx Lengkap + Anti-Hotlink, 20 Jadwal Cron di <code>routes/console.php</code>, Cron CloudPanel &amp; Supervisor Worker Redis</li>
-    <li>Script Deployment Otomatis (<code>deploy.sh</code>), Troubleshooting Lengkap (KVM 1 + PHP 8.5 + Laravel 13) &amp; Checklist Verifikasi Akhir Sprint 0 (DoD)</li>
+    <li><strong>Ringkasan &amp; Arsitektur Deploy</strong> — wire diagram lengkap + alasan setiap keputusan stack</li>
+    <li><strong>Langkah 1 — Provisioning VPS di hPanel</strong> (KVM 2, Region Indonesia, Ubuntu 24.04 + CloudPanel, SSH key, swap, firewall)</li>
+    <li><strong>Langkah 2 — Site <code>mercatoria.id</code> + PHP 8.5 + SSL</strong> di CloudPanel (vhost Laravel, Let's Encrypt, redirect www)</li>
+    <li><strong>Langkah 3 — Deploy Aplikasi</strong> (deploy key GitHub, <code>.env</code> produksi, <code>migrate:fresh --seed</code>, <code>storage:link</code>, build aset, izin folder)</li>
+    <li><strong>Langkah 4 — Cron Scheduler (23 Jadwal WIB) + Supervisor Queue Worker</strong></li>
+    <li><strong>Langkah 5 — Email via Hostinger Email</strong> (SMTP kirim keluar + mailbox cs@/info@/security@ + DNS SPF/DKIM/DMARC)</li>
+    <li><strong>Langkah 6 — Backup Otomatis</strong> (Litestream untuk SQLite + rclone untuk foto/bukti bayar + test restore)</li>
+    <li><strong>Script <code>deploy.sh</code></strong> untuk ritual update + peringatan <code>migrate:fresh</code> di data hidup</li>
+    <li><strong>Troubleshooting</strong> 9 masalah umum + <strong>Checklist Go-live</strong> (DoD)</li>
   </ol>
 </div>
 
-<h1>1. Ringkasan Sprint 0 &amp; Arsitektur VPS Hostinger KVM 1 + CloudPanel + PHP 8.5 + Laravel 13.x</h1>
+<h1>1. Ringkasan &amp; Arsitektur Deploy</h1>
 
-<div class="note-success">
-<strong>Kenapa Kombinasi VPS Hostinger KVM 1 + CloudPanel v2 + PHP 8.5 + Laravel 13.x Sangat Optimal untuk Mercatoria?</strong>
-<ul>
-  <li><strong>KVM 1 (1 vCPU · 4 GB RAM · 50 GB NVMe) + CloudPanel (~120 MB RAM):</strong> Sangat hemat memori. Dibandingkan panel lain yang memakan &gt;1 GB RAM, CloudPanel menyisakan &gt;3,5 GB RAM murni untuk PHP 8.5-FPM, MySQL 8.0, dan Redis 7.</li>
-  <li><strong>Performa PHP 8.5 + JIT &amp; Native Functions:</strong> PHP 8.5 membawa peningkatan performa JIT compiler, penghematan memori OPcache, serta fungsi native seperti <code>array_first()</code> dan <code>array_last()</code> yang digunakan langsung oleh Laravel 13 tanpa overhead polyfill.</li>
-  <li><strong>Arsitektur Ramping Laravel 13.x:</strong> Seluruh konfigurasi routing, middleware, dan exception dipusatkan di <code>bootstrap/app.php</code>, penjadwalan 20 cron job langsung ditulis di <code>routes/console.php</code>, dan Event Listener (seperti <code>SuppressCustomerEmailWhenPaused</code>) otomatis terdeteksi (<em>auto-discovered</em>) tanpa perlu file <code>Kernel.php</code> atau <code>EventServiceProvider.php</code> warisan versi lama.</li>
-  <li><strong>Zero Permission Error (Isolated Site User <code>mercatoria</code>):</strong> Di CloudPanel, PHP 8.5-FPM pool dan user SSH berjalan di bawah user Linux yang sama (<code>mercatoria</code>), sehingga tidak pernah terjadi konflik <code>www-data</code> vs <code>root</code> pada <code>storage/</code> maupun <code>bootstrap/cache/</code>.</li>
-</ul>
-</div>
+<p>Dokumen ini pengganti <em>Sprint 0 v1.2</em>. Seluruh langkah ditulis ulang mengikuti keputusan pemilik Desember 2026: VPS <strong>Hostinger region Indonesia</strong>, panel <strong>CloudPanel</strong>, pembayaran lokal, dan kebutuhan email yang dijawab pihak ketiga (karena paket VPS tidak menyertakan email). Struktur <em>EPIC/Sprint</em> lama dipensiunkan — yang tersisa adalah langkah eksekusi ini urut yang bisa diikuti dari nol sampai online.</p>
 
-<h3>1.1 Pemetaan 8 Story &amp; 24 Task pada EPIC-01 (Total: 34 Story Points)</h3>
+<div class="wire">┌──────────────────────────────────────────────────────────────────────────────────────┐
+│  PEMBELI (Indonesia, latency rendah — DC Jakarta/Singapura)                            │
+└──────────────────────────────┬─────────────────────────────────────────────────────────┘
+                               │ HTTPS
+┌──────────────────────────────▼─────────────────────────────────────────────────────────┐
+│  VPS HOSTINGER KVM 2 (Ubuntu 24.04 + CloudPanel v2)                                    │
+│                                                                                        │
+│  nginx ──► PHP-FPM 8.5 ──► Laravel 13 (mercatoria.id)                                  │
+│                │                    │                                                  │
+│                │                    ├─ data    : database/database.sqlite (SATU FILE)  │
+│                │                    ├─ job     : tabel jobs (QUEUE_CONNECTION=database)│
+│                │                    ├─ storage : app/private/{originals,payment-proofs,│
+│                │                    │            documents,products,preorder,pages}    │
+│                │                    └─ publik  :/public (symlink) + order-snapshots     │
+│                │                                                                       │
+│  schedule:run (cron tiap menit — 23 jadwal 02:00–08:40 WIB + 1 weekly)                 │
+│  supervisor: php artisan queue:work (email verifikasi &amp; notifikasi)                   │
+│  litestream: SQLite → bucket S3 (restore satu perintah)                                │
+│  rclone: storage/ → bucket sama (foto produk &amp; bukti bayar)                           │
+└───────────────┬──────────────────────────────────────────────┬───────────────────────┘
+                │ SMTP (587, smtp.hostinger.com)               │ SMTP/IMAP mailbox
+┌───────────────▼───────────────────┐          ┌───────────────▼───────────────────────┐
+│  HOSTINGER SMTP (email KELUAR)    │          │  HOSTINGER EMAIL (email MASUK)        │
+│  invoice, verifikasi, notifikasi  │          │  cs@ info@ security@ — webmail/IMAP   │
+└───────────────────────────────────┘          └───────────────────────────────────────┘</div>
+
+<h3>1.1 Kenapa keputusannya begini (alasan dari jeroan kode)</h3>
 <table>
-  <tr><th>Story ID</th><th>Nama Story (EPIC-01)</th><th>Task</th><th>SP</th><th>Implementasi di VPS Hostinger KVM 1 + CloudPanel + PHP 8.5 + Laravel 13</th></tr>
-  <tr><td><code>EPIC-01-01</code></td><td>Provisioning VPS KVM 1, CloudPanel, MySQL Tuning &amp; Redis</td><td>3 Task</td><td>5 SP</td><td>Install template <strong>Ubuntu 24.04 with CloudPanel</strong> di hPanel, amankan port <code>8443</code>, kunci Timezone <code>Asia/Jakarta</code> (WIB), buat Swap 2 GB, tuning MySQL 8.0 (Buffer Pool 1 GB), &amp; aktifkan Redis 7.</td></tr>
-  <tr><td><code>EPIC-01-02</code></td><td>Setup Site <code>mercatoria.id</code>, PHP 8.5-FPM Pool &amp; Database</td><td>3 Task</td><td>5 SP</td><td>Buat PHP Site <code>mercatoria.id</code> (User: <code>mercatoria</code>, <strong>PHP 8.5</strong>), tuning pool <code>/etc/php/8.5/fpm/pool.d/mercatoria.conf</code> (<code>pm = ondemand</code>, OPcache + JIT), cek GD/Imagick WebP, &amp; buat DB <code>mercatoria_db</code>.</td></tr>
-  <tr><td><code>EPIC-01-03</code></td><td>Inisialisasi Laravel 13.x, Struktur Folder &amp; <code>bootstrap/app.php</code></td><td>3 Task</td><td>3 SP</td><td>Login SSH sebagai <code>mercatoria</code>, install <strong>Laravel 13.x</strong> via <code>/usr/bin/php8.5</code>, buat struktur folder v1.3 + AMANDEMEN §7, <code>helpers.php</code>, serta konfigurasikan <code>bootstrap/app.php</code> &amp; <code>AppServiceProvider.php</code>.</td></tr>
-  <tr><td><code>EPIC-01-04</code></td><td>Instalasi 8 Paket Composer (PHP 8.5 Ready), 7 NPM &amp; Vite/Tailwind</td><td>3 Task</td><td>5 SP</td><td>Install 8 paket PHP versi repo (<code>livewire:^4.0</code>, <code>intervention/image:^4.4</code>, <code>dompdf:^3.1</code>, <code>sitemap:^8.0</code>, <code>honeypot:^4.4</code>, <code>stevebauman/location:^7.3</code>, <code>mews/purifier:^3.4</code>, <code>tinker:^3.0</code>) + 7 paket NPM (Tailwind 4, Alpine.js, Quill) via <code>@tailwindcss/vite</code> — tanpa file config Tailwind klasik.</td></tr>
-  <tr><td><code>EPIC-01-05</code></td><td>Konfigurasi <code>.env</code> (Redis + 3 SMTP) &amp; <code>config/mercatoria.php</code></td><td>3 Task</td><td>3 SP</td><td>Setup <code>.env</code> dengan Redis CloudPanel, 3 SMTP Hostinger (<code>security@</code>, <code>info@</code>, <code>cs@</code>), <code>MAIL_PAUSE_CUSTOMER_EMAILS=false</code> (true hanya saat maintenance/testing), dan kode utuh <code>config/mercatoria.php</code>.</td></tr>
-  <tr><td><code>EPIC-01-06</code></td><td>Setup Storage, Folder <code>order-snapshots</code> &amp; <code>private/originals</code></td><td>3 Task</td><td>3 SP</td><td>Buat seluruh direktori publik &amp; privat (master foto asli sebelum watermark &amp; backup DB), jalankan <code>/usr/bin/php8.5 artisan storage:link</code>, &amp; publish config paket.</td></tr>
-  <tr><td><code>EPIC-01-07</code></td><td>Eksekusi 54 Migration Skema DB &amp; 12 Seeder Awal</td><td>3 Task</td><td>5 SP</td><td>Isi <code>ADMIN_SEED_PASSWORD</code> di .env dulu, lalu jalankan <code>/usr/bin/php8.5 artisan migrate --force</code> dan <code>db:seed --force</code> (Admin=super_admin, Settings, Store, MerchCategory, PaymentMethod, Developer, Game, Tag, EmailTemplate, Page, IndonesiaRegions, OrderSequence).</td></tr>
-  <tr><td><code>EPIC-01-08</code></td><td>SSL Let's Encrypt, Vhost Nginx, <code>routes/console.php</code> &amp; Supervisor</td><td>3 Task</td><td>5 SP</td><td>Pasang SSL 1-klik, Vhost Nginx Anti-Hotlink + X-Forwarded-For, verifikasi 20 cron di <code>routes/console.php</code> (sudah ada di repo), pasang Cron Job CloudPanel, dan jalankan Supervisor Worker Redis (<code>numprocs=2</code>).</td></tr>
-  <tr style="background:#e3f2fd;font-weight:bold;"><td colspan="2">TOTAL SPRINT 0 (EPIC-01)</td><td>24 Task</td><td>34 SP</td><td>Fondasi KVM 1 + CloudPanel + PHP 8.5 + Laravel 13 Siap 100%</td></tr>
+  <tr><th>Keputusan</th><th>Alasan teknis</th></tr>
+  <tr><td><strong>KVM 2, bukan KVM 1</strong></td><td>Queue worker standing + jadwal 23 cron + build aset saat deploy + proses gambar (<code>intervention/image</code>) — masing-masing makan core. 1 vCPU membuat deploy di jam ramai terasa melambat.</td></tr>
+  <tr><td><strong>CloudPanel, bukan Webuzo/cPanel</strong></td><td>Ringan (satu site saja, tidak ada lisensi premium yang tergantung bundle), vhost template Laravel siap pakai, PHP per-site, Let's Encrypt satu klik.</td></tr>
+  <tr><td><strong>SQLite + queue database</strong></td><td>Sesuai repo: <code>config/database.php</code> &amp; <code>.env.example</code> default <code>DB_CONNECTION=sqlite</code>, <code>QUEUE_CONNECTION=database</code>, <code>SESSION_DRIVER=file</code>. Alur deploy pemilik adalah <code>migrate:fresh --seed</code> → tidak butuh MySQL server, memori lega untuk worker + PHP. Redis <em>opsional</em> nanti (lihat catatan di bawah).</td></tr>
+  <tr><td><strong>Hostinger Email untuk kirim + mailbox</strong></td><td>Satu layanan, satu panel, sudah familiar dari toko lama (WooCommerce) — reputasi domain yang sudah lama kirim email tidak diulang dari nol. Paket VPS tidak menyertakan email → Hostinger Email dibeli sebagai add-on. Batas kirim harian Hostinger Email memadai untuk volume ini (pembayaran manual = email rendah).</td></tr>
+  <tr><td><strong>Litestream</strong></td><td>SQLite satu file → streaming backup kontinu ke S3-compatible termurah &amp; termudah. Restore = satu perintah.</td></tr>
 </table>
 
-<h3>1.2 Peta Lokasi File &amp; Binary di CloudPanel v2 (PHP 8.5 + Laravel 13.x)</h3>
-<table>
-  <tr><th>Komponen</th><th>Path / Perintah Eksak di VPS Hostinger KVM 1 + CloudPanel</th></tr>
-  <tr><td>Site User Linux (SSH &amp; PHP-FPM)</td><td><strong><code>mercatoria</code></strong> (beralih dari root dengan perintah: <code>su - mercatoria</code>)</td></tr>
-  <tr><td>Root Folder Proyek Laravel 13</td><td><strong><code>/home/mercatoria/htdocs/mercatoria.id</code></strong></td></tr>
-  <tr><td>Document Root Web (Nginx)</td><td><strong><code>/home/mercatoria/htdocs/mercatoria.id/public</code></strong></td></tr>
-  <tr><td>Binary PHP 8.5 CLI</td><td><strong><code>/usr/bin/php8.5</code></strong> (wajib dipakai untuk semua perintah <code>artisan</code>, <code>composer</code>, Cron, &amp; Supervisor)</td></tr>
-  <tr><td>Perintah Composer dengan PHP 8.5</td><td><strong><code>/usr/bin/php8.5 /usr/local/bin/composer ...</code></strong></td></tr>
-  <tr><td>File Konfigurasi Pool PHP 8.5-FPM</td><td><strong><code>/etc/php/8.5/fpm/pool.d/mercatoria.conf</code></strong> (Port internal FPM pool otomatis dari CloudPanel)</td></tr>
-  <tr><td>File Konfigurasi MySQL 8.0</td><td><strong><code>/etc/mysql/mysql.conf.d/mysqld.cnf</code></strong></td></tr>
-  <tr><td>Pusat Middleware &amp; Routing Laravel 13</td><td><strong><code>/home/mercatoria/htdocs/mercatoria.id/bootstrap/app.php</code></strong> (menggantikan <code>Http/Kernel.php</code> lama)</td></tr>
-  <tr><td>Pusat 20 Jadwal Cron Laravel 13</td><td><strong><code>/home/mercatoria/htdocs/mercatoria.id/routes/console.php</code></strong> (menggantikan <code>Console/Kernel.php</code> lama)</td></tr>
-</table>
+<div class="note-info"><strong>Naik kelas nanti tidak repot:</strong> seandainya traffic naik dan butuh MySQL/Redis, <code>config/database.php</code> Laravel siap keduanya — cukup ubah <code>.env</code> + paket DB CloudPanel, tanpa refactor kode. Jangan naik kelas sebelum ada alasan ukur.</div>
 
-<hr>
-
-<h1>2. Story EPIC-01-01: Provisioning VPS Hostinger KVM 1, CloudPanel, Swap 2 GB, Tuning MySQL &amp; Redis</h1>
+<h1>2. Langkah 1 — Provisioning VPS di hPanel Hostinger</h1>
 
 <div class="story-box">
-  <h3><span class="pill pill-p0">P0</span> <span class="pill pill-sp">5 SP</span> <span class="pill pill-cp">CloudPanel</span> EPIC-01-01 — Provisioning KVM 1, CloudPanel v2, Timezone WIB, Swap 2 GB &amp; Tuning MySQL/Redis</h3>
-  <p><strong>Rincian 3 Task:</strong></p>
-  <ol>
-    <li><strong>Task 1.1:</strong> Install OS template <strong>Ubuntu 24.04 with CloudPanel</strong> di hPanel Hostinger KVM 1, arahkan DNS Domain <code>mercatoria.id</code>, dan buat akun Admin CloudPanel di port <code>8443</code>.</li>
-    <li><strong>Task 1.2:</strong> Kunci Timezone Ubuntu &amp; MySQL 8.0 ke <code>Asia/Jakarta</code> (WIB <code>+07:00</code>), aktifkan Basic Auth + UFW Firewall di CloudPanel, dan verifikasi Redis 7 Server.</li>
-    <li><strong>Task 1.3:</strong> Buat Swap Memory 2 GB dan tuning <code>mysqld.cnf</code> khusus kapasitas RAM 4 GB KVM 1 agar server stabil 100% saat beban puncak.</li>
-  </ol>
+  <h3><span class="pill pill-p0">P0</span> Langkah 1 — Pesan VPS, OS template CloudPanel, amankan SSH, swap 2 GB, timezone WIB</h3>
+  <p>Target akhir langkah: bisa <code>ssh root@IP</code> tanpa password, panel CloudPanel bisa dibuka via HTTPS, swap aktif.</p>
 </div>
 
-<h3>Langkah 2.1 — Pilih OS "Ubuntu 24.04 with CloudPanel" di hPanel Hostinger &amp; Arahkan DNS (Task 1.1)</h3>
+<h3>2.1 Pesan &amp; pilih template (hPanel)</h3>
 <ol>
-  <li>Login ke <strong>hPanel Hostinger</strong> → buka menu <strong>VPS</strong> → klik server <strong>KVM 1</strong> kamu.</li>
-  <li>Buka menu <strong>OS &amp; Panel</strong> → <strong>Sistem Operasi</strong> → pilih tab <strong>Aplikasi / Panel dengan OS</strong> → pilih <strong>Ubuntu 24.04 with CloudPanel</strong> → simpan password <code>root</code> SSH → klik <strong>Ubah OS</strong> (tunggu 3–5 menit).</li>
-  <li>Buka <strong>DNS Zone Editor</strong> domain <code>mercatoria.id</code>, lalu pastikan record berikut mengarah ke IPv4 Public VPS KVM 1 kamu:
-    <ul>
-      <li><code>A Record</code> · Host: <code>@</code> · Points to: <code>IP_VPS_HOSTINGER_KAMU</code> · TTL: <code>300</code></li>
-      <li><code>A Record</code> · Host: <code>www</code> · Points to: <code>IP_VPS_HOSTINGER_KAMU</code> · TTL: <code>300</code></li>
-    </ul>
-  </li>
-  <li>Begitu instalasi OS selesai, langsung buka <code>https://IP_VPS_HOSTINGER_KAMU:8443</code> di browser (klik <em>Advanced → Proceed</em> pada SSL self-signed awal) dan buat akun Admin CloudPanel:</li>
+  <li>Plan <strong>Cloud VPS KVM 2</strong> · lokasi <strong>Indonesia (Jakarta)</strong> bila tersedia, kalau penuh pilih Singapura. Dua-duanya bisa dibayar dengan metode lokal (QRIS/transfer).</li>
+  <li>OS pilih <strong>Ubuntu 24.04 with CloudPanel</strong> (template resmi Hostinger) — <strong>CloudPanel langsung terinstal otomatis saat provisioning, tidak perlu install manual.</strong> Langkah 2.4 di bawah hanya untuk jalur alternatif.</li>
+  <li>Aktifkan <strong>backup mingguan/otomatis</strong> (murah dan sepadan untuk data order).</li>
+  <li>Catat IP publik + password root dari email Hostinger.</li>
 </ol>
 
-<div class="gui-header">Layar Setup Admin Pertama Kali di CloudPanel (https://IP_VPS:8443)</div>
-<div class="wire">┌──────────────────────────────────────────────────────────────────────────┐
-│                         ☁️ CloudPanel v2 — Setup                         │
-│  ──────────────────────────────────────────────────────────────────────  │
-│  First Name *        : [ Admin                                        ]  │
-│  Last Name *         : [ Mercatoria                                   ]  │
-│  User Name *         : [ admin_mercatoria                             ]  │
-│  E-Mail *            : [ security@mercatoria.id                       ]  │
-│  Password *          : [ ••••••••••••••••••••                         ]  │
-│  Timezone *          : [ Asia/Jakarta (GMT+07:00)                   ▾ ]  │
-│                                                                          │
-│  [☑] I agree to the Terms and Conditions                                 │
-│  [                         Create User                                ]  │
-└──────────────────────────────────────────────────────────────────────────┘</div>
+<h3>2.2 Masuk pertama ke CloudPanel (karena sudah terinstal)</h3>
+<p>Setelah status VPS <em>running</em>:</p>
+<ol>
+  <li>hPanel → <strong>VPS → pilih server → <em>Panel Settings / Dashboard</em></strong> — Hostinger menampilkan kredensial admin CloudPanel untuk template ini (username admin + link akses). Bila tidak tersedia di sana, buka manual <code>https://IP:8443</code> dan login admin default dari proses provisioning.</li>
+  <li>Kalau diminta, layari <em>wizard</em> awal CloudPanel (buat password admin baru) lalu langsung set <strong>2FA</strong> di menu <em>Users</em>.</li>
+  <li>Cat: sertifikat panel ini self-signed (peringatan «Not secure» di browser) — normal untuk panel manajemen; domain asli website nanti memakai Let's Encrypt di Langkah 2.</li>
+</ol>
 
-<div class="note-info">
-<strong>Wajib Langsung Aktifkan Proteksi Port 8443 di GUI CloudPanel:</strong>
-Setelah login ke CloudPanel, klik ikon <strong>⚙️ Admin Area</strong> (pojok kanan atas) → <strong>Security</strong>:
-<ul>
-  <li>Aktifkan <strong>Basic Authentication</strong> (masukkan User &amp; Password tambahan) agar halaman login port <code>8443</code> memiliki perlindungan lapis ganda.</li>
-  <li>Pada menu <strong>Firewall (UFW)</strong> di Admin Area CloudPanel, pastikan hanya port <code>22 (SSH)</code>, <code>80 (HTTP)</code>, <code>443 (HTTPS)</code>, dan <code>8443 (CloudPanel)</code> yang terbuka.</li>
-</ul>
-</div>
+<h3>2.3 DNS: arahkan domain ke server</h3>
+<p>Di pengelola domain:</p>
+<table>
+  <tr><th>Tipe</th><th>Nama</th><th>Isi</th><th>Catatan</th></tr>
+  <tr><td>A</td><td><code>@</code></td><td>IP publik VPS</td><td>Wajib</td></tr>
+  <tr><td>A</td><td><code>www</code></td><td>IP publik VPS</td><td>Wajib (redirect di 3.4)</td></tr>
+  <tr><td colspan="3">Record email (SPF/DKIM/DMARC/MX)</td><td>JANGAN di-set sekarang — lakukan di Langkah 5 sesuai provider final, agar tidak ada SPF ganda</td></tr>
+</table>
 
-<h3>Langkah 2.2 — Login SSH sebagai <code>root</code>: Kunci Timezone WIB, Buat Swap 2 GB, Tuning MySQL 4 GB RAM &amp; Cek Redis (Task 1.2 &amp; 1.3)</h3>
+<h3>2.4 (Alternatif) Installer CloudPanel manual — hanya kalau memilih OS plain, bukan template</h3>
+<div class="cmd-header">Di server — pasang CloudPanel v2</div>
+<pre>curl -sSL https://installer.cloudpanel.io/ce/v2/install.sh | sudo bash</pre>
 
-<div class="cmd-header">Terminal Lokal → Login SSH ke VPS Hostinger KVM 1 sebagai root</div>
-<pre>ssh root@IP_VPS_HOSTINGER_KAMU</pre>
+<h3>2.5 Amankan server (wajib, 5 menit)</h3>
+<p>Buat SSH key di komputermu (Windows PowerShell) lalu pasang di server:</p>
+<pre># di komputer lokal
+ssh-keygen -t ed25519          # kalau belum punya
+type ~\.ssh\id_ed25519.pub     # salin outputnya
 
-<div class="cmd-header">Terminal VPS (sebagai root) — Timezone WIB, Swap 2 GB, Tuning MySQL KVM 1 &amp; Verifikasi PHP 8.5 / Redis</div>
-<pre><span class="cmt"># 1. Kunci Timezone Sistem Linux ke WIB (Asia/Jakarta, GMT+7)</span>
+# di server
+mkdir -p ~/.ssh &amp;&amp; nano ~/.ssh/authorized_keys   # tempel di atas, simpan
+nano /etc/ssh/sshd_config                        # PasswordAuthentication no
+systemctl restart ssh</pre>
+<div class="note-danger"><strong>Jangan tutup sesi SSH lama</strong> sebelum membuka sesi baru yang terbukti bisa masuk dengan key. Terkunci di luar server sendiri memaksa reinstall via hPanel.</div>
+
+<h3>2.6 Timezone WIB + swap 2 GB + firewall</h3>
+<div class="cmd-header">Di server — sebagai root</div>
+<pre># Timezone WIB (log server &amp; timestamp cron konsisten dengan jadwal kode)
 timedatectl set-timezone Asia/Jakarta
-timedatectl set-ntp on
-date
 
-<span class="cmt"># 2. Buat Swap Memory 2 GB (Wajib untuk mendampingi RAM 4 GB &amp; 1 vCPU pada KVM 1)</span>
-if [ ! -f /swapfile ]; then
-    fallocate -l 2G /swapfile
-    chmod 600 /swapfile
-    mkswap /swapfile
-    swapon /swapfile
-    echo '/swapfile none swap sw 0 0' | tee -a /etc/fstab
-    sysctl vm.swappiness=10
-    echo 'vm.swappiness=10' | tee -a /etc/sysctl.conf
-fi
-free -h
+# Swap 2 GB (buffer deploy &amp; worker)
+fallocate -l 2G /swapfile &amp;&amp; chmod 600 /swapfile
+mkswap /swapfile &amp;&amp; swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
 
-<span class="cmt"># 3. Tuning MySQL 8.0 khusus VPS KVM 1 (RAM 4 GB) + Kunci Timezone MySQL ke +07:00 (WIB)</span>
-cat &lt;&lt; 'MYSQL_EOF' &gt; /etc/mysql/mysql.conf.d/zz-mercatoria-kvm1.cnf
-[mysqld]
-default-time-zone = '+07:00'
-character-set-server = utf8mb4
-collation-server = utf8mb4_unicode_ci
-max_connections = 80
-innodb_buffer_pool_size = 1G
-innodb_log_file_size = 256M
-innodb_flush_log_at_trx_commit = 2
-innodb_flush_method = O_DIRECT
-slow_query_log = 1
-long_query_time = 2
-MYSQL_EOF
-systemctl restart mysql
+# Firewall: hanya service publik + panel
+ufw allow 22/tcp &amp;&amp; ufw allow 80/tcp &amp;&amp; ufw allow 443/tcp
+ufw --force enable</pre>
 
-<span class="cmt"># 4. Pastikan Redis Server &amp; Supervisor aktif di sistem</span>
-apt update &amp;&amp; apt install -y supervisor zip unzip git curl acl
-systemctl enable --now redis-server supervisor
-redis-cli ping   <span class="cmt"># Harus menjawab: PONG</span>
+<p>Setelah semua ini, server aman: SSH hanya via key, port terbuka 22/80/443, WIB konsisten, buffer swap siap.</p>
 
-<span class="cmt"># 5. Pastikan binary PHP 8.5 &amp; seluruh ekstensi wajib sudah terinstal di CloudPanel</span>
-/usr/bin/php8.5 -v
-/usr/bin/php8.5 -m | grep -E "gd|imagick|intl|bcmath|mbstring|zip|xml|curl|redis|pdo_mysql|opcache"
-/usr/bin/php8.5 -r "print_r(gd_info());" | grep -i "WebP"</pre>
-
-<div class="note">
-<strong>Catatan Jika Binary <code>/usr/bin/php8.5</code> Belum Muncul di Image Lama:</strong>
-Template terbaru CloudPanel v2 sudah menyertakan PHP 8.5. Jika kebetulan image OS Hostinger yang terpasang masih versi CloudPanel sebelumnya, cukup jalankan <code>clp-update</code> sebagai <code>root</code> atau instal paket PHP 8.5 dengan perintah:
-<br><code>apt update &amp;&amp; apt install -y php8.5-fpm php8.5-cli php8.5-common php8.5-mysql php8.5-zip php8.5-gd php8.5-mbstring php8.5-curl php8.5-xml php8.5-bcmath php8.5-intl php8.5-imagick php8.5-redis php8.5-opcache</code>.
-</div>
-
-<hr>
-
-<h1>3. Story EPIC-01-02: Pembuatan Site <code>mercatoria.id</code> (PHP 8.5), Tuning Pool PHP 8.5-FPM (KVM 1) &amp; Database MySQL</h1>
+<h1>3. Langkah 2 — Site <code>mercatoria.id</code> + PHP 8.5 + SSL</h1>
 
 <div class="story-box">
-  <h3><span class="pill pill-p0">P0</span> <span class="pill pill-sp">5 SP</span> <span class="pill pill-cp">CloudPanel</span> EPIC-01-02 — Setup Site <code>mercatoria.id</code> dengan PHP 8.5, Tuning Pool FPM + JIT &amp; Database MySQL 8.0</h3>
-  <p><strong>Rincian 3 Task:</strong></p>
-  <ol>
-    <li><strong>Task 2.1:</strong> Buat PHP Site baru di CloudPanel untuk domain <code>mercatoria.id</code> dengan Site User <code>mercatoria</code> dan <strong>PHP Version <code>8.5</code></strong>.</li>
-    <li><strong>Task 2.2:</strong> Tuning <strong>PHP 8.5 Settings</strong> di GUI CloudPanel serta optimasi pool <code>/etc/php/8.5/fpm/pool.d/mercatoria.conf</code> (<code>pm = ondemand</code> + OPcache JIT PHP 8.5) agar 1 vCPU KVM 1 tidak pernah <em>overload</em>.</li>
-    <li><strong>Task 2.3:</strong> Buat database <code>mercatoria_db</code> dan user <code>mercatoria_user</code> melalui tab <strong>Databases</strong> di CloudPanel.</li>
-  </ol>
+  <h3><span class="pill pill-cp">CloudPanel</span> Langkah 2 — PHP site Laravel, alias CLI, Let's Encrypt</h3>
+  <p>Target akhir: <code>https://mercatoria.id</code> terpasang sertifikat valid dan docroot mengarah ke <code>/public</code>.</p>
 </div>
 
-<h3>Langkah 3.1 — Buat PHP Site <code>mercatoria.id</code> dengan PHP 8.5 di Dashboard CloudPanel (Task 2.1)</h3>
-<p>Masuk ke dashboard CloudPanel (<code>https://IP_VPS:8443</code>) → menu <strong>Sites</strong> → klik tombol <strong>+ Add Site</strong> → pilih <strong>Create a PHP Site</strong>:</p>
+<h3>3.1 Buat site di dashboard CloudPanel</h3>
+<div class="gui-header">CloudPanel → Sites → + Add Site</div>
+<div class="wire">Domain Name      : mercatoria.id
+Site User        : mercatoria          ← dipakai untuk SSH deploy
+PHP Version      : 8.5
+Vhost Template   : Laravel             ← docroot otomatis /public
+Space Quota      : Unlimited (default)</div>
 
-<div class="gui-header">CloudPanel GUI → + Add Site → Create a PHP Site (Pilih PHP 8.5)</div>
-<div class="wire">┌──────────────────────────────────────────────────────────────────────────┐
-│                    ☁️ CloudPanel — Create a PHP Site                     │
-│  ──────────────────────────────────────────────────────────────────────  │
-│  Application *         : [ Laravel 13                               ▾ ]  │
-│  Domain Name *         : [ mercatoria.id                              ]  │
-│  Site User *           : [ mercatoria                                 ]  │
-│  Site User Password *  : [ PASSWORD_SSH_SITE_USER_KUAT                ]  │
-│  PHP Version *         : [ 8.5                                      ▾ ]  │
-│                                                                          │
-│  [                             Create                                 ]  │
-└──────────────────────────────────────────────────────────────────────────┘
-📌 Catatan Penting Template Application di CloudPanel:
-   • Template Vhost Nginx CloudPanel langsung mengarahkan Document Root ke `/home/mercatoria/htdocs/mercatoria.id/public/index.php` untuk Laravel 13.
-   • Hasil otomatis yang dibuat oleh CloudPanel:
-     - User Linux terisolasi : mercatoria
-     - Root Folder Proyek    : /home/mercatoria/htdocs/mercatoria.id
-     - Document Root Nginx   : /home/mercatoria/htdocs/mercatoria.id/public
-     - PHP 8.5-FPM Pool      : /etc/php/8.5/fpm/pool.d/mercatoria.conf</div>
+<h3>3.2 Alias PHP CLI (Perlengkapan dari tutorial lama yang tetap benar)</h3>
+<p>Sebagai site user <code>mercatoria</code>, kunci alias agar perintah <code>php</code> selalu 8.5:</p>
+<pre>echo 'alias php="php8.5"' >> ~/.bashrc &amp;&amp; source ~/.bashrc
+php -v</pre>
 
+<h3>3.3 Ekstensi PHP 8.5 yang dibutuhkan kode ini</h3>
+<pre>php8.5 -m | grep -iE 'sqlite|mbstring|gd|zip|intl|dom|curl|fileinfo'</pre>
+<p>Template Hostinger umumnya lengkap. Kalau ada yang kurang: <code>sudo apt install php8.5-sqlite3 php8.5-mbstring php8.5-gd php8.5-zip php8.5-intl php8.5-curl php8.5-xml</code>.</p>
 
-<h3>Langkah 3.1b — Site User <code>mercatoria</code>: "Bikin User" yang Benar &amp; Aturan Root (Task 2.1b)</h3>
+<h3>3.4 SSL + redirect www</h3>
+<div class="gui-header">CloudPanel → Sites → mercatoria.id → SSL/TLS</div>
+<p>Terbitkan <strong>Let's Encrypt</strong> (auto-renew). Lalu pastikan redirect <code>http</code> → <code>https</code> dan <code>www</code> → apex aktif (template Vhost Laravel CloudPanel sudah memuat; cek dengan <code>curl -I http://www.mercatoria.id</code>).</p>
 
-<div class="note">
-<strong>Kabar baiknya: kamu TIDAK perlu (dan TIDAK boleh) bikin user manual lewat root.</strong> Saat kamu
-klik <em>Create</em> pada Langkah 3.1 di atas, CloudPanel otomatis membuat user Linux terisolasi
-<code>mercatoria</code> beserta home dir, group, PHP 8.5-FPM pool, dan folder <code>htdocs</code>-nya.
-Jangan jalankan <code>useradd</code>/<code>adduser</code> manual — user yang dibuat manual di luar CloudPanel
-tidak akan punya pool FPM dan konfigurasi Nginx yang seragam.
+<div class="note-info"><strong>Opsional tapi disarankan:</strong> pasang <strong>Cloudflare (plan gratis)</strong> di depan server (Proxy ON, SSL mode <em>Full strict</em>) untuk CDN statis + lapisan DDoS. Katalog publik sudah memakai aturan crawler terverifikasi di aplikasi, jadi jangan aktifkan challenge ganda yang mengganggu SEO.</div>
+
+<h1>4. Langkah 3 — Deploy Aplikasi</h1>
+
+<div class="story-box">
+  <h3><span class="pill pill-p0">P0</span> Langkah 3 — Repo dari GitHub, .env produksi, migrate:fresh --seed, storage:link, build</h3>
+  <p>Target akhir: <code>https://mercatoria.id</code> menampilkan katalog; <code>/office</code> bisa login admin.</p>
 </div>
 
-<p>Cara masuk sebagai user <code>mercatoria</code> (pilih salah satu):</p>
+<h3>4.1 Deploy key GitHub (read-only)</h3>
+<pre># sebagai site user mercatoria
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N ""
+cat ~/.ssh/id_ed25519.pub     # tempel ke GitHub → repo → Settings → Deploy keys (read-only)</pre>
+
+<h3>4.2 Clone &amp; pasang</h3>
+<div class="cmd-header">Di server — sebagai site user mercatoria</div>
+<pre>cd /home/mercatoria/htdocs/mercatoria.id
+git clone -b main git@github.com:USERNAME/mercatoria.git .
+
+php8.5 artisan key:generate
+touch database/database.sqlite
+
+# .env produksi — lihat template 4.3
+nano .env
+
+composer install --no-dev --optimize-autoloader
+php8.5 artisan migrate:fresh --seed
+php8.5 artisan storage:link
+
+npm ci &amp;&amp; npm run build
+
+php8.5 artisan optimize</pre>
+
+<h3>4.3 Template <code>.env</code> produksi</h3>
+<div class="file-header">.env (produksi — sesuai default repo)</div>
+<pre>APP_NAME=Mercatoria
+APP_ENV=production
+APP_URL=https://mercatoria.id
+APP_LOCALE=id
+APP_TIMEZONE=Asia/Jakarta
+
+# ── Database: SQLite satu file (sesuai repo) ──
+DB_CONNECTION=sqlite
+
+# ── Cache/Session/Queue: tanpa Redis ──
+CACHE_STORE=file            # naik ke 'database' bila kesibukan mulai ramai
+SESSION_DRIVER=file
+QUEUE_CONNECTION=database   # WAJIB untuk email non-blocking
+
+# ── Email (diisi setelah Langkah 5) ──
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.hostinger.com
+MAIL_PORT=587
+MAIL_USERNAME=info@mercatoria.id      # mailbox nyata (lihat Langkah 5)
+MAIL_PASSWORD=&lt;password mailbox&gt;
+MAIL_FROM_ADDRESS="info@mercatoria.id"
+MAIL_FROM_NAME="${APP_NAME}"
+
+# jangan aktifkan debug pernah di produksi
+APP_DEBUG=false
+LOG_LEVEL=warning</pre>
+
+<h3>4.4 Izin folder (CloudPanel memakai grup <code>www-data</code>)</h3>
+<div class="cmd-header">Di server — one-shot</div>
+<pre>chgrp www-data database/database.sqlite &amp;&amp; chmod 664 database/database.sqlite
+chgrp -R www-data storage bootstrap/cache database
+chmod -R ug+rwX storage bootstrap/cache</pre>
+
+<h3>4.5 Struktur storage yang dipakai aplikasi (fakta dari kode)</h3>
+<div class="wire">storage/app/
+└── private/          ← disk 'local' — TIDAK di-serve nginx
+    ├── originals/           master foto produk
+    ├── payment-proofs/      bukti bayar yang diunggah pembeli
+    ├── documents/           logo &amp; aset fitur Desain Dokumen (invoice/receipt)
+    ├── products/  preorder/  pages/
+└── public/           ← nginx melayani via symlink /storage
+    └── order-snapshots/     snapshot pesanan yang dikirim pembeli</div>
+<div class="note"><strong>Kedua dunia ini jangan tertukar.</strong> Backup harus mengcover <code>storage/app/private</code> juga (bukti bayar = data finansial). Konfigurasi rclone di Langkah 6 sudah menghitung keduanya.</div>
+
+<h1>5. Langkah 4 — Cron Scheduler &amp; Supervisor Queue Worker</h1>
+
+<div class="story-box">
+  <h3><span class="pill pill-p0">P0</span> Langkah 4 — Satu cron untuk 23 jadwal + satu worker queue</h3>
+  <p>Target akhir: purge reseller (14 hari), update tier (02:30), spammer recheck, log purge, dst. jalan otomatis; email terkirim tanpa menunggu request.</p>
+</div>
+
+<h3>5.1 Jadwal di <code>routes/console.php</code> (23 entri, WIB)</h3>
+<p>Kode sudah mendeklarasikan 23 jadwal — blok malam 02:00–08:40 (update state, tier, purge, spammer) + 1 weekly. Server TIDAK perlu entry per jadwal — satu kunci lemari saja:</p>
+<pre>crontab -e        # sebagai user mercatoria</pre>
+<pre>* * * * * cd /home/mercatoria/htdocs/mercatoria.id &amp;&amp; php8.5 artisan schedule:run >> /dev/null 2>&1</pre>
+<div class="note">Alternatif: pakai GUI <em>CloudPanel → Sites → mercatoria.id → Cron Jobs</em>. Sama saja — yang penting intervalnya <strong>setiap menit</strong>.</div>
+
+<h3>5.2 Supervisor queue worker (email &amp; notifikasi)</h3>
+<div class="cmd-header">Di server — sebagai root</div>
+<pre>apt install supervisor
+
+nano /etc/supervisor/conf.d/mercatoria-worker.conf
+systemctl enable --now supervisor
+supervisorctl reread &amp;&amp; supervisorctl update &amp;&amp; supervisorctl start mercatoria-worker</pre>
+<div class="file-header">/etc/supervisor/conf.d/mercatoria-worker.conf</div>
+<pre>[program:mercatoria-worker]
+command=php8.5 /home/mercatoria/htdocs/mercatoria.id/artisan queue:work --sleep=3 --tries=3 --max-time=3600
+autostart=true
+autorestart=true
+stopwaitsecs=3600
+user=mercatoria
+stdout_logfile=/home/mercatoria/htdocs/mercatoria.id/storage/logs/worker.log
+stdout_logfile_maxbytes=10MB</pre>
+<div class="note-danger"><strong>Jangan lewatkan langkah ini.</strong> <code>QUEUE_CONNECTION=database</code> berarti email verifikasi &amp; notifikasi hanya terkirim oleh worker. Tanpa worker, job mengendap di tabel <code>jobs</code> tanpa peringatan di frontend.</div>
+
+<h1>6. Langkah 5 — Email via Hostinger Email</h1>
+
+<p>Keputusan pemilik: pakai <strong>Hostinger Email</strong> saja — satu layanan untuk mailbox dan pengiriman, panel yang sama dengan toko lama (WooCommerce), reputasi domain sudah ada. Paket VPS <em>tidak menyertakan email</em>, jadi Hostinger Email dibeli sebagai add-on terpisah (murah).</p>
+
+<h3>6.1 Aktifkan Hostinger Email untuk domain</h3>
+<div class="gui-header">hPanel → Email → Email Addon / Buat Domain Email</div>
 <ol>
-  <li><strong>Dari sesi root yang sudah terbuka</strong> (paling praktis):
-    <div class="cmd-header">Terminal VPS (sebagai root) — Beralih ke Site User</div>
-    <pre>su - mercatoria
-whoami   <span class="cmt"># harus: mercatoria — bukan root</span></pre>
-  </li>
-  <li><strong>SSH langsung pakai key</strong> (disarankan untuk kerja harian): di CloudPanel → Admin Area →
-  <strong>Security → SSH Keys</strong>, tempel public key kamu, lalu CloudPanel memasangnya untuk semua site user.
-  Setelah itu login tanpa root: <code>ssh mercatoria@IP_VPS</code>.</li>
+  <li>Aktifkan untuk domain <code>mercatoria.id</code> — ikuti wizard; Hostinger otomatis menyiapkan <strong>MX</strong> + <strong>DKIM</strong> (+ SPF) di zona DNS yang dikelola hPanel.</li>
+  <li>Buat <strong>KETIGA</strong> mailbox yang memang dipakai kode (lihat 6.4): <code>cs@</code>, <code>info@</code>, <code>security@</code>. Kalau plan mailbox terbatas, <strong>1 mailbox + alias cukup dan aman</strong> (keputusan pemilik): SPF/DKIM/DMARC memverifikasi level <em>domain</em>, bukan alamat — alias tetap ter-signing dan aligned. Aturan satu-satunya: credential SMTP di aplikasi memakai mailbox sungguhan, bukan alias (lihat 6.3). Alias gak punya password SMTP sendiri.</li>
+  <li>Catat password tiap mailbox — yang akan dipakai SMTP aplikasi di langkah 6.3.</li>
 </ol>
 
-<div class="note-danger">
-<strong>Aturan Emas — Kenapa tidak boleh pakai root:</strong> semua file proyek harus dimiliki
-<code>mercatoria:mercatoria</code> karena PHP 8.5-FPM dan queue worker berjalan dengan user itu. Kalau kamu
-jalankan <code>artisan</code>, <code>composer</code>, atau <code>npm</code> sebagai <strong>root</strong>, file
-cache/storage yang dihasilkan jadi milik <code>root</code> — aplikasi web gagal menulis (session, log, upload)
-dan worker error <em>permission denied</em>. Root hanya untuk pekerjaan sistem: install paket OS, edit konfigurasi
-Nginx/MySQL/Supervisor, matikan/nyalakan service.
-</div>
+<h3>6.2 DNS email — verifikasi tiga record</h3>
+<pre>; SPF — SATU record, verifikasi di DNS zone hPanel (Email → Setup):
+@           TXT  "v=spf1 include:_spf.mail.hostinger.com ~all"
+default     TXT/CNAME  &lt;record DKIM yang ditampilkan hPanel — jangan diubah&gt;
+_dmarc      TXT  "v=DMARC1; p=quarantine; rua=mailto:cs@mercatoria.id"</pre>
+<div class="note">Catat nilai persisnya dari hPanel (bisa berbeda per plan) — yang penting ketiganya ada: SPF, DKIM, DMARC. Inilah yang membuat email aplikasi masuk <strong>inbox</strong>, bukan spam.</div>
 
-<div class="note-info">
-<strong>First aid — kalau tidak sengaja sudah jalan sebagai root:</strong> kembalikan kepemilikan seluruh proyek
-ke site user, lalu ulangi perintahnya sebagai <code>mercatoria</code>:
-<div class="cmd-header">Terminal VPS (sebagai root) — Perbaiki kepemilikan file</div>
-<pre>chown -R mercatoria:mercatoria /home/mercatoria/htdocs/mercatoria.id
-# lalu beralih ke site user dan lanjutkan kerja di sana:
-su - mercatoria</pre>
-</div>
+<h3>6.3 Isi .env aplikasi — SMTP Hostinger</h3>
+<div class="file-header">.env — blok email</div>
+<pre>MAIL_MAILER=smtp
+MAIL_HOST=smtp.hostinger.com
+MAIL_PORT=587            # alternatif 465 (SSL)
+MAIL_USERNAME=info@mercatoria.id      &lt;-- credential SALAH SATU mailbox nyata
+MAIL_PASSWORD=&lt;password mailbox itu&gt;
+MAIL_FROM_ADDRESS="info@mercatoria.id"   &lt;-- fallback; email verifikasi akun
+MAIL_FROM_NAME="${APP_NAME}"</pre>
+<div class="note"><strong>Kenapa USERNAME = mailbox nyata, bukan info@ sekadar label:</strong> SMTP Hostinger otentikasi dengan akun mailbox. Lalu notifikasi lain tetap tampil terkirim dari <code>cs@</code>/<code>security@</code> karena <strong>from</strong> di-set per-notifikasi oleh kode (lihat 6.4) — selama alamat itu terdaftar sebagai alias/mailbox yang sama, deliverability aman.</div>
+<p>Lalu <code>php8.5 artisan config:clear</code> dan uji: daftar akun baru → email verifikasi masuk <strong>inbox</strong> dalam &lt; 1 menit.</p>
 
-<h3>Langkah 3.2 — Tuning PHP 8.5 Settings di GUI CloudPanel &amp; Pool FPM Khusus KVM 1 (Task 2.2)</h3>
-<p>Di daftar <strong>Sites</strong> CloudPanel, klik <strong>Manage</strong> pada <code>mercatoria.id</code> → buka tab <strong>PHP Settings</strong>, lalu atur parameter berikut:</p>
+<div class="note-info"><strong>Alternatif gratis (jika suatu saat dibutuhkan):</strong> Brevo free 300 email/hari sebagai SMTP relay terpisah. Sifatnya opsional — tidak perlu disetup sekarang.</div>
 
+<h3>6.4 Tiga identitas pengirim aplikasi (jangan dikurangi)</h3>
 <table>
-  <tr><th>Parameter di Tab PHP Settings CloudPanel</th><th>Nilai yang Diisi</th><th>Alasan Teknis (Selaras PRD v4.9 &amp; KVM 1)</th></tr>
-  <tr><td><code>PHP Version</code></td><td><strong><code>8.5</code></strong></td><td>Mendukung penuh <strong>Laravel 13.x</strong> dengan peningkatan JIT compiler &amp; fungsi native PHP 8.5.</td></tr>
-  <tr><td><code>memory_limit</code></td><td><code>256M</code></td><td>Ideal untuk proses <code>intervention/image:^4.4</code> (burn-in watermark gambar deskripsi) &amp; <code>dompdf:^3.1</code> tanpa menguras RAM 4 GB KVM 1.</td></tr>
-  <tr><td><code>max_execution_time</code></td><td><code>120</code></td><td>Mencegah timeout saat upload &amp; proses watermark gambar deskripsi panjang atau export Excel.</td></tr>
-  <tr><td><code>max_input_time</code></td><td><code>120</code></td><td>Mendukung form produk dengan 30–50 kombinasi varian sekaligus.</td></tr>
-  <tr><td><code>upload_max_filesize</code></td><td><code>10M</code></td><td>Kebutuhan deviasi D6 (gambar deskripsi panjang 10 MB, foto produk/varian 6 MB — PRD 13.6 bilang 1/2 MB).</td></tr>
-  <tr><td><code>post_max_size</code></td><td><code>12M</code></td><td>Mendukung submit form multi-file di Admin Panel <code>/office</code>.</td></tr>
-  <tr><td><code>Additional Configuration Directives</code></td><td><pre style="margin:0;padding:6px;font-size:8.5pt;">date.timezone = Asia/Jakarta
-max_input_vars = 5000
-opcache.enable = 1
-opcache.enable_cli = 1
-opcache.memory_consumption = 192
-opcache.interned_strings_buffer = 16
-opcache.max_accelerated_files = 20000
-opcache.validate_timestamps = 1
-opcache.revalidate_freq = 2
-opcache.jit = 1255
-opcache.jit_buffer_size = 64M</pre></td><td>Mengunci waktu PHP 8.5 ke WIB (GMT+7), mengizinkan Bulk Edit 50 varian, dan mengaktifkan <strong>OPcache + JIT Compiler PHP 8.5</strong> agar eksekusi Laravel 13 super cepat di 1 vCPU.</td></tr>
+  <tr><th>Alamat</th><th>Dipakai untuk</th><th>Diatur di</th></tr>
+  <tr><td><code>cs@mercatoria.id</code></td><td>Notifikasi bukti bayar ke admin + tampilan CS di invoice/receipt</td><td>Hard-coded + <code>/office → Pengaturan → Email</code> (key <code>email_cs</code>)</td></tr>
+  <tr><td><code>info@mercatoria.id</code></td><td>Notifikasi pelanggan: order dibuat, status berubah, bayar ditolak, reminder keranjang, voucher, gift</td><td><code>/office → Pengaturan → Email</code> (key <code>email_notification</code>)</td></tr>
+  <tr><td><code>security@mercatoria.id</code></td><td>OTP admin &amp; urusan keamanan</td><td><code>/office → Pengaturan → Email</code> (key <code>email_security</code>)</td></tr>
 </table>
+<p><code>MAIL_FROM_ADDRESS</code> di <code>.env</code> hanyalah fallback default (dipakai email verifikasi akun) — bukan daftar pengirim. Di sisi mailbox siapkan 3 mailbox, atau cs@ sungguhan + forward untuk dua lainnya.</p>
 
-<p>Klik <strong>Save</strong> di GUI CloudPanel. Selanjutnya, dari terminal SSH (sebagai <code>root</code>), pastikan proses manajemen worker PHP 8.5-FPM menggunakan mode <code>ondemand</code> yang hemat RAM untuk KVM 1:</p>
+<h1>7. Langkah 6 — Backup Otomatis</h1>
 
-<div class="cmd-header">Terminal VPS — Verifikasi Ekstensi GD/Imagick WebP pada PHP 8.5 &amp; Optimasi Pool PHP 8.5-FPM KVM 1</div>
-<pre><span class="cmt"># 1. Verifikasi versi PHP 8.5, modul wajib Laravel 13, dan dukungan WebP untuk ImageWatermarkService</span>
-/usr/bin/php8.5 -v
-/usr/bin/php8.5 -m | grep -E "gd|imagick|intl|bcmath|mbstring|zip|xml|curl|redis|pdo_mysql|opcache"
-/usr/bin/php8.5 -r "print_r(gd_info());" | grep -i "WebP"
+<h3>7.1 Litestream untuk SQLite (streaming, bukan snapshot)</h3>
+<div class="cmd-header">Di server — sebagai root</div>
+<pre>curl -L https://github.com/benbjohnson/litestream/releases/latest/download/litestream-linux-amd64.tar.gz \
+  | tar xz -C /usr/local/bin
 
-<span class="cmt"># 2. Optimasi Pool PHP 8.5-FPM agar hemat RAM 4 GB KVM 1 (pm = ondemand, maks 15 child process)</span>
-sed -i 's/^pm = .*/pm = ondemand/' /etc/php/8.5/fpm/pool.d/mercatoria.conf
-sed -i 's/^pm.max_children = .*/pm.max_children = 15/' /etc/php/8.5/fpm/pool.d/mercatoria.conf
-sed -i 's/^pm.max_requests = .*/pm.max_requests = 500/' /etc/php/8.5/fpm/pool.d/mercatoria.conf
-systemctl reload php8.5-fpm
-systemctl status php8.5-fpm --no-pager</pre>
+useradd -d /var/lib/litestream -s /usr/sbin/nologin litestream
 
-<h3>Langkah 3.3 — Buat Database MySQL 8.0 di Tab Databases CloudPanel (Task 2.3)</h3>
-<p>Masih di halaman pengelolaan site <code>mercatoria.id</code> pada CloudPanel, buka tab <strong>Databases</strong> → klik <strong>Add Database</strong>:</p>
+nano /etc/litestream.yml
+systemctl enable --now litestream
+litestream replicate -config /etc/litestream.yml -exec "echo OK"   # smoke test</pre>
+<div class="file-header">/etc/litestream.yml</div>
+<pre>dbs:
+  - path: /home/mercatoria/htdocs/mercatoria.id/database/database.sqlite
+    replicas:
+      - type: s3
+        bucket: mercatoria-backup
+        path: db
+        endpoint: &lt;endpoint-bucket&gt;        # Hostinger Object Storage / Cloudflare R2 (10 GB gratis)
+        access-key-id: &lt;KEY&gt;
+        secret-access-key: &lt;SECRET&gt;</pre>
 
-<div class="gui-header">CloudPanel GUI → Site mercatoria.id → Tab Databases → Add Database</div>
-<div class="wire">┌──────────────────────────────────────────────────────────────────────────┐
-│                       ☁️ CloudPanel — Add Database                       │
-│  ──────────────────────────────────────────────────────────────────────  │
-│  Database Name *          : [ mercatoria_db                           ]  │
-│  Database User Name *     : [ mercatoria_user                         ]  │
-│  Database User Password * : [ PASSWORD_DB_KUAT_KAMU                   ]  │
-│                                                                          │
-│  [                           Add Database                             ]  │
-└──────────────────────────────────────────────────────────────────────────┘</div>
+<h3>7.2 rclone untuk storage (foto produk + bukti bayar + Desain Dokumen)</h3>
+<pre>apt install rclone
+rclone config     # buat remote bernama 'remote' ke bucket yang sama
+(sudo crontab -l; echo '30 1 * * * rclone sync /home/mercatoria/htdocs/mercatoria.id/storage/app remote:mercatoria-files') | sudo crontab -</pre>
 
-<hr>
+<h3>7.3 Test restore (WAJIB — backup yang belum pernah di-restore bukan backup)</h3>
+<pre>litestream restore -o /tmp/test.sqlite s3://mercatoria-backup/db
+sqlite3 /tmp/test.sqlite "SELECT COUNT(*) FROM orders;"   # angka &gt; 0 = jalan</pre>
 
-<h1>4. Story EPIC-01-03: Inisialisasi Proyek Laravel 13.x, Struktur Folder v1.3 &amp; Konfigurasi Inti <code>bootstrap/app.php</code></h1>
+<h1>8. Ritual Update — Script <code>deploy.sh</code></h1>
 
-<div class="story-box">
-  <h3><span class="pill pill-p0">P0</span> <span class="pill pill-sp">3 SP</span> <span class="pill pill-cp">Laravel 13 + PHP 8.5</span> EPIC-01-03 — Inisialisasi Laravel 13.x, Struktur Folder &amp; Middleware Terpusat</h3>
-  <p><strong>Rincian 3 Task:</strong></p>
-  <ol>
-    <li><strong>Task 3.1:</strong> Masuk sebagai Site User <code>mercatoria</code>, set default PHP CLI user ke <code>php8.5</code>, dan instal <strong>Laravel 13.x (<code>laravel/laravel:^13.0</code>)</strong>.</li>
-    <li><strong>Task 3.2:</strong> Generate seluruh struktur folder kustom sesuai dokumen <strong>Struktur Folder v1.3 + AMANDEMEN §7</strong> dan buat <code>app/Helpers/helpers.php</code>.</li>
-    <li><strong>Task 3.3:</strong> Konfigurasikan <strong><code>bootstrap/app.php</code></strong> (pengganti <code>Http/Kernel.php</code> di Laravel 13) untuk <code>trustProxies</code> Nginx CloudPanel + 9 Middleware Mercatoria, serta <strong><code>app/Providers/AppServiceProvider.php</code></strong> untuk Rate Limiter PRD Section 8.1.</li>
-  </ol>
-</div>
-
-<h3>Langkah 4.1 — Masuk sebagai Site User <code>mercatoria</code>, Kunci Alias CLI <code>php8.5</code> &amp; Instal Laravel 13.x (Task 3.1)</h3>
-<div class="note-danger">
-<strong>Aturan Emas di CloudPanel:</strong> Jangan pernah menjalankan <code>composer</code>, <code>npm</code>, atau <code>/usr/bin/php8.5 artisan</code> sebagai <code>root</code>! Selalu beralih dulu ke Site User <code>mercatoria</code> dengan <code>su - mercatoria</code> (atau SSH langsung <code>ssh mercatoria@IP_VPS</code> — key dipasang via Admin Area → Security → SSH Keys, lihat Langkah 3.1b) agar seluruh file dimiliki oleh <code>mercatoria:mercatoria</code>. <em>Accident recovery:</em> kalau sudah kejadian jalan sebagai root, jalankan <code>chown -R mercatoria:mercatoria /home/mercatoria/htdocs/mercatoria.id</code> sebagai root, lalu ulangi perintahnya sebagai site user.
-</div>
-
-<div class="cmd-header">Terminal VPS — Beralih ke Site User mercatoria, Kunci Alias PHP 8.5 &amp; Install Laravel 13.x</div>
-<pre><span class="cmt"># 1. Dari root, masuk sebagai Site User CloudPanel 'mercatoria'</span>
-su - mercatoria
-
-<span class="cmt"># 2. Kunci alias 'php' dan 'composer' di ~/.bashrc milik user mercatoria agar SELALU memakai PHP 8.5!</span>
-cat &lt;&lt; 'BASH_EOF' &gt;&gt; ~/.bashrc
-alias php='/usr/bin/php8.5'
-alias composer='/usr/bin/php8.5 /usr/local/bin/composer'
-BASH_EOF
-source ~/.bashrc
-/usr/bin/php8.5 -v
-
-<span class="cmt"># 3. Masuk ke direktori domain yang dibuat oleh CloudPanel &amp; bersihkan file placeholder</span>
+<div class="file-header">/home/mercatoria/deploy.sh (chmod +x)</div>
+<pre>#!/usr/bin/env bash
+set -euo pipefail
 cd /home/mercatoria/htdocs/mercatoria.id
-rm -rf /home/mercatoria/htdocs/mercatoria.id/* /home/mercatoria/htdocs/mercatoria.id/.[!.]* 2&gt;/dev/null || true
-
-<span class="cmt"># 4. Install Laravel 13.x menggunakan PHP 8.5 &amp; Composer 2 bawaan CloudPanel</span>
-/usr/bin/php8.5 /usr/local/bin/composer create-project laravel/laravel:^13.0 .
-
-<span class="cmt"># 5. Verifikasi versi Laravel 13 yang terinstal &amp; inisialisasi Git</span>
-/usr/bin/php8.5 artisan --version
-git init</pre>
-
-<h3>Langkah 4.2 — Buat Seluruh Struktur Folder Kustom Sesuai Struktur Folder v1.3 (Task 3.2)</h3>
-
-<div class="cmd-header">Terminal VPS (sebagai user mercatoria di /home/mercatoria/htdocs/mercatoria.id)</div>
-<pre><span class="cmt"># Buat struktur folder app/ sesuai denah nyata repo (Struktur Folder v1.4 — <strong>dokumen menggambarkan kenyataan repo, bukan sebaliknya</strong>) (Struktur Folder v1.3 + standar repo)</span>
-mkdir -p app/Console/Commands app/Enums app/Events app/Exceptions app/Helpers \
-  app/Http/Controllers/{Admin,Auth} app/Http/Middleware \
-  app/Http/Requests/{Auth,Frontend,Admin} app/Jobs app/Listeners \
-  app/Livewire/{Admin,Frontend} app/Mail app/Models app/Notifications \
-  app/Policies app/Providers app/Services/{Cart,Content,Image,Notification,Order,Product,Security,Split,User} \
-  app/Traits resources/views/{layouts,components/icons,livewire/{frontend,admin}} \
-  database/{migrations,seeders,factories} routes config tests/{Feature,Unit}
-# Denah PERSIS = repo (AMANDEMEN §7.1). Jangan buat Actions/, Casts/, Exports/, Observers/, Repositories/, Rules/, Support/, View/Components/.</pre>
-
-<h3>Langkah 4.3 — Buat File <code>app/Helpers/helpers.php</code> (Task 3.2b)</h3>
-
-<div class="file-header">/home/mercatoria/htdocs/mercatoria.id/app/Helpers/helpers.php</div>
-<pre><span class="kw">&lt;?php</span>
-
-<span class="kw">use</span> <span class="cls">App\Models\Setting</span>;
-<span class="kw">use</span> <span class="cls">Illuminate\Support\Facades\Cache</span>;
-
-<span class="kw">if</span> (! <span class="fn">function_exists</span>(<span class="str">'setting'</span>)) {
-    <span class="cmt">/**
-     * Ambil nilai setting dari database (dengan cache Redis 10 menit) atau fallback ke default.
-     */</span>
-    <span class="kw">function</span> <span class="fn">setting</span>(<span class="kw">string</span> $key, <span class="kw">mixed</span> $default = <span class="kw">null</span>): <span class="kw">mixed</span>
-    {
-        <span class="kw">try</span> {
-            $settings = <span class="cls">Cache</span>::<span class="fn">remember</span>(<span class="str">'app_settings_all'</span>, <span class="str">600</span>, <span class="kw">function</span> (): <span class="kw">array</span> {
-                <span class="kw">return</span> <span class="cls">Setting</span>::<span class="fn">pluck</span>(<span class="str">'value'</span>, <span class="str">'key'</span>)-&gt;<span class="fn">toArray</span>();
-            });
-            <span class="kw">return</span> $settings[$key] ?? $default;
-        } <span class="kw">catch</span> (\<span class="cls">Throwable</span>) {
-            <span class="kw">return</span> $default;
-        }
-    }
-}
-
-<span class="kw">if</span> (! <span class="fn">function_exists</span>(<span class="str">'format_rp'</span>)) {
-    <span class="cmt">/**
-     * Format angka ke Rupiah bersih (contoh: Rp255.000)
-     */</span>
-    <span class="kw">function</span> <span class="fn">format_rp</span>(<span class="kw">float</span>|<span class="kw">int</span> $amount): <span class="kw">string</span>
-    {
-        <span class="kw">return</span> <span class="str">'Rp'</span> . <span class="fn">number_format</span>((<span class="kw">float</span>) $amount, <span class="str">0</span>, <span class="str">','</span>, <span class="str">'.'</span>);
-    }
-}</pre>
-
-<p><strong>Catatan AMANDEMEN §7.1:</strong> tanpa class <code>fungsi IP helper</code> — fungsi <code>get_real_ip()</code> &amp; <code>ip_in_cidr()</code> ada di <code>app/Helpers/helpers.php</code> (autoload).</p>
-
-<h2>5. Story EPIC-01-04: Instalasi 8 Paket Composer (PHP 8.5 &amp; Laravel 13), 7 Paket NPM &amp; Tailwind Design System</h2>
-
-
-<h2>P0 5 SP Laravel 13 + PHP 8.5 EPIC-01-04 — Instalasi Paket Composer, NPM, Vite 6 &amp; Tailwind 4</h2>
-
-
-<p>Rincian 3 Task:</p>
-
-
-
-
-<p>Task 4.1: Instal 8 paket utama PHP (&amp; paket quality-control dev) via Composer dengan versi persis seperti <code>composer.json</code> repo, lalu publish config yang dibutuhkan.</p>
-
-
-<p>Task 4.2: Instal 7 paket JS via NPM (Tailwind CSS 4, Alpine.js, Quill editor CMS) — persis seperti <code>package.json</code> repo.</p>
-
-
-<p>Task 4.3: Konfigurasikan vite.config.js (Tailwind 4 via @tailwindcss/vite — tanpa config Tailwind klasik), resources/css/app.css, dan resources/js/app.js lalu jalankan npm run build.</p>
-
-
-
-<h2>Langkah 5.1 — Instal Paket PHP via Composer untuk Laravel 13 + PHP 8.5 (Task 4.1)</h2>
-
-<p><strong>⚠️ Catatan Penting Kompatibilitas Paket di PHP 8.5 &amp; Laravel 13:</strong></p>
-
-
-<p><strong>maatwebsite/excel &amp; spatie/laravel-activitylog TIDAK dipakai</strong> (beda dgn draf lama): repo memakai <code>ActivityLog</code>/<code>AdminLog</code> model custom, ekspor data tidak via Excel.</p>
-
-
-<p>barryvdh/laravel-dompdf mengikuti lock repo (^3.1): Rilis yang telah lolos uji penuh pada PHP 8.5 &amp; Laravel 13.</p>
-
-
-<p>larastan/larastan wajib versi ^3.0: Berbasis PHPStan 2.x yang mendukung sintaks PHP 8.5 &amp; Laravel 13.</p>
-
-<p>Terminal VPS (sebagai user mercatoria di /home/mercatoria/htdocs/mercatoria.id)</p>
-
-<pre># 1. Install seluruh 8 paket utama Mercatoria — versi persis composer.json repo</pre>
-<p>/usr/bin/php8.5 /usr/local/bin/composer require \</p>
-<p>livewire/livewire:^4.0 \</p>
-<p>intervention/image:^4.4 \</p>
-<p>barryvdh/laravel-dompdf:^3.1 \</p>
-<p>spatie/laravel-sitemap:^8.0 \</p>
-<p>spatie/laravel-honeypot:^4.4 \</p>
-<p>stevebauman/location:^7.3 \</p>
-<p>mews/purifier:^3.4 \</p>
-<p>laravel/tinker:^3.0</p>
-<p>spatie/laravel-honeypot:^4.4 \</p>
-<p># Custom Turnstile (VerifyTurnstile + TurnstileService) — tanpa package turnstile (AMANDEMEN §1)</p>
-<p># Tidak dipakai (AMANDEMEN 1a): ikon Heroicons, laravel-sluggable, laravel-backup, laravel-permission, elegantly/laravel-seo</p>
-
-<pre># 2. Install paket Quality Control &amp; Static Analysis (Dev) — repo memakai Pest 5, bukan PHPUnit telanjang</pre>
-<p>/usr/bin/php8.5 /usr/local/bin/composer require --dev \</p>
-<p>laravel/pint:^1.27 \</p>
-<p>larastan/larastan:^3.0 \</p>
-<p>pestphp/pest:^5.3 \</p>
-<p>pestphp/pest-plugin-laravel:^5.0</p>
-<p># Catatan: paket dev ini opsional di VPS produksi — cukup di lingkungan development/CI.</p>
-
-<pre># 3. Publish file konfigurasi penting dari paket yang baru diinstal</pre>
-<p>/usr/bin/php8.5 artisan livewire:publish --config</p>
-<p>/usr/bin/php8.5 artisan vendor:publish --provider=&quot;Mews\Purifier\ServiceProvider&quot;</p>
-<p># Catatan: config/dompdf.php, config/honeypot.php, config/location.php TIDAK ada di repo —
-# paket berjalan dengan default. File config repo: mercatoria.php, order_statuses.php, purifier.php.
-# spatie/laravel-backup TIDAK dipakai (AMANDEMEN 1a) — backup via mysqldump + snapshot CloudPanel.</p>
-
-<p>Pastikan blok autoload pada composer.json memuat app/Helpers/helpers.php, lalu jalankan dump-autoload:</p>
-
-<p>Potongan blok &quot;autoload&quot; &amp; &quot;require&quot; di /home/mercatoria/htdocs/mercatoria.id/composer.json</p>
-
-<p>&quot;require&quot;: {</p>
-<p>&quot;php&quot;: &quot;^8.5&quot;,</p>
-<p>&quot;laravel/framework&quot;: &quot;^13.17&quot;,</p>
-<p>// ... (8 paket utama di atas)</p>
-<p>},</p>
-<p>&quot;autoload&quot;: {</p>
-<p>&quot;psr-4&quot;: {</p>
-<p>&quot;App\\&quot;: &quot;app/&quot;,</p>
-<p>&quot;Database\\Factories\\&quot;: &quot;database/factories/&quot;,</p>
-<p>&quot;Database\\Seeders\\&quot;: &quot;database/seeders/&quot;</p>
-<p>},</p>
-<p>&quot;files&quot;: [</p>
-<p>&quot;app/Helpers/helpers.php&quot;</p>
-<p>]</p>
-<p>},</p>
-
-<p>Reload Autoloader Composer dengan PHP 8.5</p>
-
-<p>/usr/bin/php8.5 /usr/local/bin/composer dump-autoload -o</p>
-
-<h2>Langkah 5.2 — Instal 7 Paket Frontend via NPM (Task 4.2)</h2>
-
-<p>Terminal VPS (sebagai user mercatoria)</p>
-
-<pre># 1. Tailwind CSS 4 + Vite 6 + Alpine.js (persis package.json repo)</pre>
-<p>npm install -D tailwindcss@^4.0.0 @tailwindcss/vite@^4.0.0 vite@^6.4.5 laravel-vite-plugin@^1.3.0 \</p>
-<p>alpinejs@^3.17.5 concurrently@^10.0.3</p>
-
-<pre># 2. Quill — editor rich text halaman CMS (create/edit Page). Tidak ada
-#    GrapesJS/Flatpickr/SweetAlert2/Chart.js — repo tidak memakainya.</pre>
-<p>npm install quill@^2.0.3</p>
-
-<h2>Langkah 5.3 — Konfigurasi vite.config.js (Tailwind 4), resources/css/app.css &amp; resources/js/app.js (Task 4.3)</h2>
-
-<p><strong>Semua tiga file ini sudah ada di repo — copy apa adanya, JANGAN tulis ulang dari draf lama</strong> (draf lama memakai object <code>tailwind.config</code> + directive <code>@tailwind base</code> versi 3 yang tidak dipakai lagi). Tailwind 4 dikonfigurasi lewat CSS (<code>@theme</code>), bukan file config:</p>
-
-<p>/home/mercatoria/htdocs/mercatoria.id/vite.config.js (persis repo)</p>
-
-<p>import { defineConfig } from &#x27;vite&#x27;;</p>
-<p>import laravel from &#x27;laravel-vite-plugin&#x27;;</p>
-<p>import tailwindcss from &#x27;@tailwindcss/vite&#x27;;</p>
-
-<p>export default defineConfig({</p>
-<p>    plugins: [</p>
-<p>        laravel({</p>
-<p>            input: [&#x27;resources/css/app.css&#x27;, &#x27;resources/js/app.js&#x27;, &#x27;resources/js/cms-editor.js&#x27;, &#x27;resources/js/image-protection.js&#x27;],</p>
-<p>            refresh: true,</p>
-<p>        }),</p>
-<p>        tailwindcss(),</p>
-<p>    ],</p>
-<p>    server: {</p>
-<p>        watch: {</p>
-<p>            ignored: [&#x27;**/storage/framework/views/**&#x27;],</p>
-<p>        },</p>
-<p>    },</p>
-<p>});</p>
-
-<p>resources/css/app.css — diawali <code>@import &#x27;tailwindcss&#x27;</code> + 3 directive <code>@source</code> (view pagination Laravel &amp; halaman error vendor tidak ikut auto-detect; tanpa itu pagination/error tampil rusak) lalu blok <code>@theme</code> design token (font Roboto/Fraunces/IBM Plex Mono, warna paper/ink/accent/dll). Copy utuh dari repo — token warna di situ adalah sumber kebenaran, bukan palet draf lama.</p>
-
-<p>resources/js/app.js (persis repo) — Alpine untuk admin + Quill on-demand di form CMS:</p>
-
-<p>import Alpine from &#x27;alpinejs&#x27;;</p>
-
-<p>window.Alpine = Alpine;</p>
-<p>Alpine.start();</p>
-
-<p>if (document.getElementById(&#x27;editor&#x27;)) {</p>
-<p>    import(&#x27;./quill-editor&#x27;);</p>
-<p>}</p>
-
-<p>Build Asset Frontend dengan Vite 6 (dari Node 20+):</p>
-
-<p>npm run build</p>
-
-<h2>6. Story EPIC-01-05: Konfigurasi .env Production (Redis + 3 SMTP + ADMIN_SEED_PASSWORD), config/mercatoria.php &amp; Multi-Mailer</h2>
-
-
-<h2>P0 3 SP CloudPanel + Redis EPIC-01-05 — Konfigurasi Environment, Config Minimal &amp; 3 Pengirim SMTP</h2>
-
-
-<p>Rincian 3 Task:</p>
-
-
-
-
-<h2>Task 5.1: Konfigurasi file .env dengan Redis 7 CloudPanel (untuk Session, Cache, &amp; Queue) dan generate APP_KEY.</h2>
-
-
-<p>Task 5.2: Pastikan config/mercatoria.php dari repo (shipping + mail_control) — parameter bisnis lain hidup di settings DB.</p>
-
-
-<p>Task 5.3: Konfigurasi 3 mailer SMTP Hostinger (security@, info@, cs@) di config/mail.php dan pastikan listener SuppressCustomerEmailWhenPaused siap bekerja.</p>
-
-
-
-<h2>Langkah 6.1 — Konfigurasi File .env Production di CloudPanel (Task 5.1)</h2>
-
-<p>/home/mercatoria/htdocs/mercatoria.id/.env</p>
-
-<p>APP_NAME=&quot;Mercatoria&quot;</p>
-<p>APP_ENV=production</p>
-<p>APP_KEY=</p>
-<p>APP_DEBUG=false</p>
-<p>APP_TIMEZONE=Asia/Jakarta</p>
-<p>APP_URL=https://mercatoria.id</p>
-<p>APP_LOCALE=id</p>
-<p>APP_FALLBACK_LOCALE=id</p>
-
-<p>LOG_CHANNEL=daily</p>
-<p>LOG_LEVEL=warning</p>
-
-<p>DB_CONNECTION=mysql</p>
-<p>DB_HOST=127.0.0.1</p>
-<p>DB_PORT=3306</p>
-<p>DB_DATABASE=mercatoria_db</p>
-<p>DB_USERNAME=mercatoria_user</p>
-<p>DB_PASSWORD=&quot;PASSWORD_DB_KUAT_KAMU&quot;</p>
-
-<p># ─── REDIS 7 CLOUDPANEL (HEMAT CPU &amp; RAM DI VPS KVM 1) ──────────────────────</p>
-<p>REDIS_CLIENT=phpredis</p>
-<p>REDIS_HOST=127.0.0.1</p>
-<p>REDIS_PASSWORD=null</p>
-<p>REDIS_PORT=6379</p>
-
-<p>SESSION_DRIVER=redis</p>
-<p>SESSION_LIFETIME=120</p>
-<p>QUEUE_CONNECTION=redis</p>
-<p>CACHE_STORE=redis</p>
-<p>FILESYSTEM_DISK=public</p>
-
-<p># ─── 3 AKUN EMAIL RESMI HOSTINGER SMTP (PRD Section 1 &amp; 24.1) ───────────────</p>
-<p>MAIL_MAILER=info_smtp</p>
-<p>MAIL_HOST=smtp.hostinger.com</p>
-<p>MAIL_PORT=465</p>
-<p>MAIL_ENCRYPTION=ssl</p>
-
-<pre># 1. info@mercatoria.id (Notifikasi Otomatis Sistem)</pre>
-<p>MAIL_INFO_USERNAME=info@mercatoria.id</p>
-<p>MAIL_INFO_PASSWORD=&quot;PASSWORD_EMAIL_INFO&quot;</p>
-<p>MAIL_FROM_ADDRESS=info@mercatoria.id</p>
-<p>MAIL_FROM_NAME=&quot;Mercatoria&quot;</p>
-
-<pre># 2. security@mercatoria.id (Verifikasi Email, Reset Password, OTP 2FA Admin, Blokir)</pre>
-<p>MAIL_SECURITY_USERNAME=security@mercatoria.id</p>
-<p>MAIL_SECURITY_PASSWORD=&quot;PASSWORD_EMAIL_SECURITY&quot;</p>
-
-<pre># 3. cs@mercatoria.id (Customer Service &amp; Notif Admin Bukti Bayar Masuk)</pre>
-<p>MAIL_CS_USERNAME=cs@mercatoria.id</p>
-<p>MAIL_CS_PASSWORD=&quot;PASSWORD_EMAIL_CS&quot;</p>
-
-<p># ─── KONTROL STOP EMAIL CUSTOMER SAAT TESTING/MAINTENANCE (PRD 24.5) ────────</p>
-<p>MAIL_PAUSE_CUSTOMER_EMAILS=false</p>
-<p>SESSION_SECURE_COOKIE=true</p>
-<p>SESSION_HTTP_ONLY=true</p>
-<p>SESSION_SAME_SITE=lax</p>
-<p><strong>Catatan security:</strong> <code>SESSION_SECURE_COOKIE=true</code> wajib di produksi (HTTPS). Aplikasi juga mengirim header <code>X-Frame-Options: DENY</code>, <code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy</code> via middleware <code>SecurityHeaders</code>; HSTS dll. di Nginx (lihat Langkah 9.2).</p>
-<p><strong>Catatan security proxy (audit 2026-12-03):</strong> di belakang Nginx wajib (1) pasang <code>TrustProxies</code> Laravel — set env <code>TRUSTED_PROXIES=127.0.0.1</code> dan daftarkan middleware agar <code>$request->ip()</code> membaca IP asli klien; tanpa itu rate limiter login (5/menit per IP) menjadi satu bucket global untuk semua user dan koin share per-IP runtuh. (2) Pastikan vhost Nginx <strong>menimpa</strong> X-Forwarded-For — <code>proxy_set_header X-Forwarded-For $remote_addr;</code> (bukan <code>$proxy_add_x_forwarded_for</code>) — karena <code>get_real_ip()</code> hanya memercayai XFF bila REMOTE_ADDR private; kalau Nginx meng-append, header palsu klien ikut tersimpan dan ban IP bisa ditembus.</p>
-
-<p># ─── AKUN SUPER ADMIN PERTAMA (AdminSeeder — WAJIB SEBELUM db:seed) ──────────</p>
-<p>ADMIN_SEED_PASSWORD=&quot;PASSWORD_SUPER_ADMIN_MINIMAL_12_KARAKTER&quot;</p>
-<p><strong>Catatan super admin (penting):</strong> var ini <strong>hanya dipakai saat akun <code>admin@mercatoria.id</code> BELUM ADA</strong> di database. Seeder membuatnya langsung sebagai <code>super_admin</code> (kunci master untuk mengelola role admin lain). Aturan: minimal 12 karakter; kalau kosong atau terlalu pendek, seeder gagal keras. Ini satu-satunya akun yang lahir dari seeder — admin lain dibuat lewat UI (<em>Tambah User → Edit → Role</em>). Setelah seed pertama sukses dan kamu sudah login, baris ini boleh dihapus dari .env. Password bisa diganti kapan saja lewat halaman profil. Password <code>password</code> hanya untuk lingkungan non-produksi.</p>
-
-<p># ─── PROTEKSI FOTO &amp; AUTO-WATERMARK (PRD 8.10) — BUKAN via .env! ────────────</p>
-<p><strong>Catatan:</strong> watermark &amp; proteksi foto di kode dibaca dari <strong>settings database</strong> (<code>setting(&#x27;image_watermark_enabled&#x27;)</code> dll), diatur lewat <code>/office/settings</code> setelah deploy — TIDAK lewat env. (Draf lama mencantumkan IMAGE_* di .env — env itu tidak pernah dibaca kode.) Yang benar lewat env hanya tiga var SHIPPING di bawah.</p>
-
-<p># ─── HARGA &amp; ONGKIR DEFAULT (PRD Section 20 &amp; 47) ───────────────────────────</p>
-<p>SHIPPING_CN_BTM_PER_KG=25000</p>
-<p>SHIPPING_BTM_JKT_PER_KG=60000</p>
-<p>SHIPPING_DEFAULT_WEIGHT=0</p>
-
-<p># ─── CLOUDFLARE TURNSTILE &amp; GA4 (PRD Section 8.1 &amp; 29) ──────────────────────</p>
-<p>TURNSTILE_SITE_KEY=&quot;ISI_SITE_KEY_TURNSTILE&quot;</p>
-<p>TURNSTILE_SECRET_KEY=&quot;ISI_SECRET_KEY_TURNSTILE&quot;</p>
-<p># Catatan: GA4 dikonfigurasi dari /office/settings (ga4_measurement_id + ga4_api_secret),
-# bukan env — lihat Langkah 9.6 checklist pasca-deploy.</p>
-<p># Recovery Turnstile: lupa TURNSTILE_SECRET_KEY -&gt; login/register diblokir (fail-closed).</p>
-<p># Langkah: tambah TURNSTILE_REQUIRED=false -&gt; php artisan config:cache -&gt; login -&gt; perbaiki setting turnstile_required di /office/settings -&gt; hapus baris -&gt; php artisan config:cache lagi.</p>
-
-<p>Generate Application Key dengan PHP 8.5 &amp; Kunci Permission .env</p>
-
-<p>/usr/bin/php8.5 artisan key:generate --force</p>
-<p>chmod 600 /home/mercatoria/htdocs/mercatoria.id/.env</p>
-
-<h2>Langkah 6.2 — config/mercatoria.php &amp; Keberadaan Pengaturan Bisnis (Task 5.2)</h2>
-
-<p><strong>PENTING (berbeda dari draf lama):</strong> file <code>config/mercatoria.php</code> di repo <strong>kecil</strong> — hanya dua blok yang benar-benar dibaca kode:</p>
-
-<p>/home/mercatoria/htdocs/mercatoria.id/config/mercatoria.php (persis repo)</p>
-
-<p>&lt;?php</p>
-
-<p>return [</p>
-
-<p>    &#x27;shipping&#x27; =&gt; [</p>
-<p>        &#x27;cn_btm_per_kg&#x27; =&gt; env(&#x27;SHIPPING_CN_BTM_PER_KG&#x27;, 25000),</p>
-<p>        &#x27;btm_jkt_per_kg&#x27; =&gt; env(&#x27;SHIPPING_BTM_JKT_PER_KG&#x27;, 60000),</p>
-<p>        &#x27;default_weight_gram&#x27; =&gt; env(&#x27;SHIPPING_DEFAULT_WEIGHT&#x27;, 0),</p>
-<p>        &#x27;local_cn_mode&#x27; =&gt; &#x27;per_variant_customer_pays_directly&#x27;,</p>
-<p>    ],</p>
-
-<p>    &#x27;mail_control&#x27; =&gt; [</p>
-<p>        &#x27;pause_customer_emails&#x27; =&gt; env(&#x27;MAIL_PAUSE_CUSTOMER_EMAILS&#x27;, false),</p>
-<p>        &#x27;always_allow_templates&#x27; =&gt; [&#x27;admin_otp&#x27;],</p>
-<p>    ],</p>
-
-<p>];</p>
-
-<p><strong>Seluruh parameter bisnis lain HIDUP DI DATABASE</strong> (79 key oleh <code>SettingsSeeder</code>), dibaca via helper <code>setting()</code> dan diubah dari <code>/office/settings</code> tanpa deploy: rate RMB, profit, fee marketplace, DP minimum, batas bayar, koin &amp; referral, voucher, state pelanggan (auto-delete crush, view limit, ambang Ex/ONS/Blocked, grace unblock), bell, watermark, Turnstile, tier, denda, sampai URL sosial &amp; WA admin. Draf lama menuliskan key-key ini sebagai config — <strong>key itu tidak pernah dibaca kode</strong>; mengubahnya di config tidak berdampak apa-apa. Kalau perlu ubah nilai default, ubah di <code>database/seeders/SettingsSeeder.php</code> atau langsung di /office/settings.</p>
-
-<h2>Langkah 6.3 — Tambahkan 3 Mailer SMTP Hostinger di config/mail.php (Task 5.3)</h2>
-
-<p>Tambahkan di dalam array &#x27;mailers&#x27; pada /home/mercatoria/htdocs/mercatoria.id/config/mail.php</p>
-
-<p>&#x27;mailers&#x27; =&gt; [</p>
-<p>&#x27;info_smtp&#x27; =&gt; [</p>
-<p>&#x27;transport&#x27;  =&gt; &#x27;smtp&#x27;,</p>
-<p>&#x27;scheme&#x27;     =&gt; env(&#x27;MAIL_ENCRYPTION&#x27;, &#x27;smtps&#x27;),</p>
-<p>&#x27;host&#x27;       =&gt; env(&#x27;MAIL_HOST&#x27;, &#x27;smtp.hostinger.com&#x27;),</p>
-<p>&#x27;port&#x27;       =&gt; env(&#x27;MAIL_PORT&#x27;, 465),</p>
-<p>&#x27;username&#x27;   =&gt; env(&#x27;MAIL_INFO_USERNAME&#x27;),</p>
-<p>&#x27;password&#x27;   =&gt; env(&#x27;MAIL_INFO_PASSWORD&#x27;),</p>
-<p>],</p>
-<p>&#x27;security_smtp&#x27; =&gt; [</p>
-<p>&#x27;transport&#x27;  =&gt; &#x27;smtp&#x27;,</p>
-<p>&#x27;scheme&#x27;     =&gt; env(&#x27;MAIL_ENCRYPTION&#x27;, &#x27;smtps&#x27;),</p>
-<p>&#x27;host&#x27;       =&gt; env(&#x27;MAIL_HOST&#x27;, &#x27;smtp.hostinger.com&#x27;),</p>
-<p>&#x27;port&#x27;       =&gt; env(&#x27;MAIL_PORT&#x27;, 465),</p>
-<p>&#x27;username&#x27;   =&gt; env(&#x27;MAIL_SECURITY_USERNAME&#x27;),</p>
-<p>&#x27;password&#x27;   =&gt; env(&#x27;MAIL_SECURITY_PASSWORD&#x27;),</p>
-<p>],</p>
-<p>&#x27;cs_smtp&#x27; =&gt; [</p>
-<p>&#x27;transport&#x27;  =&gt; &#x27;smtp&#x27;,</p>
-<p>&#x27;scheme&#x27;     =&gt; env(&#x27;MAIL_ENCRYPTION&#x27;, &#x27;smtps&#x27;),</p>
-<p>&#x27;host&#x27;       =&gt; env(&#x27;MAIL_HOST&#x27;, &#x27;smtp.hostinger.com&#x27;),</p>
-<p>&#x27;port&#x27;       =&gt; env(&#x27;MAIL_PORT&#x27;, 465),</p>
-<p>&#x27;username&#x27;   =&gt; env(&#x27;MAIL_CS_USERNAME&#x27;),</p>
-<p>&#x27;password&#x27;   =&gt; env(&#x27;MAIL_CS_PASSWORD&#x27;),</p>
-<p>],</p>
-<p>],</p>
-
-<h2>7. Story EPIC-01-06: Setup Storage Symlink, Folder order-snapshots Permanen &amp; Folder Privat originals/payment-proofs</h2>
-
-
-<h2>P0 3 SP Storage &amp; DomPDF EPIC-01-06 — Arsitektur Storage Publik, Snapshot Permanen &amp; Master Foto Privat</h2>
-
-
-<p>Rincian 3 Task:</p>
-
-
-
-
-<p>Task 6.1: Buat seluruh direktori storage publik di bawah storage/app/public/ (termasuk order-snapshots yang retensinya permanen — PRD Section 46).</p>
-
-
-<p>Task 6.2: Buat direktori privat storage/app/private/originals untuk menyimpan master foto asli sebelum di-watermark oleh ImageWatermarkService (PRD Section 8.10).</p>
-
-
-<p>Task 6.3: Buat symlink public/storage menggunakan /usr/bin/php8.5 artisan storage:link (DomPDF membaca snapshot via storage_path() — tanpa config/dompdf.php kustom; paket berjalan dengan config default).</p>
-
-
-
-<h2>Langkah 7.1 — Buat Struktur Folder Storage &amp; Symlink dengan PHP 8.5 (Task 6.1 – 6.3)</h2>
-
-<p>Terminal VPS (sebagai user mercatoria di /home/mercatoria/htdocs/mercatoria.id)</p>
-
-<pre># 1. Buat seluruh folder storage publik (whitelist tayang: ProtectedImageController).
-#    products/ juga menampung foto VARIAN (products/var-*.jpg) dan foto deskripsi.</pre>
-<p>mkdir -p storage/app/public/products \</p>
-<p>storage/app/public/variants \</p>
-<p>storage/app/public/games \</p>
-<p>storage/app/public/developers \</p>
-<p>storage/app/public/hero-slides \</p>
-<p>storage/app/public/payment-methods \</p>
-<p>storage/app/public/order-snapshots \</p>
-<p>storage/app/public/preorder \</p>
-<p>storage/app/public/documents \</p>
-<p>storage/app/public/pages</p>
-
-<pre># 2. Buat folder privat untuk master foto asli (sebelum di-watermark) &amp; backup DB</pre>
-<p>mkdir -p storage/app/private/originals \</p>
-<p>storage/app/private/payment-proofs \</p>
-<p>storage/app/private/preorder \</p>
-<p>storage/app/private/products</p>
-
-<pre># 3. Buat symlink public/storage -&gt; storage/app/public menggunakan PHP 8.5</pre>
-<p>/usr/bin/php8.5 artisan storage:link</p>
-
-<pre># 4. Pastikan permission rapi untuk Site User CloudPanel (mercatoria:mercatoria)</pre>
-<p>chmod -R 775 storage bootstrap/cache</p>
-
-<p>Tips Penting barryvdh/laravel-dompdf:^3.1 di CloudPanel:</p>
-<p>Saat merender gambar produk di resources/views/pdf/invoice.blade.php atau packing-list.blade.php, gunakan path filesystem lokal storage_path(&#x27;app/public/&#x27; . $snapshot-&gt;product_image_path) (bukan URL asset(...) HTTP) agar DomPDF membaca langsung dari disk NVMe KVM 1 dalam &lt;50ms tanpa terblokir aturan Nginx Anti-Hotlink.</p>
-
-<h2>8. Story EPIC-01-07: Eksekusi Migration Database, Index Varian &amp; 12 Seeder Awal (PHP 8.5)</h2>
-
-
-<h2>P0 5 SP MySQL 8.0 + PHP 8.5 EPIC-01-07 — Eksekusi 54 Migration, Index Deep Variant Search &amp; 12 Seeder Awal</h2>
-
-
-<p>Rincian 3 Task:</p>
-
-
-
-
-<p>Task 7.1: Tempatkan seluruh file migration dari Skema Database Laravel v1.4 (termasuk tabel stores, harga RMB varian price_rmb, berat gram, index pencarian varian product_variants_name_search_idx, breakdown ongkir snapshot, is_migrated, dan Smart Scoped IP Ban TTL 30 hari).</p>
-
-
-<h2>Task 7.2: Jalankan /usr/bin/php8.5 artisan migrate --force dan verifikasi skema tabel di MySQL 8.0 CloudPanel.</h2>
-
-
-<p>Task 7.3: Pastikan <code>ADMIN_SEED_PASSWORD</code> sudah terisi di .env, lalu jalankan ke-12 Seeder awal via <code>db:seed --force</code> (AdminSeeder, SettingsSeeder, StoreSeeder, MerchCategorySeeder, PaymentMethodSeeder, DeveloperSeeder, GameSeeder, TagSeeder, EmailTemplateSeeder, PageSeeder, IndonesiaRegionsSeeder, OrderSequenceSeeder).</p>
-
-
-
-<h2>Langkah 8.1 — Eksekusi Migration &amp; Seeder Menggunakan PHP 8.5 CloudPanel (Task 7.1 – 7.3)</h2>
-
-<p>Terminal VPS (sebagai user mercatoria di /home/mercatoria/htdocs/mercatoria.id)</p>
-
-<pre># 1. Jalankan seluruh migration database (Skema DB v1.6) dengan PHP 8.5</pre>
-<p>/usr/bin/php8.5 artisan migrate --force</p>
-
-<pre># 2. (Wajib dulu) Pastikan ADMIN_SEED_PASSWORD sudah ada di .env — minimal 12 karakter.
-#    Kalau kosong/pendek, db:seed gagal keras (guard AdminSeeder).</pre>
-<p># 3. Jalankan seluruh 12 Seeder data awal</p>
-<p>/usr/bin/php8.5 artisan db:seed --force</p>
-
-<pre># 4. Verifikasi cepat hasil seeder &amp; koneksi Redis via Tinker di PHP 8.5</pre>
-<p>/usr/bin/php8.5 artisan tinker --execute=&quot;</p>
-<p>echo &#x27;PHP Version: &#x27; . PHP_VERSION . PHP_EOL;</p>
-<p>echo &#x27;Laravel Version: &#x27; . app()-&gt;version() . PHP_EOL;</p>
-<p>echo &#x27;Stores Count: &#x27; . \App\Models\Store::count() . PHP_EOL;</p>
-<p>echo &#x27;Pause Email Setting: &#x27; . setting(&#x27;pause_customer_emails&#x27;) . PHP_EOL;</p>
-<p>echo &#x27;Image Watermark Setting: &#x27; . setting(&#x27;image_watermark_enabled&#x27;) . PHP_EOL;</p>
-<p>echo &#x27;Role admin bootstrap: &#x27; . \\App\\Models\\User::where(&#x27;email&#x27;,&#x27;admin@mercatoria.id&#x27;)-&gt;first()-&gt;role . PHP_EOL;  // HARUS: super_admin</p>
-<p>&quot;</p>
-
-<h2>8.2 Daftar Data Awal yang Wajib Terbentuk oleh 12 Seeder di Sprint 0</h2>
-
-
-
-<p>Nama Seeder</p>
-
-<p>Data Default yang Di-seed ke Database mercatoria_db</p>
-
-
-
-<p>AdminSeeder</p>
-
-<p>1 akun <code>admin@mercatoria.id</code> ber-role <strong>super_admin</strong> untuk login ke /office (2FA email OTP via security@mercatoria.id). Password di produksi WAJIB dari env <code>ADMIN_SEED_PASSWORD</code> (minimal 12 karakter). Akun yang sudah ada tidak pernah disentuh seeder (role &amp; password aman saat re-seed).</p>
-
-
-
-<p>SettingsSeeder</p>
-
-<p>79 key settings yang dibaca helper <code>setting()</code> — rate_rmb_idr = <strong>3000</strong>, profit_percent = 11, ongkir_cn_btm_per_kg = 25000, ongkir_btm_jkt_per_kg = 60000 (plus faktor 0,5), fee marketplace (Toco FP 1000/DP 0, Shopee FP 2000/DP 25%), fee_qris_percent 0,03% (threshold 500rb), dp_minimum_percent = 50, payment_deadline_hours = 24, seluruh koin/referral/voucher, state pelanggan, tier, denda keterlambatan, bell, watermark, Turnstile, GA4, sampai URL sosial &amp; WA admin. Diubah dari /office/settings tanpa deploy.</p>
-
-
-
-<p>StoreSeeder</p>
-
-<p>3 Store awal (Official Store min 100 RMB ongkir 7 RMB; Fanmade Studio gratis selalu; Toko Baju Collab min 150 RMB ongkir 10 RMB).</p>
-
-
-
-<p>PaymentMethodSeeder</p>
-
-<p>3 Metode Pembayaran: Bank BCA (Manual), QRIS (Fee 0,03% jika ≥ Rp 500.000), ShopeePay.</p>
-
-
-
-<p>MerchCategorySeeder</p>
-
-<p>8 Kategori Merch Auto-Group sesuai prioritas PRD Section 14 (Shikishi, Standee, Pendant, Plush, Keychain, Badge, Apparel, Other) beserta keyword-nya.</p>
-
-
-
-<p>TagSeeder</p>
-
-<p>2 Tag Produk: PRESALE (estimasi ≈200 hari) dan LIMITED.</p>
-
-<p>DeveloperSeeder</p>
-
-<p>Data Developer game (mitra merchandise) untuk relasi produk.</p>
-
-<p>GameSeeder</p>
-
-<p>30 Game populer (Genshin Impact, Honkai: Star Rail, Girls&#x27; Frontline, dll) — game TIDAK menjadi kategori merch (keputusan pemilik).</p>
-
-<p>IndonesiaRegionsSeeder</p>
-
-<p>91.541 baris wilayah Indonesia (provinsi → kota → kecamatan → kode pos) untuk dropdown berantai alamat. Butuh ±15 detik — jangan heran db:seed terasa lama di titik ini.</p>
-
-<p>OrderSequenceSeeder</p>
-
-<p>Counter sequence nomor order/invoice agar no_order unik &amp; berurutan sejak transaksi pertama.</p>
-
-
-
-<p>EmailTemplateSeeder</p>
-
-<p>27 Template Email resmi (PRD Section 24.2) terhubung ke 3 pengirim (security@, info@, cs@).</p>
-
-
-
-<p>PageSeeder</p>
-
-<p>5 Halaman Statis CMS awal: Tentang Kami, FAQ, Cara Belanja, Syarat &amp; Ketentuan (TNC), Kebijakan Privasi.</p>
-
-<h2>8.3 Login Pertama Super Admin (Wajib — Verifikasi Kunci Master)</h2>
-
-<p>Setelah <code>db:seed --force</code> sukses, langsung verifikasi akun kunci master sebelum lanjut ke SSL/cron:</p>
-
-<p>1. Buka <code>https://mercatoria.id/office</code> → login dengan <code>admin@mercatoria.id</code> + <code>ADMIN_SEED_PASSWORD</code>.</p>
-
-<p>2. Masukkan <strong>kode OTP 6 digit</strong> yang dikirim ke <code>security@mercatoria.id</code> (2FA admin wajib).</p>
-
-<p>3. Verifikasi role: kanan atas profil harus terbaca <strong>Super Admin</strong> (atau cek via tinker: <code>\App\Models\User::where(&#x27;email&#x27;,&#x27;admin@mercatoria.id&#x27;)-&gt;first()-&gt;role</code>).</p>
-
-<p>4. <strong>Ganti password</strong> lewat halaman profil (jangan biarkan password .env jadi password abadi). Setelah diganti, sesi lama otomatis hangus (perilaku normal).</p>
-
-<p>5. Opsional tapi disarankan: hapus/kosongkan <code>ADMIN_SEED_PASSWORD</code> dari .env — sudah tidak dipakai lagi (re-seed tidak menyentuh akun yang ada).</p>
-
-<p>6. Membuat admin lain kini cukup lewat UI: <strong>Pengguna → Tambah User</strong> (lahir sebagai Customer) → <strong>Edit</strong> → ubah <em>Role</em> ke Admin/Super Admin (dropdown role hanya terlihat bagi super_admin).</p>
-
-<h2>9. Story EPIC-01-08: SSL Let&#x27;s Encrypt, Vhost Nginx Anti-Hotlink, 20 Jadwal Cron di routes/console.php &amp; Supervisor Worker</h2>
-
-
-<h2>P0 5 SP CloudPanel + Laravel 13 EPIC-01-08 — SSL 1-Klik, Vhost Nginx, Scheduler Laravel 13 &amp; Queue Worker</h2>
-
-
-<p>Rincian 3 Task:</p>
-
-
-
-
-<h2>Task 8.1: Terbitkan sertifikat SSL HTTPS Let&#x27;s Encrypt 1-klik di tab SSL/TLS CloudPanel (auto-renew).</h2>
-
-
-<p>Task 8.2: Pasang aturan Anti-Hotlink Gambar Produk (PRD Section 8.10 Layer 4) &amp; client_max_body_size 15M; pada tab Vhost di CloudPanel.</p>
-
-
-<p>Task 8.3: Pastikan ke-20 jadwal cron WIB di routes/console.php (standar Laravel 13) sudah ada di kode, pasang Cron Job /usr/bin/php8.5 .../artisan schedule:run di GUI CloudPanel, dan jalankan Supervisor Queue Worker Redis (numprocs=2).</p>
-
-
-
-<h2>Langkah 9.1 — Pasang SSL Let&#x27;s Encrypt 1-Klik di CloudPanel (Task 8.1)</h2>
-
-
-<p>Di dashboard CloudPanel, buka site mercatoria.id → klik tab SSL/TLS.</p>
-
-
-<p>Klik tombol Actions (kanan atas) → pilih New Let&#x27;s Encrypt Certificate.</p>
-
-
-<p>Pastikan Domain Name berisi mercatoria.id dan www.mercatoria.id → klik Create and Install.</p>
-
-<h2>Langkah 9.1b — Redirect www &amp; HTTP ke HTTPS (SEO)</h2>
-
-<p>Google melihat <code>www.mercatoria.id</code> dan <code>mercatoria.id</code> sebagai dua host berbeda — tanpa 301, dua-duanya dihitung duplikat. Di tab SSL/TLS CloudPanel, aktifkan <strong>Force HTTPS</strong> (semua trafik HTTP diarahkan ke HTTPS). Lalu di tab Vhost, sisipkan satu baris ini di blok <code>server { ... }</code> (tepat di atas <code>location /</code>) supaya <strong>www → domain apex</strong> redirect permanen:</p>
-
-<pre><code>if ($host != "mercatoria.id") { return 301 https://mercatoria.id$request_uri; }</code></pre>
-
-<p>Baris ini meng-cover <code>www.mercatoria.id</code> (http maupun https) — semua dibawa 301 ke <code>https://mercatoria.id/...</code>. Canonical di kode sudah menunjuk domain apex, jadi kombinasi keduanya membuat host duplicate hilang sepenuhnya.</p>
-
-<h2>Langkah 9.2 — Tambahkan Aturan Anti-Hotlink Gambar &amp; Limit Upload di Tab Vhost CloudPanel (Task 8.2)</h2>
-
-<p>Buka tab Vhost pada site mercatoria.id di CloudPanel. Di dalam blok server { ... } (tepat di atas baris location / { bawaan template Laravel CloudPanel), sisipkan konfigurasi berikut, lalu klik Save:</p>
-
-<p>CloudPanel GUI → Site mercatoria.id → Tab Vhost (Sisipkan di atas location /)</p>
-
-<p># 📦 Batas ukuran body upload Nginx (selaras post_max_size 12M PHP 8.5)</p>
-<p>client_max_body_size 15M;</p>
-
-<p># 🛡️ Anti-Hotlink Gambar Produk, Varian &amp; Deskripsi (PRD Section 8.10 Layer 4)</p>
-<p>location ~* ^/storage/products/.*\.(jpg|jpeg|png|webp)$ {</p>
-<p>valid_referers none blocked server_names ~\.mercatoria\.id ~\.google\. ~\.bing\.;</p>
-<p>if ($invalid_referer) {</p>
-<p>return 403;</p>
-<p>}</p>
-<p>expires 30d;</p>
-<p>add_header Cache-Control &quot;public, no-transform&quot;;
-# Security headers (pra-beta) — sisipkan di blok server yang sama
-add_header Strict-Transport-Security &quot;max-age=31536000; includeSubDomains&quot; always;
-add_header X-Frame-Options &quot;DENY&quot; always;
-add_header X-Content-Type-Options &quot;nosniff&quot; always;
-add_header Referrer-Policy &quot;strict-origin-when-cross-origin&quot; always;</p>
-<p>}</p>
-
-<h2>Langkah 9.3 — Jadwal Otomatis WIB di routes/console.php (Standar Baru Laravel 13 — Task 8.3a)</h2>
-
-<p>Penting di Laravel 13: File app/Console/Kernel.php sudah tidak ada di Laravel 13! Seluruh jadwal otomatis (Cron Scheduler) wajib ditulis langsung di dalam routes/console.php menggunakan facade Illuminate\Support\Facades\Schedule.</p>
-
-<p>/home/mercatoria/htdocs/mercatoria.id/routes/console.php</p>
-
-<p>&lt;?php</p>
-
-<p>use Illuminate\Support\Facades\Schedule;</p>
-
-<p>// File routes/console.php di repo sudah memuat seluruh 20 jadwal di bawah ini — TIDAK perlu menulis ulang saat deploy, cukup verifikasi dengan: <code>/usr/bin/php8.5 artisan schedule:list</code> (harus tampil 20 entri, timezone Asia/Jakarta).</p>
-
-<p>// ─── HARIAN / MINGGUAN (WIB) ─────────────────────────────────────────────</p>
-<p>Schedule::command('user:update-state')        -&gt;dailyAt('02:00');</p>
-<p>Schedule::command('customer:update-tier')    -&gt;dailyAt('02:30');</p>
-<p>Schedule::command('merch:auto-categories')   -&gt;dailyAt('02:15');</p>
-<p>Schedule::command('log:purge')               -&gt;dailyAt('03:00');</p>
-<p>Schedule::command('notification:purge')      -&gt;dailyAt('03:30');</p>
-<p>Schedule::command('payments:purge-proofs')   -&gt;dailyAt('03:45');</p>
-<p>Schedule::command('user:purge-crush')        -&gt;dailyAt('04:00');</p>
-<p>Schedule::command('spammer:recheck-grace')   -&gt;dailyAt('05:30');</p>
-<p>Schedule::command('spammer:purge-ips')       -&gt;dailyAt('05:45');</p>
-<p>Schedule::command('sitemap:generate')        -&gt;dailyAt('06:00');</p>
-<p>Schedule::command('user:birthday-bonus')     -&gt;dailyAt('07:00');</p>
-<p>Schedule::command('coin:expiry-notify')      -&gt;dailyAt('08:00');</p>
-<p>Schedule::command('coin:expire')             -&gt;dailyAt('08:10');</p>
-<p>Schedule::command('splitbox:check-batches')  -&gt;dailyAt('08:30');</p>
-<p>Schedule::command('preorder:expire')         -&gt;dailyAt('08:40');</p>
-<p>Schedule::command('storage:cleanup-orphans') -&gt;weeklyOn(0, '03:00');</p>
-
-<p>// ─── BERJALAN LEBIH SERING ──────────────────────────────────────────────</p>
-<p>Schedule::command('orders:expire-unpaid')     -&gt;everyFifteenMinutes();</p>
-<p>Schedule::command('orders:expire-penalties')  -&gt;everyFifteenMinutes();</p>
-<p>Schedule::command('orders:hangus-expired')    -&gt;everyFifteenMinutes();</p>
-<p>Schedule::command('cart:send-reminder')       -&gt;everyThirtyMinutes();</p>
-
-<h2>Langkah 9.4 — Tambahkan Cron Job Laravel Scheduler (PHP 8.5) di GUI CloudPanel (Task 8.3b)</h2>
-
-<p>Buka tab Cron Jobs pada site mercatoria.id di CloudPanel → klik Add Cron Job:</p>
-
-<p>CloudPanel GUI → Site mercatoria.id → Tab Cron Jobs → Add Cron Job</p>
-
-<p>┌──────────────────────────────────────────────────────────────────────────┐</p>
-<p>│                        ☁️ CloudPanel — Add Cron Job                      │</p>
-<p>│  ──────────────────────────────────────────────────────────────────────  │</p>
-<p>│  Template               : [ Every Minute (* * * * *)                  ▾ ]│</p>
-<p>│  Minute                 : [ * ]   Hour : [ * ]   Day : [ * ]             │</p>
-<p>│  Month                  : [ * ]   Weekday : [ * ]                        │</p>
-<p>│  Command *              :                                                │</p>
-<p>│  [ /usr/bin/php8.5 /home/mercatoria/htdocs/mercatoria.id/artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1 ]│</p>
-<p>│                                                                          │</p>
-<p>│  [                            Add Cron Job                            ]  │</p>
-<p>└──────────────────────────────────────────────────────────────────────────┘</p>
-
-<h2>Langkah 9.5 — Konfigurasi Supervisor Queue Worker Redis Khusus KVM 1 (Task 8.3c)</h2>
-
-<p>Buat file Supervisor berikut (sebagai root di terminal SSH) menggunakan /usr/bin/php8.5 dan koneksi redis:</p>
-
-<p>/etc/supervisor/conf.d/mercatoria-worker.conf</p>
-
-<p>[program:mercatoria-worker]</p>
-<p>process_name=%(program_name)s_%(process_num)02d</p>
-<p>command=/usr/bin/php8.5 /home/mercatoria/htdocs/mercatoria.id/artisan queue:work redis --sleep=3 --tries=3 --max-time=3600 --memory=128</p>
-<p>autostart=true</p>
-<p>autorestart=true</p>
-<p>stopasgroup=true</p>
-<p>killasgroup=true</p>
-<p>user=mercatoria</p>
-<p>numprocs=2</p>
-<p>redirect_stderr=true</p>
-<p>stdout_logfile=/home/mercatoria/htdocs/mercatoria.id/storage/logs/worker.log</p>
-<p>stopwaitsecs=3600</p>
-
-<p>Terminal VPS (sebagai root) — Aktifkan Supervisor Queue Worker PHP 8.5</p>
-
-<p>supervisorctl reread</p>
-<p>supervisorctl update</p>
-<p>supervisorctl start mercatoria-worker:*</p>
-<p>supervisorctl status</p>
-
-<h2>Langkah 9.6 — Finalisasi Pasca-Deploy (Checklist Wajib Setelah Situs Hidup)</h2>
-
-<p>Jalankan urutan ini setelah SSL aktif dan cron/supervisor menyala. Semua perintah di terminal VPS sebagai user mercatoria di /home/mercatoria/htdocs/mercatoria.id:</p>
-
-<pre># 1. Sinkronkan jumlah terjual produk (sold_count) dari data order yang sudah ada.
-#    Idempotent — aman dijalankan berulang. WAJIB sekali di awal, karena
-#    sold_count tidak ikut ter-seed.</pre>
-<p>/usr/bin/php8.5 artisan soldcount:sync</p>
-
-<pre># 2. Verifikasi 20 jadwal cron terdaftar</pre>
-<p>/usr/bin/php8.5 artisan schedule:list</p>
-
-<pre># 3. Pastikan queue worker hidup (2 proses)</pre>
-<p>supervisorctl status</p>
-
-<pre># 4. Bersihkan config/route cache lama &amp; rebuild (kalau sebelumnya sempat cache)</pre>
-<p>/usr/bin/php8.5 artisan config:clear &amp;&amp; /usr/bin/php8.5 artisan route:clear &amp;&amp; /usr/bin/php8.5 artisan view:clear</p>
-
-<p><strong>5. Verifikasi IP klien via Nginx (penting untuk ban IP &amp; rate limiter):</strong> di tab Vhost CloudPanel, pastikan blok PHP memuat <code>proxy_set_header X-Forwarded-For $remote_addr;</code> (menimpa, bukan <code>$proxy_add_x_forwarded_for</code>). Setelah itu cek di Log Aktivitas (/office/activity-logs) bahwa IP yang tercatat adalah IP publik kamu, bukan 127.0.0.1.</p>
-
-<p><strong>6. Aktifkan Google Analytics 4:</strong> buka <code>/office/settings</code> → isi <code>ga4_measurement_id</code> (format G-XXXXXXX) dan <code>ga4_api_secret</code> dari tag GA4 Data Stream. GA4 dikonfigurasi dari settings database (bukan .env) — event Measurement Protocol otomatis aktif begitu keduanya terisi.</p>
-
-<p><strong>7. Sanity check akhir di browser:</strong> buka beranda (produk tampil), buka 1 halaman produk (foto tampil tanpa watermark ganda), coba search, buka /office (super_admin masuk), dan kirim 1 email transaksional uji (mis. forgot password ke email kamu — melalui info@/security@).</p>
-
-<p><strong>8. Backup pertama:</strong> dump MySQL + tar storage ke luar server sehari pertama juga — jangan tunggu seminggu. (spatie/laravel-backup sengaja tidak dipakai; pakai mysqldump + rsync/snapshot CloudPanel.)</p>
-
-<hr>
-<h1>
-<h2>10.5 Catatan Sinkron PRD v4.8 / AMANDEMEN-v1 (v1.2)</h2>
-<ul>
-<li><strong>Status order v4.8:</strong> Menunggu Denda &amp; Hangus Permanen; kolom <code>orders.penalty_*</code>, <code>cancel_reason</code>, <code>hangus_permanent_at</code>, <code>tier_counted_*</code> (Skema DB v1.6).</li>
-<li><strong>Split Box:</strong> cron <code>splitbox:check-batches</code> 08:30 WIB; tabel <code>split_boxes</code>, <code>split_box_slots</code>, <code>split_box_batches</code>, <code>split_box_batch_slots</code>.</li>
-<li><strong>Ikon:</strong> Bootstrap Icons (MIT) inline di <code>resources/views/components/icons/</code> via <code>&lt;x-icon&gt;</code> — bukan Bootstrap Icons, tanpa halaman atribusi (AMANDEMEN §3).</li>
-<li><strong>Backup:</strong> spatie/laravel-backup <em>tidak</em> dipakai (AMANDEMEN 1a). Gunakan backup MySQL + storage via tooling hosting/snapshot VPS, dan dump berkala ke luar server.</li>
-<li><strong>deploy.sh:</strong> snippet “copy ke server” di bawah — <em>bukan</em> file yang harus ada di repo.</li>
-</ul>
-
-10. Script Deployment Otomatis (<code>deploy.sh</code>), Troubleshooting &amp; Checklist Verifikasi Akhir Sprint 0</h1>
-
-<h3>10.1 Script <code>deploy.sh</code> di CloudPanel (PHP 8.5 + Laravel 13.x) untuk Sprint 1 s/d Sprint 12</h3>
-<p>Snippet opsional — <strong>salin ke server</strong> sebagai <code>/home/mercatoria/htdocs/mercatoria.id/deploy.sh</code> (file ini tidak disertakan di repo) lalu <code>chmod +x deploy.sh</code> sebagai user <code>mercatoria</code>:</p>
-
-<div class="file-header">/home/mercatoria/htdocs/mercatoria.id/deploy.sh</div>
-<pre><span class="cmt">#!/usr/bin/env bash</span>
-set -e
-
-echo "🚀 Memulai deployment Mercatoria (Laravel 13 + PHP 8.5) di CloudPanel KVM 1..."
-cd /home/mercatoria/htdocs/mercatoria.id
-
-/usr/bin/php8.5 artisan down --render="errors::503" || true
 
 git pull origin main
-/usr/bin/php8.5 /usr/local/bin/composer install --no-dev --optimize-autoloader --no-interaction
-npm ci
-npm run build
+composer install --no-dev --optimize-autoloader
+php8.5 artisan migrate:fresh --seed     # ⚠️ BACA CATATAN DI BAWAH
+npm ci &amp;&amp; npm run build
+php8.5 artisan optimize
+supervisorctl restart mercatoria-worker
+echo "Deploy OK $(date)"</pre>
 
-/usr/bin/php8.5 artisan migrate --force
-/usr/bin/php8.5 artisan optimize:clear
-/usr/bin/php8.5 artisan optimize
-/usr/bin/php8.5 artisan view:cache
-/usr/bin/php8.5 artisan queue:restart
+<div class="note-danger"><strong>Tahap apa yang dipakai menentukan isi script:</strong>
+<ul>
+  <li><strong>Fase persiapan (sekarang):</strong> <code>migrate:fresh --seed</code> benar — deploy berarti reset konten ke seed terbaru.</li>
+  <li><strong>Go-live dengan data asli:</strong> GANTI baris itu menjadi <code>php8.5 artisan migrate</code>. <code>migrate:fresh</code> <u>menghapus seluruh order, user, pembayaran</u>.</li>
+  <li>Kalau saat itu butuh patch DB di server yang sudah hidup (normalisasi tier legacy <code>r1/r2/r3</code>, backfill setting tier, dsb.) — migration patch-nya <u>sudah dihapus dari baseline</u>; minta agent membuat migration upgrade proper terlebih dahulu, jangan pernah fresh data hidup.</li>
+</ul></div>
 
-/usr/bin/php8.5 artisan up
-echo "✅ Deployment Mercatoria (Laravel 13 + PHP 8.5) selesai!"</pre>
+<h1>9. Troubleshooting &amp; Checklist Go-live</h1>
 
-<h3>10.2 Panduan Troubleshooting 6 Masalah Umum di VPS Hostinger KVM 1 + CloudPanel + PHP 8.5 + Laravel 13</h3>
+<h3>9.1 Masalah umum</h3>
 <table>
-  <tr><th>#</th><th>Gejala / Masalah yang Muncul</th><th>Penyebab &amp; Solusi Pasti di CloudPanel (PHP 8.5 + Laravel 13)</th></tr>
-  <tr><td>1</td><td>Perintah <code>composer</code> error: <em>"Your Composer dependencies require a PHP version &gt;= 8.5.0"</em> padahal sudah pilih PHP 8.5 di GUI</td><td>Default binary <code>/usr/bin/php</code> di Ubuntu mungkin masih menunjuk ke versi lain. <strong>Solusi:</strong> Selalu panggil <code>/usr/bin/php8.5 /usr/local/bin/composer ...</code> atau pasang alias di <code>~/.bashrc</code> sesuai Langkah 4.1.</td></tr>
-  <tr><td>2</td><td>Composer error saat install paket di PHP 8.5</td><td>Repo tidak memakai <code>maatwebsite/excel</code> (konflik <code>phpspreadsheet</code> di PHP 8.5). <strong>Solusi:</strong> install persis daftar <code>composer.json</code> di Langkah 5.1 — jangan menambah paket di luar itu tanpa cek kompatibilitas PHP 8.5.</td></tr>
-  <tr><td>3</td><td>Upload bukti bayar / foto produk via Livewire gagal dengan error <code>401 Unauthorized</code> atau <code>419 Page Expired</code></td><td>Nginx CloudPanel bertindak sebagai reverse proxy di depan PHP 8.5-FPM. <strong>Solusi:</strong> Pastikan <code>$middleware-&gt;trustProxies(at: '*');</code> di <code>bootstrap/app.php</code> dan <code>URL::forceScheme('https');</code> di <code>AppServiceProvider.php</code> sudah terpasang (Langkah 4.4).</td></tr>
-  <tr><td>4</td><td>Error <code>Permission denied</code> pada <code>storage/logs/laravel.log</code></td><td>Ada perintah <code>artisan</code> yang tidak sengaja dijalankan sebagai <code>root</code>. <strong>Solusi:</strong> Jalankan sebagai <code>root</code>: <code>chown -R mercatoria:mercatoria /home/mercatoria/htdocs/mercatoria.id</code>, lalu selanjutnya selalu masuk via <code>su - mercatoria</code>.</td></tr>
-  <tr><td>5</td><td>Gambar produk di Invoice PDF / Packing List PDF muncul silang merah (<em>Image not found</em>)</td><td>DomPDF diblokir oleh aturan Nginx Anti-Hotlink jika memanggil URL HTTP. <strong>Solusi:</strong> Di Blade PDF, panggil gambar menggunakan path lokal: <code>&lt;img src="{{ storage_path('app/public/' . $item-&gt;product_image_path) }}"&gt;</code>.</td></tr>
-  <tr><td>6</td><td>Proses <code>npm run build</code> terhenti (<em>Killed</em>) di KVM 1</td><td>RAM 4 GB habis sesaat ketika Vite mem-bundle GrapesJS + Chart.js. <strong>Solusi:</strong> Pastikan Swap 2 GB pada Langkah 2.2 sudah aktif (cek dengan <code>free -h</code>).</td></tr>
+  <tr><th>Gejala</th><th>Penyebab &amp; solusi</th></tr>
+  <tr><td>500 saat buka site</td><td>Cek <code>storage/logs/laravel.log</code>. Paling sering: <code>APP_KEY</code> kosong atau izin <code>storage/</code> belum <code>chgrp www-data</code>.</td></tr>
+  <tr><td>Gambar produk/bukti bayar 404</td><td><code>php8.5 artisan storage:link</code> belum dijalankan.</td></tr>
+  <tr><td>Karakter Mandarin "?????" di dokumen invoice</td><td>Font CJK — pastikan <code>resources/fonts/NotoSansSC-*.ttf</code> ikut ter-deploy (ada di git; jangan masuk .gitignore).</td></tr>
+  <tr><td>Email verifikasi tidak terkirim</td><td>1) Worker mati → <code>supervisorctl status</code>; 2) tabel <code>jobs</code> menimbun → jalankan worker; 3) Hostinger SMTP: credential salah / SPF-DKIM belum aktif di hPanel.</td></tr>
+  <tr><td>Email masuk folder spam</td><td>SPF/DKIM/DMARC belum lengkap, atau sudah benar tapi IP/domain terlalu muda — tunggu 1–2 minggu reputasinya bertumbuh.</td></tr>
+  <tr><td>Jadwal tidak jalan</td><td>Cron tidak tiap menit, atau timezone server bukan WIB → <code>php8.5 artisan schedule:list</code> + <code>timedatectl</code>.</td></tr>
+  <tr><td>Render dokumen lambat saat ramai</td><td>Naikkan <code>memory_limit</code> di CloudPanel → PHP Config site (512M aman).</td></tr>
+  <tr><td>"database is locked" (SQLite)</td><td>Umumnya ada proses menulis paralel dipaksa bersamaan: pastikan hanya SATU worker queue. Kalau tetap, siapkan opsi MySQL (lihat 1.1).</td></tr>
+  <tr><td>Deploy gagal <code>npm run build</code> OOM</td><td>Swap belum aktif → cek <code>free -m</code>; atau build di komputer lokal lalu push hasil build (ikuti pola yang sudah jalan di setup dev kamu).</td></tr>
 </table>
 
-<h3>10.3 Checklist Definition of Done (DoD) Sprint 0 — Wajib Centang Sebelum Masuk Sprint 1</h3>
+<h3>9.2 Checklist Go-live (DoD)</h3>
 <table>
-  <tr><th>#</th><th>Item Verifikasi di VPS Hostinger KVM 1 + CloudPanel</th><th>Cara Cek / Perintah</th><th>Target Hasil</th></tr>
-  <tr><td>1</td><td>Dashboard CloudPanel &amp; Basic Auth</td><td>Buka <code>https://IP_VPS:8443</code></td><td>CloudPanel aktif, Basic Auth aktif, Firewall UFW aktif</td></tr>
-  <tr><td>2</td><td>Runtime PHP 8.5 + OPcache + JIT</td><td><code>/usr/bin/php8.5 -v</code></td><td><code>PHP 8.5.x (cli) ... with Zend OPcache ...</code></td></tr>
-  <tr><td>3</td><td>Framework Laravel 13.x</td><td><code>/usr/bin/php8.5 artisan --version</code></td><td><code>Laravel Framework 13.x.x</code></td></tr>
-  <tr><td>4</td><td>Timezone Server, PHP 8.5 &amp; MySQL 8.0</td><td><code>date</code> &amp; <code>/usr/bin/php8.5 -i | grep timezone</code></td><td><code>WIB (+0700)</code> / <code>Asia/Jakarta</code></td></tr>
-  <tr><td>5</td><td>RAM 4 GB KVM 1 + Swap 2 GB + Redis 7</td><td><code>free -h</code> &amp; <code>redis-cli ping</code></td><td>Swap <code>2.0Gi</code> aktif &amp; Redis menjawab <code>PONG</code></td></tr>
-  <tr><td>6</td><td>Ekstensi PHP 8.5 GD WebP Support</td><td><code>/usr/bin/php8.5 -r "print_r(gd_info());" | grep WebP</code></td><td><code>[WebP Support] =&gt; 1</code> (Siap untuk <code>ImageWatermarkService</code>)</td></tr>
-  <tr><td>7</td><td>54 Migration &amp; 12 Seeder Awal</td><td><code>/usr/bin/php8.5 artisan migrate:status</code></td><td>Semua tabel &amp; index berstatus <code>Ran</code>, 12 Seeder terisi, role admin bootstrap = <code>super_admin</code></td></tr>
-  <tr><td>8</td><td>20 Jadwal Cron di <code>routes/console.php</code></td><td><code>/usr/bin/php8.5 artisan schedule:list</code></td><td>Menampilkan 20 command terjadwal pada timezone <code>Asia/Jakarta</code></td></tr>
-  <tr><td>9</td><td>Mode Aman Testing Email</td><td>Cek <code>MAIL_PAUSE_CUSTOMER_EMAILS</code> di <code>.env</code></td><td>Khusus saat testing/migrasi boleh <code>true</code>; <strong>produksi WAJIB <code>false</code></strong> (email customer harus terkirim)</td></tr>
-  <tr><td>10</td><td>SSL Let's Encrypt, Cron &amp; Supervisor</td><td>Buka <code>https://mercatoria.id</code> &amp; <code>supervisorctl status</code></td><td>Gembok SSL valid, Cron aktif di CloudPanel, &amp; 2 worker Redis <code>RUNNING</code></td></tr>
+  <tr><th>✔</th><th>Item</th></tr>
+  <tr><td>☐</td><td>VPS KVM 2 region Indonesia/Singapura, Ubuntu 24.04 + CloudPanel template</td></tr>
+  <tr><td>☐</td><td>Login SSH pakai key, <code>PasswordAuthentication no</code>, firewall 22/80/443 saja, 2FA admin CloudPanel</td></tr>
+  <tr><td>☐</td><td>Swap 2 GB aktif, timezone <code>Asia/Jakarta</code></td></tr>
+  <tr><td>☐</td><td>DNS A record <code>@</code> + <code>www</code>; SSL Let's Encrypt aktif; redirect http/www ke https apex</td></tr>
+  <tr><td>☐</td><td>Repo ter-clone via deploy key; <code>.env</code> produksi isinya sesuai 4.3; <code>migrate:fresh --seed</code> sukses</td></tr>
+  <tr><td>☐</td><td><code>storage:link</code> jalan — tes upload 1 produk + 1 bukti bayar dari <code>/office</code></td></tr>
+  <tr><td>☐</td><td>Cron <code>schedule:run</code> tiap menit; <code>php8.5 artisan schedule:list</code> menampilkan 23 jadwal</td></tr>
+  <tr><td>☐</td><td>Supervisor worker jalan; uji kirim email verifikasi &amp; tiba di inbox</td></tr>
+  <tr><td>☐</td><td>Hostinger Email aktif (3 mailbox), SPF/DKIM/DMARC terpasang, SMTP test kirim dari aplikasi sukses</td></tr>
+  <tr><td>☐</td><td>Mailbox cs@ aktif (MX benar) — balas 1 email dari sana</td></tr>
+  <tr><td>☐</td><td>Litestream mereplikasi; <strong>test restore</strong> OK; rclone sync storage OK</td></tr>
+  <tr><td>☐</td><td>Transaksi uang sungguhan uji: order DP → unggah bukti → verifikasi → invoice cetak dari halaman order → terima email notifikasi</td></tr>
+  <tr><td>☐</td><td>Snapshot VPS pertama dibuat via hPanel (cadangan system-level)</td></tr>
 </table>
 
 <hr>
-<p style="text-align: center; color: #666; margin-top: 40px;">
-<strong>— End of Document —</strong><br>
-Sprint 0 — Pre-Setup Foundation &amp; Tutorial VPS Hostinger KVM 1 (CloudPanel + PHP 8.5 + Laravel 13 Edition) Mercatoria v1.2 FINAL · Sinkronisasi pasca-audit (PRD v4.8 / AMANDEMEN-v1)<br>
-Selaras 100% dengan Backlog MVP v1.7 (EPIC-01: 8 Story · 24 Task · 34 SP) · PRD v4.8 · Design Spec v3.2 · Skema DB v1.6 · Struktur Folder v1.3 · Backlog v1.7
-</p>
+<p style="text-align:center; color:#888; font-size:10pt;">Tutorial VPS Mercatoria v2.0 · perturunkan tangan dari dokumen Sprint 0 v1.2 · disinkronkan ke kode: Laravel 13.17 · PHP ^8.5 · SQLite · QUEUE_CONNECTION=database · 23 jadwal · font CJK wajib ikut deploy</p>
 
 </body>
 </html>
