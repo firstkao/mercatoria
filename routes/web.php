@@ -174,7 +174,7 @@ Route::post('/logout', [LoginController::class, 'destroy'])
 // PRD §52 v4.20: halaman publik program reseller (Sócio).
 Route::get('/reseller', [ResellerController::class, 'show'])->name('reseller.show');
 // Login Sócio: halaman sendiri (umpan pemilik 09 Des — jangan gabung di /login), form sama konteks beda.
-Route::get('/reseller/login', [LoginController::class, 'createSocio'])->name('reseller.login');
+Route::get('/reseller/masuk', [LoginController::class, 'createSocio'])->name('reseller.masuk');
 // Form daftar Sócio: alur sendiri (row Customer langsung pending) — engine register dipakai ulang.
 Route::get('/reseller/daftar', [ResellerController::class, 'daftar'])->name('reseller.daftar');
 Route::post('/reseller/daftar', [ResellerController::class, 'storeDaftar'])

@@ -80,7 +80,7 @@
             @if ($resellerStatus === null)
                 {{-- Tamu: form daftar Sócio sendiri (PRD §52.1) — bukan register buyer. --}}
                 <a href="{{ route('reseller.daftar') }}" class="btn-login w-full" style="display:inline-flex; align-items:center; justify-content:center; gap:8px; background:#26222F; color:#fff; border:0; border-radius:var(--radius,10px); padding:14px 34px; font-weight:700; font-size:14px; text-decoration:none;">Isi Form Pendaftaran Sócio</a>
-                <p style="margin:10px 0 0; font-size:13px; color:#757575;">Sudah punya akun reseller? <a href="{{ route('reseller.login') }}" style="color:#0C6FA6; text-decoration:underline; text-underline-offset:2px;">Log in ke akun reseller</a>.</p>
+                <p style="margin:10px 0 0; font-size:13px; color:#757575;">Sudah punya akun reseller? <a href="{{ route('reseller.masuk') }}" style="color:#0C6FA6; text-decoration:underline; text-underline-offset:2px;">Log in ke akun reseller</a>.</p>
             @elseif ($resellerStatus === 'aktif')
                 <div class="rs-note" style="background:#EAF6EE; color:#167A3D;">Kamu Sócio aktif — harga khusus sudah tampil di semua produk saat kamu login. Tier kamu sekarang: <strong>{{ ['classic' => 'Sócio Classic', 'silver' => 'Sócio Silver', 'gold' => 'Sócio Gold', 'platinum' => 'Sócio Platinum'][$resellerTier ?? ''] ?? 'Sócio Classic' }}</strong>.</div>
             @elseif ($resellerStatus === 'pending')
