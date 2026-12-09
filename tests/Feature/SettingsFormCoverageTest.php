@@ -1,13 +1,13 @@
 <?php
 
-use App\Http\Controllers\Admin\SettingsController;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\Setting\SettingsCatalog;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Foundation\Testing\TestCase;
 
 /**
- * Key di SettingsController::VALID_KEYS yang belum punya field di form Settings.
+ * Key di SettingsCatalog (katalog tunggal setting) yang belum punya field di form Settings.
  *
  * Riwayat: `928eb77 "ui aja"` menghilangkan field 18 key (grup `pricing`/`email`/
  * `notification`/`security` hanya dirender sebagian oleh panel hard-code, dan loop
@@ -34,12 +34,10 @@ function toggleInput(string $html, string $key): string
     return $matches[0] ?? '';
 }
 
-test('setiap VALID_KEYS punya field di form settings kecuali yang tercatat', function () {
+test('setiap key katalog punya field di form settings kecuali yang tercatat', function () {
     $this->seed(SettingsSeeder::class);
 
-    $keys = (new ReflectionClass(SettingsController::class))
-        ->getReflectionConstant('VALID_KEYS')
-        ->getValue();
+    $keys = SettingsCatalog::keys();
 
     $html = settingsFormHtml($this, User::factory()->create(['role' => User::ROLE_ADMIN]));
 
@@ -65,9 +63,7 @@ test('toggle notif admin bukti bayar mengikuti nilai tersimpan', function () {
 
     $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-    // Key ini hanya dibuat ensureDefaultSettings(), bukan SettingsSeeder.
-    // GET pertama wajib jalan dulu supaya barisnya ada dengan group 'email';
-    // updateOrCreate sebelum itu akan membuat baris tanpa group dan jatuh ke tab Lainnya.
+    // Key ini dibuat seeder (dari SettingsCatalog) dan ada di grup 'email'.
     expect(toggleInput(settingsFormHtml($this, $admin), 'notif_admin_bukti_bayar'))->toContain('checked');
 
     Setting::where('key', 'notif_admin_bukti_bayar')->update(['value' => '0']);

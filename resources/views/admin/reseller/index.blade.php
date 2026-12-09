@@ -1,6 +1,6 @@
 @extends('admin.layouts.admin')
 
-@section('title', 'Reseller — Mercatoria')
+@section('title', 'Reseller')
 
 @section('content')
     <style>
@@ -23,15 +23,13 @@
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:18px; flex-wrap:wrap;">
             <div>
                 <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">Reseller</h1>
-                <p style="margin:4px 0 0; font-size:13px; color:#757575;">Pantau & tangguhkan Sócio. Aktivasi otomatis setelah verifikasi email (PRD §52).</p>
+                <p style="margin:4px 0 0; font-size:13px; color:#757575;">Pantau & tangguhkan Sócio.</p>
             </div>
-            <a href="{{ route('office.settings.index', '#grup-reseller') }}" class="rs-adm-btn" style="background:#fff; color:#26222f; border:1px solid #ddd; text-decoration:none;">Pengaturan Sócio</a>
         </div>
 
         {{-- Aktif --}}
         <div class="rs-adm-sec">
             <h2>Reseller Aktif ({{ $aktif->count() }})</h2>
-            <p class="lede">Aktif otomatis setelah email terverifikasi — tanpa ACC manual. Tier dievaluasi dari Σ belanja reseller dalam window bergulir; purge permanen {{ $purgeDays }} hari sejak daftar bila belum pernah order.</p>
             @if ($aktif->isEmpty())
                 <p class="rs-adm-empty">Belum ada reseller aktif.</p>
             @else
@@ -66,7 +64,6 @@
         {{-- Ditangguhkan --}}
         <div class="rs-adm-sec" style="margin-bottom:0;">
             <h2>Ditangguhkan ({{ $ditangguhkan->count() }})</h2>
-            <p class="lede">Aktifkan lagi = jatah purge {{ $purgeDays }} hari mulai dari nol (keputusan manual admin).</p>
             @if ($ditangguhkan->isEmpty())
                 <p class="rs-adm-empty">Tidak ada.</p>
             @else
