@@ -2,6 +2,16 @@
 
 Log perubahan harian. Catat setiap perubahan kode yang signifikan: tanggal, area, file, apa yang berubah, dan alasannya. Keputusan yang *membangkang PRD* tetap dicatat di `doc/DEVIASI-PRD.md` — di sini cukup satu baris penunjuk.
 
+## 2026-12-09 — Audit validasi Settings (lanjutan kerja agent lain: refactor SettingsCatalog)
+
+- **Bug validasi ganda: `reseller_*_diskon` di dua arm `match(true)`** — key itu ada di `$numericKeys` (arm numeric) DAN di arm reseller dengan `lt:profit_percent`; `match(true)` first-match-wins → aturan `lt:profit_percent` (PRD §52: diskon wajib di bawah profit_percent) jadi kode mati. Fix: keluarkan dari `$numericKeys` supaya arm reseller yang terpakai.
+- **Lubang tipe: key `int`/`bool` katalog tanpa aturan server** — `coin_order_percent`, `coin_max_discount_percent`, `coin_referral_*`, `coin_share*`, `coin_expiry_days`, `view_limit`, `cart_reminder_minutes`, `unblock_grace_days`, `state_threshold_ex/ons_days`, `customer_note_max_chars`, `state_notify_h7_enabled` jatuh ke default `nullable|string|max:500`: isian `"abc"` lolos simpan lalu `(int)` cast senap → 0 (mesin koin/state mati tanpa suara). Fix: koin persen masuk percentKeys (max 100); sisanya integer min:0 — `coin_expiry_days` & `cart_reminder_minutes` min:1 (0 = koin baru langsung hangus / reminder tiap run); `state_notify_h7_enabled` masuk boolKeys.
+- Ratchet test baru di `SettingsFormCoverageTest`: (1) key katalog bertipe int/bool tak boleh jatuh ke default string (reflection `rules()`); (2) POST — diskon reseller ≥ profit_percent ditolak, nilai di bawahnya lolos.
+- Paritas lain dicek: 23 nama input hard-code di blade semuanya terdaftar di katalog (yang tak terdaftar ditolak whitelist); semua tombol aktif/nonaktif di blade dirender `<select>` (selalu mengirim 0/1) — `checkboxKeys` di controller hanya menampung 5 checkbox asli, sinkron.
+- **Test belum dieksekusi**: `composer test` + `composer analyse` wajib.
+
+**Deploy:** `app/Http/Controllers/Admin/SettingsController.php`, `tests/Feature/SettingsFormCoverageTest.php`.
+
 ## 2026-12-08 (lanjutan) — Audit Sócio & tier MVP: 4 celah ditutup
 
 **Celah 1 — bonus referral bocor ke Sócio:** `OrderStatusService::creditRefereeFirstPayment()` dan `creditReferrerFirstOrder()` hanya mengecek `referred_by`, jadi akun Sócio lama (yang dulu daftar lewat form buyer dan punya kode undangan) tetap mengumpulkan koin referee/referrer — padahal koin bukan benefit Sócio. Guard `creditOrderCompletion()` (koin 1% saat Selesai) diangkat jadi helper `isResellerOrder()` dan kini dipakai KETIGA jalur reward: order yang dinilai pakai jurnal reseller (`reseller_counted_at`) ATAU user masih Sócio aktif = tanpa koin sama sekali.

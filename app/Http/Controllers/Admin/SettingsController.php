@@ -210,9 +210,15 @@ class SettingsController extends Controller
         $percentKeys = [
             'profit_percent', 'fee_qris_percent', 'dp_minimum_percent',
             'image_watermark_opacity', 'fee_shopee_dp',
+            // Audit setting (ronde lanjutan): dua key persen koin yang tadinya
+            // jatuh ke default string bebas.
+            'coin_order_percent', 'coin_max_discount_percent',
         ];
 
         // Numeric umum (tanpa overlap dengan percentKeys).
+        // CATATAN: reseller_*_diskon TIDAK boleh di daftar ini — match(true)
+        // first-match-wins, kalau ikut di sini aturan lt:profit_percent di bawah
+        // jadi kode mati (bug validasi ganda).
         $numericKeys = [
             'ongkir_cn_btm_per_kg', 'ongkir_btm_jkt_per_kg', 'ongkir_btm_jkt_factor',
             'default_weight_gram', 'fee_toco_fp', 'fee_toco_dp',
@@ -220,7 +226,6 @@ class SettingsController extends Controller
             'qris_threshold',
             'promo_min_spend',
             'promo_discount',
-            'reseller_classic_diskon', 'reseller_silver_diskon', 'reseller_gold_diskon', 'reseller_platinum_diskon',
         ];
 
         $boolKeys = [
@@ -229,6 +234,7 @@ class SettingsController extends Controller
             'bot_verify_dns',
             'bot_whitelist_search', 'bot_whitelist_ai', 'bot_whitelist_social',
             'share_restrict_id_only', 'forever_delete_enabled',
+            'state_notify_h7_enabled',
         ];
 
         $emailKeys = ['email_security', 'email_notification', 'email_cs'];
@@ -251,9 +257,9 @@ class SettingsController extends Controller
                 $key === 'footer_position' => ['required', 'in:bottom,top'],
                 // Keamanan auth: lockout 0 menit = lockout mati (LoginRequest::lockoutSeconds).
                 // Tenggat bayar 0 jam = hangus seketika. Angka 0 di sini bukan pilihan sah.
-                in_array($key, ['late_penalty_pay_hours', 'late_penalty_pickup_days', 'log_retention_days', 'auto_delete_crush_days', 'login_rate_limit_per_minute', 'login_lockout_minutes', 'email_verification_hours', 'payment_deadline_hours', 'bell_polling_seconds', 'bell_per_page', 'bell_dropdown_limit', 'bell_retention_days']) => ['required', 'integer', 'min:1'],
+                in_array($key, ['late_penalty_pay_hours', 'late_penalty_pickup_days', 'log_retention_days', 'auto_delete_crush_days', 'login_rate_limit_per_minute', 'login_lockout_minutes', 'email_verification_hours', 'payment_deadline_hours', 'bell_polling_seconds', 'bell_per_page', 'bell_dropdown_limit', 'bell_retention_days', 'coin_expiry_days', 'cart_reminder_minutes']) => ['required', 'integer', 'min:1'],
                 in_array($key, ['best_offers_count', 'related_products_count']) => ['required', 'integer', 'min:0', 'max:50'],
-                in_array($key, ['late_penalty_per_day', 'late_penalty_max_days', 'coin_birthday_bonus', 'reward_anniversary_gold', 'reward_anniversary_platinum', 'reward_birthday_silver', 'reward_birthday_gold', 'reward_birthday_platinum', 'reward_thanks_platinum', 'reward_min_belanja_silver', 'reward_min_belanja_gold', 'reward_min_belanja_platinum', 'reward_expiry_days', 'tier_silver_threshold', 'tier_gold_threshold', 'tier_platinum_threshold', 'tier_window_months']) => ['required', 'integer', 'min:0'],
+                in_array($key, ['late_penalty_per_day', 'late_penalty_max_days', 'coin_birthday_bonus', 'coin_referral_referrer', 'coin_referral_referrer_monthly_cap', 'coin_referral_referee', 'coin_share', 'coin_share_daily_cap', 'view_limit', 'unblock_grace_days', 'state_threshold_ex_days', 'state_threshold_ons_days', 'customer_note_max_chars', 'reward_anniversary_gold', 'reward_anniversary_platinum', 'reward_birthday_silver', 'reward_birthday_gold', 'reward_birthday_platinum', 'reward_thanks_platinum', 'reward_min_belanja_silver', 'reward_min_belanja_gold', 'reward_min_belanja_platinum', 'reward_expiry_days', 'tier_silver_threshold', 'tier_gold_threshold', 'tier_platinum_threshold', 'tier_window_months']) => ['required', 'integer', 'min:0'],
 
                 // Numeric / price fields (tanpa overlap)
                 in_array($key, $numericKeys) => ['required', 'numeric', 'min:0'],

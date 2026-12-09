@@ -69,3 +69,44 @@ test('toggle notif admin bukti bayar mengikuti nilai tersimpan', function () {
     Setting::where('key', 'notif_admin_bukti_bayar')->update(['value' => '0']);
     expect(toggleInput(settingsFormHtml($this, $admin), 'notif_admin_bukti_bayar'))->not->toContain('checked');
 });
+
+test('aturan server menutup tipe katalog — int/bool tidak jatuh ke default string bebas', function () {
+    // Riwayat: key koin & lifecycle punya type=int di katalog tapi tanpa aturan
+    // di SettingsController::rules() → default string; input "abc" lolos lalu
+    // (int) cast-senap jadi 0. Ratchet ini merah bila key numerik/bool baru
+    // ditambahkan ke katalog tanpa aturan eksplisit.
+    $controller = app(\App\Http\Controllers\Admin\SettingsController::class);
+    $method = new ReflectionMethod($controller, 'rules');
+
+    foreach (\App\Services\Setting\SettingsCatalog::SETTINGS as $entry) {
+        if (! in_array($entry['type'], ['int', 'bool'], true)) {
+            continue;
+        }
+
+        $rules = $method->invoke($controller, [$entry['key'] => 'x']);
+        expect($rules[$entry['key']], 'key '.$entry['key'])
+            ->not->toEqual(['nullable', 'string', 'max:500']);
+    }
+});
+
+test('diskon tier reseller wajib di bawah profit_percent (lt bukan kode mati)', function () {
+    $this->seed(SettingsSeeder::class);
+    $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+    $response = $this->actingAs($admin)->post(route('office.settings.update'), [
+        'settings' => [
+            'profit_percent' => '5',
+            'reseller_silver_diskon' => '7', // 7 >= 5 → harus ditolak
+        ],
+    ]);
+
+    $response->assertSessionHasErrors(['settings.reseller_silver_diskon']);
+
+    // Nilai sah (3 < 5) lolos.
+    $this->post(route('office.settings.update'), [
+        'settings' => [
+            'profit_percent' => '5',
+            'reseller_silver_diskon' => '3',
+        ],
+    ])->assertSessionHasNoErrors();
+});
