@@ -26,8 +26,8 @@ class AdminOtpNotification extends Notification
         $default = (new MailMessage)
             ->from((string) setting('email_security', 'security@mercatoria.id'), 'Mercatoria Security')
             ->subject('Kode OTP Admin Mercatoria')
-            ->line('Kode OTP kamu: '.$this->code)
-            ->line('Kode berlaku 5 menit. Jangan bagikan ke siapa pun.');
+            ->line('Kode OTP kamu:<br><span style="display:inline-block;margin:10px 0;padding:10px 22px;font-size:30px;font-weight:700;letter-spacing:8px;color:#635EE2;background:#F4F5F7;border-radius:10px;">'.$this->code.'</span>')
+            ->line('<strong>Berlaku 5 menit</strong> — jangan bagikan kode ini ke siapa pun.');
 
         // PRD 24: template aktif meng-override default.
         return app(EmailTemplateService::class)->override('admin_otp', [

@@ -13,7 +13,9 @@ class EmailTemplateSeeder extends Seeder
     public const TEMPLATES = [
         ['code' => 'verify_email', 'subject' => 'Verifikasi Email Mercatoria', 'body' => 'Halo {{nama_user}}, verifikasi email {{email}} untuk mengaktifkan akun {{nama_toko}}. {{link}}'],
         ['code' => 'reset_password', 'subject' => 'Reset Password Mercatoria', 'body' => 'Halo {{nama_user}}, atur ulang kata sandi melalui {{link}}.'],
-        ['code' => 'admin_otp', 'subject' => 'Kode OTP Admin Mercatoria', 'body' => 'Kode OTP admin {{nama_toko}}: {{link}}. Berlaku 5 menit.'],
+        // Body boleh HTML (dirender mentah ke layout branded): kode OTP dibuat besar
+        // + berlabel agar mudah dibaca mata manusia, masa berlaku ditebalkan.
+        ['code' => 'admin_otp', 'subject' => 'Kode OTP Admin Mercatoria', 'body' => 'Kode OTP admin {{nama_toko}}:<br><span style="display:inline-block;margin:10px 0;padding:10px 22px;font-size:30px;font-weight:700;letter-spacing:8px;color:#635EE2;background:#F4F5F7;border-radius:10px;">{{link}}</span><br><strong>Berlaku 5 menit</strong> — jangan bagikan kode ini ke siapa pun.'],
         ['code' => 'spammer_blocked', 'subject' => 'Akun Diblokir Mercatoria', 'body' => 'Akun {{email}} diblokir dari {{nama_toko}}.'],
         ['code' => 'crush_deleted', 'subject' => 'Akun Crush Dihapus Mercatoria', 'body' => 'Halo {{nama_user}}, akun lama kamu dihapus otomatis. Daftar ulang jika ingin kembali.'],
         ['code' => 'welcome', 'subject' => 'Selamat Datang di Mercatoria', 'body' => 'Halo {{nama_user}}, selamat bergabung di {{nama_toko}}!'],
