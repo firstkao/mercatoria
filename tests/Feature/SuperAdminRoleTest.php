@@ -103,5 +103,5 @@ test('halaman settings menampilkan kurs terakhir diubah oleh siapa', function ()
         ->assertSee('Kurs terakhir diubah')
         ->assertSee('Pengubah Kurs');
 
-    expect(AdminLog::where('description', 'Ubah pengaturan: Rate RMB ke IDR')->exists())->toBeTrue();
+    expect(AdminLog::where('description', 'Ubah pengaturan: Rate RMB → IDR')->exists())->toBeTrue();
 });

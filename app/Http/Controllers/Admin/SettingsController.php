@@ -17,7 +17,6 @@ use Illuminate\View\View;
 
 class SettingsController extends Controller
 {
-
     public function index(): View
     {
         $this->ensureDefaultSettings();
@@ -234,6 +233,7 @@ class SettingsController extends Controller
             'bot_verify_dns',
             'bot_whitelist_search', 'bot_whitelist_ai', 'bot_whitelist_social',
             'share_restrict_id_only', 'forever_delete_enabled',
+            'auto_delete_payment_proof',
             'state_notify_h7_enabled',
         ];
 

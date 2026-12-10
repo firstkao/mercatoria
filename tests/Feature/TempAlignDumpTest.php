@@ -1,9 +1,11 @@
 <?php
 
-use Illuminate\Support\Facades\File;
+use App\Models\Product;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 function dumpAlignPage(string $name, string $html): void
 {
@@ -11,7 +13,7 @@ function dumpAlignPage(string $name, string $html): void
         $cssPath = preg_replace('#^https?://[^/]+#', '', $m[1]);
         $cssPath = public_path(ltrim($cssPath, '/'));
         if (is_file($cssPath)) {
-            $html = preg_replace('/<link[^>]*app-[^>]*\.css[^>]*>/', '<style>' . File::get($cssPath) . '</style>', $html);
+            $html = preg_replace('/<link[^>]*app-[^>]*\.css[^>]*>/', '<style>'.File::get($cssPath).'</style>', $html);
         }
     }
     $html = preg_replace('/<script[^>]*src="[^"]*@vite[^"]*"[^>]*><\/script>/', '', $html);
@@ -47,13 +49,13 @@ it('dumps align pages', function () {
 it('dumps users pagination with data', function () {
     File::ensureDirectoryExists(storage_path('framework'));
     $admin = User::factory()->admin()->create();
-    App\Models\Product::factory()->count(32)->create();
-    $html = $this->actingAs($admin)->get("/office/products")->getContent();
+    Product::factory()->count(32)->create();
+    $html = $this->actingAs($admin)->get('/office/products')->getContent();
     if (preg_match('/<link[^>]*href="([^"]*app-[^"]*\.css[^"]*)"/', $html, $m)) {
         $cssPath = preg_replace('#^https?://[^/]+#', '', $m[1]);
         $cssPath = public_path(ltrim($cssPath, '/'));
         if (is_file($cssPath)) {
-            $html = preg_replace('/<link[^>]*app-[^>]*\.css[^>]*>/', '<style>' . File::get($cssPath) . '</style>', $html);
+            $html = preg_replace('/<link[^>]*app-[^>]*\.css[^>]*>/', '<style>'.File::get($cssPath).'</style>', $html);
         }
     }
     $html = preg_replace('/<script[^>]*src="[^"]*@vite[^"]*"[^>]*><\/script>/', '', $html);

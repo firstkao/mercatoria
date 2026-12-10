@@ -1,10 +1,10 @@
 <?php
 
-use App\Models\Product;
-use App\Models\User;
-use App\Models\Game;
 use App\Models\Developer;
+use App\Models\Game;
+use App\Models\Product;
 use App\Models\Store;
+use App\Models\User;
 
 test('probe: create produk non-AJAX lalu render halaman edit', function () {
     $admin = User::factory()->admin()->create();

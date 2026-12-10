@@ -70,14 +70,14 @@
   <h1>TUTORIAL VPS MERCATORIA</h1>
   <div class="subtitle">Setup Lengkap &amp; Mandiri: Hostinger VPS KVM 2 (Region Indonesia) + CloudPanel v2 + PHP 8.5 + Laravel 13 + MariaDB (native CloudPanel) + Hostinger Email</div>
   <div class="meta">
-    <p><strong>Versi Dokumen:</strong> 2.4 — label lokasi eksplisit di tiap langkah SSL (3.4), cron jadwal dijelaskan + bukti kerja (5.1), SEMUA titik pindah user jadi langkah bernomor eksplisit (3.5, 4.3, 5.2, 7.1, 7.2, 8), cron backup & rclone disatukan ke crontab mercatoria (config rclone per-user), sudoers terbatas untuk restart worker di deploy.sh, urutan bab 6.4/6.5 dirapikan, referensi bab basi dikoreksi. v2.3 — Rewrite pasca keputusan hosting (Des 2026). v2.1: instal Composer &amp; Node, urutan <code>.env</code> yang benar sebelum <code>key:generate</code>, <code>ADMIN_SEED_PASSWORD</code>, verifikasi login admin. v2.2: keputusan pemilik 10 Des — pakai yang native saja: database beralih ke MariaDB/MySQL yang disediakan CloudPanel (SQLite &amp; Litestream dipensiunkan), backup = <code>mysqldump</code> harian + <code>rclone</code>. <strong>v2.3: hasil uji deploy nyata 10 Des — koreksi izin folder (CloudPanel TIDAK memakai www-data), jalur clone HTTPS + perangkap folder site bawaan, jaring pengaman <code>storage/framework</code>, atur kutip <code>.env</code>, Turnstile cukup isi kunci (kode sudah jadi), dan bab staging <code>v2.</code> → cutover domain utama</strong></p>
+    <p><strong>Versi Dokumen:</strong> 2.5 — hasil pendampingan deploy nyata v2.mercatoria.id: troubleshooting baru (APP_KEY hilang via template 4.4, docroot PHP-generik bukan /public, izin 770 vs worker nginx, cache DNS router &amp; ERR_SSL_PROTOCOL_ERROR, grep Pending menipu), doktrin sumber deploy = branch main, catatan dotenv. v2.4 — label lokasi eksplisit di tiap langkah SSL (3.4), cron jadwal dijelaskan + bukti kerja (5.1), SEMUA titik pindah user jadi langkah bernomor eksplisit (3.5, 4.3, 5.2, 7.1, 7.2, 8), cron backup & rclone disatukan ke crontab mercatoria (config rclone per-user), sudoers terbatas untuk restart worker di deploy.sh, urutan bab 6.4/6.5 dirapikan, referensi bab basi dikoreksi. v2.3 — Rewrite pasca keputusan hosting (Des 2026). v2.1: instal Composer &amp; Node, urutan <code>.env</code> yang benar sebelum <code>key:generate</code>, <code>ADMIN_SEED_PASSWORD</code>, verifikasi login admin. v2.2: keputusan pemilik 10 Des — pakai yang native saja: database beralih ke MariaDB/MySQL yang disediakan CloudPanel (SQLite &amp; Litestream dipensiunkan), backup = <code>mysqldump</code> harian + <code>rclone</code>. <strong>v2.3: hasil uji deploy nyata 10 Des — koreksi izin folder (CloudPanel TIDAK memakai www-data), jalur clone HTTPS + perangkap folder site bawaan, jaring pengaman <code>storage/framework</code>, atur kutip <code>.env</code>, Turnstile cukup isi kunci (kode sudah jadi), dan bab staging <code>v2.</code> → cutover domain utama</strong></p>
     <p><strong>Perubahan utama dari v1.2:</strong> KVM 1 → <strong>KVM 2 Region Indonesia</strong>; MySQL 8.0 + Redis 7 → <strong>MariaDB (native CloudPanel) + Queue Database</strong> (tanpa Redis, tanpa daemon tambahan); email: <strong>Hostinger Email satu layanan</strong> (SMTP kirim + mailbox — sama seperti toko lama, bukan Brevo); backup otomatis <strong>mysqldump harian + rclone</strong></p>
     <p><strong>Spesifikasi Server:</strong> <strong>VPS Hostinger KVM 2</strong> (2 vCPU Dedicated · 8 GB RAM · 100 GB NVMe · unlimited BW)</p>
     <p><strong>Server Panel:</strong> <strong>CloudPanel v2</strong> di atas Ubuntu 24.04 LTS (Hostinger OS Template Resmi)</p>
     <p><strong>Runtime &amp; Framework:</strong> <strong>PHP 8.5 (<code>/usr/bin/php8.5</code> + OPcache)</strong> &amp; <strong>Laravel 13.x (<code>laravel/framework:^13.17</code>)</strong></p>
     <p><strong>Database &amp; Queue:</strong> <strong>MariaDB</strong> yang disediakan template CloudPanel (database + user dibuat dari panel) + <strong>QUEUE_CONNECTION=database</strong> — cache/session/queue semua ke DB, tanpa Redis, tanpa driver file</p>
     <p><strong>Email:</strong> <strong>Hostinger Email</strong> satu layanan: SMTP <code>smtp.hostinger.com</code> untuk kirim + mailbox <code>cs@/info@/security@</code> — paket VPS tidak menyertakan email, Hostinger Email dibeli sebagai add-on</p>
-    <p><strong>Path Proyek CloudPanel:</strong> <code>/home/mercatoria/htdocs/mercatoria.id</code> (Site User: <code>mercatoria</code>)</p>
+    <p><strong>Path Proyek CloudPanel:</strong> <code>/home/mercatoria/htdocs/v2.mercatoria.id</code> (Site User: <code>mercatoria</code>)</p>
     <p><strong>Domain &amp; Timezone:</strong> <code>mercatoria.id</code> (Admin: <code>/office</code>) · WIB (<code>Asia/Jakarta</code>, GMT+7)</p>
   </div>
 </div>
@@ -139,6 +139,8 @@
 </table>
 
 <div class="note-info"><strong>Naik kelas nanti tidak repot:</strong> seandainya traffic naik dan butuh MySQL/Redis, <code>config/database.php</code> Laravel siap keduanya — cukup ubah <code>.env</code> + paket DB CloudPanel, tanpa refactor kode. Jangan naik kelas sebelum ada alasan ukur.</div>
+
+<div class="note-danger"><strong>Cara membaca blok perintah di seluruh dokumen ini:</strong> setiap blok SELALU menyebut dua hal sebelum perintahnya: <strong>(1) user yang harus dipakai</strong> — <code>root</code> (instalasi sistem) atau <code>mercatoria</code> (kerja aplikasi) — dan karena <code>su</code> diblok untuk user site di server ini (lihat 3.2), pindah user = <strong>tutup sesi &amp; login SSH ulang</strong> dengan user tujuan; <strong>(2) folder kerja yang diwajibkan</strong> — kalau blok tidak menyebut folder, berarti bebas dari mana saja. Blok yang menghapus/mengubah file selalu punya guard <code>pwd</code>/<code>[[ $PWD == ... ]]</code>. Kalau kamu menemukan blok yang ambigu, itu bug dokumen — laporkan, jangan ditebak.</div>
 
 <h1>2. Langkah 1 — Provisioning VPS di hPanel Hostinger</h1>
 
@@ -215,7 +217,8 @@ ufw status verbose             # bukti: Status: active + tiga allow di atas</pre
 
 <div class="story-box">
   <h3><span class="pill pill-cp">CloudPanel</span> Langkah 2 — PHP site Laravel, alias CLI, Let's Encrypt</h3>
-  <p>Target akhir: <code>https://mercatoria.id</code> terpasang sertifikat valid dan docroot mengarah ke <code>/public</code>.</p>
+  <p>Target akhir: <code>https://v2.mercatoria.id</code> terpasang sertifikat valid dan docroot mengarah ke <code>/public</code> (cutover ke apex = Bab 10).</p>
+<div class="note-danger"><strong>STAGING-FIRST (keputusan pemilik) — jangan tertukar domain:</strong> seluruh Langkah 2–6 memakai <code>v2.mercatoria.id</code> (site, database, SSL, APP_URL, verifikasi curl). Domain apex <code>mercatoria.id</code> baru disentuh di Bab 10 (cutover). Gejala kalau tertukar: <code>curl https://mercatoria.id</code> balas 200 padahal aplikasi belum terpasang — itu server lama yang menjawab, bukan staging-mu. Nama user (<code>mercatoria</code>), nama database, dan kredensial TIDAK berubah saat cutover — hanya DNS, SSL tambahan, dan APP_URL.</div>
 </div>
 
 <h3>3.1 Buat site di dashboard CloudPanel</h3>
@@ -258,19 +261,21 @@ sudo apt install -y php8.5-mysql php8.5-sqlite3 php8.5-mbstring php8.5-gd php8.5
 📵 Terminal/curl di bawah = dari laptop/terminal mana saja — bukan dari dalam server.<br>
 DNS semua di hPanel — Cloudflare tidak dipakai (keputusan pemilik, lihat catatan di bawah).</div>
 
-<div class="gui-header">🏠 Langkah A — terbitkan sertifikat SSL — DI CLOUDPANEL (browser → https://&lt;IP-VPS&gt;:8443 → Sites → mercatoria.id → tab SSL/TLS → Let's Encrypt)</div>
-<pre>1. Kolom "Domain Names": isi  mercatoria.id
-2. Klik tombol +  lalu tambahkan  www.mercatoria.id   ← PENTING: keduanya dalam
+<div class="gui-header">🏠 Langkah A — terbitkan sertifikat SSL — DI CLOUDPANEL (browser → https://&lt;IP-VPS&gt;:8443 → Sites → v2.mercatoria.id → tab SSL/TLS → Let's Encrypt)</div>
+<pre>1. Kolom "Domain Names": isi  v2.mercatoria.id
+2. Klik tombol +  lalu tambahkan  www.v2.mercatoria.id   ← PENTING: keduanya dalam
    SATU sertifikat supaya https://www tidak error sertifikat saat redirect
 3. Klik  "Create and Install"
 4. Sukses = banner hijau; sertifikat diperpanjang OTOMATIS oleh CloudPanel
    (tidak ada cron yang harus kamu pasang)</pre>
 <div class="gui-header">🏠 Langkah B — redirect www → apex: SUDAH BAWAAN CLOUDPANEL, tidak ada yang diset — tinggal buktikan dari LAPTOP (bukan di server)</div>
 <p>Template Vhost Laravel CloudPanel sudah memuat blok redirect <code>www → apex</code> di baris paling atas vhost (dokumentasi CloudPanel: blok redirect ini <em>harus dibiarkan apa adanya</em>). Buka terminal di laptop/PC-mu (PowerShell/Terminal biasa — tidak perlu SSH ke mana-mana) dan jalankan:</p>
-<pre>curl -sI http://www.mercatoria.id | head -3   # harus: 301 + Location: https://mercatoria.id/
-curl -sI https://www.mercatoria.id | head -3  # harus: 301 juga (makanya www masuk sertifikat di Langkah A)
-curl -sI https://mercatoria.id | head -1      # harus: 200</pre>
-<div class="note-warning"><strong>Kalau www tidak 301 (perbaikannya tetap DI CLOUDPANEL):</strong> buka <strong>CloudPanel → Sites → mercatoria.id → tab Vhost</strong> (editor teks vhost, dengan pemeriksa sintaks — kalau salah, CloudPanel menolak &amp; mengembalikan, jadi tidak bisa bikin downtime). Pastikan blok paling atas berisi <code>server_name www.mercatoria.id;</code> dan baris <code>return 301 https://mercatoria.id$request_uri;</code>. Pembanding aman: buat site baru kosong dengan template Laravel, lalu lihat vhost bawaannya.</div>
+<pre>curl -sI http://www.v2.mercatoria.id | head -3   # harus: 301 + Location: https://v2.mercatoria.id/
+curl -sI https://www.v2.mercatoria.id | head -3  # harus: 301 juga (makanya www.v2 masuk sertifikat di Langkah A)
+curl -sI https://v2.mercatoria.id | head -1      # harus: 200
+
+# NOTE: langkah yang sama diulang untuk apex mercatoria.id saat cutover (Bab 10).</pre>
+<div class="note-warning"><strong>Kalau www tidak 301 (perbaikannya tetap DI CLOUDPANEL):</strong> buka <strong>CloudPanel → Sites → v2.mercatoria.id → tab Vhost</strong> (editor teks vhost, dengan pemeriksa sintaks — kalau salah, CloudPanel menolak &amp; mengembalikan, jadi tidak bisa bikin downtime). Pastikan blok paling atas berisi <code>server_name www.mercatoria.id;</code> dan baris <code>return 301 https://mercatoria.id$request_uri;</code>. Pembanding aman: buat site baru kosong dengan template Laravel, lalu lihat vhost bawaannya.</div>
 
 <div class="note-info"><strong>Cloudflare TIDAK dipakai (keputusan pemilik).</strong> Domain memakai nameserver Hostinger — semua DNS dikelola di hPanel, dan SSL satu-satunya adalah Let's Encrypt dari CloudPanel (Langkah A). Kalau suatu saat dibutuhkan CDN/DDoS, minta agent menyiapkan panduan terpisah — jangan mengubah nameserver di hPanel tanpa panduan, karena sejak nameserver pindah, satu-satunya DNS yang didengar internet adalah dashboard Cloudflare.</div>
 
@@ -301,7 +306,7 @@ exit                     # sesi root ditutup (root dipakai lagi hanya saat insta
 
 <h3>3.6 Konfigurasi PHP site (upload &amp; memori — jangan pakai default)</h3>
 <p>Default PHP membatasi upload <strong>2 MB</strong> — padahal admin mencipula gambar hingga <strong>6 MB</strong> (editor halaman CMS) dan foto produk beresolusi besar. Tanpa pengaturan ini, unggah besar gagal senyap (413) yang sekilas terasa seperti “bug aplikasi”.</p>
-<div class="gui-header">CloudPanel → Sites → mercatoria.id → PHP Config</div>
+<div class="gui-header">CloudPanel → Sites → v2.mercatoria.id → PHP Config</div>
 <div class="wire">upload_max_filesize  : 30M
 post_max_size        : 35M
 memory_limit         : 512M   ← render PDF invoice &amp; resize gambar butuh ruang
@@ -313,7 +318,7 @@ opcache              : ON (default CloudPanel — biarkan)</div>
 
 <div class="story-box">
   <h3><span class="pill pill-p0">P0</span> Langkah 3 — Repo dari GitHub, .env produksi, migrate:fresh --seed, storage:link, build</h3>
-  <p>Target akhir: <code>https://mercatoria.id</code> menampilkan katalog; <code>/office</code> bisa login admin.</p>
+  <p>Target akhir: <code>https://v2.mercatoria.id</code> menampilkan katalog; <code>/office</code> bisa login admin.</p>
 </div>
 
 <h3>4.1 Deploy key GitHub (read-only) — atau lewati: clone HTTPS</h3>
@@ -325,7 +330,7 @@ cat ~/.ssh/id_ed25519.pub     # tempel ke GitHub → repo → Settings → Deplo
 <h3>4.2 Database MariaDB di CloudPanel (yang native dari panel)</h3>
 <div class="gui-header">Langkah klik-per-klik — semua via dashboard, TIDAK ada install/perintah terminal</div>
 <pre>1. CloudPanel → menu kiri  Databases  →  Add Database
-   (atau: Sites → mercatoria.id → tab Databases → Add Database)
+   (atau: Sites → v2.mercatoria.id → tab Databases → Add Database)
 2. Isi:
    - Name     : mercatoria
    - User     : mercatoria   (otomatis mengikuti site user)
@@ -345,14 +350,24 @@ cat ~/.ssh/id_ed25519.pub     # tempel ke GitHub → repo → Settings → Deplo
 <pre>whoami
 # → kalau balasannya root: tutup sesi ini, login SSH BARU sebagai mercatoria
 #    (kerja aplikasi SELALU di sesi mercatoria — su dari mercatoria diblok server ini)
-cd /home/mercatoria/htdocs/mercatoria.id
+cd /home/mercatoria/htdocs/v2.mercatoria.id
 
 # Bersihkan SEMUA sisa bawaan CloudPanel (termasuk folder public/ yang berisi
 # file — makanya rmdir saja tidak cukup).
-find . -mindepth 1 -maxdepth 1 -delete
+# GUARD WAJIB — perintah ini MENGHAPUS SEMUA ISI folder saat ini.
+# Bentuknya &&-guard: find HANYA jalan kalau kamu benar-benar di folder site.
+# Kalaupun kamu salah tempat (mis. masih di home), find TIDAK akan jalan:
+[[ $PWD == /home/mercatoria/htdocs/v2.mercatoria.id ]] \n  && find . -mindepth 1 -maxdepth 1 -delete \n  || echo "SALAH FOLDER ($PWD) — pembersihan DILEWATI, tidak ada yang dihapus"
 
 # Repo publik: HTTPS, tanpa SSH key. Repo private nanti: ganti ke remote
 # SSH dengan deploy key 4.1.
+# -b main = clone branch main. Kalau muncul "Remote branch main not found"
+# berarti laptop-mu belum sempat push branch main ke GitHub — selesaikan
+# dulu langkah push di bawah, ulangi clone ini.
+# SUMBER DEPLOY = branch main (test suite hijau penuh saat di-push).
+# Branch master di GitHub adalah garis kerja lama yang terpisah — JANGAN dipakai deploy.
+# Push main dari laptop: git push https://github.com/firstkao/mercatoria.git main:main
+# (popup login GitHub muncul di terminal yang bisa berinteraksi).
 git clone -b main https://github.com/firstkao/mercatoria.git .
 
 # 1. Basis .env = salin contoh repo (jangan tulis dari nol) — lihat template 4.4
@@ -392,8 +407,8 @@ php8.5 artisan tinker --execute="echo 'users='.\App\Models\User::count().' setti
 # → diharapkan: users=1 (admin) settings=112 games=… sejumlah seeder
 
 # front-page &amp; katalog cache bawaan produksi melayani 200 OK
-curl -sI https://mercatoria.id | head -1
-curl -s https://mercatoria.id/sitemap.xml | head -3</pre>
+curl -sI https://v2.mercatoria.id | head -1
+curl -s https://v2.mercatoria.id/sitemap.xml | head -3</pre>
 <div class="note-danger"><strong>Login admin TIDAK bisa dites di langkah ini.</strong> Login admin wajib dua langkah (PRD 8.3): OTP 6 digit dikirim via email ke alamat akun admin (<code>ADMIN_SEED_EMAIL</code>, template: <code>info@</code>) — yang berarti mailbox (Langkah 5) harus sudah aktif dulu. Verifikasi admin pertama adalah bagian akhir Langkah 5 (6.5). Yang dites di sini: site muncul, katalog bisa dibuka, konsumen uji bisa daftar + terima email verifikasi.</div>
 <div class="note">Kalau seed meledak dengan pesan <em>“email admin@mercatoria.id sudah terdaftar”</em> (ada orang lain yang duluan daftar alamat itu): tidak ada panel admin untuk memperbaikinya — tangan-kan langsung di DB, lalu seed ulang:
 <pre>php8.5 artisan tinker --execute="print_r(\App\Models\User::query()->where('email','info@mercatoria.id')->get(['id','role','name'])->toArray());"
@@ -401,10 +416,14 @@ php8.5 artisan tinker --execute="\App\Models\User::where('email','info@mercatori
 php8.5 artisan migrate:fresh --seed</pre></div>
 
 <h3>4.4 Template <code>.env</code> produksi</h3>
-<div class="file-header">.env (produksi — sesuai default repo)</div>
-<pre>APP_NAME=Mercatoria
+<div class="note-danger"><strong>Template ini BUKAN pengganti seluruh <code>.env</code></strong> — ia adalah variabel yang WAJIB diisi/diubah. Mulai selalu dari <code>cp .env.example .env</code> (langkah 4.3.1), lalu samakan bagian-bagian di bawah. Penggantian total membuat variabel dasar (session, queue, mail, turnstile, dst.) hilang — gejalanya baru muncul kemudian (mis. <code>key:generate</code> menolak karena baris <code>APP_KEY</code> tidak ada → 500). Catatan: komentar singkat <em>setelah nilai</em> (mis. <code>QUEUE_CONNECTION=database&nbsp;&nbsp;# alasan</code>) aman — parser dotenv repo membuangnya (teruji); yang tetap wajib kutip ganda hanya nilai ber-spasi.</div>
+<div class="file-header">Variabel yang diisi/diubah di .env (produksi)</div>
+<pre># ── WAJIB ADA (jangan dihapus) — key:generate mengisinya: ──
+APP_KEY=
+
+APP_NAME=Mercatoria
 APP_ENV=production
-APP_URL=https://mercatoria.id
+APP_URL=https://v2.mercatoria.id   # SEMENTARA staging — sed ke mercatoria.id saat cutover (Bab 10)
 APP_LOCALE=id
 APP_TIMEZONE=Asia/Jakarta
 
@@ -481,22 +500,20 @@ LOG_LEVEL=warning</pre>
 
 <h3>5.1 Jadwal di <code>routes/console.php</code> (23 entri, WIB) — server hanya butuh SATU baris cron</h3>
 <p><strong>Konsepnya dulu biar tidak aneh:</strong> 23 jadwal itu (blok malam 02:00–08:40: update state, tier, purge, spammer + 1 mingguan) semuanya <em>sudah tertulis di kode aplikasi</em>. Yang kurang di server hanyalah satu "pembangunkan" per menit — Laravel yang setiap kali dibangunkan menentukan sendiri jadwal mana yang saat itu wajib jalan. Karena itu crontab-mu <strong>TIDAK berisi 23 baris — hanya 1 baris, tidak pernah berubah</strong> walaupun nanti jumlah jadwal di kode bertambah.</p>
-<div class="cmd-header">Di server — sebagai user mercatoria (ragu? ketik whoami dulu)</div>
-<pre>crontab -e
-# → pertama kali akan menanya pilih editor: ketik 1 (nano)
-# → tambahkan SATU baris ini di bagian paling bawah file:
+<div class="note-warning"><strong>Gunakan metode pipa di bawah, BUKAN <code>crontab -e</code> manual</strong> — dua kali terbukti gagal di lapangan karena template bawaan berakhir tanpa newline, sehingga baris cron menempel ke teks template (gejala: <code>crontab -l</code> menampilkan baris cron menyatu dengan komentar). Metode pipa menulis ulang crontab secara utuh — kebal masalah ini. Jalankan dari folder mana pun, asal sebagai user <code>mercatoria</code> (crontab itu milik per-user).</div>
+<div class="cmd-header">Di server — sebagai user mercatoria (ragu? ketik whoami dulu) — folder bebas</div>
+<pre>printf '* * * * * cd /home/mercatoria/htdocs/v2.mercatoria.id &amp;&amp; php8.5 artisan schedule:run >> /dev/null 2>&1\n' | crontab -
 
-* * * * * cd /home/mercatoria/htdocs/mercatoria.id &amp;&amp; php8.5 artisan schedule:run >> /dev/null 2>&1
-
-# → simpan: Ctrl+O, Enter, lalu keluar: Ctrl+X
-#
 # baris itu dibaca: "tiap menit, masuk ke folder aplikasi, jalankan pembangun jadwal Laravel".
-# >> /dev/null 2>&1 artinya buang output-nya — supaya tidak menumpuk email log tiap menit.</pre>
-<div class="cmd-header">Buktikan sudah terpasang &amp; jalan</div>
-<pre>crontab -l                      # baris tadi harus tercetak (terpasang)
+# >> /dev/null 2>&1 artinya buang output-nya — supaya tidak menumpuk email log tiap menit.
+# catatan: perintah ini MENGGANTI seluruh isi crontab user ini — nanti bab backup
+# menambah baris kedua/ketiga lewat pola (crontab -l; echo ...) | crontab - yang aman.</pre>
+<div class="cmd-header">Buktikan sudah terpasang &amp; jalan — dua perintah pertama bebas folder, dua terakhir WAJIB di folder aplikasi</div>
+<pre>crontab -l                      # TEPAT satu baris bersih = terpasang
+cd /home/mercatoria/htdocs/v2.mercatoria.id
 php8.5 artisan schedule:list    # 23 jadwal tercetak dengan jam jadwalnya (kode terbaca)
-php8.5 artisan schedule:run     # jalan manual sekali — balasan "no scheduled commands" saat bukan jam jadwal = normal</pre>
-<div class="note-warning"><strong>PILIH SALAH SATU — jangan dua-duanya:</strong> crontab manual di atas <em>atau</em> GUI <em>CloudPanel → Sites → mercatoria.id → Cron Jobs</em> (interval <code>* * * * *</code>, command sama persis). Kalau terpasang dua-duanya, pembangun jadwal bisa jalan dobel — tidak merusak data (Laravel punya kunci anti-tabrakan) tapi memboros dan bikin log berisik. Kalau salah satu ternyata sudah ada: hapus salah satunya, buktikan dengan <code>crontab -l</code> dan daftar di panel.</div>
+php8.5 artisan schedule:run     # "no scheduled commands" saat bukan jam jadwal = normal</pre>
+<div class="note-warning"><strong>PILIH SALAH SATU — jangan dua-duanya:</strong> crontab manual di atas <em>atau</em> GUI <em>CloudPanel → Sites → v2.mercatoria.id → Cron Jobs</em> (interval <code>* * * * *</code>, command sama persis). Kalau terpasang dua-duanya, pembangun jadwal bisa jalan dobel — tidak merusak data (Laravel punya kunci anti-tabrakan) tapi memboros dan bikin log berisik. Kalau salah satu ternyata sudah ada: hapus salah satunya, buktikan dengan <code>crontab -l</code> dan daftar di panel.</div>
 
 <h3>5.2 Supervisor queue worker (email &amp; notifikasi)</h3>
 <div class="cmd-header">Di server — LANGKAH 0: pastikan jadi root (Supervisor dipasang sistem-wide) — di SESI SSH ROOT (su diblok untuk mercatoria, lihat 3.2)</div>
@@ -507,7 +524,12 @@ apt install -y supervisor
 
 nano /etc/supervisor/conf.d/mercatoria-worker.conf    # isi file di bawah, simpan Ctrl+O Enter Ctrl+X
 systemctl enable --now supervisor
-supervisorctl reread &amp;&amp; supervisorctl update &amp;&amp; supervisorctl start mercatoria-worker
+supervisorctl reread &amp;&amp; supervisorctl update
+# CATATAN: update otomatis MENSTART program baru (autostart=true) — jadi perintah
+# start eksplisit di bawah sering balas "ERROR (already started)": itu NORMAL,
+# artinya worker memang sudah jalan. "STARTING" juga normal — transisi sesaat
+# sebelum RUNNING. Ulangi status beberapa detik kemudian bila masih STARTING.
+supervisorctl start mercatoria-worker
 
 # bukti worker hidup:
 supervisorctl status mercatoria-worker    # harus tercetak: RUNNING
@@ -516,20 +538,28 @@ supervisorctl status mercatoria-worker    # harus tercetak: RUNNING
 exit                                      # sesi root ditutup</pre>
 <div class="file-header">/etc/supervisor/conf.d/mercatoria-worker.conf</div>
 <pre>[program:mercatoria-worker]
-command=php8.5 /home/mercatoria/htdocs/mercatoria.id/artisan queue:work --sleep=3 --tries=3 --max-time=3600
+command=php8.5 /home/mercatoria/htdocs/v2.mercatoria.id/artisan queue:work --sleep=3 --tries=3 --max-time=3600
 autostart=true
 autorestart=true
 stopwaitsecs=3600
 user=mercatoria
-stdout_logfile=/home/mercatoria/htdocs/mercatoria.id/storage/logs/worker.log
+stdout_logfile=/home/mercatoria/htdocs/v2.mercatoria.id/storage/logs/worker.log
 stdout_logfile_maxbytes=10MB</pre>
-<div class="note-danger"><strong>Jangan lewatkan langkah ini.</strong> <code>QUEUE_CONNECTION=database</code> berarti email verifikasi &amp; notifikasi hanya terkirim oleh worker. Tanpa worker, job mengendap di tabel <code>jobs</code> tanpa peringatan di frontend.</div>
+<div class="note-danger"><strong>Pasang tetap — kontrak infrastruktur ke depan.</strong> Fakta jujur per kode hari ini: seluruh email terkirim SINKRON dalam request (tidak ada <code>ShouldQueue</code> di aplikasi), jadi worker mati <em>tidak</em> menghentikan email. Tapi <code>QUEUE_CONNECTION=database</code> sudah menjadi kontrak: begitu nanti ada operasi yang di-queue-kan, tanpa worker job mengendap senyap di tabel <code>jobs</code>. Worker dipasang sekarang supaya kontrak itu sudah aman.</div>
+<div class="note-info"><strong>Verifikasi worker:</strong> status RUNNING + proses hidup + backlog kosong = sehat:
+<pre>supervisorctl status mercatoria-worker                        # RUNNING (sebagai root)
+ps aux | grep "[q]ueue:work"                                   # proses hidup (sesi apa pun)
+php8.5 artisan tinker --execute="echo 'backlog='.\Illuminate\Support\Facades\DB::table('jobs')->count();"   # 0 = tidak menumpuk</pre>
+<strong>JANGAN uji dengan <code>dispatch(function(){...})</code> dari tinker</strong> — closure dari tinker terbukti selalu <code>FAIL</code> di worker (kode eval tidak bisa dibangun ulang proses lain); itu kelemahan metode tes, bukan queue. Bukti fungsional queue sejati akan datang nanti dari operasi aplikasi yang benar-benar di-queue-kan.</div>
 
 <h1>6. Langkah 5 — Email via Hostinger Email</h1>
 
 <p>Keputusan pemilik: pakai <strong>Hostinger Email</strong> saja — satu layanan untuk mailbox dan pengiriman, panel yang sama dengan toko lama (WooCommerce), reputasi domain sudah ada. Paket VPS <em>tidak menyertakan email</em>, jadi Hostinger Email dibeli sebagai add-on terpisah (murah).</p>
 
-<h3>6.1 Aktifkan Hostinger Email untuk domain</h3>
+<div class="note-danger"><strong>STRATEGI DUA FASE (keputusan pemilik, 10 Des) — baca sebelum apa pun di bab ini:</strong><br><br><strong>Fase SEKARANG (staging):</strong> jangan beli apa pun, jangan sentuh DNS. Email domain <code>@mercatoria.id</code> sudah ada di shared hosting (toko lama) — pakai mailbox itu sebagai SMTP aplikasi (6.3). Catatan penting: aplikasi mengirim dari tiga identitas (<code>info@</code>, <code>cs@</code>, <code>security@</code>) — di fase ini <strong>hanya mailbox lama yang sungguhan ada</strong>, jadi samakan ketiga nilai identitas (setting <code>email_notification</code>, <code>email_cs</code>, <code>email_security</code> lewat <code>/office → Pengaturan → Email</code>, atau tinker) ke alamat mailbox yang dipakai <code>MAIL_USERNAME</code> — kalau tidak, Hostinger menolak dengan <code>553 ... Sender address rejected: not owned by user</code> (kasus nyata saat deploy v2). <strong>Jebakan:</strong> alamat itu mungkin sudah ada sebagai MAILBOX terpisah di shared hosting — tetap ditolak! Hostinger menghitung kepemilikan dari akun SMTP yang login + alias-nya, bukan sekadar alamat ada di domain; dan mailbox terpisah tidak bisa sekaligus jadi alias. Identitas tiga pengirim penuh baru berfungsi di fase go-live, ketika <code>cs@</code>/<code>security@</code> dibuat sebagai ALIAS <code>info@</code> di Hostinger Email.<br><br><strong>Fase GO-LIVE (saat isi web selesai + cutover):</strong> barulah beli add-on Hostinger Email, buat mailbox-set baru (<code>info@</code> + alias <code>cs@</code>, <code>security@</code> — 6.1), dan pindah MX (6.2). Jebakan tabrakan nama: <code>info@</code> akan ada di dua sistem sekaligus (shared hosting &amp; Hostinger Email) — dua-duanya bisa MENGIRIM, tapi cuma SATU yang MENERIMA, ditentukan MX. Saat wizard aktivasi menawarkan "set up DNS records automatically" — itu tombol pindah MX: <strong>tolak/tunda</strong> sampai memang waktunya. Begitu MX pindah, mailbox lama di shared hosting berhenti menerima — pastikan tidak ada mail penting tertimbun (forward/unduh arsip) sebelum cancel shared hosting.</div>
+
+<h3>6.1 (Fase go-live) Aktifkan Hostinger Email untuk domain</h3>
+<div class="note-info"><strong>Fase staging: LEWATI 6.1–6.2 seluruhnya.</strong> Pindah ke sini hanya saat siap go-live.</div>
 <div class="gui-header">hPanel → Email → Email Addon / Buat Domain Email</div>
 <ol>
   <li>Aktifkan untuk domain <code>mercatoria.id</code> — ikuti wizard; Hostinger otomatis menyiapkan <strong>MX</strong> + <strong>DKIM</strong> (+ SPF) di zona DNS yang dikelola hPanel.</li>
@@ -538,7 +568,7 @@ stdout_logfile_maxbytes=10MB</pre>
   <li>Catat password tiap mailbox — yang akan dipakai SMTP aplikasi di langkah 6.3.</li>
 </ol>
 
-<h3>6.2 DNS email — verifikasi tiga record</h3>
+<h3>6.2 (Fase go-live) DNS email — verifikasi tiga record</h3>
 <pre>; SPF — SATU record, verifikasi di DNS zone hPanel (Email → Setup):
 @           TXT  "v=spf1 include:_spf.mail.hostinger.com ~all"
 default     TXT/CNAME  &lt;record DKIM yang ditampilkan hPanel — jangan diubah&gt;
@@ -546,6 +576,7 @@ _dmarc      TXT  "v=DMARC1; p=quarantine; rua=mailto:cs@mercatoria.id"</pre>
 <div class="note">Catat nilai persisnya dari hPanel (bisa berbeda per plan) — yang penting ketiganya ada: SPF, DKIM, DMARC. Inilah yang membuat email aplikasi masuk <strong>inbox</strong>, bukan spam.</div>
 
 <h3>6.3 Isi .env aplikasi — SMTP Hostinger</h3>
+<div class="note-info"><strong>Fase staging:</strong> <code>MAIL_USERNAME</code>/<code>MAIL_PASSWORD</code> = mailbox LAMA yang sudah ada di shared hosting (bukan yang belum dibuat). <code>MAIL_HOST</code> tetap <code>smtp.hostinger.com</code> — shared hosting &amp; Hostinger Email memakai host yang sama. Dan samakan identitas pengirim ke alamat yang sungguhan ada (kotak merah di atas bab ini) — kalau tidak, kirim gagal <code>553 Sender address rejected</code>.</div>
 <div class="file-header">.env — blok email</div>
 <pre>MAIL_MAILER=smtp
 MAIL_HOST=smtp.hostinger.com
@@ -573,7 +604,7 @@ MAIL_FROM_NAME="${APP_NAME}"</pre>
 <p>Elektronik semua sudah siap; sekarang uji semuanya berantai, urut. Setiap butir di bawah HARUS sukses sebelum lanjut ke yang berikutnya:</p>
 <ol>
   <li><strong>Daftar akun Buyer uji</strong> dari jaringan biasa (bukan VPN) → email verifikasi tiba <strong>inbox</strong> (&lt; 1 menit) → klik link → dashboard terbuka sebagai Customer MVP.</li>
-  <li><strong>Login admin pertama</strong>: <code>https://mercatoria.id/office</code> → email dari <code>ADMIN_SEED_EMAIL</code> (template: <code>info@mercatoria.id</code>) + password dari <code>ADMIN_SEED_PASSWORD</code> → diarahkan ke <code>/2fa/verify</code> → OTP 6 digit tiba di mailbox admin (cek juga folder spam; kalau benar-benar tidak datang gunakan tombol kirim ulang) → dashboard admin terbuka.</li>
+  <li><strong>Login admin pertama</strong>: <code>https://v2.mercatoria.id/office</code> → email dari <code>ADMIN_SEED_EMAIL</code> (template: <code>info@mercatoria.id</code>) + password dari <code>ADMIN_SEED_PASSWORD</code> → diarahkan ke <code>/2fa/verify</code> → OTP 6 digit tiba di mailbox admin (cek juga folder spam; kalau benar-benar tidak datang gunakan tombol kirim ulang) → dashboard admin terbuka.</li>
   <li><strong>Ganti sandi admin</strong> di profil, <u>segera</u>. Sandi tercantum di <code>.env</code> server — jangan biarkan jadi sandi permanen.</li>
   <li><strong>Uji Turnstile</strong> terasa di tempatnya: logout, login lagi — captcha Cloudflare muncul di form login.<u>Jangan pernah set <code>TURNSTILE_REQUIRED=false</code> permanen</u> di produksi.</li>
   <li><strong>Uji email keluar berhalaman</strong>: buat order uji (bisa lewat <code>/office/orders/inject</code>) → verifikasi bayar → email notifikasi ke konsumen masuk inbox dengan pengirim <code>info@</code>.</li>
@@ -599,7 +630,11 @@ find "$OUT" -name '*.sql.gz' -mtime +14 -delete
 
 # Kirim ke bucket yang sama dengan storage (merge dengan cron rclone lokal)
 rclone copy "$OUT" remote:mercatoria-files/db-backups --max-age 48h</pre>
-<div class="cmd-header">Cron — tetap sebagai user mercatoria (bukan root): <code>crontab -e</code> — crontab yang sama dengan 5.1, tambahkan baris kedua ini di bawahnya</div>
+<div class="cmd-header">Cron — tetap sebagai user mercatoria (bukan root) — tambahkan baris KEDUA ke crontab yang sama, lewat pola append yang kebal newline</div>
+<pre># pola ini MENYAMBUNG crontab lama (dari 5.1) + baris baru, tanpa editor — aman dari
+# penyakit "baris nempel" yang dua kali terbukti di 5.1 dan .bashrc:
+(crontab -l; echo '45 2 * * * /home/mercatoria/db-backup.sh &gt;&gt; /home/mercatoria/db-backup.log 2&gt;&amp;1') | crontab -
+crontab -l    # bukti: HARUS ada DUA baris jadwal (schedule:run dari 5.1 + baris ini)</pre>
 <pre># 02:45 WIB — SETELAH blok 02:00-02:30 (state & tier update) selesai: snapshot harian terambil dari data yang sudah rapi
 45 2 * * * /home/mercatoria/db-backup.sh &gt;&gt; /home/mercatoria/db-backup.log 2&gt;&amp;1</pre>
 <div class="note"><strong><code>--single-transaction</code> adalah kuncinya:</strong> dump berjalan di dalam SATU transaksi — data konsisten InnoDB/MariaDB tanpa mematikan site (tanpa flush-table). Dump berukuran beberapa MB untuk skala ini; bucket jauh lebih besar dari itu.</div>
@@ -613,9 +648,11 @@ exit                         # tutup sesi root — lanjut di sesi mercatoria</pr
 <div class="cmd-header">Langkah 2 — buat remote: sebagai user mercatoria (PENTING: config rclone milik PER-USER — kalau dibuat sebagai root, cron yang jalan sebagai mercatoria tidak bisa melihat remote-nya)</div>
 <pre>rclone config                # buat remote bernama 'remote' ke bucket yang sama
 rclone listremotes           # harus tercetak: remote</pre>
-<div class="cmd-header">Langkah 3 — cron sync: tetap sebagai user mercatoria, crontab yang SAMA dengan 5.1 &amp; 7.1 (crontab -e), tambahkan baris ketiga</div>
+<div class="cmd-header">Langkah 3 — cron sync: tetap sebagai user mercatoria, crontab yang SAMA dengan 5.1 &amp; 7.1 — tambahkan baris KETIGA lewat pola append yang sama</div>
+<pre>(crontab -l; echo '30 1 * * * rclone sync /home/mercatoria/htdocs/v2.mercatoria.id/storage/app remote:mercatoria-files') | crontab -
+crontab -l    # bukti: TIGA baris jadwal (schedule:run + backup DB + sync storage)</pre>
 <pre># 01:30 WIB — kirim berkas storage ke bucket (sebelum backup DB di 02:45)
-30 1 * * * rclone sync /home/mercatoria/htdocs/mercatoria.id/storage/app remote:mercatoria-files</pre>
+30 1 * * * rclone sync /home/mercatoria/htdocs/v2.mercatoria.id/storage/app remote:mercatoria-files</pre>
 
 <h3>7.3 Test restore (WAJIB — backup yang belum pernah di-restore bukan backup)</h3>
 <pre># 1) Ambil dump termuda dari bucket
@@ -643,7 +680,7 @@ chmod 440 /etc/sudoers.d/mercatoria-worker
 <div class="file-header">/home/mercatoria/deploy.sh (chmod +x — dijalankan sebagai mercatoria di root proyek)</div>
 <pre>#!/usr/bin/env bash
 set -euo pipefail
-cd /home/mercatoria/htdocs/mercatoria.id
+cd /home/mercatoria/htdocs/v2.mercatoria.id
 
 git pull origin main
 composer install --no-dev --optimize-autoloader
@@ -671,6 +708,9 @@ echo "Deploy OK $(date)"</pre>
   <tr><td><code>Failed to parse dotenv file. Encountered unexpected whitespace</code></td><td>Ada nilai di <code>.env</code> yang mengandung spasi/karakter khusus tanpa tanda kutip ganda (mis. password mailbox) — bungkus: <code>MAIL_PASSWORD="isi dengan spasi"</code>. Tanda <code>#</code> di dalam nilai juga wajib dalam kutip.</td></tr>
   <tr><td><code>rmdir: failed to remove 'public': Directory not empty</code> saat clone</td><td>Folder site bawaan CloudPanel berisi folder <code>public/</code> berisi file — <code>rmdir</code> saja tidak cukup. Bersihkan seluruh isi folder site: <code>find . -mindepth 1 -maxdepth 1 -delete</code> (4.3), barulah clone.</td></tr>
   <tr><td><code>git@github.com: Permission denied (publickey)</code></td><td>Mencoba clone SSH dengan key yang belum terdaftar di GitHub. Repo ini publik — pakai URL HTTPS saja (4.3); deploy key hanya wajib kalau repo nanti diprivate.</td></tr>
+  <tr><td><code>fatal: Remote branch main not found in upstream origin</code> (+ domino error: <code>cannot stat .env.example</code>, <code>Could not open input file: artisan</code>, <code>npm ci</code> gagal)</td><td>Semua itu SATU akar: clone gagal karena branch <code>main</code> belum ada di GitHub (repo hanya punya branch lain), lalu semua langkah berikutnya jalan di folder kosong. Cek nama branch yang ada: <code>git ls-remote --heads https://github.com/firstkao/mercatoria.git</code> — push branch main dari laptop dulu, baru ulangi clone. Folder site boleh dibiarkan (memang kosong).</td></tr>
+  <tr><td><code>find: cannot delete ./tmp/.ssh/htdocs</code> lalu <code>fatal: destination path . already exists</code></td><td> blok 4.3 dijalankan di folder SALAH (mis. home <code>/home/mercatoria</code>) karena <code>cd</code> gagal — perintah pembersih mencoba menghapus isi home (direktori non-kosong selamat; file longgar seperti <code>.bashrc</code> bisa terhapus). Pulihkan shell: <code>cp /etc/skel/.bashrc /etc/skel/.profile /etc/skel/.bash_logout ~</code> lalu <code>cd /home/mercatoria/htdocs/v2.mercatoria.id</code>. Versi tutorial kini punya guard <code>[[ $PWD == ... ]]</code> yang membuat find tidak pernah jalan di folder salah.</td></tr>
+  <tr><td><code>crontab -l</code> menampilkan baris cron MENYATU dengan komentar template (mis. <code>...2>&1# Edit this file...</code>)</td><td>Penyakit newline lagi: template crontab bawaan berakhir tanpa newline, lalu baris cron ditempel/diketik menempel kepadanya — token seperti <code>2>&1#</code> jadi kacau. Fix sekali jadi lewat pipa yang menulis ulang utuh: <code>printf '...baris cron...\n' | crontab -</code> (5.1), dan untuk MENAMBAH baris: <code>(crontab -l; echo '...baris baru...') | crontab -</code> (7.1, 7.2). Cek juga sisa file sampah bernama <code>1#</code> di folder aplikasi dan hapus.</td></tr>
   <tr><td><code>-bash: /usr/bin/su: Permission denied</code></td><td>Template OS memblok <code>su</code> untuk user site — memang begitu desainnya, bukan kerusakan. Jangan coba-coba lagi: pindah user = <strong>tutup sesi &amp; login SSH ulang dengan user tujuan</strong> (root untuk instalasi sistem, <code>mercatoria</code> untuk kerja aplikasi) — pola yang dipakai seluruh dokumen (lihat 3.2).</td></tr>
   <tr><td><code>bash: umask: 007alias: octal number out of range</code> (saat <code>source ~/.bashrc</code>)</td><td>Alias ditambah dengan <code>echo &gt;&gt; ~/.bashrc</code> padahal baris terakhir file (<code>umask 007</code>) belum berakhir newline — keduanya jadi SATU baris rusak <code>umask 007alias php=...</code> dan alias-nya tidak terpasang. Perbaiki sekali: <code>sed -i 's/^umask 007alias php="php8.5"$/umask 007\nalias php="php8.5"/' ~/.bashrc &amp;&amp; source ~/.bashrc</code> lalu <code>php -v</code>. Untuk seterusnya tutorial memakai <code>printf '\n...\n'</code> yang kebal kasus ini (3.2).</td></tr>
   <tr><td><code>chgrp: failed to change group to www-data</code></td><td>Salah pola tutorial lama — CloudPanel menjalankan PHP-FPM &amp; nginx sebagai user site sendiri (<code>mercatoria:mercatoria</code>), bukan <code>www-data</code>. Tidak butuh <code>chgrp</code> sama sekali; cukup <code>chmod -R ug+rwX storage bootstrap/cache</code> (4.5).</td></tr>
@@ -680,6 +720,11 @@ echo "Deploy OK $(date)"</pre>
 <table>
   <tr><th>Gejala</th><th>Penyebab &amp; solusi</th></tr>
   <tr><td>500 saat buka site</td><td>Cek <code>storage/logs/laravel.log</code>. Paling sering: <code>APP_KEY</code> kosong atau izin <code>storage/</code> belum dirapikan (<code>chmod -R ug+rwX storage bootstrap/cache</code>, lihat 4.5).</td></tr>
+  <tr><td><code>500</code> + log: <code>No application encryption key has been specified</code>; <code>key:generate</code> menolak: <em>No APP_KEY variable was found</em></td><td>Baris <code>APP_KEY</code> hilang dari <code>.env</code> — gejala klasik: template 4.4 ditempel sebagai SELURUH isi .env (makanya 4.4 kini diberi peringatan besar). migrate/seed TIDAK butuh APP_KEY, makanya kegagalan baru terasa saat request web pertama. Fix: <code>printf "\nAPP_KEY=\n" &gt;&gt; .env &amp;&amp; php8.5 artisan key:generate &amp;&amp; php8.5 artisan config:clear &amp;&amp; php8.5 artisan optimize</code> — bukti: <code>grep "^APP_KEY=" .env</code> berisi base64.</td></tr>
+  <tr><td><code>HTTP/2 403</code> untuk <code>/</code> + <code>404</code> polos (halaman gaya nginx, bukan Laravel) untuk path lain</td><td>Docroot vhost menunjuk root proyek, bukan <code>/public</code> — umumnya karena site dibuat dengan template PHP generik alih-alih Laravel. Fix di CloudPanel → Vhost, <strong>KEDUA blok</strong> (443 dan 8080 — blok 8080 itulah yang mengeksekusi PHP): <code>root /home/mercatoria/htdocs/v2.mercatoria.id/public;</code> dan <code>server_name v2.mercatoria.id www.v2.mercatoria.id;</code>. Template Laravel asli CloudPanel tidak mengalami ini (docroot otomatis /public).</td></tr>
+  <tr><td>Masih 403 walau docroot benar; <code>namei -l .../public/index.php</code> menunjukkan izin <code>770</code> (rwxrwx---)</td><td>Worker nginx — yang menyajikan file statis — tidak punya akses baca; PHP-FPM (user site) bisa, tapi nginx tidak. Efek umask 007 saat clone. Perbaiki jalurnya: <code>chmod o+rx /home/mercatoria /home/mercatoria/htdocs /home/mercatoria/htdocs/v2.mercatoria.id /home/mercatoria/htdocs/v2.mercatoria.id/public</code>, lalu <code>find .../public -type d -exec chmod o+rx {} +</code> dan <code>find .../public -type f -exec chmod o+r {} +</code>. <code>.env</code> dan <code>storage/</code> TETAP tertutup (diakses PHP-FPM sebagai user site, bukan nginx).</td></tr>
+  <tr><td>Browser: <code>ERR_SSL_PROTOCOL_ERROR</code> / "can't provide a secure connection" — padahal curl di server 200</td><td>Bukan server — <strong>cache DNS router</strong> masih menyimpan IP lama (TTL bisa 4 jam) dan/atau cache resolver Windows di atasnya. Bukti pembanding: <code>nslookup v2.mercatoria.id 1.1.1.1</code> (benar) vs <code>nslookup</code> polos lewat router (IP lama). Fix: <code>ipconfig /flushdns</code> (PowerShell <strong>sebagai Administrator</strong>), tes di jendela Samaran; darurat: tulis pasangan IP-domain di <code>C:\Windows\System32\drivers\etc\hosts</code>. Kalau curl.exe dari laptop sukses tapi semua browser gagal → curigai antivirus dengan HTTPS-scanning.</td></tr>
+  <tr><td><code>migrate:status | grep -c Pending</code> balas <code>0</code> — jangan percaya</td><td>Angka 0 itu menyesatkan bila artisan sendiri mati (vendor belum terpasang dsb.): <code>migrate:status</code> tidak mencetak apa pun, grep menghitung nol baris. Selalu pastikan artisan hidup dulu (<code>php8.5 artisan about</code>) sebelum percaya hasil grep.</td></tr>
   <tr><td>Gambar produk/bukti bayar 404</td><td><code>php8.5 artisan storage:link</code> belum dijalankan.</td></tr>
   <tr><td>Karakter Mandarin "?????" di dokumen invoice</td><td>Font CJK — pastikan <code>resources/fonts/NotoSansSC-*.ttf</code> ikut ter-deploy (ada di git; jangan masuk .gitignore).</td></tr>
   <tr><td>Email verifikasi tidak terkirim</td><td>1) Worker mati → <code>supervisorctl status</code>; 2) tabel <code>jobs</code> menimbun → jalankan worker; 3) Hostinger SMTP: credential salah / SPF-DKIM belum aktif di hPanel.</td></tr>
@@ -726,12 +771,21 @@ echo "Deploy OK $(date)"</pre>
   <tr><td>☐</td><td>Email uji end-to-end terkirim DAN masuk inbox (bukan spam) dari domain utama — pengiriman email tidak tergantung subdomain, jadi bagian ini sudah “asli” sejak staging</td></tr>
   <tr><td>☐</td><td>Order uang-sungguhan uji satu siklus penuh di staging (lihat DoD)</td></tr>
 </table>
-<h3>10.2 Cutover — pindah ke <code>mercatoria.id</code> (±15 menit, tanpa deploy ulang)</h3>
-<div class="cmd-header">Di CloudPanel (UI)</div>
-<pre>1. SSL: buat sertifikat Let's Encrypt untuk mercatoria.id (+ www) di site yang sama.
-2. (Opsional rapi) Ubah Home directory site: v2.mercatoria.id → mercatoria.id —
-   atau biarkan folder tetap dan hanya arahkan DNS; yang penting APP_URL &amp; SSL benar.</pre>
-<div class="cmd-header">Di hPanel DNS — pindahkan domain: A record @ + www → IP VPS (TTL diturunkan ke 300 beberapa hari sebelumnya)</div>
+<h3>10.2 Cutover — pindah ke <code>mercatoria.id</code> (±15 menit, tanpa deploy ulang, TANPA pindah folder)</h3>
+<div class="note-info"><strong>Prinsip same-site:</strong> folder <code>/home/mercatoria/htdocs/v2.mercatoria.id</code>, user <code>mercatoria</code>, database <code>mercatoria</code>, cron, dan supervisor TIDAK diubah sama sekali. Yang berubah hanya: vhost menerima domain baru, sertifikat tambahan, DNS, dan APP_URL. (Rename folder = merusak PHP-FPM pool, cron, supervisor, deploy.sh — jangan.)</div>
+<div class="cmd-header">Langkah 0 — beberapa hari sebelumnya: turunkan TTL (hPanel DNS)</div>
+<pre>A record @ dan www → TTL 300   (supaya cutover nanti menit-menit, bukan jam)</pre>
+<div class="cmd-header">Langkah 1 — DI CLOUDPANEL: vhost site terima domain baru (SEBELUM SSL — tantangan Let's Encrypt lewat vhost ini)</div>
+<pre>CloudPanel → Sites → v2.mercatoria.id → tab Vhost → edit blok server:
+  server_name v2.mercatoria.id www.v2.mercatoria.id mercatoria.id www.mercatoria.id;
+  (pemeriksa sintaks CloudPanel menolak kalau salah — aman)
+
+Langkah 2 — DI hPanel DNS: pindahkan A record @ + www → IP VPS
+  → tunggu resolve (cek dari laptop: nslookup mercatoria.id 1.1.1.1)
+
+Langkah 3 — DI CLOUDPANEL: SSL/TLS site yang sama → buat sertifikat Let's Encrypt
+  untuk mercatoria.id + www.mercatoria.id (boleh digabung dengan v2 dalam satu
+  sertifikat — makin simpel). DNS sudah mengarah = validasi lolos.</pre>
 <div class="cmd-header">Di server — setelah DNS mengarah (cek: ping mercatoria.id) — di SESI SSH mercatoria</div>
 <pre>whoami                        # harus: mercatoria — kalau bukan, login SSH ulang sebagai mercatoria
 cd /home/mercatoria/htdocs/v2.mercatoria.id     # atau folder site yang dipakai

@@ -117,9 +117,13 @@ final class SettingsCatalog
         // Email
         ['key' => 'pause_customer_emails', 'value' => '0', 'type' => 'bool', 'group' => 'email', 'description' => 'Stop kirim semua email ke customer saat maintenance/testing (1 = Stop, 0 = Normal). OTP Admin tetap terkirim.'],
         ['key' => 'email_stop_reason', 'value' => '', 'type' => 'string', 'group' => 'email', 'description' => 'Alasan penghentian sementara pengiriman email pelanggan (terlihat di panel admin).'],
-        ['key' => 'email_security', 'value' => 'security@mercatoria.id', 'type' => 'string', 'group' => 'email', 'description' => 'Email keamanan — penerima OTP dua langkah admin.'],
+        // Fase staging (mailbox tunggal shared hosting): ketiga identitas disamakan ke info@
+        // supaya SMTP Hostinger tidak menolak (553 not owned by user).
+        // Fase go-live (Hostinger Email, cs@/security@ menjadi ALIAS info@): kembalikan
+        // ke 'cs@mercatoria.id' dan 'security@mercatoria.id'.
+        ['key' => 'email_security', 'value' => 'info@mercatoria.id', 'type' => 'string', 'group' => 'email', 'description' => 'Email keamanan — identitas pengirim (From) OTP dua langkah admin.'],
         ['key' => 'email_notification', 'value' => 'info@mercatoria.id', 'type' => 'string', 'group' => 'email', 'description' => 'Email notifikasi sistem — identitas pengirim/penerima notifikasi transaksi dan status pesanan.'],
-        ['key' => 'email_cs', 'value' => 'cs@mercatoria.id', 'type' => 'string', 'group' => 'email', 'description' => 'Email layanan pelanggan — penerima notifikasi bukti pembayaran dan keluhan presale.'],
+        ['key' => 'email_cs', 'value' => 'info@mercatoria.id', 'type' => 'string', 'group' => 'email', 'description' => 'Email layanan pelanggan — identitas pengirim/penerima notifikasi bukti pembayaran dan keluhan presale.'],
         ['key' => 'notif_admin_bukti_bayar', 'value' => '1', 'type' => 'bool', 'group' => 'email', 'description' => 'Kirim notifikasi admin saat ada bukti pembayaran baru (1 = aktif).'],
 
         // Notification (bell)
