@@ -32,3 +32,31 @@ test('update settings memakai validasi tipe', function () {
         'settings' => ['catalog_per_page' => 'bukan-angka'],
     ])->assertSessionHasErrors('settings.catalog_per_page');
 });
+
+it('simpan pengaturan via AJAX: JSON sukses + menyebut tab asal, tanpa redirect', function () {
+    $admin = App\Models\User::factory()->admin()->create();
+
+    $res = $this->actingAs($admin)
+        ->postJson('/office/settings', [
+            'tab' => 'Email',
+            'settings' => ['email_cs' => 'cs@mercatoria.id'],
+        ])
+        ->assertOk()
+        ->assertJson(['ok' => true, 'tab' => 'Email']);
+
+    expect($res->json('message'))->toContain('Email')
+        ->and(App\Models\Setting::where('key', 'email_cs')->value('value'))->toBe('cs@mercatoria.id');
+});
+
+it('redirect fallback tetap kembali ke tab yang disimpan', function () {
+    $admin = App\Models\User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->followingRedirects()
+        ->post('/office/settings', [
+            'tab' => 'Harga',
+            'settings' => ['rate_rmb_idr' => '3000'],
+        ])
+        ->assertOk()
+        ->assertSee('Pengaturan Harga tersimpan.');
+});

@@ -18,6 +18,13 @@
     ];
 
     $sections = [];
+
+    // Tab aktif dari ?tab= (redirect fallback tanpa JS); fallback = tab pertama.
+    // Dipakai juga oleh submit AJAX di bawah untuk toast per tab.
+    $activeTab = (string) request()->query('tab', '');
+    if (! array_key_exists($activeTab, $tabMap)) {
+        $activeTab = array_key_first($tabMap);
+    }
     // Key yang sudah punya kontrol khusus di panel (bukan input generik). Tanpa
     // pengecualian ini, halaman merender dua input dengan name yang sama.
     $dedicatedKeys = ['pause_customer_emails', 'notif_admin_bukti_bayar'];
@@ -126,7 +133,7 @@
                     ][$name] ?? 'bi-gear';
                 @endphp
                 <button type="button" data-settings-tab="{{ $name }}"
-                        class="settings-tab st-nav-item {{ $i === 0 ? 'is-active' : '' }}">
+                        class="settings-tab st-nav-item {{ $name === $activeTab ? 'is-active' : '' }}">
                     <i class="bi {{ $stIcon }}" aria-hidden="true"></i> {{ $name }}
                 </button>
             @endforeach
@@ -134,6 +141,7 @@
 
     <form method="POST" action="{{ route('office.settings.update') }}" id="settings-form">
         @csrf
+        <input type="hidden" name="tab" id="active-tab-input" value="{{ $activeTab }}">
 
         {{-- Generic Tabs — dipecah sub-grup berjudul --}}
         @php
@@ -196,7 +204,7 @@
                         }
                     }
                 @endphp
-                <div class="settings-panel" data-settings-panel="{{ $name }}" style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); {{ !$loop->first ? 'display:none;' : '' }}">
+                <div class="settings-panel" data-settings-panel="{{ $name }}" style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); {{ $name !== $activeTab ? 'display:none;' : '' }}">
                     <h2 style="margin:0 0 4px; font-size:16px; font-weight:700; color:#26222f;">{{ $name }}</h2>
                     <p style="margin:0 0 20px; font-size:13px; color:#757575;">{{ $tabDesc[$name] ?? 'Pengaturan kategori ini.' }}</p>
 
@@ -244,7 +252,7 @@
         @endforeach
 
         {{-- TAB: Harga --}}
-        <div class="settings-panel" data-settings-panel="Harga" style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
+        <div class="settings-panel" data-settings-panel="Harga" style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); {{ 'Harga' !== $activeTab ? 'display:none;' : '' }}">
             <h2 style="margin:0 0 20px; font-size:16px; font-weight:700; color:#26222f;">Harga & Pengiriman</h2>
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px;">
@@ -363,7 +371,7 @@
         </div>
 
         {{-- TAB: Email --}}
-        <div class="settings-panel" data-settings-panel="Email" style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); display:none;">
+        <div class="settings-panel" data-settings-panel="Email" style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:24px; box-shadow:0 1px 2px rgba(0,0,0,0.05); {{ 'Email' !== $activeTab ? 'display:none;' : '' }}">
             <h2 style="margin:0 0 20px; font-size:16px; font-weight:700; color:#26222f;">Kontrol Pengiriman Email</h2>
 
             @php $emailPaused = $sv('pause_customer_emails') === '1'; @endphp
@@ -602,18 +610,76 @@
 (function () {
     var tabs = document.querySelectorAll('.settings-tab');
     var panels = document.querySelectorAll('[data-settings-panel]');
+    var activeTab = @js($activeTab);
 
     tabs.forEach(function (tab) {
         tab.addEventListener('click', function () {
             tabs.forEach(function (t) { t.classList.remove('is-active'); });
             tab.classList.add('is-active');
 
-            var key = tab.getAttribute('data-settings-tab');
+            activeTab = tab.getAttribute('data-settings-tab');
+            var input = document.getElementById('active-tab-input');
+            if (input) input.value = activeTab;
+
             panels.forEach(function (p) {
-                p.style.display = p.getAttribute('data-settings-panel') === key ? '' : 'none';
+                p.style.display = p.getAttribute('data-settings-panel') === activeTab ? '' : 'none';
             });
+
+            // Tab ikut URL — reload/redirect fallback tetap mendarat di tab ini.
+            try { history.replaceState(null, '', new URL('?tab=' + encodeURIComponent(activeTab), location.href)); } catch (e) {}
         });
     });
+
+    // ---- Simpan via fetch: tanpa reload, toast sukses per tab ----
+    var form = document.getElementById('settings-form');
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            var fd = new FormData(form);
+            fd.set('tab', activeTab);
+
+            var buttons = form.querySelectorAll('button[type=submit]');
+            buttons.forEach(function (b) { b.disabled = true; b.dataset.label = b.textContent; b.textContent = 'Menyimpan…'; });
+
+            fetch(form.action, {
+                method: 'POST',
+                body: fd,
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+            })
+            .then(function (res) {
+                return res.json().catch(function () { throw new Error('Respons tidak valid'); }).then(function (data) { return { res: res, data: data }; });
+            })
+            .then(function (out) {
+                if (out.res.ok && out.data && out.data.ok) {
+                    showToast(out.data.message || 'Pengaturan tersimpan.', false);
+                } else {
+                    var errors = (out.data && out.data.errors) || {};
+                    var first = errors[Object.keys(errors)[0]];
+                    showToast((out.data && out.data.message) || (first ? first[0] : 'Gagal menyimpan pengaturan.'), true);
+                }
+            })
+            .catch(function () {
+                // Jaringan/JS gagal → fallback submit normal (redirect tetap ke tab sama).
+                form.submit();
+            })
+            .finally(function () {
+                buttons.forEach(function (b) { b.disabled = false; if (b.dataset.label) b.textContent = b.dataset.label; });
+            });
+        });
+    }
+
+    function showToast(message, isError) {
+        var toast = document.createElement('div');
+        toast.textContent = message;
+        toast.style.cssText = 'position:fixed;top:20px;right:20px;z-index:9999;max-width:340px;padding:14px 18px;border-radius:10px;font-size:14px;font-weight:600;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.18);background:' + (isError ? '#9E2B25' : '#167A3D') + ';opacity:0;transition:opacity .2s;';
+        document.body.appendChild(toast);
+        requestAnimationFrame(function () { toast.style.opacity = '1'; });
+        setTimeout(function () {
+            toast.style.opacity = '0';
+            setTimeout(function () { toast.remove(); }, 250);
+        }, 3500);
+    }
 
     function openModal(id) {
         var el = document.getElementById(id);

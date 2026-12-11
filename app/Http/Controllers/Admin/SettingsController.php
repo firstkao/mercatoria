@@ -27,7 +27,7 @@ class SettingsController extends Controller
         ]);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request): RedirectResponse|JsonResponse
     {
         $this->ensureDefaultSettings();
 
@@ -107,7 +107,16 @@ class SettingsController extends Controller
 
         Cache::forget('app_settings_all');
 
-        return redirect()->route('office.settings.index')->with('status', 'Settings disimpan.');
+        // Tab asal simpan: AJAX (fetch) menerima JSON + toast per tab tanpa reload;
+        // fallback tanpa JS tetap redirect kembali ke tab yang sama (?tab=).
+        $tab = mb_substr(strip_tags((string) $request->input('tab', '')), 0, 50);
+        $message = $tab !== '' ? "Pengaturan {$tab} tersimpan." : 'Settings disimpan.';
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'message' => $message, 'tab' => $tab]);
+        }
+
+        return redirect()->route('office.settings.index', $tab !== '' ? ['tab' => $tab] : [])->with('status', $message);
     }
 
     private function rateLastChange(): ?AdminLog
