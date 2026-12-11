@@ -14,7 +14,6 @@ class GameSeeder extends Seeder
     public function run(): void
     {
         $games = [
-	    'Aether Gazer',
 	    'Arknights',
 	    'Arknights: Endfield',
             'Ashes of the Kingdom',
