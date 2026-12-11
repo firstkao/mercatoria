@@ -175,46 +175,6 @@ class StoreSeeder extends Seeder
                 'min_belanja_rmb' => 100,
                 'ongkir_rmb' => 8,
             ],
-            [
-                'name' => 'A',
-                'min_belanja_rmb' => 100,
-                'ongkir_rmb' => 10,
-            ],
-            [
-                'name' => 'A',
-                'min_belanja_rmb' => 100,
-                'ongkir_rmb' => 10,
-            ],
-            [
-                'name' => 'A',
-                'min_belanja_rmb' => 100,
-                'ongkir_rmb' => 10,
-            ],
-            [
-                'name' => 'A',
-                'min_belanja_rmb' => 100,
-                'ongkir_rmb' => 10,
-            ],
-            [
-                'name' => 'A',
-                'min_belanja_rmb' => 100,
-                'ongkir_rmb' => 10,
-            ],
-            [
-                'name' => 'A',
-                'min_belanja_rmb' => 100,
-                'ongkir_rmb' => 10,
-            ],
-            [
-                'name' => 'A',
-                'min_belanja_rmb' => 100,
-                'ongkir_rmb' => 10,
-            ],
-            [
-                'name' => 'A',
-                'min_belanja_rmb' => 100,
-                'ongkir_rmb' => 10,
-            ],
         ];
 
         foreach ($stores as $store) {
