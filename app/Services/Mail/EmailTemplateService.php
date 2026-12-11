@@ -209,17 +209,23 @@ class EmailTemplateService
         $variables = array_merge($variables, [
             'tanggal' => now()->format('d/m/Y'),
             'nama_toko' => (string) config('app.name'),
+            // Sampel order_created meniru pengiriman nyata (umpan pemilik 11 Des:
+            // "gambar dan rincian pesanannya") — item berGAMBAR + totals lengkap
+            // seperti yang dikirim OrderCreatedNotification (baris kosong seperti
+            // Diskon memang ter-filter saat pengiriman nyata).
             'items' => $template->code === 'order_created' ? [[
                 'name' => 'Nama Produk Contoh',
                 'variant' => 'Varian Contoh',
                 'qty' => 1,
                 'price' => 'Rp 285.000',
+                'image' => asset('logo.png'),
             ]] : [],
             'totals' => $template->code === 'order_created' ? [
+                ['label' => 'Tanggal Pesanan', 'value' => now()->translatedFormat('d M Y, H:i').' WIB'],
+                ['label' => 'Pembayaran', 'value' => 'Full Payment — Transfer BCA'],
                 ['label' => 'Subtotal', 'value' => 'Rp 285.000'],
                 ['label' => 'Tagihan di Web', 'value' => 'Rp 285.000'],
                 ['label' => 'Total', 'value' => 'Rp 285.000'],
-                ['label' => 'Status', 'value' => 'Menunggu Pembayaran'],
             ] : [],
         ]);
 

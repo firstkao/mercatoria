@@ -209,15 +209,20 @@ class EmailTemplateController extends Controller
         $data = $request->validate([
             'subject' => ['required', 'string', 'max:255'],
             'body' => ['required', 'string'],
+            // Kode template yang disunting — supaya sampel pratinjau membawa
+            // data terstruktur yang sama dengan pengiriman nyata (gambar item +
+            // rincian untuk order_created; umpan pemilik 11 Des).
+            'code' => ['nullable', 'string', 'max:64'],
         ]);
 
         $draft = new EmailTemplate($data);
-        // previewLive tanpa kode template nyata: render branded dengan data contoh
-        // + eyebrow fallback 'Notifikasi' (tanpa tabel produk/total).
-        $sample = $templates->renderSample($draft);
-        $html = $templates->previewSimpleHtml($sample['subject'], $sample['body']);
+        $draft->code = $data['code'] ?? null;
 
-        return response($html);
+        // Preview live = layout yang PERSIS terkirim (previewHtml) — bukan frame
+        // sederhana. Umpan pemilik 11 Des: pratinjau harus menunjukkan gambar item
+        // + rincian pesanan untuk template order (previewSimpleHtml membuang data
+        // terstruktur, bikin pratinjau kelihatan polos padahal email asli lengkap).
+        return response($templates->previewHtml($draft));
     }
 
     public function testSend(Request $request, EmailTemplate $emailTemplate, EmailTemplateService $templates): RedirectResponse

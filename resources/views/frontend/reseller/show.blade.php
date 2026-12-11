@@ -101,8 +101,8 @@
                 {{-- PRD §52.1 (keputusan pemilik 8 Des 2026): buyer tidak bisa konversi akun —
                      Sócio wajib akun terpisah dengan email berbeda. Tidak ada lagi form ajukan satu klik. --}}
                 <div class="rs-note" style="background:#FBF3DF; color:#8A6A15;">
-                    Akun buyer tidak bisa diubah jadi Sócio — program ini memakai akun terpisah dengan email berbeda.
-                    Tombol di bawah mengeluarkanmu dan langsung membawa ke form Sócio: daftar dengan email yang <strong>berbeda</strong> dari akun buyer ini.
+                    Akun pelanggan dan Sócio tidak dapat digabung — masing-masing memakai akun dan email terpisah.
+                    Tombol di bawah mengarahkanmu langsung ke formulir pendaftaran Sócio.
                     <form method="POST" action="{{ route('logout') }}" style="margin:10px 0 0;">
                         @csrf
                         <input type="hidden" name="to_socio" value="1">

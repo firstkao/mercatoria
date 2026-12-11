@@ -278,7 +278,8 @@
             },
             body: JSON.stringify({
                 subject: document.getElementById('et-subject').value || '(tanpa subjek)',
-                body: body.value || ''
+                body: body.value || '',
+                code: '{{ $selected }}'
             })
         })
             .then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); })
