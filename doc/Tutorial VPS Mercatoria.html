@@ -70,7 +70,7 @@
   <h1>TUTORIAL VPS MERCATORIA</h1>
   <div class="subtitle">Setup Lengkap &amp; Mandiri: Hostinger VPS KVM 2 (Region Indonesia) + CloudPanel v2 + PHP 8.5 + Laravel 13 + MariaDB (native CloudPanel) + Hostinger Email</div>
   <div class="meta">
-    <p><strong>Versi Dokumen:</strong> 2.5 — hasil pendampingan deploy nyata v2.mercatoria.id: troubleshooting baru (APP_KEY hilang via template 4.4, docroot PHP-generik bukan /public, izin 770 vs worker nginx, cache DNS router &amp; ERR_SSL_PROTOCOL_ERROR, grep Pending menipu), doktrin sumber deploy = branch main, catatan dotenv. v2.4 — label lokasi eksplisit di tiap langkah SSL (3.4), cron jadwal dijelaskan + bukti kerja (5.1), SEMUA titik pindah user jadi langkah bernomor eksplisit (3.5, 4.3, 5.2, 7.1, 7.2, 8), cron backup & rclone disatukan ke crontab mercatoria (config rclone per-user), sudoers terbatas untuk restart worker di deploy.sh, urutan bab 6.4/6.5 dirapikan, referensi bab basi dikoreksi. v2.3 — Rewrite pasca keputusan hosting (Des 2026). v2.1: instal Composer &amp; Node, urutan <code>.env</code> yang benar sebelum <code>key:generate</code>, <code>ADMIN_SEED_PASSWORD</code>, verifikasi login admin. v2.2: keputusan pemilik 10 Des — pakai yang native saja: database beralih ke MariaDB/MySQL yang disediakan CloudPanel (SQLite &amp; Litestream dipensiunkan), backup = <code>mysqldump</code> harian + <code>rclone</code>. <strong>v2.3: hasil uji deploy nyata 10 Des — koreksi izin folder (CloudPanel TIDAK memakai www-data), jalur clone HTTPS + perangkap folder site bawaan, jaring pengaman <code>storage/framework</code>, atur kutip <code>.env</code>, Turnstile cukup isi kunci (kode sudah jadi), dan bab staging <code>v2.</code> → cutover domain utama</strong></p>
+    <p><strong>Versi Dokumen:</strong> 2.5 — hasil pendampingan deploy nyata v2.mercatoria.id: troubleshooting baru (APP_KEY hilang via template 4.4, docroot PHP-generik bukan /public, izin 770 vs worker nginx, cache DNS router &amp; ERR_SSL_PROTOCOL_ERROR, grep Pending menipu), doktrin sumber deploy = branch master (sejak 11 Des; main lama dipensiunkan), catatan dotenv. v2.4 — label lokasi eksplisit di tiap langkah SSL (3.4), cron jadwal dijelaskan + bukti kerja (5.1), SEMUA titik pindah user jadi langkah bernomor eksplisit (3.5, 4.3, 5.2, 7.1, 7.2, 8), cron backup & rclone disatukan ke crontab mercatoria (config rclone per-user), sudoers terbatas untuk restart worker di deploy.sh, urutan bab 6.4/6.5 dirapikan, referensi bab basi dikoreksi. v2.3 — Rewrite pasca keputusan hosting (Des 2026). v2.1: instal Composer &amp; Node, urutan <code>.env</code> yang benar sebelum <code>key:generate</code>, <code>ADMIN_SEED_PASSWORD</code>, verifikasi login admin. v2.2: keputusan pemilik 10 Des — pakai yang native saja: database beralih ke MariaDB/MySQL yang disediakan CloudPanel (SQLite &amp; Litestream dipensiunkan), backup = <code>mysqldump</code> harian + <code>rclone</code>. <strong>v2.3: hasil uji deploy nyata 10 Des — koreksi izin folder (CloudPanel TIDAK memakai www-data), jalur clone HTTPS + perangkap folder site bawaan, jaring pengaman <code>storage/framework</code>, atur kutip <code>.env</code>, Turnstile cukup isi kunci (kode sudah jadi), dan bab staging <code>v2.</code> → cutover domain utama</strong></p>
     <p><strong>Perubahan utama dari v1.2:</strong> KVM 1 → <strong>KVM 2 Region Indonesia</strong>; MySQL 8.0 + Redis 7 → <strong>MariaDB (native CloudPanel) + Queue Database</strong> (tanpa Redis, tanpa daemon tambahan); email: <strong>Hostinger Email satu layanan</strong> (SMTP kirim + mailbox — sama seperti toko lama, bukan Brevo); backup otomatis <strong>mysqldump harian + rclone</strong></p>
     <p><strong>Spesifikasi Server:</strong> <strong>VPS Hostinger KVM 2</strong> (2 vCPU Dedicated · 8 GB RAM · 100 GB NVMe · unlimited BW)</p>
     <p><strong>Server Panel:</strong> <strong>CloudPanel v2</strong> di atas Ubuntu 24.04 LTS (Hostinger OS Template Resmi)</p>
@@ -325,7 +325,7 @@ opcache              : ON (default CloudPanel — biarkan)</div>
 <pre># sebagai site user mercatoria
 ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N ""
 cat ~/.ssh/id_ed25519.pub     # tempel ke GitHub → repo → Settings → Deploy keys (read-only)</pre>
-<div class="note-info"><strong>Repo ini publik — kamu bisa melewatkan langkah ini seluruhnya.</strong> Clone langsung pakai HTTPS: <code>git clone -b main https://github.com/firstkao/mercatoria.git .</code> — tanpa SSH key sama sekali. Error <code>git@github.com: Permission denied (publickey)</code> artinya percobaan SSH dengan key yang belum terdaftar; solusi tercepat = pakai URL HTTPS, bukan berlama-lama mendaftarkan key. Deploy key hanya wajib kalau nanti repo dijadikan private.</div>
+<div class="note-info"><strong>Repo ini publik — kamu bisa melewatkan langkah ini seluruhnya.</strong> Clone langsung pakai HTTPS: <code>git clone -b master https://github.com/firstkao/mercatoria.git .</code> — tanpa SSH key sama sekali. Error <code>git@github.com: Permission denied (publickey)</code> artinya percobaan SSH dengan key yang belum terdaftar; solusi tercepat = pakai URL HTTPS, bukan berlama-lama mendaftarkan key. Deploy key hanya wajib kalau nanti repo dijadikan private.</div>
 
 <h3>4.2 Database MariaDB di CloudPanel (yang native dari panel)</h3>
 <div class="gui-header">Langkah klik-per-klik — semua via dashboard, TIDAK ada install/perintah terminal</div>
@@ -361,14 +361,16 @@ cd /home/mercatoria/htdocs/v2.mercatoria.id
 
 # Repo publik: HTTPS, tanpa SSH key. Repo private nanti: ganti ke remote
 # SSH dengan deploy key 4.1.
-# -b main = clone branch main. Kalau muncul "Remote branch main not found"
-# berarti laptop-mu belum sempat push branch main ke GitHub — selesaikan
+# -b master = clone branch master (sumber deploy resmi). Kalau muncul
+# "Remote branch master not found" berarti repo belum di-push — selesaikan
 # dulu langkah push di bawah, ulangi clone ini.
-# SUMBER DEPLOY = branch main (test suite hijau penuh saat di-push).
+# SUMBER DEPLOY = branch master (test suite hijau penuh saat di-push).
+# Riwayat 11 Des: branch main lama & master (hasil pembenahan seeder) digabung
+# di GitHub — master kini berisi SEMUA pekerjaan; main dipensiunkan.
 # Branch master di GitHub adalah garis kerja lama yang terpisah — JANGAN dipakai deploy.
-# Push main dari laptop: git push https://github.com/firstkao/mercatoria.git main:main
+# Push dari laptop: git push origin master
 # (popup login GitHub muncul di terminal yang bisa berinteraksi).
-git clone -b main https://github.com/firstkao/mercatoria.git .
+git clone -b master https://github.com/firstkao/mercatoria.git .
 
 # 1. Basis .env = salin contoh repo (jangan tulis dari nol) — lihat template 4.4
 #    WAJIB isi ADMIN_SEED_PASSWORD di file ini sebelum seed (lihat catatan di bawah)
@@ -682,7 +684,7 @@ chmod 440 /etc/sudoers.d/mercatoria-worker
 set -euo pipefail
 cd /home/mercatoria/htdocs/v2.mercatoria.id
 
-git pull origin main
+git pull origin master
 composer install --no-dev --optimize-autoloader
 php8.5 artisan migrate:fresh --seed     # ⚠️ BACA CATATAN DI BAWAH
 npm ci &amp;&amp; npm run build
@@ -708,7 +710,7 @@ echo "Deploy OK $(date)"</pre>
   <tr><td><code>Failed to parse dotenv file. Encountered unexpected whitespace</code></td><td>Ada nilai di <code>.env</code> yang mengandung spasi/karakter khusus tanpa tanda kutip ganda (mis. password mailbox) — bungkus: <code>MAIL_PASSWORD="isi dengan spasi"</code>. Tanda <code>#</code> di dalam nilai juga wajib dalam kutip.</td></tr>
   <tr><td><code>rmdir: failed to remove 'public': Directory not empty</code> saat clone</td><td>Folder site bawaan CloudPanel berisi folder <code>public/</code> berisi file — <code>rmdir</code> saja tidak cukup. Bersihkan seluruh isi folder site: <code>find . -mindepth 1 -maxdepth 1 -delete</code> (4.3), barulah clone.</td></tr>
   <tr><td><code>git@github.com: Permission denied (publickey)</code></td><td>Mencoba clone SSH dengan key yang belum terdaftar di GitHub. Repo ini publik — pakai URL HTTPS saja (4.3); deploy key hanya wajib kalau repo nanti diprivate.</td></tr>
-  <tr><td><code>fatal: Remote branch main not found in upstream origin</code> (+ domino error: <code>cannot stat .env.example</code>, <code>Could not open input file: artisan</code>, <code>npm ci</code> gagal)</td><td>Semua itu SATU akar: clone gagal karena branch <code>main</code> belum ada di GitHub (repo hanya punya branch lain), lalu semua langkah berikutnya jalan di folder kosong. Cek nama branch yang ada: <code>git ls-remote --heads https://github.com/firstkao/mercatoria.git</code> — push branch main dari laptop dulu, baru ulangi clone. Folder site boleh dibiarkan (memang kosong).</td></tr>
+  <tr><td><code>fatal: Remote branch master not found in upstream origin</code> (+ domino error: <code>cannot stat .env.example</code>, <code>Could not open input file: artisan</code>, <code>npm ci</code> gagal)</td><td>Semua itu SATU akar: clone gagal karena branch <code>master</code> tidak ada di GitHub (repo kosong / nama branch salah). Cek nama branch yang ada: <code>git ls-remote --heads https://github.com/firstkao/mercatoria.git</code> — push branch master dari laptop dulu, baru ulangi clone. Folder site boleh dibiarkan (memang kosong).</td></tr>
   <tr><td><code>find: cannot delete ./tmp/.ssh/htdocs</code> lalu <code>fatal: destination path . already exists</code></td><td> blok 4.3 dijalankan di folder SALAH (mis. home <code>/home/mercatoria</code>) karena <code>cd</code> gagal — perintah pembersih mencoba menghapus isi home (direktori non-kosong selamat; file longgar seperti <code>.bashrc</code> bisa terhapus). Pulihkan shell: <code>cp /etc/skel/.bashrc /etc/skel/.profile /etc/skel/.bash_logout ~</code> lalu <code>cd /home/mercatoria/htdocs/v2.mercatoria.id</code>. Versi tutorial kini punya guard <code>[[ $PWD == ... ]]</code> yang membuat find tidak pernah jalan di folder salah.</td></tr>
   <tr><td><code>crontab -l</code> menampilkan baris cron MENYATU dengan komentar template (mis. <code>...2>&1# Edit this file...</code>)</td><td>Penyakit newline lagi: template crontab bawaan berakhir tanpa newline, lalu baris cron ditempel/diketik menempel kepadanya — token seperti <code>2>&1#</code> jadi kacau. Fix sekali jadi lewat pipa yang menulis ulang utuh: <code>printf '...baris cron...\n' | crontab -</code> (5.1), dan untuk MENAMBAH baris: <code>(crontab -l; echo '...baris baru...') | crontab -</code> (7.1, 7.2). Cek juga sisa file sampah bernama <code>1#</code> di folder aplikasi dan hapus.</td></tr>
   <tr><td><code>-bash: /usr/bin/su: Permission denied</code></td><td>Template OS memblok <code>su</code> untuk user site — memang begitu desainnya, bukan kerusakan. Jangan coba-coba lagi: pindah user = <strong>tutup sesi &amp; login SSH ulang dengan user tujuan</strong> (root untuk instalasi sistem, <code>mercatoria</code> untuk kerja aplikasi) — pola yang dipakai seluruh dokumen (lihat 3.2).</td></tr>

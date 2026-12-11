@@ -228,6 +228,7 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
     Route::get('/games', [AdminGameController::class, 'index'])->name('games.index');
     Route::post('/games', [AdminGameController::class, 'store'])->name('games.store');
     Route::post('/games/bulk', [AdminGameController::class, 'bulk'])->name('games.bulk');
+    Route::post('/games/bulk-assign', [AdminGameController::class, 'bulkAssign'])->name('games.bulk-assign');
     Route::post('/games/bulk-delete', [AdminGameController::class, 'bulkDelete'])->name('games.bulk-delete');
     Route::put('/games/{game}', [AdminGameController::class, 'update'])->name('games.update');
     Route::delete('/games/{game}', [AdminGameController::class, 'destroy'])->name('games.destroy');

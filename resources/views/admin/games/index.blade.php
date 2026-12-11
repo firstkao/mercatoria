@@ -196,6 +196,41 @@
             </div>
         </div>
 
+        {{-- Bulk-assign: pilih banyak game → tetapkan toko/developer sekali jalan --}}
+        <div id="game-bulk-assign-bar" style="display:none; align-items:flex-end; gap:16px; flex-wrap:wrap; padding:12px 20px; background:#F9FAFB; border-bottom:1px solid #F0F1F3;">
+            <div>
+                <label style="display:block; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:4px;">Toko bawaan</label>
+                <select id="bulk-store" style="min-width:190px; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px; background:#fff;">
+                    <option value="">— jangan ubah —</option>
+                    <option value="__clear__">— kosongkan —</option>
+                    @foreach ($stores as $store)
+                        <option value="{{ $store->id }}">{{ $store->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label style="display:block; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:4px;">Aksi developer</label>
+                <select id="bulk-dev-mode" style="min-width:140px; border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px; background:#fff;">
+                    <option value="">— jangan ubah —</option>
+                    <option value="add">Tambah</option>
+                    <option value="replace">Ganti semua</option>
+                    <option value="remove">Hapus</option>
+                </select>
+            </div>
+            <div id="bulk-dev-wrap" style="display:none;">
+                <label style="display:block; font-size:11px; font-weight:600; color:#555; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:4px;">Developer (pilih ≥1)</label>
+                <select id="bulk-devs" multiple size="3" style="min-width:190px; max-height:84px; border:1px solid #ddd; border-radius:8px; padding:4px 8px; font-size:13px; background:#fff;">
+                    @foreach ($developers as $dev)
+                        <option value="{{ $dev->id }}">{{ $dev->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <button type="button" id="game-bulk-apply"
+                    style="background:#635EE2; color:#fff; border:none; border-radius:8px; padding:8px 18px; font-size:13px; font-weight:600; cursor:pointer;">
+                Terapkan ke 0 terpilih
+            </button>
+        </div>
+
         @if ($games->isNotEmpty())
             <div style="overflow-x:auto;">
                 <table style="width:100%; font-size:14px; border-collapse:collapse;">
@@ -557,8 +592,117 @@
     }
 
     function updateCounter() {
-        if (!info) return;
-        info.textContent = document.querySelectorAll('.game-checkbox:checked').length + ' terpilih';
+        var n = document.querySelectorAll('.game-checkbox:checked').length;
+        if (info) info.textContent = n + ' terpilih';
+
+        // Bar bulk-assign: tampil saat ada pilihan, hitungan ikut tombol Terapkan.
+        var bar = document.getElementById('game-bulk-assign-bar');
+        var applyBtn = document.getElementById('game-bulk-apply');
+        if (bar) bar.style.display = n > 0 ? 'flex' : 'none';
+        if (applyBtn) applyBtn.textContent = 'Terapkan ke ' + n + ' terpilih';
+    }
+
+    var bulkDevMode = document.getElementById('bulk-dev-mode');
+    if (bulkDevMode) {
+        bulkDevMode.addEventListener('change', function () {
+            document.getElementById('bulk-dev-wrap').style.display = bulkDevMode.value ? '' : 'none';
+        });
+    }
+
+    var bulkApplyBtn = document.getElementById('game-bulk-apply');
+    if (bulkApplyBtn) {
+        bulkApplyBtn.addEventListener('click', function () {
+            var ids = [];
+            document.querySelectorAll('.game-checkbox:checked').forEach(function (cb) { ids.push(cb.getAttribute('data-id')); });
+            if (!ids.length) {
+                showGameModal('info', 'Belum ada pilihan', 'Centang dulu game yang mau diubah.');
+                return;
+            }
+
+            var storeVal = document.getElementById('bulk-store').value;
+            var storeMode = storeVal === '' ? '' : (storeVal === '__clear__' ? 'clear' : 'set');
+            var devMode = bulkDevMode.value;
+            var devIds = [];
+            document.querySelectorAll('#bulk-devs option:checked').forEach(function (opt) { devIds.push(opt.value); });
+
+            if (storeMode === 'set' && devMode === '') {
+                showGameModal('info', 'Tidak ada aksi', 'Pilih toko atau aksi developer dulu.');
+                return;
+            }
+            if (devMode !== '' && !devIds.length) {
+                showGameModal('info', 'Developer kosong', 'Pilih minimal satu developer.');
+                return;
+            }
+
+            var form = new FormData();
+            form.append('_token', config.csrf);
+            ids.forEach(function (id) { form.append('ids[]', id); });
+            if (storeMode) {
+                form.append('store_mode', storeMode);
+                if (storeMode === 'set') form.append('default_store_id', storeVal);
+            }
+            if (devMode) {
+                form.append('dev_mode', devMode);
+                devIds.forEach(function (id) { form.append('developers[]', id); });
+            }
+
+            bulkApplyBtn.disabled = true;
+            bulkApplyBtn.textContent = 'Menerapkan…';
+
+            fetch(config.baseUrl + '/bulk-assign', {
+                method: 'POST',
+                body: form,
+                headers: { 'X-CSRF-TOKEN': config.csrf, 'Accept': 'application/json' }
+            })
+            .then(function (r) {
+                return r.json().catch(function () { throw new Error('Respons tidak valid'); });
+            })
+            .then(function (data) {
+                if (!data || !data.ok) {
+                    var errors = (data && data.errors) || {};
+                    var first = errors[Object.keys(errors)[0]];
+                    showGameModal('error', 'Gagal', (first ? first[0] : (data && data.message) || 'Bulk-assign gagal.'));
+                    return;
+                }
+
+                // Terapkan hasil ke baris terpilih TANPA reload — state inline ikut sinkron.
+                var storeVal2 = storeMode === 'set' ? storeVal : (storeMode === 'clear' ? '' : null);
+                document.querySelectorAll('.game-checkbox:checked').forEach(function (cb) {
+                    var row = cb.closest('[data-game-row]');
+                    if (!row) return;
+
+                    if (storeVal2 !== null) {
+                        var sel = row.querySelector('select[data-field="default_store_id"]');
+                        if (sel) { sel.value = storeVal2; sel.setAttribute('data-orig', storeVal2); }
+                    }
+
+                    if (devMode) {
+                        var dd = row.querySelector('.dev-dropdown');
+                        if (dd) {
+                            dd.querySelectorAll('.dev-check').forEach(function (chk) {
+                                var isTarget = devIds.indexOf(chk.value) !== -1;
+                                if (devMode === 'replace') chk.checked = isTarget;
+                                else if (devMode === 'add' && isTarget) chk.checked = true;
+                                else if (devMode === 'remove' && isTarget) chk.checked = false;
+                            });
+                            updateDevBadges(dd);
+                            dd.setAttribute('data-orig-devs', getRowDevIds(row).join(','));
+                        }
+                    }
+                });
+
+                clearSelections();
+                updateCounter();
+                showGameModal('success', 'Berhasil', data.message || 'Game diperbarui.');
+            })
+            .catch(function (err) {
+                showGameModal('error', 'Gagal', err && err.message ? err.message : 'Terjadi kesalahan jaringan.');
+            })
+            .finally(function () {
+                bulkApplyBtn.disabled = false;
+                updateCounter();
+            });
+        });
     }
 
     if (selectAll) {

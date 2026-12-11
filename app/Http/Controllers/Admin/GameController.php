@@ -10,6 +10,7 @@ use App\Models\Page;
 use App\Models\Store;
 use App\Services\Image\ImageOptimizerService;
 use App\Services\Image\ImageWatermarkService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -197,6 +198,78 @@ class GameController extends Controller
 
         return redirect()->route('office.games.index')
             ->with('status', "{$diperbarui} game diperbarui, {$dibuat} game dibuat.");
+    }
+
+    /**
+     * Bulk-assign: tetapkan toko bawaan dan/atau developer ke BANYAK game
+     * sekaligus dari satu baris aksi (pemilik 11 Des — edit satu-satu terlalu
+     * lama untuk 31+ game).
+     *
+     * Mode:
+     *  - store_mode: '' = jangan ubah | 'set' = isi default_store_id | 'clear' = kosongkan.
+     *  - dev_mode:   '' = jangan ubah | 'add' = tambah tanpa hapus yang lama |
+     *                'replace' = ganti semua | 'remove' = lepas yang terpilih.
+     */
+    public function bulkAssign(Request $request): RedirectResponse|JsonResponse
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:games,id'],
+            'store_mode' => ['nullable', 'in:set,clear'],
+            'default_store_id' => ['nullable', 'exists:stores,id'],
+            'dev_mode' => ['nullable', 'in:add,replace,remove'],
+            'developers' => ['nullable', 'array'],
+            'developers.*' => ['integer', 'exists:developers,id'],
+        ]);
+
+        $storeMode = $data['store_mode'] ?? '';
+        $devMode = $data['dev_mode'] ?? '';
+        $developerIds = array_map('intval', $data['developers'] ?? []);
+
+        if ($storeMode === 'set' && empty($data['default_store_id'])) {
+            throw ValidationException::withMessages(['default_store_id' => 'Toko wajib dipilih.']);
+        }
+        if ($devMode !== '' && $developerIds === []) {
+            throw ValidationException::withMessages(['developers' => 'Pilih minimal satu developer.']);
+        }
+
+        $games = Game::whereIn('id', $data['ids'])->get();
+
+        foreach ($games as $game) {
+            $changes = [];
+
+            if ($storeMode === 'set') {
+                $changes['default_store_id'] = $data['default_store_id'];
+            } elseif ($storeMode === 'clear') {
+                $changes['default_store_id'] = null;
+            }
+
+            if ($changes !== []) {
+                [$old, $new] = AdminLog::diff($game, ['default_store_id'], $changes);
+                $game->update($changes);
+                AdminLog::record($request->user(), 'update', 'Game', $game->id, $old, $new, 'Bulk-assign toko bawaan');
+            }
+
+            if ($devMode === 'add') {
+                $game->developers()->syncWithoutDetaching($developerIds);
+                AdminLog::record($request->user(), 'update', 'Game', $game->id, null, ['developers' => $developerIds], 'Bulk-assign tambah developer');
+            } elseif ($devMode === 'replace') {
+                $oldIds = $game->developers()->pluck('developers.id')->all();
+                $game->developers()->sync($developerIds);
+                AdminLog::record($request->user(), 'update', 'Game', $game->id, ['developers' => $oldIds], ['developers' => $developerIds], 'Bulk-assign ganti developer');
+            } elseif ($devMode === 'remove') {
+                $game->developers()->detach($developerIds);
+                AdminLog::record($request->user(), 'update', 'Game', $game->id, null, ['developers' => $developerIds], 'Bulk-assign lepas developer');
+            }
+        }
+
+        $message = $games->count().' game diperbarui (bulk-assign).';
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'message' => $message, 'updated' => $games->count()]);
+        }
+
+        return redirect()->route('office.games.index')->with('status', $message);
     }
 
     public function bulkDelete(Request $request): RedirectResponse
