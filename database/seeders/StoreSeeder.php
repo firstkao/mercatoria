@@ -87,8 +87,8 @@ class StoreSeeder extends Seeder
             ],
             [
                 'name' => '明日方舟终末地旗舰店',
-                'min_belanja_rmb' => 0,
-                'ongkir_rmb' => 0,
+                'min_belanja_rmb' => 100,
+                'ongkir_rmb' => 8,
             ],
              [
                 'name' => '恋与深空旗舰店',
@@ -166,14 +166,14 @@ class StoreSeeder extends Seeder
                 'ongkir_rmb' => 7,
             ],
             [
-                'name' => 'A',
+                'name' => '库洛游戏旗舰店',
                 'min_belanja_rmb' => 100,
                 'ongkir_rmb' => 10,
             ],
             [
-                'name' => 'A',
+                'name' => '明日方舟旗舰店',
                 'min_belanja_rmb' => 100,
-                'ongkir_rmb' => 10,
+                'ongkir_rmb' => 8,
             ],
             [
                 'name' => 'A',
