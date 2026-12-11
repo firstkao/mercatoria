@@ -228,6 +228,35 @@ if (! function_exists('clean_html')) {
     }
 }
 
+if (! function_exists('clean_email_html')) {
+    /**
+     * Sanitasi khusus body template email. HTMLPurifier (clean_html) terlalu galak
+     * untuk email: membuang cellpadding/cellspacing/role, margin, line-height, dan
+     * letter-spacing — padahal itu tulang punggung layout email-safe (tabel +
+     * inline style). Sanitizer ini membuang vektor berbahaya saja (script, handler
+     * on*, URI javascript:) dan membiarkan HTML email utuh.
+     */
+    function clean_email_html(?string $html): string
+    {
+        $html = (string) $html;
+
+        // <script> utuh beserta isinya.
+        $html = preg_replace('~<script\b[^>]*>.*?</script>~is', '', $html);
+        $html = preg_replace('~<script\b[^>]*/?>~i', '', $html);
+
+        // Handler event (onclick, onerror, onload, ...).
+        $html = preg_replace('~\s+on\w+\s*=\s*"[^"]*"~i', '', $html);
+        $html = preg_replace("~\s+on\w+\s*=\s*'[^']*'~i", '', $html);
+        $html = preg_replace('~\s+on\w+\s*=\s*[^\s>]+~i', '', $html);
+
+        // URI berbahaya di href/src/style.
+        $html = preg_replace('~(href|src)\s*=\s*("|\')\s*(javascript|vbscript|data)\s*:[^"\']*\2~i', '$1="#"', $html);
+        $html = preg_replace('~(href|src)\s*=\s*(javascript|vbscript)\s*:[^\s>]+~i', '$1="#"', $html);
+
+        return trim($html);
+    }
+}
+
 if (! function_exists('sanitize_css')) {
     /** Bersihkan CSS dari vektor berbahaya sebelum disimpan bersama konten. */
     function sanitize_css(string $css): string

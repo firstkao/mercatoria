@@ -275,8 +275,9 @@ class EmailTemplateService
     {
         if (str_contains($body, '<')) {
             // Body HTML tetap dibersihkan — template bisa diedit admin, jangan
-            // pernah mem-pass-through mentah (XSS).
-            return clean_html($body);
+            // pernah mem-pass-through mentah (XSS). Sanitizer khusus email:
+            // clean_html() (HTMLPurifier) merusak tabel & inline style email.
+            return clean_email_html($body);
         }
 
         return nl2br(e($body));
