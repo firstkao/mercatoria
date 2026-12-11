@@ -95,6 +95,126 @@ class StoreSeeder extends Seeder
                 'min_belanja_rmb' => 100,
                 'ongkir_rmb' => 7,
             ],
+            [
+                'name' => '星布谷地旗舰店',
+                'min_belanja_rmb' => 0,
+                'ongkir_rmb' => 0,
+            ],
+            [
+                'name' => '夜幕之下旗舰店',
+                'min_belanja_rmb' => 100,
+                'ongkir_rmb' => 10,
+            ],
+            [
+                'name' => '米卡喵',
+                'min_belanja_rmb' => 100,
+                'ongkir_rmb' => 8,
+            ],
+            [
+                'name' => 'GOODSLOVE',
+                'min_belanja_rmb' => 100,
+                'ongkir_rmb' => 10,
+            ],
+            [
+                'name' => '胜利女神新的希望旗舰店',
+                'min_belanja_rmb' => 100,
+                'ongkir_rmb' => 10,
+            ],
+            [
+                'name' => '燕云十六声旗舰店',
+                'min_belanja_rmb' => 100,
+                'ongkir_rmb' => 10,
+            ],
+             [
+                'name' => '二重螺旋旗舰店',
+                'min_belanja_rmb' => 200,
+                'ongkir_rmb' => 10,
+            ],
+            [
+                'name' => '花亦山心之月游戏旗舰店',
+                'min_belanja_rmb' => 50,
+                'ongkir_rmb' => 8,
+            ],
+            [
+                'name' => 'LAWSON罗森旗舰店',
+                'min_belanja_rmb' => 0,
+                'ongkir_rmb' => 0,
+            ],
+            [
+                'name' => '王者荣耀旗舰店',
+                'min_belanja_rmb' => 0,
+                'ongkir_rmb' => 0,
+            ],
+            [
+                'name' => '代号鸢旗舰店',
+                'min_belanja_rmb' => 100,
+                'ongkir_rmb' => 10,
+            ],
+            [
+                'name' => '第五人格旗舰店',
+                'min_belanja_rmb' => 100,
+                'ongkir_rmb' => 10,
+            ],
+            [
+                'name' => '少女前线旗舰店',
+                'min_belanja_rmb' => 0,
+                'ongkir_rmb' => 0,
+            ],
+            [
+                'name' => '碧蓝航线旗舰店',
+                'min_belanja_rmb' => 100,
+                'ongkir_rmb' => 7,
+            ],
+            [
+                'name' => 'A',
+                'min_belanja_rmb' => 100,
+                'ongkir_rmb' => 10,
+            ],
+            [
+                'name' => 'A',
+                'min_belanja_rmb' => 100,
+                'ongkir_rmb' => 10,
+            ],
+            [
+                'name' => 'A',
+                'min_belanja_rmb' => 100,
+                'ongkir_rmb' => 10,
+            ],
+            [
+                'name' => 'A',
+                'min_belanja_rmb' => 100,
+                'ongkir_rmb' => 10,
+            ],
+            [
+                'name' => 'A',
+                'min_belanja_rmb' => 100,
+                'ongkir_rmb' => 10,
+            ],
+            [
+                'name' => 'A',
+                'min_belanja_rmb' => 100,
+                'ongkir_rmb' => 10,
+            ],
+            [
+                'name' => 'A',
+                'min_belanja_rmb' => 100,
+                'ongkir_rmb' => 10,
+            ],
+            [
+                'name' => 'A',
+                'min_belanja_rmb' => 100,
+                'ongkir_rmb' => 10,
+            ],
+            [
+                'name' => 'A',
+                'min_belanja_rmb' => 100,
+                'ongkir_rmb' => 10,
+            ],
+            [
+                'name' => 'A',
+                'min_belanja_rmb' => 100,
+                'ongkir_rmb' => 10,
+            ],
         ];
 
         foreach ($stores as $store) {
