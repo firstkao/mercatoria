@@ -45,3 +45,26 @@ test('hapus store membuat referensi produk dan game jadi null', function () {
     expect($game->fresh()->default_store_id)->toBeNull()
         ->and($product->fresh()->store_id)->toBeNull();
 });
+
+it('ongkir lokal CN: tiga mode toko (bug min=0 diperbaiki)', function () {
+    $service = app(App\Services\Order\ShippingCalculatorService::class);
+
+    // Mode 1: ongkir 0 → free shipping.
+    $storeFree = App\Models\Store::factory()->create(['min_belanja_rmb' => 0, 'ongkir_rmb' => 0]);
+    $p1 = App\Models\Product::factory()->create(['price_rmb' => 62, 'weight_gram' => 500, 'store_id' => $storeFree->id]);
+    expect($service->calculateLocalCn($p1))->toBe(0.0);
+
+    // Mode 2 (bug lama: mati total — sekarang ongkir penuh per item): min=0, ongkir=7 → 7×3000.
+    $storeFull = App\Models\Store::factory()->create(['min_belanja_rmb' => 0, 'ongkir_rmb' => 7]);
+    $p2 = App\Models\Product::factory()->create(['price_rmb' => 62, 'weight_gram' => 500, 'store_id' => $storeFull->id]);
+    expect($service->calculateLocalCn($p2))->toBe(21000.0);
+
+    // Mode 3: proporsional di bawah minimum (62/100 × 7 × 3000 = 13020)...
+    $storeMin = App\Models\Store::factory()->create(['min_belanja_rmb' => 100, 'ongkir_rmb' => 7]);
+    $p3 = App\Models\Product::factory()->create(['price_rmb' => 62, 'weight_gram' => 500, 'store_id' => $storeMin->id]);
+    expect($service->calculateLocalCn($p3))->toBe(13020.0);
+
+    // ...dan gratis saat tembus minimum.
+    $p4 = App\Models\Product::factory()->create(['price_rmb' => 120, 'weight_gram' => 500, 'store_id' => $storeMin->id]);
+    expect($service->calculateLocalCn($p4))->toBe(0.0);
+});

@@ -49,6 +49,11 @@ class Store extends Model
         return (float) $this->ongkir_rmb === 0.0;
     }
 
+    /**
+     * True kalau toko punya syarat minimum gratis-ongkir (min > 0). min = 0
+     * berarti TANPA minimum → ongkir kena penuh per item (bukan gratis —
+     * gratis ditandai ongkir_rmb = 0, lihat isFreeShipping()).
+     */
     public function hasMinBelanja(): bool
     {
         return (float) $this->min_belanja_rmb > 0;

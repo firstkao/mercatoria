@@ -26,7 +26,13 @@ class ShippingCalculatorService
 
     /**
      * Ongkir lokal CN (Rp) per varian/produk (PRD 47.5).
-     * Rumus: (harga_rmb × ongkir_store) / min_belanja_rmb × rate.
+     *
+     * Tiga mode toko:
+     *  - ongkir_rmb = 0                    → free shipping (selalu 0).
+     *  - min_belanja_rmb = 0, ongkir > 0   → tanpa syarat gratis-ongkir → ongkir
+     *    penuh kena per item (keputusan pemilik 11 Des — sebelumnya bug: mati total).
+     *  - min_belanja_rmb > 0               → proporsional gaya Taobao: harga ≥ min
+     *    = gratis; harga < min = (harga × ongkir) ÷ min.
      */
     public function calculateLocalCn(
         Product $product,
@@ -42,16 +48,18 @@ class ShippingCalculatorService
             return 0.0;
         }
 
-        if (! $store->hasMinBelanja()) {
-            return 0.0;
+        $minBelanja = (float) $store->min_belanja_rmb;
+        $ongkirRmb = (float) $store->ongkir_rmb;
+
+        // Toko tanpa syarat minimum (min = 0) → tidak ada gratis-ongkir; ongkir
+        // kena PENUH di tiap item (ongkir itu biaya per pengiriman toko).
+        if ($minBelanja <= 0.0) {
+            return round($ongkirRmb * rmb_rate(), 2);
         }
 
         $hargaRmb = $variant
             ? $variant->effectivePriceRmb()
             : (float) $product->price_rmb;
-
-        $minBelanja = (float) $store->min_belanja_rmb;
-        $ongkirRmb = (float) $store->ongkir_rmb;
 
         if ($hargaRmb >= $minBelanja) {
             return 0.0;

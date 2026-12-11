@@ -213,11 +213,15 @@ class MerchImport extends Command
      * balik dari harga IDR (harga_bersih_idr, atau kolom harga WC — sale price
      * menang kalau ada karena itu harga jual efektif).
      *
-     * Rumus maju (ShippingCalculatorService): final = ceil(((rmb*rate + ongkir) * (1+p)) / round) * round
-     * → balik: rmb = (final/(1+p) − ongkir) / rate. Toko bawaan free-shipping →
-     * ongkir lokal CN = 0; ongkir berat ikut rumus setting aktif.
+     * Harga IDR lama (WC) sudah full bersih: termasuk ongkir lokal CN. Maka
+     * back-calc ikut mode ongkir toko (lihat calculateLocalCn):
+     *  - toko free-shipping / tanpa ongkir → denom = rate (sama seperti dulu).
+     *  - min = 0, ongkir > 0               → ongkir penuh per item: potong
+     *    ongkir×rate dari IDR efektif, denom tetap rate.
+     *  - min > 0 (proporsional)            → lokal = rmb×ongkir/min×rate,
+     *    sehingga: rmb = (idr/(1+p) − ongkir_berat) ÷ (rate × (1 + ongkir/min)).
      */
-    private function resolvePriceRmb(array $row, int $weightGram): ?float
+    private function resolvePriceRmb(array $row, int $weightGram, ?Store $store = null): ?float
     {
         $rmb = $this->pick($row, ['price_rmb', 'harga_rmb']);
         if ($rmb !== '' && is_numeric($rmb)) {
@@ -241,10 +245,25 @@ class MerchImport extends Command
         }
 
         $profitPct = ((float) setting('profit_percent', 11)) / 100;
-        $ongkir = (($weightGram / 1000) * (float) setting('ongkir_cn_btm_per_kg', 25000))
+        $ongkirBerat = (($weightGram / 1000) * (float) setting('ongkir_cn_btm_per_kg', 25000))
             + ((($weightGram / 1000) * (float) setting('ongkir_btm_jkt_per_kg', 60000)) * (float) setting('ongkir_btm_jkt_factor', 0.5));
 
-        return round(max(0.01, (((float) $idr / (1 + $profitPct)) - $ongkir) / $rate), 2);
+        $idrEfektif = ((float) $idr / (1 + $profitPct)) - $ongkirBerat;
+        $denominator = $rate;
+
+        $ongkirStore = $store ? (float) $store->ongkir_rmb : 0.0;
+        if ($ongkirStore > 0) {
+            $minBelanja = $store ? (float) $store->min_belanja_rmb : 0.0;
+            if ($minBelanja <= 0.0) {
+                // Ongkir penuh per item sudah terbayar di harga IDR lama.
+                $idrEfektif -= $ongkirStore * $rate;
+            } else {
+                // Proporsional: ongkir lokal skala dengan rmb → masuk penyebut.
+                $denominator = $rate * (1 + $ongkirStore / $minBelanja);
+            }
+        }
+
+        return round(max(0.01, $idrEfektif / $denominator), 2);
     }
 
     private function resolveWeight(array $row): int
@@ -298,8 +317,9 @@ class MerchImport extends Command
             ? Product::TYPE_VARIABLE
             : Product::TYPE_SINGLE;
         $weight = $this->resolveWeight($row);
-        $priceRmb = $this->resolvePriceRmb($row, $weight);
         $categoriesText = (string) $this->pick($row, ['categories', 'kategori'], '');
+        $storeId = $this->resolveStoreId($row, $stores, $defaultStoreId);
+        $priceRmb = $this->resolvePriceRmb($row, $weight, $storeId ? Store::find($storeId) : null);
         $gameId = $this->resolveGameId($games, $categoriesText, $name);
 
         $attributes = [
@@ -310,7 +330,7 @@ class MerchImport extends Command
             'availability' => $this->resolveAvailability($row),
             'status' => Product::STATUS_DRAFT,
             'game_id' => $gameId,
-            'store_id' => $this->resolveStoreId($row, $stores, $defaultStoreId),
+            'store_id' => $storeId,
             'merch_category_id' => $this->resolveCategoryId($categories, $categoriesText.' '.$name),
         ];
 
@@ -346,7 +366,8 @@ class MerchImport extends Command
         }
 
         $weight = $this->resolveWeight($row);
-        $priceRmb = $this->resolvePriceRmb($row, $weight);
+        $parentStore = Product::whereKey($productId)->first()?->effectiveStore();
+        $priceRmb = $this->resolvePriceRmb($row, $weight, $parentStore);
 
         $attributes = [
             'product_id' => $productId,
