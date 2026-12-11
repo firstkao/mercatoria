@@ -328,7 +328,12 @@ class MerchImport extends Command
             'price_rmb' => $priceRmb ?? 0,
             'weight_gram' => $weight,
             'availability' => $this->resolveAvailability($row),
-            'status' => Product::STATUS_DRAFT,
+            // Stok habis (In stock? = 0 / availability = kosong) → langsung hidden:
+            // barang mati tidak merepotkan katalog, tetapi record + statistik tetap hidup
+            // (pola last-stock WC — keputusan pemilik 11 Des).
+            'status' => $this->resolveAvailability($row) === Product::AVAIL_KOSONG
+                ? Product::STATUS_HIDDEN
+                : Product::STATUS_DRAFT,
             'game_id' => $gameId,
             'store_id' => $storeId,
             'merch_category_id' => $this->resolveCategoryId($categories, $categoriesText.' '.$name),
@@ -424,8 +429,12 @@ class MerchImport extends Command
             return Product::AVAIL_KOSONG;
         }
 
-        $inStock = (string) $this->pick($row, ['in stock?', 'in_stock', 'stok'], '1');
+        $inStock = (string) $this->pick($row, ['in stock?', 'in_stock', 'stock', 'stok'], '1');
         if (in_array(mb_strtolower($inStock), ['0', 'false', 'no', 'habis'], true)) {
+            return Product::AVAIL_KOSONG;
+        }
+        // Kolom Stock WC = jumlah stok (bisa numerik): 0 = habis.
+        if (is_numeric($inStock) && (float) $inStock <= 0) {
             return Product::AVAIL_KOSONG;
         }
 

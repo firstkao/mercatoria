@@ -195,3 +195,56 @@ test('path gambar di luar preorder/ ditolak', function () {
 
     expect(str_contains((string) (PreorderPage::query()->latest('id')->first()?->content ?? ''), 'payment-proofs'))->toBeFalse();
 });
+
+test('foto preorder yang dilepas saat sunting banner dihapus LANGSUNG (keputusan 11 Des)', function () {
+    $admin = User::factory()->admin()->create();
+    Storage::disk('local')->put('preorder/po-old.webp', 'x');
+    Storage::disk('local')->put('preorder/po-old-compressed.webp', 'x');
+
+    $page = PreorderPage::create([
+        'title' => 'PO', 'slug' => 'preorder-test1', 'status' => 'publish',
+        'content' => json_encode(['v' => 4, 'blocks' => [
+            ['banner' => 'preorder/po-old.webp', 'tiers' => []],
+        ]]),
+    ]);
+
+    // Sunting: banner diganti ke foto lain → foto lama harus lenyap (beserta turunannya).
+    $this->actingAs($admin)->put("/office/preorder/{$page->id}", [
+        'status' => 'publish',
+        'content' => json_encode(['v' => 4, 'blocks' => [
+            ['banner' => 'preorder/po-new.webp', 'tiers' => []],
+        ]]),
+    ])->assertRedirect();
+
+    expect(Storage::disk('local')->exists('preorder/po-old.webp'))->toBeFalse()
+        ->and(Storage::disk('local')->exists('preorder/po-old-compressed.webp'))->toBeFalse()
+        ->and(Storage::disk('local')->exists('preorder/po-new.webp'))->toBeFalse(); // tidak pernah ada, tak dihapus salah sasaran
+});
+
+test('foto preorder yang dipakai banner lain TIDAK dihapus saat sunting satu banner', function () {
+    $admin = User::factory()->admin()->create();
+    Storage::disk('local')->put('preorder/po-shared.webp', 'x');
+
+    PreorderPage::create([
+        'title' => 'PO A', 'slug' => 'preorder-test2', 'status' => 'publish',
+        'content' => json_encode(['v' => 4, 'blocks' => [
+            ['banner' => 'preorder/po-shared.webp', 'tiers' => []],
+        ]]),
+    ]);
+    $pageB = PreorderPage::create([
+        'title' => 'PO B', 'slug' => 'preorder-test3', 'status' => 'publish',
+        'content' => json_encode(['v' => 4, 'blocks' => [
+            ['banner' => 'preorder/po-shared.webp', 'tiers' => []],
+        ]]),
+    ]);
+
+    // Lepas foto dari B — masih dipakai A → file tetap ada.
+    $this->actingAs($admin)->put("/office/preorder/{$pageB->id}", [
+        'status' => 'publish',
+        'content' => json_encode(['v' => 4, 'blocks' => [
+            ['banner' => null, 'tiers' => []],
+        ]]),
+    ])->assertRedirect();
+
+    expect(Storage::disk('local')->exists('preorder/po-shared.webp'))->toBeTrue();
+});

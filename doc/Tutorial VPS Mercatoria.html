@@ -277,6 +277,119 @@ curl -sI https://v2.mercatoria.id | head -1      # harus: 200
 # NOTE: langkah yang sama diulang untuk apex mercatoria.id saat cutover (Bab 10).</pre>
 <div class="note-warning"><strong>Kalau www tidak 301 (perbaikannya tetap DI CLOUDPANEL):</strong> buka <strong>CloudPanel → Sites → v2.mercatoria.id → tab Vhost</strong> (editor teks vhost, dengan pemeriksa sintaks — kalau salah, CloudPanel menolak &amp; mengembalikan, jadi tidak bisa bikin downtime). Pastikan blok paling atas berisi <code>server_name www.mercatoria.id;</code> dan baris <code>return 301 https://mercatoria.id$request_uri;</code>. Pembanding aman: buat site baru kosong dengan template Laravel, lalu lihat vhost bawaannya.</div>
 
+<div class="gui-header">🏠 Langkah C — vhost final yang BENAR (setelah fix gambar privat /storage/)</div>
+<p>Vhost bawaan template Laravel CloudPanel punya satu lubang yang baru terasa saat upload gambar pertama: blok statisnya (<code>location ~* ^.+\.(css|js|jpg|...|webp|...)$</code>) menang atas <code>location /</code> dan mencari <code>/storage/*</code> langsung di docroot — padahal gambar aplikasi ini disimpan di <strong>storage privat</strong> dan ditayangkan lewat rute Laravel <code>/storage/{path}</code> (anti-hotlink PRD 8.10). Gejalanya: ikon rusak; file ada di <code>storage/app/private/</code>; <code>curl http://127.0.0.1/storage/...</code> 200 tapi lewat domain = 404 halaman polos nginx.</p>
+<p><strong>Bentuk final yang benar</strong> — bandingkan/tempel lewat CloudPanel → Sites → v2.mercatoria.id → tab Vhost (perbedaan dengan bawaan hanya SATU blok: <code>location ^~ /storage/</code> di server 443):</p>
+<pre>server {
+  listen 80;
+  listen [::]:80;
+  listen 443 quic;
+  listen 443 ssl;
+  listen [::]:443 quic;
+  listen [::]:443 ssl;
+  http2 on;
+  http3 off;
+  ssl_certificate_key /etc/nginx/ssl-certificates/v2.mercatoria.id.key;
+  ssl_certificate /etc/nginx/ssl-certificates/v2.mercatoria.id.crt;
+  server_name v2.mercatoria.id www.v2.mercatoria.id;
+  root /home/mercatoria/htdocs/v2.mercatoria.id/public;
+
+  access_log /home/mercatoria/logs/nginx/access.log main;
+  error_log /home/mercatoria/logs/nginx/error.log;
+
+  if ($scheme != "https") {
+    rewrite ^ https://$host$request_uri permanent;
+  }
+
+  location ~ /.well-known {
+    auth_basic off;
+    allow all;
+  }
+
+  location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_hide_header X-Varnish;
+    proxy_redirect off;
+    proxy_max_temp_file_size 0;
+    proxy_connect_timeout      720;
+    proxy_send_timeout         720;
+    proxy_read_timeout         720;
+    proxy_buffer_size          128k;
+    proxy_buffers              4 256k;
+    proxy_busy_buffers_size    256k;
+    proxy_temp_file_write_size 256k;
+  }
+
+  location ^~ /storage/ {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_hide_header X-Varnish;
+    proxy_redirect off;
+  }
+
+  location ~* ^.+\.(css|js|jpg|jpeg|gif|png|ico|gz|svg|svgz|ttf|otf|woff|woff2|eot|mp4|ogg|ogv|webm|webp|avif|zip|swf|map|mjs)$ {
+    add_header Access-Control-Allow-Origin "*";
+    add_header alt-svc 'h3=":443"; ma=86400';
+    expires max;
+    access_log off;
+  }
+
+  location ~ /\.(ht|svn|git) {
+    deny all;
+  }
+
+  if (-f $request_filename) {
+    break;
+  }
+}
+
+server {
+  listen 8080;
+  listen [::]:8080;
+  server_name v2.mercatoria.id www.v2.mercatoria.id;
+  root /home/mercatoria/htdocs/v2.mercatoria.id/public;
+
+  include /etc/nginx/global_settings;
+
+  try_files $uri $uri/ /index.php?$args;
+  index index.php index.html;
+
+  location ~ \.php$ {
+    include fastcgi_params;
+    fastcgi_intercept_errors on;
+    fastcgi_index index.php;
+    fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    try_files $uri =404;
+    fastcgi_read_timeout 3600;
+    fastcgi_send_timeout 3600;
+    fastcgi_param HTTPS "on";
+    fastcgi_param SERVER_PORT 443;
+    fastcgi_pass 127.0.0.1:20001;
+    fastcgi_param PHP_VALUE "
+error_log=/home/mercatoria/logs/php/error.log;
+memory_limit=512M;
+max_execution_time=60;
+max_input_time=60;
+max_input_vars=10000;
+post_max_size=64M;
+upload_max_filesize=64M;
+date.timezone=UTC;
+display_errors=off;";
+  }
+
+  if (-f $request_filename) {
+    break;
+  }
+}</pre>
+<div class="note-warning"><strong>Tiga hal soal vhost ini:</strong> (1) <code>location ^~ /storage/</code> di server 443 = kunci gambar privat tayang — tanpa dia, blok statis memotong dan semua upload tampil ikon rusak. (2) Blok 8080 adalah yang MENGEKSEKUSI PHP (fastcgi_pass 127.0.0.1:20001) — jangan diubah kecuali tahu persis. (3) Kalau CloudPanel meregenerasi vhost (ganti versi PHP, ubah pengaturan site), verifikasi ulang blok <code>^~ /storage/</code> masih ada — cek cepat: <code>grep -c "^~ /storage" /etc/nginx/sites-enabled/v2.mercatoria.id.conf</code> harus 1 (jalankan sebagai root). Riwayat: blok ini ditambah 11 Des saat hero slide pertama ikon-rusak; backup otomatis tersimpan sebagai <code>*.conf.bak</code>.</div>
+
 <div class="note-info"><strong>Cloudflare TIDAK dipakai (keputusan pemilik).</strong> Domain memakai nameserver Hostinger — semua DNS dikelola di hPanel, dan SSL satu-satunya adalah Let's Encrypt dari CloudPanel (Langkah A). Kalau suatu saat dibutuhkan CDN/DDoS, minta agent menyiapkan panduan terpisah — jangan mengubah nameserver di hPanel tanpa panduan, karena sejak nameserver pindah, satu-satunya DNS yang didengar internet adalah dashboard Cloudflare.</div>
 
 
@@ -724,6 +837,7 @@ echo "Deploy OK $(date)"</pre>
   <tr><td>500 saat buka site</td><td>Cek <code>storage/logs/laravel.log</code>. Paling sering: <code>APP_KEY</code> kosong atau izin <code>storage/</code> belum dirapikan (<code>chmod -R ug+rwX storage bootstrap/cache</code>, lihat 4.5).</td></tr>
   <tr><td><code>500</code> + log: <code>No application encryption key has been specified</code>; <code>key:generate</code> menolak: <em>No APP_KEY variable was found</em></td><td>Baris <code>APP_KEY</code> hilang dari <code>.env</code> — gejala klasik: template 4.4 ditempel sebagai SELURUH isi .env (makanya 4.4 kini diberi peringatan besar). migrate/seed TIDAK butuh APP_KEY, makanya kegagalan baru terasa saat request web pertama. Fix: <code>printf "\nAPP_KEY=\n" &gt;&gt; .env &amp;&amp; php8.5 artisan key:generate &amp;&amp; php8.5 artisan config:clear &amp;&amp; php8.5 artisan optimize</code> — bukti: <code>grep "^APP_KEY=" .env</code> berisi base64.</td></tr>
   <tr><td><code>HTTP/2 403</code> untuk <code>/</code> + <code>404</code> polos (halaman gaya nginx, bukan Laravel) untuk path lain</td><td>Docroot vhost menunjuk root proyek, bukan <code>/public</code> — umumnya karena site dibuat dengan template PHP generik alih-alih Laravel. Fix di CloudPanel → Vhost, <strong>KEDUA blok</strong> (443 dan 8080 — blok 8080 itulah yang mengeksekusi PHP): <code>root /home/mercatoria/htdocs/v2.mercatoria.id/public;</code> dan <code>server_name v2.mercatoria.id www.v2.mercatoria.id;</code>. Template Laravel asli CloudPanel tidak mengalami ini (docroot otomatis /public).</td></tr>
+  <tr><td>Ikon rusak untuk gambar yang di-upload lewat <code>/office</code> (hero slide/produk/developer) — file <strong>ada</strong> di <code>storage/app/private/&lt;folder&gt;/</code> dan <code>curl http://127.0.0.1/storage/...</code> 200, tapi <code>https://v2.mercatoria.id/storage/...</code> 404 (halaman 404 polos milik nginx, 146 byte)</td><td>Blok statis vhost 443 (<code>location ~* ^.+\.(css|js|jpg|...|webp|avif)$</code>) memotong request <code>/storage/*</code> SEBELUM Laravel — regex menang atas <code>location /</code>, lalu mencari file di <code>public/storage</code> yang memang tidak ada (foto disimpan di storage privat, ditayangkan lewat rute Laravel <code>/storage/{path}</code>). Fix di CloudPanel → tab Vhost, sisipkan SEBELUM blok statis itu: <code>location ^~ /storage/ { proxy_pass http://127.0.0.1:8080; proxy_set_header Host $host; proxy_set_header X-Real-IP $remote_addr; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; }</code> — tanda <code>^~</code> membuat semua di bawah <code>/storage/</code> lewat proxy (→ 8080 → PHP → Laravel), bukan dicari sebagai file. Lalu <code>nginx -t &amp;&amp; nginx -s reload</code>. Bukti fix: curl publik = <code>HTTP/2 200</code>. GAMBAR LAMA TIDAK PERLU UPLOAD ULANG. PENTING: kalau nanti CloudPanel meregenerasi vhost (ganti versi PHP/dll), cek ulang blok ini masih ada. Backup otomatis: <code>*.conf.bak</code>. (Kasus nyata hero slide 11 Des.)</td></tr>
   <tr><td>Masih 403 walau docroot benar; <code>namei -l .../public/index.php</code> menunjukkan izin <code>770</code> (rwxrwx---)</td><td>Worker nginx — yang menyajikan file statis — tidak punya akses baca; PHP-FPM (user site) bisa, tapi nginx tidak. Efek umask 007 saat clone. Perbaiki jalurnya: <code>chmod o+rx /home/mercatoria /home/mercatoria/htdocs /home/mercatoria/htdocs/v2.mercatoria.id /home/mercatoria/htdocs/v2.mercatoria.id/public</code>, lalu <code>find .../public -type d -exec chmod o+rx {} +</code> dan <code>find .../public -type f -exec chmod o+r {} +</code>. <code>.env</code> dan <code>storage/</code> TETAP tertutup (diakses PHP-FPM sebagai user site, bukan nginx).</td></tr>
   <tr><td>Browser: <code>ERR_SSL_PROTOCOL_ERROR</code> / "can't provide a secure connection" — padahal curl di server 200</td><td>Bukan server — <strong>cache DNS router</strong> masih menyimpan IP lama (TTL bisa 4 jam) dan/atau cache resolver Windows di atasnya. Bukti pembanding: <code>nslookup v2.mercatoria.id 1.1.1.1</code> (benar) vs <code>nslookup</code> polos lewat router (IP lama). Fix: <code>ipconfig /flushdns</code> (PowerShell <strong>sebagai Administrator</strong>), tes di jendela Samaran; darurat: tulis pasangan IP-domain di <code>C:\Windows\System32\drivers\etc\hosts</code>. Kalau curl.exe dari laptop sukses tapi semua browser gagal → curigai antivirus dengan HTTPS-scanning.</td></tr>
   <tr><td><code>migrate:status | grep -c Pending</code> balas <code>0</code> — jangan percaya</td><td>Angka 0 itu menyesatkan bila artisan sendiri mati (vendor belum terpasang dsb.): <code>migrate:status</code> tidak mencetak apa pun, grep menghitung nol baris. Selalu pastikan artisan hidup dulu (<code>php8.5 artisan about</code>) sebelum percaya hasil grep.</td></tr>

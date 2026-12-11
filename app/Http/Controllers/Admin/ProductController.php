@@ -13,6 +13,7 @@ use App\Models\Developer;
 use App\Models\Game;
 use App\Models\MerchCategory;
 use App\Models\OrderItem;
+use App\Models\OrderItemSnapshot;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Store;
@@ -1210,9 +1211,11 @@ class ProductController extends Controller
     private function deleteVariantWithFiles(ProductVariant $variant): void
     {
         if ($variant->image_path && str_starts_with($variant->image_path, 'products/')) {
-            @unlink(storage_path('app/private/'.$variant->image_path));
-            @unlink(storage_path('app/private/originals/'.$variant->image_path));
-            $this->optimizer->deleteVariants($variant->image_path);
+            if (! $this->imageInUseBySnapshot($variant->image_path)) {
+                @unlink(storage_path('app/private/'.$variant->image_path));
+                @unlink(storage_path('app/private/originals/'.$variant->image_path));
+                $this->optimizer->deleteVariants($variant->image_path);
+            }
         }
     }
 
@@ -1321,7 +1324,7 @@ class ProductController extends Controller
         $product->delete();
 
         foreach (array_filter($imagePaths) as $path) {
-            if (str_starts_with($path, 'products/')) {
+            if (str_starts_with($path, 'products/') && ! $this->imageInUseBySnapshot($path)) {
                 @unlink(storage_path('app/private/'.$path));
                 @unlink(storage_path('app/private/originals/'.$path));
                 $this->optimizer->deleteVariants($path);
@@ -1334,7 +1337,7 @@ class ProductController extends Controller
         if ($request->hasFile('image')) {
             $data['image_path'] = $this->storeImage($request->file('image'), 'img', $product?->image_path, 'image');
         } elseif ($request->boolean('remove_image') && $product?->image_path) {
-            if (str_starts_with($product->image_path, 'products/')) {
+            if (str_starts_with($product->image_path, 'products/') && ! $this->imageInUseBySnapshot($product->image_path)) {
                 @unlink(storage_path('app/private/'.$product->image_path));
                 @unlink(storage_path('app/private/originals/'.$product->image_path));
                 $this->optimizer->deleteVariants($product->image_path);
@@ -1347,7 +1350,7 @@ class ProductController extends Controller
                 $request->file('description_image'), 'desc', $product?->description_image_path, 'description_image'
             );
         } elseif ($request->boolean('remove_description_image') && $product?->description_image_path) {
-            if (str_starts_with($product->description_image_path, 'products/')) {
+            if (str_starts_with($product->description_image_path, 'products/') && ! $this->imageInUseBySnapshot($product->description_image_path)) {
                 @unlink(storage_path('app/private/'.$product->description_image_path));
                 @unlink(storage_path('app/private/originals/'.$product->description_image_path));
                 $this->optimizer->deleteVariants($product->description_image_path);
@@ -1358,6 +1361,19 @@ class ProductController extends Controller
         unset($data['image'], $data['description_image'], $data['remove_description_image'], $data['remove_image']);
 
         return $data;
+    }
+
+    /**
+     * True kalau file gambar masih dirujuk snapshot order (product_image_path /
+     * variant_image_path). Keputusan pemilik 11 Des: produk boleh di-reuse
+     * (A → B), tapi foto yang dibekukan order TIDAK boleh ikut terhapus.
+     */
+    private function imageInUseBySnapshot(string $path): bool
+    {
+        return OrderItemSnapshot::query()
+            ->where(fn ($q) => $q->where('product_image_path', $path)
+                ->orWhere('variant_image_path', $path))
+            ->exists();
     }
 
     private function storeImage(UploadedFile $file, string $prefix, ?string $oldPath, string $field = 'image'): string
@@ -1384,9 +1400,11 @@ class ProductController extends Controller
         }
 
         if ($oldPath && $oldPath !== $target && str_starts_with($oldPath, 'products/')) {
-            @unlink(storage_path('app/private/'.$oldPath));
-            @unlink(storage_path('app/private/originals/'.$oldPath));
-            $this->optimizer->deleteVariants($oldPath);
+            if (! $this->imageInUseBySnapshot($oldPath)) {
+                @unlink(storage_path('app/private/'.$oldPath));
+                @unlink(storage_path('app/private/originals/'.$oldPath));
+                $this->optimizer->deleteVariants($oldPath);
+            }
         }
 
         try {

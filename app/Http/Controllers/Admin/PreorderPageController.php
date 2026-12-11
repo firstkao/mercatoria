@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PreorderPageFormRequest;
 use App\Models\AdminLog;
 use App\Models\PreorderPage;
+use App\Services\Image\ImageOptimizerService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -73,10 +74,46 @@ class PreorderPageController extends Controller
         unset($data['slug']); // slug unik per entri tidak diubah saat sunting
 
         [$old, $new] = AdminLog::diff($preorderPage, ['content', 'status'], $data);
+        $oldRefs = $preorderPage->referencedFiles();
         $preorderPage->fill($data)->save();
         AdminLog::record($request->user(), 'update', 'PreorderPage', $preorderPage->id, $old, $new, 'Ubah banner preorder');
 
+        // Keputusan pemilik 11 Des: foto yang dilepas dari banner dihapus LANGSUNG
+        // (sama seperti hero/game) — cron Minggu hanya jaring pengaman untuk sisanya.
+        $this->pruneReleasedImages($oldRefs, $preorderPage->refresh());
+
         return redirect()->route('office.preorder.index')->with('status', 'Banner preorder diperbarui.');
+    }
+
+    /**
+     * Hapus file preorder/* yang dulu dipakai banner ini tapi kini dilepas —
+     * KECUALI masih dipakai banner lain atau halaman CMS mana pun.
+     */
+    private function pruneReleasedImages(array $oldRefs, PreorderPage $fresh): void
+    {
+        $released = array_diff($oldRefs, $fresh->referencedFiles());
+        if ($released === []) {
+            return;
+        }
+
+        $disk = Storage::disk('local');
+        $optimizer = app(ImageOptimizerService::class);
+
+        foreach ($released as $file) {
+            $stillUsed = PreorderPage::query()
+                ->where('id', '!=', $fresh->id)
+                ->get()
+                ->some(fn (PreorderPage $p) => in_array($file, $p->referencedFiles(), true));
+
+            if (! $stillUsed && \App\Models\Page::where('content', 'like', '%'.$file.'%')->exists()) {
+                $stillUsed = true;
+            }
+
+            if (! $stillUsed) {
+                $disk->delete($file);
+                $optimizer->deleteVariants($file);
+            }
+        }
     }
 
     /** Hapus satu banner beserta fotonya — kecuali masih dipakai banner lain. */
