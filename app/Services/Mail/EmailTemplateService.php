@@ -99,8 +99,9 @@ class EmailTemplateService
      *
      * @return array<string, mixed>
      */
-    private function sampleVariables(string $code): array
+    private function sampleVariables(?string $code): array
     {
+        $code = (string) $code;
         $links = [
             'verify_email' => url('/verify-email/contoh-tanda-tangan'),
             'reset_password' => route('password.reset', ['token' => 'contoh-token', 'email' => 'customer@example.com']),

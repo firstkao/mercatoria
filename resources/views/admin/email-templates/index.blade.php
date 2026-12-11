@@ -287,7 +287,14 @@
                 var loading = document.getElementById('et-preview-loading');
                 if (loading) loading.style.display = 'none';
             })
-            .catch(function () { /* offline sementara: pratinjau lama tetap tampil */ });
+            .catch(function (status) {
+                // Jangan diamkan loader selamanya (umpan pemilik 11 Des: "kenapa
+                // ngerender mulu"): kalau endpoint gagal, tunjukkan pesan jelas.
+                var loading = document.getElementById('et-preview-loading');
+                if (loading) loading.textContent = status === 419
+                    ? 'Pratinjau kedaluwarsa — muat ulang halaman (F5).'
+                    : 'Pratinjau gagal dirender — cek log aplikasi.';
+            });
     }
 
     var timer = null;
