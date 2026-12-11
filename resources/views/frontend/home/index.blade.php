@@ -165,7 +165,7 @@
         })();
     </script>
 
-    {{-- Umpan pemilik 5 Des: tombol WhatsApp mengapung — langsung chat admin (nomor di Pengaturan). --}}
+    {{-- Homepage = halaman mandiri (bukan extends layouts.app) → tombol WA-nya tetap di sini; halaman lain lewat layouts/app. --}}
     <x-floating-wa />
 </body>
 </html>

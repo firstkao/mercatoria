@@ -189,4 +189,49 @@ class Order extends Model
     {
         return $this->hasMany(OrderStatusLog::class)->orderBy('created_at')->orderBy('id');
     }
+
+    /**
+     * Umpan pemilik 11 Des: estimasi tiba barang preorder.
+     *
+     * Dihitung sejak pesanan PERTAMA kali masuk "Sedang Diproses" — artinya barang
+     * BARU diorder dari official/Taobao, jadi tungguannya masih total: masa pre-order
+     * official ± 200 hari + kirim CN→ID ± 45 hari (default 245, setting
+     * `preorder_eta_hari`). Tidak pakai kolom DB — momen status sudah tercatat di
+     * order_status_logs. Null bila belum pernah diproses / estimasi dimatikan (0).
+     */
+    public function estimatedArrival(): ?array
+    {
+        $days = (int) setting('preorder_eta_hari', 245);
+        if ($days <= 0) {
+            return null;
+        }
+
+        $log = $this->statusLogs()
+            ->where('kind', 'status')
+            ->where('status', \App\Models\OrderStatus::SedangDiproses->value)
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->first();
+
+        // Pesanan INJECT menulis status LANGSUNG tanpa log (guard: tanpa efek samping).
+        // Fallback: bila statusnya memang sedang diproses, pakai tanggal order —
+        // inject boleh membawa tanggal historis (PRD 48.2) — sebagai titik hitung.
+        if ($log === null) {
+            if ($this->status !== \App\Models\OrderStatus::SedangDiproses->value) {
+                return null;
+            }
+
+            return [
+                'since' => $this->created_at,
+                'arrival' => $this->created_at->copy()->addDays($days),
+                'days' => $days,
+            ];
+        }
+
+        return [
+            'since' => $log->created_at,
+            'arrival' => $log->created_at->copy()->addDays($days),
+            'days' => $days,
+        ];
+    }
 }

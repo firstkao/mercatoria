@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\CoinTransaction;
 use App\Notifications\VerifyEmailNotification;
 use Carbon\Carbon;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -32,6 +33,7 @@ use Illuminate\Notifications\Notifiable;
  * @property string $referral_code
  * @property int|null $referred_by
  * @property bool $has_seen_tour
+ * @property \Illuminate\Support\Carbon|null $social_follow_seen_at
  * @property bool $is_migrated
  * @property Carbon|null $last_login
  * @property string|null $remember_token
@@ -133,6 +135,46 @@ class User extends Authenticatable implements MustVerifyEmail
     public function shouldSeeTour(): bool
     {
         return $this->hasVerifiedEmail() && ! $this->has_seen_tour;
+    }
+
+    /**
+     * Umpan pemilik 11 Des: modal ajakan follow sosmed — tampil selama belum
+     * dituntaskan (flag null) dan masih ada platform yang belum diklaim.
+     * Muncul HANYA untuk email terverifikasi (parade sama dengan modal tour).
+     */
+    public function shouldSeeSocialFollowPrompt(): bool
+    {
+        return $this->hasVerifiedEmail()
+            && $this->social_follow_seen_at === null
+            && count($this->socialFollowUnclaimed()) > 0;
+    }
+
+    /** Platform sosmed untuk ajakan follow: key => [label, setting link]. */
+    public const SOCIAL_PLATFORMS = [
+        'instagram' => ['Instagram', 'url_instagram'],
+        'x' => ['X (Twitter)', 'url_x'],
+        'threads' => ['Threads', 'url_threads'],
+        'facebook' => ['Facebook', 'url_facebook'],
+        'wa_channel' => ['Channel WhatsApp', 'url_wa_channel'],
+    ];
+
+    /** Platform yang BELUM diklaim koinnya (transaksi tipe+note belum ada). */
+    public function socialFollowUnclaimed(): array
+    {
+        $claimedNotes = CoinTransaction::query()
+            ->where('user_id', $this->id)
+            ->where('type', CoinTransaction::TYPE_EARNED_SOCIAL_FOLLOW)
+            ->pluck('note')
+            ->all();
+
+        $unclaimed = [];
+        foreach (self::SOCIAL_PLATFORMS as $key => [$label, $settingKey]) {
+            if (! in_array('Follow '.$label, $claimedNotes, true)) {
+                $unclaimed[$key] = ['label' => $label, 'url' => (string) setting($settingKey, '#')];
+            }
+        }
+
+        return $unclaimed;
     }
 
     public function hasCompletedProfile(): bool

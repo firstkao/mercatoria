@@ -262,6 +262,8 @@ class SettingsController extends Controller
                 $key === 'price_rounding' => ['required', 'integer', 'min:1'],
                 $key === 'cart_abandoned_hours' => ['required', 'integer', 'min:1'],
                 $key === 'catalog_per_page' => ['required', 'integer', 'min:1', 'max:100'],
+                // Estimasi tiba preorder (11 Des): 0 = estimasi dimatikan — makanya min:0.
+                $key === 'preorder_eta_hari' => ['required', 'integer', 'min:0', 'max:365'],
                 $key === 'slider_rotate_seconds' => ['required', 'integer', 'min:1', 'max:300'],
                 $key === 'footer_position' => ['required', 'in:bottom,top'],
                 // Keamanan auth: lockout 0 menit = lockout mati (LoginRequest::lockoutSeconds).

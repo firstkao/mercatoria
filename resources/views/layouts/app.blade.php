@@ -51,9 +51,13 @@
         @include('frontend.partials._footer')
     @endif
 
-    {{-- Back-to-top floating (muncul saat scroll > 400px) --}}
+    {{-- Tombol WhatsApp mengapung — SEMUA halaman user (pemilik 11 Des). --}}
+    <x-floating-wa />
+
+    {{-- Back-to-top floating (muncul saat scroll > 400px) — ditempatkan DI ATAS
+         tombol WA supaya tidak saling menutupi (pemilik 11 Des). --}}
     <button id="back-to-top" type="button"
-            class="fixed bottom-6 right-4 z-40 hidden h-11 w-11 items-center justify-center rounded-full border border-rule bg-white text-ink shadow-sm transition-colors hover:border-ink sm:right-6"
+            class="fixed bottom-24 right-5 z-40 hidden h-11 w-11 items-center justify-center rounded-full border border-rule bg-white text-ink shadow-sm transition-colors hover:border-ink"
             aria-label="Kembali ke atas">
         <x-icons.chevron-up width="16" height="16" />
     </button>

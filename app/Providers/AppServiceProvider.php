@@ -48,6 +48,27 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Umpan pemilik 11 Des (1a): email reset password = template branded
+        // `reset_password` + LINK NYATA ke /reset-password/{token} — bukan email
+        // polos bawaan Laravel. toMailUsing memakai kelas notifikasi ResetPassword
+        // yang sama (test & throttle bawaan tetap jalan), cuma MailMessage-nya
+        // dibungkus EmailTemplateService.
+        \Illuminate\Auth\Notifications\ResetPassword::toMailUsing(function ($notifiable, $url) {
+            $default = (new \Illuminate\Notifications\Messages\MailMessage)
+                ->subject('Reset Password Mercatoria')
+                ->line('Klik tombol di bawah untuk mengatur ulang kata sandi Anda.')
+                ->line('Tautan ini berlaku selama 60 menit dan hanya dapat dipakai sekali.')
+                ->action('Atur Ulang Kata Sandi', $url)
+                ->line('Jika Anda tidak merasa meminta reset password, abaikan email ini.');
+
+            return app(\App\Services\Mail\EmailTemplateService::class)->override('reset_password', [
+                'nama_user' => (string) ($notifiable->name ?? ''),
+                'email' => (string) ($notifiable->email ?? ''),
+                'no_hp' => (string) ($notifiable->no_hp ?? ''),
+                'link' => $url,
+            ], $default);
+        });
+
         // Password policy tunggal untuk register, reset, ubah password, dan panel admin.
         // Cek kebocoran hanya di production supaya test/CI tidak butuh jaringan.
         Password::defaults(function () {

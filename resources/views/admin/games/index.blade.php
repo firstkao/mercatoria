@@ -176,6 +176,8 @@
             <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Daftar Game</h2>
             <p style="margin:2px 0 0; font-size:12.5px; color:#757575;">Sunting langsung di baris, lalu Simpan Perubahan.</p>
         </div>
+        {{-- Toolbar bulk: gak ada gunanya saat tabel kosong — sembunyikan --}}
+        @if ($games->count())
         <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 20px; border-bottom:1px solid #F9FAFB; flex-wrap:wrap; gap:12px;">
             <div style="display:flex; align-items:center; gap:12px;">
                 <label style="display:flex; align-items:center; gap:6px; font-size:14px; color:#555;">
@@ -226,10 +228,11 @@
                 </select>
             </div>
             <button type="button" id="game-bulk-apply"
-                    style="background:#635EE2; color:#fff; border:none; border-radius:8px; padding:8px 18px; font-size:13px; font-weight:600; cursor:pointer;">
+                    style="background:#26222f; color:#fff; border:none; border-radius:8px; padding:8px 18px; font-size:13px; font-weight:600; cursor:pointer;">
                 Terapkan ke 0 terpilih
             </button>
         </div>
+        @endif
 
         @if ($games->isNotEmpty())
             <div style="overflow-x:auto;">

@@ -421,5 +421,86 @@
                 })();
             </script>
         @endif
+
+        @if ($user->shouldSeeSocialFollowPrompt())
+            {{-- Umpan pemilik 11 Des: ajakan follow sosmed — opsional (Lewati/X ada),
+                 +1 koin per platform sekali guard, link dari Pengaturan (url_*). --}}
+            <dialog id="social-follow-modal" class="ac-modal">
+                <div class="ac-modal-body">
+                    <h3 class="ac-modal-title">Mau Kabar Kita Lebih Dekat?</h3>
+                    <p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#555;">
+                        Follow sosmed Mercatoria biar gak ketinggalan info pre-order & barang baru —
+                        masing-masing <b>+1 koin</b> untukmu.
+                    </p>
+                    <ul style="list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px;">
+                        @foreach ($user->socialFollowUnclaimed() as $key => $platform)
+                            <li style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid #E1E4E8;border-radius:10px;">
+                                <span style="font-size:14px;color:#3B3F4A;">{{ $platform['label'] }}</span>
+                                <a href="{{ $platform['url'] }}" target="_blank" rel="noopener noreferrer" data-claim="{{ $key }}"
+                                   class="ac-btn is-sm" style="text-decoration:none;white-space:nowrap;">
+                                    Follow +1 Koin
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <div class="ac-modal-actions">
+                        <form method="POST" action="{{ route('profile.social-follow.seen') }}">
+                            @csrf
+                            <button type="submit" class="ac-btn is-ghost is-sm">Lewati</button>
+                        </form>
+                    </div>
+                </div>
+            </dialog>
+            <script>
+                (function () {
+                    var modal = document.getElementById('social-follow-modal');
+                    if (!modal || typeof modal.showModal !== 'function') return;
+
+                    // Modal tour tampil juga? Buka follow SETELAH tour ditutup — jangan rebutan.
+                    var tour = document.getElementById('tour-modal');
+                    if (tour) {
+                        tour.addEventListener('close', function () { setTimeout(function () { modal.showModal(); }, 250); });
+                    } else {
+                        modal.showModal();
+                    }
+
+                    var token = '{{ csrf_token() }}';
+
+                    // Follow = buka tab sosmed + catat klaim koin (sekali guard per platform).
+                    modal.querySelectorAll('[data-claim]').forEach(function (btn) {
+                        btn.addEventListener('click', function () {
+                            if (btn.dataset.done) return;
+                            btn.dataset.done = '1';
+                            var platform = btn.dataset.claim;
+                            var fd = new FormData();
+                            fd.append('_token', token);
+                            if (navigator.sendBeacon) {
+                                navigator.sendBeacon('{{ url('profile/social-follow') }}/' + platform, fd);
+                            } else {
+                                fetch('{{ url('profile/social-follow') }}/' + platform, { method: 'POST', body: fd, keepalive: true, credentials: 'same-origin' });
+                            }
+                            btn.textContent = 'Dapat koin! +1';
+                            btn.style.pointerEvents = 'none';
+                            btn.style.opacity = '.6';
+                        });
+                    });
+
+                    // Esc/tutup tanpa Lewati = tandai selesai (gak muncul lagi).
+                    modal.addEventListener('close', function () {
+                        if (modal.dataset.submitted) return;
+                        var fd = new FormData();
+                        fd.append('_token', token);
+                        if (navigator.sendBeacon) {
+                            navigator.sendBeacon('{{ route('profile.social-follow.seen') }}', fd);
+                        } else {
+                            fetch('{{ route('profile.social-follow.seen') }}', { method: 'POST', body: fd, keepalive: true, credentials: 'same-origin' });
+                        }
+                    });
+                    modal.querySelectorAll('form[action="{{ route('profile.social-follow.seen') }}"] button').forEach(function (b) {
+                        b.addEventListener('click', function () { modal.dataset.submitted = '1'; });
+                    });
+                })();
+            </script>
+        @endif
     </div>
 @endsection

@@ -1,0 +1,46 @@
+Berikut ringkasan teknis lengkap (*handover brief*) berisi konteks lingkungan server, seluruh kendala yang sempat muncul beserta akar masalah dan status penyelesaiannya, serta langkah yang masih tersisa. Kamu bisa langsung menyalin blok di bawah ini untuk dibaca oleh *coding agent*-mu.
+
+---
+
+### Handover & Troubleshooting Summary — Server Deployment (`v2.mercatoria.id`)
+
+**1. Lingkungan Server & Infrastruktur**
+
+* **Panel & Web Server:** CloudPanel (Nginx + PHP-FPM) di VPS Ubuntu.
+* **Versi PHP:** PHP 8.5 / 8.6 (eksekusi CLI menggunakan `php8.5` atau alias `php`).
+* **Site User & Direktori Proyek:** User `mercatoria` (bukan `www-data`), root proyek di `/home/mercatoria/htdocs/v2.mercatoria.id`, dan *document root* web mengarah ke `/home/mercatoria/htdocs/v2.mercatoria.id/public`.
+* **Repository:** `[https://github.com/firstkao/mercatoria.git](https://github.com/firstkao/mercatoria.git)` (public repo).
+* **Rencana Migrasi:** Tahap *staging/setup* berjalan di `v2.mercatoria.id` dan nantinya akan dipindahkan/diarahkan ke domain utama (`mercatoria.id`).
+
+---
+
+**2. Log Kendala yang Terjadi, Penyebab, & Statusnya**
+
+| No | Kendala / Error | Akar Masalah | Solusi / Status |
+| --- | --- | --- | --- |
+| **1** | `Composer could not find a composer.json file in /root`, `npm ci` `EUSAGE`, `Could not open input file: artisan` | Perintah build/deploy dijalankan saat posisi terminal berada di `/root` dan folder situs awalnya masih kosong. | **Selesai:** Pindah ke user `mercatoria` dan masuk ke `/home/mercatoria/htdocs/v2.mercatoria.id`. |
+| **2** | `rmdir: failed to remove 'public': Directory not empty` & `git clone` gagal | Folder `public` bawaan template CloudPanel berisi file default sehingga `git clone ... .` menolak direktori tidak kosong. | **Selesai:** Menghapus folder `public` bawaan dengan `rm -rf public` sebelum *clone*. |
+| **3** | `git@github.com: Permission denied (publickey)` | User `mercatoria` belum memiliki SSH key yang terdaftar di GitHub. | **Selesai:** Menggunakan URL HTTPS (`[https://github.com/firstkao/mercatoria.git](https://github.com/firstkao/mercatoria.git) .`). |
+| **4** | `Failed opening required '.../vendor/autoload.php'` | Folder `vendor` tidak ikut di-commit di Git sehingga `artisan` belum bisa dijalankan setelah *clone*. | **Selesai:** Menjalankan `composer install --no-dev --optimize-autoloader`. |
+| **5** | `In Compiler.php line 75: Please provide a valid cache path.` | Subfolder kosong di `storage/framework/` (`views`, `cache`, `sessions`) belum terbentuk setelah *clone*. | **Selesai:** Membuat struktur `mkdir -p storage/framework/{views,cache,sessions} storage/logs bootstrap/cache` lalu menjalankan `php8.5 artisan package:discover --ansi` hingga semua package `DONE`. |
+| **6** | `Failed to parse dotenv file. Encountered unexpected whitespace at [<password mailbox>]` | Nilai variabel di `.env` mengandung spasi/placeholder tanpa diapit tanda kutip ganda (`"..."`). | **Selesai / Perlu Verifikasi:** Membungkus nilai dengan tanda kutip ganda di `.env` sebelum menjalankan `migrate` & `storage:link`. |
+| **7** | `chgrp -R www-data` gagal saat dijalankan sebagai user `mercatoria` | User non-root tidak bisa mengubah group ke `www-data`. Selain itu, di CloudPanel PHP-FPM/Nginx berjalan sebagai `mercatoria:mercatoria`, bukan `www-data`. | **Selesai:** Tidak perlu `chgrp www-data`; cukup `chmod -R ug+rwX storage bootstrap/cache` sebagai owner `mercatoria`. |
+
+---
+
+**3. Tugas yang Masih Perlu Dikerjakan / Diverifikasi oleh Agent**
+
+1. **Finalisasi Setup Produksi/Staging di Server:**
+* Pastikan file `.env` valid (tidak ada *unquoted whitespace* atau tanda `#` tanpa kutip), `APP_URL=[https://v2.mercatoria.id](https://v2.mercatoria.id)`, dan `php8.5 artisan key:generate` sudah dijalankan.
+* Jalankan `php8.5 artisan migrate --force` (dan *seeder* jika diperlukan), `php8.5 artisan storage:link`, serta build aset frontend (`npm ci && npm run build` atau `npm install && npm run build`).
+* Jalankan validasi: `migrate:status` (0 Pending), `db:show`, pengecekan jumlah record tabel (`User`, `Setting`, `Game`), serta test HTTP `200 OK` pada `[https://v2.mercatoria.id](https://v2.mercatoria.id)`.
+
+
+2. **Integrasi Cloudflare Turnstile (`Site Key: 0x4AAAAAACLx_svJDbxFfXbc`):**
+* Proyek menggunakan **Livewire** (`livewire/livewire`). Widget Turnstile belum terpasang di Blade standar dan perlu diintegrasikan ke komponen form Livewire yang relevan (misalnya login/register/checkout/kontak).
+* Tambahkan `TURNSTILE_SITE_KEY` & `TURNSTILE_SECRET_KEY` di `.env` (jangan commit *secret key* ke repo publik) dan daftarkan di `config/services.php`.
+* Muat script `[https://challenges.cloudflare.com/turnstile/v0/api.js](https://challenges.cloudflare.com/turnstile/v0/api.js)` di layout Livewire, render widget di dalam `wire:ignore` untuk menyimpan token ke property Livewire (`$turnstileToken`), dan lakukan verifikasi server-side ke `[https://challenges.cloudflare.com/turnstile/v0/siteverify](https://challenges.cloudflare.com/turnstile/v0/siteverify)` sebelum form diproses.
+
+
+3. **Persiapan Migrasi dari Subdomain (`v2.mercatoria.id`) ke Domain Utama (`mercatoria.id`):**
+* Saat *go-live*: update `APP_URL=[https://mercatoria.id](https://mercatoria.id)` (dan `SESSION_DOMAIN` jika diatur), sesuaikan site/SSL di CloudPanel, jalankan `config:clear`, `cache:clear`, `view:clear`, `config:cache`, serta audit & jalankan query `REPLACE` pada kolom database jika ada URL absolut `v2.mercatoria.id` yang tersimpan.

@@ -462,6 +462,11 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
 
     Route::post('/profile/tour-seen', [ProfileController::class, 'markTourSeen'])->name('profile.tour-seen');
 
+    // Umpan pemilik 11 Des: ajakan follow sosmed — klaim +1 koin per platform
+    // (sekali guard per platform) & tutup modal (Lewati/X) gak muncul lagi.
+    Route::post('/profile/social-follow/{platform}', [ProfileController::class, 'claimSocialFollow'])->name('profile.social-follow.claim');
+    Route::post('/profile/social-follow-seen', [ProfileController::class, 'dismissSocialFollow'])->name('profile.social-follow.seen');
+
     // Absen harian: +1 koin/hari, bonus +3 di hari ke-7 cycle (bebas untuk semua state user).
     Route::post('/checkin', [CheckInController::class, 'store'])->name('checkin.store');
 

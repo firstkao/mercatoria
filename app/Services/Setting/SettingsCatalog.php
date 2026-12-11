@@ -164,6 +164,12 @@ final class SettingsCatalog
         ['key' => 'url_x', 'value' => '#', 'type' => 'string', 'group' => 'social', 'description' => 'Link X (Twitter).'],
         ['key' => 'url_threads', 'value' => '#', 'type' => 'string', 'group' => 'social', 'description' => 'Link Threads.'],
         ['key' => 'url_whatsapp', 'value' => '#', 'type' => 'string', 'group' => 'social', 'description' => 'Link WhatsApp (ikon sosmed di navbar & footer).'],
+        ['key' => 'url_wa_channel', 'value' => '#', 'type' => 'string', 'group' => 'social', 'description' => 'Link Channel WhatsApp (untuk modal ajakan follow sosmed).'],
+        // Umpan pemilik 11 Des: estimasi tiba barang preorder — dihitung sejak pesanan
+        // masuk "Sedang Diproses" (artinya barang BARU diorder dari official/Taobao) +
+        // total hari tunggu: masa pre-order official ± 200 hari + kirim CN→ID ± 45 hari
+        // = ± 245 hari. 0 = estimasi dimatikan.
+        ['key' => 'preorder_eta_hari', 'value' => '245', 'type' => 'int', 'group' => 'order', 'description' => 'Estimasi total hari barang tiba sejak pesanan masuk Sedang Diproses (pre-order official ± 200 hari + kirim CN→ID ± 45 hari); 0 = matikan estimasi.'],
         ['key' => 'wa_admin', 'value' => '', 'type' => 'string', 'group' => 'social', 'description' => 'Nomor WA admin untuk tombol chat di beranda (62xxx).'],
     ];
 

@@ -12,6 +12,8 @@
     - $logoUrl      string  URL logo
     - $accentColor  string  warna aksen (setting dokumen)
     - $contactEmail string  email CS (setting dokumen, boleh kosong)
+    - $waContact    string  nomor WA terformat (mis. +62 812-1968-3709) — dari setting wa_admin, boleh kosong
+    - $waLink       string  link wa.me — kosong bila nomor tak tersedia
     - $year         string  tahun berjalan (footer)
     - $eyebrow      string  label kecil uppercase di atas judul (boleh kosong)
     - $headline     string  judul besar di bawah logo (boleh kosong)
@@ -38,7 +40,7 @@
 
                     {{-- Kartu utama --}}
                     <tr>
-                        <td style="background-color:#FFFFFF;border:1px solid #E6E8EC;border-radius:14px;overflow:hidden;">
+                        <td style="background-color:#FFFFFF;border:1px solid #E6E8EC;border-radius:12px;overflow:hidden;">
 
                             {{-- Header: logo --}}
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
@@ -142,11 +144,21 @@
                             {{-- Footer dalam kartu: kontak --}}
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                                 <tr>
-                                    <td style="padding:12px 28px 20px;border-top:1px solid #F0F1F3;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;line-height:1.7;color:#9CA3AF;">
+                                    <td style="padding:12px 28px 20px;border-top:1px solid #F0F1F3;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.7;color:#6B7280;">
                                         Email ini dikirim otomatis oleh sistem {{ $storeName }}.<br>
-                                        Butuh bantuan? Balas email ini
-                                        @if (trim((string) $contactEmail) !== '')
-                                            atau hubungi <a href="mailto:{{ $contactEmail }}" style="color:#635EE2;text-decoration:underline;">{{ $contactEmail }}</a>
+                                        Butuh bantuan?
+                                        @if (trim((string) $contactEmail) !== '' || (string) $waContact !== '')
+                                            Email
+                                            @if (trim((string) $contactEmail) !== '')
+                                                <a href="mailto:{{ $contactEmail }}" style="color:#635EE2;text-decoration:underline;">{{ $contactEmail }}</a>
+                                            @endif
+                                            @if (trim((string) $contactEmail) !== '' && $waContact !== '')
+                                                atau
+                                            @endif
+                                            @if ($waContact !== '')
+                                                chat <a href="{{ $waLink }}" style="color:#635EE2;text-decoration:underline;">{{ $waContact }}</a>
+                                            @endif
+                                            — kami balas secepatnya.
                                         @endif
                                                                             </td>
                                 </tr>
@@ -156,7 +168,7 @@
 
                     {{-- Footer luar --}}
                     <tr>
-                        <td align="center" style="padding:16px 12px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;line-height:1.6;color:#8A8FA3;">
+                        <td align="center" style="padding:16px 12px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#5B5F6B;">
                             &copy; {{ $year }} {{ mb_strtoupper($storeName) }} &middot; Merch For Better Future
                         </td>
                     </tr>

@@ -21,16 +21,34 @@ beforeEach(function () {
     $this->seed(EmailTemplateSeeder::class);
 });
 
-test('seeder menyertakan {{link}} pada template status & penolakan, bukan template lain', function () {
-    // Squash migrasi: migrasi data 2026_11_21_171500 (penyisipan {{link}}) digabung ke EmailTemplateSeeder,
-    // jadi perilakunya diverifikasi langsung dari data seeder — tanpa require file migrasi yang sudah dihapus.
+test('email status & penolakan membawa tautan pesanan lewat tombol CTA, bukan URL telanjang di body', function () {
+    // Desain baru (umpan pemilik 11 Des): tautan dikirim tombol CTA bermerk dari
+    // layout branded — body tidak lagi menempel "Lihat: {{link}}" yang lalu
+    // di-stripped brandedData. Intent yang dijaga: penerima TETAP sampai ke
+    // halaman pesanan. Verifikasi lewat pratinjau (jalur render yang sama).
     EmailTemplate::whereIn('code', ['order_status_changed', 'payment_rejected', 'order_completed'])->delete();
     $this->seed(EmailTemplateSeeder::class);
 
-    expect(EmailTemplate::where('code', 'order_status_changed')->value('body'))->toContain('Lihat: {{link}}')
-        ->and(EmailTemplate::where('code', 'payment_rejected')->value('body'))->toContain('Lihat: {{link}}')
-        // Template lain tidak boleh ikut tersentuh.
-        ->and(EmailTemplate::where('code', 'order_completed')->value('body'))->not->toContain('{{link}}');
+    $svc = app(App\Services\Mail\EmailTemplateService::class);
+    $orderUrl = route('orders.show', 'MER-XXXX-0001');
+
+    $expectedCta = [
+        'order_status_changed' => 'Lihat Detail Pesanan',
+        'payment_rejected' => 'Unggah Ulang Bukti Bayar',
+        'order_completed' => 'Lihat Detail Pesanan',
+    ];
+
+    foreach ($expectedCta as $code => $cta) {
+        $template = EmailTemplate::where('code', $code)->firstOrFail();
+        $html = $svc->previewHtml($template);
+
+        // Body tidak lagi memuat URL mentah sebagai teks...
+        expect($svc->renderSample($template)['body'])
+            ->not->toContain($orderUrl)
+            // ...tetapi tautan tetap terjangkau lewat tombol CTA bermerk.
+            ->and($html)->toContain($orderUrl)
+            ->and($html)->toContain($cta);
+    }
 });
 
 test('order expired mengirim email order_status_changed ke customer', function () {
@@ -41,18 +59,17 @@ test('order expired mengirim email order_status_changed ke customer', function (
 
     $this->artisan('orders:expire-unpaid')->assertSuccessful();
 
-    $link = route('orders.show', $order->no_order);
-
-    Notification::assertSentTo($user, OrderStatusChangedNotification::class, function ($notification, $channels) use ($user, $order, $link) {
+    Notification::assertSentTo($user, OrderStatusChangedNotification::class, function ($notification, $channels) use ($user, $order) {
         $mail = $notification->toMail($user);
         $body = mailBody($mail);
 
+        // Tautan pesanan dikirim tombol CTA layout branded (bukan URL telanjang di
+        // body) — jangkauannya diverifikasi test 'email status & penolakan...'.
         return in_array('mail', $channels, true)
             && $mail->subject === 'Status Pesanan '.$order->no_order.' Berubah'
             && str_contains($body, $order->no_order)
             && str_contains($body, 'Pembayaran Gagal')
-            && ! str_contains($body, 'pembayaran_gagal')
-            && str_contains($body, $link);
+            && ! str_contains($body, 'pembayaran_gagal');
     });
 });
 
@@ -74,15 +91,14 @@ test('tolak bukti bayar mengirim email payment_rejected ke customer', function (
         'reason' => 'Nominal tidak sesuai',
     ]);
 
-    $link = route('orders.show', $order->no_order);
-
-    Notification::assertSentTo($user, PaymentRejectedNotification::class, function ($notification, $channels) use ($user, $order, $link) {
+    Notification::assertSentTo($user, PaymentRejectedNotification::class, function ($notification, $channels) use ($user, $order) {
         $mail = $notification->toMail($user);
         $body = mailBody($mail);
 
+        // Tautan pesanan dikirim tombol CTA layout branded (bukan URL telanjang di
+        // body) — jangkauannya diverifikasi test 'email status & penolakan...'.
         return in_array('mail', $channels, true)
             && $mail->subject === 'Pembayaran '.$order->no_order.' Ditolak'
-            && str_contains($body, $order->no_order)
-            && str_contains($body, $link);
+            && str_contains($body, $order->no_order);
     });
 });

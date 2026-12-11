@@ -50,6 +50,8 @@ class OrderCreatedNotification extends Notification
                 'image' => ImageOptimizerService::fullUrl($item->snapshot->variant_image_path ?: ($item->snapshot->product_image_path ?? null)),
             ])->all(),
             'totals' => array_values(array_filter([
+                ['label' => 'Tanggal Pesanan', 'value' => $this->order->created_at->translatedFormat('d M Y, H:i').' WIB'],
+                ['label' => 'Pembayaran', 'value' => $this->paymentLabel()],
                 ['label' => 'Subtotal', 'value' => format_rp((int) $this->order->subtotal)],
                 (int) $this->order->discount_amount > 0
                     ? ['label' => 'Diskon', 'value' => '- '.format_rp((int) $this->order->discount_amount)]
@@ -59,5 +61,25 @@ class OrderCreatedNotification extends Notification
                 ['label' => 'Status', 'value' => \App\Models\OrderStatus::tryFrom($this->order->status)?->label() ?? 'Menunggu Pembayaran'],
             ])),
         ], $default);
+    }
+
+    /**
+     * Umpan 11 Des: label pembayaran manusiawi — skema (FP/DP) + metode
+     * (bca/qris/shopeepay), ala baris metode pembayaran di email WooCommerce.
+     */
+    private function paymentLabel(): string
+    {
+        $methods = [
+            'bca' => 'Transfer BCA',
+            'qris' => 'QRIS',
+            'shopeepay' => 'ShopeePay',
+        ];
+
+        $method = $methods[$this->order->payment_method] ?? strtoupper((string) $this->order->payment_method);
+
+        return match ($this->order->scheme) {
+            \App\Models\Order::SCHEME_DP => 'Down Payment 50% — '.$method,
+            default => 'Full Payment — '.$method,
+        };
     }
 }

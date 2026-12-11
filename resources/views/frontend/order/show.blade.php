@@ -228,6 +228,18 @@
                 <h2>Riwayat Status</h2>
             </div>
             <div class="ac-body ac-od-tlbody">
+                @if ($eta = $order->estimatedArrival())
+                    {{-- Umpan pemilik 11 Des: estimasi tiba barang preorder —
+                         dihitung sejak pesanan masuk "Sedang Diproses" + X hari --}}
+                    <div style="display:flex;gap:12px;align-items:flex-start;margin:0 0 18px;padding:14px 16px;border:1px solid #E1E4E8;border-left:4px solid #4FC3F7;border-radius:10px;background:#F6FAFD;">
+                        <span aria-hidden="true" style="font-size:20px;line-height:1;">📦</span>
+                        <div style="font-size:14px;line-height:1.65;color:#3B3F4A;">
+                            <strong>Estimasi kedatangan barang: {{ $eta['arrival']->translatedFormat('d F Y') }}</strong><br>
+                            <strong>Estimasi kedatangan barang: {{ $eta['arrival']->translatedFormat('d F Y') }}</strong><br>
+                            Dihitung sejak pesanan berstatus <em>Sedang Diproses</em> ({{ $eta['since']->translatedFormat('d F Y') }}) + ± {{ $eta['days'] }} hari masa produksi resmi dan pengiriman internasional. Tanggal bersifat perkiraan dan dapat berubah.
+                        </div>
+                    </div>
+                @endif
                 {{-- Timeline cabang: rel utama = status order; pergerakan item
                      jadi cabang per item/kloter (umpan pemilik 6 Des). --}}
                 <x-order-timeline :logs="$order->statusLogs" :order="$order" variant="frontend" />

@@ -42,6 +42,8 @@ class CoinTransaction extends Model
 
     public const TYPE_EARNED_CHECKIN_BONUS = 'earned_checkin_bonus';
 
+    public const TYPE_EARNED_SOCIAL_FOLLOW = 'earned_social_follow';
+
     public const TYPE_REFUND_RETURNED = 'refund_returned';
 
     public const TYPE_EXPIRED = 'expired';
@@ -86,6 +88,7 @@ class CoinTransaction extends Model
             self::TYPE_EARNED_BIRTHDAY => 'Koin Ulang Tahun',
             self::TYPE_EARNED_CHECKIN => 'Koin Absen Harian',
             self::TYPE_EARNED_CHECKIN_BONUS => 'Bonus Absen 7 Hari',
+            self::TYPE_EARNED_SOCIAL_FOLLOW => 'Koin Follow Sosmed',
             self::TYPE_REFUND_RETURNED => 'Koin Refund',
             self::TYPE_EXPIRED => 'Koin Hangus (Expired)',
             self::TYPE_ADMIN_GIFT => 'Hadiah Admin',

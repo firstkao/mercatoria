@@ -43,10 +43,11 @@ test('ongkir lokal cn gratis saat harga capai minimum', function () {
         ->and(shippingService()->calculateLocalCn($p150))->toEqual(0.0);
 });
 
-test('ongkir lokal cn gratis saat min belanja nol', function () {
+test('ongkir lokal cn KENA PENUH saat min belanja nol (keputusan 11 Des: tanpa syarat gratis-ongkir)', function () {
     $product = productWithStore(58, 0, 7);
 
-    expect(shippingService()->calculateLocalCn($product))->toEqual(0.0);
+    // min = 0 → toko tak memberi syarat gratis-ongkir → ongkir penuh per item: 7 RMB × 3.000.
+    expect(shippingService()->calculateLocalCn($product))->toEqual(21000.0);
 });
 
 test('ongkir lokal cn gratis saat ongkir store nol', function () {

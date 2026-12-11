@@ -85,23 +85,67 @@ class EmailTemplateService
      */
     public function renderSample(EmailTemplate $template): array
     {
+        return [
+            'subject' => $this->replace($template->subject, $this->sampleVariables($template->code), false),
+            'body' => $this->replace($template->body, $this->sampleVariables($template->code), true),
+        ];
+    }
+
+    /**
+     * Sampel variabel per-template untuk pratinjau admin. {{link}} TIDAK boleh
+     * url('/') — tombol CTA pratinjau selalu mendarat di beranda dan admin
+     * mengira link aslinya rusak (umpan pemilik 11 Des). Bentuk sampel meniru
+     * tautan asli yang dikirim notifikasi masing-masing.
+     *
+     * @return array<string, mixed>
+     */
+    private function sampleVariables(string $code): array
+    {
+        $links = [
+            'verify_email' => url('/verify-email/contoh-tanda-tangan'),
+            'reset_password' => route('password.reset', ['token' => 'contoh-token', 'email' => 'customer@example.com']),
+            'order_created' => route('orders.show', 'MER-XXXX-0001'),
+            'order_status_changed' => route('orders.show', 'MER-XXXX-0001'),
+            'payment_verified' => route('orders.show', 'MER-XXXX-0001'),
+            'payment_rejected' => route('orders.show', 'MER-XXXX-0001'),
+            'order_completed' => route('orders.show', 'MER-XXXX-0001'),
+            'settlement_reminder' => route('orders.show', 'MER-XXXX-0001'),
+            'cart_reminder' => route('cart.index'),
+            // admin_otp: {{link}} berisi KODE, bukan URL — sampelnya angka kode.
+            'admin_otp' => '483291',
+        ];
+
         $variables = [
             'nama_user' => 'Nama Pelanggan',
             'email' => 'customer@example.com',
             'no_hp' => '6281234567890',
             'no_order' => 'MER-XXXX-0001',
             'total' => 'Rp 285.000',
-            'status' => 'Sedang Diproses',
+            'status' => $code === 'payment_rejected' ? 'Ditolak' : 'Sedang Diproses',
             'state' => 'MVP',
-            'link' => url('/'),
+            'link' => $links[$code] ?? url('/'),
             'tanggal' => now()->format('d/m/Y'),
             'nama_toko' => (string) config('app.name'),
         ];
 
-        return [
-            'subject' => $this->replace($template->subject, $variables, false),
-            'body' => $this->replace($template->body, $variables, true),
-        ];
+        // Email OTP & reset gak bawa data pesanan — pratinjau juga jangan mengarang
+        // tabel ringkasan (umpan pemilik 11 Des: pratinjau = yang diterima sebenarnya).
+        if (in_array($code, ['admin_otp', 'reset_password'], true)) {
+            unset($variables['no_order'], $variables['total'], $variables['status']);
+        }
+
+        // Template non-pesanan (akun/koin/voucher/CS) tidak mengirim data order —
+        // sembunyikan juga dari pratinjau; cs_followup cukup no_order tanpa nominal.
+        $orderless = ['welcome', 'crush_deleted', 'spammer_blocked', 'cart_reminder', 'coin_earned',
+            'coin_expiring', 'voucher_received', 'voucher_expiring', 'birthday_reward', 'referral_reward',
+            'referee_reward', 'state_warning_h7', 'state_changed', 'cs_reply', 'user_gift_notification'];
+        if (in_array($code, $orderless, true)) {
+            unset($variables['no_order'], $variables['total'], $variables['status']);
+        } elseif ($code === 'cs_followup') {
+            unset($variables['total'], $variables['status']);
+        }
+
+        return $variables;
     }
 
     /**
@@ -157,19 +201,13 @@ class EmailTemplateService
     public function previewHtml(EmailTemplate $template): string
     {
         $rendered = $this->renderSample($template);
-        $variables = [
-            'nama_user' => 'Nama Pelanggan',
-            'email' => 'customer@example.com',
-            'no_hp' => '6281234567890',
-            'no_order' => 'MER-XXXX-0001',
-            'total' => 'Rp 285.000',
-            'status' => 'Sedang Diproses',
-            'state' => 'MVP',
-            'link' => url('/'),
+
+        // Sampel body & CTA memakai satu sumber yang sama (sampleVariables).
+        $variables = $this->sampleVariables($template->code);
+
+        $variables = array_merge($variables, [
             'tanggal' => now()->format('d/m/Y'),
             'nama_toko' => (string) config('app.name'),
-            // Contoh isi tabel produk khusus email order — kira-kira bentuk yang
-            // dikirim OrderCreatedNotification.
             'items' => $template->code === 'order_created' ? [[
                 'name' => 'Nama Produk Contoh',
                 'variant' => 'Varian Contoh',
@@ -182,7 +220,7 @@ class EmailTemplateService
                 ['label' => 'Total', 'value' => 'Rp 285.000'],
                 ['label' => 'Status', 'value' => 'Menunggu Pembayaran'],
             ] : [],
-        ];
+        ]);
 
         return view('mail.branded', $this->brandedData($template->code, $rendered, $variables))->render();
     }
@@ -257,6 +295,33 @@ class EmailTemplateService
             'logoUrl' => asset('logo.png'),
             'accentColor' => (string) setting('doc_accent_color', '#202585'),
             'contactEmail' => (string) setting('doc_email_cs', 'cs@mercatoria.id'),
+            // Kontak WhatsApp footer email — dari setting wa_admin (format 62xxx), boleh kosong.
+            'waContact' => $waContact = (static function (): string {
+                $wa = preg_replace('/\D/', '', (string) setting('wa_admin', ''));
+                if ($wa === '') {
+                    return '';
+                }
+                if (str_starts_with($wa, '0')) {
+                    $wa = '62'.substr($wa, 1);
+                }
+                if (! str_starts_with($wa, '62') || strlen($wa) < 10) {
+                    return ''; // format tak dikenal — jangan tampilkan kacau
+                }
+
+                // 6281219683709 → +62 812-1968-3709 (pemenggalan 3-4-4 sisa setelah kode 62)
+                return '+'.substr($wa, 0, 2).' '.substr($wa, 2, 3).'-'.substr($wa, 5, 4).'-'.substr($wa, 9);
+            })(),
+            'waLink' => $waLink = (static function (): string {
+                $wa = preg_replace('/\D/', '', (string) setting('wa_admin', ''));
+                if ($wa === '') {
+                    return '';
+                }
+                if (str_starts_with($wa, '0')) {
+                    $wa = '62'.substr($wa, 1);
+                }
+
+                return str_starts_with($wa, '62') && strlen($wa) >= 10 ? 'https://wa.me/'.$wa : '';
+            })(),
             // © memakai tahun berdiri toko (2022), bukan tahun berjalan — umpan pemilik 6 Des.
             'year' => '2022',
             'eyebrow' => (string) $meta['label'],

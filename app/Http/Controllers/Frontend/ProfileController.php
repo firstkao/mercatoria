@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Models\UserNotification;
 use App\Models\UserVoucher;
 use App\Models\Voucher;
+use App\Services\User\CoinWalletService;
 use App\Services\Seo\Ga4EventService;
 use App\Services\User\CheckInService;
 use App\Services\User\ResellerService;
@@ -425,6 +426,59 @@ class ProfileController extends Controller
         $request->user()->forceFill(['has_seen_tour' => true])->save();
 
         return back();
+    }
+
+    /**
+     * Umpan pemilik 11 Des: klaim +1 koin follow sosmed (per platform, sekali).
+     * Gak ada cara memvalidasi follow sungguhan — hadiahi kliknya, koin 1 kecil.
+     * Guard anti-double: transaksi koin dengan note 'Follow <Platform>' boleh
+     * hanya sekali; modal yang ditutup (skip) ditandai flag terpisah.
+     */
+    public function claimSocialFollow(Request $request, string $platform): JsonResponse|RedirectResponse
+    {
+        $user = $request->user();
+
+        if (! array_key_exists($platform, User::SOCIAL_PLATFORMS)) {
+            return $this->socialFollowResponse($request, 'Platform tidak dikenal.');
+        }
+
+        if ($user->social_follow_seen_at !== null) {
+            return $this->socialFollowResponse($request, 'Ajakan follow sudah ditutup.');
+        }
+
+        [$label, $settingKey] = User::SOCIAL_PLATFORMS[$platform];
+        $note = 'Follow '.$label;
+
+        $already = CoinTransaction::query()
+            ->where('user_id', $user->id)
+            ->where('type', CoinTransaction::TYPE_EARNED_SOCIAL_FOLLOW)
+            ->where('note', $note)
+            ->exists();
+
+        if (! $already) {
+            app(CoinWalletService::class)->credit($user, 1, null, CoinTransaction::TYPE_EARNED_SOCIAL_FOLLOW, $note);
+        }
+
+        return $this->socialFollowResponse($request, null, $note);
+    }
+
+    /**
+     * Modal ditutup (Lewati/X) — gak muncul lagi, tanpa koin.
+     */
+    public function dismissSocialFollow(Request $request): RedirectResponse
+    {
+        $request->user()->forceFill(['social_follow_seen_at' => now()])->save();
+
+        return back();
+    }
+
+    private function socialFollowResponse(Request $request, ?string $error, ?string $note = null): JsonResponse|RedirectResponse
+    {
+        if ($request->boolean('ajax') || $request->expectsJson()) {
+            return response()->json(['ok' => $error === null, 'error' => $error, 'note' => $note]);
+        }
+
+        return back()->with($error === null ? 'status' : 'error', $error ?? 'Terima kasih! Koin follow sosmed masuk.');
     }
 
     /**
