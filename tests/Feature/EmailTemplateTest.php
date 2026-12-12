@@ -102,7 +102,12 @@ test('admin dapat preview template (data contoh, ter-escape) dan test send ke em
     $template = EmailTemplate::create(['code' => 'x_test', 'subject' => 'Halo {{nama_user}}', 'body' => '<script>alert(1)</script> {{no_order}}', 'is_active' => false]);
 
     $this->actingAs($admin)->get(route('office.email-templates.preview', $template))
-        ->assertOk()->assertSee('Halo Nama Pelanggan')->assertSee('MER-1234')
+        ->assertOk()->assertSee('Halo Nama Pelanggan')
+        // Template kustom tanpa konteks pesanan: variabel tanpa nilai di-replace
+        // string kosong (bukan dikarang data sampel, umpan pemilik 12 Des —
+        // pratinjau = kenyataan); yang dicek tetap escaping <script>.
+        ->assertDontSee('MER-1234')
+        ->assertDontSee('{{no_order}}', false)
         ->assertDontSee('<script>alert(1)</script>', false);
 
     $this->flushSession();

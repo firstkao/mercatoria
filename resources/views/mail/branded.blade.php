@@ -79,13 +79,16 @@
 
                                 {{-- Tabel produk (kalau ada data item) --}}
                                 @if (! empty($items))
+                                    @php $showPrices = collect($items)->contains(fn ($i) => ($i['price'] ?? '') !== ''); @endphp
                                     <tr>
                                         <td style="padding:18px 28px 0;">
                                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #EDEFF2;border-radius:10px;overflow:hidden;">
                                                 <tr style="background-color:#F9FAFB;">
                                                     <th align="left" style="padding:10px 14px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#555555;border-bottom:1px solid #EDEFF2;">Produk</th>
                                                     <th align="center" style="padding:10px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#555555;border-bottom:1px solid #EDEFF2;width:64px;">Qty</th>
+                                                    @if ($showPrices)
                                                     <th align="right" style="padding:10px 14px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#555555;border-bottom:1px solid #EDEFF2;width:110px;">Harga</th>
+                                                    @endif
                                                 </tr>
                                                 @foreach ($items as $item)
                                                     <tr>
@@ -100,7 +103,9 @@
                                                             </tr></table>
                                                         </td>
                                                         <td align="center" style="padding:10px 8px;border-bottom:1px solid #F0F1F3;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#555555;">&times;{{ $item['qty'] }}</td>
+                                                        @if ($showPrices)
                                                         <td align="right" style="padding:10px 14px;border-bottom:1px solid #F0F1F3;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#26222F;">{{ $item['price'] }}</td>
+                                                        @endif
                                                     </tr>
                                                 @endforeach
                                             </table>
@@ -158,7 +163,6 @@
                                             @if ($waContact !== '')
                                                 chat <a href="{{ $waLink }}" style="color:#635EE2;text-decoration:underline;">{{ $waContact }}</a>
                                             @endif
-                                            — kami balas secepatnya.
                                         @endif
                                                                             </td>
                                 </tr>
