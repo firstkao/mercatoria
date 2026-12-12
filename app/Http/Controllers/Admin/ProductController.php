@@ -223,6 +223,8 @@ class ProductController extends Controller
             return response()->json([
                 'success' => true,
                 'product_id' => $product->id,
+                // Jangan sampai pesan "kenapa jadi draf" tertelan di jalur AJAX.
+                'warning' => $publishBlock,
             ]);
         }
 

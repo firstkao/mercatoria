@@ -72,7 +72,7 @@ class EmailTemplateSeeder extends Seeder
 
         ['code' => 'state_changed', 'subject' => 'Status Akun Berubah', 'body' => '<p style="margin:0;font-size:15px;line-height:1.6;">Halo {{nama_user}}, tingkat akunmu kini <strong>{{state}}</strong> dan berlaku otomatis di seluruh katalog.</p>'],
 
-        ['code' => 'cs_followup', 'subject' => 'Pesanan {{no_order}} Selesai — Ada yang Bisa Kami Bantu?', 'body' => '<p style="margin:0;font-size:15px;line-height:1.6;">Halo {{nama_user}}, pesanan <strong>{{no_order}}</strong> telah selesai — semoga barangnya sesuai harapanmu. Kalau semuanya lancar, tag {{nama_toko}} di sosmed dan voucher menantimu; ada kendala? Chat langsung tim kami lewat tombol di bawah.</p>'],
+        ['code' => 'cs_followup', 'subject' => 'Pesanan {{no_order}} Selesai — Ada yang Bisa Kami Bantu?', 'body' => '<p style="margin:0;font-size:15px;line-height:1.6;">Halo {{nama_user}}, pesanan <strong>{{no_order}}</strong> telah selesai — kami berharap barangnya sesuai harapan Anda. Apabila terdapat kendala, silakan hubungi tim kami melalui tombol di bawah; jika tidak, tag {{nama_toko}} di media sosial sebagai apresiasi Anda dan voucher spesial menanti.</p>'],
 
         // ---- Admin ----------------------------------------------------------------
         ['code' => 'admin_payment_notification', 'subject' => 'Notifikasi Admin — Bukti Bayar Masuk', 'body' => '<p style="margin:0;font-size:15px;line-height:1.6;">Bukti bayar pesanan <strong>{{no_order}}</strong> dari {{nama_user}} ({{email}}) sebesar <strong>{{total}}</strong> menunggu verifikasi. Verifikasi lewat tombol di bawah. Email internal — jangan diteruskan.</p>'],

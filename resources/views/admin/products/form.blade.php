@@ -494,6 +494,82 @@
         });
     }
 
+    // ── Guard terbit (umpan pemilik 12 Des): mencet Simpan dengan status
+    // Terbit saat ada wajib kosong (berat, harga, dst) TIDAK boleh diam-diam
+    // turun jadi draf — tangkap di sini sebelum submit: tandai field merah,
+    // sebutkan apa yang kurang, scroll ke field pertamanya.
+    function pfMark(el, on) {
+        if (!el) return;
+        el.style.outline = on ? '2px solid #9E2B25' : '';
+        el.style.outlineOffset = on ? '1px' : '';
+        if (on && !el.dataset.pfGuard) {
+            el.dataset.pfGuard = '1';
+            var clear = function () { pfMark(el, false); };
+            el.addEventListener('input', clear);
+            el.addEventListener('change', clear);
+        }
+    }
+    var pfInvalids = [];
+    function pfCheck(id, label, okFn) {
+        var el = document.getElementById(id);
+        if (!el || el.disabled) return;
+        var ok = okFn ? okFn(el) : el.value.trim() !== '';
+        if (!ok) { problems.push(label); pfInvalids.push(el); pfMark(el, true); }
+    }
+    var problems = [];
+    function collectPublishProblems() {
+        problems = [];
+        pfInvalids = [];
+        pfCheck('field-name', 'Nama produk');
+        pfCheck('field-sku', 'SKU');
+        pfCheck('field-game', 'Game');
+        pfCheck('field-developer', 'Developer');
+        pfCheck('field-store', 'Toko');
+        if (typeSel.value === 'single') {
+            pfCheck('field-price-rmb', 'Harga jual (harus lebih dari 0)', function (el) { return parseFloat(el.value) > 0; });
+            if (weightRequired) {
+                pfCheck('field-weight-gram', 'Berat produk (gram)', function (el) { return parseFloat(el.value) > 0; });
+            }
+            pfCheck('field-availability', 'Stok masih kosong — ubah Ketersediaan atau isi stok varian', function (el) { return el.value !== 'kosong'; });
+        } else {
+            // Varian: harga & berat di tabel varian (disimpan terpisah lewat
+            // "Simpan Varians"); dinilai dari baris DOM saat ini.
+            var rows = variantsList ? variantsList.querySelectorAll('tr') : [];
+            var kurang = 0, adaStok = false;
+            rows.forEach(function (r) {
+                var p = r.querySelector('[data-v-price]');
+                var w = r.querySelector('[data-v-weight]');
+                var a = r.querySelector('[data-v-avail]');
+                if (!p && !w) return;
+                if ((parseFloat(p && p.value) || 0) <= 0 || (parseFloat(w && w.value) || 0) <= 0) kurang++;
+                if (a && a.value !== 'kosong') adaStok = true;
+            });
+            if (kurang > 0) {
+                problems.push('Harga/berat varian belum lengkap (' + kurang + ' baris) — isi lalu tekan "Simpan Varians"');
+            }
+            if (!adaStok) {
+                problems.push('Stok semua varian kosong');
+            }
+        }
+        return problems;
+    }
+    form.addEventListener('submit', function (e) {
+        // "Simpan Draf" menurunkan status ke draf lebih dulu (onclick) → draf
+        // boleh belum lengkap, lewat tanpa cek.
+        if (document.getElementById('input-status').value !== 'published') return;
+        var missing = collectPublishProblems();
+        if (!missing.length) return;
+        e.preventDefault();
+        flash('error', ['Produk belum dapat diterbitkan — lengkapi dulu:'].concat(
+            missing.map(function (m) { return '\u2022 ' + m; })
+        ));
+        var first = pfInvalids[0];
+        if (first) {
+            first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            try { first.focus({ preventScroll: true }); } catch (err) {}
+        }
+    });
+
     var tabs = document.querySelectorAll('[data-prod-tab]');
     var panels = document.querySelectorAll('[data-prod-panel]');
 
