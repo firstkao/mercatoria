@@ -109,7 +109,9 @@ class PaymentProofService
             // sudah menjelaskan; note "Bukti bayar diunggah" di baris status malah
             // terbaca nyeleneh (umpan pemilik 4 Des).
             $statuses->recordEvent($order, OrderStatusLog::CODE_PAYMENT_PROOF_UPLOADED, $user);
-            $statuses->changeStatus($order, OrderStatus::Ditahan, 'system');
+            // Dipicu pelanggan sendiri (unggah bukti) — tanpa email status
+            // (umpan pemilik 12 Des; aturan sama dengan transisi actor user).
+            $statuses->changeStatus($order, OrderStatus::Ditahan, 'system', null, false);
 
             return $payment;
         });

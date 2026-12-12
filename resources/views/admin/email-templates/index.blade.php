@@ -193,7 +193,7 @@
                     </span>
                 </div>
                 <p style="margin:0; padding:10px 20px; border-top:1px solid #F9FAFB; font-size:12px; color:#757575;">
-                    Subjek + isi dari editor dirender dengan data contoh ({!! $noOrderChip !!} = MER-XXXX-0001, dst) tanpa perlu simpan dulu.
+                    Subjek + isi dari editor dirender dengan data contoh ({!! $noOrderChip !!}= MER-1234, dst) tanpa perlu simpan dulu.
                 </p>
             </div>
         </div>

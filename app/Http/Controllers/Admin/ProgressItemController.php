@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatus;
 use App\Models\OrderStatusLog;
+use App\Notifications\OrderStatusChangedNotification;
 use App\Services\Order\OrderStatusService;
 use App\Services\User\UserNotificationService;
 use Illuminate\Http\RedirectResponse;
@@ -139,6 +140,15 @@ class ProgressItemController extends Controller
             '/profile/orders/'.$item->order->no_order,
         );
 
+        // Umpan pemilik 12 Des: gerakan item = email dengan FOTO + NAMA BARANG —
+        // bukan sekadar angka pesanan. Email level-pesanan dari sinkronisasi global
+        // sengaja dimatikan (notifyCustomer = false) supaya tidak dobel kirim.
+        $item->order->user->notify(new OrderStatusChangedNotification(
+            $item->order->fresh(),
+            $validated['status'],
+            items: [$item->fresh()],
+        ));
+
         return back()->with('status', 'Status item diperbarui.'.(
             $global !== null
                 ? ' Status order '.$item->order->no_order.' mengikuti: '.ucwords(str_replace('_', ' ', $global->value)).'.'
@@ -226,6 +236,14 @@ class ProgressItemController extends Controller
                 'Item pesanan '.$order->no_order.' bergerak: '.$names->implode(', ').' kini '.$statusLabel,
                 '/profile/orders/'.$order->no_order,
             );
+
+            // Umpan pemilik 12 Des: email konteks-item — foto + nama semua barang
+            // yang bergerak di pesanan itu (sekali kirim per pesanan, bukan per item).
+            $order->user->notify(new OrderStatusChangedNotification(
+                $order->fresh(),
+                $validated['status'],
+                items: $orderItems->all(),
+            ));
         }
 
         return back()->with('status', $updatedCount.' item diperbarui ke '.$statusLabel.'.');

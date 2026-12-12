@@ -105,12 +105,12 @@ class EmailTemplateService
         $links = [
             'verify_email' => url('/verify-email/contoh-tanda-tangan'),
             'reset_password' => route('password.reset', ['token' => 'contoh-token', 'email' => 'customer@example.com']),
-            'order_created' => route('orders.show', 'MER-XXXX-0001'),
-            'order_status_changed' => route('orders.show', 'MER-XXXX-0001'),
-            'payment_verified' => route('orders.show', 'MER-XXXX-0001'),
-            'payment_rejected' => route('orders.show', 'MER-XXXX-0001'),
-            'order_completed' => route('orders.show', 'MER-XXXX-0001'),
-            'settlement_reminder' => route('orders.show', 'MER-XXXX-0001'),
+            'order_created' => route('orders.show', 'MER-1234'),
+            'order_status_changed' => route('orders.show', 'MER-1234'),
+            'payment_verified' => route('orders.show', 'MER-1234'),
+            'payment_rejected' => route('orders.show', 'MER-1234'),
+            'order_completed' => route('orders.show', 'MER-1234'),
+            'settlement_reminder' => route('orders.show', 'MER-1234'),
             'cart_reminder' => route('cart.index'),
             // admin_otp: {{link}} berisi KODE, bukan URL — sampelnya angka kode.
             'admin_otp' => '483291',
@@ -120,9 +120,20 @@ class EmailTemplateService
             'nama_user' => 'Nama Pelanggan',
             'email' => 'customer@example.com',
             'no_hp' => '6281234567890',
-            'no_order' => 'MER-XXXX-0001',
+            'no_order' => 'MER-1234',
             'total' => 'Rp 285.000',
-            'status' => $code === 'payment_rejected' ? 'Ditolak' : 'Sedang Diproses',
+            // Status sampel per template harus NYAMBUNG dengan subjek/isinya
+            // (umpan pemilik 12 Des: "pesanan selesai kenapa statusnya Sedang
+            // Diproses?") — pratinjau tidak boleh menggabungkan konteks beda.
+            'status' => match ($code) {
+                'order_created' => 'Menunggu Pembayaran',
+                'payment_verified' => 'Pembayaran Diterima',
+                'payment_rejected' => 'Ditolak',
+                'order_completed' => 'Selesai',
+                'settlement_reminder' => 'Menunggu Pelunasan',
+                'order_hangus' => 'Hangus',
+                default => 'Sedang Diproses', // order_status_changed: konteks generik
+            },
             'state' => 'MVP',
             'link' => $links[$code] ?? url('/'),
             'tanggal' => now()->format('d/m/Y'),
@@ -187,7 +198,16 @@ class EmailTemplateService
                 $html = view('mail.branded', $this->brandedData($code, $rendered, $variables))->render();
 
                 $email->html($html);
-                $email->text($this->plainFromHtml($rendered['body']));
+
+                // Plain-text = isi body tanpa tag. Tautan CTA hidup di href tombol
+                // (gak kebawa strip_tags) — tempel manual, biar penerima klien
+                // teks tetap bisa sampai ke tujuan yang sama dengan klien HTML.
+                $link = (string) ($variables['link'] ?? '');
+                $plain = $this->plainFromHtml($rendered['body']);
+                if (str_starts_with($link, 'http')) {
+                    $plain .= "\n\nBuka: ".$link;
+                }
+                $email->text($plain);
             }
         });
 
@@ -213,7 +233,7 @@ class EmailTemplateService
             // "gambar dan rincian pesanannya") — item berGAMBAR + totals lengkap
             // seperti yang dikirim OrderCreatedNotification (baris kosong seperti
             // Diskon memang ter-filter saat pengiriman nyata).
-            'items' => $template->code === 'order_created' ? [[
+            'items' => in_array($template->code, ['order_created', 'order_status_changed'], true) ? [[
                 'name' => 'Nama Produk Contoh',
                 'variant' => 'Varian Contoh',
                 'qty' => 1,
@@ -254,7 +274,7 @@ class EmailTemplateService
      * @param  array<string, mixed>  $variables
      * @return array<string, mixed>
      */
-    private function brandedData(string $code, array $rendered, array $variables): array
+    public function brandedData(string $code, array $rendered, array $variables): array
     {
         $meta = self::META[$code] ?? ['label' => 'Notifikasi'];
         $link = (string) ($variables['link'] ?? '');

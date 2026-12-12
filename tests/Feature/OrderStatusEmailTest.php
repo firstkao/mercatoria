@@ -30,7 +30,7 @@ test('email status & penolakan membawa tautan pesanan lewat tombol CTA, bukan UR
     $this->seed(EmailTemplateSeeder::class);
 
     $svc = app(App\Services\Mail\EmailTemplateService::class);
-    $orderUrl = route('orders.show', 'MER-XXXX-0001');
+    $orderUrl = route('orders.show', 'MER-1234');
 
     $expectedCta = [
         'order_status_changed' => 'Lihat Detail Pesanan',
@@ -64,11 +64,12 @@ test('order expired mengirim email order_status_changed ke customer', function (
         $body = mailBody($mail);
 
         // Tautan pesanan dikirim tombol CTA layout branded (bukan URL telanjang di
-        // body) — jangkauannya diverifikasi test 'email status & penolakan...'.
+        // body); status terbaca dari properti notifikasi (body netral — status
+        // tampil di ringkasan branded, bukan di kalimat).
         return in_array('mail', $channels, true)
+            && $notification->status === \App\Models\OrderStatus::PembayaranGagal->value
             && $mail->subject === 'Status Pesanan '.$order->no_order.' Berubah'
             && str_contains($body, $order->no_order)
-            && str_contains($body, 'Pembayaran Gagal')
             && ! str_contains($body, 'pembayaran_gagal');
     });
 });
@@ -101,4 +102,57 @@ test('tolak bukti bayar mengirim email payment_rejected ke customer', function (
             && $mail->subject === 'Pembayaran '.$order->no_order.' Ditolak'
             && str_contains($body, $order->no_order);
     });
+});
+
+test('geser status item mengirim email konteks-item: subjek item, foto, nama barang, dan status item', function () {
+    config(['mail.default' => 'array']);
+
+    // Duplikasi helper progressItemOrder (file-local di ProgressItemTest.php):
+    // order 1 item, status pembayaran_diterima, snapshot ber-gambar.
+    $user = User::factory()->create(['name' => 'Budi Pembeli']);
+    [$user, $order] = placeTestOrder($user);
+    $order->forceFill(['status' => 'pembayaran_diterima'])->save();
+    $order->items()->update(['status' => null]);
+    \App\Models\OrderItemSnapshot::where('order_item_id', $order->items->first()->id)
+        ->update(['product_image_path' => 'products/fixture.jpg']);
+    $order = $order->fresh();
+    $admin = User::factory()->admin()->create();
+    $item = $order->items->first();
+    $itemName = $item->snapshot->product_name;
+
+    $this->actingAs($admin)
+        ->post('/office/progress-item/items/'.$item->id, ['status' => 'sampai_wh_china'])
+        ->assertRedirect();
+
+    // placeTestOrder mengirim email order_created saat checkout — email notifikasi
+    // item kita adalah yang TERAKHIR di transport array.
+    $messages = app('mailer')->getSymfonyTransport()->messages();
+    $email = collect($messages)->last()->getOriginalMessage();
+
+    $html = $email->getHtmlBody();
+
+    expect($email->getSubject())->toBe('Item Pesanan '.$order->no_order.' Berubah')
+        // Foto barang (dari snapshot) + nama barang + status item tampil di email.
+        ->and($html)->toContain('object-fit:cover')
+        ->and($html)->toContain($itemName)
+        ->and($html)->toContain('Sampai Wh China');
+});
+
+test('perubahan status global mengirim email level pesanan tanpa tabel item', function () {
+    config(['mail.default' => 'array']);
+
+    [$user, $order] = placeTestOrder();
+    $order->forceFill(['status' => 'pembayaran_diterima'])->save();
+
+    app(App\Services\Order\OrderStatusService::class)->changeStatus($order, 'sedang_diproses', 'system');
+
+    $messages = app('mailer')->getSymfonyTransport()->messages();
+    $email = collect($messages)->last()->getOriginalMessage();
+    $html = $email->getHtmlBody();
+
+    expect($email->getSubject())->toBe('Status Pesanan '.$order->no_order.' Berubah')
+        ->and($html)->toContain($order->no_order)
+        ->and($html)->toContain('Sedang Diproses')
+        // Level pesanan = tanpa konteks item: tabel Produk tidak boleh muncul.
+        ->and($html)->not->toContain('>Produk<');
 });

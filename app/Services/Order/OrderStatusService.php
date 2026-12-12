@@ -12,6 +12,7 @@ use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\OrderStatusLog;
 use App\Models\Payment;
+use App\Notifications\OrderStatusChangedNotification;
 use App\Models\Refund;
 use App\Models\User;
 use App\Services\Product\SoldCountService;
@@ -41,8 +42,11 @@ class OrderStatusService
      * Loncatan >1 tahap (item langsung diset jauh ke depan) berjalan beberapa langkah
      * sah — masing-masing dapat baris timeline, sesuai pemetaan transisi PRD 18.
      */
-    public function syncGlobalFromItems(Order $order): ?OrderStatus
+    public function syncGlobalFromItems(Order $order, bool $notifyCustomer = false): ?OrderStatus
     {
+        // $notifyCustomer = false di sini secara default: gerakan ITEM mengirim email
+        // konteks-item (foto + nama barang) dari ProgressItemController — email level
+        // pesanan akan dobel kalau ikut terkirim dari jalur sinkron ini.
         $order->loadMissing('items');
 
         $statuses = $order->items
@@ -74,7 +78,7 @@ class OrderStatusService
                 break; // tidak ada jalur sah — berhenti, jangan paksa
             }
 
-            $this->changeStatus($order, $next, OrderStatusLog::ACTOR_ADMIN);
+            $this->changeStatus($order, $next, OrderStatusLog::ACTOR_ADMIN, notifyCustomer: $notifyCustomer);
         }
 
         return $target;
@@ -111,13 +115,13 @@ class OrderStatusService
      *
      * @throws \RuntimeException bila transisi tidak sah
      */
-    public function changeStatus(Order $order, OrderStatus|string $to, string $actor, ?string $note = null): Order
+    public function changeStatus(Order $order, OrderStatus|string $to, string $actor, ?string $note = null, bool $notifyCustomer = true): Order
     {
         $toValue = $to instanceof OrderStatus ? $to->value : $to;
 
         // Satu transaksi + row lock: dua admin/cron yang mengubah order bersamaan tidak lolos gate dua kali,
         // dan kegagalan side-effect membatalkan perubahan status.
-        $from = DB::transaction(function () use ($order, $toValue, $actor, $note): OrderStatus {
+        $from = DB::transaction(function () use ($order, $toValue, $actor, $note, $notifyCustomer): OrderStatus {
             // Gate membaca status terkini di DB (sumber kebenaran), bukan model yang mungkin stale.
             Order::query()->whereKey($order->id)->lockForUpdate()->first();
             $order->refresh();
@@ -176,6 +180,16 @@ class OrderStatusService
                 $bellTitle,
                 '/profile/orders/'.$order->no_order
             );
+
+            // Umpan pemilik 12 Des: email 'Status Pesanan Berubah' terkirim di setiap
+            // perpindahan global yang digerakkan ADMIN/SISTEM (sebelumnya hanya bell).
+            // Transisi yang dipicu pelanggan sendiri (unggah bukti → Ditahan) tidak
+            // di-email — dia pelakunya, dia tahu. Jalur per-item mematikan flag ini
+            // supaya tidak dobel kirim; pembeli menerima versi konteks-item
+            // (foto + nama barang) dari sana.
+            if ($notifyCustomer && $actor !== 'user') {
+                $order->user->notify(new OrderStatusChangedNotification($order, $toValue));
+            }
 
             $order->refresh();
             $this->applySideEffects($order, $toValue);
