@@ -169,7 +169,7 @@ final class SettingsCatalog
         // masuk "Sedang Diproses" (artinya barang BARU diorder dari official/Taobao) +
         // total hari tunggu: masa pre-order official ± 200 hari + kirim CN→ID ± 45 hari
         // = ± 245 hari. 0 = estimasi dimatikan.
-        ['key' => 'preorder_eta_hari', 'value' => '245', 'type' => 'int', 'group' => 'order', 'description' => 'Estimasi total hari barang tiba sejak pesanan masuk Sedang Diproses (pre-order official ± 200 hari + kirim CN→ID ± 45 hari); 0 = matikan estimasi.'],
+        ['key' => 'preorder_eta_hari', 'value' => '245', 'type' => 'int', 'group' => 'order', 'description' => 'Estimasi hari barang tiba, dihitung sejak pesanan berstatus Sedang Diproses — yaitu saat barang mulai diorder dari official (± 200 hari) ditambah pengiriman China → Indonesia (± 45 hari). Isi 0 untuk menyembunyikan estimasi di halaman produk.'],
         ['key' => 'wa_admin', 'value' => '', 'type' => 'string', 'group' => 'social', 'description' => 'Nomor WA admin untuk tombol chat di beranda (62xxx).'],
     ];
 
