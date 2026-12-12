@@ -42,6 +42,7 @@ class PaymentRejectedNotification extends Notification
             'no_order' => (string) $this->order->no_order,
             'total' => format_rp($this->order->total),
             'status' => 'Ditolak',
+            'alasan' => (string) $this->reason,
             'link' => $link,
         ], $default);
     }

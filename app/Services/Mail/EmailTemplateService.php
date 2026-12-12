@@ -13,7 +13,7 @@ class EmailTemplateService
      *
      * @var array<int, string>
      */
-    public const VARIABLES = ['nama_user', 'email', 'no_hp', 'no_order', 'total', 'status', 'state', 'link', 'tanggal', 'nama_toko'];
+    public const VARIABLES = ['nama_user', 'email', 'no_hp', 'no_order', 'total', 'status', 'state', 'link', 'tanggal', 'nama_toko', 'alasan', 'jumlah', 'kode'];
 
     /**
      * Label kecil (eyebrow) + teks tombol CTA per kode template. Kode di luar peta
@@ -31,10 +31,9 @@ class EmailTemplateService
         'payment_rejected' => ['label' => 'Pembayaran Ditolak', 'cta' => 'Unggah Ulang Bukti Bayar'],
         'order_status_changed' => ['label' => 'Update Pesanan', 'cta' => 'Lihat Detail Pesanan'],
         'order_completed' => ['label' => 'Pesanan Selesai', 'cta' => 'Lihat Detail Pesanan'],
-        'settlement_reminder' => ['label' => 'Pengingat Pelunasan', 'cta' => 'Bayar Pelunasan'],
         'order_hangus' => ['label' => 'Pesanan Hangus'],
-        'spammer_blocked' => ['label' => 'Akun Diblokir'],
-        'crush_deleted' => ['label' => 'Pembersihan Akun'],
+        'spammer_blocked' => ['label' => 'Akun Diblokir', 'cta' => 'Login'],
+        'crush_deleted' => ['label' => 'Pembersihan Akun', 'cta' => 'Daftar Ulang'],
         'cart_reminder' => ['label' => 'Pengingat Keranjang', 'cta' => 'Lanjutkan Belanja'],
         'coin_earned' => ['label' => 'Koin Masuk', 'cta' => 'Cek Saldo Koin'],
         'coin_expiring' => ['label' => 'Koin Akan Hangus', 'cta' => 'Pakai Koinmu'],
@@ -43,11 +42,11 @@ class EmailTemplateService
         'birthday_reward' => ['label' => 'Hadiah Ulang Tahun', 'cta' => 'Cek Hadiahmu'],
         'referral_reward' => ['label' => 'Bonus Referral', 'cta' => 'Cek Saldo Koin'],
         'referee_reward' => ['label' => 'Bonus Undangan', 'cta' => 'Cek Saldo Koin'],
-        'state_warning_h7' => ['label' => 'Peringatan Status Akun'],
-        'state_changed' => ['label' => 'Status Akun Berubah'],
+        'state_warning_h7' => ['label' => 'Peringatan Status Akun', 'cta' => 'Login Sekarang'],
+        'state_changed' => ['label' => 'Status Akun Berubah', 'cta' => 'Login ke Akun'],
         'cs_reply' => ['label' => 'Balasan CS', 'cta' => 'Buka Pesan CS'],
-        'cs_followup' => ['label' => 'Tindak Lanjut Pesanan', 'cta' => 'Lihat Detail Pesanan'],
-        'admin_payment_notification' => ['label' => 'Notifikasi Admin'],
+        'cs_followup' => ['label' => 'Follow-Up Setelah Pesanan', 'cta' => 'Chat WhatsApp'],
+        'admin_payment_notification' => ['label' => 'Notifikasi Admin', 'cta' => 'Verifikasi Bukti Bayar'],
         'user_gift_notification' => ['label' => 'Hadiah Untukmu', 'cta' => 'Buka Hadiahmu'],
     ];
 
@@ -110,8 +109,24 @@ class EmailTemplateService
             'payment_verified' => route('orders.show', 'MER-1234'),
             'payment_rejected' => route('orders.show', 'MER-1234'),
             'order_completed' => route('orders.show', 'MER-1234'),
-            'settlement_reminder' => route('orders.show', 'MER-1234'),
             'cart_reminder' => route('cart.index'),
+            // Akun & status: arah CTA nyambung konten (umpan pemilik 12 Des) —
+            // status/koin → login, akun dihapus → daftar ulang, diblokir → login.
+            'state_warning_h7' => route('login'),
+            'state_changed' => route('login'),
+            'coin_earned' => route('login'),
+            // Follow-up after-sales: bermasalah → chat WA langsung (umpan pemilik
+            // 12 Des); tanpa masalah → tag sosmed (teks body).
+            'cs_followup' => 'https://wa.me/6281234567890',
+            'coin_expiring' => route('login'),
+            'voucher_received' => route('login'),
+            'voucher_expiring' => route('login'),
+            'birthday_reward' => route('login'),
+            'referral_reward' => route('login'),
+            'referee_reward' => route('login'),
+            'user_gift_notification' => route('login'),
+            'spammer_blocked' => route('login'),
+            'crush_deleted' => route('register'),
             // admin_otp: {{link}} berisi KODE, bukan URL — sampelnya angka kode.
             'admin_otp' => '483291',
         ];
@@ -130,7 +145,6 @@ class EmailTemplateService
                 'payment_verified' => 'Pembayaran Diterima',
                 'payment_rejected' => 'Ditolak',
                 'order_completed' => 'Selesai',
-                'settlement_reminder' => 'Menunggu Pelunasan',
                 'order_hangus' => 'Hangus',
                 default => 'Sedang Diproses', // order_status_changed: konteks generik
             },
@@ -138,23 +152,31 @@ class EmailTemplateService
             'link' => $links[$code] ?? url('/'),
             'tanggal' => now()->format('d/m/Y'),
             'nama_toko' => (string) config('app.name'),
+            // Alasan tolak wajib diisi admin (validasi required) — sampel meniru
+            // isian nyata yang mungkin (umpan pemilik 12 Des).
+            'alasan' => 'Nominal transfer tidak sesuai',
+            // Kedaluwarsa: nilai koin & kode voucher (umpan pemilik 12 Des —
+            // infokan brp banyak yang mau hangus).
+            'jumlah' => '1.250 koin',
+            'kode' => 'MERC15',
         ];
 
-        // Email OTP & reset gak bawa data pesanan — pratinjau juga jangan mengarang
-        // tabel ringkasan (umpan pemilik 11 Des: pratinjau = yang diterima sebenarnya).
-        if (in_array($code, ['admin_otp', 'reset_password'], true)) {
-            unset($variables['no_order'], $variables['total'], $variables['status']);
-        }
+        // Pratinjau = kenyataan (umpan pemilik 11–12 Des): hanya template PESANAN yang
+        // benar2 membawa no/nominal/status — semuanya lain (verifikasi, OTP, reset,
+        // koin, voucher, akun, CS) otomatis BERSIH dari data karangan. Daftar
+        // eksplisit lebih aman daripada daftar pengecualian: template pustaka baru
+        // gak mungkin bocor data pesanan yang gak pernah dikirim pengirimnya.
+        $orderVarCodes = ['order_created', 'payment_verified', 'payment_rejected',
+            'order_status_changed', 'order_completed', 'order_hangus'];
 
-        // Template non-pesanan (akun/koin/voucher/CS) tidak mengirim data order —
-        // sembunyikan juga dari pratinjau; cs_followup cukup no_order tanpa nominal.
-        $orderless = ['welcome', 'crush_deleted', 'spammer_blocked', 'cart_reminder', 'coin_earned',
-            'coin_expiring', 'voucher_received', 'voucher_expiring', 'birthday_reward', 'referral_reward',
-            'referee_reward', 'state_warning_h7', 'state_changed', 'cs_reply', 'user_gift_notification'];
-        if (in_array($code, $orderless, true)) {
-            unset($variables['no_order'], $variables['total'], $variables['status']);
+        if ($code === 'admin_payment_notification') {
+            // Notifikasi admin: baris Status kosong — notif baru masuk belum ada
+            // status yang berarti (umpan pemilik 12 Des). No. pesanan + nominal tetap.
+            unset($variables['status']);
         } elseif ($code === 'cs_followup') {
             unset($variables['total'], $variables['status']);
+        } elseif (! in_array($code, $orderVarCodes, true)) {
+            unset($variables['no_order'], $variables['total'], $variables['status']);
         }
 
         return $variables;
@@ -229,17 +251,24 @@ class EmailTemplateService
         $variables = array_merge($variables, [
             'tanggal' => now()->format('d/m/Y'),
             'nama_toko' => (string) config('app.name'),
-            // Sampel order_created meniru pengiriman nyata (umpan pemilik 11 Des:
-            // "gambar dan rincian pesanannya") — item berGAMBAR + totals lengkap
-            // seperti yang dikirim OrderCreatedNotification (baris kosong seperti
-            // Diskon memang ter-filter saat pengiriman nyata).
-            'items' => in_array($template->code, ['order_created', 'order_status_changed'], true) ? [[
-                'name' => 'Nama Produk Contoh',
-                'variant' => 'Varian Contoh',
-                'qty' => 1,
-                'price' => 'Rp 285.000',
-                'image' => asset('logo.png'),
-            ]] : [],
+            // Sampel item: order = berGAMBAR + harga; keranjang = gambar TANPA
+            // harga (umpan pemilik 12 Des — cukup tahu produknya apa).
+            'items' => match (true) {
+                in_array($template->code, ['order_created', 'order_status_changed'], true) => [[
+                    'name' => 'Nama Produk Contoh',
+                    'variant' => 'Varian Contoh',
+                    'qty' => 1,
+                    'price' => 'Rp 285.000',
+                    'image' => asset('logo.png'),
+                ]],
+                $template->code === 'cart_reminder' => [[
+                    'name' => 'Nama Produk Contoh',
+                    'variant' => 'Varian Contoh',
+                    'qty' => 1,
+                    'image' => asset('logo.png'),
+                ]],
+                default => [],
+            },
             'totals' => $template->code === 'order_created' ? [
                 ['label' => 'Tanggal Pesanan', 'value' => now()->translatedFormat('d M Y, H:i').' WIB'],
                 ['label' => 'Pembayaran', 'value' => 'Full Payment — Transfer BCA'],
@@ -294,8 +323,11 @@ class EmailTemplateService
         $totals = array_values(array_filter($variables['totals'] ?? [], fn ($row) => is_array($row)
             && isset($row['label'], $row['value']) && trim((string) $row['value']) !== ''));
 
+        // Item cukup nama + qty (umpan pemilik 12 Des: keranjang tanpa harga);
+        // kolom Harga di layout disembunyikan otomatis bila semua item kosong.
         $items = array_values(array_filter($variables['items'] ?? [], fn ($item) => is_array($item)
-            && isset($item['name'], $item['qty'], $item['price'])));
+            && isset($item['name'], $item['qty'])));
+        $items = array_map(fn ($item) => $item + ['price' => ''], $items);
 
         if ($totals === []) {
             // Ringkasan generik dari variable yang tersedia (tanpa data terstruktur).

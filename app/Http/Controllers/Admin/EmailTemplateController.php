@@ -47,11 +47,6 @@ class EmailTemplateController extends Controller
             'description' => 'Pesanan tuntas — ucapkan terima kasih ke pelanggan.',
             'group' => 'Pesanan',
         ],
-        'settlement_reminder' => [
-            'label' => 'Pengingat Pelunasan',
-            'description' => 'Sisa DP belum dibayar — ingatkan sebelum batas waktu.',
-            'group' => 'Pesanan',
-        ],
         'order_hangus' => [
             'label' => 'Pesanan Hangus',
             'description' => 'Batas 7 hari terlewat — pesanan hangus permanen.',
@@ -127,14 +122,9 @@ class EmailTemplateController extends Controller
             'description' => 'Koin untuk pengguna kode undangan.',
             'group' => 'Koin & Voucher',
         ],
-        'cs_reply' => [
-            'label' => 'Balasan CS',
-            'description' => 'Balasan tim kami ke pelanggan.',
-            'group' => 'Layanan Pelanggan',
-        ],
         'cs_followup' => [
-            'label' => 'Tindak Lanjut Pesanan',
-            'description' => 'Tindak lanjut CS untuk pesanan tertentu.',
+            'label' => 'Follow-Up Setelah Pesanan',
+            'description' => 'Email after-sales — kirim manual HANYA setelah status pesanan Selesai: lancar → tag sosmed (dapat voucher), kendala → chat WhatsApp.',
             'group' => 'Layanan Pelanggan',
         ],
         'cart_reminder' => [
