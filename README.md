@@ -26,17 +26,13 @@ Dibangun dengan Laravel. Pembayaran sepenuhnya manual (transfer / QRIS) dan dive
 
 ## Menjalankan
 
-```bash
-git clone https://github.com/firstkao/mercatoria.git
-cd mercatoria
-composer install
-cp .env.example .env && php artisan key:generate
-php artisan migrate --seed
-npm install && npm run build
-php artisan serve
-```
+Repositori ini dipublikasikan sebagai portofolio arsitektur & kualitas kode — bukan panduan instalasi. Menjalankan aplikasi membutuhkan kredensial layanan internal (database, email, dataset wilayah) yang tidak dibagikan di sini.
 
-Seeding membuat data dasar: kategori, game, template email, pengaturan, dan akun admin. Import massal katalog dari export CSV WooCommerce tersedia lewat `php artisan merch:import file.csv --dry-run`.
+Yang dapat ditelusuri dari kode di repositori ini:
+
+- Struktur domain: `app/Models` (52 model), `app/Services` (layanan pesanan, tier, pengiriman, katalog).
+- Kontrak perilaku: `tests/Feature` (~1.400 tes) mencakup alur checkout manual, transisi status pesanan, loyalitas, dan panel admin.
+- Panduan desain antarmuka: `DESIGN-ADMIN.md`.
 
 ## Struktur
 
