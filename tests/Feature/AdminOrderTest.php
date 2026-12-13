@@ -2,6 +2,7 @@
 
 use App\Models\Cart;
 use App\Models\Payment;
+use App\Models\Refund;
 use App\Models\User;
 use App\Services\Cart\CheckoutService;
 use Illuminate\Http\UploadedFile;
@@ -29,13 +30,13 @@ test('halaman detail order memakai tabel item & ringkasan ala woocommerce', func
 
     $order->items()->firstOrFail()->forceFill(['refunded_qty' => 1])->save();
 
-    \App\Models\Refund::create([
+    Refund::create([
         'order_id' => $order->id,
-        'type' => \App\Models\Refund::TYPE_PARTIAL,
+        'type' => Refund::TYPE_PARTIAL,
         'method' => 'manual',
         'amount' => 50000,
         'reason' => 'Refund uji',
-        'status' => \App\Models\Refund::STATUS_COMPLETED,
+        'status' => Refund::STATUS_COMPLETED,
         'requested_by' => $admin->id,
         'handled_by' => $admin->id,
         'completed_at' => now(),
@@ -145,7 +146,7 @@ test('status Selesai mencatat pelunasan otomatis (terverifikasi, tanpa bukti, ni
     ]);
 
     // DP terverifikasi dulu, lalu order dibawa sampai Selesai.
-    \App\Models\Payment::factory()->create([
+    Payment::factory()->create([
         'order_id' => $order->id,
         'type' => 'dp',
         'amount' => $order->tagihan_web,
@@ -170,4 +171,41 @@ test('order FP lunas penuh: status Selesai tidak membuat pembayaran settlement',
     advanceToSelesai($order);
 
     expect(Payment::where('order_id', $order->id)->where('type', 'settlement')->count())->toBe(0);
+});
+
+test('admin dapat mengganti customer pesanan (perbaikan data injeksi/arsip)', function () {
+    $admin = User::factory()->admin()->create();
+    [$userLama, $order] = placeTestOrder();
+    $userBaru = User::factory()->create();
+
+    $this->actingAs($admin)
+        ->patch('/office/orders/'.$order->no_order.'/customer', ['user_id' => $userBaru->id])
+        ->assertRedirect()
+        ->assertSessionHas('status');
+
+    expect($order->fresh()->user_id)->toBe($userBaru->id);
+
+    // Tercatat di log admin dengan konteks sebelum-sesudah.
+    $this->assertDatabaseHas('admin_logs', ['action' => 'update', 'model' => 'Order', 'model_id' => $order->id]);
+});
+
+test('ganti customer ke orang yang sama tidak melakukan apa-apa', function () {
+    $admin = User::factory()->admin()->create();
+    [$user, $order] = placeTestOrder();
+
+    $this->actingAs($admin)
+        ->patch('/office/orders/'.$order->no_order.'/customer', ['user_id' => $user->id])
+        ->assertRedirect()
+        ->assertSessionHas('status');
+
+    expect($order->fresh()->user_id)->toBe($user->id);
+});
+
+test('ganti customer menolak user_id yang tidak ada', function () {
+    $admin = User::factory()->admin()->create();
+    [, $order] = placeTestOrder();
+
+    $this->actingAs($admin)
+        ->patch('/office/orders/'.$order->no_order.'/customer', ['user_id' => 999999])
+        ->assertSessionHasErrors('user_id');
 });

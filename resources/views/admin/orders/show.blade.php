@@ -166,6 +166,25 @@
                             <div class="ord-kv"><dt>Jumlah pesanan</dt><dd>{{ $customerStats['orders_count'] }}x</dd></div>
                             <div class="ord-kv"><dt>Total belanja</dt><dd>{{ format_rp($customerStats['total_spent']) }}</dd></div>
                         </dl>
+                        {{-- Perbaikan data: pesanan injeksi/arsip bisa salah customer — ganti di sini. --}}
+                        <details style="margin-top:10px;">
+                            <summary class="ord-label" style="cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                                <i class="bi bi-person-swap"></i> Ganti Customer
+                            </summary>
+                            <form method="POST" action="{{ route('office.orders.customer', $order->no_order) }}"
+                                  data-confirm="Ganti pemilik pesanan ini ke customer yang dipilih?"
+                                  style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+                                @csrf
+                                @method('PATCH')
+                                <select name="user_id" required class="ord-inp" style="flex:1; min-width:200px;">
+                                    <option value="">— Pilih customer —</option>
+                                    @foreach ($users as $u)
+                                        <option value="{{ $u->id }}" @selected($u->id === $order->user_id)>{{ $u->name }} — {{ $u->email }}</option>
+                                    @endforeach
+                                </select>
+                                <button type="submit" class="ord-btn ord-btn-secondary ord-btn-sm">Simpan</button>
+                            </form>
+                        </details>
                         {{-- PRD 18.2: tombol WA kontekstual per status barang (logika di OrderController). --}}
                         @if ($waAction ?? null)
                             <a href="https://wa.me/{{ $waAction['digits'] }}?text={{ rawurlencode($waAction['text']) }}" target="_blank" rel="noopener"
