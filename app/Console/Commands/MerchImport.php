@@ -89,7 +89,8 @@ class MerchImport extends Command
 
         $stats = ['produk' => 0, 'varian' => 0, 'dilewati' => 0];
         $parentSkus = [];   // sku induk => id produk (real, pasca-upsert)
-        $parentNames = [];  // nama induk => id produk (0 saat dry-run) — untuk tautan varian tanpa kolom Parent/SKU
+        $parentOrder = 0;   // urutan baris induk — buat tie-break induk nama-kembar
+        $parentNames = [];  // nama induk => list {id, ord} (id 0 saat dry-run) — untuk tautan varian tanpa kolom Parent/SKU
 
         foreach ($rows as $row) {
             // WC bisa menulis "variation", "variation, downloadable", dst. — semua
@@ -156,7 +157,7 @@ class MerchImport extends Command
                 if ($name !== '' || $sku !== '') {
                     $stats['produk']++;
                     if ($name !== '') {
-                        $parentNames[$name] = 0;
+                        $parentNames[$name][] = ['id' => 0, 'ord' => ++$parentOrder];
                     }
                 } else {
                     $stats['dilewati']++;
@@ -166,7 +167,7 @@ class MerchImport extends Command
             }
             if ($product) {
                 $parentSkus[$product->sku] = $product->id;
-                $parentNames[mb_substr($product->name, 0, 150)] = $product->id;
+                $parentNames[mb_substr($product->name, 0, 150)][] = ['id' => $product->id, 'ord' => ++$parentOrder];
                 $stats['produk']++;
             } else {
                 $stats['dilewati']++;
@@ -435,6 +436,13 @@ class MerchImport extends Command
         if ($sku === '') {
             $parentSku = (string) Product::whereKey($productId)->value('sku');
             $sku = $parentSku.'-'.Str::slug($attrValues ?: 'v');
+            if (mb_strlen($sku) > 64) {
+                // Kolom sku hanya 64 karakter — SKU induk Mandarin + slug atribut
+                // bisa 80+ (SQLSTATE 22001, kasus produk.csv 13 Des). Potong
+                // deterministik: 30 karakter pertama SKU induk + sidik jari 12 hex
+                // dari induk+atribut — re-import menghasilkan SKU yang sama.
+                $sku = mb_substr($parentSku, 0, 30).'-'.substr(md5($parentSku.'|'.$attrValues), 0, 12);
+            }
         }
 
         $weight = $this->resolveWeight($row);
@@ -490,18 +498,17 @@ class MerchImport extends Command
      * Tautkan varian yang tidak membawa kolom Parent/SKU (export WC dibatasi
      * kolom) ke induknya lewat pola nama WooCommerce: "nama induk" + " - " +
      * atribut. Match terpanjang menang — induk dengan nama terpanjang yang
-     * menjadi awalan nama varian dipilih, bukan yang pertama ketemu.
+     * menjadi awalan nama varian dipilih, bukan yang pertama ketemu. Kalau ada
+     * induk dengan nama GANDA (nama Inggris sama, SKU berbeda — 10 kasus di
+     * produk.csv 13 Des), pilih yang terdekat DI ATAS varian: WooCommerce
+     * selalu menaruh varian tepat setelah induknya.
      *
-     * @param  array<string, int>  $parentNames  nama induk => id (0 saat dry-run)
+     * @param  array<string, list<array{id: int, ord: int}>>  $parentNames
      */
     private function matchParentByName(string $name, array $parentNames): ?int
     {
         if ($parentNames === []) {
             return null;
-        }
-
-        if (isset($parentNames[$name])) {
-            return $parentNames[$name];
         }
 
         // Prefilter murah: varian & induknya selalu berawalan tag game yang sama
@@ -516,19 +523,38 @@ class MerchImport extends Command
 
         $bestId = null;
         $bestLen = 0;
-        foreach ($parentNames as $parentName => $id) {
+        $bestOrd = -1;
+        foreach ($parentNames as $parentName => $candidates) {
             if ($tag !== '' && ! str_starts_with($parentName, $tag)) {
                 continue;
             }
 
             $len = mb_strlen($parentName);
-            if ($len <= $bestLen || $len >= mb_strlen($name)) {
+            if ($len < $bestLen) {
                 continue;
             }
 
-            if (mb_strpos($name, $parentName.' - ') === 0) {
-                $bestId = $id;
+            if ($parentName !== $name) {
+                if ($len >= mb_strlen($name) || mb_strpos($name, $parentName.' - ') !== 0) {
+                    continue;
+                }
+            }
+
+            // Nama kembar: pilih kandidat terbaru (terdekat di atas varian).
+            $chosen = null;
+            foreach ($candidates as $candidate) {
+                if ($chosen === null || $candidate['ord'] > $chosen['ord']) {
+                    $chosen = $candidate;
+                }
+            }
+            if ($chosen === null) {
+                continue;
+            }
+
+            if ($len > $bestLen || ($len === $bestLen && $chosen['ord'] > $bestOrd)) {
+                $bestId = $chosen['id'];
                 $bestLen = $len;
+                $bestOrd = $chosen['ord'];
             }
         }
 
