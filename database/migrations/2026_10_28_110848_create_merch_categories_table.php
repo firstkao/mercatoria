@@ -12,7 +12,9 @@ return new class extends Migration
             $table->id();
             $table->string('name', 50);
             $table->string('slug', 60)->unique();
-            $table->unsignedTinyInteger('priority');
+            // unsignedInteger (bukan tiny): kategori otomatis dari katalog besar
+            // melewati 255 — SQLSTATE 22003 di MariaDB (kasus nyata 13 Des 2026).
+            $table->unsignedInteger('priority');
             $table->json('keywords')->nullable();
             $table->timestamps();
         });
