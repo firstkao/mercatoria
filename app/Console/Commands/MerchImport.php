@@ -10,8 +10,8 @@ use App\Models\Store;
 use App\Models\Tag;
 use App\Services\Image\ImageWatermarkService;
 use Illuminate\Console\Command;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -88,24 +88,47 @@ class MerchImport extends Command
         $categories = MerchCategory::all(['id', 'name', 'slug', 'keywords', 'priority']);
 
         $stats = ['produk' => 0, 'varian' => 0, 'dilewati' => 0];
-        $parentSkus = [];
+        $parentSkus = [];   // sku induk => id produk (real, pasca-upsert)
+        $parentNames = [];  // nama induk => id produk (0 saat dry-run) — untuk tautan varian tanpa kolom Parent/SKU
 
         foreach ($rows as $row) {
+            // WC bisa menulis "variation", "variation, downloadable", dst. — semua
+            // yang berawalan variation adalah varian.
             $type = strtolower(trim((string) $this->pick($row, ['type', 'Type'], 'simple')));
             $sku = trim((string) $this->pick($row, ['sku', 'SKU'], ''));
 
-            if ($type === 'variation') {
-                if ($sku === '' ) {
+            if (str_starts_with($type, 'variation')) {
+                $name = trim((string) $this->pick($row, ['name', 'Name'], ''));
+                $parentKey = trim((string) $this->pick($row, ['parent', 'Parent'], ''));
+
+                if ($sku === '' && $name === '') {
                     $stats['dilewati']++;
 
                     continue;
                 }
 
-                $parentKey = trim((string) $this->pick($row, ['parent', 'Parent'], ''));
-                $parentId = $parentSkus[$parentKey] ?? Product::where('sku', $parentKey)->value('id');
-                if (! $parentId) {
+                // Induk: kolom Parent (export WC kolom penuh), atau — kalau export
+                // dibatasi kolomnya sehingga varian tidak bawa SKU/Parent (kasus
+                // produk.csv 12 Des) — tautkan dari pola nama WC:
+                // nama varian = nama induk + " - " + nilai atribut.
+                $parentId = $parentKey !== ''
+                    ? ($parentSkus[$parentKey] ?? Product::where('sku', $parentKey)->value('id'))
+                    : null;
+                if (! $parentId && $name !== '') {
+                    $parentId = $this->matchParentByName($name, $parentNames);
+                }
+
+                if ($parentId === null) {
                     $stats['dilewati']++;
-                    $this->warn("Varian {$sku} dilewati — induk '{$parentKey}' tidak dikenal.");
+                    $this->warn('Varian '.($sku !== '' ? $sku : $name).' dilewati — induk tidak dikenal.');
+
+                    continue;
+                }
+
+                if ($parentId === 0) {
+                    // Dry-run: induk hanya tercatat sebagai nama (id 0) — cukup dihitung.
+                    $stats['varian']++;
+                    $this->line("  [dry] varian: {$name}");
 
                     continue;
                 }
@@ -119,15 +142,31 @@ class MerchImport extends Command
                 continue;
             }
 
-            if ($sku === '' && trim((string) $this->pick($row, ['name', 'Name'], '')) === '') {
+            $name = trim((string) $this->pick($row, ['name', 'Name'], ''));
+            if ($sku === '' && $name === '') {
                 $stats['dilewati']++;
 
                 continue;
             }
 
             $product = $this->upsertProduct($row, $games, $categories, $stores, $defaultStoreId);
+            if ($this->dryRun) {
+                // Dry-run tidak menulis DB — tapi induk tetap dicatat (id 0) agar
+                // penautan varian lewat nama tetap bisa dilaporkan.
+                if ($name !== '' || $sku !== '') {
+                    $stats['produk']++;
+                    if ($name !== '') {
+                        $parentNames[$name] = 0;
+                    }
+                } else {
+                    $stats['dilewati']++;
+                }
+
+                continue;
+            }
             if ($product) {
                 $parentSkus[$product->sku] = $product->id;
+                $parentNames[mb_substr($product->name, 0, 150)] = $product->id;
                 $stats['produk']++;
             } else {
                 $stats['dilewati']++;
@@ -173,6 +212,34 @@ class MerchImport extends Command
         }
 
         $header = array_map(fn ($h) => strtolower(trim((string) $h)), $header);
+
+        // Export WooCommerce berbahasa Indonesia memakai header terjemahan
+        // ("Tipe", "Nama", "Nilai Atribut 1", dst.) — terjemahkan ke kunci
+        // kanonik yang dipakai seluruh kode di bawah. Yang sudah Inggris lolos.
+        $aliases = [
+            'tipe' => 'type',
+            'nama' => 'name',
+            'induk' => 'parent',
+            'gambar' => 'images',
+            'harga reguler' => 'regular price',
+            'harga obral' => 'sale price',
+            'stok' => 'stock',
+            'apakah stok?' => 'in stock?',
+            'berat (kg)' => 'weight (kg)',
+            'nama atribut 1' => 'attribute 1 name',
+            'nilai atribut 1' => 'attribute 1 value(s)',
+            'terlihat atribut 1' => 'attribute 1 visible',
+            'global atribut 1' => 'attribute 1 global',
+            'nama atribut 2' => 'attribute 2 name',
+            'nilai atribut 2' => 'attribute 2 value(s)',
+            'terlihat atribut 2' => 'attribute 2 visible',
+            'global atribut 2' => 'attribute 2 global',
+            'nama atribut 3' => 'attribute 3 name',
+            'nilai atribut 3' => 'attribute 3 value(s)',
+            'terlihat atribut 3' => 'attribute 3 visible',
+            'global atribut 3' => 'attribute 3 global',
+        ];
+        $header = array_map(fn ($k) => $aliases[$k] ?? $k, $header);
 
         $rows = [];
         while (($data = fgetcsv($handle)) !== false) {
@@ -292,9 +359,9 @@ class MerchImport extends Command
     // --------------------------------------------------------------- Produk
 
     /**
-     * @param  \Illuminate\Support\Collection<int, Game>  $games
-     * @param  \Illuminate\Support\Collection<int, MerchCategory>  $categories
-     * @param  \Illuminate\Support\Collection<string, int>  $stores
+     * @param  Collection<int, Game>  $games
+     * @param  Collection<int, MerchCategory>  $categories
+     * @param  Collection<string, int>  $stores
      */
     private function upsertProduct(
         array $row,
@@ -419,6 +486,55 @@ class MerchImport extends Command
         return implode(' | ', $parts);
     }
 
+    /**
+     * Tautkan varian yang tidak membawa kolom Parent/SKU (export WC dibatasi
+     * kolom) ke induknya lewat pola nama WooCommerce: "nama induk" + " - " +
+     * atribut. Match terpanjang menang — induk dengan nama terpanjang yang
+     * menjadi awalan nama varian dipilih, bukan yang pertama ketemu.
+     *
+     * @param  array<string, int>  $parentNames  nama induk => id (0 saat dry-run)
+     */
+    private function matchParentByName(string $name, array $parentNames): ?int
+    {
+        if ($parentNames === []) {
+            return null;
+        }
+
+        if (isset($parentNames[$name])) {
+            return $parentNames[$name];
+        }
+
+        // Prefilter murah: varian & induknya selalu berawalan tag game yang sama
+        // ("[AZUR LANE] ...") — bandingkan hanya dengan induk satu tag.
+        $tag = '';
+        if (str_starts_with($name, '[')) {
+            $close = mb_strpos($name, ']');
+            if ($close !== false) {
+                $tag = mb_substr($name, 0, $close + 1);
+            }
+        }
+
+        $bestId = null;
+        $bestLen = 0;
+        foreach ($parentNames as $parentName => $id) {
+            if ($tag !== '' && ! str_starts_with($parentName, $tag)) {
+                continue;
+            }
+
+            $len = mb_strlen($parentName);
+            if ($len <= $bestLen || $len >= mb_strlen($name)) {
+                continue;
+            }
+
+            if (mb_strpos($name, $parentName.' - ') === 0) {
+                $bestId = $id;
+                $bestLen = $len;
+            }
+        }
+
+        return $bestId;
+    }
+
     private function resolveAvailability(array $row): string
     {
         $raw = mb_strtolower((string) $this->pick($row, ['availability', 'ketersediaan'], ''));
@@ -442,7 +558,7 @@ class MerchImport extends Command
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<int, Game>  $games
+     * @param  Collection<int, Game>  $games
      */
     private function resolveGameId($games, string $categoriesText, string $name): int
     {
@@ -465,7 +581,7 @@ class MerchImport extends Command
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<int, Game>  $games
+     * @param  Collection<int, Game>  $games
      */
     private function matchGame($games, string $haystack): ?Game
     {
@@ -493,7 +609,7 @@ class MerchImport extends Command
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<int, MerchCategory>  $categories
+     * @param  Collection<int, MerchCategory>  $categories
      */
     private function resolveCategoryId($categories, string $haystack): ?int
     {
@@ -515,7 +631,7 @@ class MerchImport extends Command
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<string, int>  $stores
+     * @param  Collection<string, int>  $stores
      */
     private function resolveStoreId(array $row, $stores, ?int $defaultStoreId): ?int
     {

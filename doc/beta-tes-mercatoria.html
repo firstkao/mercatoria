@@ -1,0 +1,218 @@
+<!-- Beta Test Mercatoria v2 — fragmen untuk WordPress (blok Custom HTML / shortcode snippet). -->
+<!-- Sebelum dipakai: ganti GANTI-DENGAN-EMAIL-KAMU@example.com dengan email penerima laporan. -->
+<style>
+  :root { --ink:#26222f; --muted:#6b7280; --rule:#e5e7eb; --accent:#6d4aff; --accent-ink:#4c2fd6; --warn:#8a5a06; }
+  * { box-sizing:border-box; }
+  .beta-wrap { max-width:640px; margin:0 auto; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; color:var(--ink); line-height:1.55; }
+  .beta-wrap header.brand { text-align:center; padding:8px 0; }
+  .beta-wrap header.brand h1 { font-size:22px; margin:6px 0 4px; }
+  .beta-wrap header.brand p { margin:0; color:var(--muted); font-size:14px; }
+  .beta-wrap .card { background:#fff; border:1px solid var(--rule); border-radius:14px; padding:20px; margin-top:16px; }
+  .beta-wrap .card h2 { font-size:17px; margin:0 0 4px; }
+  .beta-wrap .card .sub { font-size:13px; color:var(--muted); margin:0 0 16px; }
+  .beta-wrap .confidential { background:#fdf3e7; border:1px solid #ecd3ae; border-radius:12px; padding:14px 16px; font-size:13.5px; margin-top:16px; }
+  .beta-wrap .confidential b { color:var(--warn); }
+  .beta-wrap label { display:block; font-size:13px; font-weight:600; margin:14px 0 6px; }
+  .beta-wrap input[type=text], .beta-wrap input[type=url], .beta-wrap select, .beta-wrap textarea {
+    width:100%; padding:11px 12px; font-size:15px; font-family:inherit;
+    border:1px solid #d6d6dd; border-radius:10px; background:#fff; color:var(--ink);
+  }
+  .beta-wrap textarea { min-height:88px; resize:vertical; }
+  .beta-wrap input:focus, .beta-wrap select:focus, .beta-wrap textarea:focus { outline:2px solid var(--accent); outline-offset:0; border-color:var(--accent); }
+  .beta-wrap .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .beta-wrap .chips label { display:flex; align-items:center; gap:6px; margin:0; padding:8px 14px; font-size:13px; font-weight:600;
+    border:1px solid #d6d6dd; border-radius:999px; cursor:pointer; user-select:none; }
+  .beta-wrap .chips input { accent-color:var(--accent); margin:0; }
+  .beta-wrap .chips label:has(input:checked) { border-color:var(--accent); background:#f3efff; }
+  .beta-wrap .hint { font-size:12px; color:var(--muted); margin-top:4px; }
+  .beta-wrap ol.rules { margin:8px 0 0; padding-left:20px; font-size:13.5px; color:#3d3a47; }
+  .beta-wrap ol.rules li { margin-bottom:6px; }
+  .beta-wrap button.submit { width:100%; margin-top:20px; padding:14px; font-size:15px; font-weight:700; color:#fff;
+    background:var(--ink); border:0; border-radius:12px; cursor:pointer; }
+  .beta-wrap button.submit:hover { background:#3a3547; }
+  .beta-wrap .divider { text-align:center; color:var(--muted); font-size:12px; margin:26px 0 0; letter-spacing:.12em; }
+  .beta-wrap .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:480px) { .beta-wrap .row { grid-template-columns:1fr; } }
+  .beta-wrap .success { display:none; background:#e9f9f0; border:1px solid #9fdcb9; color:#0f8a4d; border-radius:10px; padding:12px 14px; font-size:14px; margin-top:14px; }
+  .beta-wrap footer { text-align:center; font-size:12px; color:var(--muted); margin-top:28px; }
+</style>
+
+<div class="beta-wrap">
+
+  <header class="brand">
+    <h1>Beta Test Mercatoria v2</h1>
+    <p>Terima kasih sudah menjadi salah satu penguji terpilih kami.</p>
+  </header>
+
+  <div class="confidential">
+    <b>Rahasia — untuk penguji terpilih.</b> Yang sedang Anda buka adalah versi uji (dummy) sebelum Mercatoria resmi dirilis: transaksi di sini tidak nyata dan tampilan masih dapat berubah. Halaman ini dan alamat situs beta <b>mohon tidak dibagikan, dipublikasikan, atau diperbanyak</b> — program ini ditutup dan hanya diikuti oleh sepuluh orang yang kami pilih langsung.
+  </div>
+
+  <div class="card">
+    <h2>Aturan main</h2>
+    <ol class="rules">
+      <li>Semua transaksi di sini <b>tidak nyata</b> — checkout seenaknya, uang tidak keluar. Kalau diminta upload bukti bayar, screenshot apa saja cukup.</li>
+      <li><b>Data di situs ini dapat berubah kapan saja</b> — produk, harga, stok, maupun fitur. Perubahan tersebut adalah bagian dari pengujian, bukan penawaran.</li>
+      <li>Data boleh karangan, <b>kecuali email verifikasi</b> — pakai email asli agar bisa menguji alurnya.</li>
+      <li>Tes pakai <b>HP dulu</b>, baru laptop. Mayoritas pengunjung nanti datang dari HP.</li>
+      <li>Nemu masalah → isi <b>Formulir 1</b> (satu formulir per masalah, boleh berkali-kali). Selesai masa tes → isi <b>Formulir 2</b> sekali.</li>
+      <li>Yang membuat <b>ragu atau bingung</b> juga layak dilaporkan meskipun tidak error — justru itu yang paling berharga bagi kami.</li>
+      <li>Laporan dikirim <b>tanpa nama</b> — Anda tidak perlu menulis identitas mana pun di sini.</li>
+    </ol>
+  </div>
+
+  <!-- ═══════════ FORMULIR 1: LAPOR MASALAH ═══════════ -->
+  <div class="card" id="beta-form-masalah">
+    <h2>Formulir 1 — Lapor Masalah</h2>
+    <p class="sub">Satu formulir untuk satu masalah. Ketemu lagi? Isi lagi. Semakin banyak laporan, semakin bagus toko jadinya.</p>
+
+    <form action="https://formsubmit.co/GANTI-DENGAN-EMAIL-KAMU@example.com" method="POST">
+      <input type="hidden" name="_subject" value="[Beta v2] Laporan Masalah Baru">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+
+      <div class="row">
+        <div>
+          <label for="b1-perangkat">Perangkat yang dipakai *</label>
+          <select id="b1-perangkat" name="Perangkat" required>
+            <option value="HP Android">HP Android</option>
+            <option value="HP iPhone">HP iPhone</option>
+            <option value="Laptop/PC">Laptop/PC</option>
+          </select>
+        </div>
+        <div>
+          <label for="b1-tingkat">Seberapa fatal? *</label>
+          <select id="b1-tingkat" name="Tingkat" required>
+            <option value="Fatal — tidak bisa lanjut">Fatal — tidak bisa lanjut</option>
+            <option value="Mengganggu — bisa lanjut tapi ribet">Mengganggu — bisa lanjut tapi ribet</option>
+            <option value="Kurang nyaman — tampilan/kata-kata">Kurang nyaman — tampilan/kata-kata</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="b1-halaman">Di halaman mana? *</label>
+      <input type="text" id="b1-halaman" name="Halaman" placeholder="cth: halaman checkout, langkah 2" required>
+
+      <label for="b1-lakukan">Anda melakukan apa? *</label>
+      <textarea id="b1-lakukan" name="Yang dilakukan" placeholder="cth: menekan tombol Bayar dua kali dengan cepat" required></textarea>
+
+      <label for="b1-harap">Apa yang Anda harapkan? *</label>
+      <textarea id="b1-harap" name="Yang diharapkan" placeholder="cth: prosesnya berjalan satu kali saja" required></textarea>
+
+      <label for="b1-kenyataan">Apa yang terjadi? *</label>
+      <textarea id="b1-kenyataan" name="Yang terjadi" placeholder="cth: dua pesanan ikut tercatat" required></textarea>
+
+      <label for="b1-bukti">Tautan screenshot (jika ada)</label>
+      <input type="url" id="b1-bukti" name="Screenshot" placeholder="tempel tautan gambar (WhatsApp/Drive/imgur)">
+      <p class="hint">Cara cepat: screenshot → kirim ke grup WhatsApp → salin tautan gambarnya ke sini.</p>
+
+      <button class="submit" type="submit">Kirim Laporan</button>
+      <p class="success" data-success>Terima kasih — laporan Anda terkirim. Menemukan masalah lain? Isi formulir ini lagi.</p>
+    </form>
+  </div>
+
+  <p class="divider">─── SETELAH SELESAI SEMUA TES ───</p>
+
+  <!-- ═══════════ FORMULIR 2: CHECKLIST AKHIR ═══════════ -->
+  <div class="card" id="beta-form-checklist">
+    <h2>Formulir 2 — Checklist Akhir</h2>
+    <p class="sub">Diisi sekali, di akhir masa tes. Ceritakan keseluruhan pengalaman Anda.</p>
+
+    <form action="https://formsubmit.co/GANTI-DENGAN-EMAIL-KAMU@example.com" method="POST">
+      <input type="hidden" name="_subject" value="[Beta v2] Checklist Akhir">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+
+      <label>1. Daftar akun + verifikasi email *</label>
+      <div class="chips">
+        <label><input type="radio" name="01_Daftar_akun" value="Berhasil" required><span>Berhasil</span></label>
+        <label><input type="radio" name="01_Daftar_akun" value="Bermasalah"><span>Bermasalah</span></label>
+        <label><input type="radio" name="01_Daftar_akun" value="Belum dites"><span>Belum dites</span></label>
+      </div>
+
+      <label>2. Login &amp; lupa sandi *</label>
+      <div class="chips">
+        <label><input type="radio" name="02_Login" value="Berhasil" required><span>Berhasil</span></label>
+        <label><input type="radio" name="02_Login" value="Bermasalah"><span>Bermasalah</span></label>
+        <label><input type="radio" name="02_Login" value="Belum dites"><span>Belum dites</span></label>
+      </div>
+
+      <label>3. Jelajah katalog &amp; halaman produk *</label>
+      <div class="chips">
+        <label><input type="radio" name="03_Katalog" value="Lancar" required><span>Lancar</span></label>
+        <label><input type="radio" name="03_Katalog" value="Bermasalah"><span>Bermasalah</span></label>
+        <label><input type="radio" name="03_Katalog" value="Belum dites"><span>Belum dites</span></label>
+      </div>
+
+      <label>4. Keranjang, checkout, ongkir &amp; estimasi tiba *</label>
+      <div class="chips">
+        <label><input type="radio" name="04_Checkout" value="Lancar" required><span>Lancar</span></label>
+        <label><input type="radio" name="04_Checkout" value="Bermasalah"><span>Bermasalah</span></label>
+        <label><input type="radio" name="04_Checkout" value="Belum dites"><span>Belum dites</span></label>
+      </div>
+
+      <label>5. Upload bukti bayar *</label>
+      <div class="chips">
+        <label><input type="radio" name="05_Bukti_bayar" value="Berhasil" required><span>Berhasil</span></label>
+        <label><input type="radio" name="05_Bukti_bayar" value="Bermasalah"><span>Bermasalah</span></label>
+        <label><input type="radio" name="05_Bukti_bayar" value="Belum dites"><span>Belum dites</span></label>
+      </div>
+
+      <label>6. Email status pesanan (subjek, isi, tombol) *</label>
+      <div class="chips">
+        <label><input type="radio" name="06_Email_status" value="Jelas &amp; masuk" required><span>Jelas &amp; masuk</span></label>
+        <label><input type="radio" name="06_Email_status" value="Bermasalah"><span>Bermasalah</span></label>
+        <label><input type="radio" name="06_Email_status" value="Belum dites"><span>Belum dites</span></label>
+      </div>
+
+      <label>7. Koin, voucher, referral *</label>
+      <div class="chips">
+        <label><input type="radio" name="07_Koin_voucher" value="Lancar" required><span>Lancar</span></label>
+        <label><input type="radio" name="07_Koin_voucher" value="Bermasalah"><span>Bermasalah</span></label>
+        <label><input type="radio" name="07_Koin_voucher" value="Belum dites"><span>Belum dites</span></label>
+      </div>
+
+      <label>8. Halaman akun &amp; riwayat pesanan *</label>
+      <div class="chips">
+        <label><input type="radio" name="08_Halaman_akun" value="Lancar" required><span>Lancar</span></label>
+        <label><input type="radio" name="08_Halaman_akun" value="Bermasalah"><span>Bermasalah</span></label>
+        <label><input type="radio" name="08_Halaman_akun" value="Belum dites"><span>Belum dites</span></label>
+      </div>
+
+      <label>9. Coba hal "ngawur" (klik dua kali cepat, formulir setengah isi) *</label>
+      <div class="chips">
+        <label><input type="radio" name="09_Tahan_banting" value="Aman" required><span>Aman</span></label>
+        <label><input type="radio" name="09_Tahan_banting" value="Ada yang rusak"><span>Ada yang rusak</span></label>
+        <label><input type="radio" name="09_Tahan_banting" value="Belum dites"><span>Belum dites</span></label>
+      </div>
+
+      <label for="b2-saran">Bagian mana yang paling membingungkan atau membuat ragu? *</label>
+      <textarea id="b2-saran" name="Bagian_membingungkan" placeholder="Jujur saja — inilah yang paling kami butuhkan" required></textarea>
+
+      <label for="b2-nilai">Nilai keseluruhan pengalaman Anda (1–10) *</label>
+      <select id="b2-nilai" name="Nilai" required>
+        <option value="">— pilih —</option>
+        <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+        <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+      </select>
+
+      <label for="b2-catatan">Catatan tambahan / saran</label>
+      <textarea id="b2-catatan" name="Catatan_tambahan"></textarea>
+
+      <button class="submit" type="submit">Kirim Checklist</button>
+      <p class="success" data-success>Terima kasih banyak — checklist terkirim. Sampai jumpa di toko yang final!</p>
+    </form>
+  </div>
+
+  <footer>Mercatoria v2 · Closed Beta · Versi uji — belum untuk publik</footer>
+</div>
+
+<script>
+  // Konfirmasi visual di halaman (FormSubmit tetap mengirim & kembali ke halaman ini).
+  document.querySelectorAll('.beta-wrap form').forEach(function (f) {
+    f.addEventListener('submit', function () {
+      var s = f.querySelector('[data-success]');
+      if (s) setTimeout(function () { s.style.display = 'block'; }, 600);
+    });
+  });
+</script>
