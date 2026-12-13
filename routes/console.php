@@ -45,3 +45,7 @@ Schedule::command('orders:hangus-expired')->everyFifteenMinutes()->timezone('Asi
 
 // Cart reminder (PRD 16.3/37.3) — Bell + Email info@ tiap 30 menit selama item masih di cart.
 Schedule::command('cart:send-reminder')->everyThirtyMinutes()->timezone('Asia/Jakarta');
+
+// CRM win-back (umpan pemilik 14 Des): pelanggan pasif diemail biar mampir lagi.
+// Batas & anti-spam via settings winback_days / winback_repeat_days.
+Schedule::command('crm:winback')->dailyAt('09:20')->timezone('Asia/Jakarta');

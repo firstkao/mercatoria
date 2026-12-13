@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CartAbandonmentController;
+use App\Http\Controllers\Admin\CrmController;
 use App\Http\Controllers\Admin\CustomerRankController as AdminCustomerRankController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DeveloperController as AdminDeveloperController;
@@ -380,6 +381,9 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
 
     // Cart abandonment (tracking keranjang ditinggalkan)
     Route::get('/cart-abandonments', [CartAbandonmentController::class, 'index'])->name('cart-abandonments.index');
+    // CRM Pelanggan Pasif (umpan pemilik 14 Des): daftar + kirim win-back.
+    Route::get('/crm', [CrmController::class, 'index'])->name('crm.index');
+    Route::post('/crm/{user}/winback', [CrmController::class, 'send'])->name('crm.winback');
     Route::post('/cart-abandonments/{user}/remind', [CartAbandonmentController::class, 'remind'])->name('cart-abandonments.remind');
     Route::delete('/cart-abandonments/{user}', [CartAbandonmentController::class, 'expire'])->name('cart-abandonments.expire');
 
