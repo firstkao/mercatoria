@@ -67,7 +67,11 @@ class MerchCategoryService
         $gameWords = $this->gameWordSet();
 
         $products = Product::query()
-            ->where('is_active', true)
+            // Draft IKUT: alur normal import massal = import (semua draft) →
+            // kategorikan → isi harga → terbit. Filter is_active lama membuat
+            // perintah ini tidak pernah melihat 2.947 produk hasil import
+            // (kasus nyata 13 Des: 0/0/0). Hidden tetap ikut — kategorinya
+            // arsip yang sah, hanya tidak tayang.
             ->whereNull('merch_category_id')
             ->get(['id', 'name', 'slug']);
 
