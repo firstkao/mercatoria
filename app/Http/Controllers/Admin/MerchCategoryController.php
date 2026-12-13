@@ -19,7 +19,7 @@ class MerchCategoryController extends Controller
     public function index(): View
     {
         return view('admin.merch-categories.index', [
-            'categories' => MerchCategory::orderBy('priority')->get(),
+            'categories' => MerchCategory::orderBy('priority')->paginate(50),
         ]);
     }
 

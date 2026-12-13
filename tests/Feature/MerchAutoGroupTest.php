@@ -41,3 +41,31 @@ test('produk otomatis ter-group by keyword sesuai prioritas dan bisa di-override
     $manual = Product::where('name', 'Acrylic Standee Manual')->firstOrFail();
     expect($manual->merch_category_id)->toBe($manualId);
 });
+
+test('auto-categories default TIDAK menciptakan kategori dari kata bersama — nama karakter/series bukan kategori', function () {
+    // Umpan pemilik 13 Des: dengan 2.947 produk, fase kata-bersama menciptakan
+    // 263 kategori sampah (nama karakter & judul series ikut). Kategori itu
+    // kerjaan kurasi manual — default hanya match keyword lama + sisanya Other.
+    MerchCategory::factory()->create(['name' => 'Badge', 'slug' => 'badge', 'keywords' => ['badge']]);
+
+    for ($i = 1; $i <= 6; $i++) {
+        Product::factory()->create(['name' => '[GAME TEST] Kazuha Swimsuit Special Vol.'.$i]);
+    }
+
+    $this->artisan('merch:auto-categories');
+
+    expect(MerchCategory::where('name', 'Kazuha')->exists())->toBeFalse()
+        ->and(Product::whereNull('merch_category_id')->count())->toBe(0);
+});
+
+test('flag --discover tetap membuka pembuatan kategori dari kata bersama', function () {
+    MerchCategory::factory()->create(['name' => 'Badge', 'slug' => 'badge', 'keywords' => ['badge']]);
+
+    for ($i = 1; $i <= 6; $i++) {
+        Product::factory()->create(['name' => '[GAME TEST] Kazuha Swimsuit Special Vol.'.$i]);
+    }
+
+    $this->artisan('merch:auto-categories', ['--discover' => true]);
+
+    expect(MerchCategory::where('name', 'Kazuha')->exists())->toBeTrue();
+});

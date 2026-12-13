@@ -6,19 +6,26 @@ use App\Models\Product;
 use App\Services\Product\MerchCategoryService;
 use Database\Seeders\MerchCategorySeeder;
 
-test('merch category seeder mengisi 8 kategori prd 14', function () {
+test('merch category seeder mengisi 21 kategori hasil rancangan data 2.937 produk', function () {
     $this->seed(MerchCategorySeeder::class);
 
     expect(MerchCategory::orderBy('priority')->pluck('slug')->all())->toBe([
-        'shikishi',
-        'stand',
-        'pendant',
-        'plush',
-        'keychain',
-        'badge',
-        'apparel',
-        'other',
+        'shikishi', 'stand', 'figure', 'quicksand', 'magnet', 'badge',
+        'keychain', 'card', 'ticket', 'poster', 'pendant', 'plush', 'light',
+        'apparel', 'bag', 'mousepad', 'stationery', 'drinkware', 'sticker',
+        'tape', 'other',
     ]);
+});
+
+test('matching keyword pakai batas kata — ring tidak nyangkut di Spring, cap tidak di Keycaps', function () {
+    $this->seed(MerchCategorySeeder::class);
+    $service = app(MerchCategoryService::class);
+
+    expect($service->resolveSlug('Vibrant Harriers Aloft in Spring Breeze Series'))->toBe('other')
+        ->and($service->resolveSlug('Fingertip Keycap Vol.1'))->toBe('other')
+        ->and($service->resolveSlug('Clockwork Penguin'))->toBe('other')
+        ->and($service->resolveSlug('Blade Theme Ring Set'))->toBe('pendant')
+        ->and($service->resolveSlug('Silver Wolf Theme Baseball Cap'))->toBe('apparel');
 });
 
 test('auto group mengikuti prioritas keyword prd 14', function () {
@@ -35,7 +42,7 @@ test('auto group mengikuti prioritas keyword prd 14', function () {
         ->and($service->resolveSlug('Acrylic Charm Venti'))->toBe('keychain')
         ->and($service->resolveSlug('Can Badge Set'))->toBe('badge')
         ->and($service->resolveSlug('T-Shirt Kaos Hoodie'))->toBe('apparel')
-        ->and($service->resolveSlug('Mug Keramik Cantik'))->toBe('other');
+        ->and($service->resolveSlug('Mug Keramik Cantik'))->toBe('drinkware');
 });
 
 test('prioritas keyword didahulukan dari atas ke bawah', function () {
@@ -60,7 +67,7 @@ test('auto-generate: tag game [..] & nama game tidak jadi kategori — kata haru
 
     // 5 produk dengan tag game [NIKKE] + kata bersama "photocard" -> kategori photocard sah
     for ($i = 1; $i <= 5; $i++) {
-        Product::factory()->create(['name' => "[NIKKE] Photocard Set Vol {$i}", 'game_id' => $game->id]);
+        Product::factory()->create(['name' => "[NIKKE] Widget Series Vol {$i}", 'game_id' => $game->id]);
     }
     // Kata lain hanya di 1 produk -> tidak boleh jadi kategori (tanpa pasangan)
     Product::factory()->create(['name' => '[NIKKE] Scrabook Perca']);
@@ -69,10 +76,10 @@ test('auto-generate: tag game [..] & nama game tidak jadi kategori — kata haru
         Product::factory()->create(['name' => "[NIKKE] Item Spesial {$i}"]);
     }
 
-    $result = app(MerchCategoryService::class)->autoGenerateFromProducts();
+    $result = app(MerchCategoryService::class)->autoGenerateFromProducts(discover: true);
 
     expect($result['created'])->toBe(1)
-        ->and(MerchCategory::where('name', 'Photocard')->exists())->toBeTrue()
+        ->and(MerchCategory::where('name', 'Widget')->exists())->toBeTrue()
         // tidak ada kategori berisi bracket/kolon/nama game
         ->and(MerchCategory::where('name', 'like', '%[%')->exists())->toBeFalse()
         ->and(MerchCategory::where('name', 'Nikke')->exists())->toBeFalse()
@@ -80,8 +87,8 @@ test('auto-generate: tag game [..] & nama game tidak jadi kategori — kata haru
         ->and(MerchCategory::where('name', 'Scrabook')->exists())->toBeFalse();
 
     // Keyword kategori baru = kata bersama itu saja
-    $keywords = MerchCategory::where('name', 'Photocard')->first()?->keywords ?? [];
-    expect($keywords)->toBe(['photocard']);
+    $keywords = MerchCategory::where('name', 'Widget')->first()?->keywords ?? [];
+    expect($keywords)->toBe(['widget']);
 });
 
 test('sinkron: produk match keyword di-assign ke kategori lama', function () {
@@ -125,16 +132,28 @@ test('sinkron: produk yang sudah punya kategori tidak disentuh', function () {
 test('sinkron: kategori baru dari kata bersama langsung berisi produknya', function () {
     $this->seed(MerchCategorySeeder::class);
 
+    // Umpan pemilik 13 Des: fase kata-bersama OPT-IN — default TIDAK menciptakan
+    // kategori baru (dengan 2.947 produk menciptakan 263 sampah). Kategori baru
+    // hanya lewat --discover.
     $cards = [];
     for ($i = 1; $i <= 5; $i++) {
-        $cards[] = Product::factory()->create(['name' => "[NIKKE] Photocard Set Vol {$i}"]);
+        $cards[] = Product::factory()->create(['name' => "[NIKKE] Widget Series Vol {$i}"]);
     }
 
     $result = app(MerchCategoryService::class)->autoGenerateFromProducts();
 
-    $catId = MerchCategory::where('name', 'Photocard')->value('id');
+    expect($result['created'])->toBe(0)
+        ->and(MerchCategory::where('name', 'Widget')->exists())->toBeFalse();
+
+    // Panggilan pertama menaruh 5 produk di Other; produk berkategori tidak
+    // disentuh mesin — reset agar --discover menghitung ulang dari nol.
+    Product::query()->update(['merch_category_id' => null]);
+
+    $result = app(MerchCategoryService::class)->autoGenerateFromProducts(discover: true);
+
+    $catId = MerchCategory::where('name', 'Widget')->value('id');
     expect($result['created'])->toBe(1)
-        ->and($result['created_categories'])->toBe(['Photocard'])
+        ->and($result['created_categories'])->toBe(['Widget'])
         ->and($cards[0]->refresh()->merch_category_id)->toBe($catId)
         ->and($cards[1]->refresh()->merch_category_id)->toBe($catId)
         ->and($cards[2]->refresh()->merch_category_id)->toBe($catId)
@@ -148,23 +167,23 @@ test('umpan pemilik 5 Des: ambang kategori baru = 5 produk dengan nama mirip', f
     // 4 produk mirip (di bawah ambang) -> tidak boleh bikin kategori, masuk Other.
     $bawah = [];
     for ($i = 1; $i <= 4; $i++) {
-        $bawah[] = Product::factory()->create(['name' => "[NIKKE] Photocard Set Vol {$i}", 'game_id' => $game->id]);
+        $bawah[] = Product::factory()->create(['name' => "[NIKKE] Widget Series Vol {$i}", 'game_id' => $game->id]);
     }
 
-    app(MerchCategoryService::class)->autoGenerateFromProducts();
+    app(MerchCategoryService::class)->autoGenerateFromProducts(discover: true);
     $otherId = MerchCategory::where('slug', 'other')->value('id');
-    expect(MerchCategory::where('name', 'Photocard')->exists())->toBeFalse()
+    expect(MerchCategory::where('name', 'Widget')->exists())->toBeFalse()
         ->and(collect($bawah)->map(fn ($p) => $p->refresh()->merch_category_id)->every(fn ($id) => $id === $otherId))->toBeTrue();
 
-    // Produk ke-5 masuk -> kategori Photocard terbentuk, semua 5 pindah dari Other.
-    $kelima = Product::factory()->create(['name' => "[NIKKE] Photocard Set Vol 5", 'game_id' => $game->id]);
+    // Produk ke-5 masuk -> kategori Widget terbentuk, semua 5 pindah dari Other.
+    $kelima = Product::factory()->create(['name' => '[NIKKE] Widget Series Vol 5', 'game_id' => $game->id]);
 
     // Produk tadi sudah tercatat Other (sudah punya kategori) — reset agar dihitung ulang.
     Product::query()->where('merch_category_id', $otherId)->update(['merch_category_id' => null]);
 
-    $result = app(MerchCategoryService::class)->autoGenerateFromProducts();
+    $result = app(MerchCategoryService::class)->autoGenerateFromProducts(discover: true);
 
-    $catId = MerchCategory::where('name', 'Photocard')->value('id');
+    $catId = MerchCategory::where('name', 'Widget')->value('id');
     expect($result['created'])->toBe(1)
         ->and($catId)->not->toBeNull()
         ->and($kelima->refresh()->merch_category_id)->toBe($catId);

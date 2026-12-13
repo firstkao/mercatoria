@@ -640,12 +640,19 @@ class MerchImport extends Command
      */
     private function resolveCategoryId($categories, string $haystack): ?int
     {
-        $needle = mb_strtolower($haystack);
+        // Kata kunci WAJIB cocok sebagai KATA UTUH (\p{L}\p{N} sebagai batas) —
+        // substring membuat 'ring' nyangkut di "Spring Breeze", 'cap' di
+        // "Keycaps", 'pen' di "Penguin" (kasus nyata 13 Des: Pendant 185 → 69).
         $best = null;
         $bestPriority = PHP_INT_MAX;
         foreach ($categories as $category) {
             foreach ((array) $category->keywords as $keyword) {
-                if ($keyword !== '' && str_contains($needle, mb_strtolower($keyword)) && $category->priority < $bestPriority) {
+                $keyword = trim((string) $keyword);
+                if ($keyword === '') {
+                    continue;
+                }
+                $pattern = '/(?<![\\p{L}\\p{N}])'.preg_quote(mb_strtolower($keyword), '/').'(?![\\p{L}\\p{N}])/u';
+                if (preg_match($pattern, mb_strtolower($haystack)) === 1 && $category->priority < $bestPriority) {
                     $best = $category;
                     $bestPriority = $category->priority;
 

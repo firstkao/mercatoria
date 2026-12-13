@@ -31,7 +31,7 @@
 
 @php
     $stats = [
-        'total' => $categories->count(),
+        'total' => $categories->total(),
     ];
 @endphp
 
@@ -173,7 +173,8 @@
             </div>
 
             <div style="padding:16px 20px; border-top:1px solid #F9FAFB;">
-                <p style="margin:0; font-size:13px; color:#757575;"><strong style="color:#26222f;">{{ $categories->count() }}</strong> kategori</p>
+                <p style="margin:0 0 12px; font-size:13px; color:#757575;"><strong style="color:#26222f;">{{ $categories->total() }}</strong> kategori — halaman {{ $categories->currentPage() }} dari {{ $categories->lastPage() }}</p>
+                {!! $categories->links('pagination::admin-pager') !!}
             </div>
         @else
             <div style="padding:48px 20px; text-align:center; color:#757575;">

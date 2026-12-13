@@ -40,7 +40,9 @@ test('GET /office/merch-categories tidak menulis ke database', function () {
 });
 
 test('auto-generate kategori lewat POST dan command', function () {
-    // Aturan baru (umpan pemilik 3 Des, ambang dinaikkan 5 Des oleh d8155bb): kata harus dipakai >= 5 produk.
+    // Umpan pemilik 13 Des: fase kata-bersama OPT-IN. Tombol sinkron admin &
+    // command default TIDAK menciptakan kategori baru — hanya match keyword +
+    // sisanya Other. Kategori baru hanya lewat --discover (perintah manual).
     $admin = User::factory()->admin()->create();
     Product::factory()->times(5)->sequence(
         ['name' => 'Gelang Cantik 1'], ['name' => 'Gelang Cantik 2'], ['name' => 'Gelang Cantik 3'],
@@ -48,14 +50,19 @@ test('auto-generate kategori lewat POST dan command', function () {
     )->create(['is_active' => true]);
 
     $this->actingAs($admin)->post('/office/merch-categories/auto-generate')->assertRedirect(route('office.merch-categories.index'));
-    expect(MerchCategory::where('name', 'Gelang')->exists())->toBeTrue();
+    expect(MerchCategory::where('name', 'Gelang')->exists())->toBeFalse()
+        ->and(MerchCategory::where('name', 'Other')->exists())->toBeTrue();
 
     Product::factory()->times(5)->sequence(
         ['name' => 'Kalung Indah 1'], ['name' => 'Kalung Indah 2'], ['name' => 'Kalung Indah 3'],
         ['name' => 'Kalung Indah 4'], ['name' => 'Kalung Indah 5'],
     )->create(['is_active' => true]);
-    $this->artisan('merch:auto-categories')->assertSuccessful();
-    expect(MerchCategory::where('name', 'Kalung')->exists())->toBeTrue();
+    // Produk berkategori (Other) tidak disentuh mesin — reset agar --discover
+    // menghitung ulang dan menciptakan kategori baru dari kata bersama.
+    Product::query()->update(['merch_category_id' => null]);
+    $this->artisan('merch:auto-categories', ['--discover' => true])->assertSuccessful();
+    expect(MerchCategory::where('name', 'Gelang')->exists())->toBeTrue()
+        ->and(MerchCategory::where('name', 'Kalung')->exists())->toBeTrue();
 });
 
 test('settings menolak key yang tidak ada di whitelist', function () {
