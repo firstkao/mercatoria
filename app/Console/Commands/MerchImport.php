@@ -29,7 +29,7 @@ use Illuminate\Support\Str;
  *  - game_id wajib: match dari kategori/judul → kalau tak ketemu, game baru dibuat
  *    dari segment kategori pertama.
  *  - Kategori merch & tag: kategori diserahkan ke `merch:auto-categories` (keyword
- *    matcher bawaan PRD 14) yang dijalankan SETELAH import; tag langsung disink.
+ *    matcher kategori (kata utuh)) yang dijalankan SETELAH import; tag langsung disink.
  */
 class MerchImport extends Command
 {
@@ -179,7 +179,7 @@ class MerchImport extends Command
         $this->info("Selesai — produk: {$stats['produk']}, varian: {$stats['varian']}, dilewati: {$stats['dilewati']}, foto ok: {$this->imageOk}, foto gagal: {$this->imageFail}");
 
         if (! $this->dryRun && $stats['produk'] > 0) {
-            $this->comment('Langkah lanjutan: php8.5 artisan merch:auto-categories  (kategori & Other otomatis, PRD 14)');
+            $this->comment('Langkah lanjutan: php8.5 artisan merch:auto-categories  (sisanya masuk Other; kategori baru hanya dengan --discover)');
         }
 
         return self::SUCCESS;

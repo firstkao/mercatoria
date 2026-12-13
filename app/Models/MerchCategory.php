@@ -37,7 +37,7 @@ class MerchCategory extends Model
     }
 
     /**
-     * PRD 14: auto-group — scan nama + slug produk terhadap keyword
+     * Auto-group — scan nama + slug produk terhadap keyword
      * kategori, prioritas (priority terkecil) menang.
      */
     public static function matchFor(string $name, string $slug = ''): ?self

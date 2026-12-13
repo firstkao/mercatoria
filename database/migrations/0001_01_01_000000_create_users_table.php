@@ -20,14 +20,18 @@ return new class extends Migration
             $table->string('role', 20)->default('crush'); // PRD 7.1: user baru = Crush; MVP/Ex/ONS/Blocked hanya setelah jadi Customer.
             // Nullable: user migrasi lama mengisi lewat /profile/complete (Skema DB 16.2).
             $table->date('tgl_lahir')->nullable();
-            $table->string('no_hp', 20);
+            // Nullable: arsip user dari WooCommerce (users:import) bisa tanpa
+            // telepon (102/156 di customers.csv) & tanpa alamat jalan (kolom
+            // tidak ada di export). User baru via web tetap wajib keduanya
+            // (validasi RegisterController).
+            $table->string('no_hp', 20)->nullable();
             $table->string('provinsi', 100);
             $table->foreignId('provinsi_id')->nullable()->constrained('indonesia_regions')->nullOnDelete();
             $table->string('kota', 100);
             $table->foreignId('kota_id')->nullable()->constrained('indonesia_regions')->nullOnDelete();
-            $table->string('kecamatan', 100);
+            $table->string('kecamatan', 100)->nullable();
             $table->foreignId('kecamatan_id')->nullable()->constrained('indonesia_regions')->nullOnDelete();
-            $table->text('alamat');
+            $table->text('alamat')->nullable();
             $table->string('kode_pos', 10);
             $table->string('referral_code', 20)->unique();
             $table->foreignId('referred_by')->nullable()->constrained('users')->nullOnDelete();
