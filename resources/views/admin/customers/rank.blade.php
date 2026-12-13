@@ -158,7 +158,7 @@
 
         <div style="padding:12px 16px; border-top:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
             <p style="margin:0; font-size:13px; color:#757575;"><strong style="color:#26222f;">{{ $rows->total() }}</strong> pelanggan</p>
-            <div>{{ $rows->links() }}</div>
+            <div>{{ $rows->links('pagination::admin-pager') }}</div>
         </div>
     </div>
 

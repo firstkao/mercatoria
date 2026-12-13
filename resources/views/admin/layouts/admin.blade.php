@@ -37,38 +37,69 @@
         /* Ikon aksi di topbar jadi bulat penuh */
         header button.rounded-lg, header a.rounded-lg, header summary.rounded-lg { border-radius: 9999px; }
 
-        /* Pagination default Laravel (links()) → ikut gaya or-page/lg-page:
-           pill Roboto Mono, border #ddd, aktif ink. app.css meng-styling nav
-           pagination dengan palet frontend (IBM Plex Mono, #141B22) — di admin
-           itu salah dunia, jadi ditimpa di sini. */
-        main nav[role='navigation'] a,
-        main nav[role='navigation'] span {
-            min-width: 36px;
-            height: 36px;
-            padding: 0 16px;
+        /* Pagination admin (.admin-pager, vendor/pagination/admin-pager):
+           ringkasan kiri, kontrol tersegmentasi kanan — pil mono 32px, gap
+           halus, ellipsis gak berbingkai. Dipakai semua index admin. */
+        .admin-pager {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px 16px;
+        }
+        .admin-pager__summary {
+            font-family: 'Roboto Mono', ui-monospace, monospace;
+            font-size: 12px;
+            color: #757575;
+        }
+        .admin-pager__summary strong { font-weight: 600; color: #26222f; }
+        .admin-pager__nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .admin-pager__btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            height: 32px;
+            padding: 0 10px;
             border: 1px solid #ddd;
             border-radius: 9999px;
             background: #fff;
             font-family: 'Roboto Mono', ui-monospace, monospace;
-            font-size: 13px;
+            font-size: 12.5px;
+            line-height: 1;
             color: #555;
         }
-        main nav[role='navigation'] a:hover {
+        a.admin-pager__btn:hover {
             background: #F9FAFB;
             border-color: #757575;
-            color: #555;
+            color: #26222f;
         }
-        main nav[role='navigation'] span[aria-current='page'] {
+        .admin-pager__btn[aria-current='page'] {
             background: #26222f;
             border-color: #26222f;
             color: #fff;
             font-weight: 600;
         }
-        main nav[role='navigation'] span[aria-disabled='true'] {
-            color: #ddd;
-            background: #fff;
-            opacity: 1;
+        .admin-pager__btn[aria-disabled='true'] {
+            color: #ccc;
+            border-color: #eee;
             pointer-events: none;
+        }
+        .admin-pager__btn--icon svg { display: block; }
+        .admin-pager__gap {
+            min-width: 16px;
+            text-align: center;
+            font-family: 'Roboto Mono', ui-monospace, monospace;
+            font-size: 12.5px;
+            color: #b3b3b3;
+        }
+        a.admin-pager__btn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(38,34,47,0.18);
         }
 
         /* Kartu: bayangan menguat halus saat hover (tanpa lift — kontainer form ikut

@@ -228,11 +228,11 @@
     </div>
 
     <div style="margin-top:20px; margin-bottom:8px;">
-        {{ $ipBans->links() }}
+        {{ $ipBans->links('pagination::admin-pager') }}
     </div>
 
     <div style="margin-top:20px;">
-        {{ $spammers->links() }}
+        {{ $spammers->links('pagination::admin-pager') }}
     </div>
 
 </div>

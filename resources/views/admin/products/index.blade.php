@@ -309,7 +309,7 @@
     @endforeach
 
     {{-- Count "Menampilkan X sampai Y dari Z hasil" disediakan view pagination bawaan (lang/id.json) — jangan dobel di sini. --}}
-    <div style="margin-top:20px; text-align:right;">{{ $products->withQueryString()->links() }}</div>
+    <div style="margin-top:20px; text-align:right;">{{ $products->withQueryString()->links('pagination::admin-pager') }}</div>
 
 </div>
 

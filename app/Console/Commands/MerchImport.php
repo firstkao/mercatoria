@@ -171,6 +171,7 @@ class MerchImport extends Command
                 $stats['produk']++;
             } else {
                 $stats['dilewati']++;
+                $this->warn('Produk '.($name !== '' ? $name : '(tanpa nama)').' dilewati — gagal disimpan.');
             }
         }
 

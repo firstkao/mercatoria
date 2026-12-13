@@ -8,11 +8,13 @@ use App\Models\AdminLog;
 use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\OrderStatusLog;
+use App\Models\User;
 use App\Models\VisitorTracking;
 use App\Services\Order\InvoiceDataService;
 use App\Services\Order\LatePenaltyService;
 use App\Services\Order\OrderStatusService;
 use App\Services\Seo\Ga4EventService;
+use App\Services\User\UserTierService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -122,6 +124,8 @@ class OrderController extends Controller
 
         return view('admin.orders.show', [
             'order' => $order,
+            // Pilihan customer untuk "Ganti Customer" — sama seperti halaman inject.
+            'users' => User::orderBy('name')->get(['id', 'name', 'email']),
             'visit' => [
                 'source' => $visit?->source,
                 'landing_page' => $visit?->landing_page,
@@ -133,6 +137,45 @@ class OrderController extends Controller
             // PRD 18.2: tombol WA kontekstual per status barang.
             'waAction' => $this->waActionFor($order),
         ]);
+    }
+
+    /**
+     * Ganti customer pemilik pesanan — jalur perbaikan data (pesanan injeksi/arsip
+     * WooCommerce yang tertaut ke customer salah/kosong, Des 2026).
+     * Koin tidak ikut (ledger saldo murni per user); tier kedua user dievaluasi
+     * ulang karena total belanja mereka berubah. Alamat tidak ikut pindah —
+     * admin menarik ulang lewat "Tarik dari Profil".
+     */
+    public function updateCustomer(Request $request, Order $order): RedirectResponse
+    {
+        $data = $request->validate([
+            'user_id' => ['required', 'integer', 'exists:users,id'],
+        ]);
+        $newUserId = (int) $data['user_id'];
+
+        if ($newUserId === $order->user_id) {
+            return redirect()->route('office.orders.show', $order->no_order)
+                ->with('status', 'Customer tidak berubah — pesanan sudah milik customer tersebut.');
+        }
+
+        $oldUserId = $order->user_id;
+        $before = ['user_id' => $oldUserId, 'customer' => $order->user?->name];
+        $order->update(['user_id' => $newUserId]);
+
+        AdminLog::record($request->user(), 'update', 'Order', $order->id, $before, [
+            'user_id' => $newUserId,
+            'customer' => $order->user?->name,
+        ], 'Ganti customer pesanan');
+
+        // Tier mengikuti total belanja 12 bulan — kedua sisi terdampak dievaluasi ulang.
+        $tiers = app(UserTierService::class);
+        $tiers->applyTier($order->user);
+        if ($oldUserId && ($oldUser = User::find($oldUserId))) {
+            $tiers->applyTier($oldUser);
+        }
+
+        return redirect()->route('office.orders.show', $order->no_order)
+            ->with('status', 'Customer pesanan diganti ke '.$order->user?->name.'. Alamat/No HP belum berubah — gunakan "Tarik dari Profil" bila perlu.');
     }
 
     /**

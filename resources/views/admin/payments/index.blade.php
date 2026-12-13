@@ -113,7 +113,7 @@
     </div>
 
     @if ($payments->hasPages())
-        <div style="margin-top:20px;">{{ $payments->links() }}</div>
+        <div style="margin-top:20px;">{{ $payments->links('pagination::admin-pager') }}</div>
     @endif
 
 </div>

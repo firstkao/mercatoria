@@ -116,7 +116,7 @@
     </div>
 
     @if ($refunds->hasPages())
-        <div style="margin-top:20px;">{{ $refunds->links() }}</div>
+        <div style="margin-top:20px;">{{ $refunds->links('pagination::admin-pager') }}</div>
     @endif
 
 </div>

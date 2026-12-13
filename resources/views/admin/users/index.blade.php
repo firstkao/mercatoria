@@ -162,7 +162,7 @@
     </div>
 
     @if($users->hasPages())
-        <div style="margin-top:20px;">{{ $users->links() }}</div>
+        <div style="margin-top:20px;">{{ $users->links('pagination::admin-pager') }}</div>
     @endif
 
     <div style="margin-top:20px; background:#F9FAFB; border:1px solid #ddd; border-radius:12px; padding:16px; font-size:13px; color:#757575;">
