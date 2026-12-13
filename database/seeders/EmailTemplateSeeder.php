@@ -50,6 +50,9 @@ class EmailTemplateSeeder extends Seeder
         // ---- Keranjang & gift ---------------------------------------------------
         ['code' => 'cart_reminder', 'subject' => 'Keranjang Belanjamu Masih Menunggu', 'body' => '<p style="margin:0;font-size:15px;line-height:1.6;">Halo {{nama_user}}, item di keranjangmu masih menunggu. Kuota pre-order terbatas per kloter — selesaikan pesananmu sebelum kehabisan.</p>'],
 
+        // ---- CRM win-back (umpan pemilik 14 Des: pelanggan pasif diemail biar muncul lagi) ----
+        ['code' => 'winback', 'subject' => 'Masih Ada yang Menunggumu di Mercatoria', 'body' => '<p style="margin:0 0 12px;font-size:15px;line-height:1.6;">Halo {{nama_user}}, sudah lama sejak pesanan terakhirmu di {{nama_toko}}.</p><p style="margin:0;font-size:15px;line-height:1.6;">Koleksi baru terus datang tiap kloter — mampir lagi, mungkin ada yang cocok dengan kamu.</p>'],
+
         ['code' => 'user_gift_notification', 'subject' => 'Hadiah dari Mercatoria', 'body' => '<p style="margin:0;font-size:15px;line-height:1.6;">Halo {{nama_user}}, {{nama_toko}} mengirimkan hadiah untukmu. Buka detailnya melalui tombol di bawah.</p>'],
 
         // ---- Koin, voucher, reward ----------------------------------------------

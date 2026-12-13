@@ -80,6 +80,10 @@ final class SettingsCatalog
         ['key' => 'watermark_text', 'value' => 'MERCATORIA · mercatoria.id', 'type' => 'string', 'group' => 'security', 'description' => 'Teks watermark gambar (default: MERCATORIA · mercatoria.id).'],
         ['key' => 'watermark_pattern', 'value' => 'diagonal_tiled', 'type' => 'string', 'group' => 'security', 'description' => 'Pola watermark gambar (mis. diagonal_tiled).'],
 
+        // CRM win-back (umpan pemilik 14 Des 2026: pelanggan pasif diemail biar mampir lagi)
+        ['key' => 'winback_days', 'value' => '90', 'type' => 'int', 'group' => 'crm', 'description' => 'Hari tanpa pesanan sebelum pelanggan dianggap pasif dan diemail win-back (perintah crm:winback, jalan harian 09.20 WIB).'],
+        ['key' => 'winback_repeat_days', 'value' => '60', 'type' => 'int', 'group' => 'crm', 'description' => 'Jeda minimum antar email win-back ke pelanggan yang sama (anti-spam).'],
+
         // Tier pembeli (PRD 23)
         ['key' => 'tier_window_months', 'value' => '12', 'type' => 'int', 'group' => 'tier', 'description' => 'Panjang window bergulir tier (bulan). Tier dihitung dari belanja dalam window ini (AMANDEMEN v4.19).'],
         ['key' => 'tier_silver_threshold', 'value' => '1000000', 'type' => 'int', 'group' => 'tier', 'description' => 'Batas belanja (window) MVP Silver — reward pertama mulai di sini.'],

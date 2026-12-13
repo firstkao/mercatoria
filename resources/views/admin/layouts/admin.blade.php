@@ -334,6 +334,7 @@
                         ['__SECTION__', '', 'Promosi'],
                         ['office.vouchers.index', 'bi-ticket-perforated', 'Voucher', 'office.vouchers'],
                         ['office.cart-abandonments.index', 'bi-cart-x', 'Keranjang Ditinggalkan', 'office.cart-abandonments'],
+                        ['office.crm.index', 'bi-envelope-heart', 'CRM Pelanggan', 'office.crm'],
                     
                         ['__SECTION__','','Pengguna'],
                         ['office.users.index','bi-people','Pengguna','office.users'],
