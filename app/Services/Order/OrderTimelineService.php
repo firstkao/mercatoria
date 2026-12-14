@@ -7,7 +7,7 @@ use App\Models\OrderStatusLog;
 use Illuminate\Support\Collection;
 
 /**
- * Umpan pemilik 6 Des — timeline cabang: rel utama = perjalanan STATUS ORDER,
+ * Keputusan desain — timeline cabang: rel utama = perjalanan STATUS ORDER,
  * pergerakan item jadi CABANG yang menempel di titik item mulai bergerak.
  *
  * Grup cabang:
@@ -22,16 +22,15 @@ class OrderTimelineService
 {
     /**
      * @return array{main: Collection, branches: Collection}
-     *         main      : log level order (status + event non-item), kronologis.
-     *         branches  : tiap elemen ['anchor' => int, 'title' => string, 'kloter' => ?int,
-     *                      'items' => int, 'events' => Collection] — anchor = jumlah log utama
-     *                      SEBELUM titik cabang pertama muncul (cabang dirender setelah
-     *                      main[anchor]; -1 = paling atas).
+     *                                                       main      : log level order (status + event non-item), kronologis.
+     *                                                       branches  : tiap elemen ['anchor' => int, 'title' => string, 'kloter' => ?int,
+     *                                                       'items' => int, 'events' => Collection] — anchor = jumlah log utama
+     *                                                       SEBELUM titik cabang pertama muncul (cabang dirender setelah
+     *                                                       main[anchor]; -1 = paling atas).
      */
     public function build(Collection $logs): array
     {
-        $isItemEvent = static fn (OrderStatusLog $log): bool =>
-            $log->kind === OrderStatusLog::KIND_EVENT
+        $isItemEvent = static fn (OrderStatusLog $log): bool => $log->kind === OrderStatusLog::KIND_EVENT
             && $log->code === OrderStatusLog::CODE_ITEM_STATUS;
 
         $main = $logs->reject($isItemEvent)->values();

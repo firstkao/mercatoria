@@ -2,6 +2,7 @@
 
 use App\Models\OrderItem;
 use App\Models\OrderItemSnapshot;
+use App\Models\OrderStatusLog;
 use App\Models\User;
 
 /** Order 1 item di stage pembayaran_diterima — bahan mentah fixture per test. */
@@ -28,7 +29,7 @@ test('baris item dengan status eksplisit menampilkan chip statusnya sendiri', fu
     // menampilkan status order global, bukan status item).
     expect($html)->toContain('Sampai WH China')
         ->and(substr_count($html, 'data-label="Status"'))->toBe(1)
-        // Tanpa section/tab terpisah dan tanpa catatan "ikut pesanan" (umpan pemilik).
+        // Tanpa section/tab terpisah dan tanpa catatan "ikut pesanan" (keputusan desain).
         ->and($html)->not->toContain('Progres Item')
         ->and($html)->not->toContain('Mengikuti pesanan');
 });
@@ -86,10 +87,10 @@ test('baris item_status legacy tanpa kolom status tetap tampil tanpa error (jadi
     [$user, $order] = orderProgressFixture();
 
     // Simulasi baris lama versi pertama: status disimpan di kalimat note, kolom status null.
-    \App\Models\OrderStatusLog::create([
+    OrderStatusLog::create([
         'order_id' => $order->id,
-        'kind' => \App\Models\OrderStatusLog::KIND_EVENT,
-        'code' => \App\Models\OrderStatusLog::CODE_ITEM_STATUS,
+        'kind' => OrderStatusLog::KIND_EVENT,
+        'code' => OrderStatusLog::CODE_ITEM_STATUS,
         'label' => 'Item Ada Pergerakan',
         'status' => null,
         'changed_by' => 'admin',
@@ -99,7 +100,7 @@ test('baris item_status legacy tanpa kolom status tetap tampil tanpa error (jadi
     $admin = User::factory()->admin()->create();
     $html = $this->actingAs($admin)->get('/office/orders/'.$order->no_order)->assertOk()->getContent();
 
-    // Desain cabang (umpan pemilik 6 Des): baris item jadi cabang — judul cabang
+    // Desain cabang (keputusan desain): baris item jadi cabang — judul cabang
     // = nama produk, isi cabang pecahan "Item X kini Y" tanpa label baris lama.
     expect($html)->toContain('Item Placeat Earum Magnam')
         ->and($html)->toContain('Dikirim ke Indonesia')

@@ -2,6 +2,7 @@
 
 use App\Models\Game;
 use App\Models\Product;
+use App\Models\Setting;
 
 test('homepage guest tampil dengan navbar footer dan tanpa menu konfirmasi pembayaran', function () {
     $game = Game::factory()->create(['name' => 'Zenless Zone Zero', 'slug' => 'zenless-zone-zero', 'is_active' => true]);
@@ -54,7 +55,7 @@ test('tombol WhatsApp mengapung tampil di beranda saat wa_admin diisi, hilang sa
     $this->get('/')->assertOk()->assertDontSee('wa-float');
 
     // Diisi nomor lokal 08xx → dinormalkan ke 62.
-    \App\Models\Setting::updateOrCreate(['key' => 'wa_admin'], ['value' => '0812-3456-7890', 'type' => 'string', 'group' => 'social']);
+    Setting::updateOrCreate(['key' => 'wa_admin'], ['value' => '0812-3456-7890', 'type' => 'string', 'group' => 'social']);
 
     $html = $this->get('/')->assertOk()->getContent();
 

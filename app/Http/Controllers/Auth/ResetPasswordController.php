@@ -53,7 +53,7 @@ class ResetPasswordController extends Controller
                 // Counter per-IP dibiarkan — IP yang brute-force tetap terkunci.
                 LoginRequest::clearLockout($user->email);
 
-                // Umpan pemilik 4 Des: perubahan kata sandi tercatat di Log Sistem.
+                // Keputusan desain: perubahan kata sandi tercatat di Log Sistem.
                 AuthLog::record(AuthLog::ACTION_PASSWORD_RESET, $user->email, $user->id);
 
                 event(new PasswordReset($user));

@@ -1,7 +1,9 @@
 <?php
 
+use App\Models\Developer;
 use App\Models\Game;
 use App\Models\Product;
+use App\Models\Store;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 
@@ -88,8 +90,8 @@ test('simpan atribut di produk baru lewat silent store ajax mengembalikan produc
     $response = $this->actingAs($admin)
         ->postJson('/office/products', [
             'game_id' => $game->id,
-            'developer_id' => \App\Models\Developer::factory()->create()->id,
-            'store_id' => \App\Models\Store::factory()->create()->id,
+            'developer_id' => Developer::factory()->create()->id,
+            'store_id' => Store::factory()->create()->id,
             'sku' => 'NEW-VAR-001',
             'type' => 'variable',
             'availability' => 'tersedia',

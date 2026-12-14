@@ -40,7 +40,7 @@ test('GET /office/merch-categories tidak menulis ke database', function () {
 });
 
 test('auto-generate kategori lewat POST dan command', function () {
-    // Umpan pemilik 13 Des: fase kata-bersama OPT-IN. Tombol sinkron admin &
+    // keputusan desain: fase kata-bersama OPT-IN. Tombol sinkron admin &
     // command default TIDAK menciptakan kategori baru — hanya match keyword +
     // sisanya Other. Kategori baru hanya lewat --discover (perintah manual).
     $admin = User::factory()->admin()->create();

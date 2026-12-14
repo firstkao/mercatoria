@@ -256,7 +256,7 @@
                                 </button>
                                 <span style="font-size:13px; color:#757575;">Atribut disimpan dulu, varian dibuat di tab Varian.</span>
                             </div>
-                            {{-- Umpan pemilik: pesan atribut tampil inline di seksi ini — bukan kotak global atas halaman. --}}
+                            {{-- Keputusan desain: pesan atribut tampil inline di seksi ini — bukan kotak global atas halaman. --}}
                             <div id="attr-msg" style="display:none; padding:10px 14px; border-radius:10px; margin-top:12px; font-size:13px;"></div>
                         </div>
 
@@ -471,7 +471,7 @@
     var attrList = document.getElementById('attributes-list');
     var attrIndex = parseInt(attrList.getAttribute('data-attr-count'), 10) || 0;
 
-    // Umpan pemilik: pesan atribut/varian tampil inline di seksinya masing-masing
+    // Keputusan desain: pesan atribut/varian tampil inline di seksinya masing-masing
     // (ala WooCommerce) — bukan di kotak global yang memaksa halaman scroll.
     function flash(kind, text, target) {
         var box = target === 'attr' ? attrMsg : (target === 'var' ? varMsg : msg);
@@ -494,7 +494,7 @@
         });
     }
 
-    // ── Guard terbit (umpan pemilik 12 Des): mencet Simpan dengan status
+    // ── Guard terbit (keputusan desain): mencet Simpan dengan status
     // Terbit saat ada wajib kosong (berat, harga, dst) TIDAK boleh diam-diam
     // turun jadi draf — tangkap di sini sebelum submit: tandai field merah,
     // sebutkan apa yang kurang, scroll ke field pertamanya.
@@ -562,7 +562,7 @@
         e.preventDefault();
         flash('error', ['Produk belum dapat diterbitkan — lengkapi dulu:'].concat(
             missing.map(function (m) { return '\u2022 ' + m; })
-        ));
+ ));
         var first = pfInvalids[0];
         if (first) {
             first.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -703,7 +703,7 @@
                 attrIndex = data.attrCount;
                 attrsAtLoad = attributesFingerprint();
                 updateHint();
-                // Umpan pemilik 14 Des: simpan atribut = varian ikut disesuaikan.
+                // Keputusan desain: simpan atribut = varian ikut disesuaikan.
                 if (data.variantsHtml) {
                     var vl = document.getElementById('variants-list');
                     if (vl) vl.innerHTML = data.variantsHtml;
@@ -783,7 +783,7 @@
     }
 
     function goVarian(message, variantCount) {
-        // Umpan pemilik 7 Des: generate varian tidak boleh me-reload halaman penuh
+        // Keputusan desain: generate varian tidak boleh me-reload halaman penuh
         // (di WooCommerce cuma bagian varian yang berubah). Tukar partial #variants-list,
         // buka tab Varian, tampilkan pesan di kotak varian.
         if (message) flash('success', message, 'var');
@@ -1113,7 +1113,7 @@
 
     try {
         // Pesan hasil simpan-atribut mode create (redirect ke edit#atribut tanpa flash "berhasil dibuat").
-        // Umpan pemilik: pesan ini milik tab Atribut, bukan notif global. Redirect selalu
+        // Keputusan desain: pesan ini milik tab Atribut, bukan notif global. Redirect selalu
         // membawa #atribut, jadi panel tab terbuka di bawah dan kotak pesan tab terlihat.
         var attrMsgText = sessionStorage.getItem('pf-attr-msg');
         if (attrMsgText) {

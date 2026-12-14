@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class EmailTemplateController extends Controller
@@ -161,7 +162,7 @@ class EmailTemplateController extends Controller
         foreach ($templates as $template) {
             if (! isset(self::KNOWN_TYPES[$template->code])) {
                 $items[$template->code] = [
-                    'label' => \Illuminate\Support\Str::headline($template->code),
+                    'label' => Str::headline($template->code),
                     'description' => 'Template kustom (dibuat admin, tanpa tipe bawaan).',
                     'group' => 'Kustom',
                     'template' => $template,
@@ -186,7 +187,7 @@ class EmailTemplateController extends Controller
     public function preview(EmailTemplate $emailTemplate, EmailTemplateService $templates): Response
     {
         // Pratinjau = layout yang PERSIS terkirim (mail.branded via service) —
-        // umpan pemilik 6 Des: yang dilihat admin harus sama dengan yang
+        // keputusan desain: yang dilihat admin harus sama dengan yang
         // diterima customer, bukan frame tiruan.
         return response($templates->previewHtml($emailTemplate));
     }
@@ -201,7 +202,7 @@ class EmailTemplateController extends Controller
             'body' => ['required', 'string'],
             // Kode template yang disunting — supaya sampel pratinjau membawa
             // data terstruktur yang sama dengan pengiriman nyata (gambar item +
-            // rincian untuk order_created; umpan pemilik 11 Des).
+            // rincian untuk order_created; keputusan desain).
             'code' => ['nullable', 'string', 'max:64'],
         ]);
 
@@ -209,7 +210,7 @@ class EmailTemplateController extends Controller
         $draft->code = $data['code'] ?? null;
 
         // Preview live = layout yang PERSIS terkirim (previewHtml) — bukan frame
-        // sederhana. Umpan pemilik 11 Des: pratinjau harus menunjukkan gambar item
+        // sederhana. Keputusan desain: pratinjau harus menunjukkan gambar item
         // + rincian pesanan untuk template order (previewSimpleHtml membuang data
         // terstruktur, bikin pratinjau kelihatan polos padahal email asli lengkap).
         return response($templates->previewHtml($draft));
@@ -219,7 +220,7 @@ class EmailTemplateController extends Controller
     {
         $admin = $request->user();
 
-        // Test send = HTML utuh yang sama dengan pengiriman nyata (umpan pemilik 6 Des).
+        // Test send = HTML utuh yang sama dengan pengiriman nyata (keputusan desain).
         Mail::html($templates->previewHtml($emailTemplate), fn ($message) => $message
             ->to($admin->email)
             ->subject('[TEST] '.$emailTemplate->subject)
@@ -301,5 +302,4 @@ class EmailTemplateController extends Controller
 
         return $data;
     }
-
 }

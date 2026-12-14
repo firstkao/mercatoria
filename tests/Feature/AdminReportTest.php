@@ -2,6 +2,7 @@
 
 use App\Models\Cart;
 use App\Models\Payment;
+use App\Models\Refund;
 use App\Models\User;
 use App\Services\Cart\CheckoutService;
 
@@ -62,13 +63,13 @@ test('kartu dana dikembalikan & hangus pakai basis refund/order', function () {
     $order->forceFill(['status' => 'hangus', 'hangus_at' => now()])->save();
 
     // Refund selesai → uang keluar per tanggal refund selesai.
-    \App\Models\Refund::create([
+    Refund::create([
         'order_id' => $order->id,
-        'type' => \App\Models\Refund::TYPE_PARTIAL,
+        'type' => Refund::TYPE_PARTIAL,
         'method' => 'manual',
         'amount' => 50000,
         'reason' => 'tes',
-        'status' => \App\Models\Refund::STATUS_COMPLETED,
+        'status' => Refund::STATUS_COMPLETED,
         'requested_by' => $admin->id,
         'handled_by' => $admin->id,
         'completed_at' => now(),

@@ -170,7 +170,7 @@
                         <div style="margin-top:4px"><livewire:split-box-picker :product="$product" /></div>
                     @elseif ($product->isVariable() && $product->attributes->isNotEmpty())
                         @php
-                            // Nilai dianggap habis bila TIDAK ADA varian tersedia yang memuatnya (umpan pemilik 14 Des).
+                            // Nilai dianggap habis bila TIDAK ADA varian tersedia yang memuatnya (keputusan desain).
                             $buyableValueIds = $product->variants
                                 ->filter(fn ($v) => $v->availability === 'tersedia')
                                 ->flatMap(fn ($v) => $v->attributeValues->pluck('id'));
@@ -207,7 +207,7 @@
 
                     @unless ($product->is_split_box && $product->splitBox && ! $isSocio)
                         @php
-                            // Umpan pemilik 14 Des: keadaan awal tombol mengikuti stok —
+                            // Keputusan desain: keadaan awal tombol mengikuti stok —
                             // belum pilih varian → “Pilih Varian”; varian awal habis → “Stok Habis”.
                             $needPick = $product->isVariable() && $product->attributes->isNotEmpty() && $variant === null;
                             $defaultKosong = $variant !== null && $variant->availability !== 'tersedia';
@@ -359,7 +359,7 @@
         </div>
     </div>
 
-    @* Modal pesan beli (pengganti alert browser — umpan pemilik 14 Des) *@
+    {{-- Modal pesan beli: pengganti alert() browser — keputusan desain --}}
     <div class="pp-modal-overlay" id="pp-error-modal">
         <div class="pp-modal">
             <div class="pp-modal-icon pp-modal-icon--error">
@@ -422,26 +422,26 @@
             var attrButtons = document.querySelectorAll('[data-attr]');
             if (attrButtons.length) {
                 var variants = @json($variantOptions);
-            
+ 
                 var selected = {};
-            
+ 
                 attrButtons.forEach(function (btn) {
                     btn.addEventListener('click', function () {
                         var attrId = btn.getAttribute('data-attr');
                         var valueId = parseInt(btn.getAttribute('data-value'), 10);
-            
+ 
                         document.querySelectorAll('[data-attr="' + attrId + '"]').forEach(function (b) {
                             b.classList.remove('is-on');
                         });
                         btn.classList.add('is-on');
                         selected[attrId] = valueId;
-            
+ 
                         var selectedIds = Object.values(selected);
                         var match = variants.find(function (v) {
                             return selectedIds.length === v.values.length &&
                                    selectedIds.every(function (id) { return v.values.indexOf(id) !== -1; });
                         });
-            
+ 
                         var hidden = document.getElementById('selected-variant-id');
                         var skuEl = document.getElementById('pp-sku');
                         var addBtn = document.getElementById('pp-add-btn');
@@ -468,7 +468,7 @@
                             if (modalPrice) modalPrice.textContent = match.final_price;
 
                             // Varian kosong: tombol mati di tempat + label jelas — tanpa popup browser
-                            // (umpan pemilik 14 Des).
+                            // (keputusan desain).
                             var kosong = match.availability !== 'tersedia';
                             if (tncForm) tncForm.dataset.stock = kosong ? '0' : '1';
                             if (addBtn) {
@@ -504,7 +504,7 @@
                 });
             }
 
-            // Umpan pemilik 14 Des: tidak ada lagi alert() browser — semua pesan
+            // Keputusan desain: tidak ada lagi alert() browser — semua pesan
             // pembelian tampil sebagai modal aplikasi; tombol mengikuti keadaan varian.
             var tncForm = document.getElementById('pp-cart-form');
             var addBtn = document.getElementById('pp-add-btn');

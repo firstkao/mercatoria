@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Http\Testing\File;
 use Illuminate\Support\Facades\Storage;
 
 test('upload gambar halaman cms menyimpan file dan mengembalikan url', function () {
@@ -9,7 +10,7 @@ test('upload gambar halaman cms menyimpan file dan mengembalikan url', function 
     Storage::fake('local');
 
     $response = $this->actingAs($admin)->post('/office/pages/assets', [
-        'file' => Illuminate\Http\Testing\File::image('banner.png', 400, 300),
+        'file' => File::image('banner.png', 400, 300),
     ]);
 
     $response->assertOk()
@@ -32,7 +33,7 @@ test('upload gambar halaman cms menolak file terlalu besar dan tipe aneh', funct
 
     $this->actingAs($admin)
         ->post('/office/pages/assets', [
-            'file' => Illuminate\Http\Testing\File::create('evil.svg', 10, 'image/svg+xml'),
+            'file' => File::create('evil.svg', 10, 'image/svg+xml'),
         ])
         ->assertStatus(302)
         ->assertSessionHasErrors('file');

@@ -1,7 +1,6 @@
 <?php
 
-use App\Models\Customer;
-use App\Models\User;
+use App\Models\Order;
 use App\Services\User\UserTierService;
 
 test('progress tier berbasis window bergulir: current next persen dan sisa belanja', function () {
@@ -33,13 +32,13 @@ test('progress tier berbasis window bergulir: current next persen dan sisa belan
         ->and($p['belanja_sisa'])->toBe(500001.0);
 
     // Order yang sama setelah keluar window 12 bulan → kembali window 0
-    \App\Models\Order::where('user_id', $user->id)->update(['tier_counted_at' => now()->subMonths(13)]);
+    Order::where('user_id', $user->id)->update(['tier_counted_at' => now()->subMonths(13)]);
     $p = $service->progress($customer->fresh());
     expect($p['current_tier'])->toBeNull()
         ->and($p['belanja'])->toBe(0.0);
 
     // Gold menuju Platinum (3 jt dalam window)
-    \App\Models\Order::where('user_id', $user->id)->update(['tier_counted_at' => now()]);
+    Order::where('user_id', $user->id)->update(['tier_counted_at' => now()]);
     $customer->update(['tier' => 'gold']);
     tierCountedOrder($user, 1500000);
     $p = $service->progress($customer->fresh());

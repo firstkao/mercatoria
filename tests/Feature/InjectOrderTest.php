@@ -8,8 +8,11 @@ use App\Models\Game;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\Refund;
 use App\Models\User;
 use App\Models\UserNotification;
+use App\Models\UserVoucher;
+use App\Models\Voucher;
 
 function injectFixture(): array
 {
@@ -249,11 +252,11 @@ test('inject order memotong saldo koin user secara nyata', function () {
 test('inject order memakai voucher user dan menandainya terpakai', function () {
     $admin = User::factory()->admin()->create();
     $customer = User::factory()->create();
-    $voucher = \App\Models\Voucher::factory()->create(['nominal' => 25000, 'min_belanja' => 100000, 'is_active' => true]);
-    $userVoucher = \App\Models\UserVoucher::factory()->create([
+    $voucher = Voucher::factory()->create(['nominal' => 25000, 'min_belanja' => 100000, 'is_active' => true]);
+    $userVoucher = UserVoucher::factory()->create([
         'user_id' => $customer->id,
         'voucher_id' => $voucher->id,
-        'status' => \App\Models\UserVoucher::STATUS_ACTIVE,
+        'status' => UserVoucher::STATUS_ACTIVE,
     ]);
     [$product] = injectFixture();
 
@@ -271,7 +274,7 @@ test('inject order memakai voucher user dan menandainya terpakai', function () {
     expect((float) $order->total)->toBe(125000.0)
         ->and($order->user_voucher_id)->toBe($userVoucher->id)
         ->and($order->discount_type)->toBe(Order::DISCOUNT_VOUCHER)
-        ->and($userVoucher->fresh()->status)->toBe(\App\Models\UserVoucher::STATUS_USED_AT_CHECKOUT)
+        ->and($userVoucher->fresh()->status)->toBe(UserVoucher::STATUS_USED_AT_CHECKOUT)
         ->and($userVoucher->fresh()->order_id)->toBe($order->id);
 });
 
@@ -477,15 +480,15 @@ test('inject order mencatat refund qty per item lewat modul refund', function ()
 
     $order = Order::where('user_id', $customer->id)->firstOrFail();
     $item = $order->items()->firstOrFail();
-    $refund = \App\Models\Refund::where('order_id', $order->id)->firstOrFail();
+    $refund = Refund::where('order_id', $order->id)->firstOrFail();
 
     // Qty 3, 1 direfund → refunded_qty bertambah; total order BEKU (refund tercatat
     // di tabel refund, aturan baru 28 Nov — subtotal/total tidak dimutasi).
     expect($item->refunded_qty)->toBe(1)
         ->and((float) $order->subtotal)->toBe(300000.0)
         ->and((float) $order->total)->toBe(300000.0)
-        ->and($refund->status)->toBe(\App\Models\Refund::STATUS_COMPLETED)
-        ->and($refund->type)->toBe(\App\Models\Refund::TYPE_PARTIAL)
+        ->and($refund->status)->toBe(Refund::STATUS_COMPLETED)
+        ->and($refund->type)->toBe(Refund::TYPE_PARTIAL)
         ->and((float) $refund->amount)->toBe(100000.0);
 });
 

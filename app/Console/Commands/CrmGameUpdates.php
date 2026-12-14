@@ -16,7 +16,7 @@ class CrmGameUpdates extends Command
     /**
      * CRM mingguan: "minggu ini game X dapat update" → email ke SEMUA customer
      * terverifikasi (crush/MVP/ONS/Sócio — role customer; admin & super_admin
-     * TIDAK diemail, umpan pemilik 14 Des).
+     * TIDAK diemail, keputusan desain).
      *
      * Isi email: grid produk baru (foto, nama, harga final PRD 47.11) per game.
      * Dedup via cache last-run: jendela = sejak pengiriman sukses terakhir,

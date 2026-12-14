@@ -115,7 +115,7 @@
                     {{-- Footer luar --}}
                     <tr>
                         <td align="center" style="padding:16px 12px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;line-height:1.6;color:#8A8FA3;">
-                            {{-- Tahun berdiri toko (2022), bukan tahun berjalan — umpan pemilik 6 Des. --}}
+                            {{-- Tahun berdiri toko (2022), bukan tahun berjalan — keputusan desain. --}}
                             &copy; 2022 MERCATORIA &middot; Merch For Better Future
                         </td>
                     </tr>

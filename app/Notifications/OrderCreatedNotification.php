@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Order;
+use App\Models\OrderStatus;
 use App\Services\Image\ImageOptimizerService;
 use App\Services\Mail\EmailTemplateService;
 use Illuminate\Bus\Queueable;
@@ -41,7 +42,7 @@ class OrderCreatedNotification extends Notification
             'link' => $link,
 
             // Data terstruktur — email baru tampil kayak ringkasan order profesional:
-            // tabel produk + total (umpan pemilik 6 Des, acuan email order ecommerce).
+            // tabel produk + total (keputusan desain, acuan email order ecommerce).
             'items' => $this->order->items->map(fn ($item) => [
                 'name' => (string) ($item->snapshot->product_name ?? 'Item pesanan'),
                 'variant' => (string) ($item->snapshot->variant_name ?? ''),
@@ -58,7 +59,7 @@ class OrderCreatedNotification extends Notification
                     : null,
                 ['label' => 'Tagihan di Web', 'value' => format_rp((int) $this->order->tagihan_web)],
                 ['label' => 'Total', 'value' => format_rp((int) $this->order->total)],
-                ['label' => 'Status', 'value' => \App\Models\OrderStatus::tryFrom($this->order->status)?->label() ?? 'Menunggu Pembayaran'],
+                ['label' => 'Status', 'value' => OrderStatus::tryFrom($this->order->status)?->label() ?? 'Menunggu Pembayaran'],
             ])),
         ], $default);
     }
@@ -78,7 +79,7 @@ class OrderCreatedNotification extends Notification
         $method = $methods[$this->order->payment_method] ?? strtoupper((string) $this->order->payment_method);
 
         return match ($this->order->scheme) {
-            \App\Models\Order::SCHEME_DP => 'Down Payment 50% — '.$method,
+            Order::SCHEME_DP => 'Down Payment 50% — '.$method,
             default => 'Full Payment — '.$method,
         };
     }

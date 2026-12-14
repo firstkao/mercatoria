@@ -3,6 +3,7 @@
 use App\Models\Developer;
 use App\Models\Game;
 use App\Models\Product;
+use App\Models\Store;
 use App\Models\User;
 
 test('bulk game memperbarui yang ada dan membuat yang baru', function () {
@@ -41,9 +42,9 @@ test('bulk delete game menolak game dengan produk dan menghapus yang kosong', fu
 
 test('bulk-assign: set toko & tambah developer ke banyak game sekaligus', function () {
     $admin = User::factory()->admin()->create();
-    $store = App\Models\Store::factory()->create();
-    $devA = \App\Models\Developer::factory()->create();
-    $devB = \App\Models\Developer::factory()->create();
+    $store = Store::factory()->create();
+    $devA = Developer::factory()->create();
+    $devB = Developer::factory()->create();
 
     $g1 = Game::factory()->create();
     $g2 = Game::factory()->create();
@@ -66,10 +67,10 @@ test('bulk-assign: set toko & tambah developer ke banyak game sekaligus', functi
 
 test('bulk-assign: ganti semua developer & kosongkan toko', function () {
     $admin = User::factory()->admin()->create();
-    $devLama = \App\Models\Developer::factory()->create();
-    $devBaru = \App\Models\Developer::factory()->create();
+    $devLama = Developer::factory()->create();
+    $devBaru = Developer::factory()->create();
 
-    $game = Game::factory()->create(['default_store_id' => App\Models\Store::factory()->create()->id]);
+    $game = Game::factory()->create(['default_store_id' => Store::factory()->create()->id]);
     $game->developers()->sync([$devLama->id]);
 
     $this->actingAs($admin)->postJson('/office/games/bulk-assign', [

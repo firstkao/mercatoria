@@ -48,7 +48,7 @@ class TwoFactorController extends Controller
             Cache::add($attemptsKey, 0, 300);
             $attempts = (int) Cache::increment($attemptsKey);
 
-            // Umpan pemilik 4 Des: tebakan OTP gagal harus kelihatan di Log Sistem
+            // Keputusan desain: tebakan OTP gagal harus kelihatan di Log Sistem
             // (/office/auth-logs) — tanpa ini brute force OTP admin tak terlihat.
             AuthLog::record(
                 AuthLog::ACTION_LOGIN_FAILED,
@@ -102,7 +102,7 @@ class TwoFactorController extends Controller
     /**
      * Kirim OTP 6 digit, berlaku 5 menit (PRD 8.3).
      *
-     * Umpan pemilik 3 Des 2026: kode OTP terkirim 2x — tombol Masuk tereksekusi 2x
+     * Keputusan desain: kode OTP terkirim 2x — tombol Masuk tereksekusi 2x
      * (double-click) dan rate limiter hanya menghitung percobaan GAGAL. Debounce 10
      * detik: POST /login kedua memakai kode yang masih hangat, tanpa email kedua.
      * Kode kedua yang menimpa kode pertama juga membuat email pertama mati — bahaya.

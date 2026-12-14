@@ -1,9 +1,13 @@
 <?php
 
 use App\Models\EmailTemplate;
+use App\Models\OrderItemSnapshot;
+use App\Models\OrderStatus;
 use App\Models\User;
 use App\Notifications\OrderStatusChangedNotification;
 use App\Notifications\PaymentRejectedNotification;
+use App\Services\Mail\EmailTemplateService;
+use App\Services\Order\OrderStatusService;
 use Database\Seeders\EmailTemplateSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
@@ -22,14 +26,14 @@ beforeEach(function () {
 });
 
 test('email status & penolakan membawa tautan pesanan lewat tombol CTA, bukan URL telanjang di body', function () {
-    // Desain baru (umpan pemilik 11 Des): tautan dikirim tombol CTA bermerk dari
+    // Desain baru (keputusan desain): tautan dikirim tombol CTA bermerk dari
     // layout branded — body tidak lagi menempel "Lihat: {{link}}" yang lalu
     // di-stripped brandedData. Intent yang dijaga: penerima TETAP sampai ke
     // halaman pesanan. Verifikasi lewat pratinjau (jalur render yang sama).
     EmailTemplate::whereIn('code', ['order_status_changed', 'payment_rejected', 'order_completed'])->delete();
     $this->seed(EmailTemplateSeeder::class);
 
-    $svc = app(App\Services\Mail\EmailTemplateService::class);
+    $svc = app(EmailTemplateService::class);
     $orderUrl = route('orders.show', 'MER-1234');
 
     $expectedCta = [
@@ -67,7 +71,7 @@ test('order expired mengirim email order_status_changed ke customer', function (
         // body); status terbaca dari properti notifikasi (body netral — status
         // tampil di ringkasan branded, bukan di kalimat).
         return in_array('mail', $channels, true)
-            && $notification->status === \App\Models\OrderStatus::PembayaranGagal->value
+            && $notification->status === OrderStatus::PembayaranGagal->value
             && $mail->subject === 'Status Pesanan '.$order->no_order.' Berubah'
             && str_contains($body, $order->no_order)
             && ! str_contains($body, 'pembayaran_gagal');
@@ -113,7 +117,7 @@ test('geser status item mengirim email konteks-item: subjek item, foto, nama bar
     [$user, $order] = placeTestOrder($user);
     $order->forceFill(['status' => 'pembayaran_diterima'])->save();
     $order->items()->update(['status' => null]);
-    \App\Models\OrderItemSnapshot::where('order_item_id', $order->items->first()->id)
+    OrderItemSnapshot::where('order_item_id', $order->items->first()->id)
         ->update(['product_image_path' => 'products/fixture.jpg']);
     $order = $order->fresh();
     $admin = User::factory()->admin()->create();
@@ -144,7 +148,7 @@ test('perubahan status global mengirim email level pesanan tanpa tabel item', fu
     [$user, $order] = placeTestOrder();
     $order->forceFill(['status' => 'pembayaran_diterima'])->save();
 
-    app(App\Services\Order\OrderStatusService::class)->changeStatus($order, 'sedang_diproses', 'system');
+    app(OrderStatusService::class)->changeStatus($order, 'sedang_diproses', 'system');
 
     $messages = app('mailer')->getSymfonyTransport()->messages();
     $email = collect($messages)->last()->getOriginalMessage();

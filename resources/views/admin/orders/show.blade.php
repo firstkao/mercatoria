@@ -48,7 +48,7 @@
         || $order->payments->first(fn ($p) => $p->status === \App\Models\Payment::STATUS_VERIFIED && $p->type !== \App\Models\Payment::TYPE_REFUND) === null;
     $proofPayment = $order->payments->sortByDesc('id')->first(fn ($p) => filled($p->file_path));
 
-    // Umpan pemilik 4 Des: nominal pembayaran tak boleh tampil Rp 0 — bila record
+    // Keputusan desain: nominal pembayaran tak boleh tampil Rp 0 — bila record
     // tak menyimpan amount, wujud harganya tetap: denda untuk bukti denda, tagihan
     // web (total FP / uang muka DP) untuk sisanya.
     $paymentAmount = fn ($p) => (float) ($p->amount ?? ($p->type === \App\Models\Payment::TYPE_PENALTY ? $order->penalty_amount : $order->tagihan_web));
@@ -87,7 +87,7 @@
                         <h3 class="ord-col-title">Umum</h3>
                         <div class="ord-field">
                             <label class="ord-label" for="order-tanggal">Tanggal Order</label>
-                            {{-- Umpan pemilik: tanpa tombol simpan sendiri — tanggal ikut
+                            {{-- Keputusan desain: tanpa tombol simpan sendiri — tanggal ikut
                                  form status dan disimpan via tombol "Perbarui Order" di
                                  kartu Aksi Order (atribut form= menghubungkan keduanya). --}}
                             <input type="datetime-local" name="tanggal_order" id="order-tanggal" form="order-status-form"
@@ -349,7 +349,7 @@
                                 <td class="val" style="color:#92400E;">− {{ format_rp($orderRefunded) }}</td>
                             </tr>
                         @endif
-                        {{-- Umpan pemilik 5 Des: "Pembayaran Bersih" dihapus — total pesanan
+                        {{-- Keputusan desain: "Pembayaran Bersih" dihapus — total pesanan
                              sudah mewakili pembayaran bersih. --}}
                         @if ((float) $order->fee_qris > 0)
                             <tr>
@@ -357,7 +357,7 @@
                                 <td class="val">{{ format_rp($order->fee_qris) }}</td>
                             </tr>
                         @endif
-                        {{-- Umpan pemilik 5 Des: card ini cukup sampai total pembayaran —
+                        {{-- Keputusan desain: card ini cukup sampai total pembayaran —
                              rincian per tahap (Web/Marketplace) ada di kartu Pelunasan & Denda.
                              Fee marketplace hanya untuk info harga ke customer, bukan
                              hitungan laporan keuangan. --}}
@@ -366,12 +366,12 @@
             </x-admin.card>
 
             {{-- 3. PERUBAHAN STATUS --}}
-            {{-- Umpan pemilik 4 Des: tabel pembayaran dipindah ke kartu Pembayaran di kolom kanan
+            {{-- Keputusan desain: tabel pembayaran dipindah ke kartu Pembayaran di kolom kanan
                  (digabung dengan Bukti Pembayaran) — jangan ditampilkan dua-duanya terpisah.
                  Timeline memakai od-tl (sistem visual halaman pelanggan, global di app.css). --}}
             <x-admin.card title="Perubahan Status">
                 {{-- Timeline cabang: rel utama = status order; pergerakan item
-                     jadi cabang per item/kloter (umpan pemilik 6 Des). --}}
+                     jadi cabang per item/kloter (keputusan desain). --}}
                 <x-order-timeline :logs="$order->statusLogs" variant="admin" />
             </x-admin.card>
 
@@ -381,7 +381,7 @@
         <x-slot:right>
 
             {{-- 1. AKSI ORDER --}}
-            {{-- Field "Catatan perubahan" dihapus (umpan pemilik): ubah status cukup pilih status + Perbarui Order;
+            {{-- Field "Catatan perubahan" dihapus (keputusan desain): ubah status cukup pilih status + Perbarui Order;
                  kolom note di order_status_logs tetap tersedia untuk penulisan sistem/timeline. --}}
             <x-admin.card title="Aksi Order">
                 <button type="submit" form="order-status-form" class="ord-btn ord-btn-primary ord-btn-block">
@@ -395,7 +395,7 @@
                 </form>
             </x-admin.card>
 
-            {{-- 2. PEMBAYARAN — umpan pemilik 4 Des: gambar bukti besar & caption nominal/status
+            {{-- 2. PEMBAYARAN — keputusan desain: gambar bukti besar & caption nominal/status
                  dihapus (redundan dgn kolom tipe/nominal/bukti/status). Verifikasi/Tolak tetap
                  tersedia untuk bukti yang masih pending. --}}
             <x-admin.card title="Riwayat Pembayaran">
@@ -452,7 +452,7 @@
             @php
                 $paidVerified = (float) $order->payments()->where('status', \App\Models\Payment::STATUS_VERIFIED)->sum('amount');
                 $sisaPelunasan = max(0, (float) $order->total - $paidVerified);
-                // Umpan pemilik 4 Des: yang dibayar customer di marketplace ≠ nilai barang.
+                // Keputusan desain: yang dibayar customer di marketplace ≠ nilai barang.
                 // Shopee DP: sisa × 1,25 (fee 25%); TOCO: sisa + flat. Tampil keduanya
                 // agar admin tidak kebingungan; sistem TETAP mencatat nilai barang.
                 $biayaCo = (float) $order->estimasi_co_marketplace > 0
@@ -460,7 +460,7 @@
                     : (float) ($order->fee_co_marketplace ?? 0);
                 $penalty = app(\App\Services\Order\LatePenaltyService::class);
             @endphp
-            {{-- Umpan pemilik: seksi Pelunasan hanya relevan untuk DP (sisanya dibayar
+            {{-- Keputusan desain: seksi Pelunasan hanya relevan untuk DP (sisanya dibayar
                  via marketplace). Untuk FP kartu tinggal berisi Denda & Hangus. --}}
             {{-- Raw string tetap: {{ }} di atribut akan ter-escape ganda lewat {{ $title }} di komponen kartu. --}}
             <x-admin.card title="{!! $order->scheme === 'dp' ? 'Pelunasan & Denda' : 'Denda & Hangus' !!}">

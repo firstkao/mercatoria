@@ -3,21 +3,19 @@
 use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\Payment;
-use App\Models\Product;
+use App\Models\User;
 use App\Services\Order\OrderStatusService;
 use App\Services\Payment\RefundService;
 use App\Services\Product\SoldCountService;
-use App\Models\User;
 
 use function Pest\Laravel\actingAs;
 
 /**
- * Umpan pemilik 5 Des: "Produk Terlaris" kosong padahal ada pembayaran
+ * keputusan desain: "Produk Terlaris" kosong padahal ada pembayaran
  * terverifikasi — ternyata kolom sold_count tidak pernah di-update.
  * Aturan baru: terhitung terjual sejak pembayaran terverifikasi (bukan
  * nunggu Sedang Diproses); refund/batal menarik balik.
  */
-
 function payVerifiedForSold(Order $order, string $type = Payment::TYPE_FULL): Payment
 {
     // Pembayaran langsung terverifikasi (tanpa lewat route verify — hook sync

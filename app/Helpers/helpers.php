@@ -470,7 +470,7 @@ if (! function_exists('faq_to_details')) {
         }
 
         libxml_use_internal_errors(true);
-        $doc = new DOMDocument();
+        $doc = new DOMDocument;
         $doc->loadHTML('<?xml encoding="utf-8" ?><div id="faq-wrap">'.$html.'</div>');
         libxml_clear_errors();
 

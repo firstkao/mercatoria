@@ -1,9 +1,9 @@
 <?php
 
 use App\Models\Order;
-use Illuminate\Http\UploadedFile;
 use App\Models\Setting;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 
 test('admin dapat membuka dan menyimpan desain dokumen', function () {
     $admin = User::factory()->admin()->create();

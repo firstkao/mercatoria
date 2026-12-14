@@ -234,7 +234,7 @@ test('login ulang setelah cooldown lewat mengirim kode baru', function () {
 
 test('resend otp tidak mereset penghitung tebakan salah (guard needs_validation audit)', function () {
     // Throttle route 2FA berbagi key per-IP (domain|ip) — di luar scope test ini.
-    $this->withoutMiddleware(Illuminate\Routing\Middleware\ThrottleRequests::class);
+    $this->withoutMiddleware(ThrottleRequests::class);
     Notification::fake();
     $admin = User::factory()->admin()->create(['email' => 'admin@mercatoria.id', 'password' => 'password123']);
 
@@ -262,7 +262,7 @@ test('resend otp tidak mereset penghitung tebakan salah (guard needs_validation 
 });
 
 test('login ulang setelah OTP hangus memberi budget tebakan segar', function () {
-    $this->withoutMiddleware(Illuminate\Routing\Middleware\ThrottleRequests::class);
+    $this->withoutMiddleware(ThrottleRequests::class);
     Notification::fake();
     $admin = User::factory()->admin()->create(['email' => 'admin@mercatoria.id', 'password' => 'password123']);
 

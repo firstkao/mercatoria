@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\AdminNotification;
+use App\Models\Developer;
 use App\Models\Game;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -19,8 +20,8 @@ test('admin dapat membuat produk baru', function () {
 
     $this->actingAs($admin)->post('/office/products', [
         'game_id' => $game->id,
-        'developer_id' => \App\Models\Developer::factory()->create()->id,
-        'store_id' => \App\Models\Store::factory()->create()->id,
+        'developer_id' => Developer::factory()->create()->id,
+        'store_id' => Store::factory()->create()->id,
         'name' => 'Cosmic Fragrance',
         'sku' => 'COS-001',
         'slug' => 'cosmic-fragrance',
@@ -42,8 +43,8 @@ test('admin dapat mengubah produk dan varian', function () {
 
     $this->actingAs($admin)->put("/office/products/{$product->id}", [
         'game_id' => $product->game_id,
-        'developer_id' => \App\Models\Developer::factory()->create()->id,
-        'store_id' => \App\Models\Store::factory()->create()->id,
+        'developer_id' => Developer::factory()->create()->id,
+        'store_id' => Store::factory()->create()->id,
         'name' => 'Nama Baru',
         'sku' => $product->sku,
         'slug' => $product->slug,
@@ -204,7 +205,7 @@ test('admin dapat mengunduh packing list PDF tanpa alamat; customer tidak bisa',
     $html = view('admin.orders.packing-list', ['order' => $order->load(['items.snapshot', 'user'])])->render();
     expect($html)->toContain('Bubble wrap ekstra')->and($html)->not->toContain($buyer->alamat)
         // CJK: karakter Mandarin di nama/SKU harus terbaca (Noto Sans SC di stack font).
-        ->and($html)->toContain("NotoSansSC-Regular.ttf")
+        ->and($html)->toContain('NotoSansSC-Regular.ttf')
         ->and($html)->toContain("'Noto Sans SC', sans-serif");
     $this->assertDatabaseHas('admin_logs', ['action' => 'download_packing_list']);
 });
@@ -266,8 +267,8 @@ test('varian tidak dibuat inline saat buat produk — via generate variations', 
 
     $this->actingAs($admin)->post('/office/products', [
         'game_id' => $game->id, 'name' => 'Inline', 'sku' => 'INL-1', 'slug' => 'inline',
-        'developer_id' => \App\Models\Developer::factory()->create()->id,
-        'store_id' => \App\Models\Store::factory()->create()->id,
+        'developer_id' => Developer::factory()->create()->id,
+        'store_id' => Store::factory()->create()->id,
         'price_rmb' => 50, 'weight_gram' => 100, 'type' => 'variable', 'availability' => 'tersedia',
         'variants' => [['name' => 'A', 'price_rmb' => 5]],
     ])->assertRedirect();
@@ -304,8 +305,8 @@ test('produk single tidak bisa disimpan dengan harga 0', function () {
 
     $payload = [
         'game_id' => $game->id,
-        'developer_id' => \App\Models\Developer::factory()->create()->id,
-        'store_id' => \App\Models\Store::factory()->create()->id,
+        'developer_id' => Developer::factory()->create()->id,
+        'store_id' => Store::factory()->create()->id,
         'name' => 'Produk Gratis',
         'sku' => 'ZERO-1',
         'type' => 'single',
@@ -336,8 +337,8 @@ test('diskon dalam RMB yang melebihi harga jual ditolak', function () {
 
     $payload = [
         'game_id' => $game->id,
-        'developer_id' => \App\Models\Developer::factory()->create()->id,
-        'store_id' => \App\Models\Store::factory()->create()->id,
+        'developer_id' => Developer::factory()->create()->id,
+        'store_id' => Store::factory()->create()->id,
         'store_id' => $store->id,
         'name' => 'Produk Diskon',
         'sku' => 'DISC-1',
@@ -475,4 +476,3 @@ test('bulk ubah tag tanpa pilihan tag ditolak', function () {
         'ids' => [$product->id],
     ])->assertSessionHasErrors('tag_ids');
 });
-

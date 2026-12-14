@@ -3,6 +3,7 @@
 use App\Http\Middleware\NormalizeAmpQuery;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\URL;
 
 it('link verifikasi dari log HTML (&amp;) tetap lolos signature', function () {
@@ -33,7 +34,7 @@ it('link verifikasi dari log HTML (&amp;) tetap lolos signature', function () {
     // Key param di query bag: "amp;signature" (bukan "signature").
     expect(array_keys($request->query->all()))->toContain('amp;signature');
 
-    $response = (new NormalizeAmpQuery)->handle($request, fn () => new Illuminate\Http\Response);
+    $response = (new NormalizeAmpQuery)->handle($request, fn () => new Response);
 
     // Middleware memperbaiki URL lalu redirect 302; request hasil redirect
     // harus lolos validasi signature.

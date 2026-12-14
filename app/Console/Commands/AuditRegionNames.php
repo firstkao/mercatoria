@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 /**
  * Audit kesehatan alamat: cocokkan provinsi/kota/kecamatan/kode pos yang
  * tersimpan di tabel users dengan isi tabel indonesia_regions saat ini.
- * Umpan pemilik 4 Des 2026: tabel wilayah pernah di-import ulang (id di UAT
+ * Keputusan desain: tabel wilayah pernah di-import ulang (id di UAT
  * loncat ke 91xxx) sehingga nama lama bisa tidak cocok daftar baru — form
  * edit profil yang mencocokkan by-name jadi gagal. Command ini READ-ONLY:
  * cuma melaporkan, tidak mengubah data.
@@ -100,6 +100,7 @@ class AuditRegionNames extends Command
 
             if (! $province) {
                 $issues[] = $this->issue($user, 'provinsi', $user->provinsi, $this->candidates(IndonesiaRegion::TYPE_PROVINSI, $user->provinsi));
+
                 continue;
             }
 
@@ -111,6 +112,7 @@ class AuditRegionNames extends Command
 
             if (! $regency) {
                 $issues[] = $this->issue($user, 'kota', $user->kota, $this->candidates(IndonesiaRegion::TYPE_KOTA, $user->kota, $province->id));
+
                 continue;
             }
 
@@ -122,6 +124,7 @@ class AuditRegionNames extends Command
 
             if (! $district) {
                 $issues[] = $this->issue($user, 'kecamatan', $user->kecamatan, $this->candidates(IndonesiaRegion::TYPE_KECAMATAN, $user->kecamatan, $regency->id));
+
                 continue;
             }
 

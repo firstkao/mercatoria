@@ -18,7 +18,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Umpan pemilik 5 Des — menu Progress Item: satu order bisa berisi banyak item
+ * Keputusan desain — menu Progress Item: satu order bisa berisi banyak item
  * yang dikirim official di waktu berbeda. Menu ini menampilkan item per pesanan
  * yang masih diproses (global: Pembayaran Diterima s.d. Bea Cukai) lengkap dengan
  * pembelinya, dan tempat menggeser status PER ITEM. Begitu semua item sampai
@@ -41,7 +41,7 @@ class ProgressItemController extends Controller
     public function index(Request $request): View
     {
         // Tab status global + pencarian (no_order / nama produk / SKU / varian / store)
-        // — antrian bisa 50+ order, tanpa filter ini tak bisa di-scan (umpan pemilik 5 Des).
+        // — antrian bisa 50+ order, tanpa filter ini tak bisa di-scan (keputusan desain).
         $status = in_array($request->input('status'), self::MENU_STATUSES, true)
             ? (string) $request->input('status')
             : null;
@@ -123,7 +123,7 @@ class ProgressItemController extends Controller
         );
 
         // Timeline + bell pembeli: pergerakan item X tercatat sebagai cabang di
-        // Riwayat Status (admin & user) dan masuk bell buyer — umpan pemilik 5 Des.
+        // Riwayat Status (admin & user) dan masuk bell buyer — keputusan desain.
         // forceNew: tiap move item = event sendiri — tanpa ini, dua move berurutan
         // tanpa status row di antaranya dianggap double-submit dan event item
         // pertama ditimpa nama/badge-nya (bug riwayat 6 Des).
@@ -140,7 +140,7 @@ class ProgressItemController extends Controller
             '/profile/orders/'.$item->order->no_order,
         );
 
-        // Umpan pemilik 12 Des: gerakan item = email dengan FOTO + NAMA BARANG —
+        // Keputusan desain: gerakan item = email dengan FOTO + NAMA BARANG —
         // bukan sekadar angka pesanan. Email level-pesanan dari sinkronisasi global
         // sengaja dimatikan (notifyCustomer = false) supaya tidak dobel kirim.
         $item->order->user->notify(new OrderStatusChangedNotification(
@@ -157,7 +157,7 @@ class ProgressItemController extends Controller
     }
 
     /**
-     * Umpan pemilik 6 Des — bulk: item sering datang berbarengan (lintas pesanan
+     * Keputusan desain — bulk: item sering datang berbarengan (lintas pesanan
      * pun), mending centang sekali geser daripada satu-per-satu. Tiap item tetap
      * dapat event timeline sendiri (nama produk & status benar per item), bell
      * digroup per pesanan biar pembeli tidak kena spam, global disinkron per order.
@@ -237,7 +237,7 @@ class ProgressItemController extends Controller
                 '/profile/orders/'.$order->no_order,
             );
 
-            // Umpan pemilik 12 Des: email konteks-item — foto + nama semua barang
+            // Keputusan desain: email konteks-item — foto + nama semua barang
             // yang bergerak di pesanan itu (sekali kirim per pesanan, bukan per item).
             $order->user->notify(new OrderStatusChangedNotification(
                 $order->fresh(),

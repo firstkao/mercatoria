@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PreorderPageFormRequest;
 use App\Models\AdminLog;
+use App\Models\Page;
 use App\Models\PreorderPage;
 use App\Services\Image\ImageOptimizerService;
 use Illuminate\Http\RedirectResponse;
@@ -21,7 +22,7 @@ class PreorderPageController extends Controller
     public const SINGLE_TITLE = 'Pre-order Baru';
 
     /**
-     * Umpan pemilik 5 Des: tiap banner = ENTRI SENDIRI (disimpan, disunting,
+     * Keputusan desain: tiap banner = ENTRI SENDIRI (disimpan, disunting,
      * dihapus sendiri-sendiri), tetapi di publik semua banner aktif tetap satu
      * halaman /preorder-baru. Daftar diurut dari tanggal berakhir terdekat;
      * status tiap blok dihitung dari tanggalnya.
@@ -105,7 +106,7 @@ class PreorderPageController extends Controller
                 ->get()
                 ->some(fn (PreorderPage $p) => in_array($file, $p->referencedFiles(), true));
 
-            if (! $stillUsed && \App\Models\Page::where('content', 'like', '%'.$file.'%')->exists()) {
+            if (! $stillUsed && Page::where('content', 'like', '%'.$file.'%')->exists()) {
                 $stillUsed = true;
             }
 

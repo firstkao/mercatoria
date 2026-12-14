@@ -8,7 +8,7 @@ use App\Models\User;
 use App\Services\Order\OrderTimelineService;
 
 /**
- * Umpan pemilik 6 Des — timeline cabang: rel utama = status order, pergerakan
+ * keputusan desain — timeline cabang: rel utama = status order, pergerakan
  * item jadi cabang per item/kloter. Item pre-order berbagi kloter digabung.
  */
 function timelineOrder(): array

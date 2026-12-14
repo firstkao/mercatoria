@@ -12,9 +12,9 @@ use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\OrderStatusLog;
 use App\Models\Payment;
-use App\Notifications\OrderStatusChangedNotification;
 use App\Models\Refund;
 use App\Models\User;
+use App\Notifications\OrderStatusChangedNotification;
 use App\Services\Product\SoldCountService;
 use App\Services\Seo\Ga4EventService;
 use App\Services\SplitBox\SplitBoxService;
@@ -32,7 +32,7 @@ class OrderStatusService
     ) {}
 
     /**
-     * Umpan pemilik 5 Des (menu Progress Item): hitung ulang status global dari status
+     * Keputusan desain (menu Progress Item): hitung ulang status global dari status
      * item-nya (PRD 18: global = status item terendah). Aturan yang disepakati pemilik:
      * item boleh mundur, status global TIDAK — recompute hanya maju. Item tanpa status
      * dianggap mengikuti status global saat ini.
@@ -181,7 +181,7 @@ class OrderStatusService
                 '/profile/orders/'.$order->no_order
             );
 
-            // Umpan pemilik 12 Des: email 'Status Pesanan Berubah' terkirim di setiap
+            // Keputusan desain: email 'Status Pesanan Berubah' terkirim di setiap
             // perpindahan global yang digerakkan ADMIN/SISTEM (sebelumnya hanya bell).
             // Transisi yang dipicu pelanggan sendiri (unggah bukti → Ditahan) tidak
             // di-email — dia pelakunya, dia tahu. Jalur per-item mematikan flag ini
@@ -199,7 +199,7 @@ class OrderStatusService
 
         OrderStatusChanged::dispatch($order, $from->value, $toValue);
 
-        // Umpan pemilik 5 Des: jumlah terjual produk (sold_count) ikut status —
+        // Keputusan desain: jumlah terjual produk (sold_count) ikut status —
         // order yang gagal/dana dikembalikan ditarik dari hitungan terlaris.
         app(SoldCountService::class)->syncForOrder($order);
 
@@ -207,7 +207,7 @@ class OrderStatusService
     }
 
     /**
-     * Umpan pemilik 5 Des: status "Selesai" berarti uang pelunasan sudah diterima
+     * Keputusan desain: status "Selesai" berarti uang pelunasan sudah diterima
      * di marketplace — sistem mencatat pembayaran tipe settlement TERVERIFIKASI
      * secara otomatis (tanpa bukti; marketplace = sumber kebenaran). Nominal =
      * nilai barang (total − pembayaran terverifikasi), bukan nominal yang

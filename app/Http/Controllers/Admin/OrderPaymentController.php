@@ -77,7 +77,7 @@ class OrderPaymentController extends Controller
                 ]);
             }
 
-            // Umpan pemilik 5 Des: produk terhitung terjual begitu ada pembayaran
+            // Keputusan desain: produk terhitung terjual begitu ada pembayaran
             // terverifikasi (bukan nunggu Sedang Diproses). Tipe denda tidak ikut.
             if ($payment->type !== Payment::TYPE_PENALTY) {
                 app(SoldCountService::class)->syncForOrder($order);
@@ -97,7 +97,7 @@ class OrderPaymentController extends Controller
             return redirect()->route('office.orders.show', $order->no_order)->with('status', $statusBlocked);
         }
 
-        // Umpan pemilik 4 Des: jalur sukses normal jangan senyap — semua aksi lain di halaman
+        // Keputusan desain: jalur sukses normal jangan senyap — semua aksi lain di halaman
         // ini kasih flash, ini satu-satunya yang diam. Label status dibaca dari order:
         // verifikasi bukti denda misalnya lanjut ke Menunggu Pelunasan, bukan Pembayaran Diterima.
         return redirect()->route('office.orders.show', $order->no_order)
@@ -128,7 +128,7 @@ class OrderPaymentController extends Controller
             // PRD 17.10: tolak → lock reset, user dapat upload ulang dalam 24 jam.
             // Bukti denda: order tetap Menunggu Denda (tidak ada transisi ke Menunggu Pembayaran), user upload ulang.
             if ($payment->type !== Payment::TYPE_PENALTY && ! $orderAlreadyFailed) {
-                // Umpan pemilik 5 Des: tolak dobel (order sudah kembali ke
+                // Keputusan desain: tolak dobel (order sudah kembali ke
                 // menunggu_pembayaran setelah tolak pertama) bukan transisi —
                 // skip, jangan 500 (bug yang sama dgn OrderStatusController).
                 if ($order->status !== OrderStatus::MenungguPembayaran->value) {
@@ -148,7 +148,7 @@ class OrderPaymentController extends Controller
             Notification::send($order->user, new PaymentRejectedNotification($order, $data['reason']));
         }
 
-        // Umpan pemilik 4 Des: jalur sukses normal jangan senyap.
+        // Keputusan desain: jalur sukses normal jangan senyap.
         return redirect()->route('office.orders.show', $order->no_order)
             ->with('status', 'Bukti bayar ditolak — customer dinotifikasi beserta alasannya.');
     }

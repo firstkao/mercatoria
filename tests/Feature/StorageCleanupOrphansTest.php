@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\Page;
 use App\Models\Payment;
+use App\Models\PreorderPage;
 use App\Models\Product;
 use App\Services\Image\ImageOptimizerService;
 use Illuminate\Console\Scheduling\Schedule;
@@ -81,7 +83,7 @@ test('gambar CMS yang masih dipakai body halaman tidak dianggap orphan', functio
     Storage::fake('local');
     $disk = Storage::disk('local');
 
-    $page = \App\Models\Page::factory()->create([
+    $page = Page::factory()->create([
         'content' => '<p>Intro</p><img src="/storage/pages/pg-dipakai.webp" alt="x"><p>EOF</p>',
     ]);
 
@@ -111,7 +113,7 @@ test('gambar preorder yang dipakai content preorder page tidak dianggap orphan',
     Storage::fake('local');
     $disk = Storage::disk('local');
 
-    \App\Models\PreorderPage::query()->create([
+    PreorderPage::query()->create([
         'title' => 'Preorder',
         'slug' => 'preorder-test',
         'content' => '<img src="/storage/preorder/po-dipakai.webp" alt="x">',

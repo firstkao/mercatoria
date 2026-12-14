@@ -6,6 +6,7 @@ use App\Models\Payment;
 use App\Models\User;
 use App\Services\Cart\CheckoutService;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Session\Middleware\AuthenticateSession;
 
 /**
  * Bug dari log pemakaian nyata (local.ERROR 3-4 Des 2026): aksi admin pada order yang
@@ -14,7 +15,7 @@ use Illuminate\Http\UploadedFile;
  */
 // Ganti actingAs admin <-> user membuat AuthenticateSession (auth.session) logout —
 // tidak relevan untuk test ini.
-beforeEach(fn () => $this->withoutMiddleware(Illuminate\Session\Middleware\AuthenticateSession::class));
+beforeEach(fn () => $this->withoutMiddleware(AuthenticateSession::class));
 test('verifikasi bukti di order menunggu_pembayaran: dana tercatat, tanpa 500, admin diarahkan', function () {
     $admin = User::factory()->admin()->create();
     $user = User::factory()->create();
@@ -70,8 +71,7 @@ test('verifikasi bukti di order jalur normal tetap memindahkan status', function
         ->and($order->fresh()->status)->toBe('pembayaran_diterima');
 });
 
-
-test('verifikasi sukses memunculkan flash (umpan pemilik: jalur normal tidak boleh senyap)', function () {
+test('verifikasi sukses memunculkan flash (keputusan desain: jalur normal tidak boleh senyap)', function () {
     $admin = User::factory()->admin()->create();
     $user = User::factory()->create();
     $cart = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id, 'qty' => 1]);
@@ -90,7 +90,7 @@ test('verifikasi sukses memunculkan flash (umpan pemilik: jalur normal tidak bol
         ->assertSessionHas('status', fn ($m) => str_contains($m, 'Bukti bayar diverifikasi'));
 });
 
-test('penolakan sukses memunculkan flash (umpan pemilik)', function () {
+test('penolakan sukses memunculkan flash (keputusan desain)', function () {
     Notification::fake();
     $admin = User::factory()->admin()->create();
     $user = User::factory()->create();

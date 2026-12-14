@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\Refund;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -42,7 +43,7 @@ class ReportController extends Controller
             ->whereBetween('created_at', [$from, $to])
             ->sum('total');
 
-        // Breakdown kartu atas (umpan pemilik: perhitungan terasa rancu) —
+        // Breakdown kartu atas (keputusan desain: perhitungan terasa rancu) —
         // beri konteks jumlah order per komponen supaya hubungan antar kartu jelas.
         $dpCount = (clone $verified())->where('type', Payment::TYPE_DP)->distinct('order_id')->count('order_id');
         $settlementCount = (clone $verified())->where('type', Payment::TYPE_SETTLEMENT)->distinct('order_id')->count('order_id');
@@ -66,7 +67,7 @@ class ReportController extends Controller
             ->filter(fn (Order $o) => (float) $o->paid_amount < (float) $o->total)
             ->count();
 
-        // Umpan pemilik 5 Des: kartu diperluas jadi 9 (grid 3×3) — uang masuk,
+        // Keputusan desain: kartu diperluas jadi 9 (grid 3×3) — uang masuk,
         // nilai & piutang, kejadian luar biasa. Hangus diganti basis order
         // (nilai order yang hangus di periode ini) karena order hangus nyaris
         // tidak punya pembayaran terverifikasi — definisi lama selalu Rp 0.
@@ -77,8 +78,8 @@ class ReportController extends Controller
         $hangusCount = (clone $hangusQuery)->count();
 
         // Dana dikembalikan = uang keluar (refund selesai), per tanggal selesai refund.
-        $refundQuery = \App\Models\Refund::query()
-            ->where('status', \App\Models\Refund::STATUS_COMPLETED)
+        $refundQuery = Refund::query()
+            ->where('status', Refund::STATUS_COMPLETED)
             ->whereBetween('completed_at', [$from, $to]);
         $totalRefund = (clone $refundQuery)->sum('amount');
         $refundCount = (clone $refundQuery)->count();

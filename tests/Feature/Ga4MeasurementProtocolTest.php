@@ -4,10 +4,11 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\Seo\Ga4EventService;
 use App\Services\Seo\Ga4MeasurementProtocolService;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 // Backlog AUDIT #23: event dari cron/console tidak punya browser penerima —
 // dikirim server-side lewat Measurement Protocol (jalur web tetap queue <x-ga4>).

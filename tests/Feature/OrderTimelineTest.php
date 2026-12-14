@@ -192,7 +192,7 @@ test('timeline render admin: campuran lama + event + status baru', function () {
     fwrite(STDOUT, "\n===ADMIN-TIMELINE-HTML===\n".str_replace('><', ">\n<", $m[0] ?? 'NOT FOUND')."\n===END===\n");
 });
 
-test('component timeline row variant admin: :is-last -> od-dot is-on + pill Saat ini (desain disatukan dgn frontend, umpan pemilik 4 Des)', function () {
+test('component timeline row variant admin: :is-last -> od-dot is-on + pill Saat ini (desain disatukan dgn frontend, keputusan desain)', function () {
     $order = Order::factory()->create(['status' => 'menunggu_pembayaran']);
     $log = OrderStatusLog::create([
         'order_id' => $order->id, 'kind' => 'status', 'status' => 'ditahan',

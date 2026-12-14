@@ -15,7 +15,7 @@ use Illuminate\View\View;
 class CrmController extends Controller
 {
     /**
-     * CRM Pelanggan Pasif (umpan pemilik 14 Des 2026): "cust A sudah sekian
+     * CRM Pelanggan Pasif (keputusan desain): "cust A sudah sekian
      * bulan gak balik, sudah diemail buat balik" — daftar + status emailnya.
      *
      * Definisi pasif & anti-spam dibaca dari settings (winback_days /

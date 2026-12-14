@@ -83,9 +83,9 @@ test('non-admin ditolak 403 force reset dan verify', function () {
 
 test('ID region dari dropdown berantai ikut tersimpan (paritas Edit Profil)', function () {
     // Seed rantai region minimal — FK users.provinsi_id → indonesia_regions.id.
-    $prov = \DB::table('indonesia_regions')->insertGetId(['type' => 'provinsi', 'name' => 'DKI Jakarta']);
-    $kota = \DB::table('indonesia_regions')->insertGetId(['type' => 'kota', 'parent_id' => $prov, 'name' => 'Kota Jakarta Selatan']);
-    $kec = \DB::table('indonesia_regions')->insertGetId(['type' => 'kecamatan', 'parent_id' => $kota, 'name' => 'Kebayoran Baru']);
+    $prov = DB::table('indonesia_regions')->insertGetId(['type' => 'provinsi', 'name' => 'DKI Jakarta']);
+    $kota = DB::table('indonesia_regions')->insertGetId(['type' => 'kota', 'parent_id' => $prov, 'name' => 'Kota Jakarta Selatan']);
+    $kec = DB::table('indonesia_regions')->insertGetId(['type' => 'kecamatan', 'parent_id' => $kota, 'name' => 'Kebayoran Baru']);
 
     $admin = User::factory()->admin()->create();
 

@@ -68,7 +68,7 @@ class DashboardController extends Controller
                     ->where('pickup_deadline_at', '>=', now())
                     ->where('pickup_deadline_at', '<=', now()->addHours(7))
                     ->count(),
-                // Umpan pemilik 5 Des: banner preorder yang masa berlakunya tinggal <= 3 hari
+                // Keputusan desain: banner preorder yang masa berlakunya tinggal <= 3 hari
                 // — satu-satunya item yang hanya bisa diatasi pemilik (perpanjang/edit).
                 'preorder_segera' => PreorderPage::query()
                     ->where('status', 'publish')

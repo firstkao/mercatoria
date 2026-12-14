@@ -2,7 +2,7 @@
 
 @php
     // Palet badge mengikuti bahasa desain akun: warna solid datar, teks kontras.
-    // Umpan pemilik 7 Des: badge lebih tentera — ikon per jenis, pill penuh,
+    // Keputusan desain: badge lebih tentera — ikon per jenis, pill penuh,
     // ring tipis di dalam biar badge terang tidak luntur di atas kartu putih.
     $state = [
         'Crush' => ['bg' => '#F48FB1', 'text' => '#212121', 'icon' => 'heart-fill', 'ring' => 'rgba(0,0,0,.12)'],

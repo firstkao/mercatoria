@@ -48,7 +48,7 @@ test('settings menolak pembulatan harga 0 dan per halaman katalog 0', function (
         ->assertSessionHasErrors(['settings.price_rounding', 'settings.catalog_per_page', 'settings.late_penalty_pay_hours']);
 });
 
-test('ubah status sah oleh admin memunculkan flash sukses (umpan pemilik: redirect senyap terasa tombol mati)', function () {
+test('ubah status sah oleh admin memunculkan flash sukses (keputusan desain: redirect senyap terasa tombol mati)', function () {
     $admin = User::factory()->admin()->create();
     [, $order] = placeTestOrder(); // menunggu_pembayaran
 

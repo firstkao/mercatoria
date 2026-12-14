@@ -174,7 +174,7 @@ Route::post('/logout', [LoginController::class, 'destroy'])
 
 // PRD §52 v4.20: halaman publik program reseller (Sócio).
 Route::get('/reseller', [ResellerController::class, 'show'])->name('reseller.show');
-// Login Sócio: halaman sendiri (umpan pemilik 09 Des — jangan gabung di /login), form sama konteks beda.
+// Login Sócio: halaman sendiri (keputusan desain — jangan gabung di /login), form sama konteks beda.
 Route::get('/reseller/masuk', [LoginController::class, 'createSocio'])->name('reseller.masuk');
 // Form daftar Sócio: alur sendiri (row Customer langsung pending) — engine register dipakai ulang.
 Route::get('/reseller/daftar', [ResellerController::class, 'daftar'])->name('reseller.daftar');
@@ -381,7 +381,7 @@ Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('of
 
     // Cart abandonment (tracking keranjang ditinggalkan)
     Route::get('/cart-abandonments', [CartAbandonmentController::class, 'index'])->name('cart-abandonments.index');
-    // CRM Pelanggan Pasif (umpan pemilik 14 Des): daftar + kirim win-back.
+    // CRM Pelanggan Pasif (keputusan desain): daftar + kirim win-back.
     Route::get('/crm', [CrmController::class, 'index'])->name('crm.index');
     Route::post('/crm/{user}/winback', [CrmController::class, 'send'])->name('crm.winback');
     Route::post('/cart-abandonments/{user}/remind', [CartAbandonmentController::class, 'remind'])->name('cart-abandonments.remind');
@@ -467,7 +467,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
 
     Route::post('/profile/tour-seen', [ProfileController::class, 'markTourSeen'])->name('profile.tour-seen');
 
-    // Umpan pemilik 11 Des: ajakan follow sosmed — klaim +1 koin per platform
+    // Keputusan desain: ajakan follow sosmed — klaim +1 koin per platform
     // (sekali guard per platform) & tutup modal (Lewati/X) gak muncul lagi.
     Route::post('/profile/social-follow/{platform}', [ProfileController::class, 'claimSocialFollow'])->name('profile.social-follow.claim');
     Route::post('/profile/social-follow-seen', [ProfileController::class, 'dismissSocialFollow'])->name('profile.social-follow.seen');

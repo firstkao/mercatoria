@@ -20,9 +20,9 @@ class PageSeeder extends Seeder
         // Konten awal per slug (firstOrCreate — halaman yang sudah ada, termasuk yang
         // sudah disunting lewat CMS admin, TIDAK ditimpa oleh seeder).
         $content = [
-            // Umpan pemilik 6 Des: konten Tentang Kami mengikuti halaman lama (WordPress) —
+            // Keputusan desain: konten Tentang Kami mengikuti halaman lama (WordPress) —
             // logo di public/logo.png, judul, lalu 3 paragraf perkenalan.
-            // Umpan pemilik 7 Des: logo rata tengah — pakai class cm-center (bukan style
+            // Keputusan desain: logo rata tengah — pakai class cm-center (bukan style
             // inline, biar lolos sanitasi), img dikembalikan inline-block karena preflight
             // Tailwind bikin img block sehingga text-align tak memengaruhinya.
             'tentang-kami' => <<<'HTML'
@@ -173,7 +173,7 @@ HTML,
 
             // firstOrCreate: halaman yang sudah disunting lewat CMS admin TIDAK ditimpa.
             // Pengecualian: halaman yang masih berisi konten placeholder default tetap
-            // diisi konten aslinya (umpan pemilik 7 Des: kebijakan privasi dari situs lama).
+            // diisi konten aslinya (keputusan desain: kebijakan privasi dari situs lama).
             $page = Page::firstOrCreate(
                 ['slug' => $slug],
                 ['title' => $title, 'content' => $content[$slug] ?? $default, 'meta_description' => $title.' Mercatoria', 'status' => 'publish'],

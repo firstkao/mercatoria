@@ -36,7 +36,7 @@
                 $tabUrl = route('office.progress-item.index', array_filter(
                     array_merge(request()->except(['status', 'page']), ['status' => $tab['key']]),
                     fn ($v) => $v !== null && $v !== ''
-                ));
+ ));
             @endphp
             <a href="{{ $tabUrl }}" class="pi-chip {{ $isActive ? 'is-active' : '' }}">
                 {{ $tab['label'] }} <span class="pi-chip-n">{{ $tab['count'] }}</span>
@@ -61,7 +61,7 @@
         @endif
     </form>
 
-    {{-- Bar bulk (umpan pemilik 6 Des): item sering bergerak berbarengan —
+    {{-- Bar bulk (keputusan desain): item sering bergerak berbarengan —
          centang sekali, geser sekali. Checkbox di baris item ikut form ini via atribut form. --}}
     <form id="pi-bulk" method="POST" action="{{ route('office.progress-item.items.bulk') }}" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; background:#fff; border:1px solid #ddd; border-radius:12px; padding:10px 16px; margin-bottom:16px;">
         @csrf

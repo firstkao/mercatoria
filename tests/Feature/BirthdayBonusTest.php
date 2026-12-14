@@ -2,7 +2,6 @@
 
 use App\Models\Coin;
 use App\Models\CoinTransaction;
-use App\Models\User;
 use App\Models\UserVoucher;
 
 test('bonus ulang tahun memberi 5000 koin untuk semua user (PRD 9.2)', function () {

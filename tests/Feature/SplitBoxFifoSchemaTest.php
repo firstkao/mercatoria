@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Order;
+use App\Models\OrderItemSplitAllocation;
 use App\Models\OrderStatus;
 use App\Models\SplitBoxBatch;
 use App\Models\SplitBoxBatchSlot;
@@ -65,7 +66,7 @@ test('item qty melebihi total stok semua kloter gagal utuh', function () {
         // tidak ada baris alokasi yang tertinggal
         ->and(app(SplitBoxService::class))->toBeInstanceOf(SplitBoxService::class);
 
-    expect(\App\Models\OrderItemSplitAllocation::count())->toBe(0);
+    expect(OrderItemSplitAllocation::count())->toBe(0);
 });
 
 test('pair boleh lintas kloter', function () {

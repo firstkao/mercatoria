@@ -17,7 +17,7 @@ return new class extends Migration
             $table->decimal('min_belanja', 12, 2)->default(0);
             // Masa berlaku template (hari) — dipakai saat issue user_voucher (PRD 9.6).
             $table->unsignedInteger('valid_days')->nullable();
-            // Umpan pemilik 5 Des: masa berlaku pakai kalender (mulai–berakhir),
+            // Keputusan desain: masa berlaku pakai kalender (mulai–berakhir),
             // bukan hitungan hari. valid_days tetap untuk voucher lama (fallback).
             // Tanpa ->after(): MySQL/MariaDB hanya nerima AFTER di ALTER TABLE,
             // bukan CREATE TABLE (SQLite diam-diam mengabaikan — dev lokal lolos).

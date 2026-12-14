@@ -1,12 +1,16 @@
 <?php
 
+use App\Models\Setting;
 use App\Models\UserVoucher;
+use App\Services\User\UserTierService;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Cache;
 
 test('window bergulir: order lama 13 bulan tidak dihitung ke tier', function () {
     [$user, $customer] = tierUser();
 
     tierCountedOrder($user, 2500000, now()->subMonths(13)->toDateString());
-    app(\App\Services\User\UserTierService::class)->applyTier($user);
+    app(UserTierService::class)->applyTier($user);
 
     expect($customer->fresh()->tier)->toBe('classic')
         // lifetime tetap tercatat untuk Rank Pelanggan
@@ -14,7 +18,7 @@ test('window bergulir: order lama 13 bulan tidak dihitung ke tier', function () 
 });
 
 test('projectedDrop menghitung tanggal turun tier dan defisitnya', function () {
-    $service = app(\App\Services\User\UserTierService::class);
+    $service = app(UserTierService::class);
 
     // Gold: 2,5 jt dihitung 11,5 bulan lalu → keluar window ~15 hari lagi
     [$user, $customer] = tierUser();
@@ -68,7 +72,7 @@ test('voucher ulang tahun Mercatoria tidak dobel di tahun yang sama', function (
 });
 
 test('jadwal reward:anniversary terdaftar 14 Oktober 07:10', function () {
-    $events = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events());
+    $events = collect(app(Schedule::class)->events());
     $event = $events->first(fn ($e) => str_contains((string) $e->command, 'reward:anniversary'));
 
     expect($event)->not->toBeNull()
@@ -82,11 +86,11 @@ test('setting nominal 0 mematikan reward (via settings, tanpa kode)', function (
     [$gold, $goldCustomer] = tierUser();
     $goldCustomer->update(['tier' => 'gold']);
 
-    \App\Models\Setting::updateOrCreate(
+    Setting::updateOrCreate(
         ['key' => 'reward_anniversary_gold'],
         ['value' => '0', 'group' => 'tier', 'type' => 'int']
     );
-    \Illuminate\Support\Facades\Cache::forget('app_settings_all');
+    Cache::forget('app_settings_all');
 
     $this->artisan('reward:anniversary')->assertSuccessful();
 

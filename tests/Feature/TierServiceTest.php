@@ -2,6 +2,7 @@
 
 use App\Models\Cart;
 use App\Models\Customer;
+use App\Models\Order;
 use App\Models\Refund;
 use App\Models\User;
 use App\Services\Cart\CheckoutService;
@@ -142,7 +143,7 @@ test('tier berevaluasi dari window: naik 4 tangga dan bisa turun ke classic', fu
     expect($customer->fresh()->tier)->toBe('platinum');
 
     // Semua order keluar window (13 bulan lalu) → turun ke classic (AMANDEMEN v4.19)
-    \App\Models\Order::where('user_id', $user->id)->update(['tier_counted_at' => now()->subMonths(13)]);
+    Order::where('user_id', $user->id)->update(['tier_counted_at' => now()->subMonths(13)]);
     tierService()->applyTier($user);
     expect($customer->fresh()->tier)->toBe('classic');
 });

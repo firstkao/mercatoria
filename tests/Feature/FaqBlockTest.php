@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Page;
-use App\Models\User;
 
 test('clean html profil default mempertahankan heading blockquote dan marker faq-q', function () {
     $out = clean_html('<h2>Struktur</h2><blockquote>catatan penting</blockquote><p>isi</p><h4 class="faq-q">Berapa ongkir?</h4><p>Gratis.</p>');

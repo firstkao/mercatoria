@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 use Illuminate\View\Component;
 
 /**
- * Umpan pemilik 6 Des — timeline cabang: rel utama = status order, pergerakan
+ * Keputusan desain — timeline cabang: rel utama = status order, pergerakan
  * item jadi cabang per item/kloter. Satu komponen untuk admin & frontend.
  */
 class OrderTimeline extends Component

@@ -1,8 +1,10 @@
 <?php
 
 use App\Models\AdminLog;
+use App\Models\Developer;
 use App\Models\Game;
 use App\Models\Product;
+use App\Models\Store;
 use App\Models\User;
 use App\Services\Image\ImageOptimizerService;
 use Illuminate\Http\UploadedFile;
@@ -12,8 +14,8 @@ function productUploadPayload(array $overrides = []): array
 {
     return array_merge([
         'game_id' => Game::factory()->create()->id,
-        'developer_id' => \App\Models\Developer::factory()->create()->id,
-        'store_id' => \App\Models\Store::factory()->create()->id,
+        'developer_id' => Developer::factory()->create()->id,
+        'store_id' => Store::factory()->create()->id,
         'name' => 'Produk Gambar',
         'sku' => 'IMG-'.uniqid(),
         'price_rmb' => 58,
@@ -293,8 +295,8 @@ test('hapus foto varian lewat tombol X di form produk', function () {
 
     $product = Product::factory()->create([
         'game_id' => $game->id,
-        'developer_id' => \App\Models\Developer::factory()->create()->id,
-        'store_id' => \App\Models\Store::factory()->create()->id,
+        'developer_id' => Developer::factory()->create()->id,
+        'store_id' => Store::factory()->create()->id,
         'name' => 'Kaos Foto Varian',
         'sku' => 'VARIMG-1',
         'type' => Product::TYPE_VARIABLE,
@@ -318,8 +320,8 @@ test('hapus foto varian lewat tombol X di form produk', function () {
 
     $this->actingAs($admin)->put("/office/products/{$product->id}", [
         'game_id' => $game->id,
-        'developer_id' => \App\Models\Developer::factory()->create()->id,
-        'store_id' => \App\Models\Store::factory()->create()->id,
+        'developer_id' => Developer::factory()->create()->id,
+        'store_id' => Store::factory()->create()->id,
         'name' => 'Kaos Foto Varian',
         'sku' => 'VARIMG-1',
         'type' => 'variable',

@@ -82,6 +82,6 @@ test('receipt menampilkan badge refund per item seperti invoice', function () {
     $this->actingAs($user)->get("/profile/orders/{$order->no_order}/receipt")
         ->assertOk()
         ->assertSee('REFUNDED 1')
-        // Umpan pemilik: catatan dana kembali per item tidak perlu.
+        // keputusan desain: catatan dana kembali per item tidak perlu.
         ->assertDontSee('Dana kembali');
 });

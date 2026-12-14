@@ -132,7 +132,7 @@ test('sinkron: produk yang sudah punya kategori tidak disentuh', function () {
 test('sinkron: kategori baru dari kata bersama langsung berisi produknya', function () {
     $this->seed(MerchCategorySeeder::class);
 
-    // Umpan pemilik 13 Des: fase kata-bersama OPT-IN — default TIDAK menciptakan
+    // keputusan desain: fase kata-bersama OPT-IN — default TIDAK menciptakan
     // kategori baru (dengan 2.947 produk menciptakan 263 sampah). Kategori baru
     // hanya lewat --discover.
     $cards = [];
@@ -160,7 +160,7 @@ test('sinkron: kategori baru dari kata bersama langsung berisi produknya', funct
         ->and($cards[4]->refresh()->merch_category_id)->toBe($catId);
 });
 
-test('umpan pemilik 5 Des: ambang kategori baru = 5 produk dengan nama mirip', function () {
+test('keputusan desain: ambang kategori baru = 5 produk dengan nama mirip', function () {
     $this->seed(MerchCategorySeeder::class);
 
     $game = Game::factory()->create(['name' => 'Nikke', 'slug' => 'nikke']);

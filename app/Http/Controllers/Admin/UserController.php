@@ -69,7 +69,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'min:2', 'max:100'],
             'email' => ['required', 'email', 'unique:users,email'],
             'password' => ['nullable', 'string', PasswordRule::defaults()],
-            // Role saat CREATE: super_admin boleh memilih (umpan pemilik 6 Des — sebelumnya
+            // Role saat CREATE: super_admin boleh memilih (keputusan desain — sebelumnya
             // dropdown create cuma Customer walau yang membuka super_admin); admin lain hanya customer.
             'role' => ['nullable', 'in:'.(auth()->user()->isSuperAdmin() ? 'crush,customer,admin,super_admin' : 'customer')],
             'tgl_lahir' => ['nullable', 'date', 'before:today', 'after:1900-01-01'],
@@ -270,7 +270,7 @@ class UserController extends Controller
     {
         $data = $request->validated();
 
-        // Umpan pemilik 5 Des: alamat & profil ikut dikonfigurasi admin.
+        // Keputusan desain: alamat & profil ikut dikonfigurasi admin.
         if (isset($data['no_hp'])) {
             $data['no_hp'] = normalize_phone($data['no_hp']);
         }

@@ -33,7 +33,7 @@ test('top-search admin renderer mengonsumsi title/url ter-escape, bukan name men
     // escHtml didefinisikan dan dipakai di ketiga section hasil search.
     expect($html)->toContain('function escHtml(')
         ->and($html)->toContain("escHtml(x.title || '')")
-        ->and($html)->toContain("escHtml(x.url)");
+        ->and($html)->toContain('escHtml(x.url)');
 
     // Pola lama yang rentan (konkatenasi nama mentah) sudah tidak ada.
     expect($html)->not->toContain("(x.name || x.email || '')");

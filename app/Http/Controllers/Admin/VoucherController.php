@@ -7,9 +7,9 @@ use App\Models\AdminLog;
 use App\Models\User;
 use App\Models\UserVoucher;
 use App\Models\Voucher;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 
 class VoucherController extends Controller
@@ -32,7 +32,7 @@ class VoucherController extends Controller
         $data = $this->validateVoucher($request);
         $data['is_active'] = $request->boolean('is_active');
 
-        // Umpan pemilik 5 Des (UX): distribusi = satu pilihan, cuma dua jalur —
+        // Keputusan desain (UX): distribusi = satu pilihan, cuma dua jalur —
         // pelanggan (issue langsung via picker) atau publik (rak klaim).
         // POST tanpa distribusi dianggap pelanggan.
         $distribusi = $request->validate(['distribusi' => ['nullable', 'in:pelanggan,publik']])['distribusi'] ?? 'pelanggan';
@@ -80,7 +80,7 @@ class VoucherController extends Controller
     }
 
     /**
-     * Umpan pemilik 5 Des: picker penerima voucher — dropdown yang bisa diketik
+     * Keputusan desain: picker penerima voucher — dropdown yang bisa diketik
      * nama/email, bisa pilih beberapa pelanggan (chips).
      */
     public function recipients(Request $request): JsonResponse
@@ -91,7 +91,7 @@ class VoucherController extends Controller
             return response()->json(['users' => []]);
         }
 
-        $users = \App\Models\User::query()
+        $users = User::query()
             ->where(function ($query) use ($q) {
                 $query->where('name', 'like', '%'.$q.'%')
                     ->orWhere('email', 'like', '%'.$q.'%');
@@ -107,7 +107,7 @@ class VoucherController extends Controller
 
     /**
      * PRD 22.6: buat user_voucher dari template — masa berlaku dari valid_days.
-     * Umpan pemilik 5 Des: input email pelanggan (bukan ID angka) — bisa lebih dari
+     * Keputusan desain: input email pelanggan (bukan ID angka) — bisa lebih dari
      * satu, dipisah koma/spasi. Email yang tidak terdaftar dilewati dan dilaporkan.
      */
     public function issue(Request $request, Voucher $voucher): RedirectResponse
@@ -138,7 +138,7 @@ class VoucherController extends Controller
             return null;
         }
 
-        $users = \App\Models\User::query()
+        $users = User::query()
             ->whereIn('email', $emails->all())
             ->get(['id', 'email'])
             ->keyBy(fn ($u) => mb_strtolower($u->email));
@@ -159,7 +159,7 @@ class VoucherController extends Controller
                 'user_id' => $user->id,
                 'voucher_id' => $voucher->id,
                 'status' => UserVoucher::STATUS_ACTIVE,
-                // Kalender (umpan pemilik 5 Des): berakhir = batas pakai voucher
+                // Kalender (keputusan desain): berakhir = batas pakai voucher
                 // (endOfDay supaya tanggal terakhir masih bisa dipakai). Voucher
                 // lama tanpa kalender tetap pakai valid_days.
                 'expires_at' => $voucher->valid_until
@@ -213,11 +213,11 @@ class VoucherController extends Controller
     {
         return $request->validate([
             'code' => ['required', 'string', 'max:40', $voucher ? 'unique:vouchers,code,'.$voucher->id : 'unique:vouchers,code'],
-            // Umpan pemilik 5 Des: kolom Nama dihapus — kode voucher cukup.
+            // Keputusan desain: kolom Nama dihapus — kode voucher cukup.
             'type' => ['nullable', 'string', 'max:20'],
             'nominal' => ['required', 'numeric', 'min:0'],
             'min_belanja' => ['nullable', 'numeric', 'min:0'],
-            // Kalender masa berlaku (umpan pemilik 5 Des). Voucher lama masih
+            // Kalender masa berlaku (keputusan desain). Voucher lama masih
             // boleh kirim valid_days (fallback), form baru tidak memakainya.
             'valid_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
             'valid_from' => ['nullable', 'date'],

@@ -10,13 +10,16 @@ use App\Models\Product;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\Admin\AdminNotificationService;
+use App\Services\Mail\EmailTemplateService;
 use App\Services\Order\ShippingCalculatorService;
 use App\Services\Security\DnsHostResolver;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
@@ -48,20 +51,20 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Umpan pemilik 11 Des (1a): email reset password = template branded
+        // Keputusan desain (1a): email reset password = template branded
         // `reset_password` + LINK NYATA ke /reset-password/{token} — bukan email
         // polos bawaan Laravel. toMailUsing memakai kelas notifikasi ResetPassword
         // yang sama (test & throttle bawaan tetap jalan), cuma MailMessage-nya
         // dibungkus EmailTemplateService.
-        \Illuminate\Auth\Notifications\ResetPassword::toMailUsing(function ($notifiable, $url) {
-            $default = (new \Illuminate\Notifications\Messages\MailMessage)
+        ResetPassword::toMailUsing(function ($notifiable, $url) {
+            $default = (new MailMessage)
                 ->subject('Reset Password Mercatoria')
                 ->line('Klik tombol di bawah untuk mengatur ulang kata sandi Anda.')
                 ->line('Tautan ini berlaku selama 60 menit dan hanya dapat dipakai sekali.')
                 ->action('Atur Ulang Kata Sandi', $url)
                 ->line('Jika Anda tidak merasa meminta reset password, abaikan email ini.');
 
-            return app(\App\Services\Mail\EmailTemplateService::class)->override('reset_password', [
+            return app(EmailTemplateService::class)->override('reset_password', [
                 'nama_user' => (string) ($notifiable->name ?? ''),
                 'email' => (string) ($notifiable->email ?? ''),
                 'no_hp' => (string) ($notifiable->no_hp ?? ''),

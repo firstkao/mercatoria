@@ -335,7 +335,7 @@ class ProductController extends Controller
         try {
             DB::transaction(function () use ($request, $product): void {
                 $this->syncAttributes($request, $product);
-                // Umpan pemilik 14 Des (UX): simpan atribut = varian IKUT disesuaikan —
+                // Keputusan desain (UX): simpan atribut = varian IKUT disesuaikan —
                 // dulu butuh tombol "Generate" terpisah baru muncul varian.
                 $this->variantSummary = $this->reconcileVariants($product);
             });
@@ -373,7 +373,7 @@ class ProductController extends Controller
 
     /**
      * Rekonsiliasi varian dari atribut yang ada — dipakai tombol "Generate"
-     * DAN sejak umpan pemilik 14 Des juga otomatis saat simpan atribut.
+     * DAN sejak keputusan desain juga otomatis saat simpan atribut.
      *
      * @return array{created: int, kept: int, deleted: int}
      */
@@ -500,7 +500,7 @@ class ProductController extends Controller
             ], 422);
         }
 
-        // Umpan pemilik 14 Des: Simpan Varians HANYA menyentuh varian — status terbit
+        // Keputusan desain: Simpan Varians HANYA menyentuh varian — status terbit
         // produk global tidak ikut diubah di sini (aturan terbit tetap jalan saat Simpan global).
 
         AdminLog::record($request->user(), 'update', 'Product', $product->id, null, null, 'Simpan varian (tabel)');
@@ -561,7 +561,7 @@ class ProductController extends Controller
             'created' => $created,
             'kept' => $kept,
             'deleted' => $deleted,
-            // Umpan pemilik 7 Des: generate kini tanpa reload halaman — total varian
+            // Keputusan desain: generate kini tanpa reload halaman — total varian
             // dikirim supaya JS bisa memperbarui counter partial langsung.
             'variant_count' => $product->variants()->count(),
         ]);

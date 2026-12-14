@@ -4,10 +4,11 @@ use App\Models\AdminLog;
 use App\Models\Order;
 use App\Models\OrderStatusLog;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 use function Pest\Laravel\actingAs;
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 // Adopsi WC (disetujui pemilik): edit tanggal order, tarik alamat dari profil,
 // tampilkan detail koin/voucher. Lihat diskusi detail pesanan 27 Nov 2026.
@@ -22,7 +23,7 @@ test('admin mengubah tanggal order dan tercatat di timeline + log', function () 
     $admin = adminForOrderTest();
     $original = $order->created_at->format('Y-m-d H:i:s');
 
-    // Umpan pemilik: tanggal ikut form status — disimpan via tombol "Perbarui Order".
+    // keputusan desain: tanggal ikut form status — disimpan via tombol "Perbarui Order".
     actingAs($admin)
         ->patch(route('office.orders.status', $order->no_order), [
             'status' => $order->status,

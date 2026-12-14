@@ -5,9 +5,8 @@ use App\Models\CoinTransaction;
 use App\Models\Setting;
 use App\Models\User;
 
-/** Umpan pemilik 11 Des: modal ajakan follow sosmed (X, Threads, FB, channel WA, IG)
+/** keputusan desain: modal ajakan follow sosmed (X, Threads, FB, channel WA, IG)
  *  — opsional, +1 koin per platform sekali guard, tutup = gak muncul lagi. */
-
 function followUser(bool $verified = true): User
 {
     return User::factory()->create([

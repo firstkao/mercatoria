@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Payment;
 use App\Models\User;
 
 test('invoice pdf dapat diunduh pemilik order', function () {
@@ -69,10 +70,10 @@ test('invoice order belum bayar menampilkan stempel belum dibayar dan kartu tagi
 test('invoice order lunas tetap menampilkan stempel lunas dan pembayaran bersih', function () {
     [$user, $order] = placeTestOrder();
 
-    \App\Models\Payment::factory()->create([
+    Payment::factory()->create([
         'order_id' => $order->id,
-        'type' => \App\Models\Payment::TYPE_FULL,
-        'status' => \App\Models\Payment::STATUS_VERIFIED,
+        'type' => Payment::TYPE_FULL,
+        'status' => Payment::STATUS_VERIFIED,
         'amount' => $order->tagihan_web,
         'verified_at' => now(),
     ]);

@@ -93,7 +93,7 @@ class EmailTemplateService
     /**
      * Sampel variabel per-template untuk pratinjau admin. {{link}} TIDAK boleh
      * url('/') — tombol CTA pratinjau selalu mendarat di beranda dan admin
-     * mengira link aslinya rusak (umpan pemilik 11 Des). Bentuk sampel meniru
+     * mengira link aslinya rusak (keputusan desain). Bentuk sampel meniru
      * tautan asli yang dikirim notifikasi masing-masing.
      *
      * @return array<string, mixed>
@@ -110,12 +110,12 @@ class EmailTemplateService
             'payment_rejected' => route('orders.show', 'MER-1234'),
             'order_completed' => route('orders.show', 'MER-1234'),
             'cart_reminder' => route('cart.index'),
-            // Akun & status: arah CTA nyambung konten (umpan pemilik 12 Des) —
+            // Akun & status: arah CTA nyambung konten (keputusan desain) —
             // status/koin → login, akun dihapus → daftar ulang, diblokir → login.
             'state_warning_h7' => route('login'),
             'state_changed' => route('login'),
             'coin_earned' => route('login'),
-            // Follow-up after-sales: bermasalah → chat WA langsung (umpan pemilik
+            // Follow-up after-sales: bermasalah → chat WA langsung (keputusan desain
             // 12 Des); tanpa masalah → tag sosmed (teks body).
             'cs_followup' => 'https://wa.me/6281234567890',
             'coin_expiring' => route('login'),
@@ -138,7 +138,7 @@ class EmailTemplateService
             'no_order' => 'MER-1234',
             'total' => 'Rp 285.000',
             // Status sampel per template harus NYAMBUNG dengan subjek/isinya
-            // (umpan pemilik 12 Des: "pesanan selesai kenapa statusnya Sedang
+            // (keputusan desain: "pesanan selesai kenapa statusnya Sedang
             // Diproses?") — pratinjau tidak boleh menggabungkan konteks beda.
             'status' => match ($code) {
                 'order_created' => 'Menunggu Pembayaran',
@@ -153,15 +153,15 @@ class EmailTemplateService
             'tanggal' => now()->format('d/m/Y'),
             'nama_toko' => (string) config('app.name'),
             // Alasan tolak wajib diisi admin (validasi required) — sampel meniru
-            // isian nyata yang mungkin (umpan pemilik 12 Des).
+            // isian nyata yang mungkin (keputusan desain).
             'alasan' => 'Nominal transfer tidak sesuai',
-            // Kedaluwarsa: nilai koin & kode voucher (umpan pemilik 12 Des —
+            // Kedaluwarsa: nilai koin & kode voucher (keputusan desain —
             // infokan brp banyak yang mau hangus).
             'jumlah' => '1.250 koin',
             'kode' => 'MERC15',
         ];
 
-        // Pratinjau = kenyataan (umpan pemilik 11–12 Des): hanya template PESANAN yang
+        // Pratinjau = kenyataan (keputusan desain): hanya template PESANAN yang
         // benar2 membawa no/nominal/status — semuanya lain (verifikasi, OTP, reset,
         // koin, voucher, akun, CS) otomatis BERSIH dari data karangan. Daftar
         // eksplisit lebih aman daripada daftar pengecualian: template pustaka baru
@@ -171,7 +171,7 @@ class EmailTemplateService
 
         if ($code === 'admin_payment_notification') {
             // Notifikasi admin: baris Status kosong — notif baru masuk belum ada
-            // status yang berarti (umpan pemilik 12 Des). No. pesanan + nominal tetap.
+            // status yang berarti (keputusan desain). No. pesanan + nominal tetap.
             unset($variables['status']);
         } elseif ($code === 'cs_followup') {
             unset($variables['total'], $variables['status']);
@@ -252,7 +252,7 @@ class EmailTemplateService
             'tanggal' => now()->format('d/m/Y'),
             'nama_toko' => (string) config('app.name'),
             // Sampel item: order = berGAMBAR + harga; keranjang = gambar TANPA
-            // harga (umpan pemilik 12 Des — cukup tahu produknya apa).
+            // harga (keputusan desain — cukup tahu produknya apa).
             'items' => match (true) {
                 in_array($template->code, ['order_created', 'order_status_changed'], true) => [[
                     'name' => 'Nama Produk Contoh',
@@ -297,7 +297,7 @@ class EmailTemplateService
      * Susun payload view branded: eyebrow + judul (subjek ter-render), body DB
      * sebagai kalimat pembuka, ringkasan otomatis dari variable yang tersedia,
      * tabel produk & total (kalau notifikasi mengirim data terstruktur), dan CTA
-     * pill kalau {{link}} benar-benar URL. Umpan pemilik 6 Des — acuan email
+     * pill kalau {{link}} benar-benar URL. Keputusan desain — acuan email
      * order profesional (logo tengah, judul tebal, ringkasan, tombol).
      *
      * @param  array<string, mixed>  $variables
@@ -323,7 +323,7 @@ class EmailTemplateService
         $totals = array_values(array_filter($variables['totals'] ?? [], fn ($row) => is_array($row)
             && isset($row['label'], $row['value']) && trim((string) $row['value']) !== ''));
 
-        // Item cukup nama + qty (umpan pemilik 12 Des: keranjang tanpa harga);
+        // Item cukup nama + qty (keputusan desain: keranjang tanpa harga);
         // kolom Harga di layout disembunyikan otomatis bila semua item kosong.
         $items = array_values(array_filter($variables['items'] ?? [], fn ($item) => is_array($item)
             && isset($item['name'], $item['qty'])));
@@ -381,7 +381,7 @@ class EmailTemplateService
 
                 return str_starts_with($wa, '62') && strlen($wa) >= 10 ? 'https://wa.me/'.$wa : '';
             })(),
-            // © memakai tahun berdiri toko (2022), bukan tahun berjalan — umpan pemilik 6 Des.
+            // © memakai tahun berdiri toko (2022), bukan tahun berjalan — keputusan desain.
             'year' => '2022',
             'eyebrow' => (string) $meta['label'],
             'headline' => trim($rendered['subject']),

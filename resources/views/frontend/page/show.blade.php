@@ -13,7 +13,7 @@
         .cm a { text-decoration: none; }
 
         /* Boxed: halaman CMS tampil sebagai kartu putih di canvas abu-abu —
-           teks telanjang di background terasa terlalu telanjang/telajang (umpan pemilik 6 Des). */
+           teks telanjang di background terasa terlalu telanjang/telajang (keputusan desain). */
         .cm-wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 1px solid #ececf1;
             border-radius: 16px; padding: 32px 40px 40px; box-shadow: 0 1px 2px rgba(38,34,47,.05); }
         @media (max-width: 640px) { .cm-wrap { padding: 20px 16px 24px; border-radius: 12px; } }

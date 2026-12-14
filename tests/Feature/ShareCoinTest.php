@@ -1,8 +1,10 @@
 <?php
 
 use App\Models\Coin;
+use App\Models\Setting;
 use App\Models\ShareClick;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Stevebauman\Location\Facades\Location;
 use Stevebauman\Location\Position;
@@ -84,11 +86,11 @@ test('cap harian per pemilik kode membatasi farming ip rotasi (guard needs_valid
     $product = productFinal255();
 
     // Cap 3 event/hari untuk test ini.
-    App\Models\Setting::updateOrCreate(
+    Setting::updateOrCreate(
         ['key' => 'coin_share_daily_cap'],
         ['value' => '3', 'type' => 'int', 'group' => 'coin', 'description' => 'test']
     );
-    Illuminate\Support\Facades\Cache::forget('app_settings_all');
+    Cache::forget('app_settings_all');
 
     $position = new Position;
     $position->countryCode = 'ID';
@@ -108,7 +110,7 @@ test('cap harian per pemilik kode membatasi farming ip rotasi (guard needs_valid
         ->and((int) Coin::where('user_id', $owner->id)->value('balance'))->toBe(15);
 
     // Esok hari (cache key tanggal ter-reset) → koin mengalir lagi dari IP baru.
-    Illuminate\Support\Facades\Cache::forget('share_credits:'.$owner->id.':'.now()->format('Y-m-d'));
+    Cache::forget('share_credits:'.$owner->id.':'.now()->format('Y-m-d'));
     $this->withServerVariables(['REMOTE_ADDR' => '103.28.12.15'])
         ->actingAs($visitor)
         ->get("/{$product->game->slug}/{$product->slug}?ref={$owner->referral_code}")

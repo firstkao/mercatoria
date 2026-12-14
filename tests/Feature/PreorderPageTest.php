@@ -264,7 +264,7 @@ test('dashboard menandai preorder yang segera berakhir (<= 3 hari)', function ()
         ]),
     ]);
 
-    // Umpan pemilik 5 Des: kartu "Butuh Perhatian" + baris "Preorder Segera Berakhir".
+    // keputusan desain: kartu "Butuh Perhatian" + baris "Preorder Segera Berakhir".
     $block('preorder-soon', 'publish', now('Asia/Jakarta')->addDays(2)->toDateString());
     $block('preorder-later', 'publish', now('Asia/Jakarta')->addDays(30)->toDateString());
     $block('preorder-draft', 'draft', now('Asia/Jakarta')->addDays(1)->toDateString());

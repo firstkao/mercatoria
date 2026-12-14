@@ -2,12 +2,15 @@
 
 use App\Models\ActivityLog;
 use App\Models\Order;
+use App\Models\OrderStatus;
 use App\Models\OrderStatusLog;
+use App\Models\Payment;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 use function Pest\Laravel\actingAs;
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 // PRD 16.1: fee QRIS/marketplace bisa diganti SEBELUM maupun SESUDAH
 // "Buat Pesanan" — sesama order yang masih menunggu pembayaran.
@@ -67,7 +70,7 @@ it('menolak perubahan setelah bukti bayar dikirim', function () {
     $order->payments()->create([
         'amount' => $order->tagihan_web,
         'method' => $order->payment_method,
-        'status' => App\Models\Payment::STATUS_PENDING,
+        'status' => Payment::STATUS_PENDING,
         'file_path' => 'payments/fake.jpg',
         'uploaded_at' => now(),
     ]);
@@ -87,7 +90,7 @@ it('menolak perubahan setelah bukti bayar dikirim', function () {
 
 it('menolak perubahan bila status bukan menunggu pembayaran', function () {
     [$user, $order] = placeTestOrder();
-    $order->forceFill(['status' => App\Models\OrderStatus::PembayaranDiterima->value])->save();
+    $order->forceFill(['status' => OrderStatus::PembayaranDiterima->value])->save();
 
     actingAs($user)
         ->patch(route('orders.payment-options.update', $order->no_order), [

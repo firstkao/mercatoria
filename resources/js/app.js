@@ -6,7 +6,7 @@ import { initFormValidate } from './form-validate';
 window.Alpine = Alpine;
 Alpine.start();
 
-// Validasi inline form (auth dulu — umpan pemilik 6 Des): error per-field
+// Validasi inline form (auth dulu — keputusan desain): error per-field
 // saat mengisi, submit tidak valid tidak me-refresh halaman.
 initFormValidate();
 

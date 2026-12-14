@@ -1,4 +1,4 @@
-{{-- Satu bahasa visual timeline untuk admin & frontend (umpan pemilik 4 Des: timeline
+{{-- Satu bahasa visual timeline untuk admin & frontend (keputusan desain: timeline
      admin dibuat setara halaman pelanggan — rail + titik 14px, status 15px, meta
      terbaca, note sebagai chip; bukan meta uppercase mono yang sulit dibaca).
      Kelas od-* global di app.css (ikut ter-load di layout admin). --}}
@@ -23,7 +23,7 @@
         {{-- Cabang item: badge status baru + nama produknya (bukan kalimat datar).
              Baris lama (status null, status ditulis di kalimat note) tetap tampil aman.
              Format note lama "Item {nama} kini {status}" dipecah: hanya nama produk
-             & status yang tebal, penghubung tetap reguler (umpan pemilik 6 Des). --}}
+             & status yang tebal, penghubung tetap reguler (keputusan desain). --}}
         <p class="od-tl-note od-tl-itemnote">
             @php
                 $itemNote = (string) $log->note;

@@ -104,7 +104,7 @@ test('admin dapat preview template (data contoh, ter-escape) dan test send ke em
     $this->actingAs($admin)->get(route('office.email-templates.preview', $template))
         ->assertOk()->assertSee('Halo Nama Pelanggan')
         // Template kustom tanpa konteks pesanan: variabel tanpa nilai di-replace
-        // string kosong (bukan dikarang data sampel, umpan pemilik 12 Des —
+        // string kosong (bukan dikarang data sampel, keputusan desain —
         // pratinjau = kenyataan); yang dicek tetap escaping <script>.
         ->assertDontSee('MER-1234')
         ->assertDontSee('{{no_order}}', false)

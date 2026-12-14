@@ -15,7 +15,7 @@ use App\Models\Order;
  *        ongkir per unit — diagregasi jadi rute & ongkir termasuk.
  *
  * Catatan (e) status per item & catatan "Dana kembali" per baris sengaja TIDAK
- * ditampilkan: umpan pemilik 3 Des (via peer) menyatakan badge status per item
+ * ditampilkan: keputusan desain  menyatakan badge status per item
  * dan catatan dana kembali per item tidak perlu — refund cukup lewat badge
  * REFUNDED xN + baris ringkasan Pengembalian Dana.
  */

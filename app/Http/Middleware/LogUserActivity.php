@@ -3,8 +3,13 @@
 namespace App\Http\Middleware;
 
 use App\Models\ActivityLog;
+use App\Models\Game;
+use App\Models\Page;
+use App\Models\PreorderPage;
+use App\Models\Product;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 class LogUserActivity
@@ -52,34 +57,61 @@ class LogUserActivity
         // Katalog game / kategori merch / developer (PRD 13.8)
         if ($routeName === 'catalog.game') {
             // Catch-all juga melayani halaman CMS & preorder dinamis (slug arbitrer) —
-            // log sebagai halaman bila slug-nya milik Page/PreorderPage (umpan pemilik 6 Des:
+            // log dengan JUDUL aslinya, bukan sekadar slug (keputusan desain:
             // buka halaman-halaman & preorder-baru harus masuk log aktivitas).
             $slug = (string) $request->route('slug');
-            if ($slug !== '' && \App\Models\Page::query()->where('slug', $slug)->exists()) {
-                return ['action' => 'view_page', 'description' => 'Membuka halaman '.\Illuminate\Support\Str::headline($slug)];
+
+            if ($slug !== '' && $page = Page::query()->where('slug', $slug)->first()) {
+                return ['action' => 'view_page', 'description' => 'Membuka halaman '.$page->title];
             }
 
-            if ($slug !== '' && \App\Models\PreorderPage::query()->where('slug', $slug)->exists()) {
-                return ['action' => 'view_preorder', 'description' => 'Membuka halaman preorder'];
+            if ($slug !== '' && $preorder = PreorderPage::query()->where('slug', $slug)->first()) {
+                return ['action' => 'view_preorder', 'description' => 'Membuka halaman preorder: '.$preorder->title];
+            }
+
+            // Nama game ikut tercatat — dulu cuma "Membuka katalog game" tanpa ambe
+            // tahu game mana yang dibuka.
+            if ($slug !== '' && $game = Game::query()->where('slug', $slug)->first()) {
+                return ['action' => 'view_game_catalog', 'description' => 'Membuka katalog game: '.$game->name];
             }
 
             return ['action' => 'view_game_catalog', 'description' => 'Membuka katalog game'];
         }
 
-        // Halaman CMS statis (page.tentang-kami, page.faq, …) + preorder-baru —
-        // sebelumnya tidak tercatat sama sekali di log aktivitas.
+        // Halaman CMS statis (page.tentang-kami, page.faq, …) — judul asli dari DB
+        // (mis. "Cara Belanja"), bukan hasil headline dari slug.
         if (str_starts_with($routeName, 'page.')) {
             $slug = (string) ($request->route('slug') ?: str_replace('page.', '', $routeName));
 
-            return ['action' => 'view_page', 'description' => 'Membuka halaman '.\Illuminate\Support\Str::headline($slug)];
+            // preorder-baru = halaman preorder (bukan CMS): pakai judul banner terbaru.
+            if ($slug === 'preorder-baru') {
+                $title = PreorderPage::query()->orderByDesc('id')->value('title') ?? 'Pre-order Baru';
+
+                return ['action' => 'view_preorder', 'description' => 'Membuka halaman preorder: '.$title];
+            }
+
+            $title = Page::query()->where('slug', $slug)->value('title') ?? Str::headline($slug);
+
+            return ['action' => 'view_page', 'description' => 'Membuka halaman '.$title];
         }
 
         if ($routeName === 'catalog.category') {
-            return ['action' => 'view_merch_category', 'description' => 'Membuka kategori merch'];
+            $category = $request->route('category');
+            $game = $request->route('game');
+
+            return ['action' => 'view_merch_category', 'description' => 'Membuka kategori merch: '
+                .($category ? $category->name : '').($game ? ' — '.$game->name : '')];
         }
 
         if ($routeName === 'catalog.developer') {
-            return ['action' => 'view_developer_catalog', 'description' => 'Membuka katalog developer'];
+            $developer = $request->route('developer');
+
+            return ['action' => 'view_developer_catalog', 'description' => 'Membuka katalog developer: '
+                .($developer ? $developer->name : '')];
+        }
+
+        if ($routeName === 'catalog.all') {
+            return ['action' => 'view_catalog', 'description' => 'Membuka semua produk'];
         }
 
         // Keranjang & checkout (PRD 38 transaksi)
@@ -129,7 +161,8 @@ class LogUserActivity
             ];
         }
 
-        // Detail Produk (lebih longgar)
+        // Detail Produk — ambil NAMA aslinya (mis. "[ARKNIGHTS] Dreamland Series
+        // Shikishi Board"), bukan slug mentah dari URL.
         if (
             str_contains($routeName, 'product') && str_contains($routeName, 'show') ||
             preg_match('#/(products?|product)/[^/]+#', $path) ||
@@ -137,6 +170,11 @@ class LogUserActivity
             $request->route('slug')
         ) {
             $product = $request->route('product') ?? $request->route('slug');
+
+            if (is_string($product) && $product !== '') {
+                $product = Product::query()->where('slug', $product)->first() ?? $product;
+            }
+
             $name = is_object($product) ? ($product->name ?? $product->slug ?? 'produk') : ($product ?? 'produk');
 
             return [

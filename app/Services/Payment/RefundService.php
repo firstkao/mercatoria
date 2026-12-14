@@ -297,7 +297,7 @@ class RefundService
                 app(UserTierService::class)->uncount($order, $fullyRefunded ? null : $refundValue);
             }
 
-            // Umpan pemilik 5 Des: qty yang direfund mengurangi hitungan terjual produk.
+            // Keputusan desain: qty yang direfund mengurangi hitungan terjual produk.
             app(SoldCountService::class)->syncForOrder($order);
 
             return $refund;

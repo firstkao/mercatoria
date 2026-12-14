@@ -16,7 +16,7 @@ class PaymentController extends Controller
             ->orderByDesc('id')
             ->paginate(30);
 
-        // Umpan pemilik 5 Des: admin harus aware posisi DP/FP/Pelunasan —
+        // Keputusan desain: admin harus aware posisi DP/FP/Pelunasan —
         // rincian uang per order dihitung di sini, bukan tebakan di modal.
         $breakdowns = [];
         foreach ($payments->getCollection() as $payment) {
@@ -38,7 +38,7 @@ class PaymentController extends Controller
                 'full' => (float) $verified->where('type', Payment::TYPE_FULL)->sum('amount'),
                 'settlement' => (float) $verified->where('type', Payment::TYPE_SETTLEMENT)->sum('amount'),
                 'refunded' => (float) $order->refunds->where('status', Refund::STATUS_COMPLETED)->sum('amount'),
-                // Fee marketplace hanya info harga — tidak masuk pembukuan (umpan pemilik).
+                // Fee marketplace hanya info harga — tidak masuk pembukuan (keputusan desain).
                 'biaya_co' => (float) ($order->estimasi_co_marketplace ?: $order->fee_co_marketplace ?? 0),
             ];
         }

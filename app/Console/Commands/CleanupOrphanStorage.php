@@ -2,12 +2,13 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Page;
 use App\Models\Game;
 use App\Models\HeroSlide;
 use App\Models\OrderItemSnapshot;
+use App\Models\Page;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
+use App\Models\PreorderPage;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\Console\Command;
@@ -92,8 +93,8 @@ class CleanupOrphanStorage extends Command
         // Gambar CMS (editor Quill) hidup di dalam body HTML halaman, bukan
         // kolom path — scan semua src pages/* dan preorder/* di isi halaman.
         foreach ([
-            \App\Models\Page::class,
-            \App\Models\PreorderPage::class,
+            Page::class,
+            PreorderPage::class,
         ] as $model) {
             foreach ($model::query()->pluck('content') as $body) {
                 if (preg_match_all('/(?:pages|preorder)\/[A-Za-z0-9._-]+\.(?:webp|jpe?g|png)/', (string) $body, $m)) {

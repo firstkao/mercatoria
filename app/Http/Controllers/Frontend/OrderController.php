@@ -105,7 +105,7 @@ class OrderController extends Controller
 
         $order->load(['items.snapshot', 'user']);
 
-        // PRD 38: download invoice. Umpan pemilik 4 Des: download oleh user harus masuk
+        // PRD 38: download invoice. Keputusan desain: download oleh user harus masuk
         // /office/activity-logs (label 'Unduh Invoice' sudah lama ada di view-nya, tapi
         // controllernya tak pernah mencatat).
         ActivityLog::record('download_invoice', 'Unduh invoice '.$order->no_order, ['no_order' => $order->no_order]);

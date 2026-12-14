@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Sumber kebenaran jumlah terjual per produk (kolom products.sold_count).
  *
- * Aturan (umpan pemilik 5 Des): item dihitung terjual begitu order punya
+ * Aturan (keputusan desain): item dihitung terjual begitu order punya
  * pembayaran terverifikasi — TIDAK menunggu status Sedang Diproses. Uang
  * keluar/reversal menariknya balik:
  *  - refund per item (refunded_qty) mengurangi jumlah terjual;

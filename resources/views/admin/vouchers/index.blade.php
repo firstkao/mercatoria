@@ -367,7 +367,7 @@
         hidden.value = emails.join(',');
     }
 
-    // Distribusi (umpan pemilik 5 Des): cuma dua jalur — picker muncul untuk
+    // Distribusi (keputusan desain): cuma dua jalur — picker muncul untuk
     // "Terbitkan ke pelanggan", sembunyi untuk publik.
     function updateDistribusi(form) {
         var pilih = form.querySelector('input[name="distribusi"]:checked');

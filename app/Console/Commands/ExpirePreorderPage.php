@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage;
 class ExpirePreorderPage extends Command
 {
     /**
-     * Umpan pemilik 5 Des: tiap banner = entri sendiri dengan periode sendiri.
+     * Keputusan desain: tiap banner = entri sendiri dengan periode sendiri.
      * Entri yang lewat tanggal selesai dihapus dari sistem BESERTA fotonya —
      * kecuali fotonya masih dipakai entri lain. File di direktori preorder/
      * yang tak dirujuk entri mana pun (lupa di-upload ke konten) ikut disapu:

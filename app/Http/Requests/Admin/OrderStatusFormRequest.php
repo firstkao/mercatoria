@@ -14,7 +14,7 @@ class OrderStatusFormRequest extends FormRequest
 
     public function rules(): array
     {
-        // Umpan pemilik: field "Catatan perubahan" dihapus — admin ganti status
+        // Keputusan desain: field "Catatan perubahan" dihapus — admin ganti status
         // tanpa mengetik alasan. Penjelasan di timeline tetap ditulis sistem
         // (mis. "Bukti bayar diverifikasi", "Lewat 1x24 jam tanpa bukti bayar valid").
         return [

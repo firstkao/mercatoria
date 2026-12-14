@@ -67,12 +67,12 @@ test('invoice menampilkan badge refunded tanpa catatan dana kembali & badge stat
 
     expect($html)->toContain('REFUNDED 1')
         ->and($html)->toContain('Pengembalian Dana')
-        // Umpan pemilik: catatan dana kembali & badge status per item tidak perlu.
+        // keputusan desain: catatan dana kembali & badge status per item tidak perlu.
         ->and($html)->not->toContain('Dana kembali')
         ->and($html)->not->toContain('Sedang Diproses');
 });
 
-test('pengiriman tampil dari toko snapshot; baris rute & ongkir sudah dihapus (umpan pemilik)', function () {
+test('pengiriman tampil dari toko snapshot; baris rute & ongkir sudah dihapus (keputusan desain)', function () {
     [$user, $order] = placeTestOrder();
     $order->load(['items.snapshot']);
 

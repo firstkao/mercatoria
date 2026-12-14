@@ -4,10 +4,8 @@ namespace App\Console\Commands;
 
 use App\Models\Order;
 use App\Models\OrderStatus;
-use App\Notifications\OrderStatusChangedNotification;
 use App\Services\Order\OrderStatusService;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Notification;
 
 class ExpireUnpaidOrders extends Command
 {

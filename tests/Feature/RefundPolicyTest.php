@@ -9,8 +9,11 @@ use App\Models\Refund;
 use App\Models\User;
 use App\Models\UserVoucher;
 use App\Models\Voucher;
+use App\Services\Cart\CheckoutService;
+use App\Services\Order\OrderStatusService;
 use App\Services\Payment\RefundService;
-use App\Services\User\CoinWalletService;
+use Illuminate\Session\Middleware\AuthenticateSession;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Aturan refund final — diskusi pemilik 28 Nov 2026 (ref. kasus nyata WC #321).
@@ -23,7 +26,7 @@ use App\Services\User\CoinWalletService;
  */
 function refundPolicyPay(Order $order, float $amount, string $type): Payment
 {
-    app(App\Services\Order\OrderStatusService::class)->changeStatus($order, 'ditahan', 'system', 'Bukti bayar diunggah');
+    app(OrderStatusService::class)->changeStatus($order, 'ditahan', 'system', 'Bukti bayar diunggah');
 
     return Payment::create([
         'order_id' => $order->id,
@@ -47,7 +50,7 @@ test('E-1 FP + voucher: refund semua = yang dibayar (proporsional), voucher kemb
     $voucher = Voucher::factory()->create(['nominal' => 25000, 'min_belanja' => 0, 'is_active' => true]);
     $uv = UserVoucher::factory()->create(['user_id' => $user->id, 'voucher_id' => $voucher->id, 'status' => UserVoucher::STATUS_ACTIVE]);
 
-    $order = app(App\Services\Cart\CheckoutService::class)->placeOrder($user, [$cartA->id, $cartB->id], [
+    $order = app(CheckoutService::class)->placeOrder($user, [$cartA->id, $cartB->id], [
         'platform' => 'toco', 'scheme' => 'fp', 'payment_method' => 'bca', 'customer_note' => null,
         'discount_type' => Order::DISCOUNT_VOUCHER, 'user_voucher_id' => $uv->id,
     ]);
@@ -83,7 +86,7 @@ test('E-2 FP + voucher: refund SEBAGIAN — uang = harga − share, voucher hang
     $voucher = Voucher::factory()->create(['nominal' => 25000, 'min_belanja' => 0, 'is_active' => true]);
     $uv = UserVoucher::factory()->create(['user_id' => $user->id, 'voucher_id' => $voucher->id, 'status' => UserVoucher::STATUS_ACTIVE]);
 
-    $order = app(App\Services\Cart\CheckoutService::class)->placeOrder($user, [$cartA->id, $cartB->id], [
+    $order = app(CheckoutService::class)->placeOrder($user, [$cartA->id, $cartB->id], [
         'platform' => 'toco', 'scheme' => 'fp', 'payment_method' => 'bca', 'customer_note' => null,
         'discount_type' => Order::DISCOUNT_VOUCHER, 'user_voucher_id' => $uv->id,
     ]);
@@ -114,7 +117,7 @@ test('E-3 FP + koin: refund semua = uang (harga − share koin) + koin kembali k
     $cartB = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal85()->id, 'qty' => 1]);
 
     // Koin maks 5% subtotal — subtotal 340rb → maks 17.000; pakai 12.500.
-    $order = app(App\Services\Cart\CheckoutService::class)->placeOrder($user, [$cartA->id, $cartB->id], [
+    $order = app(CheckoutService::class)->placeOrder($user, [$cartA->id, $cartB->id], [
         'platform' => 'toco', 'scheme' => 'fp', 'payment_method' => 'bca', 'customer_note' => null,
         'discount_type' => Order::DISCOUNT_COIN, 'coin_amount' => 12500,
     ]);
@@ -146,7 +149,7 @@ test('E-4 DP + voucher: refund sebagian dikredit ke sisa pelunasan — uang tida
     $voucher = Voucher::factory()->create(['nominal' => 100000, 'min_belanja' => 0, 'is_active' => true]);
     $uv = UserVoucher::factory()->create(['user_id' => $user->id, 'voucher_id' => $voucher->id, 'status' => UserVoucher::STATUS_ACTIVE]);
 
-    $order = app(App\Services\Cart\CheckoutService::class)->placeOrder($user, [$cartA->id, $cartB->id], [
+    $order = app(CheckoutService::class)->placeOrder($user, [$cartA->id, $cartB->id], [
         'platform' => 'toco', 'scheme' => 'dp', 'payment_method' => 'bca', 'customer_note' => null,
         'discount_type' => Order::DISCOUNT_VOUCHER, 'user_voucher_id' => $uv->id,
     ]);
@@ -179,7 +182,7 @@ test('E-4b DP: refund semua item → sisa jebol, uang kembali sebesar DP, status
     $cartA = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id, 'qty' => 1]);
     $cartB = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal85()->id, 'qty' => 1]);
 
-    $order = app(App\Services\Cart\CheckoutService::class)->placeOrder($user, [$cartA->id, $cartB->id], [
+    $order = app(CheckoutService::class)->placeOrder($user, [$cartA->id, $cartB->id], [
         'platform' => 'toco', 'scheme' => 'dp', 'payment_method' => 'bca', 'customer_note' => null,
         'discount_type' => 'none',
     ]);
@@ -206,7 +209,7 @@ test('aturan A revisi (4 Des 2026): refund per item ditolak pada order tanpa pem
     $user = User::factory()->create();
     $cartA = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id, 'qty' => 1]);
 
-    $order = app(App\Services\Cart\CheckoutService::class)->placeOrder($user, [$cartA->id], [
+    $order = app(CheckoutService::class)->placeOrder($user, [$cartA->id], [
         'platform' => 'toco', 'scheme' => 'fp', 'payment_method' => 'bca', 'customer_note' => null,
         'discount_type' => 'none',
     ]);
@@ -216,7 +219,7 @@ test('aturan A revisi (4 Des 2026): refund per item ditolak pada order tanpa pem
     // Tidak ada pembayaran terverifikasi sama sekali — refund DITOLAK
     // (aturan A revisi pemilik 4 Des 2026: "masa belum bayar kita suruh refund").
     expect(fn () => app(RefundService::class)->refundItems($order, [$item->id => 1], 'Tanpa bayar', $admin))
-        ->toThrow(\Illuminate\Validation\ValidationException::class, 'Pesanan belum memiliki pembayaran terverifikasi.');
+        ->toThrow(ValidationException::class, 'Pesanan belum memiliki pembayaran terverifikasi.');
 
     expect($item->fresh()->refunded_qty)->toBe(0)
         ->and($order->refunds()->count())->toBe(0);
@@ -228,7 +231,7 @@ test('aturan A revisi (4 Des 2026): uang keluar refund tidak boleh melebihi sisa
     $cartA = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id, 'qty' => 1]);
     $cartB = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal85()->id, 'qty' => 1]);
 
-    $order = app(App\Services\Cart\CheckoutService::class)->placeOrder($user, [$cartA->id, $cartB->id], [
+    $order = app(CheckoutService::class)->placeOrder($user, [$cartA->id, $cartB->id], [
         'platform' => 'toco', 'scheme' => 'fp', 'payment_method' => 'bca', 'customer_note' => null,
         'discount_type' => 'none',
     ]);
@@ -239,7 +242,7 @@ test('aturan A revisi (4 Des 2026): uang keluar refund tidak boleh melebihi sisa
     refundPolicyPay($order, 100000, Payment::TYPE_FULL);
 
     expect(fn () => app(RefundService::class)->refundItems($order, [$itemA->id => 1], 'Kelebihan', $admin))
-        ->toThrow(\Illuminate\Validation\ValidationException::class, 'Total refund melebihi sisa pembayaran terverifikasi (Rp 100.000).');
+        ->toThrow(ValidationException::class, 'Total refund melebihi sisa pembayaran terverifikasi (Rp 100.000).');
 
     // Tidak ada jejak: refunded_qty tetap 0, tidak ada refund tercatat.
     expect($itemA->fresh()->refunded_qty)->toBe(0)
@@ -253,13 +256,13 @@ test('aturan A revisi (4 Des 2026): uang keluar refund tidak boleh melebihi sisa
 
     // Sisa refundable tinggal 15 rb — item A kini pasti ditolak.
     expect(fn () => app(RefundService::class)->refundItems($order, [$itemA->id => 1], 'Sisa', $admin))
-        ->toThrow(\Illuminate\Validation\ValidationException::class, 'Total refund melebihi sisa pembayaran terverifikasi (Rp 15.000).');
+        ->toThrow(ValidationException::class, 'Total refund melebihi sisa pembayaran terverifikasi (Rp 15.000).');
 });
 
 test('UI: detail order menampilkan harga coret + refund per baris dan sisa pelunasan DP', function () {
     // Test ini berganti actingAs admin <-> user; AuthenticateSession (auth.session)
     // menganggap itu sesi berbeda dan me-logout. Test memang tidak perlu proteksinya.
-    $this->withoutMiddleware(\Illuminate\Session\Middleware\AuthenticateSession::class);
+    $this->withoutMiddleware(AuthenticateSession::class);
 
     $user = User::factory()->create();
     $cartA = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id, 'qty' => 1]);
@@ -268,7 +271,7 @@ test('UI: detail order menampilkan harga coret + refund per baris dan sisa pelun
     $voucher = Voucher::factory()->create(['nominal' => 25000, 'min_belanja' => 0, 'is_active' => true]);
     $uv = UserVoucher::factory()->create(['user_id' => $user->id, 'voucher_id' => $voucher->id, 'status' => UserVoucher::STATUS_ACTIVE]);
 
-    $order = app(App\Services\Cart\CheckoutService::class)->placeOrder($user, [$cartA->id, $cartB->id], [
+    $order = app(CheckoutService::class)->placeOrder($user, [$cartA->id, $cartB->id], [
         'platform' => 'toco', 'scheme' => 'fp', 'payment_method' => 'bca', 'customer_note' => null,
         'discount_type' => Order::DISCOUNT_VOUCHER, 'user_voucher_id' => $uv->id,
     ]);
@@ -294,12 +297,12 @@ test('UI: detail order menampilkan harga coret + refund per baris dan sisa pelun
     $dpCartA = Cart::factory()->create(['user_id' => $dpUser->id, 'product_id' => productFinal255()->id, 'qty' => 1]);
     $dpCartB = Cart::factory()->create(['user_id' => $dpUser->id, 'product_id' => productFinal85()->id, 'qty' => 1]);
 
-    $dpOrder = app(App\Services\Cart\CheckoutService::class)->placeOrder($dpUser, [$dpCartA->id, $dpCartB->id], [
+    $dpOrder = app(CheckoutService::class)->placeOrder($dpUser, [$dpCartA->id, $dpCartB->id], [
         'platform' => 'toco', 'scheme' => 'dp', 'payment_method' => 'bca', 'customer_note' => null,
         'discount_type' => 'none',
     ]);
 
-    // Order DP: card biaya admin cukup sampai total pembayaran (umpan pemilik 5 Des);
+    // Order DP: card biaya admin cukup sampai total pembayaran (keputusan desain);
     // rincian per tahap hanya di kartu Pelunasan & Denda: Pelunasan di CO (dibayar
     // customer, termasuk fee) + rincian nilai barang/selisih fee.
     $dpAdminHtml = $this->actingAs($admin)->get('/office/orders/'.$dpOrder->no_order)->assertOk()->getContent();
@@ -313,7 +316,7 @@ test('UI: detail order menampilkan harga coret + refund per baris dan sisa pelun
 
     $dpFrontHtml = $this->actingAs($dpUser)->get('/profile/orders/'.$dpOrder->no_order)->assertOk()->getContent();
     expect($dpFrontHtml)->toContain('Bayar di Web')
-        ->and($dpFrontHtml)->toContain('Bayar di CO Toco') // label menyebut platform terpilih (umpan pemilik 6 Des)
+        ->and($dpFrontHtml)->toContain('Bayar di CO Toco') // label menyebut platform terpilih (keputusan desain)
         ->and($dpFrontHtml)->not->toContain('Sudah dibayar'); // belum ada pembayaran terverifikasi
 
     // FP: CO Marketplace tetap ada — minimal fee CO (Rp 1 toco / Rp 2.000 shopee).
@@ -332,7 +335,7 @@ test('DP + koin: uang keluar refund dipotong ke uang yang benar-benar masuk (dp-
     $cartB = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal85()->id, 'qty' => 1]);
 
     // Koin 10 rb (≤ 5% × 340 rb) → total = 330 rb (net), subtotal 340 rb (gross).
-    $order = app(App\Services\Cart\CheckoutService::class)->placeOrder($user, [$cartA->id, $cartB->id], [
+    $order = app(CheckoutService::class)->placeOrder($user, [$cartA->id, $cartB->id], [
         'platform' => 'toco', 'scheme' => 'dp', 'payment_method' => 'bca', 'customer_note' => null,
         'discount_type' => Order::DISCOUNT_COIN, 'coin_amount' => 10000,
     ]);

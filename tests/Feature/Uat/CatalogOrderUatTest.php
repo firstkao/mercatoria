@@ -1,8 +1,10 @@
 <?php
 
+use App\Models\Developer;
 use App\Models\Game;
 use App\Models\MerchCategory;
 use App\Models\Product;
+use App\Models\Store;
 use App\Models\User;
 
 beforeEach(function () {
@@ -14,8 +16,8 @@ function uatProductPayload(array $o = []): array
 {
     return array_merge([
         'game_id' => Game::factory()->create()->id,
-        'developer_id' => \App\Models\Developer::factory()->create()->id,
-        'store_id' => \App\Models\Store::factory()->create()->id,
+        'developer_id' => Developer::factory()->create()->id,
+        'store_id' => Store::factory()->create()->id,
         'name' => 'Figure "Rem" & Ram',
         'sku' => 'UAT-001',
         'price_rmb' => 100,
@@ -101,7 +103,7 @@ test('UAT order: checkout customer lalu admin melihat dan mengubah status beruru
     $this->get('/office/orders')->assertOk()->assertSee($order->no_order);
     $this->get("/office/orders/{$order->no_order}")->assertOk()->assertSee($order->no_order);
 
-    // Catatan perubahan dihapus (umpan pemilik) — ubah status tanpa note.
+    // Catatan perubahan dihapus (keputusan desain) — ubah status tanpa note.
     $this->patch("/office/orders/{$order->no_order}/status", ['status' => 'ditahan'])
         ->assertSessionHasNoErrors();
     expect(($order->fresh()->status->value ?? $order->fresh()->status))->toBe('ditahan');

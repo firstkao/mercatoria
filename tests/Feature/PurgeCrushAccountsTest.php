@@ -3,6 +3,7 @@
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 
 /**
  * PRD 7.10 purge Crush + guard audit run-1 (purge-crush-accounts-order-cascade-race):
@@ -54,10 +55,10 @@ test('order yang tercatat setelah sweep diambil tidak ikut terhapus (re-check da
 
     // Jalankan jalur delete terkunci yang sama dengan command.
     $deleted = 0;
-    Illuminate\Support\Facades\DB::transaction(function () use ($user, &$deleted): void {
-        $locked = App\Models\User::query()
+    DB::transaction(function () use ($user, &$deleted): void {
+        $locked = User::query()
             ->whereKey($user->id)
-            ->where('role', App\Models\User::ROLE_CRUSH)
+            ->where('role', User::ROLE_CRUSH)
             ->whereDoesntHave('orders')
             ->lockForUpdate()
             ->first();

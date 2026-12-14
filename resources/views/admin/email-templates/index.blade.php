@@ -289,7 +289,7 @@
                 if (loading) loading.style.display = 'none';
             })
             .catch(function (status) {
-                // Jangan diamkan loader selamanya (umpan pemilik 11 Des: "kenapa
+                // Jangan diamkan loader selamanya (keputusan desain: "kenapa
                 // ngerender mulu"): kalau endpoint gagal, tunjukkan pesan jelas.
                 var loading = document.getElementById('et-preview-loading');
                 if (loading) loading.textContent = status === 419

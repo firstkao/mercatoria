@@ -94,7 +94,7 @@
                     <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Role</label>
                     @if (! $user->exists)
                         @if (auth()->user()->isSuperAdmin())
-                            {{-- Super_admin boleh pilih role saat membuat akun (umpan pemilik 6 Des:
+                            {{-- Super_admin boleh pilih role saat membuat akun (keputusan desain:
                                  sebelumnya dropdown create selalu cuma Customer walau yang buka super_admin). --}}
                             <select name="role" style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
                                 @foreach (['customer' => 'Customer', 'admin' => 'Admin', 'super_admin' => 'Super Admin', 'crush' => 'Crush'] as $value => $label)
@@ -120,7 +120,7 @@
                 </div>
             </div>
 
-            {{-- Alamat — admin bisa konfigurasi juga saat sunting (umpan pemilik 5 Des) --}}
+            {{-- Alamat — admin bisa konfigurasi juga saat sunting (keputusan desain) --}}
                 <div class="mb-6 border-t border-[#F9FAFB] pt-5">
                     <p class="usr-section">Info Alamat</p>
 

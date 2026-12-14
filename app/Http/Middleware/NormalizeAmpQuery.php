@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Umpan pemilik 7 Des: link verifikasi yang di-copy dari log email (HTML)
+ * Keputusan desain: link verifikasi yang di-copy dari log email (HTML)
  * membawa query "&amp;signature=..." sehingga parameternya terbaca
  * "amp;signature" — signature selalu gagal divalidasi padahal link belum
  * kedaluwarsa. Middleware ini menyalin ulang URL dengan query yang bersih

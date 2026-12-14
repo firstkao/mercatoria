@@ -33,7 +33,7 @@ test('nudge 30 hari juga untuk silver yang akan turun ke classic', function () {
 
     $this->artisan('customer:update-tier')->assertSuccessful();
 
-    expect(\App\Models\UserNotification::where('user_id', $user->id)->where('type', 'tier_nudge')->count())->toBe(1)
+    expect(UserNotification::where('user_id', $user->id)->where('type', 'tier_nudge')->count())->toBe(1)
         // evaluasi tetap: window masih 1,5 jt → tetap silver
         ->and($customer->fresh()->tier)->toBe('silver');
 });

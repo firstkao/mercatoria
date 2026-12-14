@@ -19,7 +19,7 @@ class OrderStatusController extends Controller
     {
         $validated = $request->validated();
 
-        // Umpan pemilik: tidak ada tombol simpan terpisah untuk Tanggal Order —
+        // Keputusan desain: tidak ada tombol simpan terpisah untuk Tanggal Order —
         // input tanggal ikut form status dan disimpan lewat "Perbarui Order"
         // di kartu Aksi Order.
         $tanggalBaru = null;
@@ -47,7 +47,7 @@ class OrderStatusController extends Controller
         // Status sama tidak lewat changeStatus (transisi tidak sah) — cukup tanggal.
         $statusBerubah = $order->status !== $validated['status'];
         if ($statusBerubah) {
-            // Catatan perubahan dari admin dihapus (umpan pemilik) — hanya sistem
+            // Catatan perubahan dari admin dihapus (keputusan desain) — hanya sistem
             // yang menulis note di order_status_logs.
             $this->statuses->changeStatus($order, $validated['status'], 'admin');
         }
@@ -56,7 +56,7 @@ class OrderStatusController extends Controller
             $statusBerubah && $tanggalBaru ? 'Ubah status & tanggal order'
                 : ($tanggalBaru ? 'Ubah tanggal order '.$order->no_order : 'Ubah status order'));
 
-        // Umpan pemilik 4 Des: redirect balik ke halaman yang sama tanpa flash
+        // Keputusan desain: redirect balik ke halaman yang sama tanpa flash
         // terasa seperti "tombol mati" — reload gak keliatan karena tampilan identik.
         $pesan = $statusBerubah
             ? 'Status order diperbarui ke '.order_status_label($validated['status']).'.'

@@ -23,7 +23,7 @@ class ForgotPasswordController extends Controller
         // Selalu tampilkan respons yang sama agar tidak membocorkan keberadaan email.
         Password::sendResetLink($request->only('email'));
 
-        // Umpan pemilik 4 Des: permintaan reset password terlihat di Log Sistem.
+        // Keputusan desain: permintaan reset password terlihat di Log Sistem.
         // Tanpa user_id — email tak terdaftar pun tercatat, respons tetap identik.
         AuthLog::record(AuthLog::ACTION_PASSWORD_RESET_REQUESTED, (string) $request->input('email'));
 

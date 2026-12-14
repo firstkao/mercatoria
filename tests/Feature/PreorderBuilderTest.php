@@ -2,6 +2,7 @@
 
 use App\Models\PreorderPage;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 
 test('profil purifier preorder mempertahankan style & class, membuang script', function () {
     $html = '<section class="preorder-banner"><h2 class="preorder-banner__title">Banner PO</h2></section>'
@@ -69,7 +70,7 @@ test('upload gambar preorder menolak file bukan gambar', function () {
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin)->postJson('/office/preorder/assets', [
-        'files' => [Illuminate\Http\UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf')],
+        'files' => [UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf')],
     ])->assertUnprocessable();
 });
 
@@ -91,7 +92,7 @@ test('form editor galeri: blok banner berulang, tanpa editor teks', function () 
         ->and(str_contains($html, 'id="preorder-editor"'))->toBeTrue()
         ->and(str_contains($html, 'id="pe-start"'))->toBeTrue()
         ->and(str_contains($html, 'id="pe-end"'))->toBeTrue()
-        // Judul kecil & meta SEO dihapus (umpan pemilik 4 Des).
+        // Judul kecil & meta SEO dihapus (keputusan desain).
         ->and(str_contains($html, 'id="pe-title"'))->toBeFalse()
         ->and(str_contains($html, 'name="meta_description"'))->toBeFalse()
         // Tidak ada lagi editor teks/blok GrapesJS.

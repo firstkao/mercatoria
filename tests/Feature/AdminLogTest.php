@@ -1,9 +1,11 @@
 <?php
 
 use App\Models\AdminLog;
+use App\Models\Developer;
 use App\Models\Game;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Models\Store;
 use App\Models\User;
 
 test('aksi admin tercatat di admin logs dengan old dan new value', function () {
@@ -13,8 +15,8 @@ test('aksi admin tercatat di admin logs dengan old dan new value', function () {
 
     $this->actingAs($admin)->put("/office/products/{$product->id}", [
         'game_id' => $game->id,
-        'developer_id' => \App\Models\Developer::factory()->create()->id,
-        'store_id' => \App\Models\Store::factory()->create()->id,
+        'developer_id' => Developer::factory()->create()->id,
+        'store_id' => Store::factory()->create()->id,
         'name' => 'Nama Baru',
         'sku' => $product->sku,
         'slug' => $product->slug,
@@ -39,8 +41,8 @@ test('pembuatan produk tercatat', function () {
 
     $this->actingAs($admin)->post('/office/products', [
         'game_id' => $game->id,
-        'developer_id' => \App\Models\Developer::factory()->create()->id,
-        'store_id' => \App\Models\Store::factory()->create()->id,
+        'developer_id' => Developer::factory()->create()->id,
+        'store_id' => Store::factory()->create()->id,
         'name' => 'Produk Baru',
         'sku' => 'SKU-BARU-1',
         'slug' => 'produk-baru',

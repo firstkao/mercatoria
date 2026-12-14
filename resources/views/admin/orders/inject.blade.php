@@ -240,7 +240,7 @@
                 </x-admin.card>
 
                 {{-- 3. CATAT DENDA & HANGUS --}}
-                {{-- Umpan pemilik: kartu Pelunasan hanya ada di detail order DP; inject (form kosong)
+                {{-- Keputusan desain: kartu Pelunasan hanya ada di detail order DP; inject (form kosong)
                      cukup kartu Denda & Hangus — paritas judul dengan detail FP terjaga. --}}
                 <x-admin.card title="Denda & Hangus">
                     <h3 class="ord-subhead" style="margin-top:0;">Denda &amp; Hangus</h3>

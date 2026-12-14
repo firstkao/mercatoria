@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 /**
  * PRD 24: template email bawaan (override-able lewat /office).
  *
- * Aturan isi (umpan pemilik 11-12 Des — audit kandungan $impeccable): layout
+ * Aturan isi (keputusan desain — audit kandungan): layout
  * branded hidup di repo (resources/views/mail/branded.blade.php), body di sini
  * = KANDUNGAN. Kode etika body: (1) MACING — satu-dua kalimat saja; tabel
  * produk/rincian & tombol CTA sudah dibawa layout, jangan digantikan kalimat;
@@ -50,10 +50,10 @@ class EmailTemplateSeeder extends Seeder
         // ---- Keranjang & gift ---------------------------------------------------
         ['code' => 'cart_reminder', 'subject' => 'Keranjang Belanjamu Masih Menunggu', 'body' => '<p style="margin:0;font-size:15px;line-height:1.6;">Halo {{nama_user}}, item di keranjangmu masih menunggu. Kuota pre-order terbatas per kloter — selesaikan pesananmu sebelum kehabisan.</p>'],
 
-        // ---- CRM win-back (umpan pemilik 14 Des: pelanggan pasif diemail biar muncul lagi) ----
+        // ---- CRM win-back (keputusan desain: pelanggan pasif diemail biar muncul lagi) ----
         ['code' => 'winback', 'subject' => 'Masih Ada yang Menunggumu di Mercatoria', 'body' => '<p style="margin:0 0 12px;font-size:15px;line-height:1.6;">Halo {{nama_user}}, sudah lama sejak pesanan terakhirmu di {{nama_toko}}.</p><p style="margin:0;font-size:15px;line-height:1.6;">Koleksi baru terus datang tiap kloter — mampir lagi, mungkin ada yang cocok dengan kamu.</p>'],
 
-        // ---- CRM update katalog mingguan (umpan pemilik 14 Des: per game, grid produk) ----
+        // ---- CRM update katalog mingguan (keputusan desain: per game, grid produk) ----
         ['code' => 'game_update', 'subject' => 'Update Koleksi {{nama_game}} di Mercatoria', 'body' => '<p style="margin:0 0 12px;font-size:15px;line-height:1.6;">Halo {{nama_user}}, {{nama_game}} punya koleksi baru minggu ini:</p>{{produk_grid}}<p style="margin:12px 0 0;font-size:13px;line-height:1.6;color:#757575;">Lihat semua di tombol di bawah — stok pre-order terbatas per kloter.</p>'],
 
         ['code' => 'user_gift_notification', 'subject' => 'Hadiah dari Mercatoria', 'body' => '<p style="margin:0;font-size:15px;line-height:1.6;">Halo {{nama_user}}, {{nama_toko}} mengirimkan hadiah untukmu. Buka detailnya melalui tombol di bawah.</p>'],

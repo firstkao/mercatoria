@@ -1,8 +1,9 @@
 <?php
 
+use App\Models\Coin;
 use App\Models\CoinTransaction;
-use App\Models\ShareClick;
 use App\Models\Setting;
+use App\Models\ShareClick;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -35,7 +36,7 @@ test('pengunjung buka ?ref= memberi koin ke pemilik kode, bukan ke dirinya', fun
     $click = ShareClick::firstOrFail();
 
     expect($click->user_id)->toBe($owner->id)
-        ->and((int) (int) \App\Models\Coin::where('user_id', $owner->id)->value('balance'))->toBe((int) setting('coin_share', 5))
+        ->and((int) (int) Coin::where('user_id', $owner->id)->value('balance'))->toBe((int) setting('coin_share', 5))
         ->and(DB::table('coin_transactions')
             ->where('user_id', $owner->id)
             ->where('type', CoinTransaction::TYPE_EARNED_SHARE)
@@ -53,7 +54,7 @@ test('IP yang sama tidak dapat koin dua kali untuk link yang sama', function () 
     $this->actingAs($visitor)->get($url)->assertOk();
 
     expect(ShareClick::count())->toBe(1)
-        ->and((int) (int) \App\Models\Coin::where('user_id', $owner->id)->value('balance'))->toBe((int) setting('coin_share', 5));
+        ->and((int) (int) Coin::where('user_id', $owner->id)->value('balance'))->toBe((int) setting('coin_share', 5));
 });
 
 test('sharer tidak bisa farm koin dari link sendiri', function () {
@@ -65,7 +66,7 @@ test('sharer tidak bisa farm koin dari link sendiri', function () {
         ->assertOk();
 
     expect(ShareClick::count())->toBe(0)
-        ->and((int) \App\Models\Coin::where('user_id', $fx['user']->id)->value('balance'))->toBe(0);
+        ->and((int) Coin::where('user_id', $fx['user']->id)->value('balance'))->toBe(0);
 });
 
 test('kode ref invalid diabaikan tanpa error', function () {
@@ -95,7 +96,7 @@ test('share_restrict_id_only aktif + IP tanpa geo-IP tidak dapat koin tapi klik 
         ->assertOk();
 
     expect(ShareClick::count())->toBe(1)
-        ->and((int) (int) \App\Models\Coin::where('user_id', $owner->id)->value('balance'))->toBe(0);
+        ->and((int) (int) Coin::where('user_id', $owner->id)->value('balance'))->toBe(0);
 });
 
 test('POST share memberi sharer link referral-nya, tanpa kredit koin', function () {

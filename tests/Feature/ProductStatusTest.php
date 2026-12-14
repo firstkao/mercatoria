@@ -1,16 +1,18 @@
 <?php
 
+use App\Models\Developer;
 use App\Models\Game;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\Store;
 use App\Models\User;
 
 function productPayload(Game $game, array $overrides = []): array
 {
     return array_merge([
         'game_id' => $game->id,
-        'developer_id' => \App\Models\Developer::factory()->create()->id,
-        'store_id' => \App\Models\Store::factory()->create()->id,
+        'developer_id' => Developer::factory()->create()->id,
+        'store_id' => Store::factory()->create()->id,
         'name' => 'Produk Status Uji',
         'sku' => 'ST-001',
         'slug' => 'produk-status-uji',
@@ -80,8 +82,8 @@ test('stok jadi kosong saat published otomatis jadi hidden', function () {
     $game = Game::factory()->create();
     $product = Product::factory()->create([
         'game_id' => $game->id,
-        'developer_id' => \App\Models\Developer::factory()->create()->id,
-        'store_id' => \App\Models\Store::factory()->create()->id,
+        'developer_id' => Developer::factory()->create()->id,
+        'store_id' => Store::factory()->create()->id,
         'sku' => 'ST-004',
         'name' => 'Produk Auto Hide',
         'price_rmb' => 50,
@@ -104,8 +106,8 @@ test('varian terakhir habis otomatis menyembunyikan produk variable', function (
     $game = Game::factory()->create();
     $product = Product::factory()->create([
         'game_id' => $game->id,
-        'developer_id' => \App\Models\Developer::factory()->create()->id,
-        'store_id' => \App\Models\Store::factory()->create()->id,
+        'developer_id' => Developer::factory()->create()->id,
+        'store_id' => Store::factory()->create()->id,
         'sku' => 'ST-005',
         'name' => 'Produk Variable Auto Hide',
         'price_rmb' => 0,

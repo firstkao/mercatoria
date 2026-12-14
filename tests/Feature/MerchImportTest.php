@@ -1,5 +1,11 @@
 <?php
 
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\Store;
+use Database\Seeders\GameSeeder;
+use Database\Seeders\MerchCategorySeeder;
+
 /**
  * MerchImport: CSV bergaya export WooCommerce (kompatibel juga template sederhana).
  * Fokus: pemetaan kolom, back-calc harga IDR → RMB, game/kategori, varian, idempoten.
@@ -19,9 +25,9 @@ CSV;
 
 it('import CSV gaya WooCommerce: produk, varian, game, harga back-calc, idempoten', function () {
     // Persiapan: game sudah ter-seed, toko ada (StoreSeeder tidak dipanggil → buat manual).
-    (new Database\Seeders\GameSeeder)->run();
-    (new Database\Seeders\MerchCategorySeeder)->run();
-    App\Models\Store::factory()->create(['name' => 'Toko Uji']);
+    (new GameSeeder)->run();
+    (new MerchCategorySeeder)->run();
+    Store::factory()->create(['name' => 'Toko Uji']);
 
     $path = storage_path('app/merch-import-test.csv');
     file_put_contents($path, merch_wc_csv());
@@ -29,12 +35,12 @@ it('import CSV gaya WooCommerce: produk, varian, game, harga back-calc, idempote
     $this->artisan('merch:import', ['file' => $path, '--skip-images' => true])->assertExitCode(0);
 
     // Produk induk variable + 2 produk simple (varian bukan produk).
-    expect(App\Models\Product::count())->toBe(3);
+    expect(Product::count())->toBe(3);
 
-    $parent = App\Models\Product::where('sku', 'MER-A-001')->first();
+    $parent = Product::where('sku', 'MER-A-001')->first();
     expect($parent)->not->toBeNull()
-        ->and($parent->type)->toBe(App\Models\Product::TYPE_VARIABLE)
-        ->and($parent->status)->toBe(App\Models\Product::STATUS_DRAFT)
+        ->and($parent->type)->toBe(Product::TYPE_VARIABLE)
+        ->and($parent->status)->toBe(Product::STATUS_DRAFT)
         ->and($parent->slug)->not->toBeEmpty()
         // game match dari kolom Categories (bukan game baru).
         ->and($parent->game->name)->toBe('Genshin Impact')
@@ -46,8 +52,8 @@ it('import CSV gaya WooCommerce: produk, varian, game, harga back-calc, idempote
         ->and($parent->weight_gram)->toBe(80);
 
     // Varian: back-calc IDR → RMB memakai rumus ShippingCalculator terbalik.
-    $v1 = App\Models\ProductVariant::where('sku', 'MER-A-001-V1')->first();
-    $v2 = App\Models\ProductVariant::where('sku', 'MER-A-001-V2')->first();
+    $v1 = ProductVariant::where('sku', 'MER-A-001-V1')->first();
+    $v2 = ProductVariant::where('sku', 'MER-A-001-V2')->first();
     expect($v1)->not->toBeNull()
         ->and($v2)->not->toBeNull()
         ->and($v1->name)->toContain('5 cm')
@@ -60,36 +66,36 @@ it('import CSV gaya WooCommerce: produk, varian, game, harga back-calc, idempote
     expect((float) $v1->price_rmb)->toBe($expected);
 
     // Produk simple: berat dari kolom kg (0.25 → 250g); baris fixture tanpa harga → price_rmb 0.
-    $simple = App\Models\Product::where('sku', 'MER-B-001')->first();
-    expect($simple->type)->toBe(App\Models\Product::TYPE_SINGLE)
+    $simple = Product::where('sku', 'MER-B-001')->first();
+    expect($simple->type)->toBe(Product::TYPE_SINGLE)
         ->and($simple->weight_gram)->toBe(250)
-        ->and($simple->availability)->toBe(App\Models\Product::AVAIL_TERSEDIA);
+        ->and($simple->availability)->toBe(Product::AVAIL_TERSEDIA);
 
     // Barang last stock (In stock? = 0) → availability kosong + status hidden (pola WC lama).
-    $lastStock = App\Models\Product::where('sku', 'MER-C-001')->first();
+    $lastStock = Product::where('sku', 'MER-C-001')->first();
     expect($lastStock)->not->toBeNull()
-        ->and($lastStock->availability)->toBe(App\Models\Product::AVAIL_KOSONG)
-        ->and($lastStock->status)->toBe(App\Models\Product::STATUS_HIDDEN);
+        ->and($lastStock->availability)->toBe(Product::AVAIL_KOSONG)
+        ->and($lastStock->status)->toBe(Product::STATUS_HIDDEN);
 
     // Idempoten: jalankan ulang, tidak ada duplikat.
     $this->artisan('merch:import', ['file' => $path, '--skip-images' => true])->assertExitCode(0);
-    expect(App\Models\Product::count())->toBe(3)
-        ->and(App\Models\ProductVariant::count())->toBe(2)
+    expect(Product::count())->toBe(3)
+        ->and(ProductVariant::count())->toBe(2)
         // Slug tetap satu per produk.
-        ->and(App\Models\Product::where('sku', 'MER-A-001')->value('slug'))->toBe($parent->slug);
+        ->and(Product::where('sku', 'MER-A-001')->value('slug'))->toBe($parent->slug);
 
     unlink($path);
 });
 
 it('dry-run tidak menulis apa pun', function () {
-    (new Database\Seeders\GameSeeder)->run();
+    (new GameSeeder)->run();
     $path = storage_path('app/merch-import-dry.csv');
     file_put_contents($path, merch_wc_csv());
 
     $this->artisan('merch:import', ['file' => $path, '--skip-images' => true, '--dry-run' => true])->assertExitCode(0);
 
-    expect(App\Models\Product::count())->toBe(0)
-        ->and(App\Models\ProductVariant::count())->toBe(0);
+    expect(Product::count())->toBe(0)
+        ->and(ProductVariant::count())->toBe(0);
 
     unlink($path);
 });

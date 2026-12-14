@@ -73,7 +73,7 @@ class VerifyEmailController extends Controller
             );
         }
 
-        // Umpan pemilik 4 Des: verifikasi email tercatat di Log Sistem.
+        // Keputusan desain: verifikasi email tercatat di Log Sistem.
         AuthLog::record(AuthLog::ACTION_EMAIL_VERIFIED, $user->email, $user->id);
 
         $redirect = $request->user()

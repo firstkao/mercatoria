@@ -71,7 +71,7 @@ test('AdminSeeder: di produksi ADMIN_SEED_PASSWORD di bawah 12 karakter ditolak'
 });
 
 test('AdminSeeder: di produksi tanpa ADMIN_SEED_EMAIL gagal keras — default admin@ dilarang lahir (bonus: OTP gak jadi guratan)', function () {
-    // Umpan pemilik 10 Des: tutorial selalu .env dulu baru seed; tapi bila env
+    // keputusan desain: tutorial selalu .env dulu baru seed; tapi bila env
     // ini lupa diisi, default admin@ akan lahir tanpa alias penerimanya →
     // OTP 2FA tak pernah tiba. Produksi wajib eksplisit.
     $this->app->instance('env', 'production');
@@ -88,7 +88,7 @@ test('AdminSeeder: di produksi tanpa ADMIN_SEED_EMAIL gagal keras — default ad
 });
 
 /**
- * Umpan pemilik 6 Des (lubang eskalasi): pen-squat email admin tidak boleh
+ * keputusan desain (lubang eskalasi): pen-squat email admin tidak boleh
  * dipromote seeder — password milik pendaftar, email ikut terverifikasi.
  */
 test('AdminSeeder: pen-squat email admin (customer) tidak dipromote, gagal keras, profil tak tersentuh', function () {
@@ -129,7 +129,7 @@ test('AdminSeeder: admin yang sudah ada tidak disentuh sama sekali (profil & rol
 });
 
 test('AdminSeeder: ADMIN_SEED_EMAIL mengoverride alamat admin — OTP nanti turun ke mailbox itu', function () {
-    // Umpan pemilik 10 Des: admin login pakai info@ supaya OTP 2FA turun ke
+    // keputusan desain: admin login pakai info@ supaya OTP 2FA turun ke
     // mailbox nyata yang dipantau, tanpa perlu alias admin@.
     $this->app->instance('env', 'production');
     $_ENV['ADMIN_SEED_EMAIL'] = 'Info@Mercatoria.id';

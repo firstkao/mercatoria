@@ -27,7 +27,7 @@
             $sisaPelunasan = max(0, (float) $order->total - $paidVerified - $refundedTotal);
 
             // Biaya kalau customer melunasi lewat marketplace (nilai barang + fee).
-            // Sistem tetap mencatat nilai barang; fee hanya info harga (umpan pemilik).
+            // Sistem tetap mencatat nilai barang; fee hanya info harga (keputusan desain).
             $biayaCo = (float) $order->estimasi_co_marketplace > 0
                 ? (float) $order->estimasi_co_marketplace
                 : (float) ($order->fee_co_marketplace ?? 0);
@@ -229,7 +229,7 @@
             </div>
             <div class="ac-body ac-od-tlbody">
                 @if ($eta = $order->estimatedArrival())
-                    {{-- Umpan pemilik 11 Des: estimasi tiba barang preorder —
+                    {{-- Keputusan desain: estimasi tiba barang preorder —
                          dihitung sejak pesanan masuk "Sedang Diproses" + X hari --}}
                     <div style="display:flex;gap:12px;align-items:flex-start;margin:0 0 18px;padding:14px 16px;border:1px solid #E1E4E8;border-left:4px solid #4FC3F7;border-radius:10px;background:#F6FAFD;">
                         <span aria-hidden="true" style="font-size:20px;line-height:1;">📦</span>
@@ -241,7 +241,7 @@
                     </div>
                 @endif
                 {{-- Timeline cabang: rel utama = status order; pergerakan item
-                     jadi cabang per item/kloter (umpan pemilik 6 Des). --}}
+                     jadi cabang per item/kloter (keputusan desain). --}}
                 <x-order-timeline :logs="$order->statusLogs" :order="$order" variant="frontend" />
             </div>
         </section>

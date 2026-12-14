@@ -38,7 +38,7 @@
         </div>
 
         @if (! $user->hasVerifiedEmail())
-            {{-- Umpan pemilik 7 Des: di dashboard cuma ada info belum verifikasi tanpa aksi.
+            {{-- Keputusan desain: di dashboard cuma ada info belum verifikasi tanpa aksi.
                  Banner ini jadi pintu utama verifikasi: kirim ulang link / buka halaman verifikasi. --}}
             <div class="ac-note" style="margin-top:20px">
                 <span>Email <b>{{ $user->email }}</b> belum diverifikasi — verifikasi dulu biar bisa order.</span>
@@ -423,7 +423,7 @@
         @endif
 
         @if ($user->shouldSeeSocialFollowPrompt())
-            {{-- Umpan pemilik 11 Des: ajakan follow sosmed — opsional (Lewati/X ada),
+            {{-- Keputusan desain: ajakan follow sosmed — opsional (Lewati/X ada),
                  +1 koin per platform sekali guard, link dari Pengaturan (url_*). --}}
             <dialog id="social-follow-modal" class="ac-modal">
                 <div class="ac-modal-body">

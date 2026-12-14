@@ -1,11 +1,13 @@
 <?php
 
+use App\Models\Developer;
+use App\Models\Game;
+use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderItemSnapshot;
-use App\Models\Order;
 use App\Models\Product;
+use App\Models\Store;
 use App\Models\User;
-use Illuminate\Http\UploadedFile;
 
 /**
  * Skenario pemilik 11 Des: produk A dipakai order (termasuk injeksi), lalu
@@ -96,9 +98,9 @@ it('hard delete produk dipakai snapshot: file gambar ikut snapshot tetap ada', f
 function snapshotGuardUploadPayload(array $overrides = []): array
 {
     return array_merge([
-        'game_id' => \App\Models\Game::factory()->create()->id,
-        'developer_id' => \App\Models\Developer::factory()->create()->id,
-        'store_id' => \App\Models\Store::factory()->create()->id,
+        'game_id' => Game::factory()->create()->id,
+        'developer_id' => Developer::factory()->create()->id,
+        'store_id' => Store::factory()->create()->id,
         'name' => 'Produk Gambar',
         'sku' => 'IMG-'.uniqid(),
         'price_rmb' => 58,
@@ -113,8 +115,8 @@ function productUpdatePayload(Product $product, array $overrides = []): array
 {
     return array_merge([
         'game_id' => $product->game_id,
-        'developer_id' => $product->developer_id ?: \App\Models\Developer::factory()->create()->id,
-        'store_id' => $product->store_id ?: \App\Models\Store::factory()->create()->id,
+        'developer_id' => $product->developer_id ?: Developer::factory()->create()->id,
+        'store_id' => $product->store_id ?: Store::factory()->create()->id,
         'name' => $product->name,
         'sku' => $product->sku,
         'slug' => $product->slug,

@@ -3,6 +3,7 @@
 namespace App\Services\Image;
 
 use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Interfaces\ImageInterface;
 
@@ -36,7 +37,7 @@ class ImageOptimizerService
 
         $extension = strtolower(pathinfo($absoluteSource, PATHINFO_EXTENSION)) ?: 'jpg';
         // Intervention v4: konstraktor dengan instance driver (static ::gd() sudah tidak ada).
-        $manager = new ImageManager(new \Intervention\Image\Drivers\Gd\Driver());
+        $manager = new ImageManager(new Driver);
 
         $compressedPath = self::variantPath($absoluteSource, self::COMPRESSED);
         $this->writeCompressed(

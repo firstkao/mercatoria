@@ -21,7 +21,7 @@
     <title>Packing List {{ $order->no_order }} — Mercatoria</title>
     <style>
         {{-- CJK: fallback per-glyph Dompdf 3.1 — Noto Sans SC (subset) di ujung stack
-             supaya karakter Mandarin di nama/SKU produk tetap terbaca (umpan pemilik 5 Des).
+             supaya karakter Mandarin di nama/SKU produk tetap terbaca (keputusan desain).
              Weight 600 butuh @font-face tersendiri (dompdf memetakan 600 sebagai subtype). --}}
         @php
             $fontBase = str_replace('\\', '/', resource_path('fonts'));

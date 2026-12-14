@@ -1,8 +1,8 @@
 <?php
 
 use App\Models\AdminLog;
-use Illuminate\Support\Facades\Hash;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 test('admin membuat user baru', function () {
     $admin = User::factory()->admin()->create();
@@ -53,7 +53,7 @@ test('perubahan user oleh admin tercatat', function () {
     expect(AdminLog::where('model', 'User')->where('model_id', $user->id)->exists())->toBeTrue();
 });
 
-test('admin bisa konfigurasi alamat & reset password saat sunting user (umpan pemilik 5 Des)', function () {
+test('admin bisa konfigurasi alamat & reset password saat sunting user (keputusan desain)', function () {
     $admin = User::factory()->admin()->create();
     $user = User::factory()->create([
         'role' => 'customer',

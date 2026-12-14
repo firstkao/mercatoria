@@ -50,7 +50,7 @@ test('halaman detail order memakai tabel item & ringkasan ala woocommerce', func
         ->toContain('Dana Dikembalikan')
         ->toContain('Pengembalian Dana')
         ->toContain('−1')
-        // Umpan pemilik 5 Des: "Pembayaran Bersih" dihapus — total pesanan sudah mewakili.
+        // keputusan desain: "Pembayaran Bersih" dihapus — total pesanan sudah mewakili.
         ->not->toContain('Pembayaran Bersih');
 });
 

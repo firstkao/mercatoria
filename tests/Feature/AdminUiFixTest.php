@@ -1,15 +1,16 @@
 <?php
 
-use App\Models\AdminNotification;
+use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\User;
+use App\Services\Admin\AdminNotificationService;
 
 /**
  * Audit UI batch: tombol WA kontekstual (PRD 18.2), invoice badge + fee CO
  * (PRD 18.7), bell admin bisa diklik (#26), warning jumlah order saat hapus
  * produk (PRD 13.5), dan modal konfirmasi tanpa confirm() browser (PRD 30).
  */
-function createPaidOrder(User $user, string $status): \App\Models\Order
+function createPaidOrder(User $user, string $status): Order
 {
     [, $order] = placeTestOrder($user);
     $order->update(['status' => $status]);
@@ -76,7 +77,7 @@ test('admin tidak melihat confirm() browser di form berbahaya (PRD 30)', functio
 test('item bell admin dengan target_url bisa diklik (#26)', function () {
     $admin = User::factory()->admin()->create();
 
-    app(\App\Services\Admin\AdminNotificationService::class)->notify(
+    app(AdminNotificationService::class)->notify(
         'splitbox_auto_open',
         'Kloter #2 SplitBox #1 dibuka otomatis',
         '/office/split-box-batches'

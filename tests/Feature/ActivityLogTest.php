@@ -2,6 +2,9 @@
 
 use App\Models\ActivityLog;
 use App\Models\Cart;
+use App\Models\Game;
+use App\Models\Page;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 
@@ -71,29 +74,47 @@ test('edit profil dan ubah password mencatat activity log dengan metadata', func
     expect(ActivityLog::where('action', 'change_password')->count())->toBe(1);
 });
 
-test('buka halaman CMS dan preorder-baru masuk log aktivitas (umpan pemilik 6 Des)', function () {
+test('buka halaman CMS dan preorder-baru masuk log aktivitas dengan judul aslinya', function () {
     $user = User::factory()->create();
-    App\Models\Page::factory()->create(['slug' => 'faq', 'title' => 'FAQ', 'status' => 'publish']);
+    Page::factory()->create(['slug' => 'faq', 'title' => 'FAQ', 'status' => 'publish']);
 
     $this->actingAs($user)->get('/faq')->assertOk();
     $this->actingAs($user)->get('/tentang-kami')->assertOk();
     $this->actingAs($user)->get('/preorder-baru')->assertOk();
 
     $faqLog = ActivityLog::where('user_id', $user->id)->where('action', 'view_page')
-        ->where('description', 'Membuka halaman Faq')->first();
+        ->where('description', 'Membuka halaman FAQ')->first();
     $tentangLog = ActivityLog::where('user_id', $user->id)->where('action', 'view_page')
         ->where('description', 'Membuka halaman Tentang Kami')->first();
-    $preorderLog = ActivityLog::where('user_id', $user->id)->where('action', 'view_page')
-        ->where('description', 'Membuka halaman Preorder Baru')->first();
+    $preorderLog = ActivityLog::where('user_id', $user->id)->where('action', 'view_preorder')
+        ->where('description', 'Membuka halaman preorder: Pre-order Baru')->first();
 
     expect($faqLog)->not->toBeNull()
         ->and($tentangLog)->not->toBeNull()
         ->and($preorderLog)->not->toBeNull();
 });
 
+test('katalog game dan detail produk tercatat dengan nama aslinya, bukan slug', function () {
+    $user = User::factory()->create();
+    $game = Game::factory()->create(['name' => 'Arknights', 'slug' => 'arknights']);
+    Product::factory()->create([
+        'game_id' => $game->id,
+        'name' => '[ARKNIGHTS] Dreamland Series Shikishi Board',
+        'slug' => 'arknights-dreamland-series-shikishi-board',
+    ]);
+
+    $this->actingAs($user)->get('/arknights')->assertOk();
+    $this->actingAs($user)->get('/arknights/arknights-dreamland-series-shikishi-board')->assertOk();
+
+    expect(ActivityLog::where('user_id', $user->id)->where('action', 'view_game_catalog')
+        ->where('description', 'Membuka katalog game: Arknights')->exists())->toBeTrue()
+        ->and(ActivityLog::where('user_id', $user->id)->where('action', 'view_product')
+            ->where('description', 'Melihat produk: [ARKNIGHTS] Dreamland Series Shikishi Board')->exists())->toBeTrue();
+});
+
 test('halaman CMS via slug arbitrer tidak salah tercatat sebagai katalog game', function () {
     $user = User::factory()->create();
-    App\Models\Page::factory()->create(['slug' => 'halaman-custom', 'title' => 'Halaman Custom', 'status' => 'publish']);
+    Page::factory()->create(['slug' => 'halaman-custom', 'title' => 'Halaman Custom', 'status' => 'publish']);
 
     $this->actingAs($user)->get('/halaman-custom')->assertOk();
 
@@ -102,7 +123,7 @@ test('halaman CMS via slug arbitrer tidak salah tercatat sebagai katalog game', 
             ->where('description', 'Membuka halaman Halaman Custom')->exists())->toBeTrue();
 });
 
-test('super_admin dapat memilih role admin saat tambah user (umpan pemilik 6 Des)', function () {
+test('super_admin dapat memilih role admin saat tambah user (keputusan desain 6 Des)', function () {
     $super = User::factory()->superAdmin()->create();
     [$user, $order] = placeTestOrder($super);
 

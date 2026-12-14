@@ -34,7 +34,7 @@ test('update settings memakai validasi tipe', function () {
 });
 
 it('simpan pengaturan via AJAX: JSON sukses + menyebut tab asal, tanpa redirect', function () {
-    $admin = App\Models\User::factory()->admin()->create();
+    $admin = User::factory()->admin()->create();
 
     $res = $this->actingAs($admin)
         ->postJson('/office/settings', [
@@ -45,11 +45,11 @@ it('simpan pengaturan via AJAX: JSON sukses + menyebut tab asal, tanpa redirect'
         ->assertJson(['ok' => true, 'tab' => 'Email']);
 
     expect($res->json('message'))->toContain('Email')
-        ->and(App\Models\Setting::where('key', 'email_cs')->value('value'))->toBe('cs@mercatoria.id');
+        ->and(Setting::where('key', 'email_cs')->value('value'))->toBe('cs@mercatoria.id');
 });
 
 it('redirect fallback tetap kembali ke tab yang disimpan', function () {
-    $admin = App\Models\User::factory()->admin()->create();
+    $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin)
         ->followingRedirects()

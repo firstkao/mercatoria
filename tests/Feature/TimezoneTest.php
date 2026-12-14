@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Payment;
 use App\Models\User;
 use App\Services\Order\OrderStatusService;
 
@@ -33,7 +34,7 @@ test('invoice menampilkan tanggal dalam wib', function () {
 
     // Desain receipt baru: Tanggal Order "02 December 2026" (tanggal saja,
     // dilokalkan Indonesia), Tanggal Bayar memakai waktu verifikasi — WIB eksplisit.
-    $payment = \App\Models\Payment::factory()->create([
+    $payment = Payment::factory()->create([
         'order_id' => $order->id,
         'status' => 'verified',
         'verified_at' => now(),

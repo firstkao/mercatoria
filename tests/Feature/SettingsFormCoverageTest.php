@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\SettingsController;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\Setting\SettingsCatalog;
@@ -75,10 +76,10 @@ test('aturan server menutup tipe katalog — int/bool tidak jatuh ke default str
     // di SettingsController::rules() → default string; input "abc" lolos lalu
     // (int) cast-senap jadi 0. Ratchet ini merah bila key numerik/bool baru
     // ditambahkan ke katalog tanpa aturan eksplisit.
-    $controller = app(\App\Http\Controllers\Admin\SettingsController::class);
+    $controller = app(SettingsController::class);
     $method = new ReflectionMethod($controller, 'rules');
 
-    foreach (\App\Services\Setting\SettingsCatalog::SETTINGS as $entry) {
+    foreach (SettingsCatalog::SETTINGS as $entry) {
         if (! in_array($entry['type'], ['int', 'bool'], true)) {
             continue;
         }

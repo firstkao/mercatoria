@@ -48,7 +48,7 @@ class StoreSeeder extends Seeder
             [
                 'name' => '无期迷途采购办',
                 'min_belanja_rmb' => 90,
-                'ongkir_rmb' =>  5,
+                'ongkir_rmb' => 5,
             ],
             [
                 'name' => 'BilibiliGoods旗舰店',
@@ -90,7 +90,7 @@ class StoreSeeder extends Seeder
                 'min_belanja_rmb' => 100,
                 'ongkir_rmb' => 8,
             ],
-             [
+            [
                 'name' => '恋与深空旗舰店',
                 'min_belanja_rmb' => 100,
                 'ongkir_rmb' => 7,
@@ -125,7 +125,7 @@ class StoreSeeder extends Seeder
                 'min_belanja_rmb' => 100,
                 'ongkir_rmb' => 10,
             ],
-             [
+            [
                 'name' => '二重螺旋旗舰店',
                 'min_belanja_rmb' => 200,
                 'ongkir_rmb' => 10,

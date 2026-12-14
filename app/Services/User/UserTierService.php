@@ -6,7 +6,6 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\Seo\Ga4EventService;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class UserTierService

@@ -4,7 +4,7 @@ use App\Models\ActivityLog;
 use App\Models\AdminLog;
 use App\Models\User;
 
-test('user download invoice tercatat di activity log (umpan pemilik 4 Des)', function () {
+test('user download invoice tercatat di activity log (keputusan desain)', function () {
     [$user, $order] = placeTestOrder();
 
     $this->actingAs($user)->get(route('orders.invoice', $order->no_order))

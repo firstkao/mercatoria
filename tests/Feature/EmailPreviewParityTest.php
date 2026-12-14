@@ -3,15 +3,17 @@
 use App\Models\EmailTemplate;
 use App\Models\User;
 use App\Notifications\OrderCreatedNotification;
+use App\Services\Mail\EmailTemplateService;
+use Database\Seeders\EmailTemplateSeeder;
 
 /**
- * Paritas pratinjau vs kirim (umpan pemilik 11 Des): apa yang dilihat admin di
+ * Paritas pratinjau vs kirim (keputusan desain): apa yang dilihat admin di
  * pratinjau /office/email-templates harus sama dengan yang diterima pelanggan.
  * Notifikasi dikirim lewat jalur NYATA (transport array Symfony), lalu penanda
  * desain branded dibandingkan antara email terkirim dan previewHtml().
  */
 beforeEach(function () {
-    $this->seed(Database\Seeders\EmailTemplateSeeder::class);
+    $this->seed(EmailTemplateSeeder::class);
     config(['mail.default' => 'array']);
 });
 
@@ -39,7 +41,7 @@ test('email order_created terkirim memuat desain yang sama dengan pratinjau admi
 
     $email = sentSymfonyEmail();
     $html = $email->getHtmlBody();
-    $preview = app(App\Services\Mail\EmailTemplateService::class)
+    $preview = app(EmailTemplateService::class)
         ->previewHtml(EmailTemplate::where('code', 'order_created')->firstOrFail());
 
     // Penanda desain branded yang HARUS ada di keduanya: judul order, tabel

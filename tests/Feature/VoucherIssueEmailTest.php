@@ -8,10 +8,9 @@ use Illuminate\Support\Str;
 use function Pest\Laravel\actingAs;
 
 /**
- * Umpan pemilik 5 Des: terbitkan voucher ke pelanggan tertentu lewat EMAIL
+ * keputusan desain: terbitkan voucher ke pelanggan tertentu lewat EMAIL
  * (bukan ID angka), bisa lebih dari satu; email tak terdaftar dilewati.
  */
-
 function voucherForIssueTest(): Voucher
 {
     return Voucher::create([
@@ -82,7 +81,7 @@ test('email kosong/tak dikenal semua = tidak ada penerbitan', function () {
     expect(UserVoucher::where('voucher_id', $voucher->id)->count())->toBe(0);
 });
 
-test('picker penerima: lookup user via nama/email (umpan pemilik 5 Des)', function () {
+test('picker penerima: lookup user via nama/email (keputusan desain)', function () {
     $admin = User::factory()->admin()->create();
     User::factory()->create(['name' => 'Budi Setiawan', 'email' => 'budi@contoh.id']);
 
@@ -96,7 +95,7 @@ test('picker penerima: lookup user via nama/email (umpan pemilik 5 Des)', functi
     actingAs($admin)->get(route('office.vouchers.recipients', ['q' => 'b']))->assertOk();
 });
 
-test('buat voucher + pilih penerima langsung di form buat (umpan pemilik 5 Des)', function () {
+test('buat voucher + pilih penerima langsung di form buat (keputusan desain)', function () {
     $admin = User::factory()->admin()->create();
     $budi = User::factory()->create(['email' => 'budi-langsung@contoh.id']);
 

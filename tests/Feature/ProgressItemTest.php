@@ -1,15 +1,14 @@
 <?php
 
-use App\Models\AdminLog;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderItemSnapshot;
+use App\Models\OrderStatusLog;
 use App\Models\User;
 use App\Models\UserNotification;
-use App\Services\Order\OrderStatusService;
 
 /**
- * Umpan pemilik 5 Des — menu Progress Item: geser status per item,
+ * keputusan desain — menu Progress Item: geser status per item,
  * global = item terendah dan hanya maju; takeout saat semua sampai Indonesia.
  */
 function progressItemOrder(): array
@@ -36,7 +35,7 @@ test('admin melihat item dengan foto dan nama produk per pesanan', function () {
 
     expect($html)->toContain($order->no_order)
         // Baris item lengkap: foto, store, SKU — tanpa detail pembeli (identitas pembeli
-        // cukup di halaman order detail; umpan pemilik 5 Des).
+        // cukup di halaman order detail; keputusan desain).
         ->and($html)->toContain('products/fixture.jpg')
         ->and($html)->toContain('Toko Contoh Official')
         ->and($html)->toContain('FX-001')
@@ -229,10 +228,10 @@ test('dua move item berurutan menghasilkan dua event terpisah (nama & badge tida
         ->post('/office/progress-item/items/'.$second->id, ['status' => 'bea_cukai'])
         ->assertRedirect();
 
-    $events = App\Models\OrderStatusLog::query()
+    $events = OrderStatusLog::query()
         ->where('order_id', $order->id)
-        ->where('kind', App\Models\OrderStatusLog::KIND_EVENT)
-        ->where('code', App\Models\OrderStatusLog::CODE_ITEM_STATUS)
+        ->where('kind', OrderStatusLog::KIND_EVENT)
+        ->where('code', OrderStatusLog::CODE_ITEM_STATUS)
         ->orderBy('id')
         ->get();
 
@@ -275,10 +274,10 @@ test('bulk update: dua item satu order berubah bersama, event per item, bell dig
         ->and($second->refresh()->status)->toBe('bea_cukai');
 
     // Dua event timeline terpisah, note per item benar (bukan event tertimpa).
-    $events = App\Models\OrderStatusLog::query()
+    $events = OrderStatusLog::query()
         ->where('order_id', $order->id)
-        ->where('kind', App\Models\OrderStatusLog::KIND_EVENT)
-        ->where('code', App\Models\OrderStatusLog::CODE_ITEM_STATUS)
+        ->where('kind', OrderStatusLog::KIND_EVENT)
+        ->where('code', OrderStatusLog::CODE_ITEM_STATUS)
         ->orderBy('id')
         ->get();
     expect($events)->toHaveCount(2)
@@ -286,7 +285,7 @@ test('bulk update: dua item satu order berubah bersama, event per item, bell dig
         ->and($events[1]->note)->toBe('Album Kedua Beda Nama');
 
     // Bell digroup: satu bell per order, daftar nama item.
-    $bells = App\Models\UserNotification::where('user_id', $user->id)
+    $bells = UserNotification::where('user_id', $user->id)
         ->where('type', 'order_status')
         ->orderBy('id')
         ->get();

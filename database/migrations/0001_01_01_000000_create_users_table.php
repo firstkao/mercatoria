@@ -36,7 +36,7 @@ return new class extends Migration
             $table->string('referral_code', 20)->unique();
             $table->foreignId('referred_by')->nullable()->constrained('users')->nullOnDelete();
             $table->boolean('has_seen_tour')->default(false);
-            // Umpan pemilik 11 Des: penanda modal ajakan follow sosmed sudah
+            // Keputusan desain: penanda modal ajakan follow sosmed sudah
             // dituntaskan (di-skip atau semua platform diklaim) — 1x seumur akun.
             $table->timestamp('social_follow_seen_at')->nullable();
             $table->boolean('is_migrated')->default(false);

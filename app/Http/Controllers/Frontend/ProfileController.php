@@ -14,9 +14,9 @@ use App\Models\User;
 use App\Models\UserNotification;
 use App\Models\UserVoucher;
 use App\Models\Voucher;
-use App\Services\User\CoinWalletService;
 use App\Services\Seo\Ga4EventService;
 use App\Services\User\CheckInService;
+use App\Services\User\CoinWalletService;
 use App\Services\User\ResellerService;
 use App\Services\User\UserStateService;
 use App\Services\User\UserTierService;
@@ -367,7 +367,7 @@ class ProfileController extends Controller
                 'user_id' => $user->id,
                 'voucher_id' => $voucher->id,
                 'status' => UserVoucher::STATUS_ACTIVE,
-                // Kalender (umpan pemilik 5 Des): berakhir = batas pakai voucher
+                // Kalender (keputusan desain): berakhir = batas pakai voucher
                 // (endOfDay supaya tanggal terakhir masih bisa dipakai).
                 'expires_at' => $voucher->valid_until
                     ? $voucher->valid_until->copy()->endOfDay()
@@ -429,7 +429,7 @@ class ProfileController extends Controller
     }
 
     /**
-     * Umpan pemilik 11 Des: klaim +1 koin follow sosmed (per platform, sekali).
+     * Keputusan desain: klaim +1 koin follow sosmed (per platform, sekali).
      * Gak ada cara memvalidasi follow sungguhan — hadiahi kliknya, koin 1 kecil.
      * Guard anti-double: transaksi koin dengan note 'Follow <Platform>' boleh
      * hanya sekali; modal yang ditutup (skip) ditandai flag terpisah.

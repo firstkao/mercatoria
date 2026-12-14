@@ -1,10 +1,12 @@
 <?php
 
 use App\Models\EmailLog;
+use App\Models\EmailTemplate;
 use App\Models\Setting;
 use App\Models\User;
-use App\Notifications\OrderCreatedNotification;
+use App\Notifications\AdminOtpNotification;
 use App\Notifications\VerifyEmailNotification;
+use Illuminate\Mail\MailManager;
 use Illuminate\Support\Facades\Notification;
 
 test('order baru mengirim email konfirmasi lewat template & tercatat email_logs', function () {
@@ -56,17 +58,17 @@ test('template aktif = 1 html utuh (desain bermerek) + 1 text polos — bukan ht
     // berisi HTML mentah — viewer email menampilkan badan dobel.
     config(['mail.default' => 'array']);
 
-    App\Models\EmailTemplate::factory()->create([
+    EmailTemplate::factory()->create([
         'code' => 'admin_otp',
         'subject' => 'Kode OTP Admin Mercatoria',
         'is_active' => true,
         'body' => 'Kode OTP admin {{nama_toko}}: {{link}}. Berlaku 5 menit. Jangan bagikan ke siapa pun.',
     ]);
 
-    $user = App\Models\User::factory()->admin()->create(['email' => 'admin@mercatoria.id']);
-    $user->notify(new App\Notifications\AdminOtpNotification('123456'));
+    $user = User::factory()->admin()->create(['email' => 'admin@mercatoria.id']);
+    $user->notify(new AdminOtpNotification('123456'));
 
-    $messages = app(Illuminate\Mail\MailManager::class)->mailer('array')->getSymfonyTransport()->messages();
+    $messages = app(MailManager::class)->mailer('array')->getSymfonyTransport()->messages();
     $email = $messages->last()->getOriginalMessage();
 
     $html = (string) $email->getHtmlBody();

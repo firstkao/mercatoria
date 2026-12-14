@@ -1,5 +1,9 @@
 <?php
 
+use App\Models\Game;
+use App\Models\User;
+use App\Models\Voucher;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
@@ -96,7 +100,7 @@ test('halaman non-game tidak membuat item navbar Games menyala (bug /preorder-ba
     // lagi menyala di /faq, /preorder-baru, dst.
     foreach (['preorder-baru', 'tentang-kami', 'faq', 'cara-belanja', 'tnc', 'kebijakan-privasi'] as $slug) {
         $matched = app('router')->getRoutes()->match(
-            Illuminate\Http\Request::create('/'.$slug)
+            Request::create('/'.$slug)
         );
 
         expect($matched->getName())->not->toBe('catalog.game')
@@ -104,14 +108,14 @@ test('halaman non-game tidak membuat item navbar Games menyala (bug /preorder-ba
     }
 
     // Slug game tetap lewat catch-all 'catalog.game' — link game tetap jalan.
-    $game = App\Models\Game::factory()->create(['slug' => 'demo-nav-game']);
+    $game = Game::factory()->create(['slug' => 'demo-nav-game']);
     $matched = app('router')->getRoutes()->match(
-        Illuminate\Http\Request::create('/demo-nav-game')
+        Request::create('/demo-nav-game')
     );
     expect($matched->getName())->toBe('catalog.game');
 });
 
-test('form auth memakai validasi inline & aturan password sesuai server (fase 1, umpan pemilik 6 Des)', function () {
+test('form auth memakai validasi inline & aturan password sesuai server (fase 1, keputusan desain)', function () {
     // Register: data-validate + aturan no_hp & password & match, label min 10.
     $register = $this->get('/register');
     $register->assertOk();
@@ -128,8 +132,8 @@ test('form auth memakai validasi inline & aturan password sesuai server (fase 1,
     }
 });
 
-test('form profil & ganti password memakai validasi inline (fase 2, umpan pemilik 6 Des)', function () {
-    $user = App\Models\User::factory()->create();
+test('form profil & ganti password memakai validasi inline (fase 2, keputusan desain)', function () {
+    $user = User::factory()->create();
     $html = $this->actingAs($user)->get('/profile/edit')->getContent();
 
     expect(preg_match_all('/data-validate(?![-a-z])/i', $html))->toBe(2)
@@ -142,9 +146,9 @@ test('form profil & ganti password memakai validasi inline (fase 2, umpan pemili
 });
 
 test('form admin (user/game/developer/kategori/hero/voucher) memakai validasi inline (fase 3)', function () {
-    App\Models\Game::factory()->create();
-    $admin = App\Models\User::factory()->superAdmin()->create();
-    $voucher = App\Models\Voucher::factory()->create();
+    Game::factory()->create();
+    $admin = User::factory()->superAdmin()->create();
+    $voucher = Voucher::factory()->create();
 
     $checks = [
         ['/office/users/create', ['data-validate', 'data-err-class="fv-err"', 'data-validate-phone', 'data-validate-password']],
@@ -167,7 +171,7 @@ test('form admin (user/game/developer/kategori/hero/voucher) memakai validasi in
     }
 });
 
-test('flash error halaman akun jadi kartu, bukan pita ac-note (umpan pemilik 7 Des)', function () {
+test('flash error halaman akun jadi kartu, bukan pita ac-note (keputusan desain)', function () {
     session()->flash('error', 'Voucher ini sudah kamu klaim.');
     $html = view('frontend.partials._ac-flash')->render();
 

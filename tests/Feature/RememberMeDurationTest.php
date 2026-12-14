@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\VerifyTurnstile;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 
@@ -10,7 +11,7 @@ test('cookie remember-me berlaku 30 hari, bukan 5 tahun default laravel', functi
         'role' => 'customer',
     ]);
 
-    $this->withoutMiddleware([\App\Http\Middleware\VerifyTurnstile::class]);
+    $this->withoutMiddleware([VerifyTurnstile::class]);
 
     $response = $this->post('/login', [
         'email' => 'remember@test.id',

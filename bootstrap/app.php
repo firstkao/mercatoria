@@ -6,6 +6,7 @@ use App\Http\Middleware\EnforceIpBlacklist;
 use App\Http\Middleware\EnsureCheckoutReady;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\LogUserActivity;          // ← tambah ini
+use App\Http\Middleware\NormalizeAmpQuery;
 use App\Http\Middleware\ProtectImages;
 use App\Http\Middleware\RejectHoneypot;
 use App\Http\Middleware\TrackVisitor;
@@ -20,11 +21,10 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
-use App\Http\Middleware\NormalizeAmpQuery;
-use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 

@@ -191,7 +191,7 @@ class Order extends Model
     }
 
     /**
-     * Umpan pemilik 11 Des: estimasi tiba barang preorder.
+     * Keputusan desain: estimasi tiba barang preorder.
      *
      * Dihitung sejak pesanan PERTAMA kali masuk "Sedang Diproses" — artinya barang
      * BARU diorder dari official/Taobao, jadi tungguannya masih total: masa pre-order
@@ -208,7 +208,7 @@ class Order extends Model
 
         $log = $this->statusLogs()
             ->where('kind', 'status')
-            ->where('status', \App\Models\OrderStatus::SedangDiproses->value)
+            ->where('status', OrderStatus::SedangDiproses->value)
             ->orderBy('created_at')
             ->orderBy('id')
             ->first();
@@ -217,7 +217,7 @@ class Order extends Model
         // Fallback: bila statusnya memang sedang diproses, pakai tanggal order —
         // inject boleh membawa tanggal historis (PRD 48.2) — sebagai titik hitung.
         if ($log === null) {
-            if ($this->status !== \App\Models\OrderStatus::SedangDiproses->value) {
+            if ($this->status !== OrderStatus::SedangDiproses->value) {
                 return null;
             }
 

@@ -5,11 +5,10 @@ use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 
-/** Umpan pemilik 11 Des: estimasi tiba barang preorder di halaman order user.
+/** keputusan desain: estimasi tiba barang preorder di halaman order user.
  *  Dihitung sejak pesanan PERTAMA kali masuk "Sedang Diproses" + total hari tunggu
  *  (setting preorder_eta_hari, default 245 = pre-order official ± 200 + kirim ± 45)
  *  — tanpa kolom DB baru. */
-
 function etaSetting(int $hari): void
 {
     Setting::updateOrCreate(

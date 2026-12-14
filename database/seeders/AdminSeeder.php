@@ -9,7 +9,7 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        // Umpan pemilik 10 Des: email admin bisa dioverride via env supaya OTP dua
+        // Keputusan desain: email admin bisa dioverride via env supaya OTP dua
         // langkah turun ke mailbox yang memang dipantau (mis. info@) tanpa perlu
         // alias admin@if. Default tetap admin@mercatoria.id.
         $email = strtolower(trim((string) getenv('ADMIN_SEED_EMAIL')));
@@ -19,7 +19,7 @@ class AdminSeeder extends Seeder
 
         $user = User::firstOrNew(['email' => $email]);
 
-        // Umpan pemilik 6 Des (lubang eskalasi): email ini bisa didaftar orang
+        // Keputusan desain (lubang eskalasi): email ini bisa didaftar orang
         // lain dulu (squatting) — registrasi terbuka, jadi customer/crush
         // bernama admin@mercatoria.id sah-sah saja ada. Kalau seeder mempromote
         // akun itu, dia otomatis: terverifikasi (email_verified_at = now()),
@@ -64,7 +64,7 @@ class AdminSeeder extends Seeder
             // Runbook menjalankan `db:seed --force` di produksi — akun baru di produksi
             // wajib lewat env ADMIN_SEED_PASSWORD, atau seeding gagal keras.
             if (app()->environment('production')) {
-                // Umpan pemilik 10 Des: urutan tutorial selalu .env dulu baru seed —
+                // Keputusan desain: urutan tutorial selalu .env dulu baru seed —
                 // kalau ADMIN_SEED_EMAIL terlewat, default admin@ akan lahir tanpa
                 // alias/mailbox penerimanya → OTP 2FA goda goda di nirwana. Produksi
                 // wajib eksplisit, tanpa fallback senap.
@@ -87,7 +87,7 @@ class AdminSeeder extends Seeder
                     );
                 }
 
-                // Umpan pemilik 6 Des: kunci master tak boleh lahir dari password
+                // Keputusan desain: kunci master tak boleh lahir dari password
                 // yang bisa ditebak — env di produksi wajib minimal 12 karakter.
                 if (strlen($password) < 12) {
                     throw new \RuntimeException(
@@ -104,7 +104,7 @@ class AdminSeeder extends Seeder
 
         $user->save();
 
-        // Umpan pemilik 6 Des: akun bootstrap langsung jadi super_admin — kunci
+        // Keputusan desain: akun bootstrap langsung jadi super_admin — kunci
         // master lahir dari deploy (password = ADMIN_SEED_PASSWORD milik pemilik),
         // tanpa step tinker manual lagi. Path akun lama tetap dijaga di atas:
         // existing admin/super_admin dilewati, pen-squat gagal keras.

@@ -94,7 +94,7 @@
 
             {{-- Row 1: Butuh Perhatian + Produk Terlaris --}}
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                
+ 
                 {{-- Butuh Perhatian (termasuk Spammer Baru) --}}
                 <div class="rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
                     <h2 class="text-base font-bold text-[#26222f] mb-4">Butuh Perhatian</h2>
@@ -131,7 +131,7 @@
                             </div>
                             <span class="bg-white text-[#9E2B25] text-xs font-bold px-2 py-1 rounded-md shadow-sm">{{ $pesananMenungguAksi['spammer_baru'] }}</span>
                         </a>
-                        {{-- Umpan pemilik 5 Des: pengingat preorder — masa berlaku banner tinggal <= 3 hari. --}}
+                        {{-- Keputusan desain: pengingat preorder — masa berlaku banner tinggal <= 3 hari. --}}
                         <a href="{{ route('office.preorder.index') }}" class="flex items-center justify-between p-3 rounded-xl bg-[#E8F5FA] hover:bg-[#D9EDFA] transition-colors">
                             <div class="flex items-center gap-3">
                                 <i class="bi bi-megaphone text-[#0C6FA6] text-lg"></i>
@@ -172,7 +172,7 @@
 
             {{-- Row 2: Tabel Pesanan Terbaru + Donut Chart --}}
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                
+ 
                 {{-- Tabel Pesanan Terbaru --}}
                 <div class="rounded-2xl border border-[#ddd] bg-white shadow-sm overflow-hidden flex flex-col">
                     <div class="flex items-center justify-between border-b border-[#ddd] px-5 py-3">
@@ -338,7 +338,7 @@
                 var fallback = ['#0C6FA6', '#26222f', '#9E2B25', '#167A3D', '#92400E', '#757575', '#4FC3F7', '#6E6880', '#9A94A8'];
                 var fallbackIdx = 0;
                 var labels = [], data = [], colors = [], legendHtml = '';
-                
+ 
                 Object.keys(counts).forEach(function (k) {
                     labels.push(statusLabels[k] || k);
                     data.push(Math.round(Number(counts[k]) || 0));

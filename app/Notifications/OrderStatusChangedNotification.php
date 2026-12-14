@@ -18,7 +18,7 @@ class OrderStatusChangedNotification extends Notification
     use Queueable;
 
     /**
-     * @param  array<int, OrderItem>  $items  Konteks per-barang (umpan pemilik 12
+     * @param  array<int, OrderItem>  $items  Konteks per-barang (keputusan desain 12
      *                                        Des): bila yang bergerak statusnya
      *                                        ITEM (bukan pesanan utuh), pembeli
      *                                        menerima tabel barang — foto, nama,

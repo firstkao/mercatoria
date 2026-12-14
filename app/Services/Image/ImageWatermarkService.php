@@ -2,6 +2,7 @@
 
 namespace App\Services\Image;
 
+use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
 
 class ImageWatermarkService
@@ -32,7 +33,7 @@ class ImageWatermarkService
         $target = preg_replace('/\.[^.]+$/', '.webp', $target);
 
         // Intervention v4: konstraktor dengan instance driver (static ::gd() sudah tidak ada).
-        $manager = new ImageManager(new \Intervention\Image\Drivers\Gd\Driver());
+        $manager = new ImageManager(new Driver);
         // Lebar maks 2000px saja — gambar "panjang" (deskripsi) tetap tinggi,
         // tidak di-runtuhkan oleh batas tinggi.
         $image = $manager->decode($sourcePath)->scaleDown(width: self::MAX_DIMENSION);

@@ -2,6 +2,7 @@
 
 use App\Models\PaymentMethod;
 use App\Models\User;
+use Database\Seeders\PaymentMethodSeeder;
 
 test('admin dapat kelola metode bayar', function () {
     $admin = User::factory()->admin()->create();
@@ -65,7 +66,7 @@ test('non-admin ditolak 403 kelola metode bayar', function () {
 });
 
 test('seeder menetapkan tipe metode bayar sesuai aturan', function () {
-    $this->seed(Database\Seeders\PaymentMethodSeeder::class);
+    $this->seed(PaymentMethodSeeder::class);
 
     expect(PaymentMethod::where('code', 'bca')->value('type'))->toBe('bank_transfer')
         ->and(PaymentMethod::where('code', 'qris')->value('type'))->toBe('qris')

@@ -80,7 +80,7 @@ final class SettingsCatalog
         ['key' => 'watermark_text', 'value' => 'MERCATORIA · mercatoria.id', 'type' => 'string', 'group' => 'security', 'description' => 'Teks watermark gambar (default: MERCATORIA · mercatoria.id).'],
         ['key' => 'watermark_pattern', 'value' => 'diagonal_tiled', 'type' => 'string', 'group' => 'security', 'description' => 'Pola watermark gambar (mis. diagonal_tiled).'],
 
-        // CRM win-back (umpan pemilik 14 Des 2026: pelanggan pasif diemail biar mampir lagi)
+        // CRM win-back (keputusan desain: pelanggan pasif diemail biar mampir lagi)
         ['key' => 'winback_days', 'value' => '90', 'type' => 'int', 'group' => 'crm', 'description' => 'Hari tanpa pesanan sebelum pelanggan dianggap pasif dan diemail win-back (perintah crm:winback, jalan harian 09.20 WIB).'],
         ['key' => 'winback_repeat_days', 'value' => '60', 'type' => 'int', 'group' => 'crm', 'description' => 'Jeda minimum antar email win-back ke pelanggan yang sama (anti-spam).'],
         ['key' => 'game_update_days', 'value' => '7', 'type' => 'int', 'group' => 'crm', 'description' => 'Jendela hari untuk email update katalog mingguan per game (crm:game-updates, Senin 09.40 WIB).'],
@@ -170,7 +170,7 @@ final class SettingsCatalog
         ['key' => 'url_threads', 'value' => '#', 'type' => 'string', 'group' => 'social', 'description' => 'Link Threads.'],
         ['key' => 'url_whatsapp', 'value' => '#', 'type' => 'string', 'group' => 'social', 'description' => 'Link WhatsApp (ikon sosmed di navbar & footer).'],
         ['key' => 'url_wa_channel', 'value' => '#', 'type' => 'string', 'group' => 'social', 'description' => 'Link Channel WhatsApp (untuk modal ajakan follow sosmed).'],
-        // Umpan pemilik 11 Des: estimasi tiba barang preorder — dihitung sejak pesanan
+        // Keputusan desain: estimasi tiba barang preorder — dihitung sejak pesanan
         // masuk "Sedang Diproses" (artinya barang BARU diorder dari official/Taobao) +
         // total hari tunggu: masa pre-order official ± 200 hari + kirim CN→ID ± 45 hari
         // = ± 245 hari. 0 = estimasi dimatikan.

@@ -1,4 +1,4 @@
-// Validasi inline form (umpan pemilik 6 Des): error tampil per-field saat
+// Validasi inline form (keputusan desain): error tampil per-field saat
 // mengisi, dan submit dengan data tidak valid TIDAK me-refresh halaman —
 // jadi password dll tidak perlu diketik ulang.
 //

@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\CoinTransaction;
 use App\Notifications\VerifyEmailNotification;
 use Carbon\Carbon;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -138,7 +137,7 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Umpan pemilik 11 Des: modal ajakan follow sosmed — tampil selama belum
+     * Keputusan desain: modal ajakan follow sosmed — tampil selama belum
      * dituntaskan (flag null) dan masih ada platform yang belum diklaim.
      * Muncul HANYA untuk email terverifikasi (parade sama dengan modal tour).
      */

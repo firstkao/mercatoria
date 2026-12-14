@@ -1,4 +1,4 @@
-{{-- Umpan pemilik 6 Des — timeline cabang: rel utama = perjalanan STATUS ORDER;
+{{-- Keputusan desain — timeline cabang: rel utama = perjalanan STATUS ORDER;
      pergerakan item jadi cabang yang nyandar ke titik item mulai bergerak
      (item pre-order berbagi kloter digabung satu cabang "Kloter N").
      Cabang memakai elemen + inline style — TANPA pseudo-element — supaya aman

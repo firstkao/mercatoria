@@ -1,9 +1,12 @@
 <?php
 
+use App\Models\Developer;
 use App\Models\Game;
+use App\Models\MerchCategory;
 use App\Models\Page;
 use App\Models\PreorderPage;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\User;
 
 test('landing memuat meta og dan twitter card', function () {
@@ -61,7 +64,7 @@ test('robots txt melarang path sensitif + auth + search', function () {
 });
 
 test('robots txt menyertakan baris tambahan dari setting seo_robots_extra', function () {
-    \App\Models\Setting::create(['key' => 'seo_robots_extra', 'value' => "Disallow: /rahasia\n\nbaris-salah", 'type' => 'text', 'group' => 'seo']);
+    Setting::create(['key' => 'seo_robots_extra', 'value' => "Disallow: /rahasia\n\nbaris-salah", 'type' => 'text', 'group' => 'seo']);
 
     $content = $this->get('/robots.txt')->getContent();
 
@@ -70,8 +73,8 @@ test('robots txt menyertakan baris tambahan dari setting seo_robots_extra', func
 });
 
 test('beranda memakai judul & deskripsi dari setting seo_home_*', function () {
-    \App\Models\Setting::create(['key' => 'seo_home_title', 'value' => 'Judul Kustom', 'type' => 'string', 'group' => 'seo']);
-    \App\Models\Setting::create(['key' => 'seo_home_description', 'value' => 'Deskripsi kustom toko merchandise.', 'type' => 'string', 'group' => 'seo']);
+    Setting::create(['key' => 'seo_home_title', 'value' => 'Judul Kustom', 'type' => 'string', 'group' => 'seo']);
+    Setting::create(['key' => 'seo_home_description', 'value' => 'Deskripsi kustom toko merchandise.', 'type' => 'string', 'group' => 'seo']);
 
     $html = $this->get('/')->getContent();
 
@@ -81,8 +84,8 @@ test('beranda memakai judul & deskripsi dari setting seo_home_*', function () {
 
 test('sitemap memuat lastmod, halaman kategori dan developer yang berisi produk', function () {
     $game = Game::factory()->create(['slug' => 'genshin-impact', 'is_active' => true]);
-    $category = \App\Models\MerchCategory::factory()->create(['slug' => 'action-figure']);
-    $developer = \App\Models\Developer::factory()->create(['slug' => 'miHoYo', 'is_active' => true]);
+    $category = MerchCategory::factory()->create(['slug' => 'action-figure']);
+    $developer = Developer::factory()->create(['slug' => 'miHoYo', 'is_active' => true]);
     Product::factory()->create([
         'game_id' => $game->id, 'slug' => 'cosmic-fragrance', 'is_active' => true,
         'merch_category_id' => $category->id, 'developer_id' => $developer->id,
@@ -98,8 +101,8 @@ test('sitemap memuat lastmod, halaman kategori dan developer yang berisi produk'
 
 test('sitemap tidak memuat kategori/developer tanpa produk visible', function () {
     $game = Game::factory()->create(['slug' => 'genshin-impact', 'is_active' => true]);
-    \App\Models\MerchCategory::factory()->create(['slug' => 'action-figure']);
-    \App\Models\Developer::factory()->create(['slug' => 'tanpa-produk', 'is_active' => true]);
+    MerchCategory::factory()->create(['slug' => 'action-figure']);
+    Developer::factory()->create(['slug' => 'tanpa-produk', 'is_active' => true]);
 
     $xml = $this->get('/sitemap.xml')->getContent();
 
