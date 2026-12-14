@@ -704,9 +704,14 @@
                 attrsAtLoad = attributesFingerprint();
                 updateHint();
                 // Keputusan desain: simpan atribut = varian ikut disesuaikan.
+                // Lewat refreshVariantsList — bukan innerHTML mentah — supaya
+                // tombol di tab Varian (Simpan Varians, Generate, Tambah Manual,
+                // bulk bar) langsung ter-bind ulang dan HIDUP tanpa reload.
                 if (data.variantsHtml) {
-                    var vl = document.getElementById('variants-list');
-                    if (vl) vl.innerHTML = data.variantsHtml;
+                    refreshVariantsList(data.variantsHtml);
+                    if (data.variant_count !== undefined && variantsList) {
+                        variantsList.setAttribute('data-variant-count', String(data.variant_count));
+                    }
                 }
                 var summary = data.variant_summary || {};
                 var msg = 'Atribut tersimpan.';
