@@ -90,3 +90,26 @@ test('admin bisa konfigurasi alamat & reset password saat sunting user (keputusa
         ->and(Hash::check('passwordBaru123', $fresh->password))->toBeTrue()
         ->and(AdminLog::where('model', 'User')->where('model_id', $user->id)->where('action', 'update')->exists())->toBeTrue();
 });
+
+test('form edit user menampilkan tombol kirim link reset, bukan kolom password', function () {
+    // Keputusan desain (ala WooCommerce): reset password = tombol kirim email,
+    // bukan kolom isian — admin tidak menetapkan password user.
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->create();
+
+    $html = $this->actingAs($admin)->get("/office/users/{$user->id}/edit")->assertOk()->getContent();
+
+    expect(str_contains($html, 'user-reset-password-form'))->toBeTrue()
+        ->and(str_contains($html, 'Kirim Link Reset ke Email'))->toBeTrue()
+        ->and(str_contains($html, '/force-reset-password'))->toBeTrue()
+        ->and(str_contains($html, '<input type="password" name="password"'))->toBeFalse();
+});
+
+test('form tambah user tetap memakai kolom password (akun baru belum punya email aktif)', function () {
+    $admin = User::factory()->admin()->create();
+
+    $html = $this->actingAs($admin)->get('/office/users/create')->assertOk()->getContent();
+
+    expect(str_contains($html, '<input type="password" name="password"'))->toBeTrue()
+        ->and(str_contains($html, 'user-reset-password-form'))->toBeFalse();
+});

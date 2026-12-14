@@ -80,15 +80,22 @@
                     <input type="email" name="email" value="{{ old('email', $user->email) }}" required placeholder="user@email.com" class="usr-input">
                 </div>
                 <div>
-                    <label class="usr-label">
-                        Reset Password
-                        @if ($user->exists)
-                            <span class="font-normal text-[#757575]">(kosongin kalau gak diganti)</span>
-                        @else
-                            <span class="usr-req">*</span>
-                        @endif
-                    </label>
-                    <input type="password" name="password" {{ $user->exists ? '' : 'required' }} data-validate-password placeholder="••••••••" class="usr-input">
+                    @if ($user->exists)
+                        {{-- Keputusan desain (WooCommerce-style): reset password = tombol
+                             kirim link, bukan kolom isian — admin tidak perlu tahu/menenang
+                             password user; user yang menetapkan sandinya sendiri lewat email.
+                             Tombol memakai atribut form= ke form terpisah di bawah (form
+                             tidak boleh nested di dalam form utama). --}}
+                        <label class="usr-label">Password</label>
+                        <button type="submit" form="user-reset-password-form"
+                                style="display:inline-flex;align-items:center;gap:6px;border:1px solid #ddd;border-radius:8px;background:#fff;padding:8px 14px;font-size:13px;font-weight:500;color:#26222f;cursor:pointer;">
+                            Kirim Link Reset ke Email
+                        </button>
+                        <p style="margin:6px 0 0;font-size:12px;color:#757575;">Email berisi tautan reset (berlaku 60 menit) dikirim ke {{ $user->email }}.</p>
+                    @else
+                        <label class="usr-label">Password <span class="usr-req">*</span></label>
+                        <input type="password" name="password" required data-validate-password placeholder="••••••••" class="usr-input">
+                    @endif
                 </div>
                 <div>
                     <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Role</label>
@@ -374,6 +381,14 @@
                 </a>
             </div>
         </form>
+
+        @if ($user->exists)
+            {{-- Form terpisah (di luar form utama — HTML melarang form nested):
+                 POST kirim link reset + modal konfirmasi aplikasi via data-confirm. --}}
+            <form id="user-reset-password-form" method="POST" action="{{ route('office.users.force-reset-password', $user) }}" data-confirm="Kirim link reset password ke {{ $user->email }}?">
+                @csrf
+            </form>
+        @endif
     </div>
 
     {{-- Referral Info --}}
