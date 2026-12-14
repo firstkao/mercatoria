@@ -677,6 +677,10 @@
             fd.append(el.name, el.value);
         });
         fd.append('attributes_present', '1');
+        // Umpan pemilik 14 Des: ikutkan nilai Tipe Produk SAAT INI (dropdown bisa
+        // sudah diganti Single→Variable tanpa Simpan global) — tanpa ini server
+        // menolak membuat varian dan tab Varian tetap kosong sampai Simpan global.
+        if (typeSel) fd.append('type', typeSel.value);
         return fd;
     }
 

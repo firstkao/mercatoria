@@ -56,7 +56,16 @@ class AppServiceProvider extends ServiceProvider
         // polos bawaan Laravel. toMailUsing memakai kelas notifikasi ResetPassword
         // yang sama (test & throttle bawaan tetap jalan), cuma MailMessage-nya
         // dibungkus EmailTemplateService.
-        ResetPassword::toMailUsing(function ($notifiable, $url) {
+        ResetPassword::toMailUsing(function ($notifiable, $token) {
+            // Kontrak Laravel: argumen kedua toMailUsing = TOKEN MENTAH, bukan URL.
+            // Dulu langsung ditempel sebagai {{link}} → terisi token hex (bukan http)
+            // → tombol CTA & baris "Buka:" di plain-text dibuang (bukan http) —
+            // penerima tidak punya tautan reset sama sekali. Susun URL-nya di sini.
+            $url = url(route('password.reset', [
+                'token' => $token,
+                'email' => $notifiable->getEmailForPasswordReset(),
+            ]));
+
             $default = (new MailMessage)
                 ->subject('Reset Password Mercatoria')
                 ->line('Klik tombol di bawah untuk mengatur ulang kata sandi Anda.')

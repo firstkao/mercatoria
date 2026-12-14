@@ -340,12 +340,21 @@ class ProductController extends Controller
             'attributes.*.values.*.modifier' => ['nullable', 'integer', 'between:0,99'],
         ]);
 
+        // Umpan pemilik 14 Des (laporan kedua): keputusan varian ikut MAKSUD DI FORM,
+        // bukan tipe basi di DB — produk Single yang diganti "Produk Variable" di
+        // dropdown (belum Simpan global) tetap menerima tabel varian di respons.
+        // Dulu: cek hanya lihat tipe di DB → tab Varian kosong sampai Simpan global.
+        $wantVariants = $product->type === Product::TYPE_VARIABLE
+            || $request->input('type') === Product::TYPE_VARIABLE;
+
         try {
-            DB::transaction(function () use ($request, $product): void {
+            DB::transaction(function () use ($request, $product, $wantVariants): void {
                 $this->syncAttributes($request, $product);
                 // Keputusan desain (UX): simpan atribut = varian IKUT disesuaikan —
                 // dulu butuh tombol "Generate" terpisah baru muncul varian.
-                $this->variantSummary = $this->reconcileVariants($product);
+                if ($wantVariants) {
+                    $this->variantSummary = $this->reconcileVariants($product);
+                }
             });
         } catch (ValidationException $e) {
             return response()->json([
@@ -357,7 +366,7 @@ class ProductController extends Controller
         $product->load('attributes.values');
 
         $variants = null;
-        if ($product->type === Product::TYPE_VARIABLE) {
+        if ($wantVariants) {
             $product->load('variants.attributeValues');
             $variants = $this->renderVariantsPartial($product)->render();
         }
