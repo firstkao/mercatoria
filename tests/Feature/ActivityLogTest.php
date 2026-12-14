@@ -5,6 +5,7 @@ use App\Models\Cart;
 use App\Models\Game;
 use App\Models\Page;
 use App\Models\Product;
+use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 
@@ -97,6 +98,7 @@ test('buka halaman CMS dan preorder-baru masuk log aktivitas dengan judul asliny
 test('katalog game dan detail produk tercatat dengan nama aslinya, bukan slug', function () {
     $user = User::factory()->create();
     $game = Game::factory()->create(['name' => 'Arknights', 'slug' => 'arknights']);
+    Tag::factory()->create(['name' => 'Pre-Order', 'slug' => 'pre-order']);
     Product::factory()->create([
         'game_id' => $game->id,
         'name' => '[ARKNIGHTS] Dreamland Series Shikishi Board',
@@ -105,11 +107,14 @@ test('katalog game dan detail produk tercatat dengan nama aslinya, bukan slug', 
 
     $this->actingAs($user)->get('/arknights')->assertOk();
     $this->actingAs($user)->get('/arknights/arknights-dreamland-series-shikishi-board')->assertOk();
+    $this->actingAs($user)->get('/arknights?tag=pre-order')->assertOk();
 
     expect(ActivityLog::where('user_id', $user->id)->where('action', 'view_game_catalog')
         ->where('description', 'Membuka katalog game: Arknights')->exists())->toBeTrue()
         ->and(ActivityLog::where('user_id', $user->id)->where('action', 'view_product')
-            ->where('description', 'Melihat produk: [ARKNIGHTS] Dreamland Series Shikishi Board')->exists())->toBeTrue();
+            ->where('description', 'Melihat produk: [ARKNIGHTS] Dreamland Series Shikishi Board')->exists())->toBeTrue()
+        ->and(ActivityLog::where('user_id', $user->id)->where('action', 'view_game_catalog')
+            ->where('description', 'Membuka katalog game: Arknights — tag: Pre-Order')->exists())->toBeTrue();
 });
 
 test('halaman CMS via slug arbitrer tidak salah tercatat sebagai katalog game', function () {

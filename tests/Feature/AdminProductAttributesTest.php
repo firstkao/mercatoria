@@ -56,6 +56,35 @@ test('simpan atribut via endpoint ajax memperbarui atribut tanpa menyentuh field
         ->and($response->json('html'))->toContain('Ukuran Ganti')->toContain('M');
 });
 
+test('simpan atribut mengembalikan tabel varian terisi + ringkasan rekonsiliasi (umpan pemilik 14 Des)', function () {
+    $admin = productAdmin();
+    $product = variableProduct();
+
+    $attr = $product->attributes()->create(['name' => 'Karakter', 'position' => 0]);
+    foreach (['Stainless', 'Vigil', 'Penance'] as $i => $v) {
+        $val = $attr->values()->create(['value' => $v, 'modifier' => 0, 'position' => $i]);
+        $variant = $product->variants()->create(['name' => $v, 'price_rmb' => 10, 'weight_gram' => 100]);
+        $variant->attributeValues()->sync([$val->id]);
+    }
+
+    $response = $this->actingAs($admin)
+        ->postJson("/office/products/{$product->id}/attributes", [
+            'attributes' => [[
+                'id' => $attr->id,
+                'name' => 'Karakter',
+                'values' => $attr->values->map(fn ($v) => ['id' => $v->id, 'value' => $v->value, 'modifier' => 0])->all(),
+            ]],
+            'attributes_present' => '1',
+        ]);
+
+    $response->assertOk();
+
+    expect($response->json('variant_count'))->toBe(3)
+        ->and($response->json('variant_summary'))->toMatchArray(['created' => 0, 'kept' => 3, 'deleted' => 0])
+        // Tabel varian wajib utuh di respons — inilah yang mengisi tab Varian tanpa reload.
+        ->and($response->json('variantsHtml'))->toContain('Variasi (3)')->toContain('Stainless');
+});
+
 test('hapus atribut terpakai varian ditolak lewat endpoint ajax', function () {
     $admin = productAdmin();
     $product = variableProduct();

@@ -7,6 +7,7 @@ use App\Models\Game;
 use App\Models\Page;
 use App\Models\PreorderPage;
 use App\Models\Product;
+use App\Models\Tag;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -23,6 +24,14 @@ class LogUserActivity
             $action = $this->detectAction($request);
 
             if ($action) {
+                // Filter tag (?tag=slug) di halaman katalog/produk ikut dicatat
+                // dengan NAMA tag-nya (keputusan desain: log harus spesifik).
+                $tagSlug = (string) $request->query('tag');
+                if ($tagSlug !== '' && (str_starts_with($action['action'], 'view_') || $action['action'] === 'search')) {
+                    $tagName = Tag::query()->where('slug', $tagSlug)->value('name');
+                    $action['description'] .= ' — tag: '.($tagName ?: $tagSlug);
+                }
+
                 ActivityLog::create([
                     'user_id' => auth()->id(),
                     'action' => $action['action'],
