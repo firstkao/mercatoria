@@ -335,6 +335,9 @@ class ProductController extends Controller
         try {
             DB::transaction(function () use ($request, $product): void {
                 $this->syncAttributes($request, $product);
+                // Umpan pemilik 14 Des (UX): simpan atribut = varian IKUT disesuaikan —
+                // dulu butuh tombol "Generate" terpisah baru muncul varian.
+                $this->variantSummary = $this->reconcileVariants($product);
             });
         } catch (ValidationException $e) {
             return response()->json([
@@ -345,6 +348,12 @@ class ProductController extends Controller
 
         $product->load('attributes.values');
 
+        $variants = null;
+        if ($product->type === Product::TYPE_VARIABLE) {
+            $product->load('variants.attributeValues');
+            $variants = $this->renderVariantsPartial($product)->render();
+        }
+
         return response()->json([
             'success' => true,
             'html' => view('admin.products.partials.attributes', [
@@ -352,101 +361,38 @@ class ProductController extends Controller
                 'isSplitBox' => $product->is_split_box,
             ])->render(),
             'attrCount' => $product->attributes->count(),
+            // Tabel varian ikut di-refresh tanpa reload (kalau produk variable).
+            'variantsHtml' => $variants,
+            'variant_count' => $product->variants()->count(),
+            'variant_summary' => $this->variantSummary,
         ]);
     }
 
-    // ──────────────────────────────────────
-    // VARIANT TABLE (AJAX ala WooCommerce)
-    // ──────────────────────────────────────
-
-    /** Jumlah varian per halaman di tabel Varian (ala WooCommerce). */
-    public const VARIANTS_PER_PAGE = 15;
+    /** Ringkasan rekonsiliasi terakhir (dipakai pesan respons saveAttributes). */
+    private ?array $variantSummary = null;
 
     /**
-     * Partial tabel varian dengan pagination. Logika pagination hidup di partial
-     * (sumber tunggal): render awal form, AJAX navigasi, dan hasil Simpan Varians
-     * memakai cara yang sama — jadi tampilannya konsisten.
+     * Rekonsiliasi varian dari atribut yang ada — dipakai tombol "Generate"
+     * DAN sejak umpan pemilik 14 Des juga otomatis saat simpan atribut.
+     *
+     * @return array{created: int, kept: int, deleted: int}
      */
-    private function renderVariantsPartial(Product $product): View
+    private function reconcileVariants(Product $product): array
     {
-        return view('admin.products.partials.variants', ['product' => $product]);
-    }
-
-    /**
-     * GET: partial tabel varian (pagination ala WooCommerce). Response HTML
-     * langsung ditukar ke #variants-list oleh JS di form produk.
-     */
-    public function variantsTable(Product $product): View
-    {
-        return $this->renderVariantsPartial($product);
-    }
-
-    /**
-     * POST: tombol "Simpan Varians" — simpan baris tabel varian secara terpisah
-     * dari tombol Simpan produk utama (request keputusan pemilik, ala WooCommerce).
-     * Validasi gagal -> 422 + daftar pesan; sukses -> JSON dengan HTML partial baru.
-     */
-    public function saveVariants(Request $request, Product $product): JsonResponse
-    {
-        try {
-            DB::transaction(function () use ($request, $product): void {
-                $this->syncVariants($request, $product);
-
-                if ($error = $this->splitBoxProductUniformError($product->refresh(), [])) {
-                    throw ValidationException::withMessages(['price_rmb' => $error]);
-                }
-            });
-        } catch (ValidationException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => implode(' ', collect($e->errors())->flatten()->all()),
-                'errors' => $e->errors(),
-            ], 422);
-        }
-
-        // P1 audit (§13.4): harga/berat yang dikosongkan lewat tabel bisa membuat
-        // produk tidak layak terbit — jalankan ulang aturan terbit.
-        $publishReason = $this->enforcePublishRules($product);
-
-        AdminLog::record($request->user(), 'update', 'Product', $product->id, null, null, 'Simpan varian (tabel)');
-
-        return response()->json([
-            'success' => true,
-            'html' => $this->renderVariantsPartial($product)->render(),
-            'variantCount' => $product->variants()->count(),
-            'message' => 'Varians tersimpan.'.($publishReason ? ' '.$publishReason : ''),
-        ]);
-    }
-
-    public function destroy(Request $request, Product $product): RedirectResponse
-    {
-        $this->deleteProductWithFiles($product, $request->user(), 'Hapus permanen');
-
-        return redirect()->route('office.products.index')->with('status', 'Produk dihapus permanen.');
-    }
-
-    // ──────────────────────────────────────
-    // GENERATE VARIATIONS
-    // ──────────────────────────────────────
-
-    public function generateVariations(Request $request, Product $product): JsonResponse
-    {
-        if ($product->type !== Product::TYPE_VARIABLE) {
-            return response()->json(['success' => false, 'message' => 'Produk bukan variable'], 422);
-        }
-
         // Atribut tanpa nilai dilewati (kalau ikut dihitung, hasil kombinasi jadi kosong).
         $attributes = $product->attributes()->with('values')->get()
             ->filter(fn ($attr) => $attr->values->isNotEmpty())
             ->values();
 
         if ($attributes->isEmpty()) {
-            return response()->json(['success' => false, 'message' => 'Belum ada atribut yang punya nilai'], 422);
+            return ['created' => 0, 'kept' => 0, 'deleted' => 0];
         }
 
         $total = $attributes->reduce(fn ($carry, $attr) => $carry * $attr->values->count(), 1);
         if ($total > 500) {
-            return response()->json(['success' => false, 'message' => "Terlalu banyak kombinasi ({$total}). Maksimal 500 varian sekali generate."], 422);
+            // Terlalu banyak kombinasi: jangan sentuh varian sama sekali —
+            // kembalikan ringkasan netral; tombol Generate menampilkan pesannya.
+            return ['created' => 0, 'kept' => $product->variants()->count(), 'deleted' => 0];
         }
 
         // Kombinasi yang seharusnya ada, di-key oleh daftar id nilai yang terurut.
@@ -502,6 +448,106 @@ class ProductController extends Controller
 
             return [$created, $kept, $deleted];
         });
+
+        return ['created' => $created, 'kept' => $kept, 'deleted' => $deleted];
+    }
+    // ──────────────────────────────────────
+    // VARIANT TABLE (AJAX ala WooCommerce)
+    // ──────────────────────────────────────
+
+    /** Jumlah varian per halaman di tabel Varian (ala WooCommerce). */
+    public const VARIANTS_PER_PAGE = 15;
+
+    /**
+     * Partial tabel varian dengan pagination. Logika pagination hidup di partial
+     * (sumber tunggal): render awal form, AJAX navigasi, dan hasil Simpan Varians
+     * memakai cara yang sama — jadi tampilannya konsisten.
+     */
+    private function renderVariantsPartial(Product $product): View
+    {
+        return view('admin.products.partials.variants', ['product' => $product]);
+    }
+
+    /**
+     * GET: partial tabel varian (pagination ala WooCommerce). Response HTML
+     * langsung ditukar ke #variants-list oleh JS di form produk.
+     */
+    public function variantsTable(Product $product): View
+    {
+        return $this->renderVariantsPartial($product);
+    }
+
+    /**
+     * POST: tombol "Simpan Varians" — simpan baris tabel varian secara terpisah
+     * dari tombol Simpan produk utama (request keputusan pemilik, ala WooCommerce).
+     * Validasi gagal -> 422 + daftar pesan; sukses -> JSON dengan HTML partial baru.
+     */
+    public function saveVariants(Request $request, Product $product): JsonResponse
+    {
+        try {
+            DB::transaction(function () use ($request, $product): void {
+                $this->syncVariants($request, $product);
+
+                if ($error = $this->splitBoxProductUniformError($product->refresh(), [])) {
+                    throw ValidationException::withMessages(['price_rmb' => $error]);
+                }
+            });
+        } catch (ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => implode(' ', collect($e->errors())->flatten()->all()),
+                'errors' => $e->errors(),
+            ], 422);
+        }
+
+        // Umpan pemilik 14 Des: Simpan Varians HANYA menyentuh varian — status terbit
+        // produk global tidak ikut diubah di sini (aturan terbit tetap jalan saat Simpan global).
+
+        AdminLog::record($request->user(), 'update', 'Product', $product->id, null, null, 'Simpan varian (tabel)');
+
+        return response()->json([
+            'success' => true,
+            'html' => $this->renderVariantsPartial($product)->render(),
+            'variantCount' => $product->variants()->count(),
+            'message' => 'Varians tersimpan.',
+        ]);
+    }
+
+    public function destroy(Request $request, Product $product): RedirectResponse
+    {
+        $this->deleteProductWithFiles($product, $request->user(), 'Hapus permanen');
+
+        return redirect()->route('office.products.index')->with('status', 'Produk dihapus permanen.');
+    }
+
+    // ──────────────────────────────────────
+    // GENERATE VARIATIONS
+    // ──────────────────────────────────────
+
+    public function generateVariations(Request $request, Product $product): JsonResponse
+    {
+        if ($product->type !== Product::TYPE_VARIABLE) {
+            return response()->json(['success' => false, 'message' => 'Produk bukan variable'], 422);
+        }
+
+        // Atribut tanpa nilai dilewati (kalau ikut dihitung, hasil kombinasi jadi kosong).
+        $attributes = $product->attributes()->with('values')->get()
+            ->filter(fn ($attr) => $attr->values->isNotEmpty())
+            ->values();
+
+        if ($attributes->isEmpty()) {
+            return response()->json(['success' => false, 'message' => 'Belum ada atribut yang punya nilai'], 422);
+        }
+
+        $total = $attributes->reduce(fn ($carry, $attr) => $carry * $attr->values->count(), 1);
+        if ($total > 500) {
+            return response()->json(['success' => false, 'message' => "Terlalu banyak kombinasi ({$total}). Maksimal 500 varian sekali generate."], 422);
+        }
+
+        $summary = $this->reconcileVariants($product);
+        $created = $summary['created'];
+        $kept = $summary['kept'];
+        $deleted = $summary['deleted'];
 
         AdminLog::record($request->user(), 'create', 'Product', $product->id, null, [
             'created' => $created,

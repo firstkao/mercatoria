@@ -50,6 +50,7 @@
     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:16px; padding:12px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px;">
         <select id="bulk-action" style="border:1px solid #ddd; border-radius:8px; padding:6px 10px; font-size:13px;">
             <option value="price">Set Harga RMB</option>
+            <option value="discount">Set Diskon (RMB)</option>
             <option value="weight">Set Berat (gram)</option>
             <option value="availability">Set Ketersediaan</option>
         </select>

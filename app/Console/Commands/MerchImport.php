@@ -651,7 +651,7 @@ class MerchImport extends Command
                 if ($keyword === '') {
                     continue;
                 }
-                $pattern = '/(?<![\\p{L}\\p{N}])'.preg_quote(mb_strtolower($keyword), '/').'(?![\\p{L}\\p{N}])/u';
+                $pattern = '/(?<![\\p{L}\\p{N}])'.preg_quote(mb_strtolower($keyword), '/').'(?![\\p{L}\\p{N}])/iu';
                 if (preg_match($pattern, mb_strtolower($haystack)) === 1 && $category->priority < $bestPriority) {
                     $best = $category;
                     $bestPriority = $category->priority;

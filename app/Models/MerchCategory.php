@@ -53,7 +53,7 @@ class MerchCategory extends Model
 
                 // Kata utuh — substring membuat 'ring' nyangkut di "Spring",
                 // 'cap' di "Keycaps", 'pen' di "Penguin" (13 Des).
-                $pattern = '/(?<![\\p{L}\\p{N}])'.preg_quote($keyword, '/').'(?![\\p{L}\\p{N}])/u';
+                $pattern = '/(?<![\\p{L}\\p{N}])'.preg_quote($keyword, '/').'(?![\\p{L}\\p{N}])/iu';
                 if (preg_match($pattern, $haystack) === 1) {
                     return $category;
                 }

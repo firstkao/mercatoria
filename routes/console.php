@@ -49,3 +49,6 @@ Schedule::command('cart:send-reminder')->everyThirtyMinutes()->timezone('Asia/Ja
 // CRM win-back (umpan pemilik 14 Des): pelanggan pasif diemail biar mampir lagi.
 // Batas & anti-spam via settings winback_days / winback_repeat_days.
 Schedule::command('crm:winback')->dailyAt('09:20')->timezone('Asia/Jakarta');
+
+// CRM update katalog mingguan (umpan pemilik 14 Des): produk baru per game → email grid ke semua customer.
+Schedule::command('crm:game-updates')->weeklyOn(1, '09:40')->timezone('Asia/Jakarta');

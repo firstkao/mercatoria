@@ -4,16 +4,16 @@ use App\Models\EmailTemplate;
 use App\Services\Mail\EmailTemplateService;
 use Database\Seeders\EmailTemplateSeeder;
 
-test('seeder menyiapkan 26 template email standar (25 + winback CRM)', function () {
+test('seeder menyiapkan 27 template email standar (25 + winback CRM + game_update)', function () {
     $this->seed(EmailTemplateSeeder::class);
 
-    expect(EmailTemplate::count())->toBe(26)
+    expect(EmailTemplate::count())->toBe(27)
         ->and(EmailTemplate::where('code', 'admin_payment_notification')->exists())->toBeTrue()
         ->and(EmailTemplate::where('code', 'user_gift_notification')->exists())->toBeTrue();
 
     // Seed ulang tidak menduplikasi
     $this->seed(EmailTemplateSeeder::class);
-    expect(EmailTemplate::count())->toBe(26);
+    expect(EmailTemplate::count())->toBe(27);
 });
 
 test('variabel tanggal dan nama_toko didukung render template', function () {

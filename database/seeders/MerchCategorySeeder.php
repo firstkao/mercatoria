@@ -86,7 +86,7 @@ class MerchCategorySeeder extends Seeder
         ]],
         ['name' => 'Stationery', 'slug' => 'stationery', 'keywords' => [
             'pen holder', 'pencil', 'notebook', 'diary', 'journal', 'sticky note',
-            'memo pad', 'folder', 'photo book', 'bookmark', 'stamp', 'pen',
+            'memo pad', 'folder', 'photo book', 'photobook', 'bookmark', 'stamp', 'pen',
         ]],
         ['name' => 'Drinkware', 'slug' => 'drinkware', 'keywords' => [
             'cup', 'mug', 'bottle', 'tumbler', 'coaster',

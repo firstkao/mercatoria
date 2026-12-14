@@ -69,11 +69,11 @@ test('dry-run tidak mengirim apa pun', function () {
     Notification::assertNothingSent();
 });
 
-test('template winback terdaftar di seeder (26 template)', function () {
+test('template winback terdaftar di seeder', function () {
     $this->seed(EmailTemplateSeeder::class);
 
     expect(EmailTemplate::where('code', 'winback')->whereNotNull('body')->exists())->toBeTrue()
-        ->and(EmailTemplate::count())->toBe(26);
+        ->and(EmailTemplate::count())->toBe(27);
 });
 
 test('halaman CRM menampilkan pelanggan pasif + status emailnya, dan kirim manual berfungsi', function () {

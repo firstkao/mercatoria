@@ -101,7 +101,10 @@ class MerchCategoryService
                     if ($kw === '') {
                         continue;
                     }
-                    $pattern = '/(?<![\p{L}\p{N}])'.preg_quote($kw, '/').'(?![\p{L}\p{N}])/iu';
+                    // Toleran jamak: 'badge' menangkap 'badges', 'card' menangkap
+                    // 'cards', 'socks' menangkap 'socks' (data nyata 14 Des: 89 produk
+                    // nyasar tanpa ini). Lookbehind tetap memblok 'ring' di 'spring'.
+                    $pattern = '/(?<![\p{L}\p{N}])'.preg_quote($kw, '/').'(?:es|s)?(?![\p{L}\p{N}])/iu';
                     if (preg_match($pattern, (string) $product->name) === 1
                         || preg_match($pattern, (string) $product->slug) === 1) {
                         $matched = $cat;

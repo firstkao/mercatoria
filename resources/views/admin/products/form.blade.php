@@ -703,7 +703,17 @@
                 attrIndex = data.attrCount;
                 attrsAtLoad = attributesFingerprint();
                 updateHint();
-                flash('success', 'Atribut tersimpan.', 'attr');
+                // Umpan pemilik 14 Des: simpan atribut = varian ikut disesuaikan.
+                if (data.variantsHtml) {
+                    var vl = document.getElementById('variants-list');
+                    if (vl) vl.innerHTML = data.variantsHtml;
+                }
+                var summary = data.variant_summary || {};
+                var msg = 'Atribut tersimpan.';
+                if (data.variant_count !== undefined) {
+                    msg += ' Varian: ' + (summary.created || 0) + ' baru, ' + (summary.kept || 0) + ' tetap, ' + (summary.deleted || 0) + ' dihapus (total ' + data.variant_count + ').';
+                }
+                flash('success', msg, 'attr');
             }).catch(function (e) { showJsonErrors(e, 'attr'); }).finally(finish);
             return;
         }
@@ -898,6 +908,7 @@
                 clearFlash();
                 rows.forEach(function (r) {
                     if (action === 'price') r.querySelector('[data-v-price]').value = bulkValue.value;
+                    if (action === 'discount') r.querySelector('[data-v-discount]').value = bulkValue.value;
                     if (action === 'weight') r.querySelector('[data-v-weight]').value = bulkValue.value;
                     if (action === 'availability') r.querySelector('[data-v-avail]').value = bulkAvail.value;
                 });
