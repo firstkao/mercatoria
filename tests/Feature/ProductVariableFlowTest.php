@@ -83,11 +83,12 @@ test('produk variable: create, generate variations, harga per varian, checkout',
         ->and($product->attributes()->count())->toBe(1)
         ->and($product->attributes()->first()->values()->count())->toBe(2);
 
-    // Generate variasi dari kombinasi atribut (1 atribut × 2 nilai = 2 varian).
+    // Umpan pemilik 14 Des: varian sudah dibuat OTOMATIS saat create (atribut di-ikut-
+    // rekonsiliasi) — generate ulang tinggal mempertahankan, tanpa duplikasi.
     $this->actingAs($admin)
         ->post("/office/products/{$product->id}/generate-variations")
         ->assertOk()
-        ->assertJson(['success' => true, 'created' => 2]);
+        ->assertJson(['success' => true, 'created' => 0, 'kept' => 2, 'deleted' => 0, 'variant_count' => 2]);
 
     $variants = $product->variants()->orderBy('id')->get();
     expect($variants)->toHaveCount(2)
@@ -298,9 +299,13 @@ test('generate varian 4 x 2 menghasilkan 8 kombinasi', function () {
 
     $product = Product::where('name', 'Badge Series')->firstOrFail();
 
+    // Umpan pemilik 14 Des: varian 4×2 sudah terbentuk otomatis saat create —
+    // generate ulang = 0 baru, 8 dipertahankan.
+    expect($product->variants()->count())->toBe(8);
+
     $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations")
         ->assertOk()
-        ->assertJson(['success' => true, 'created' => 8, 'kept' => 0, 'deleted' => 0, 'variant_count' => 8]);
+        ->assertJson(['success' => true, 'created' => 0, 'kept' => 8, 'deleted' => 0, 'variant_count' => 8]);
 
     $variants = $product->variants()->withCount('attributeValues')->get();
 
@@ -319,7 +324,7 @@ test('generate ulang tidak menduplikasi dan mempertahankan sku/harga/berat varia
     $product = Product::where('name', 'Kaos Variable')->firstOrFail();
 
     $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations")
-        ->assertJson(['created' => 2]);
+        ->assertJson(['created' => 0, 'kept' => 2]);
 
     $variant = $product->variants()->orderBy('id')->first();
     $variant->update(['sku' => 'VAR-KEEP-1', 'price_rmb' => 12, 'weight_gram' => 200]);

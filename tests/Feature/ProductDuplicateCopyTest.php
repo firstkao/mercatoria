@@ -32,7 +32,8 @@ test('duplicate produk variable menyalin atribut, varian, harga, dan relasi atri
     $product = Product::where('name', 'Kaos Variable')->firstOrFail();
     $this->flushSession();
     $this->actingAs($admin)->post("/office/products/{$product->id}/generate-variations")
-        ->assertJson(['success' => true, 'created' => 2]);
+        // Umpan pemilik 14 Des: varian sudah terbentuk saat create — generate = pertahankan.
+        ->assertJson(['success' => true, 'created' => 0, 'kept' => 2, 'variant_count' => 2]);
 
     $variants = $product->variants()->orderBy('id')->get();
     [$s, $m] = [$variants[0], $variants[1]];

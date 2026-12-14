@@ -94,7 +94,7 @@ Route::get('/storage/{path}', [ProtectedImageController::class, 'showFile'])
 // auth.session menyamakan semantik invalidasi dengan group /office: sesi yang diambil
 // sebelum rotasi password mati juga di sini (temuan audit run-1 LOW).
 Route::get('/office/payment-proofs/{path}', [ProtectedImageController::class, 'showPaymentProof'])
-    ->middleware(['auth', 'auth.session', 'admin'])
+    ->middleware(['auth', 'auth.session', 'admin', 'no.store'])
     ->where('path', '.*')
     ->name('office.payment-proofs.show');
 
@@ -190,7 +190,7 @@ Route::post('/reseller/apply', [ResellerController::class, 'apply'])
 | Admin Panel (PRD 8/13/22) — auth + admin
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'auth.session', 'admin'])->prefix('office')->name('office.')->group(function () {
+Route::middleware(['auth', 'auth.session', 'admin', 'no.store'])->prefix('office')->name('office.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     // ── Reseller / Sócio (PRD §52 v4.21) — tanpa ACC/tolak manual ──

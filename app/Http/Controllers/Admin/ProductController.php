@@ -212,6 +212,14 @@ class ProductController extends Controller
 
             $this->syncAttributes($request, $product);
             $this->syncVariants($request, $product);
+            // Umpan pemilik 14 Des: produk variable baru dengan atribut tapi TANPA
+            // baris varian -> buat varian langsung (konsisten dengan Simpan Atribut
+            // di mode edit), biar tab Varian tak pernah kosong tanpa langkah ekstra.
+            if (($data['type'] ?? null) === Product::TYPE_VARIABLE
+                && ! $product->variants()->exists()
+                && $product->attributes()->whereHas('values')->exists()) {
+                $this->reconcileVariants($product);
+            }
             $this->syncSplitBox($product);
 
             return [$product, $this->enforcePublishRules($product)];
@@ -365,6 +373,13 @@ class ProductController extends Controller
             'variantsHtml' => $variants,
             'variant_count' => $product->variants()->count(),
             'variant_summary' => $this->variantSummary,
+            // URL varian — dibutuhkan JS kalau halaman dimuat saat produk belum
+            // ada / tipe belum variable (alur draft baru & ganti tipe).
+            'urls' => [
+                'table' => route('office.products.variants-table', $product),
+                'save' => route('office.products.variants-save', $product),
+                'generate' => route('office.products.generate-variations', $product),
+            ],
         ]);
     }
 

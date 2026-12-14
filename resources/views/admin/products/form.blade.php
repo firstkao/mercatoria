@@ -260,13 +260,19 @@
                             <div id="attr-msg" style="display:none; padding:10px 14px; border-radius:10px; margin-top:12px; font-size:13px;"></div>
                         </div>
 
-                        {{-- Varian --}}
+                        {{-- Varian — wadah SELALU dirender supaya alur draft baru/ganti tipe
+                             bisa mengisi tab ini tanpa reload (umpan pemilik 14 Des: dulu
+                             kosong sampai Simpan global karena @if menangkap kontainer). --}}
                         <div class="pf-panel" data-prod-panel="varian" hidden>
-                            @if ($product->exists && $product->type === 'variable')
-                                <div id="variants-list" data-variant-count="{{ $product->variants->count() }}">
+                            <div id="variants-list" data-variant-count="{{ $product->variants->count() }}">
+                                @if ($product->exists && $product->type === 'variable')
                                     @include('admin.products.partials.variants', ['product' => $product])
-                                </div>
-                            @endif
+                                @elseif (! $product->exists)
+                                    <p style="margin:0; padding:16px; border:1px dashed #ddd; border-radius:12px; color:#757575; font-size:13px;">
+                                        Simpan atribut dulu — tabel varian muncul otomatis setelah produk tersimpan.
+                                    </p>
+                                @endif
+                            </div>
                             {{-- Pesan varian tampil inline di seksi ini — bukan kotak global atas halaman. --}}
                             <div id="var-msg" style="display:none; padding:10px 14px; border-radius:10px; margin-top:12px; font-size:13px;"></div>
                         </div>
@@ -440,9 +446,9 @@
 
         {{-- Form Simpan Varians (AJAX, terpisah dari Simpan produk utama):
              input-input tabel varian di partial memakai atribut form="" ke sini. --}}
-        @if ($product->exists && $product->type === 'variable')
+        @if ($product->exists)
             <form id="form-variants-save" method="POST" enctype="multipart/form-data"
-                  action="{{ route('office.products.variants-save', $product) }}" style="display:none">
+                  action="{{ $product->type === 'variable' ? route('office.products.variants-save', $product) : '' }}" style="display:none">
                 @csrf
             </form>
         @endif
@@ -708,6 +714,39 @@
                 // tombol di tab Varian (Simpan Varians, Generate, Tambah Manual,
                 // bulk bar) langsung ter-bind ulang dan HIDUP tanpa reload.
                 if (data.variantsHtml) {
+                    // Halaman mungkin dimuat saat produk belum ada / tipe belum
+                    // variable — #variants-list & form simpan belum ada: bangun
+                    // sendiri + pasang URL dari respons (umpan pemilik 14 Des).
+                    if (!variantsList) {
+                        var panel = document.querySelector('[data-prod-panel="varian"]');
+                        if (panel) {
+                            var old = panel.querySelector('#variants-list');
+                            if (old) old.remove();
+                            var wrap = document.createElement('div');
+                            wrap.id = 'variants-list';
+                            wrap.setAttribute('data-variant-count', '0');
+                            panel.insertBefore(wrap, panel.firstChild);
+                            variantsList = wrap;
+                        }
+                    }
+                    if (data.urls) {
+                        variantsTableUrl = data.urls.table;
+                        generateUrl = data.urls.generate;
+                        if (saveVariantsForm) {
+                            saveVariantsForm.setAttribute('action', data.urls.save);
+                        } else {
+                            var f = document.createElement('form');
+                            f.id = 'form-variants-save';
+                            f.method = 'POST';
+                            f.enctype = 'multipart/form-data';
+                            f.style.display = 'none';
+                            f.setAttribute('action', data.urls.save);
+                            f.innerHTML = '<input type="hidden" name="_token" value="' + csrf + '">';
+                            document.body.appendChild(f);
+                            saveVariantsForm = f;
+                        }
+                        saveVariantsUrl = data.urls.save;
+                    }
                     refreshVariantsList(data.variantsHtml);
                     if (data.variant_count !== undefined && variantsList) {
                         variantsList.setAttribute('data-variant-count', String(data.variant_count));

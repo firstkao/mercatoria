@@ -7,6 +7,7 @@ use App\Http\Middleware\EnsureCheckoutReady;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\LogUserActivity;          // ← tambah ini
 use App\Http\Middleware\NormalizeAmpQuery;
+use App\Http\Middleware\NoStoreCache;
 use App\Http\Middleware\ProtectImages;
 use App\Http\Middleware\RejectHoneypot;
 use App\Http\Middleware\TrackVisitor;
@@ -67,6 +68,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'turnstile' => VerifyTurnstile::class,
             'checkout.ready' => EnsureCheckoutReady::class,
             'log.activity' => LogUserActivity::class,   // ← opsional, kalau mau pakai manual
+            'no.store' => NoStoreCache::class,          // Back = data fresh, bukan snapshot bfcache
             'amp.query' => NormalizeAmpQuery::class,    // link verifikasi dari log HTML (&amp;)
         ]);
     })
