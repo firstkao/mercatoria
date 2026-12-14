@@ -95,6 +95,22 @@ test('buka halaman CMS dan preorder-baru masuk log aktivitas dengan judul asliny
         ->and($preorderLog)->not->toBeNull();
 });
 
+test('request foto aset /storage/* tidak tercatat sebagai aktivitas lihat produk', function () {
+    $user = User::factory()->create();
+    $file = storage_path('app/private/products/log-test.jpg');
+    file_put_contents($file, 'x');
+
+    try {
+        $this->actingAs($user)->get('/storage/products/log-test.jpg')->assertOk();
+    } finally {
+        @unlink($file);
+    }
+
+    // Tanpa penjaga ini, path /storage/products/... kena regex /product/ —
+    // 1 halaman katalog dengan 20 foto = 20 baris log "Melihat produk: produk".
+    expect(ActivityLog::where('user_id', $user->id)->count())->toBe(0);
+});
+
 test('katalog game dan detail produk tercatat dengan nama aslinya, bukan slug', function () {
     $user = User::factory()->create();
     $game = Game::factory()->create(['name' => 'Arknights', 'slug' => 'arknights']);

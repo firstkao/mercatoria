@@ -55,6 +55,15 @@ class LogUserActivity
             return null;
         }
 
+        // File aset (foto produk/game/developer via /storage/*) bukan aktivitas
+        // halaman (keputusan desain): tanpa ini, satu katalog dengan 20 foto
+        // menghasilkan 20 baris log "Melihat produk: produk" — regex /product/
+        // kena ke path /storage/product/....
+        if ($routeName === 'storage.file' || $routeName === 'protected-images.show'
+            || preg_match('#^storage/.+\.(?:jpe?g|png|webp|gif|avif|svg)$#i', $path)) {
+            return null;
+        }
+
         // Home
         if ($path === '/' || $routeName === 'home') {
             return [
