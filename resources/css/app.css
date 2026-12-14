@@ -241,6 +241,9 @@ input[type='number'] {
         }
         a.pp-chip:hover, .pp-chip:hover, .pp-chip.is-on { border-color: #26222f; }
         .pp-chip.is-on { background: #26222f; color: #fff; }
+        /* Varian habis: tetap terlihat & bisa diklik (untuk lihat harga), tapi jelas tak bisa dibeli. */
+        .pp-chip.is-out { color: #B3ABA4; text-decoration: line-through; border-style: dashed; }
+        .pp-chip.is-out:hover, .pp-chip.is-out.is-on { background: #F7F4F0; color: #B3ABA4; border-color: #DDD7D1; }
 
         .pp-hr { height: 0; margin: 20px 0 0; border: 0; border-top: 1px solid var(--pp-line); }
         .pp-hr.is-2 { margin-top: 14px; }
@@ -276,6 +279,8 @@ input[type='number'] {
             font: 700 13px/44px var(--pp-font); letter-spacing: .02em;
         }
         .pp-add:hover { background: #3F3A4A; }
+        .pp-add:disabled { opacity: .45; cursor: not-allowed; }
+        .pp-add:disabled:hover { background: #26222F; }
 
         /* Info S&K (tanpa checkbox) */
         .pp-tnc {
@@ -458,6 +463,8 @@ input[type='number'] {
             display: flex; align-items: center; justify-content: center;
         }
         .pp-modal-icon svg { color: #167A3D; }
+        .pp-modal-icon--error { background: #FDECEA; }
+        .pp-modal-icon--error svg { color: #9E2B25; }
         .pp-modal h3 {
             margin: 0 0 8px;
             font-family: var(--pp-font); font-size: 18px;

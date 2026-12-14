@@ -169,6 +169,12 @@
                     @if ($product->is_split_box && $product->splitBox && ! $isSocio)
                         <div style="margin-top:4px"><livewire:split-box-picker :product="$product" /></div>
                     @elseif ($product->isVariable() && $product->attributes->isNotEmpty())
+                        @php
+                            // Nilai dianggap habis bila TIDAK ADA varian tersedia yang memuatnya (umpan pemilik 14 Des).
+                            $buyableValueIds = $product->variants
+                                ->filter(fn ($v) => $v->availability === 'tersedia')
+                                ->flatMap(fn ($v) => $v->attributeValues->pluck('id'));
+                        @endphp
                         <div class="pp-attrs" style="margin-top:16px;">
                             @foreach ($product->attributes as $attr)
                                 <div class="pp-attr">
@@ -177,13 +183,15 @@
                                         @foreach ($attr->values as $val)
                                             @php
                                                 $isSelected = $variant && $variant->attributeValues->contains('id', $val->id);
+                                                $isOut = $buyableValueIds->doesntContain($val->id);
                                                 $modifierLabel = $val->modifier > 0 ? ' +'.$val->modifier : '';
                                             @endphp
                                             <button type="button"
-                                                    class="pp-chip {{ $isSelected ? 'is-on' : '' }}"
+                                                    class="pp-chip {{ $isSelected ? 'is-on' : '' }} {{ $isOut ? 'is-out' : '' }}"
                                                     data-attr="{{ $attr->id }}"
                                                     data-value="{{ $val->id }}"
-                                                    data-modifier="{{ $val->modifier }}">
+                                                    data-modifier="{{ $val->modifier }}"
+                                                    @if ($isOut) title="Stok varian ini habis" @endif>
                                                 {{ $val->value }}{{ $modifierLabel }}
                                             </button>
                                         @endforeach
@@ -198,8 +206,15 @@
                     @endif
 
                     @unless ($product->is_split_box && $product->splitBox && ! $isSocio)
+                        @php
+                            // Umpan pemilik 14 Des: keadaan awal tombol mengikuti stok —
+                            // belum pilih varian → “Pilih Varian”; varian awal habis → “Stok Habis”.
+                            $needPick = $product->isVariable() && $product->attributes->isNotEmpty() && $variant === null;
+                            $defaultKosong = $variant !== null && $variant->availability !== 'tersedia';
+                        @endphp
                         <form method="POST" action="{{ route('cart.store') }}" class="pp-buy" id="pp-cart-form"
-                              data-buyable="{{ $buyable ? '1' : '0' }}" data-stock="{{ $buyable ? '1' : '0' }}">
+                              data-buyable="{{ $buyable ? '1' : '0' }}"
+                              data-stock="{{ ($buyable && ! $needPick && ! $defaultKosong) ? '1' : '0' }}">
                             @csrf
                             <input type="hidden" name="product_id" value="{{ $product->id }}">
                             <input type="hidden" name="variant_id" id="selected-variant-id" value="{{ $variant?->id }}">
@@ -209,14 +224,20 @@
                                     <input type="number" name="qty" id="qty" value="1" min="1" max="999">
                                     <button type="button" data-qty="1" aria-label="Tambah">+</button>
                                 </div>
-                                <x-button type="submit" class="pp-add" id="pp-add-btn">Tambah ke Keranjang</x-button>
+                                @if ($needPick || $defaultKosong)
+                                    <x-button type="submit" class="pp-add" id="pp-add-btn" disabled>
+                                        {{ $defaultKosong ? 'Stok Habis' : 'Pilih Varian' }}
+                                    </x-button>
+                                @else
+                                    <x-button type="submit" class="pp-add" id="pp-add-btn">Tambah ke Keranjang</x-button>
+                                @endif
                             </div>
                             <div class="pp-tnc">
                                 <i class="bi bi-info-circle-fill"></i>
                                 <span>Bacalah <a href="{{ url('/faq') }}" target="_blank">Syarat dan Ketentuan Pembelian</a> sebelum memesan.</span>
                             </div>
                         </form>
-                        <p id="pp-combo-msg" class="text-sm mt-2" style="display:none;color:#9E2B25;">Kombinasi tidak tersedia</p>
+                        <p id="pp-combo-msg" class="text-sm mt-2" style="display:{{ $needPick ? 'block' : 'none' }};color:#9E2B25;">{{ $needPick ? 'Pilih varian terlebih dahulu untuk menambahkan ke keranjang.' : 'Kombinasi tidak tersedia' }}</p>
                     @endunless
 
                     <hr class="pp-hr is-2">
@@ -338,6 +359,24 @@
         </div>
     </div>
 
+    @* Modal pesan beli (pengganti alert browser — umpan pemilik 14 Des) *@
+    <div class="pp-modal-overlay" id="pp-error-modal">
+        <div class="pp-modal">
+            <div class="pp-modal-icon pp-modal-icon--error">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                </svg>
+            </div>
+            <h3>Belum Bisa Dipesan</h3>
+            <p id="pp-error-msg"></p>
+            <div class="pp-modal-btns">
+                <button type="button" class="pp-btn-continue" id="pp-error-close">Tutup</button>
+            </div>
+        </div>
+    </div>
+
     @if (\Illuminate\Support\Facades\Route::has('protected-images.show'))
         @vite('resources/js/image-protection.js')
     @endif
@@ -428,9 +467,14 @@
                             var modalPrice = document.getElementById('pp-modal-price');
                             if (modalPrice) modalPrice.textContent = match.final_price;
 
-                            // Varian Kosong tetap tidak bisa dibeli (stok boolean).
-                            if (tncForm) tncForm.dataset.stock = match.availability === 'tersedia' ? '1' : '0';
-                            if (window.ppSyncAddBtn) window.ppSyncAddBtn();
+                            // Varian kosong: tombol mati di tempat + label jelas — tanpa popup browser
+                            // (umpan pemilik 14 Des).
+                            var kosong = match.availability !== 'tersedia';
+                            if (tncForm) tncForm.dataset.stock = kosong ? '0' : '1';
+                            if (addBtn) {
+                                addBtn.disabled = kosong;
+                                addBtn.textContent = kosong ? 'Stok Habis' : ctaLabel;
+                            }
 
                             if (match.image) {
                                 var mainImgEl = document.getElementById('product-main-img');
@@ -447,20 +491,47 @@
                             // Kombinasi tidak ada / belum semua atribut dipilih.
                             if (hidden) hidden.value = '';
                             if (tncForm) tncForm.dataset.stock = '0';
-                            if (window.ppSyncAddBtn) window.ppSyncAddBtn();
-                            if (comboMsg) comboMsg.style.display = '';
+                            if (addBtn) {
+                                addBtn.disabled = true;
+                                addBtn.textContent = 'Pilih Varian';
+                            }
+                            if (comboMsg) {
+                                comboMsg.textContent = 'Pilih varian terlebih dahulu untuk menambahkan ke keranjang.';
+                                comboMsg.style.display = '';
+                            }
                         }
                     });
                 });
             }
 
-            // CTA selalu aktif. Stok divalidasi saat submit lewat alert (S&K kini hanya info).
+            // Umpan pemilik 14 Des: tidak ada lagi alert() browser — semua pesan
+            // pembelian tampil sebagai modal aplikasi; tombol mengikuti keadaan varian.
             var tncForm = document.getElementById('pp-cart-form');
             var addBtn = document.getElementById('pp-add-btn');
+            var ctaLabel = 'Tambah ke Keranjang';
+            var errorModal = document.getElementById('pp-error-modal');
 
-            window.ppSyncAddBtn = function () {
-                if (addBtn) addBtn.disabled = false;
-            };
+            function showBuyError(pesan) {
+                var msg = document.getElementById('pp-error-msg');
+                if (msg) msg.textContent = pesan;
+                if (!errorModal) { return; }
+                errorModal.classList.add('is-open');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeBuyError() {
+                if (!errorModal) return;
+                errorModal.classList.remove('is-open');
+                document.body.style.overflow = '';
+            }
+
+            var errorClose = document.getElementById('pp-error-close');
+            if (errorClose) errorClose.addEventListener('click', closeBuyError);
+            if (errorModal) {
+                errorModal.addEventListener('click', function (e) {
+                    if (e.target === errorModal) closeBuyError();
+                });
+            }
 
             if (tncForm) {
                 tncForm.addEventListener('submit', function (e) {
@@ -476,11 +547,9 @@
 
                     e.preventDefault();
                     e.stopImmediatePropagation();
-                    alert(pesan);
+                    showBuyError(pesan);
                 }, true);
             }
-
-            window.ppSyncAddBtn();
             var cartForm = document.getElementById('pp-cart-form');
             var modal = document.getElementById('pp-cart-modal');
             var modalClose = document.getElementById('pp-modal-close');
@@ -509,11 +578,11 @@
                         if (res.status === 401) { window.location.href = '{{ route('login') }}'; return null; }
                         if (res.ok) return res.json();
 
-                        // 422 validasi (mis. varian belum dipilih): tampilkan alasannya,
-                        // jangan reload halaman tanpa pesan.
+                        // 422 validasi (mis. varian belum dipilih): pesan inline di halaman,
+                        // jangan reload tanpa pesan — tanpa popup browser.
                         return res.json().then(function (err) {
                             var first = err && err.errors ? Object.values(err.errors)[0] : null;
-                            alert((first && first[0]) || (err && err.message) || 'Gagal menambahkan ke keranjang.');
+                            showBuyError((first && first[0]) || (err && err.message) || 'Gagal menambahkan ke keranjang.');
                             return null;
                         });
                     })
