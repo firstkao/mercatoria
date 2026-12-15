@@ -66,6 +66,12 @@ return new class extends Migration
             $table->date('discount_end')->nullable();
             $table->integer('weight_gram')->nullable();
             $table->string('availability', 16)->default('tersedia');
+            // Penanda varian manual (Tambah Manual — bebas tanpa nilai atribut).
+            // Dulu penandaan memakai heuristik "tanpa baris atribut" — bocor:
+            // nilai atribut yang diganti menghapus pivot (cascade) sehingga
+            // varian hasil atribut keliru dianggap manual dan nyangkut saat
+            // rekonsiliasi. Dulu migrasi terpisah (2026_12_15), kini menyatu.
+            $table->boolean('is_manual')->default(false);
             $table->string('image_path')->nullable();
             $table->timestamps();
 
