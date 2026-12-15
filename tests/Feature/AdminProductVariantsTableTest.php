@@ -177,3 +177,59 @@ test('form edit memuat partial varian dan Simpan Varians tidak ikut form utama',
         // Form hapus per varian yang lama sudah tidak ada (hapus via AJAX).
         ->and(str_contains($html, 'form-variant-del'))->toBeFalse();
 });
+
+test('hapus varian tiap baris & Hapus Terpilih TIDAK memakai data-confirm (bentrok modal deklaratif)', function () {
+    // Umpan 15 Des: tombol hapus varian pakai AJAX + modal sendiri di JS. Selama
+    // atribut data-confirm masih menempel, klik pertama ditelan interseptor
+    // app-modal.js/confirm-modal sehingga action tak pernah dieksekusi.
+    $admin = User::factory()->admin()->create();
+    $product = Product::factory()->create([
+        'type' => Product::TYPE_VARIABLE,
+        'sku' => 'VAR-CONFIRM-1',
+        'price_rmb' => 0,
+    ]);
+    $variant = $product->variants()->create([
+        'name' => 'Varian Y',
+        'price_rmb' => 10,
+        'weight_gram' => 100,
+        'availability' => 'tersedia',
+    ]);
+
+    $html = actingAs($admin)->get(route('office.products.variants-table', $product))
+        ->assertOk()->getContent();
+
+    expect(str_contains($html, 'data-variant-delete='))->toBeTrue()
+        ->and(str_contains($html, 'data-bulk-delete='))->toBeTrue()
+        ->and(str_contains($html, 'data-variant-delete="'.route('office.products.variants.destroy', ['product' => $product, 'variant' => $variant]).'" data-confirm'))->toBeFalse()
+        ->and(str_contains($html, 'data-confirm="Hapus varian'))->toBeFalse()
+        ->and(str_contains($html, 'data-bulk-delete="'.route('office.products.variants.bulk-delete', $product).'" data-confirm'))->toBeFalse()
+        ->and(str_contains($html, 'data-confirm="Hapus SEMUA varian'))->toBeFalse();
+});
+
+test('Terapkan massal di tabel varian hanya menyentuh baris di halaman ini', function () {
+    // 17 varian = halaman 1 (15 baris) + halaman 2 (2 baris). JS memakai
+    // [data-variant-row] di dalam #variants-list sebagai cakupan (dulu
+    // document-wide sehingga halaman 2 bisa mengubah nilai halaman 1).
+    $admin = User::factory()->admin()->create();
+    $product = Product::factory()->create([
+        'type' => Product::TYPE_VARIABLE,
+        'sku' => 'VAR-PAGE-BULK-1',
+        'price_rmb' => 0,
+    ]);
+
+    for ($i = 1; $i <= 17; $i++) {
+        $product->variants()->create([
+            'name' => 'Varian '.$i,
+            'price_rmb' => 10,
+            'weight_gram' => 100,
+            'availability' => 'tersedia',
+        ]);
+    }
+
+    // Setiap baris tabel membawa penanda data-variant-row — cakupan yang
+    // dibaca Terapkan massal di JS.
+    $html = actingAs($admin)->get(route('office.products.variants-table', ['product' => $product, 'vpage' => 2]))
+        ->assertOk()->getContent();
+
+    expect(substr_count($html, 'data-variant-row'))->toBe(2);
+});

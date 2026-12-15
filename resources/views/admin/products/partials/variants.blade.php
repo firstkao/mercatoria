@@ -31,13 +31,15 @@
             Tambah Manual
         </button>
         @if ($hasVariants)
+            {{-- Tanpa data-confirm di sini: JS menampilkan modal konfirmasi sendiri
+                 (aksi AJAX, bukan submit form). Dengan atribut itu klik akan
+                 ditelan interseptor modal deklaratif dan fetch tak pernah jalan. --}}
             <button type="button" id="btn-bulk-delete-variants" data-bulk-delete="{{ route('office.products.variants.bulk-delete', $product) }}"
-                    data-confirm="Hapus varian yang dicentang? Tindakan ini tidak bisa dibatalkan." data-confirm-danger="1"
+                    disabled title="Centang varian dulu"
                     style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">
                 Hapus Terpilih
             </button>
             <button type="button" data-variant-delete="{{ route('office.products.variants.destroy-all', $product) }}"
-                    data-confirm="Hapus SEMUA varian? Atribut akan tetap ada." data-confirm-danger="1"
                     style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">
                 Hapus Semua Varian
             </button>
@@ -174,8 +176,8 @@
                             </div>
                         </td>
                         <td style="padding:10px 8px;">
+                            {{-- Konfirmasi ditangani JS (AppModal), bukan data-confirm — lihat nota tombol Hapus Terpilih. --}}
                             <button type="button" data-variant-delete="{{ route('office.products.variants.destroy', ['product' => $product, 'variant' => $variant]) }}"
-                                    data-confirm="Hapus varian ini?" data-confirm-danger="1"
                                     style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; padding:6px 10px; border-radius:8px; font-size:12px; cursor:pointer;">
                                 Hapus
                             </button>

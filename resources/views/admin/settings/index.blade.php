@@ -38,8 +38,16 @@
         }
     }
     $mappedGroups = collect($tabMap)->flatten()->all();
+    // Grup yang punya editor khusus di menu lain — bukan input generik di tab
+    // Lainnya. 'marketing' (halaman marketing) dan 'document' (10 key doc_*
+    // milik /office/document-design, termasuk ukuran logo & aksen warna yang
+    // dihitung dari logo) dikecualikan: dulu document bocor sebagai input
+    // bebas sehingga ada dua permukaan kontrol dan aturannya bisa lolos.
+    // Grup 'reseller' TETAP di tab Lainnya — tier & diskon Sócio diatur dari
+    // sini (tidak ada panel khusus), dijaga kerah di ResellerService.
+    $dedicatedGroups = ['marketing', 'document'];
     foreach ($groups as $group => $items) {
-        if (in_array($group, $mappedGroups) || $group === 'marketing') continue;
+        if (in_array($group, $mappedGroups) || in_array($group, $dedicatedGroups, true)) continue;
         foreach ($items as $setting) {
             if (in_array($setting->key, $dedicatedKeys, true)) continue;
             $sections['Lainnya'][] = $setting;

@@ -54,10 +54,11 @@
             </p>
         </div>
 
+        {{-- Grid 2 kolom: konten (kiri) + sidebar "Terbitkan/Foto Utama" (kanan). --}}
         <div style="display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:24px; align-items:start;">
 
             {{-- KIRI --}}
-            <div>
+            <div style="min-width:0;">
 
                 {{-- Informasi Produk --}}
                 <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
@@ -391,7 +392,7 @@
                     </div>
                 </div>
 
-                {{-- 2. Foto Utama --}}
+                {{-- 2. Foto Utama (WAJIB — tanpa foto produk tidak boleh terbit) --}}
                 <div style="background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
                         <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Foto Utama <span style="color:#9E2B25;">*</span></h2>
@@ -526,12 +527,16 @@
     function collectPublishProblems() {
         problems = [];
         pfInvalids = [];
+        // Tabel varian ter-mount = produk ini variable (partial varian hanya
+        // dirender untuk produk variable) — pembeda yang tak bisa dibohongi
+        // dropdown tipe yang belum disimpan.
+        var tabelVarian = document.getElementById('btn-save-variants') !== null;
         pfCheck('field-name', 'Nama produk');
         pfCheck('field-sku', 'SKU');
         pfCheck('field-game', 'Game');
         pfCheck('field-developer', 'Developer');
         pfCheck('field-store', 'Toko');
-        if (typeSel.value === 'single') {
+        if (typeSel.value === 'single' && !tabelVarian) {
             pfCheck('field-price-rmb', 'Harga jual (harus lebih dari 0)', function (el) { return parseFloat(el.value) > 0; });
             if (weightRequired) {
                 pfCheck('field-weight-gram', 'Berat produk (gram)', function (el) { return parseFloat(el.value) > 0; });
@@ -539,8 +544,10 @@
             pfCheck('field-availability', 'Stok masih kosong — ubah Ketersediaan atau isi stok varian', function (el) { return el.value !== 'kosong'; });
         } else {
             // Varian: harga & berat di tabel varian (disimpan terpisah lewat
-            // "Simpan Varians"); dinilai dari baris DOM saat ini.
-            var rows = variantsList ? variantsList.querySelectorAll('tr') : [];
+            // "Simpan Varians"); dinilai dari baris DOM saat ini. Cek tabel,
+            // BUKAN typeSel — produk variable yang dropdown-nya baru diganti
+            // (belum Simpan) tidak boleh tiba-tiba diminta harga induk.
+            var rows = variantsList ? variantsList.querySelectorAll('[data-variant-row]') : [];
             var kurang = 0, adaStok = false;
             rows.forEach(function (r) {
                 var p = r.querySelector('[data-v-price]');
@@ -839,6 +846,14 @@
         var btnAddVariant = document.getElementById('btn-add-variant');
         var btnCancelVariant = document.getElementById('variant-new-cancel');
 
+        // Tombol partial yang bergantung pada jumlah centang (Hapus Terpilih).
+        // Checkbox-nya IKUT ditukar tiap partial dimuat ulang, jadi state
+        // tombol harus dihitung ulang di sini — bukan hanya saat ada 'change'.
+        var bulkDelete = document.getElementById('btn-bulk-delete-variants');
+        if (bulkDelete && variantsList) {
+            bulkDelete.disabled = !variantsList.querySelector('.variant-check:checked');
+        }
+
         if (btnAddVariant && newRow) {
             btnAddVariant.addEventListener('click', function () {
                 newRow.hidden = false;
@@ -883,7 +898,12 @@
                 bulkValue.step = bulkAction.value === 'weight' ? '1' : '0.01';
             });
             document.getElementById('btn-bulk').addEventListener('click', function () {
-                var rows = Array.prototype.slice.call(document.querySelectorAll('[data-variant-row]'));
+                // Cakupan = baris yang TERLIHAT di halaman pagination ini. Dulu
+                // query document-wide: menerapkan ke halaman 2 bisa memutar isi
+                // halaman lain. Baris di luar halaman ini tidak bisa disentuh.
+                var rows = variantsList
+                    ? Array.prototype.slice.call(variantsList.querySelectorAll('[data-variant-row]'))
+                    : [];
                 var picked = rows.filter(function (r) { return r.querySelector('.variant-check').checked; });
                 if (picked.length) rows = picked;
                 var action = bulkAction.value;
@@ -900,8 +920,13 @@
         }
         var checkAll = document.getElementById('check-all-variants');
         if (checkAll) {
+            checkAll.checked = false;
             checkAll.addEventListener('change', function () {
                 document.querySelectorAll('.variant-check').forEach(function (c) { c.checked = checkAll.checked; });
+                // 'change' tiap checkbox tidak terpicu saat di-set lewat JS —
+                // sinkronkan tombol Hapus Terpilih di sini.
+                var bulkDelete = document.getElementById('btn-bulk-delete-variants');
+                if (bulkDelete) bulkDelete.disabled = !checkAll.checked;
             });
         }
 
@@ -967,28 +992,38 @@
     });
 
     // Hapus varian (tunggal/semua) — AJAX DELETE, lalu partial dimuat ulang.
-    // Konfirmasi dikawal AppModal lewat data-confirm (klik pertama dihentikan modal,
-    // klik kedua dari modal yang lolos sampai sini).
+    // Konfirmasi pakai AppModal (bukan data-confirm di tombol): klik pertama
+    // minta izin, klik "Ya" menjalankan fetch — jadi tak ada submit form yang
+    // harus di-bypass dua interseptor.
     document.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-variant-delete]');
         if (!btn) return;
         e.preventDefault();
+        if (btn.disabled) return;
         btn.disabled = true;
-        fetch(btn.getAttribute('data-variant-delete'), {
-            method: 'POST',
-            headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
-            body: new URLSearchParams({ _method: 'DELETE', vpage: String(variantsNavPage) }),
-        }).then(function (res) { return res.json(); }).then(function (data) {
-            if (!data.success) throw { message: data.message };
-            refreshVariantsList(data.html);
-            flash('success', data.message || 'Varian dihapus.', 'var');
-        }).catch(function (e) { showJsonErrors(e, 'var'); }).finally(function () {
-            btn.disabled = false;
+        var message = btn.hasAttribute('data-confirm-message')
+            ? btn.getAttribute('data-confirm-message')
+            : (btn.textContent.trim() === 'Hapus'
+                ? 'Hapus varian ini? Tindakan ini tidak bisa dibatalkan.'
+                : 'Hapus SEMUA varian produk ini? Atribut & nilainya tetap ada.');
+        window.AppModal.confirm(message, { danger: true, confirmText: 'Ya, Hapus' }).then(function (ok) {
+            if (!ok) { btn.disabled = false; return; }
+            fetch(btn.getAttribute('data-variant-delete'), {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                body: new URLSearchParams({ _method: 'DELETE', vpage: String(variantsNavPage) }),
+            }).then(function (res) { return res.json(); }).then(function (data) {
+                if (!data.success) throw { message: data.message };
+                refreshVariantsList(data.html);
+                flash('success', data.message || 'Varian dihapus.', 'var');
+            }).catch(function (err) { showJsonErrors(err, 'var'); }).finally(function () {
+                btn.disabled = false;
+            });
         });
     });
 
     // Hapus varian terpilih (centang per baris) — aktif mengikuti jumlah centang,
-    // AJAX POST daftar id, lalu partial dimuat ulang. Konfirmasi dikawal AppModal.
+    // AJAX POST daftar id, lalu partial dimuat ulang. Konfirmasi lewat AppModal.
     document.addEventListener('change', function (e) {
         if (!e.target.classList || !e.target.classList.contains('variant-check') || !variantsList) return;
         var bulk = document.getElementById('btn-bulk-delete-variants');
@@ -998,22 +1033,29 @@
         var btn = e.target.closest('[data-bulk-delete]');
         if (!btn || !variantsList) return;
         e.preventDefault();
+        if (btn.disabled) return;
+        // Hanya baris yang TERLIHAT di halaman ini — sama dengan cakupan
+        // Terapkan massal; centang di halaman lain tidak ikut terkirim.
         var ids = Array.prototype.map.call(variantsList.querySelectorAll('.variant-check:checked'), function (i) { return i.value; });
         if (!ids.length) { btn.disabled = true; return; }
         btn.disabled = true;
-        var body = [['vpage', String(variantsNavPage)]];
-        ids.forEach(function (id) { body.push(['ids[]', id]); });
-        fetch(btn.getAttribute('data-bulk-delete'), {
-            method: 'POST',
-            headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
-            body: new URLSearchParams(body),
-        }).then(function (res) { return res.json(); }).then(function (data) {
-            if (!data.success) throw { message: data.message };
-            refreshVariantsList(data.html);
-            if (data.variantCount !== undefined) variantsList.setAttribute('data-variant-count', String(data.variantCount));
-            flash('success', data.message || 'Varian dihapus.', 'var');
-        }).catch(function (e) { showJsonErrors(e, 'var'); }).finally(function () {
-            btn.disabled = !variantsList.querySelector('.variant-check:checked');
+        window.AppModal.confirm('Hapus ' + ids.length + ' varian terpilih? Tindakan ini tidak bisa dibatalkan.',
+            { danger: true, confirmText: 'Ya, Hapus' }).then(function (ok) {
+            if (!ok) { btn.disabled = false; return; }
+            var body = [['vpage', String(variantsNavPage)]];
+            ids.forEach(function (id) { body.push(['ids[]', id]); });
+            fetch(btn.getAttribute('data-bulk-delete'), {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                body: new URLSearchParams(body),
+            }).then(function (res) { return res.json(); }).then(function (data) {
+                if (!data.success) throw { message: data.message };
+                refreshVariantsList(data.html);
+                if (data.variantCount !== undefined) variantsList.setAttribute('data-variant-count', String(data.variantCount));
+                flash('success', data.message || 'Varian dihapus.', 'var');
+            }).catch(function (err) { showJsonErrors(err, 'var'); }).finally(function () {
+                btn.disabled = !variantsList.querySelector('.variant-check:checked');
+            });
         });
     });
 
