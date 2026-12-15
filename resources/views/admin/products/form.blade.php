@@ -11,6 +11,17 @@
     $currentStatus = old('status', $product->exists ? ($product->status ?: ($product->is_active ? 'published' : 'draft')) : 'draft');
     $attrCount = $product->exists ? $product->attributes->count() : 0;
     $hasSplitBoxAttr = $product->exists && $product->attributes->contains(fn ($a) => in_array(strtolower(trim($a->name)), ['random', 'set']));
+    // Tombol "Split Box" hanya untuk produk sumber paket: atribut bernama "Tipe"
+    // dengan nilai Random dan Set. Produk yang sudah Split Box tidak perlu tombol ini.
+    $nilaiAtributTipe = $product->exists
+        ? $product->attributes
+            ->filter(fn ($a) => strtolower(trim((string) $a->name)) === 'tipe')
+            ->flatMap(fn ($a) => $a->values->map(fn ($v) => strtolower(trim((string) $v->value))))
+        : collect();
+    $bolehSplitBox = $product->exists
+        && ! $product->is_split_box
+        && $nilaiAtributTipe->contains('random')
+        && $nilaiAtributTipe->contains('set');
     $weightRequired = (int) setting('default_weight_gram', 0) <= 0;
 @endphp
 
@@ -387,33 +398,33 @@
                                 </button>
                                 @if ($product->exists && \Illuminate\Support\Facades\Route::has('office.products.preview'))
                                     <a href="{{ route('office.products.preview', $product) }}" target="_blank"
-                                       style="flex:1; text-align:center; border:1px solid #ddd; background:#fff; color:#555; padding:8px 12px; border-radius:9999px; font-size:13px; font-weight:500; text-decoration:none;">
+                                       style="flex:1; text-align:center; border:1px solid #ddd; background:#fff; color:#555; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; text-decoration:none;">
                                         Preview
                                     </a>
                                 @endif
                             </div>
 
+                            {{-- Aksi sekunder: 1 baris 3 tombol, ikon di atas label. --}}
                             <div style="display:flex; gap:8px;">
                                 <button type="submit" form="form-duplicate"
                                         title="{{ $product->exists ? 'Salin produk ini' : 'Simpan produk terlebih dahulu' }}"
                                         @disabled(! $product->exists)
-                                        style="border:1px solid #ddd; background:#fff; color:#555; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
-                                    <i class="bi bi-files"></i> Salin
+                                        style="flex:1; min-width:0; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid #ddd; background:#fff; color:#555; padding:8px 6px; border-radius:8px; font-size:12px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
+                                    <i class="bi bi-files" aria-hidden="true"></i> Salin
                                 </button>
-                                <button type="button" id="btn-open-split-clone" @disabled(! $product->exists)
-                                        title="{{ $product->exists ? 'Buat produk Split Box dari produk Tipe Random/Set ini' : 'Simpan produk terlebih dahulu' }}"
-                                        onclick="window.openSplitCloneModal && window.openSplitCloneModal()"
-                                        style="border:1px solid #ddd; background:#fff; color:#555; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
-                                    <i class="bi bi-box-seam"></i> Split Box
-                                </button>
-                            </div>
-
-                            <div style="display:flex; gap:8px;">
+                                @if ($bolehSplitBox)
+                                    <button type="button" id="btn-open-split-clone"
+                                            title="Buat produk Split Box dari Tipe Random/Set"
+                                            onclick="window.openSplitCloneModal && window.openSplitCloneModal()"
+                                            style="flex:1; min-width:0; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid #ddd; background:#fff; color:#555; padding:8px 6px; border-radius:8px; font-size:12px; font-weight:500; cursor:pointer;">
+                                        <i class="bi bi-box-seam" aria-hidden="true"></i> Split Box
+                                    </button>
+                                @endif
                                 <button type="submit" form="form-delete"
                                         title="{{ $product->exists ? 'Hapus produk ini' : 'Simpan produk terlebih dahulu' }}"
                                         @disabled(! $product->exists)
-                                        style="flex:1; border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
-                                    <i class="bi bi-trash"></i> Hapus
+                                        style="flex:1; min-width:0; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; padding:8px 6px; border-radius:8px; font-size:12px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
+                                    <i class="bi bi-trash" aria-hidden="true"></i> Hapus
                                 </button>
                             </div>
                         </div>
@@ -461,7 +472,7 @@
         <livewire:split-box-manager :product="$product" />
     @endif
 
-    @if ($product->exists)
+    @if ($bolehSplitBox)
         {{-- Modal Split Box: dulu tombolnya tidak pernah dirender padahal openSplitCloneModal()
              sudah ada di product-form.js — endpoint splitClone juga cuma dipakai test.
              Salinan dibuat TANPA varian (duplikat produk apa adanya), lalu variannya
@@ -983,12 +994,14 @@
         hint.textContent = total ? 'Akan membuat ' + total + ' variasi' : 'Isi minimal satu atribut beserta nilainya di tab Atribut.';
     }
 
-    // Jejak perubahan atribut: fingerprint dipakai validasi Simpan Atribut di atas.
+    // Fingerprint = semua input atribut, termasuk file & hidden (nama id nilai):
+    // input file/hidden juga bisa berubah (foto/produk baru), jadi tidak boleh
+    // dilewati — fingerprint yang terlalu sempit membuat isian dianggap "belum
+    // berubah" padahal sudah.
     function attributesFingerprint() {
         var parts = [];
         form.querySelectorAll('[name^="attributes["]').forEach(function (el) {
-            if (el.type === 'file' || el.hidden) return;
-            parts.push(el.name + '=' + (el.value || ''));
+            parts.push(el.name + '=' + (el.type === 'file' ? (el.files && el.files.length ? el.files[0].name : '') : (el.value || '')));
         });
 
         return parts.join('|');
