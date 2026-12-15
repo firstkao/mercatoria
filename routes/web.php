@@ -58,6 +58,7 @@ use App\Http\Controllers\RegionController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Middleware\AllowCrawlerOrAuth;
 use App\Http\Middleware\EnforceCustomerState;
+use App\Http\Middleware\EnsureProfileComplete;
 use App\Models\Page;
 use Illuminate\Support\Facades\Route;
 
@@ -410,7 +411,7 @@ Route::middleware(['auth', 'auth.session', 'admin', 'no.store'])->prefix('office
 | Cart, Checkout, Orders (PRD 16) — butuh login
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'auth.session'])->group(function () {
+Route::middleware(['auth', 'auth.session', EnsureProfileComplete::class])->group(function () {
     // PRD 7.9: pelanggan Blocked tidak boleh berbelanja sama sekali — dashboard tetap terbuka.
     Route::middleware(EnforceCustomerState::class)->group(function () {
         Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
@@ -483,7 +484,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
 | Katalog (PRD 13.8 + 8.8) — crawler boleh baca untuk SEO, manusia wajib login
 |--------------------------------------------------------------------------
 */
-Route::middleware([AllowCrawlerOrAuth::class, EnforceCustomerState::class])->group(function () {
+Route::middleware([AllowCrawlerOrAuth::class, EnforceCustomerState::class, EnsureProfileComplete::class])->group(function () {
     // ═══ Static routes DULU ═══
     Route::get('/search', [SearchController::class, 'index'])->middleware('throttle:30,1')->name('search');
     Route::get('/semua-produk', [CatalogController::class, 'allProducts'])->name('catalog.all');

@@ -393,7 +393,7 @@ test('tab atribut & variasi terpisah, tabel variasi punya SKU, foto, & hapus mas
     $expectations = [
         'tombol simpan atribut' => str_contains($html, 'Simpan Atribut'),
         'tombol gabungan lama hilang' => ! str_contains($html, 'Simpan & Generate Varian'),
-        'tombol buat variasi otomatis' => str_contains($html, 'Buat Variasi Otomatis'),
+        // Tombol 'Buat Variasi Otomatis' dipensiunkan — Simpan Atribut sudah merekonsiliasi.
         'tombol tambah manual' => str_contains($html, 'Tambah Manual'),
         'tombol hapus semua varian' => str_contains($html, 'Hapus SEMUA varian? Atribut akan tetap ada.'),
         'route hapus semua' => str_contains($html, route('office.products.variants.destroy-all', $product)),
@@ -411,7 +411,6 @@ test('tab atribut & variasi terpisah, tabel variasi punya SKU, foto, & hapus mas
             && str_contains($html, 'data-up-frame'),
         'tombol hapus foto varian' => str_contains($html, 'variants['.$variant->id.'][remove_image]')
             && str_contains($html, 'data-up-clear'),
-        'ringkasan hasil rekonsiliasi' => str_contains($html, 'varian basi dihapus'),
     ];
 
     foreach ($expectations as $label => $ok) {
@@ -432,7 +431,6 @@ test('baris tambah variasi manual tetap tersedia walau belum ada variasi', funct
     expect($product->variants()->count())->toBe(0)
         ->and(str_contains($html, 'Belum ada variasi.'))->toBeTrue()
         ->and(str_contains($html, 'id="variant-new-row"'))->toBeTrue()
-        ->and(str_contains($html, 'Buat Variasi Otomatis'))->toBeTrue()
         ->and(str_contains($html, 'Hapus Semua Varian'))->toBeFalse();
 });
 

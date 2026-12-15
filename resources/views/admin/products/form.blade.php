@@ -333,63 +333,6 @@
                     </div>
                 </div>
 
-            </div>
-
-            {{-- SIDEBAR (postbox ala WooCommerce) --}}
-            <aside style="display:flex; flex-direction:column; gap:20px;">
-
-                {{-- 1. Terbitkan --}}
-                <div style="background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-                    <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
-                        <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Terbitkan</h2>
-                    </div>
-                    <div style="padding:16px 20px;">
-                        <label for="input-status" style="display:block; font-size:12px; font-weight:600; color:#757575; margin-bottom:6px;">Status</label>
-                        <select name="status" id="input-status" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box; background:#fff;">
-                            <option value="draft" @selected($currentStatus === 'draft')>Draf</option>
-                            <option value="published" @selected($currentStatus === 'published')>Terbit</option>
-                            <option value="hidden" @selected($currentStatus === 'hidden')>Sembunyikan</option>
-                        </select>
-                        @error('status')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
-                        <p style="margin:6px 0 0; font-size:12px; color:#757575;">Draf &amp; Sembunyikan tidak tampil di katalog.</p>
-
-                        <div style="display:flex; flex-direction:column; gap:8px; margin-top:16px; padding-top:16px; border-top:1px solid #F9FAFB;">
-                            <button type="submit"
-                                    style="width:100%; background:#26222f; color:#fff; border:none; padding:10px 20px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
-                                {{ $product->exists ? 'Simpan Perubahan' : 'Simpan Produk' }}
-                            </button>
-
-                            <div style="display:flex; gap:8px;">
-                                <button type="submit" onclick="document.getElementById('input-status').value='draft'"
-                                        style="flex:1; border:1px solid #ddd; background:#fff; color:#555; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer;">
-                                    Simpan Draf
-                                </button>
-                                @if ($product->exists && \Illuminate\Support\Facades\Route::has('office.products.preview'))
-                                    <a href="{{ route('office.products.preview', $product) }}" target="_blank"
-                                       style="flex:1; text-align:center; border:1px solid #ddd; background:#fff; color:#555; padding:8px 12px; border-radius:9999px; font-size:13px; font-weight:500; text-decoration:none;">
-                                        Preview
-                                    </a>
-                                @endif
-                            </div>
-
-                            <div style="display:flex; gap:8px;">
-                                <button type="submit" form="form-duplicate"
-                                        title="{{ $product->exists ? 'Salin produk ini' : 'Simpan produk terlebih dahulu' }}"
-                                        @disabled(! $product->exists)
-                                        style="flex:1; border:1px solid #ddd; background:#fff; color:#555; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
-                                    <i class="bi bi-files"></i> Salin
-                                </button>
-                                <button type="submit" form="form-delete"
-                                        title="{{ $product->exists ? 'Hapus produk ini' : 'Simpan produk terlebih dahulu' }}"
-                                        @disabled(! $product->exists)
-                                        style="flex:1; border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
-                                    <i class="bi bi-trash"></i> Hapus
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
                 {{-- 2. Foto Utama --}}
                 <div style="background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
@@ -460,7 +403,6 @@
 (function () {
     var form = document.getElementById('product-form');
     var isSplitBox = {{ $isSplitBox ? 'true' : 'false' }};
-    var generateUrl = '{{ $product->exists ? route('office.products.generate-variations', $product) : '' }}';
     var variantsTableUrl = '{{ $product->exists ? route('office.products.variants-table', $product) : '' }}';
     var csrf = '{{ csrf_token() }}';
     var weightRequired = {{ $weightRequired ? 'true' : 'false' }};
@@ -735,7 +677,6 @@
                     }
                     if (data.urls) {
                         variantsTableUrl = data.urls.table;
-                        generateUrl = data.urls.generate;
                         if (saveVariantsForm) {
                             saveVariantsForm.setAttribute('action', data.urls.save);
                         } else {
@@ -814,43 +755,7 @@
         hint.textContent = total ? 'Akan membuat ' + total + ' variasi' : 'Isi minimal satu atribut beserta nilainya di tab Atribut.';
     }
 
-    function runGenerate(url) {
-        return fetch(url, { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' } })
-            .then(function (res) { return res.json(); })
-            .then(function (data) {
-                if (!data.success) throw { list: [data.message || 'Gagal generate varian.'] };
-                return data;
-            });
-    }
-
-    /** Pesan hasil rekonsiliasi: {created, kept, deleted}. */
-    function generateSummary(data) {
-        return 'Berhasil! ' + (data.created || 0) + ' varian baru dibuat, '
-            + (data.kept || 0) + ' dipertahankan, '
-            + (data.deleted || 0) + ' varian basi dihapus.';
-    }
-
-    function goVarian(message, variantCount) {
-        // Keputusan desain: generate varian tidak boleh me-reload halaman penuh
-        // (di WooCommerce cuma bagian varian yang berubah). Tukar partial #variants-list,
-        // buka tab Varian, tampilkan pesan di kotak varian.
-        if (message) flash('success', message, 'var');
-        openTab('varian');
-
-        fetch(variantsTableUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-            .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
-            .then(function (html) {
-                refreshVariantsList(html);
-                if (variantCount !== undefined && variantsList) variantsList.setAttribute('data-variant-count', String(variantCount));
-            })
-            .catch(function () {
-                // Partial gagal dimuat: fallback perilaku lama (reload) biar data tetap tampil.
-                if (message) { try { sessionStorage.setItem('pf-gen-msg', message); } catch (e) {} }
-                window.location.reload();
-            });
-    }
-
-    // Jejak perubahan atribut: generate hanya boleh jalan untuk atribut yang sudah disimpan.
+    // Jejak perubahan atribut: fingerprint dipakai validasi Simpan Atribut di atas.
     function attributesFingerprint() {
         var parts = [];
         form.querySelectorAll('[name^="attributes["]').forEach(function (el) {
@@ -861,37 +766,6 @@
         return parts.join('|');
     }
     var attrsAtLoad = attributesFingerprint();
-
-    function bindGenerateButton() {
-        var btnGen = document.getElementById('btn-generate');
-        if (!btnGen) return;
-        btnGen.addEventListener('click', function () {
-            clearFlash();
-
-            if (attributesFingerprint() !== attrsAtLoad) {
-                flash('error', 'Atribut sudah diubah. Klik "Simpan Atribut" dulu sebelum membuat variasi.', 'var');
-                return;
-            }
-
-            if (!variationSets().length) {
-                flash('error', 'Belum ada atribut tersimpan. Isi atribut di tab Atribut lalu simpan.', 'var');
-                return;
-            }
-
-            var label = btnGen.textContent;
-            btnGen.disabled = true;
-            btnGen.textContent = 'Membuat variasi…';
-
-            runGenerate(generateUrl).then(function (data) {
-                goVarian(generateSummary(data), data.variant_count);
-                return data;
-            }).catch(function (err) {
-                flash('error', err && err.list ? err.list : ['Gagal generate varian.'], 'var');
-                btnGen.disabled = false;
-                btnGen.textContent = label;
-            });
-        });
-    }
 
     /**
      * Semua binding yang hidup di partial varian (#variants-list) — dipanggil
@@ -975,8 +849,7 @@
             variantsList.querySelectorAll('[data-up]').forEach(initUploadBox);
         }
 
-        // Tombol Simpan Varians + Buat Variasi Otomatis hidup di partial.
-        bindGenerateButton();
+        // Tombol Simpan Varians hidup di partial.
         bindSaveVariantsButton();
     }
 

@@ -59,6 +59,8 @@
 
         .pc-name {
             margin: 0; font-size: 14px; line-height: 21px; font-weight: 500; color: #26222f;
+            /* Nama panjang di-clamp 3 baris — kartu grid tetap rapi sejajar. */
+            display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
         }
 
         .pc-variant {
@@ -68,8 +70,8 @@
         }
 
         .pc-price { margin-top: auto; padding-top: 6px; }
-        .pc-was { font-size: 12px; line-height: 18px; color: #757575; text-decoration: line-through; }
-        .pc-now { font-size: 14px; line-height: 21px; font-weight: 500; color: #0C6FA6; }
+        .pc-was { display: block; font-size: 12px; line-height: 18px; color: #757575; text-decoration: line-through; white-space: nowrap; }
+        .pc-now { display: block; font-size: 14px; line-height: 21px; font-weight: 500; color: #0C6FA6; white-space: nowrap; }
     </style>
 @endonce
 

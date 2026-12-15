@@ -415,7 +415,7 @@ class ProductController extends Controller
         $total = $attributes->reduce(fn ($carry, $attr) => $carry * $attr->values->count(), 1);
         if ($total > 500) {
             // Terlalu banyak kombinasi: jangan sentuh varian sama sekali —
-            // kembalikan ringkasan netral; tombol Generate menampilkan pesannya.
+            // kembalikan ringkasan netral.
             return ['created' => 0, 'kept' => $product->variants()->count(), 'deleted' => 0];
         }
 
@@ -437,6 +437,15 @@ class ProductController extends Controller
             $seen = [];
 
             foreach ($product->variants()->with('attributeValues')->get() as $variant) {
+                // Varian manual (Tambah Manual — bebas tanpa nilai atribut) dilindungi:
+                // rekonsiliasi hanya mengurus kombinasi atribut, bukan varian bebas.
+                // Dulu varian manual ikut terhapus tiap Simpan Atribut.
+                if ($variant->attributeValues->isEmpty()) {
+                    $kept++;
+
+                    continue;
+                }
+
                 $valueIds = $variant->attributeValues->pluck('id')->sort()->values()->all();
                 $key = implode('-', $valueIds);
 

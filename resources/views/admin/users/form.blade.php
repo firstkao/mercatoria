@@ -91,7 +91,6 @@
                                 style="display:inline-flex;align-items:center;gap:6px;border:1px solid #ddd;border-radius:8px;background:#fff;padding:8px 14px;font-size:13px;font-weight:500;color:#26222f;cursor:pointer;">
                             Kirim Link Reset ke Email
                         </button>
-                        <p style="margin:6px 0 0;font-size:12px;color:#757575;">Email berisi tautan reset (berlaku 60 menit) dikirim ke {{ $user->email }}.</p>
                     @else
                         <label class="usr-label">Password <span class="usr-req">*</span></label>
                         <input type="password" name="password" required data-validate-password placeholder="••••••••" class="usr-input">

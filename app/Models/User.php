@@ -129,6 +129,22 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * PRD 48.5: akun arsip hasil inject wajib memperbarui profil sebelum bisa
+     * menjelajah. Data minim = yang dibiarkan kosong oleh import (no_hp, alamat,
+     * kecamatan — sebagian tanpa provinsi/kota/kode_pos). tgl_lahir punya gerbang
+     * terpisah di checkout (hasCompletedProfile) dan tidak diwajibkan di sini.
+     */
+    public function needsProfileUpdate(): bool
+    {
+        return ! filled($this->no_hp)
+            || ! filled($this->alamat)
+            || ! filled($this->provinsi)
+            || ! filled($this->kota)
+            || ! filled($this->kecamatan)
+            || ! filled($this->kode_pos);
+    }
+
+    /**
      * PRD 7.21: modal edukasi 1x seumur hidup — setelah verifikasi email pertama.
      */
     public function shouldSeeTour(): bool

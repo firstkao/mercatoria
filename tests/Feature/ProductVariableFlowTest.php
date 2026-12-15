@@ -761,3 +761,34 @@ test('produk variable tanpa varian tetap diturunkan ke draft saat diterbitkan', 
     // Gate DB (enforcePublishRules) menurunkan status + pesan kuning.
     expect(session('warning'))->toContain('varian');
 });
+
+test('varian manual (tanpa nilai atribut) selamat dari rekonsiliasi Simpan Atribut', function () {
+    // Keputusan desain: Tambah Manual = varian bebas di luar matriks atribut —
+    // rekonsiliasi hanya mengurus kombinasi atribut, tidak boleh menghapusnya.
+    $admin = User::factory()->admin()->create();
+    $product = Product::factory()->create(['type' => Product::TYPE_VARIABLE]);
+    $manual = $product->variants()->create([
+        'name' => 'Bonus Poster',
+        'sku' => 'BONUS-1',
+        'price_rmb' => 5,
+        'weight_gram' => 20,
+        'availability' => Product::AVAIL_TERSEDIA,
+    ]);
+
+    $attr = $product->attributes()->create(['name' => 'Ukuran', 'position' => 1]);
+    $vals = collect(['S', 'M'])->map(fn ($v, $i) => $attr->values()->create(['value' => $v, 'modifier' => 0, 'position' => $i]));
+
+    $res = $this->actingAs($admin)->postJson(route('office.products.attributes', $product), [
+        'attributes_present' => '1',
+        'attributes' => [[
+            'id' => $attr->id,
+            'name' => 'Ukuran',
+            'values' => $vals->map(fn ($v) => ['id' => $v->id, 'value' => $v->value, 'modifier' => 0])->all(),
+        ]],
+    ]);
+
+    $res->assertOk();
+
+    expect($manual->fresh())->not->toBeNull()
+        ->and($product->variants()->count())->toBe(3); // 2 kombinasi + 1 manual
+});

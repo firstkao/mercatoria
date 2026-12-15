@@ -27,10 +27,6 @@
                 style="background:#26222f; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">
             Simpan Varians
         </button>
-        <button type="button" id="btn-generate"
-                style="border:1px solid #ddd; background:#fff; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">
-            Buat Variasi Otomatis
-        </button>
         <button type="button" id="btn-add-variant"
                 style="border:1px solid #ddd; background:#fff; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">
             Tambah Manual
