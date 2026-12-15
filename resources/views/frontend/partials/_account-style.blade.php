@@ -378,9 +378,22 @@
         .ac-sec-h { height: auto; min-height: 53px; padding: 10px 14px; gap: 8px; }
         .ac-sec-h h2 { flex: 1 1 auto; font-size: 16px; line-height: 22px; white-space: nowrap; }
         .ac-sec-h > a { flex: none; white-space: nowrap; }
-        .ac-chip { height: 44px; line-height: 42px; }
+        /* Mobile ala WooCommerce: toolbar akun tidak boleh makan layar —
+           tab nav & chip filter jadi SATU baris scroll horizontal, bukan
+           lipatan 3 baris sepanjang 150px sebelum isi. Scrollbar disembunyi
+           (sinyal scroll datang dari potongan baris di tepi). */
+        .ac-tabs { flex-wrap: nowrap; gap: 0 18px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .ac-tabs::-webkit-scrollbar { display: none; }
+        .ac-box .ac-tab { flex: none; white-space: nowrap; padding: 10px 0; font-size: 14px; line-height: 22px; }
+        .ac-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .ac-chips::-webkit-scrollbar { display: none; }
+        .ac-chip { flex: none; height: 38px; line-height: 36px; padding: 0 13px; font-size: 13px; }
+        .ac-tools { flex-wrap: nowrap; gap: 8px; padding: 12px 16px; }
+        .ac-search { flex: 1 1 auto; min-width: 0; }
+        .ac-tools select.ac-input { flex: none; width: auto; }
         .ac-input { height: 44px; }
-        .ac-box .ac-btn.is-sm { height: 44px; line-height: 42px; }
+        .ac-bulk { gap: 8px; padding: 10px 16px; }
+        .ac-box .ac-btn.is-sm { height: 38px; line-height: 36px; padding: 0 12px; font-size: 13px; }
         .ac-grid3 { grid-template-columns: 1fr; }
         .ac-modal-body { padding: 24px 18px; }
         .ac-code { font-size: 20px; letter-spacing: .1em; }
