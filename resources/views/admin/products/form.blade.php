@@ -987,6 +987,36 @@
         });
     });
 
+    // Hapus varian terpilih (centang per baris) — aktif mengikuti jumlah centang,
+    // AJAX POST daftar id, lalu partial dimuat ulang. Konfirmasi dikawal AppModal.
+    document.addEventListener('change', function (e) {
+        if (!e.target.classList || !e.target.classList.contains('variant-check') || !variantsList) return;
+        var bulk = document.getElementById('btn-bulk-delete-variants');
+        if (bulk) bulk.disabled = !variantsList.querySelector('.variant-check:checked');
+    });
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-bulk-delete]');
+        if (!btn || !variantsList) return;
+        e.preventDefault();
+        var ids = Array.prototype.map.call(variantsList.querySelectorAll('.variant-check:checked'), function (i) { return i.value; });
+        if (!ids.length) { btn.disabled = true; return; }
+        btn.disabled = true;
+        var body = [['vpage', String(variantsNavPage)]];
+        ids.forEach(function (id) { body.push(['ids[]', id]); });
+        fetch(btn.getAttribute('data-bulk-delete'), {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            body: new URLSearchParams(body),
+        }).then(function (res) { return res.json(); }).then(function (data) {
+            if (!data.success) throw { message: data.message };
+            refreshVariantsList(data.html);
+            if (data.variantCount !== undefined) variantsList.setAttribute('data-variant-count', String(data.variantCount));
+            flash('success', data.message || 'Varian dihapus.', 'var');
+        }).catch(function (e) { showJsonErrors(e, 'var'); }).finally(function () {
+            btn.disabled = !variantsList.querySelector('.variant-check:checked');
+        });
+    });
+
     form.addEventListener('submit', function () {
         // Validasi diserahkan ke backend. Kesiapan publish (foto/stok/harga/berat)
         // ditangani publishBlockedReason() -> status diturunkan ke draft + flash warning.

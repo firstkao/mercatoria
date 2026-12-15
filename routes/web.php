@@ -221,6 +221,7 @@ Route::middleware(['auth', 'auth.session', 'admin', 'no.store'])->prefix('office
     Route::post('/products/{product}/variants-save', [AdminProductController::class, 'saveVariants'])->name('products.variants-save');
     Route::post('/products/{product}/variants', [AdminProductController::class, 'storeVariant'])->name('products.variants.store');
     Route::delete('/products/{product}/variants', [AdminProductController::class, 'destroyAllVariants'])->name('products.variants.destroy-all');
+    Route::post('/products/{product}/variants/bulk-delete', [AdminProductController::class, 'bulkDeleteVariants'])->name('products.variants.bulk-delete');
     Route::put('/products/{product}/variants/{variant}', [AdminProductController::class, 'updateVariant'])->name('products.variants.update');
     Route::delete('/products/{product}/variants/{variant}', [AdminProductController::class, 'destroyVariant'])->name('products.variants.destroy');
     Route::post('/products/{product}/variants/bulk-price', [AdminProductController::class, 'bulkPrice'])->name('products.variants.bulk-price');

@@ -31,6 +31,11 @@
             Tambah Manual
         </button>
         @if ($hasVariants)
+            <button type="button" id="btn-bulk-delete-variants" data-bulk-delete="{{ route('office.products.variants.bulk-delete', $product) }}"
+                    data-confirm="Hapus varian yang dicentang? Tindakan ini tidak bisa dibatalkan." data-confirm-danger="1"
+                    style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">
+                Hapus Terpilih
+            </button>
             <button type="button" data-variant-delete="{{ route('office.products.variants.destroy-all', $product) }}"
                     data-confirm="Hapus SEMUA varian? Atribut akan tetap ada." data-confirm-danger="1"
                     style="border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer;">

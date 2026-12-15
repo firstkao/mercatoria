@@ -302,6 +302,9 @@ class ProductController extends Controller
             $product->tags()->sync($request->input('tags', []));
             $this->syncAttributes($request, $product);
             $this->syncVariants($request, $product);
+            if ($request->boolean('attributes_present')) {
+                $this->variantSummary = $this->reconcileVariants($product);
+            }
         });
         $this->fillSummaryPrice($product);
         $this->syncSplitBox($product);
@@ -409,7 +412,28 @@ class ProductController extends Controller
             ->values();
 
         if ($attributes->isEmpty()) {
-            return ['created' => 0, 'kept' => 0, 'deleted' => 0];
+            // Semua atribut hilang: tidak ada kombinasi yang berlaku — varian
+            // hasil atribut ikut dibersihkan, cukup varian manual yang tersisa.
+            [$kept, $deleted] = DB::transaction(function () use ($product): array {
+                $kept = 0;
+                $deleted = 0;
+
+                foreach ($product->variants()->with('attributeValues')->get() as $variant) {
+                    if ($variant->is_manual) {
+                        $kept++;
+
+                        continue;
+                    }
+
+                    $this->deleteVariantWithFiles($variant);
+                    $variant->delete();
+                    $deleted++;
+                }
+
+                return [$kept, $deleted];
+            });
+
+            return ['created' => 0, 'kept' => $kept, 'deleted' => $deleted];
         }
 
         $total = $attributes->reduce(fn ($carry, $attr) => $carry * $attr->values->count(), 1);
@@ -439,8 +463,10 @@ class ProductController extends Controller
             foreach ($product->variants()->with('attributeValues')->get() as $variant) {
                 // Varian manual (Tambah Manual — bebas tanpa nilai atribut) dilindungi:
                 // rekonsiliasi hanya mengurus kombinasi atribut, bukan varian bebas.
-                // Dulu varian manual ikut terhapus tiap Simpan Atribut.
-                if ($variant->attributeValues->isEmpty()) {
+                // Penanda is_manual, BUKAN heuristik "tanpa baris atribut" — dulu
+                // nilai atribut yang diganti menghapus pivot (cascade) sehingga
+                // varian hasil atribut keliru dianggap manual dan nyangkut.
+                if ($variant->is_manual) {
                     $kept++;
 
                     continue;
@@ -449,9 +475,14 @@ class ProductController extends Controller
                 $valueIds = $variant->attributeValues->pluck('id')->sort()->values()->all();
                 $key = implode('-', $valueIds);
 
-                // Cocok: biarkan apa adanya supaya SKU/harga/berat/gambar tidak hilang.
+                // Cocok: SKU/harga/berat/gambar dipertahankan, tapi nama varian
+                // tetap disinkronkan dengan nilai atribut terkini — nilai yang
+                // di-rename tidak boleh meninggalkan nama varian lama.
                 if (isset($expected[$key]) && ! isset($seen[$key])) {
                     $seen[$key] = true;
+                    if ($variant->name !== $expected[$key]['name']) {
+                        $variant->update(['name' => $expected[$key]['name']]);
+                    }
                     $kept++;
 
                     continue;
@@ -669,34 +700,20 @@ class ProductController extends Controller
                 }
             }
 
-            // Cegah orphan varian: value yang masih terhubung ke varian TIDAK boleh dihapus.
+            // Value yang dihapus dari form langsung dihapus — pivot ke varian
+            // ikut terkirim (cascade), dan rekonsiliasi di bawah membersihkan
+            // varian yang kini kehilangan kombinasi. Dulu ada palang "tidak bisa
+            // menghapus nilai yang dipakai varian" yang memaksa pemilik hapus
+            // varian manual satu per satu sebelum bisa mengganti nilai.
             $valuesToDelete = $attr->values()->whereNotIn('id', $existingIds)->get();
-
-            foreach ($valuesToDelete as $value) {
-                if ($value->variants()->exists()) {
-                    throw ValidationException::withMessages([
-                        'attributes' => "Tidak bisa menghapus nilai atribut '{$attr->name}: {$value->value}' karena sedang digunakan oleh Varian. Hapus variannya terlebih dahulu.",
-                    ]);
-                }
-            }
-
             $valuesToDelete->each->delete();
         }
 
         // Atribut yang dihapus di form ikut dihapus (hanya bila form memang mengirim daftar atribut).
+        // Sama seperti value: palang diganti rekonsiliasi otomatis — varian non-manual
+        // yang kehilangan kombinasi dibersihkan reconcileVariants di bawah.
         if ($request->boolean('attributes_present')) {
             $attributesToDelete = $product->attributes()->whereNotIn('id', $keepIds)->get();
-
-            // Cegah orphan varian: atribut yang value-nya masih dipakai varian TIDAK boleh dihapus.
-            foreach ($attributesToDelete as $attr) {
-                foreach ($attr->values as $value) {
-                    if ($value->variants()->exists()) {
-                        throw ValidationException::withMessages([
-                            'attributes' => "Tidak bisa menghapus atribut '{$attr->name}' karena sedang digunakan oleh Varian. Hapus variannya terlebih dahulu.",
-                        ]);
-                    }
-                }
-            }
 
             $attributesToDelete->each(function ($attr): void {
                 $attr->values()->delete();
@@ -1170,7 +1187,7 @@ class ProductController extends Controller
             return back()->withErrors(['price_rmb' => $error])->withInput();
         }
 
-        $variant = $product->variants()->create($data);
+        $variant = $product->variants()->create($data + ['is_manual' => true]);
         $this->syncSplitBox($product);
 
         // P1 audit (§13.4): varian baru pada produk yang sudah terbit bisa 0 gram
@@ -1234,6 +1251,37 @@ class ProductController extends Controller
         }
 
         return redirect($this->editBackUrl($product))->with('status', 'Varian dihapus.');
+    }
+
+    /** Hapus beberapa varian sekaligus — varian yang dicentang di tabel. */
+    public function bulkDeleteVariants(Request $request, Product $product): RedirectResponse|JsonResponse
+    {
+        $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+        ]);
+
+        $variants = $product->variants()->whereIn('id', $request->input('ids'))->get();
+
+        $deleted = 0;
+        foreach ($variants as $variant) {
+            AdminLog::record($request->user(), 'delete', 'ProductVariant', $variant->id, $variant->only(['name', 'sku']), null, 'Hapus varian (terpilih)');
+
+            $this->deleteVariantWithFiles($variant);
+            $variant->delete();
+            $deleted++;
+        }
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'html' => $this->renderVariantsPartial($product)->render(),
+                'variantCount' => $product->variants()->count(),
+                'message' => $deleted.' varian dihapus.',
+            ]);
+        }
+
+        return redirect($this->editBackUrl($product))->with('status', $deleted.' varian dihapus.');
     }
 
     /**

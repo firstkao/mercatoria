@@ -35,6 +35,7 @@ class ProductVariant extends Model
         'weight_gram',
         'availability',
         'image_path',
+        'is_manual',
     ];
 
     protected function casts(): array
@@ -45,6 +46,7 @@ class ProductVariant extends Model
             'discount_start' => 'date',
             'discount_end' => 'date',
             'weight_gram' => 'integer',
+            'is_manual' => 'boolean',
         ];
     }
 

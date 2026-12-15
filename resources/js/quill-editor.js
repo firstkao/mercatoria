@@ -45,7 +45,10 @@ if (container) {
     });
 
     if (contentField?.value) {
-        quill.root.innerHTML = contentField.value;
+        // Muat lewat konverter clipboard supaya Quill membangun model dokumen
+        // yang sah — inject innerHTML langsung membuat list (ul/ol) tak
+        // terdaftar di model dan lenyap begitu konten diedit/disimpan.
+        quill.setContents(quill.clipboard.convert({ html: contentField.value }));
     }
 
     form?.addEventListener('submit', () => {

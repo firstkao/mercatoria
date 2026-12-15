@@ -85,7 +85,7 @@ test('simpan atribut mengembalikan tabel varian terisi + ringkasan rekonsiliasi 
         ->and($response->json('variantsHtml'))->toContain('Variasi (3)')->toContain('Stainless');
 });
 
-test('hapus atribut terpakai varian ditolak lewat endpoint ajax', function () {
+test('hapus atribut terpakai varian kini lolos dan varian yatim ikut dibersihkan lewat endpoint ajax', function () {
     $admin = productAdmin();
     $product = variableProduct();
 
@@ -106,10 +106,10 @@ test('hapus atribut terpakai varian ditolak lewat endpoint ajax', function () {
             'attributes_present' => '1',
         ]);
 
-    $response->assertStatus(422)
-        ->assertJson(['success' => false]);
+    $response->assertOk();
 
-    expect($product->fresh()->attributes()->count())->toBe(1);
+    expect($product->fresh()->attributes()->count())->toBe(0)
+        ->and($product->variants()->count())->toBe(0);
 });
 
 test('simpan atribut di produk baru lewat silent store ajax mengembalikan product_id', function () {

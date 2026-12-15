@@ -7,32 +7,17 @@ use Illuminate\Database\Seeder;
 
 class PageSeeder extends Seeder
 {
-    public function run(): void
-    {
-        $pages = [
-            'tentang-kami' => 'Tentang Kami',
-            'faq' => 'FAQ',
-            'cara-belanja' => 'Cara Belanja',
-            'tnc' => 'Syarat & Ketentuan',
-            'kebijakan-privasi' => 'Kebijakan Privasi',
-        ];
-
-        // Konten awal per slug (firstOrCreate — halaman yang sudah ada, termasuk yang
-        // sudah disunting lewat CMS admin, TIDAK ditimpa oleh seeder).
-        $content = [
-            // Keputusan desain: konten Tentang Kami mengikuti halaman lama (WordPress) —
-            // logo di public/logo.png, judul, lalu 3 paragraf perkenalan.
-            // Keputusan desain: logo rata tengah — pakai class cm-center (bukan style
-            // inline, biar lolos sanitasi), img dikembalikan inline-block karena preflight
-            // Tailwind bikin img block sehingga text-align tak memengaruhinya.
-            'tentang-kami' => <<<'HTML'
-<p class="cm-center"><img src="/logo.png" alt="Mercatoria" width="280" /></p>
-<h3 class="cm-center">MERCATORIA</h3>
-<p>Sejak tahun 2022, kami telah menjadi jembatan terpercaya yang menghubungkan konsumen Indonesia dengan dunia merchandise game yang luas dan beragam di Taobao Mall. Sebagai Group Order Manager (GOM) yang berpengalaman, kami menangani kompleksitas pengadaan internasional, memastikan pengalaman pembelian yang lancar dan dapat diandalkan.</p>
-<p>Kami menawarkan berbagai macam produk yang dipilih dengan cermat dan bersumber langsung dari Taobao Mall, dengan pengiriman aman ke Indonesia. Komitmen kami adalah menyediakan akses ke barang-barang unik, dipadukan dengan komunikasi yang transparan dan dukungan pelanggan yang berdedikasi. Karena proses pengiriman internasional dan bea cukai, produk kami ditawarkan sebagai pre-order, yang membutuhkan waktu pengiriman 100-250 hari.</p>
-<p>Kami menghargai kesabaran dan pengertian Anda.</p>
-HTML,
-            'faq' => <<<'HTML'
+    /**
+     * Konten awal halaman FAQ — publik juga buat pemulihan satu baris via
+     * tinker tanpa menyentuh database lain:
+     *   Page::where('slug','faq')->update(['content' => PageSeeder::FAQ_CONTENT])
+     */
+    /**
+     * Konten awal halaman FAQ. Publik juga buat pemulihan satu baris via tinker
+     * tanpa menyentuh data lain:
+     *   Page::where('slug','faq')->update(['content' => PageSeeder::FAQ_CONTENT])
+     */
+    public const FAQ_CONTENT = <<<'HTML'
 <h4 class="faq-q">Apakah harga yang tertera sudah termasuk semua biaya (All-In)?</h4>
 <p>Ya, semua harga yang tertera di website sudah termasuk biaya pengiriman ke Indonesia dan packing. Namun <strong>BELUM termasuk biaya ongkos kirim lokal</strong> dari gudang kami di Indonesia ke alamat tujuanmu — ongkir lokal dibayar saat checkout di marketplace. Perhatikan ketentuan biaya platform berikut:</p>
 <ul>
@@ -76,7 +61,34 @@ HTML,
 <p>Ya, <strong>Mercatoria</strong> membuka kesempatan untuk mendaftar sebagai <em>reseller</em>. Pendaftaran dapat dilakukan melalui halaman <a href="/reseller"><strong>Reseller</strong></a>.</p>
 <h4 class="faq-q">Di mana aturan lengkap soal pembatalan pesanan, pengembalian dana/barang, garansi, dan penitipan barang?</h4>
 <p>Aturan lengkapnya dikumpulkan di halaman <a href="/tnc"><strong>Syarat &amp; Ketentuan</strong></a>.</p>
+HTML;
+
+    public function run(): void
+    {
+        $pages = [
+            'tentang-kami' => 'Tentang Kami',
+            'faq' => 'FAQ',
+            'cara-belanja' => 'Cara Belanja',
+            'tnc' => 'Syarat & Ketentuan',
+            'kebijakan-privasi' => 'Kebijakan Privasi',
+        ];
+
+        // Konten awal per slug (firstOrCreate — halaman yang sudah ada, termasuk yang
+        // sudah disunting lewat CMS admin, TIDAK ditimpa oleh seeder).
+        $content = [
+            // Keputusan desain: konten Tentang Kami mengikuti halaman lama (WordPress) —
+            // logo di public/logo.png, judul, lalu 3 paragraf perkenalan.
+            // Keputusan desain: logo rata tengah — pakai class cm-center (bukan style
+            // inline, biar lolos sanitasi), img dikembalikan inline-block karena preflight
+            // Tailwind bikin img block sehingga text-align tak memengaruhinya.
+            'tentang-kami' => <<<'HTML'
+<p class="cm-center"><img src="/logo.png" alt="Mercatoria" width="280" /></p>
+<h3 class="cm-center">MERCATORIA</h3>
+<p>Sejak tahun 2022, kami telah menjadi jembatan terpercaya yang menghubungkan konsumen Indonesia dengan dunia merchandise game yang luas dan beragam di Taobao Mall. Sebagai Group Order Manager (GOM) yang berpengalaman, kami menangani kompleksitas pengadaan internasional, memastikan pengalaman pembelian yang lancar dan dapat diandalkan.</p>
+<p>Kami menawarkan berbagai macam produk yang dipilih dengan cermat dan bersumber langsung dari Taobao Mall, dengan pengiriman aman ke Indonesia. Komitmen kami adalah menyediakan akses ke barang-barang unik, dipadukan dengan komunikasi yang transparan dan dukungan pelanggan yang berdedikasi. Karena proses pengiriman internasional dan bea cukai, produk kami ditawarkan sebagai pre-order, yang membutuhkan waktu pengiriman 100-250 hari.</p>
+<p>Kami menghargai kesabaran dan pengertian Anda.</p>
 HTML,
+            'faq' => self::FAQ_CONTENT,
             'cara-belanja' => <<<'HTML'
 <p>Panduan lengkap alur belanja <strong>Mercatoria</strong>, dari memilih produk sampai barang tiba di tanganmu.</p>
 <h3>1. Pilih Produk Impianmu</h3>

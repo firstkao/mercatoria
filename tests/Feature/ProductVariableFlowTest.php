@@ -370,9 +370,13 @@ test('menambah atribut lalu generate menghapus varian yang sudah basi', function
         ],
     ])->assertSessionHasNoErrors();
 
+    // Simpan produk kini merekonsiliasi langsung: varian basi S/M hilang,
+    // kombinasi 2x2 terbentuk tanpa perlu tekan Generate lagi.
+    expect($product->variants()->count())->toBe(4);
+
     $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations")
         ->assertOk()
-        ->assertJson(['created' => 4, 'kept' => 0, 'deleted' => 2]);
+        ->assertJson(['created' => 0, 'kept' => 4, 'deleted' => 0]);
 
     expect($product->variants()->count())->toBe(4);
 });
@@ -472,18 +476,21 @@ test('hapus semua varian membuka jalan untuk mengubah atribut', function () {
         ],
     ];
 
-    // Guard masih memblokir selama varian yang memakai nilai itu masih ada.
+    // Ganti nilai S + M jadi S saja langsung lolos — varian yang memakai nilai
+    // M otomatis terkonsiliasi (tanpa palang yang memaksa hapus varian manual).
     $this->actingAs($admin)->put("/office/products/{$product->id}", $payload())
-        ->assertSessionHasErrors('attributes');
+        ->assertSessionHasNoErrors();
 
-    // Admin menekan "Hapus Semua Varian".
+    expect($ukuran->values()->count())->toBe(1)
+        ->and($product->variants()->count())->toBe(1);
+
+    // Admin menekan "Hapus Semua Varian" — bersih dan atribut tetap utuh.
     $this->actingAs($admin)->delete("/office/products/{$product->id}/variants")->assertRedirect();
 
     expect($product->variants()->count())->toBe(0)
-        ->and($product->attributes()->count())->toBe(1)
-        ->and($ukuran->values()->count())->toBe(2);
+        ->and($product->attributes()->count())->toBe(1);
 
-    // Setelah bersih, atribut boleh diubah.
+    // Simpan atribut lagi tetap sehat.
     $this->actingAs($admin)->put("/office/products/{$product->id}", $payload())
         ->assertSessionHasNoErrors();
 
@@ -762,9 +769,9 @@ test('produk variable tanpa varian tetap diturunkan ke draft saat diterbitkan', 
     expect(session('warning'))->toContain('varian');
 });
 
-test('varian manual (tanpa nilai atribut) selamat dari rekonsiliasi Simpan Atribut', function () {
+test('varian manual selamat dari rekonsiliasi Simpan Atribut lewat penanda is_manual', function () {
     // Keputusan desain: Tambah Manual = varian bebas di luar matriks atribut —
-    // rekonsiliasi hanya mengurus kombinasi atribut, tidak boleh menghapusnya.
+    // penanda is_manual yang melindunginya, bukan lagi heuristik "tanpa pivot".
     $admin = User::factory()->admin()->create();
     $product = Product::factory()->create(['type' => Product::TYPE_VARIABLE]);
     $manual = $product->variants()->create([
@@ -773,6 +780,7 @@ test('varian manual (tanpa nilai atribut) selamat dari rekonsiliasi Simpan Atrib
         'price_rmb' => 5,
         'weight_gram' => 20,
         'availability' => Product::AVAIL_TERSEDIA,
+        'is_manual' => true,
     ]);
 
     $attr = $product->attributes()->create(['name' => 'Ukuran', 'position' => 1]);
