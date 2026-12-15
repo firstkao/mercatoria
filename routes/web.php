@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PaymentMethodController as AdminPaymentMethodController;
 use App\Http\Controllers\Admin\PreorderAssetController as AdminPreorderAssetController;
 use App\Http\Controllers\Admin\PreorderPageController as AdminPreorderPageController;
+use App\Http\Controllers\Admin\ProductCatalogController as AdminProductCatalogController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProgressItemController as AdminProgressItemController;
 use App\Http\Controllers\Admin\RefundController as AdminRefundController;
@@ -204,6 +205,10 @@ Route::middleware(['auth', 'auth.session', 'admin', 'no.store'])->prefix('office
     Route::get('/products/create', [AdminProductController::class, 'create'])->name('products.create');
     Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
     Route::post('/products/bulk', [AdminProductController::class, 'bulk'])->name('products.bulk');
+    // Export/import katalog — wajib SEBELUM /products/{product}/… agar tidak
+    // tertangkap sebagai {product}.
+    Route::get('/products/export', [AdminProductCatalogController::class, 'export'])->name('products.export');
+    Route::post('/products/import', [AdminProductCatalogController::class, 'import'])->name('products.import');
     Route::get('/products/{product}/edit', [AdminProductController::class, 'edit'])->name('products.edit');
     Route::put('/products/{product}', [AdminProductController::class, 'update'])->name('products.update');
     Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])->name('products.destroy');

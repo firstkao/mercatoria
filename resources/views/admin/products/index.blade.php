@@ -18,11 +18,41 @@
             <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">Semua Produk</h1>
             <p style="margin:4px 0 0; font-size:13px; color:#757575;">Kelola daftar produk.</p>
         </div>
-        <a href="{{ route('office.products.create') }}"
-           style="display:inline-flex; align-items:center; gap:8px; background:#26222f; color:#fff; border:1px solid #26222f; padding:10px 20px; border-radius:9999px; font-size:14px; font-weight:600; text-decoration:none;">
-            <i class="bi bi-plus-lg"></i> Tambah Produk
-        </a>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            {{-- Export mengikuti filter yang sedang aktif (Game, status, tag, …). --}}
+            <a href="{{ route('office.products.export', request()->except('page')) }}"
+               style="display:inline-flex; align-items:center; gap:8px; background:#fff; color:#26222f; border:1px solid #ddd; padding:10px 20px; border-radius:9999px; font-size:14px; font-weight:600; text-decoration:none;">
+                <i class="bi bi-download"></i>Ekspor CSV
+            </a>
+            <button type="button" onclick="document.getElementById('import-csv-input').click()"
+                    style="display:inline-flex; align-items:center; gap:8px; background:#fff; color:#26222f; border:1px solid #ddd; padding:10px 20px; border-radius:9999px; font-size:14px; font-weight:600; cursor:pointer;">
+                <i class="bi bi-upload"></i>Impor CSV
+            </button>
+            <a href="{{ route('office.products.create') }}"
+               style="display:inline-flex; align-items:center; gap:8px; background:#26222f; color:#fff; border:1px solid #26222f; padding:10px 20px; border-radius:9999px; font-size:14px; font-weight:600; text-decoration:none;">
+                <i class="bi bi-plus-lg"></i> Tambah Produk
+            </a>
+        </div>
     </div>
+
+    {{-- Form impor tersembunyi: di luar form filter/bulk supaya tidak nested (HTML invalid). --}}
+    <form id="import-csv-form" method="POST" action="{{ route('office.products.import') }}" enctype="multipart/form-data" style="display:none;">
+        @csrf
+        <input type="file" name="file" id="import-csv-input" accept=".csv,text/csv" required onchange="submitImportCsv(this)">
+        <input type="hidden" name="mode" value="update">
+    </form>
+    <script>
+        // Dua mode impor: default menambah/memperbarui sesuai SKU; mode sinkron
+        // menghapus produk yang tidak ada di CSV — hanya lewat konfirmasi eksplisit.
+        function submitImportCsv(input) {
+            if (!input.files.length) return;
+            var form = input.form;
+            form.querySelector('[name=mode]').value = confirm(
+                'Mode SINKRON: produk yang tidak ada di CSV akan DIHAPUS permanen.\n\nOK = sinkron (hapus), Batal = hanya tambah/perbarui.'
+            ) ? 'sync' : 'update';
+            form.submit();
+        }
+    </script>
 
     {{-- Tab Status --}}
     @php
