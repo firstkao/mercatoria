@@ -1034,7 +1034,10 @@ input[type='number'] {
              * pekat agar pilihan terbaca sekali lirik. Sidebar dilepas dengan
              * display:contents agar Penawaran Terbaik bisa dipesan ke bawah
              * grid lewat flex order. Desktop tidak tersentuh. */
-            .cg-layout { flex-direction: column; gap: 14px; }
+            /* stretch penting: align-items:flex-start (warisan desktop) membuat
+             * tiap kartu selebar konten scroll-nya (ribuan px) — halaman
+             * melebar dan muncul scroll horizontal di HP. */
+            .cg-layout { flex-direction: column; align-items: stretch; gap: 14px; }
             .cg-side { display: contents; }
             .cg-card { order: 1; display: flex; align-items: center; gap: 12px; padding: 2px 0; background: none; border: 0; }
             .cg-layout > .cg-main { order: 3; }
@@ -1070,6 +1073,9 @@ input[type='number'] {
             .cg-filters, .sr-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; gap: 8px; }
             .cg-filters::-webkit-scrollbar, .sr-filters::-webkit-scrollbar { display: none; }
             .cg-filters > *, .sr-filters > * { flex: none; }
+            /* aturan 480px di atas memberi select basis 50% — di baris scroll
+             * ini membuat teksnya terpotong; kembalikan ke lebar konten. */
+            .cg-filters .cg-sel, .cg-filters .cg-narrow, .sr-filters .cg-sel { flex: none; min-width: 0; }
             .cg-sel, .sr-sel { height: 36px; padding: 0 12px; font: 400 13px/34px 'Roboto', system-ui, sans-serif; }
             .cg-sort-label { display: none; }
             .cg-filters .au-btn.is-sm, .sr-filters button { height: 36px; padding: 0 16px; }
