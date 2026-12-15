@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property int $product_id
@@ -95,6 +96,12 @@ class ProductVariant extends Model
             ProductAttributeValue::class,
             'product_variant_attribute_values'
         );
+    }
+
+    /** @return HasMany<SplitBoxSlot, $this> */
+    public function splitBoxSlots(): HasMany
+    {
+        return $this->hasMany(SplitBoxSlot::class, 'variant_id');
     }
 
     /**

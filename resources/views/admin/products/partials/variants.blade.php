@@ -1,6 +1,8 @@
 {{-- Partial tabel varian: render awal + AJAX (navigasi halaman & Simpan Varians).
-     Input simpan milik form-variants-save (form attribute) supaya TIDAK ikut
-     terkirim saat tombol Simpan produk utama ditekan. --}}
+     Input baris milik form-attributes-replace (form di luar form produk) supaya
+     TIDAK ikut terkirim saat Simpan produk utama ditekan, tapi tetap terkirim —
+     bersama isian tab Atribut — ketika admin menekan "Simpan & Terapkan".
+     Ini yang membuat penggantian nilai atribut tidak membuang harga/berat/SKU. --}}
 @php
     // Sumber tunggal pagination: dipanggil dari form (tanpa data) atau dari
     // controller (AJAX Simpan Varians) — keduanya hasil HTML konsisten.
@@ -95,17 +97,23 @@
                 @foreach ($variantRows as $variant)
                     <tr data-variant-row style="border-bottom:1px solid #F9FAFB;">
                         <td style="padding:10px 8px;"><input type="checkbox" class="variant-check" value="{{ $variant->id }}"></td>
+                        {{-- Salinan nilai untuk "Simpan & Terapkan": form-variants-save hanya
+                             mengirim baris yang SUDAH ada, sedangkan penggantian atribut
+                             membuat ulang baris — isiannya harus ikut terkirim. --}}
+                        <input type="hidden" form="form-attributes-replace" name="rows[{{ $variant->id }}][sku]" value="{{ $variant->sku }}" data-replace-mirror="sku">
+                        <input type="hidden" form="form-attributes-replace" name="rows[{{ $variant->id }}][price_rmb]" value="{{ (float) $variant->price_rmb > 0 ? $variant->price_rmb : '' }}" data-replace-mirror="price_rmb">
+                        <input type="hidden" form="form-attributes-replace" name="rows[{{ $variant->id }}][weight_gram]" value="{{ $variant->weight_gram }}" data-replace-mirror="weight_gram">
+                        <input type="hidden" form="form-attributes-replace" name="rows[{{ $variant->id }}][availability]" value="{{ $variant->availability }}" data-replace-mirror="availability">
+                        <input type="hidden" form="form-attributes-replace" name="rows[{{ $variant->id }}][attr]" value="{{ $variant->attributeValues->pluck('id')->sort()->values()->all() ? json_encode($variant->attributeValues->mapWithKeys(fn ($av) => [(string) $av->id => $av->value])->all()) : '' }}">
                         <td style="padding:10px 8px;">
                             <div style="font-weight:500; color:#26222f;">{{ $variant->name }}</div>
                             <div style="font-size:12px; color:#757575; margin-top:2px;">
-                                @foreach ($variant->attributeValues as $av)
-                                    {{ $av->attribute->name }}: {{ $av->value }}@if (!$loop->last), @endif
-                                @endforeach
+                                {{ $variant->attributeLabel() ?? 'Varian manual (tanpa atribut)' }}
                             </div>
                         </td>
                         <td style="padding:10px 8px;">
                             @php $vSkuError = $errors->first('variants.'.$variant->id.'.sku'); @endphp
-                            <input type="text" form="form-variants-save" name="variants[{{ $variant->id }}][sku]" value="{{ $variant->sku }}"
+                            <input type="text" form="form-attributes-replace" name="rows[{{ $variant->id }}][sku]" value="{{ $variant->sku }}"
                                    placeholder="{{ $product->sku }}" data-v-sku
                                    style="width:130px; border:1px solid {{ $vSkuError ? '#9E2B25' : '#ddd' }}; border-radius:8px; padding:6px 8px; font-size:12px;">
                             @if ($vSkuError)
@@ -115,7 +123,7 @@
                         @php $vPrice = $variant->price_rmb; $vWeight = $variant->weight_gram; @endphp
                         <td style="padding:10px 8px;">
                             @php $vPriceError = $errors->first('variants.'.$variant->id.'.price_rmb'); @endphp
-                            <input type="number" step="0.01" min="0" form="form-variants-save" name="variants[{{ $variant->id }}][price_rmb]"
+                            <input type="number" step="0.01" min="0" form="form-attributes-replace" name="rows[{{ $variant->id }}][price_rmb]"
                                    value="{{ (float) $vPrice > 0 ? format_rmb($vPrice) : '' }}" data-v-price
                                    style="width:110px; border:1px solid {{ $vPriceError ? '#9E2B25' : '#ddd' }}; border-radius:8px; padding:6px 8px; font-size:13px;">
                             @if ($vPriceError)
@@ -124,7 +132,7 @@
                         </td>
                         <td style="padding:10px 8px;">
                             @php $vDiscountError = $errors->first('variants.'.$variant->id.'.discount_amount'); @endphp
-                            <input type="number" step="0.01" min="0" form="form-variants-save" name="variants[{{ $variant->id }}][discount_amount]"
+                            <input type="number" step="0.01" min="0" form="form-attributes-replace" name="rows[{{ $variant->id }}][discount_amount]"
                                    value="{{ $variant->discount_amount !== null ? format_rmb($variant->discount_amount) : '' }}" data-v-discount
                                    placeholder="0"
                                    style="width:100px; border:1px solid {{ $vDiscountError ? '#9E2B25' : '#ddd' }}; border-radius:8px; padding:6px 8px; font-size:13px;">
@@ -134,7 +142,7 @@
                         </td>
                         <td style="padding:10px 8px;">
                             @php $vWeightError = $errors->first('variants.'.$variant->id.'.weight_gram'); @endphp
-                            <input type="number" min="1" form="form-variants-save" name="variants[{{ $variant->id }}][weight_gram]"
+                            <input type="number" min="1" form="form-attributes-replace" name="rows[{{ $variant->id }}][weight_gram]"
                                    value="{{ (int) $vWeight > 0 ? $vWeight : '' }}" data-v-weight
                                    style="width:100px; border:1px solid {{ $vWeightError ? '#9E2B25' : '#ddd' }}; border-radius:8px; padding:6px 8px; font-size:13px;">
                             @if ($vWeightError)
@@ -142,7 +150,7 @@
                             @endif
                         </td>
                         <td style="padding:10px 8px;">
-                            <select name="variants[{{ $variant->id }}][availability]" form="form-variants-save" data-v-avail
+                            <select name="rows[{{ $variant->id }}][availability]" form="form-attributes-replace" data-v-avail
                                     style="border:1px solid #ddd; border-radius:8px; padding:6px 8px; font-size:13px;">
                                 <option value="tersedia" @selected($variant->availability === 'tersedia')>Tersedia</option>
                                 <option value="kosong" @selected($variant->availability === 'kosong')>Kosong</option>
@@ -163,13 +171,13 @@
                                 </div>
                                 <label style="display:block; margin-top:4px; border:1px solid #ddd; background:#fff; padding:3px 4px; border-radius:8px; font-size:10px; text-align:center; cursor:pointer;">
                                     <span data-up-label>{{ $variant->image_path ? 'Ganti' : 'Pilih' }}</span>
-                                    <input type="file" form="form-variants-save" name="variants[{{ $variant->id }}][image]" accept=".jpg,.jpeg,.png,.webp"
+                                    <input type="file" form="form-attributes-replace" name="rows[{{ $variant->id }}][image]" accept=".jpg,.jpeg,.png,.webp"
                                            class="pf-up-input" data-up-input>
                                 </label>
                                 <p class="pf-up-name" data-up-name hidden style="margin:4px 0 0; font-size:10px; color:#555; word-break:break-all;"></p>
                                 <p class="pf-up-err" data-up-err hidden style="margin:4px 0 0; font-size:10px; color:#9E2B25;"></p>
                                 @if ($variant->image_path)
-                                    <input type="checkbox" form="form-variants-save" name="variants[{{ $variant->id }}][remove_image]" value="1" data-up-remove hidden>
+                                    <input type="checkbox" form="form-attributes-replace" name="rows[{{ $variant->id }}][remove_image]" value="1" data-up-remove hidden>
                                     <button type="button" data-up-clear title="Hapus foto varian ini"
                                             style="position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:9999px; border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; font-size:12px; line-height:1; cursor:pointer;">&times;</button>
                                 @endif

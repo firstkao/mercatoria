@@ -37,6 +37,7 @@
     @endif
     <div id="pf-msg" style="display:none; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:14px;"></div>
 
+    <div id="product-form-scope">
     <form method="POST" action="{{ $product->exists ? route('office.products.update', $product) : route('office.products.store') }}" enctype="multipart/form-data" id="product-form" novalidate>
         @csrf
         @if ($product->exists) @method('PUT') @endif
@@ -257,6 +258,13 @@
                                         style="background:#26222f; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
                                     Simpan Atribut
                                 </button>
+                                <button type="button" id="btn-replace-attrs"
+                                        data-url="{{ $product->exists ? route('office.products.attributes-replace', $product) : '' }}"
+                                        data-attr-ids="{{ $product->exists ? $product->attributes()->pluck('id')->map(fn ($id) => (int) $id)->implode(',') : '' }}"
+                                        style="background:#fff; color:#26222f; border:1px solid #26222f; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
+                                    Simpan &amp; Isi Varian
+                                </button>
+                                <span style="font-size:12px; color:#757575;">Simpan Atribut membuang baris varian yang sudah tidak cocok; “Simpan &amp; Isi Varian” menulis atribut + isian tabel varian sekaligus.</span>
                             </div>
                             {{-- Keputusan desain: pesan atribut tampil inline di seksi ini — bukan kotak global atas halaman. --}}
                             <div id="attr-msg" style="display:none; padding:10px 14px; border-radius:10px; margin-top:12px; font-size:13px;"></div>
@@ -277,6 +285,17 @@
                             </div>
                             {{-- Pesan varian tampil inline di seksi ini — bukan kotak global atas halaman. --}}
                             <div id="var-msg" style="display:none; padding:10px 14px; border-radius:10px; margin-top:12px; font-size:13px;"></div>
+
+                            {{-- Form pengganti form-variants-save: "Simpan & Isi Varian" mengirim
+                                 isian tab Atribut + baris tabel varian dalam SATU transaksi
+                                 (attributeFormData() meng-clone isi form ini). File ikut
+                                 multipart; foto varian yang dipilih tetap diproses. --}}
+                            <form id="form-attributes-replace" method="POST" enctype="multipart/form-data"
+                                  action="{{ $product->exists ? route('office.products.attributes-replace', $product) : '' }}"
+                                  data-attr-ids="{{ $product->exists ? $product->attributes()->pluck('id')->map(fn ($id) => (int) $id)->implode(',') : '' }}"
+                                  style="display:none">
+                                @csrf
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -378,9 +397,18 @@
                                 <button type="submit" form="form-duplicate"
                                         title="{{ $product->exists ? 'Salin produk ini' : 'Simpan produk terlebih dahulu' }}"
                                         @disabled(! $product->exists)
-                                        style="flex:1; border:1px solid #ddd; background:#fff; color:#555; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
+                                        style="border:1px solid #ddd; background:#fff; color:#555; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
                                     <i class="bi bi-files"></i> Salin
                                 </button>
+                                <button type="button" id="btn-open-split-clone" @disabled(! $product->exists)
+                                        title="{{ $product->exists ? 'Buat produk Split Box dari produk Tipe Random/Set ini' : 'Simpan produk terlebih dahulu' }}"
+                                        onclick="window.openSplitCloneModal && window.openSplitCloneModal()"
+                                        style="border:1px solid #ddd; background:#fff; color:#555; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
+                                    <i class="bi bi-box-seam"></i> Split Box
+                                </button>
+                            </div>
+
+                            <div style="display:flex; gap:8px;">
                                 <button type="submit" form="form-delete"
                                         title="{{ $product->exists ? 'Hapus produk ini' : 'Simpan produk terlebih dahulu' }}"
                                         @disabled(! $product->exists)
@@ -426,10 +454,58 @@
 
         </div>
     </form>
+    </div>
 
     @if ($product->exists && $product->is_split_box)
         {{-- Backlog teknis #5 sisa: manajer slot & kloter (openBatch/saveSlot/setClosesAt/closeRefund) kini ter-mount — dulu komponennya ada tapi tidak pernah dirender di admin. --}}
         <livewire:split-box-manager :product="$product" />
+    @endif
+
+    @if ($product->exists)
+        {{-- Modal Split Box: dulu tombolnya tidak pernah dirender padahal openSplitCloneModal()
+             sudah ada di product-form.js — endpoint splitClone juga cuma dipakai test.
+             Salinan dibuat TANPA varian (duplikat produk apa adanya), lalu variannya
+             lahir baru saat kloter Split Box dibuka (openBatch) — jadi karakter slot
+             tetap bisa diatur sesuai kloter, bukan terpaku nama Random/Set. --}}
+        <div id="modal-split-clone" class="hidden"
+             style="position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.5); align-items:center; justify-content:center; padding:16px;"
+             onclick="if (event.target === this) window.closeSplitCloneModal()">
+            <form method="POST" action="{{ route('office.products.split-clone', $product) }}"
+                  style="width:min(440px, 100%); background:#fff; border-radius:16px; box-shadow:0 20px 45px rgba(15,23,42,0.3); padding:20px;">
+                @csrf
+                <h2 style="margin:0 0 6px; font-size:16px; font-weight:700; color:#26222f;">Buat Produk Split Box</h2>
+                <p style="margin:0 0 16px; font-size:12px; color:#757575; line-height:1.5;">
+                    Salinan dibuat sebagai <strong>draf tanpa varian</strong> dan penanda Split Box aktif.
+                    Karakter per slot dibuat otomatis saat kloter pertama dibuka, jadi tidak terpaku
+                    pada varian {{ $product->name }}.
+                </p>
+
+                <label for="split-name" style="display:block; font-size:12px; font-weight:600; color:#757575; margin-bottom:6px;">Nama Produk Split Box</label>
+                <input type="text" name="split_name" id="split-name" required maxlength="150"
+                       value="{{ $product->name }} (Split Box)"
+                       style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                @error('split_name')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
+
+                <label for="split-price" style="display:block; font-size:12px; font-weight:600; color:#757575; margin:12px 0 6px;">Harga Split Box (RMB)</label>
+                <input type="number" step="0.01" min="0" name="split_price_rmb" id="split-price" required
+                       value="{{ old('split_price_rmb', format_rmb($product->price_rmb)) }}"
+                       style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                @error('split_price_rmb')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
+
+                <p style="margin:12px 0 0; font-size:12px; color:#757575;">Harga semua karakter dalam Split Box harus sama (PRD 49.5).</p>
+
+                <div style="display:flex; gap:8px; margin-top:20px;">
+                    <button type="button" onclick="window.closeSplitCloneModal()"
+                            style="flex:1; border:1px solid #ddd; background:#fff; color:#555; padding:10px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer;">
+                        Batal
+                    </button>
+                    <button type="submit"
+                            style="flex:1; border:none; background:#26222f; color:#fff; padding:10px 12px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">
+                        Buat Split Box
+                    </button>
+                </div>
+            </form>
+        </div>
     @endif
 
     @if ($product->exists)
@@ -698,6 +774,90 @@
         }
         flash('error', list && list.length ? list : (e && e.message ? [e.message] : ['Gagal menyimpan. Coba lagi.']), target);
     }
+
+    /**
+     * "Simpan & Isi Varian": kirim atribut + isian tabel varian dalam satu
+     * request. Tanpa ini, mengganti nilai atribut menghapus varian lama lalu
+     * membuat baris kosong baru — harga/berat/SKU yang sudah diisi hilang.
+     *
+     * Isi #form-attributes-replace (input baris di partial varian) di-clone,
+     * lalu elemen tab Atribut dipindah sementara ke elemen lepas supaya ikut
+     * ter-clone (cloneNode tidak membawa input yang menempel via atribut `form`).
+     */
+    function replaceAttributesFormData(replaceForm) {
+        var scope = document.getElementById('product-form-scope');
+        var host = document.createElement('div');
+        if (scope) host.appendChild(scope);
+
+        var fd;
+        try {
+            fd = new FormData(replaceForm);
+        } finally {
+            if (host.firstChild) form.parentNode.insertBefore(host.firstChild, form.nextSibling);
+        }
+
+        attrList.querySelectorAll('[name^="attributes["]').forEach(function (el) {
+            if (el.type === 'file') return;
+            fd.append(el.name, el.value);
+        });
+        // Atribut yang ada SAAT form dimuat — server memakainya untuk membedakan
+        // nilai yang tetap dipakai vs benar-benar diganti.
+        fd.append('previous_attribute_ids', (replaceForm.getAttribute('data-attr-ids') || '').split(','));
+        if (typeSel) fd.append('type', typeSel.value);
+
+        return fd;
+    }
+
+    (function () {
+        var replaceBtn = document.getElementById('btn-replace-attrs');
+        var replaceForm = document.getElementById('form-attributes-replace');
+        if (!replaceBtn || !replaceForm) return;
+
+        replaceBtn.addEventListener('click', function () {
+            clearFlash();
+
+            if (!replaceBtn.getAttribute('data-url')) {
+                flash('error', 'Simpan produk dulu — tombol ini butuh produk tersimpan.', 'attr');
+                return;
+            }
+
+            var label = replaceBtn.textContent;
+            replaceBtn.disabled = true;
+            replaceBtn.textContent = 'Menyimpan…';
+            var finish = function () { replaceBtn.disabled = false; replaceBtn.textContent = label; };
+
+            fetch(replaceBtn.getAttribute('data-url'), {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                body: replaceAttributesFormData(replaceForm),
+            }).then(function (res) {
+                return res.json().then(function (data) { return { ok: res.ok, data: data }; });
+            }).then(function (hasil) {
+                var data = hasil.data;
+                if (!hasil.ok || !data.success) throw { message: data.message, errors: data.errors };
+
+                attrList.innerHTML = data.html;
+                attrList.setAttribute('data-attr-count', String(data.attrCount));
+                attrIndex = data.attrCount;
+                attrsAtLoad = attributesFingerprint();
+                replaceForm.setAttribute('data-attr-ids', (data.previousAttributeIds || []).join(','));
+                updateHint();
+                var attrHint = document.querySelector('[data-attr-hint]');
+                if (data.attrCount > 0 && attrHint) attrHint.remove();
+
+                if (data.variantsHtml) {
+                    if (variantsList) {
+                        refreshVariantsList(data.variantsHtml);
+                        openTab('varian');
+                    } else {
+                        flash('success', data.message, 'attr');
+                    }
+                } else {
+                    flash('success', data.message, 'attr');
+                }
+            }).catch(function (e) { showJsonErrors(e, 'attr'); }).finally(finish);
+        });
+    })();
 
     document.getElementById('btn-save-attrs').addEventListener('click', function () {
         clearFlash();

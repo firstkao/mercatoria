@@ -218,6 +218,9 @@ Route::middleware(['auth', 'auth.session', 'admin', 'no.store'])->prefix('office
 
     // Attribute
     Route::post('/products/{product}/attributes', [AdminProductController::class, 'saveAttributes'])->name('products.attributes');
+    // Ganti nilai atribut + isi tabel varian sekaligus (satu transaksi).
+    Route::post('/products/{product}/attributes-replace', [AdminProductController::class, 'replaceAttributes'])
+        ->name('products.attributes-replace');
     Route::post('/products/{product}/generate-variations', [AdminProductController::class, 'generateVariations'])
         ->name('products.generate-variations');
 
