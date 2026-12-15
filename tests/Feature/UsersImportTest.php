@@ -81,6 +81,23 @@ test('users:import idempoten — password user lama & verifikasinya tidak disent
         ->and($user->provinsi)->toBe('Jawa Barat');
 });
 
+test('users:import mengisi telepon dari CSV bila ada — baris tanpa telepon tetap dibuat', function () {
+    $this->seed(IndonesiaRegionsSeeder::class);
+
+    $path = writeCustomerCsv(sys_get_temp_dir().'/users-import-d.csv', [
+        ['Tanpa Telepon', '2026-03-01 09:00:00', 'tanpa-hp@example.com', '100000', 'Bandung', '40111', ''],
+    ]);
+
+    $this->artisan('users:import', ['file' => $path])->assertSuccessful();
+
+    $user = User::where('email', 'tanpa-hp@example.com')->first();
+
+    expect($user)->not->toBeNull()
+        ->and($user->no_hp)->toBeNull()
+        // "Mendaftar" terisi = terverifikasi di toko lama.
+        ->and($user->email_verified_at)->not->toBeNull();
+});
+
 test('users:import baris tanpa email dilewati — dry-run tidak menulis', function () {
     $path = writeCustomerCsv(sys_get_temp_dir().'/users-import-c.csv', [
         ['Tanpa Email', '2026-02-01 10:00:00', '', '100000', 'Bandung', '40111', ''],

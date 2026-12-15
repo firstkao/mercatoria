@@ -41,7 +41,9 @@
                     @endif
                     @if ($needsDob)
                         Tanggal lahir belum diisi.
-                        <a href="{{ route('profile.complete') }}">Lengkapi profil</a>
+                        <a href="{{ route('profile.complete') }}">Lengkapi tanggal lahir</a>
+                        ·
+                        <a href="{{ route('profile.edit') }}">Isi sekalian di Edit Profil</a>
                     @endif
                 </span>
             </div>

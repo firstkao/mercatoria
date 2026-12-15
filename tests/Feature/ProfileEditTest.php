@@ -30,6 +30,8 @@ test('user dapat melihat dan mengubah profil', function () {
 test('tanggal lahir dan kode undangan terkunci', function () {
     $user = User::factory()->create(['tgl_lahir' => '1998-08-15']);
 
+    // tgl_lahir terkunci permanen: mengirimnya lagi ditolak validasi (bukan
+    // diam-diam diabaikan), dan nilainya tidak berubah.
     $this->actingAs($user)->put('/profile/edit', [
         'name' => 'Tetap',
         'email' => $user->email,
@@ -40,7 +42,7 @@ test('tanggal lahir dan kode undangan terkunci', function () {
         'kecamatan' => 'Denpasar',
         'alamat' => 'Jalan Melati No. 5, Denpasar',
         'kode_pos' => '80000',
-    ])->assertRedirect('/profile/edit');
+    ])->assertSessionHasErrors('tgl_lahir');
 
     expect($user->fresh()->tgl_lahir->toDateString())->toBe('1998-08-15');
 });
@@ -114,6 +116,30 @@ test('form lengkapi profil untuk tgl lahir kosong', function () {
     ])->assertRedirect('/dashboard');
 
     expect($user->fresh()->tgl_lahir->toDateString())->toBe('1995-05-05');
+});
+
+test('tanggal lahir bisa dilengkapi langsung dari /profile/edit (tanpa pindah halaman)', function () {
+    $user = User::factory()->create(['tgl_lahir' => null]);
+
+    // Halaman edit menandai field yang kurang + menyediakan input tanggal lahir.
+    $this->actingAs($user)->get('/profile/edit')
+        ->assertOk()
+        ->assertSee('Tanggal lahir belum diisi', false)
+        ->assertSee('name="tgl_lahir"', false);
+
+    $this->actingAs($user)->put('/profile/edit', [
+        'name' => $user->name,
+        'email' => $user->email,
+        'no_hp' => $user->no_hp ?: '081234567890',
+        'provinsi' => 'DKI Jakarta',
+        'kota' => 'Jakarta Selatan',
+        'kecamatan' => 'Kebayoran Baru',
+        'alamat' => 'Jl. Lengkapi Sekaligus No. 9',
+        'kode_pos' => '12120',
+        'tgl_lahir' => '1997-07-07',
+    ])->assertSessionHasNoErrors();
+
+    expect($user->fresh()->tgl_lahir->toDateString())->toBe('1997-07-07');
 });
 
 test('alamat profil minimal 15 karakter', function () {

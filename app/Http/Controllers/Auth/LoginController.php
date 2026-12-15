@@ -55,6 +55,14 @@ class LoginController extends Controller
 
         ActivityLog::record('login', 'Login berhasil');
 
+        // Akun arsip hasil inject (is_migrated) yang profilnya belum lengkap
+        // diarahkan ke halaman profil, bukan dashboard — gerbangnya sudah
+        // menahan request lain, jadi jangan bikin user mendarat di tempat yang
+        // langsung memantul.
+        if ($user->needsProfileUpdate()) {
+            return redirect()->route('profile.edit');
+        }
+
         return redirect()->intended(route('dashboard'));
     }
 

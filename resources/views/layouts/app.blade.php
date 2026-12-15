@@ -43,6 +43,27 @@
         </div>
     @endif
 
+    {{-- Email belum terverifikasi: pengingat + aksi di SEMUA halaman user yang
+         login (dulu hanya di dashboard, padahal verifikasi adalah syarat order).
+         Halaman verifikasi sendiri tidak menampilkan ini (lihat daftar exclude). --}}
+    @auth
+        @unless (in_array(request()->route()?->getName(), [
+            'verification.notice', 'verification.verify', 'profile.edit', 'logout',
+        ], true) || auth()->user()->hasVerifiedEmail())
+            <div class="mx-auto w-full max-w-[1300px] px-4 pt-4">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+                            padding:12px 16px; border:1px solid rgba(158,43,37,.4); border-radius:8px;
+                            background:#FFF5F5; font-size:14px; line-height:22px; color:#9E2B25;">
+                    <span>Email <b>{{ auth()->user()->email }}</b> belum diverifikasi — verifikasi dulu biar bisa membuat pesanan.</span>
+                    <form method="POST" action="{{ route('verification.resend') }}" style="margin:0">
+                        @csrf
+                        <button type="submit" class="ac-btn is-ghost is-sm">Kirim Ulang Link Verifikasi</button>
+                    </form>
+                </div>
+            </div>
+        @endunless
+    @endauth
+
     <main class="mx-auto w-full max-w-[1300px] flex-1 px-4 py-8">
         @yield('content')
     </main>

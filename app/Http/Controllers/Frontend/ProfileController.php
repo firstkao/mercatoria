@@ -26,6 +26,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -185,11 +186,40 @@ class ProfileController extends Controller
             'kota_id' => ['nullable', 'integer'],
             'kecamatan' => ['required', 'string', 'max:100'],
             'kecamatan_id' => ['nullable', 'integer'],
-            'alamat' => ['required', 'string', 'min:15', 'max:500'],
+            'alamat' => ['required', 'string', 'min:'.User::MIN_ALAMAT, 'max:500'],
             'kode_pos' => ['required', 'string', 'regex:/^[0-9]{5}$/'],
+            // Tanggal lahir boleh ikut di form ini SELAMA belum pernah diisi
+            // (PRD 48: terkunci permanen setelah disimpan). Tanpa ini akun inject
+            // harus pindah halaman ke /profile/complete padahal /profile/edit
+            // sudah bilang "tanggal lahir belum diisi".
+            'tgl_lahir' => [
+                Rule::prohibitedIf($user->tgl_lahir !== null),
+                'nullable',
+                'date',
+                'before:today',
+                'after:1900-01-01',
+            ],
         ], [
             'alamat.min' => 'Alamat terlalu singkat, mohon isi nama jalan dan detail lainnya.',
         ]);
+
+        // Akun arsip yang baru melengkapi profil: tanggal lahir WAJIB ikut di
+        // form ini supaya gerbang bisa dilepas dari satu halaman (dulu harus
+        // pindah ke /profile/complete dulu).
+        if ($user->tgl_lahir === null && $user->needsProfileUpdate() && blank($data['tgl_lahir'] ?? null)) {
+            throw ValidationException::withMessages([
+                'tgl_lahir' => 'Tanggal lahir wajib diisi untuk melengkapi profil (terkunci permanen setelah disimpan).',
+            ]);
+        }
+
+        // Tanggal lahir terkunci: request yang mencoba MENIMPA nilai lama ditolak
+        // (Rule::prohibitedIf hanya melihat nilai yang dikirim, termasuk string
+        // kosong dari form), bukan diam-diam diabaikan.
+        if ($user->tgl_lahir !== null && filled($data['tgl_lahir'] ?? null)) {
+            throw ValidationException::withMessages([
+                'tgl_lahir' => 'Tanggal lahir sudah tersimpan dan tidak dapat diubah.',
+            ]);
+        }
 
         // PRD 7.3: No HP boleh diubah dengan cek tabel spammer.
         if (normalize_phone($data['no_hp']) !== $user->no_hp
@@ -216,7 +246,8 @@ class ProfileController extends Controller
 
         $emailChanged = $data['email'] !== $user->email;
 
-        // tgl_lahir & kode undangan terkunci permanen (PRD 7.6).
+        // tgl_lahir & kode undangan terkunci permanen (PRD 7.6) — tanggal lahir
+        // hanya boleh diisi sekali, saat masih kosong.
         $user->update([
             'name' => $data['name'],
             'email' => $data['email'],
@@ -231,6 +262,10 @@ class ProfileController extends Controller
             'kode_pos' => $data['kode_pos'],
         ]);
 
+        if ($user->tgl_lahir === null && filled($data['tgl_lahir'] ?? null)) {
+            $user->update(['tgl_lahir' => $data['tgl_lahir']]);
+        }
+
         ActivityLog::record('edit_profile', 'Ubah profil', ['fields' => array_keys($data)]);
 
         // Email baru wajib diverifikasi ulang.
@@ -242,9 +277,10 @@ class ProfileController extends Controller
         }
 
         // PRD 48.5: gerbang EnsureProfileComplete melempar akun arsip ke halaman
-        // profil; begitu datanya lengkap, tidak perlu menekan menu lain untuk
-        // keluar dari gerbang — langsung ke dashboard.
-        if ($user->isMigrated() && ! $user->needsProfileUpdate()) {
+        // profil; begitu datanya lengkap (termasuk tanggal lahir & email
+        // terverifikasi), tidak perlu menekan menu lain untuk keluar dari gerbang
+        // — langsung ke dashboard.
+        if (! $user->needsProfileUpdate()) {
             return redirect()->route('dashboard')->with('status', 'Profil diperbarui. Selamat berbelanja!');
         }
 
@@ -291,11 +327,20 @@ class ProfileController extends Controller
         ]);
 
         // PRD 48: Tanggal Lahir locked, 1x set seumur hidup.
+        // Kirim balik ke /profile/edit kalau masih ada data lain yang kurang —
+        // supaya user menyelesaikan semuanya di satu halaman.
         if ($request->user()->tgl_lahir !== null) {
-            return redirect()->route('dashboard');
+            return $request->user()->needsProfileUpdate()
+                ? redirect()->route('profile.edit')->with('status', 'Tanggal lahir sudah tersimpan.')
+                : redirect()->route('dashboard');
         }
 
         $request->user()->update(['tgl_lahir' => $data['tgl_lahir']]);
+
+        if ($request->user()->needsProfileUpdate()) {
+            return redirect()->route('profile.edit')
+                ->with('status', 'Tanggal lahir tersimpan. Lengkapi sisa data profilmu.');
+        }
 
         return redirect()->route('dashboard')->with('status', 'Profil dilengkapi.');
     }

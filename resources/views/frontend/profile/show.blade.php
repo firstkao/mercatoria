@@ -38,15 +38,8 @@
         </div>
 
         @if (! $user->hasVerifiedEmail())
-            {{-- Keputusan desain: di dashboard cuma ada info belum verifikasi tanpa aksi.
-                 Banner ini jadi pintu utama verifikasi: kirim ulang link / buka halaman verifikasi. --}}
-            <div class="ac-note" style="margin-top:20px">
-                <span>Email <b>{{ $user->email }}</b> belum diverifikasi — verifikasi dulu biar bisa order.</span>
-                <form method="POST" action="{{ route('verification.resend') }}" style="margin:0">
-                    @csrf
-                    <button type="submit" class="ac-btn is-ghost is-sm">Kirim Ulang Link Verifikasi</button>
-                </form>
-            </div>
+            {{-- Banner verifikasi email kini dipasang global di layouts/app.blade.php
+                 (semua halaman user) — tidak diduplikasi di sini. --}}
         @endif
 
         @if (in_array($userState ?? '', ['crush', 'ex', 'ons']))

@@ -5,6 +5,13 @@
 @section('content')
     @include('frontend.partials._account-style')
 
+    @php
+        // Satu sumber kebenaran: User::profileGaps() dipakai gerbang
+        // EnsureProfileComplete. Halaman ini menampilkan kekurangannya secara
+        // eksplisit — dulu user cuma dilempar redirect tanpa tahu apa yang kurang.
+        $profileGaps = $user->profileGaps();
+    @endphp
+
     <div class="ac-box">
         <div class="ac-head">
             <h1 class="ac-title">Edit Profil</h1>
@@ -12,6 +19,23 @@
 
         @include('frontend.partials._ac-flash')
         @include('frontend.partials._account-nav', ['active' => 'edit'])
+
+        @if ($profileGaps !== [])
+            <div style="margin:16px 20px 0; padding:14px 16px; border:1px solid rgba(158,43,37,.4); border-radius:10px; background:#FFF5F5;">
+                <p style="margin:0 0 6px; font-size:14px; font-weight:600; color:#9E2B25;">
+                    @if ($user->isMigrated())
+                        Akunmu diimpor dari sistem lama — lengkapi dulu data berikut sebelum bisa menjelajah &amp; membuat pesanan.
+                    @else
+                        Lengkapi data berikut sebelum membuat pesanan.
+                    @endif
+                </p>
+                <ul style="margin:0; padding-left:18px; font-size:13px; line-height:20px; color:#9E2B25;">
+                    @foreach ($profileGaps as $field => $pesan)
+                        <li>{{ $pesan }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
         <section class="ac-sec">
             <div class="ac-sec-h"><h2>Data Profil</h2></div>
@@ -33,8 +57,15 @@
                             <x-input name="no_hp" type="text" :required="true" :value="old('no_hp', $user->no_hp)" id="profile-phone" data-validate-phone autocomplete="tel" bare inputClass="au-input" errorClass="au-err" />
                         </div>
                         <div>
-                            <label for="profile-birthdate" class="au-label">Tanggal Lahir <small>(Tidak dapat diubah)</small></label>
-                            <input id="profile-birthdate" type="text" value="{{ $user->tgl_lahir?->format('d/m/Y') }}" disabled class="au-input">
+                            <label for="profile-birthdate" class="au-label">Tanggal Lahir <i>*</i> <small>(hanya bisa diisi sekali)</small></label>
+                            @if ($user->tgl_lahir)
+                                <input id="profile-birthdate" type="text" value="{{ $user->tgl_lahir->format('d/m/Y') }}" disabled class="au-input">
+                            @else
+                                <input id="profile-birthdate" type="date" name="tgl_lahir" required
+                                       value="{{ old('tgl_lahir') }}" max="{{ now()->subDay()->toDateString() }}" min="1900-01-02"
+                                       autocomplete="bday" class="au-input @if (isset($profileGaps['tgl_lahir'])) is-gap @endif">
+                                @error('tgl_lahir')<p class="au-err">{{ $message }}</p>@enderror
+                            @endif
                         </div>
                         <div>
                             <label for="profile-referral" class="au-label">Kode Undangan <small>(Tidak dapat diubah)</small></label>
@@ -42,28 +73,28 @@
                         </div>
                         <div>
                             <label for="provinsi" class="au-label">Provinsi <i>*</i></label>
-                            <select name="provinsi" id="provinsi" required data-region="province" class="au-input">
+                            <select name="provinsi" id="provinsi" required data-region="province" class="au-input @if (isset($profileGaps['provinsi'])) is-gap @endif">
                                 <option value="{{ old('provinsi', $user->provinsi) }}" selected>{{ old('provinsi', $user->provinsi) ?: 'Pilih Provinsi' }}</option>
                             </select>
                             <input type="hidden" name="provinsi_id" id="provinsi_id" value="{{ old('provinsi_id') }}">
                         </div>
                         <div>
                             <label for="kota" class="au-label">Kota / Kabupaten <i>*</i></label>
-                            <select name="kota" id="kota" required class="au-input is-dim">
+                            <select name="kota" id="kota" required class="au-input is-dim @if (isset($profileGaps['provinsi'])) is-gap @endif">
                                 <option value="">{{ old('kota', $user->kota) ?: 'Memuat...' }}</option>
                             </select>
                             <input type="hidden" name="kota_id" id="kota_id" value="{{ old('kota_id') }}">
                         </div>
                         <div>
                             <label for="kecamatan" class="au-label">Kecamatan <i>*</i></label>
-                            <select name="kecamatan" id="kecamatan" required class="au-input is-dim">
+                            <select name="kecamatan" id="kecamatan" required class="au-input is-dim @if (isset($profileGaps['provinsi'])) is-gap @endif">
                                 <option value="">{{ old('kecamatan', $user->kecamatan) ?: 'Memuat...' }}</option>
                             </select>
                             <input type="hidden" name="kecamatan_id" id="kecamatan_id" value="{{ old('kecamatan_id') }}">
                         </div>
                         <div>
                             <label for="kode_pos" class="au-label">Kode Pos <i>*</i></label>
-                            <select name="kode_pos" id="kode_pos" required class="au-input is-dim">
+                            <select name="kode_pos" id="kode_pos" required class="au-input is-dim @if (isset($profileGaps['kode_pos'])) is-gap @endif">
                                 <option value="">{{ old('kode_pos', $user->kode_pos) ?: 'Memuat...' }}</option>
                             </select>
                         </div>
@@ -250,7 +281,7 @@
 
                     <div>
                         <label for="profile-address" class="au-label">Alamat Lengkap <i>*</i></label>
-                        <textarea id="profile-address" name="alamat" rows="2" required minlength="15" maxlength="500" autocomplete="street-address" class="au-input">{{ old('alamat', $user->alamat) }}</textarea>
+                        <textarea id="profile-address" name="alamat" rows="2" required minlength="{{ \App\Models\User::MIN_ALAMAT }}" maxlength="500" autocomplete="street-address" class="au-input @if (isset($profileGaps['alamat'])) is-gap @endif">{{ old('alamat', $user->alamat) }}</textarea>
                         @error('alamat')<p class="au-err">{{ $message }}</p>@enderror
                     </div>
 

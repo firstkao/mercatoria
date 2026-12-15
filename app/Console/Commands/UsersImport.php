@@ -20,7 +20,11 @@ class UsersImport extends Command
      * Aturan (mengikuti PRD 48.3/48.4 "inject user lama" dari form admin):
      *  - Idempoten: updateOrCreate by email — jalankan berulang tanpa dobel.
      *  - email_verified_at = tgl "Mendaftar" di WC — mereka customer terverifikasi
-     *    di toko lama, TIDAK diminta verifikasi ulang.
+     *    di toko lama, TIDAK diminta verifikasi ulang. Kolom "Mendaftar" yang
+     *    kosong/tak terbaca membuat akun itu BELUM terverifikasi: dashboard &
+     *    halaman checkout menampilkan "kirim ulang link verifikasi" (jalur
+     *    mandiri), dan baris yang punya email tidak pernah dibuat terverifikasi
+     *    diam-diam — verifikasi tetap hak pemilik email.
      *  - Password TIDAK diambil dari WC (hash-nya tidak kompatibel): saat create
      *    diisi hash acak tak terpakai → user set password sendiri via "Lupa
      *    Password". User yang SUDAH ada (pernah daftar di staging) password-nya
@@ -251,7 +255,10 @@ class UsersImport extends Command
     {
         $raw = trim((string) $raw);
 
-        return $raw === '' ? now()->toDateTimeString() : $raw;
+        // Kosong = belum terverifikasi (jalur mandiri lewat "Kirim Ulang Link
+        // Verifikasi"). Dulu diisi now() sehingga akun tanpa tanggal daftar
+        // diam-diam dianggap terverifikasi — padahal tidak ada bukti apa pun.
+        return $raw === '' ? null : $raw;
     }
 
     /**

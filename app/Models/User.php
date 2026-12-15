@@ -56,6 +56,9 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public const ROLE_SUPER_ADMIN = 'super_admin';
 
+    /** Panjang minimal alamat jalan — samakan dengan validasi ProfileController::update(). */
+    public const MIN_ALAMAT = 15;
+
     protected $fillable = [
         'name',
         'email',
@@ -129,19 +132,59 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * PRD 48.5: akun arsip hasil inject wajib memperbarui profil sebelum bisa
-     * menjelajah. Data minim = yang dibiarkan kosong oleh import (no_hp, alamat,
-     * kecamatan — sebagian tanpa provinsi/kota/kode_pos). tgl_lahir punya gerbang
-     * terpisah di checkout (hasCompletedProfile) dan tidak diwajibkan di sini.
+     * Satu sumber kebenaran "profil belum lengkap" — dipakai gerbang
+     * EnsureProfileComplete (jelajah & transaksi) sekaligus halaman profil.
+     *
+     * Sumbernya aturan validasi ProfileController::update(), jadi selama
+     * method ini bilang "belum lengkap", submit form profil MUSTAHIL ditolak
+     * validasi karena alasan yang sama. tgl_lahir sudah ikut (dulu hanya
+     * digerbang di checkout lewat hasCompletedProfile, sehingga akun inject
+     * bisa menjelajah tanpa tanggal lahir dan gerbangnya terasa mati).
+     *
+     * @return array<string, string> label field → pesan pemicu (kosong = lengkap)
+     */
+    public function profileGaps(): array
+    {
+        $gaps = [];
+
+        if (! filled($this->no_hp)) {
+            $gaps['no_hp'] = 'Nomor HP belum diisi.';
+        }
+
+        $regionLengkap = filled($this->provinsi) && filled($this->kota) && filled($this->kecamatan);
+        if (! $regionLengkap) {
+            $gaps['provinsi'] = 'Provinsi, kota/kabupaten, dan kecamatan belum lengkap.';
+        }
+
+        // Alamat dzahir dari arsip WooCommerce sering cuma "n/a" atau nama kota
+        // ("Bekasi") — bukan alamat kirim. Perlu nama jalan + nomor.
+        $alamat = trim((string) $this->alamat);
+        if (mb_strlen($alamat) < self::MIN_ALAMAT || preg_match('/^n\/?a$/i', $alamat)) {
+            $gaps['alamat'] = 'Alamat belum diisi lengkap (minimal '.self::MIN_ALAMAT.' karakter, sertakan nama jalan).';
+        }
+
+        if (! preg_match('/^[0-9]{5}$/', (string) $this->kode_pos)) {
+            $gaps['kode_pos'] = 'Kode pos belum diisi (5 angka).';
+        }
+
+        if ($this->tgl_lahir === null) {
+            $gaps['tgl_lahir'] = 'Tanggal lahir belum diisi (terkunci permanen setelah disimpan).';
+        }
+
+        return $gaps;
+    }
+
+    /**
+     * PRD 48.5: akun arsip hasil inject wajib melengkapi profil sebelum bisa
+     * menjelajah & bertransaksi — lihat profileGaps() untuk daftar syaratnya.
+     *
+     * Hanya berlaku untuk akun arsip (is_migrated): akun yang mendaftar sendiri
+     * sudah dipandu form registrasi + gerbang checkout, jadi data yang bolong
+     * di sana bukan urusan gerbang ini.
      */
     public function needsProfileUpdate(): bool
     {
-        return ! filled($this->no_hp)
-            || ! filled($this->alamat)
-            || ! filled($this->provinsi)
-            || ! filled($this->kota)
-            || ! filled($this->kecamatan)
-            || ! filled($this->kode_pos);
+        return $this->isMigrated() && $this->profileGaps() !== [];
     }
 
     /**

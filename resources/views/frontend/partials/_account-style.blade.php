@@ -306,6 +306,8 @@
     .ac-box .au-input { height: 42px; margin-top: 0; font-size: 15px; }
     .ac-box textarea.au-input { height: auto; }
     .is-dim { opacity: .5; }
+    /* Field yang masih kurang untuk gerbang profil (User::profileGaps). */
+    .ac-box .au-input.is-gap { border-color: #9E2B25; box-shadow: 0 0 0 3px rgba(158,43,37,.12); }
     .ac-grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
     /* Modal tour */

@@ -72,8 +72,16 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/sitemap.xml', [HomeController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [HomeController::class, 'robots'])->name('robots');
 
-Route::get('/menyusul', ComingSoonController::class)->name('coming-soon');
+// PRD 48.5: gerbang profil akun arsip hasil inject — dipasang GLOBAL untuk semua
+// request web, bukan ditempel per grup route (dulu dashboard & halaman profil lain
+// bebas diakses tanpa alamat/tanggal lahir sehingga gerbangnya terasa mati).
+// Middleware ini no-op untuk tamu, admin, akun non-arsip, dan profil yang sudah
+// lengkap; rute keluar-gerbang (edit profil, isi tanggal lahir, verifikasi email,
+// logout) masuk daftar ALLOWED_ROUTES. Respons JSON (AJAX/Livewire/polling) dapat
+// 409 + daftar kekurangan, bukan redirect HTML.
+Route::middleware(EnsureProfileComplete::class)->group(function (): void {
 
+Route::get('/menyusul', ComingSoonController::class)->name('coming-soon');
 // Halaman CMS publik (PRD 25/36) — daftar slug sumber tunggal di Page::STATIC_SLUGS.
 foreach (Page::STATIC_SLUGS as $staticPage) {
     Route::get('/'.$staticPage, [PageController::class, 'show'])
@@ -519,3 +527,5 @@ Route::get('/preorder-baru', [PublicSlugController::class, 'show'])
     ->name('page.preorder-baru');
 
 Route::get('/{slug}', [PublicSlugController::class, 'show'])->name('catalog.game');
+
+}); // ← tutup grup gerbang profil (EnsureProfileComplete)
