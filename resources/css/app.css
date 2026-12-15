@@ -1028,23 +1028,25 @@ input[type='number'] {
 
         @media (max-width: 1100px) { .cg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
         @media (max-width: 1023px) {
-            /* Tampilan khusus mobile: navigasi kategori TETAP di atas produk,
-             * tapi ringkas — tiap kartu sidebar jadi strip chip scroll horizontal
-             * (ala aplikasi belanja), bukan tumpukan 30-an link memegang layar.
-             * display:contents melepaskan kartu ke .cg-layout agar Penawaran
-             * Terbaik bisa dipesan ke bawah grid lewat flex order. */
-            .cg-layout { flex-direction: column; gap: 12px; }
+            /* Tampilan khusus mobile: kategori tetap di atas produk, tapi
+             * ramping — label menempel di kiri, chip scroll ke kanan, tanpa
+             * kotak kartu (dua lapis border = visual noise). Chip aktif hitam
+             * pekat agar pilihan terbaca sekali lirik. Sidebar dilepas dengan
+             * display:contents agar Penawaran Terbaik bisa dipesan ke bawah
+             * grid lewat flex order. Desktop tidak tersentuh. */
+            .cg-layout { flex-direction: column; gap: 14px; }
             .cg-side { display: contents; }
-            .cg-card { order: 1; padding: 12px 0; }
+            .cg-card { order: 1; display: flex; align-items: center; gap: 12px; padding: 2px 0; background: none; border: 0; }
             .cg-layout > .cg-main { order: 3; }
-            .cg-card:has(.cg-offers) { order: 4; }
-            .cg-card-h { padding: 0 15px; }
-            .cg-list { display: flex; gap: 8px; margin-top: 10px; padding: 2px 15px 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+            .cg-card:has(.cg-offers) { order: 4; flex-direction: column; align-items: stretch; padding: 4px 0; }
+            .cg-card-h { flex: none; padding-left: 15px; }
+            .cg-list { flex: 1 1 auto; display: flex; gap: 8px; margin: 0; padding: 6px 15px 6px 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
             .cg-list::-webkit-scrollbar { display: none; }
             .cg-list li, .cg-list li + li { margin-top: 0; flex: none; }
-            .cg-link { display: block; padding: 7px 13px; border: 1px solid #e1e1e1; background: #fff; font-size: 13px; line-height: 20px; white-space: nowrap; }
-            .cg-link.is-on { border-color: #26222f; box-shadow: inset 0 0 0 1px #26222f; }
-            .cg-offers { display: flex; gap: 10px; margin-top: 10px; padding: 2px 15px 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+            .cg-link { display: block; padding: 7px 14px; border: 1px solid #e1e1e1; background: #fff; font-size: 13px; line-height: 20px; white-space: nowrap; }
+            .cg-link.is-on { background: #26222f; border-color: #26222f; color: #fff; }
+            .cg-link.is-on .cg-n { color: rgba(255, 255, 255, .72); }
+            .cg-offers { display: flex; gap: 10px; margin: 8px 0 0; padding: 2px 15px 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
             .cg-offers::-webkit-scrollbar { display: none; }
             .cg-offers li, .cg-offers li + li { margin-top: 0; flex: none; width: 150px; }
             .cg-offer-name { -webkit-line-clamp: 1; }
@@ -1056,6 +1058,25 @@ input[type='number'] {
             .cg-narrow { flex: 1 1 calc(50% - 4px); width: auto; }
             .cg-range { width: 100%; }
             .cg-sort-label { flex: 1 1 100%; }
+        }
+
+        @media (max-width: 767px) {
+            /* Satu baris chip filter ala aplikasi belanja (pola Shopee):
+             * tag, ketersediaan, urutan, dan tombol terapkan mengalir scroll
+             * horizontal dalam satu baris ringkas — bukan tumpukan pilih
+             * selebar layar. Slider harga tetap memenuhi barisnya sendiri
+             * di bawah. Scrollbar disembunyikan; chip terpotong di tepi
+             * sebagai sinyal scroll. Berlaku untuk katalog dan halaman cari. */
+            .cg-filters, .sr-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; gap: 8px; }
+            .cg-filters::-webkit-scrollbar, .sr-filters::-webkit-scrollbar { display: none; }
+            .cg-filters > *, .sr-filters > * { flex: none; }
+            .cg-sel, .sr-sel { height: 36px; padding: 0 12px; font: 400 13px/34px 'Roboto', system-ui, sans-serif; }
+            .cg-sort-label { display: none; }
+            .cg-filters .au-btn.is-sm, .sr-filters button { height: 36px; padding: 0 16px; }
+            /* Slider ganda ikut mengalir di ujung baris dengan lebar tetap —
+             * track-nya tak menangkap sentuhan (cuma dua thumb-nya), jadi
+             * geser halaman tetap aman. */
+            .cg-range { width: 260px; }
         }
 
 /* Alpine.js: sembunyikan elemen ber-direktif sebelum Alpine init (anti flash modal). */
