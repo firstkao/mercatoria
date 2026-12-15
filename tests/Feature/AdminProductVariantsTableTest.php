@@ -35,7 +35,8 @@ test('tabel varian dipaginasi 15 per halaman dan bisa tampilkan semua', function
         ->and(str_contains($html, 'Varian 15'))->toBeTrue()
         ->and(str_contains($html, 'Varian 16'))->toBeFalse()
         ->and(str_contains($html, 'Menampilkan 1–15 dari 17 varian'))->toBeTrue()
-        ->and(str_contains($html, 'Hal. 1 / 2'))->toBeTrue();
+        ->and(str_contains($html, 'aria-current="page"'))->toBeTrue()
+        ->and(str_contains($html, 'aria-label="Halaman berikutnya"'))->toBeTrue();
 
     // Halaman 2: sisa 2 varian.
     $html = actingAs($admin)->get(route('office.products.variants-table', ['product' => $product, 'vpage' => 2]))
@@ -50,7 +51,7 @@ test('tabel varian dipaginasi 15 per halaman dan bisa tampilkan semua', function
         ->assertOk()->getContent();
 
     expect(str_contains($html, 'Varian 17'))->toBeTrue()
-        ->and(str_contains($html, 'Menampilkan 17 varian (semua)'))->toBeTrue();
+        ->and(str_contains($html, 'Menampilkan 17 varian'))->toBeTrue();
 
     // Halaman di luar jangkauan dibatasi ke halaman terakhir.
     $html = actingAs($admin)->get(route('office.products.variants-table', ['product' => $product, 'vpage' => 99]))

@@ -237,7 +237,9 @@
                         {{-- Atribut --}}
                         <div class="pf-panel" data-prod-panel="atribut" hidden>
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:12px;">
-                                <p style="margin:0; font-size:13px; color:#757575;">Tambah atribut (misal: Karakter), lalu isi nilainya.</p>
+                                @if ($attrCount === 0)
+                                    <p data-attr-hint style="margin:0; font-size:13px; color:#757575;">Tambah atribut (misal: Karakter), lalu isi nilainya.</p>
+                                @endif
                                 <button type="button" id="btn-add-attr"
                                         style="border:1px solid #ddd; background:#fff; padding:6px 12px; border-radius:8px; font-size:13px; cursor:pointer;">
                                     + Tambah Atribut
@@ -254,7 +256,6 @@
                                         style="background:#26222f; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
                                     Simpan Atribut
                                 </button>
-                                <span style="font-size:13px; color:#757575;">Atribut disimpan dulu, varian dibuat di tab Varian.</span>
                             </div>
                             {{-- Keputusan desain: pesan atribut tampil inline di seksi ini — bukan kotak global atas halaman. --}}
                             <div id="attr-msg" style="display:none; padding:10px 14px; border-radius:10px; margin-top:12px; font-size:13px;"></div>
@@ -279,10 +280,10 @@
                     </div>
                 </div>
 
-                {{-- Deskripsi --}}
-                <div style="background:#fff; border:1px solid #ddd; border-radius:16px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                {{-- Deskripsi (gambar panjang) --}}
+                <div style="background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                     <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
-                        <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Deskripsi Produk (Gambar Panjang)</h2>
+                        <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Deskripsi Produk</h2>
                     </div>
                     <div style="padding:20px;">
                         <div data-up data-has-image="{{ $product->description_image_path ? '1' : '0' }}" data-label-new="Pilih Gambar" data-label-change="Ganti Gambar" style="max-width:520px;">
@@ -308,7 +309,7 @@
                                         <div role="dialog" aria-modal="true" aria-label="Preview gambar deskripsi penuh"
                                              style="position:absolute; left:50%; top:5vh; transform:translateX(-50%); width:min(720px, 92vw); height:90vh; background:#fff; border-radius:12px; box-shadow:0 20px 45px rgba(15,23,42,0.3); display:flex; flex-direction:column; overflow:hidden;">
                                             <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid #F9FAFB; flex:none;">
-                                                <p style="margin:0; font-size:14px; font-weight:600; color:#26222f;">Preview Deskripsi (Gambar Panjang)</p>
+                                                <p style="margin:0; font-size:14px; font-weight:600; color:#26222f;">Preview Deskripsi</p>
                                                 <button type="button" @click="preview = false" aria-label="Tutup"
                                                         style="border:1px solid #ddd; background:#fff; width:32px; height:32px; border-radius:8px; font-size:15px; cursor:pointer;">&times;</button>
                                             </div>
@@ -329,6 +330,63 @@
                                     <input type="checkbox" name="remove_description_image" value="1" data-up-remove> Hapus gambar saat disimpan
                                 </label>
                             @endif
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            {{-- SIDEBAR (postbox ala WooCommerce) --}}
+            <aside style="display:flex; flex-direction:column; gap:20px;">
+
+                {{-- 1. Terbitkan --}}
+                <div style="background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                    <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
+                        <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Terbitkan</h2>
+                    </div>
+                    <div style="padding:16px 20px;">
+                        <label for="input-status" style="display:block; font-size:12px; font-weight:600; color:#757575; margin-bottom:6px;">Status</label>
+                        <select name="status" id="input-status" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box; background:#fff;">
+                            <option value="draft" @selected($currentStatus === 'draft')>Draf</option>
+                            <option value="published" @selected($currentStatus === 'published')>Terbit</option>
+                            <option value="hidden" @selected($currentStatus === 'hidden')>Sembunyikan</option>
+                        </select>
+                        @error('status')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
+                        <p style="margin:6px 0 0; font-size:12px; color:#757575;">Draf &amp; Sembunyikan tidak tampil di katalog.</p>
+
+                        <div style="display:flex; flex-direction:column; gap:8px; margin-top:16px; padding-top:16px; border-top:1px solid #F9FAFB;">
+                            <button type="submit"
+                                    style="width:100%; background:#26222f; color:#fff; border:none; padding:10px 20px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
+                                {{ $product->exists ? 'Simpan Perubahan' : 'Simpan Produk' }}
+                            </button>
+
+                            <div style="display:flex; gap:8px;">
+                                <button type="submit" onclick="document.getElementById('input-status').value='draft'"
+                                        style="flex:1; border:1px solid #ddd; background:#fff; color:#555; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer;">
+                                    Simpan Draf
+                                </button>
+                                @if ($product->exists && \Illuminate\Support\Facades\Route::has('office.products.preview'))
+                                    <a href="{{ route('office.products.preview', $product) }}" target="_blank"
+                                       style="flex:1; text-align:center; border:1px solid #ddd; background:#fff; color:#555; padding:8px 12px; border-radius:9999px; font-size:13px; font-weight:500; text-decoration:none;">
+                                        Preview
+                                    </a>
+                                @endif
+                            </div>
+
+                            <div style="display:flex; gap:8px;">
+                                <button type="submit" form="form-duplicate"
+                                        title="{{ $product->exists ? 'Salin produk ini' : 'Simpan produk terlebih dahulu' }}"
+                                        @disabled(! $product->exists)
+                                        style="flex:1; border:1px solid #ddd; background:#fff; color:#555; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
+                                    <i class="bi bi-files"></i> Salin
+                                </button>
+                                <button type="submit" form="form-delete"
+                                        title="{{ $product->exists ? 'Hapus produk ini' : 'Simpan produk terlebih dahulu' }}"
+                                        @disabled(! $product->exists)
+                                        style="flex:1; border:1px solid #F3C4C4; background:#FFF5F5; color:#9E2B25; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; {{ $product->exists ? '' : 'opacity:.5; cursor:not-allowed;' }}">
+                                    <i class="bi bi-trash"></i> Hapus
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -655,6 +713,9 @@
                 attrIndex = data.attrCount;
                 attrsAtLoad = attributesFingerprint();
                 updateHint();
+                // Atribut sudah ada isinya — panduan awal tidak relevan lagi.
+                var attrHint = document.querySelector('[data-attr-hint]');
+                if (data.attrCount > 0 && attrHint) attrHint.remove();
                 // Keputusan desain: simpan atribut = varian ikut disesuaikan.
                 // Lewat refreshVariantsList — bukan innerHTML mentah — supaya
                 // tombol di tab Varian (Simpan Varians, Generate, Tambah Manual,

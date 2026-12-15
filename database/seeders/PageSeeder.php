@@ -74,7 +74,8 @@ HTML,
 <p>Kami menyediakan diskon khusus pembelian dalam jumlah besar. Untuk informasi lebih lanjut mengenai syarat dan penawaran diskon, silakan hubungi kami melalui WhatsApp untuk diskusi lebih lanjut.</p>
 <h4 class="faq-q">Apakah dapat mendaftar sebagai reseller?</h4>
 <p>Ya, <strong>Mercatoria</strong> membuka kesempatan untuk mendaftar sebagai <em>reseller</em>. Pendaftaran dapat dilakukan melalui halaman <a href="/reseller"><strong>Reseller</strong></a>.</p>
-<p>Aturan lengkap soal pembatalan pesanan, pengembalian dana/barang, garansi, dan penitipan barang dikumpulkan di halaman <a href="/tnc"><strong>Syarat &amp; Ketentuan</strong></a>.</p>
+<h4 class="faq-q">Di mana aturan lengkap soal pembatalan pesanan, pengembalian dana/barang, garansi, dan penitipan barang?</h4>
+<p>Aturan lengkapnya dikumpulkan di halaman <a href="/tnc"><strong>Syarat &amp; Ketentuan</strong></a>.</p>
 HTML,
             'cara-belanja' => <<<'HTML'
 <p>Panduan lengkap alur belanja <strong>Mercatoria</strong>, dari memilih produk sampai barang tiba di tanganmu.</p>

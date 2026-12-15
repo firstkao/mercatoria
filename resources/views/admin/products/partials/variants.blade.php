@@ -20,7 +20,6 @@
 <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; flex-wrap:wrap; gap:12px;">
     <div>
         <p style="margin:0; font-size:15px; font-weight:600; color:#26222f;">Variasi ({{ $variantTotal }})</p>
-        <p style="margin:4px 0 0; font-size:12px; color:#757575;">Harga &amp; berat diisi per varian. SKU kosong = ikut SKU induk.</p>
     </div>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <button type="button" id="btn-save-variants"
@@ -40,7 +39,10 @@
         @endif
     </div>
 </div>
-<p id="gen-hint" style="margin:0 0 12px; font-size:12px; color:#757575;"></p>
+@if (! $hasVariants)
+    {{-- Panduan membuat varian pertama — cukup saat tabel masih kosong. --}}
+    <p id="gen-hint" style="margin:0 0 12px; font-size:12px; color:#757575;"></p>
+@endif
 
 @if ($hasVariants)
     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:16px; padding:12px; background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px;">
@@ -59,7 +61,6 @@
         <button type="button" id="btn-bulk" style="border:1px solid #ddd; background:#fff; padding:6px 12px; border-radius:8px; font-size:13px; cursor:pointer;">
             Terapkan
         </button>
-        <span style="font-size:12px; color:#757575;">Isi baris terpilih — baris tanpa centang ikut diisi. Simpan lewat <b>Simpan Varians</b>.</span>
     </div>
 @else
     <div style="padding:24px 20px; margin-bottom:12px; text-align:center; color:#757575; border:1px dashed #ddd; border-radius:12px;">
@@ -235,43 +236,62 @@
 </div>
 
 @if ($hasVariants)
-    {{-- Pagination ala WooCommerce: info jumlah + navigasi + toggle tampilkan semua --}}
+    {{-- Pagination ala WooCommerce: info jumlah + halaman bernomor.
+         Mode "tampilkan semua" gak ada lagi di UI — dengan varian 50+,
+         render & aksi massal di semua baris sekaligus berisiko; server
+         tetap menghormati ?vall=1 untuk kebutuhan khusus. --}}
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px; padding-top:12px; border-top:1px solid #F9FAFB;">
         <input type="hidden" form="form-variants-save" name="vpage" value="{{ $variantPage }}">
         @php
             $from = ($variantPage - 1) * $variantPerPage + 1;
             $to = min($variantTotal, $variantPage * $variantPerPage);
+            $paged = $maxPage > 1 && ! $variantShowAll;
+            // Halaman bernomor: selalu 1 & halaman terakhir, plus jendela ±2
+            // di sekitar halaman aktif — sisanya jadi ellipsis.
+            $pageList = $paged
+                ? collect(range(1, $maxPage))
+                    ->filter(fn ($i) => $i === 1 || $i === $maxPage || abs($i - $variantPage) <= 2)
+                    ->values()
+                : collect();
         @endphp
         <span style="font-size:12px; color:#757575;">
             @if ($variantShowAll)
-                Menampilkan {{ $variantTotal }} varian (semua)
+                Menampilkan {{ $variantTotal }} varian
             @else
                 Menampilkan {{ $from }}–{{ $to }} dari {{ $variantTotal }} varian
             @endif
         </span>
-        <div style="display:flex; align-items:center; gap:6px;">
-            @if ($variantShowAll)
-                <button type="button" data-variants-nav="{{ route('office.products.variants-table', ['product' => $product]) }}"
-                        style="border:1px solid #ddd; background:#fff; padding:6px 12px; border-radius:8px; font-size:12px; cursor:pointer;">
-                    Tampilkan 15 per halaman
-                </button>
-            @else
-                <button type="button" data-variants-nav="{{ route('office.products.variants-table', ['product' => $product, 'vall' => 1]) }}"
-                        style="border:1px solid #ddd; background:#fff; padding:6px 12px; border-radius:8px; font-size:12px; cursor:pointer;">
-                    Tampilkan Semua
-                </button>
+        @if ($paged)
+            <div style="display:flex; align-items:center; gap:4px;">
                 @if ($variantPage > 1)
+                    <button type="button" data-variants-nav="{{ route('office.products.variants-table', ['product' => $product, 'vpage' => 1]) }}"
+                            aria-label="Halaman pertama"
+                            style="border:1px solid #ddd; background:#fff; padding:6px 10px; border-radius:8px; font-size:12px; cursor:pointer; min-width:30px;">&laquo;</button>
                     <button type="button" data-variants-nav="{{ route('office.products.variants-table', ['product' => $product, 'vpage' => $variantPage - 1]) }}"
                             aria-label="Halaman sebelumnya"
-                            style="border:1px solid #ddd; background:#fff; padding:6px 12px; border-radius:8px; font-size:12px; cursor:pointer;">&lsaquo;</button>
+                            style="border:1px solid #ddd; background:#fff; padding:6px 10px; border-radius:8px; font-size:12px; cursor:pointer; min-width:30px;">&lsaquo;</button>
                 @endif
-                <span style="font-size:12px; color:#26222f; padding:0 4px;">Hal. {{ $variantPage }} / {{ max(1, (int) ceil($variantTotal / $variantPerPage)) }}</span>
-                @if ($variantPage < (int) ceil($variantTotal / $variantPerPage))
+                @foreach ($pageList as $i)
+                    @if (! $loop->first && $i - $pageList[$loop->index - 1] > 1)
+                        <span style="font-size:12px; color:#757575; padding:0 2px;">…</span>
+                    @endif
+                    @if ($i === $variantPage)
+                        <span aria-current="page"
+                              style="display:inline-block; min-width:30px; text-align:center; border:1px solid #26222f; background:#26222f; color:#fff; padding:6px 10px; border-radius:8px; font-size:12px; font-weight:600;">{{ $i }}</span>
+                    @else
+                        <button type="button" data-variants-nav="{{ route('office.products.variants-table', ['product' => $product, 'vpage' => $i]) }}"
+                                style="border:1px solid #ddd; background:#fff; color:#555; padding:6px 10px; border-radius:8px; font-size:12px; cursor:pointer; min-width:30px;">{{ $i }}</button>
+                    @endif
+                @endforeach
+                @if ($variantPage < $maxPage)
                     <button type="button" data-variants-nav="{{ route('office.products.variants-table', ['product' => $product, 'vpage' => $variantPage + 1]) }}"
                             aria-label="Halaman berikutnya"
-                            style="border:1px solid #ddd; background:#fff; padding:6px 12px; border-radius:8px; font-size:12px; cursor:pointer;">&rsaquo;</button>
+                            style="border:1px solid #ddd; background:#fff; padding:6px 10px; border-radius:8px; font-size:12px; cursor:pointer; min-width:30px;">&rsaquo;</button>
+                    <button type="button" data-variants-nav="{{ route('office.products.variants-table', ['product' => $product, 'vpage' => $maxPage]) }}"
+                            aria-label="Halaman terakhir"
+                            style="border:1px solid #ddd; background:#fff; padding:6px 10px; border-radius:8px; font-size:12px; cursor:pointer; min-width:30px;">&raquo;</button>
                 @endif
-            @endif
-        </div>
+            </div>
+        @endif
     </div>
 @endif
