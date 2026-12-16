@@ -34,14 +34,16 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class ProductCatalogController extends Controller
 {
     /**
-     * Kolom CSV. `price_rmb`, `berat_gram`, dan `ketersediaan` cuma SATU
-     * (bukan `_varian` terpisah) — cara bacanya mengikuti `tipe` barisnya:
+     * Kolom CSV. Dua prinsip yang dipakai:
      *
-     *   baris `single`    → isinya harga/berat produk itu sendiri;
-     *   baris `variation` → isinya harga/berat varian itu.
-     *
-     * Lebih dekat ke CSV lama yang sudah biasa diisi pemilik, dan tidak ada
-     * kolom kembar yang harus dijaga tetap sinkron.
+     *  1. SATU FAKTA, SATU KOLOM. `price_rmb`, `berat_gram`, dan `ketersediaan`
+     *     tidak punya kembaran `_varian` — cara bacanya ikut `tipe` baris:
+     *     baris `simple`/`variable` = milik produk, baris `variation` = milik
+     *     varian itu.
+     *  2. NAMA VARIAN TIDAK DITULIS. Nama varian = nilai atributnya
+     *     ("Phainon" atau "Phainon / M"), jadi tidak ada kolom `nama_varian`
+     *     yang harus diisi ulang. Baris induk menulis NAMA atribut di
+     *     `atribut{n}_nama`; baris varian menulis NILAI sesuai urutan itu.
      *
      * `kategori_merch`, `gambar`, `deskripsi_gambar` tidak ikut (gambar
      * diunggah lewat form produk); `toko` diabaikan saat impor.
@@ -50,10 +52,10 @@ class ProductCatalogController extends Controller
         'tipe',
         // Produk
         'nama_produk', 'sku_produk', 'status', 'ketersediaan', 'price_rmb', 'berat_gram', 'toko', 'tags',
-        // Atribut (nama saja di baris produk) + nilai atribut (di baris varian)
+        // Atribut: nama di baris produk, nilai di baris varian (bergiliran)
         'atribut1_nama', 'atribut1_nilai', 'atribut2_nama', 'atribut2_nilai', 'atribut3_nama', 'atribut3_nilai',
-        // Varian: satu baris per varian, dirujuk lewat SKU produk
-        'nama_varian', 'sku_varian', 'sku_induk',
+        // Varian: dirujuk lewat SKU produk
+        'sku_varian', 'sku_induk',
     ];
 
     /**
@@ -139,6 +141,25 @@ class ProductCatalogController extends Controller
         // baris variannya sudah menyebut Phainon & Mydei.
         $this->namaVarianBerkas = [];
         $this->nilaiAtributBerkas = [];
+        $this->namaAtributBerkas = [];
+
+        // Baris produk mendaftarkan NAMA atributnya — urutan di sini yang
+        // dipakai membaca nilai di baris varian.
+        foreach ($rows as $row) {
+            if (str_starts_with(mb_strtolower(trim((string) ($row['tipe'] ?? 'single'))), 'variation')) {
+                continue;
+            }
+            $skuProduk = trim((string) ($row['sku_produk'] ?? '')) !== ''
+                ? trim((string) $row['sku_produk'])
+                : trim((string) ($row['sku'] ?? ''));
+            if ($skuProduk === '') {
+                continue;
+            }
+            foreach ($this->pasanganAtribut($row, 'atribut%d_nama') as $pasangan) {
+                $this->namaAtributBerkas[$skuProduk][] = $pasangan['name'];
+            }
+        }
+
         foreach ($rows as $row) {
             if (! str_starts_with(mb_strtolower(trim((string) ($row['tipe'] ?? 'single'))), 'variation')) {
                 continue;
@@ -230,7 +251,10 @@ class ProductCatalogController extends Controller
 
                 // Cukup salah satu terisi: impor tidak menuntut orang mengetik
                 // nama & SKU varian dua-duanya.
-                if (! $parentId || ($sku === '' && $name === '' && trim((string) ($row['atribut1_nilai'] ?? '')) === '')) {
+                $adaNilai = collect($this->pasanganAtribut($row))
+                    ->contains(fn ($p) => implode('', $p['values']) !== '');
+
+                if (! $parentId || ($sku === '' && $name === '' && ! $adaNilai)) {
                     $stats['dilewati']++;
                     $gagal[] = 'baris '.($baris + 2).': varian tanpa induk dikenal';
 
@@ -280,12 +304,11 @@ class ProductCatalogController extends Controller
         $header = $this->headerRow();
 
         // Baris CONTOH: bentuk PALING RINGKAS yang sudah cukup — baris produk
-        // hanya menamai atributnya, tiap baris varian mengisi SATU nilai
-        // atribut + nama variannya. Bentuk sel HARUS sama dengan
-        // productRow/variantRow: tipe + 8 kolom produk → pasangan atribut →
-        // 3 kolom varian.
+        // hanya menamai atributnya, tiap baris varian mengisi SATU nilai.
+        // Bentuk sel HARUS sama dengan productRow/variantRow: tipe + 8 kolom
+        // produk → pasangan atribut → 2 kolom varian.
         $padAtribut = $this->isiKosong($this->jumlahPasanganAtribut() * 2 - 2); // 1 pasangan sudah diisi
-        $varianKosong = $this->isiKosong(3);
+        $varianKosong = $this->isiKosong(2);
 
         $baris[] = array_merge(
             ['variable', 'CONTOH — Produk Variable', 'CONTOH-VAR-1', 'draft', 'tersedia', '', '', '', ''],
@@ -295,12 +318,12 @@ class ProductCatalogController extends Controller
             // Harga & berat varian di kolom yang sama dengan baris produk.
             ['variation', '', '', '', 'tersedia', '110', '300', '', ''],
             ['', 'Karakter A'], $padAtribut,
-            ['Karakter A', 'CONTOH-VAR-1-A', 'CONTOH-VAR-1'],
+            ['CONTOH-VAR-1-A', 'CONTOH-VAR-1'],
         );
         $baris[] = array_merge(
             ['variation', '', '', '', 'kosong', '120', '320', '', ''],
             ['', 'Karakter B'], $padAtribut,
-            ['Karakter B', 'CONTOH-VAR-1-B', 'CONTOH-VAR-1'],
+            ['CONTOH-VAR-1-B', 'CONTOH-VAR-1'],
         );
         $baris[] = array_merge(
             ['simple', 'CONTOH — Produk Simple', 'CONTOH-SIMPLE-1', 'draft', 'tersedia', '50', '150', '', ''],
@@ -419,7 +442,7 @@ class ProductCatalogController extends Controller
             ],
             $atribut,
             // Kolom varian — kosong di baris produk.
-            $this->isiKosong(3),
+            $this->isiKosong(2),
         );
     }
 
@@ -440,10 +463,9 @@ class ProductCatalogController extends Controller
                 '',   // toko
                 '',   // tags
             ],
-            // Nilai atribut milik varian ini — inilah yang jadi nama variannya.
+            // Nilai atribut milik varian ini — inilah nama variannya.
             $this->atributVarianColumns($variant),
             [
-                (string) $variant->name,
                 (string) ($variant->sku ?? ''),
                 (string) $parent->sku,
             ],
@@ -502,7 +524,7 @@ class ProductCatalogController extends Controller
             $header[] = sprintf(self::PRODUK_ATTR_NILAI, $i);
         }
 
-        return array_merge($header, array_slice(self::HEADER, 14)); // 3 kolom varian
+        return array_merge($header, array_slice(self::HEADER, 14)); // 2 kolom varian
     }
 
     /** Jumlah maksimum atribut produk di rentang yang diekspor (minimal 1). */
@@ -513,6 +535,9 @@ class ProductCatalogController extends Controller
 
     /** @var array<string, list<string>> Nilai atribut eksplisit di baris varian, per SKU induk. */
     private array $nilaiAtributBerkas = [];
+
+    /** @var array<string, list<string>> Nama atribut dari baris produk induk, per SKU produk. */
+    private array $namaAtributBerkas = [];
 
     /** @return list<string> Sel kosong sebanyak $n — pelengkap baris CSV. */
     private function isiKosong(int $n): array
@@ -833,61 +858,44 @@ class ProductCatalogController extends Controller
     }
 
     /**
-     * Tautkan varian ke nilai atribut.
+     * Pasangan atribut baris varian, dirapikan supaya tiap nilai punya NAMA
+     * atribut. Baris varian hanya menulis nilai (bergiliran), jadi:
      *
-     * Format BARU: baris varian hanya membawa NILAI (`atribut1_nilai`, …),
-     * nama atributnya diambil dari atribut induk sesuai urutan — atribut +
-     * nilai menentukan variannya, jadi tidak perlu diulang di baris varian.
-     * Format LAMA (pasangan nama+nilai di baris varian) tetap didahulukan
-     * kalau barisnya memang membawa nama.
+     *  1. pakai nama yang sudah ada di baris itu (format lama);
+     *  2. kalau kosong, urutkan nama atribut dari baris INDUK di berkas yang
+     *     sama — itulah urutan yang dipakai saat orang mengisi nilainya;
+     *  3. kalau induknya tidak ada di berkas, ambil atribut yang sudah
+     *     tersimpan di DB;
+     *  4. baru terakhir: cocokkan dengan daftar nilai lama (berkas produksi).
      *
-     * @param  array<string, string>  $row
-     * @return bool  false = baris tidak membawa atribut (pemanggil bangun dari nama)
+     * Nilai yang tidak kebagian nama atribut DIBUANG, bukan dikarang — lebih
+     * baik variannya kurang tertaut daripada tertaut ke atribut salah.
+     *
+     * @param  array<int, array{name: string, values: list<string>}>  $pasangan
+     * @return array<int, array{name: string, values: list<string>}>
      */
-    private function tautkanAtributVarian(Product $parent, ProductVariant $variant, array $row): bool
+    private function pasanganDenganNamaInduk(Product $parent, array $pasangan): array
     {
-        $pasangan = $this->pasanganAtribut($row);
-
-        $indukPunyaNama = collect($pasangan)->contains(fn ($p) => trim((string) $p['name']) !== '');
-
-        if (! $indukPunyaNama) {
-            $pasangan = $this->pasanganNilaiSaja($parent, $pasangan, (string) $variant->name);
+        if (collect($pasangan)->contains(fn ($p) => trim((string) $p['name']) !== '')) {
+            return $pasangan;
         }
 
-        if ($pasangan === []) {
-            return false;
+        $namaAtribut = $this->namaAtributBerkas[(string) $parent->sku]
+            ?? $parent->attributes()->orderBy('position')->orderBy('id')->pluck('name')->all();
+
+        if ($namaAtribut === []) {
+            return $this->pasanganNilaiSaja($parent, $pasangan);
         }
 
-        foreach ($pasangan as ['name' => $nama, 'values' => $values]) {
-            if (trim((string) $nama) === '') {
-                continue;
+        $hasil = [];
+        foreach (array_values($pasangan) as $i => $p) {
+            if (! isset($namaAtribut[$i])) {
+                break;
             }
-
-            $attr = $parent->attributes()
-                ->whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower(trim($nama))])
-                ->first();
-            if ($attr === null) {
-                $attr = $parent->attributes()->create([
-                    'name' => $nama,
-                    'position' => $parent->attributes()->count(),
-                ]);
-            }
-
-            $ids = [];
-            foreach ($values as $value) {
-                $val = $attr->values()->where('value', $value)->first()
-                    ?? $attr->values()->create([
-                        'value' => $value,
-                        'modifier' => 0,
-                        'position' => $attr->values()->count(),
-                    ]);
-                $ids[] = $val->id;
-            }
-
-            $variant->attributeValues()->syncWithoutDetaching($ids);
+            $hasil[] = ['name' => $namaAtribut[$i], 'values' => $p['values']];
         }
 
-        return true;
+        return $hasil;
     }
 
     /**
@@ -1099,22 +1107,27 @@ class ProductCatalogController extends Controller
      */
     private function tambahVarianBaru(int $productId, array $row, string $sku, string $name, array &$stats): void
     {
-        // SKU & nama varian punya kolomnya sendiri; berkas format lama memakai
-        // kolom yang sama dengan baris produk.
+        // SKU varian punya kolomnya sendiri; berkas format lama memakai kolom
+        // yang sama dengan baris produk.
         $sku = trim((string) ($row['sku_varian'] ?? '')) !== '' ? trim((string) $row['sku_varian']) : $sku;
-        $name = trim((string) ($row['nama_varian'] ?? '')) !== '' ? trim((string) $row['nama_varian']) : $name;
 
-        // Nama varian = nilai atributnya. Kalau kolom nama_varian kosong tapi
-        // barisnya membawa atribut1_nilai, nilai itulah nama variannya —
-        // sekaligus daftar nilai atribut induk.
-        if ($name === '') {
-            foreach ($this->pasanganAtribut($row) as $pasangan) {
-                if ($pasangan['values'] !== []) {
-                    $name = implode(' / ', $pasangan['values']);
+        $parent = Product::query()->find($productId);
+        $pasangan = $this->pasanganAtribut($row);
 
-                    break;
-                }
+        // Nama varian TIDAK ditulis di CSV: dibentuk dari nilai atributnya —
+        // "Phainon" atau "Phainon / M" — persis yang dipakai Generate Varian.
+        if ($parent !== null && $pasangan !== []) {
+            $pasangan = $this->pasanganDenganNamaInduk($parent, $pasangan);
+            $nilai = collect($pasangan)->flatMap(fn ($p) => $p['values'])->filter()->all();
+            if ($nilai !== []) {
+                $name = implode(' / ', $nilai);
             }
+        }
+
+        if ($name === '' && $sku === '') {
+            $stats['dilewati']++;
+
+            return;
         }
 
         $attributes = [
@@ -1139,10 +1152,47 @@ class ProductCatalogController extends Controller
 
         // Tautkan atribut baris varian (ala WooCommerce) — supaya Generate
         // Varian mengenali varian ini bagian dari matriks atribut.
-        $parent = Product::query()->find($productId);
-        if ($parent !== null && ! $this->tautkanAtributVarian($parent, $variant, $row)) {
-            // Baris varian tanpa atribut (CSV format lama / ekspor yang tidak
-            // membawa pasangan atribut): bangun dari nama varian supaya TIDAK
+        if ($parent === null) {
+            return;
+        }
+
+        $tertaut = false;
+        foreach ($pasangan as ['name' => $namaAtribut, 'values' => $values]) {
+            if (trim((string) $namaAtribut) === '') {
+                continue;
+            }
+
+            $attr = $parent->attributes()
+                ->whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower(trim($namaAtribut))])
+                ->first()
+                ?? $parent->attributes()->create([
+                    'name' => $namaAtribut,
+                    'position' => $parent->attributes()->count(),
+                ]);
+
+            $ids = [];
+            foreach ($values as $value) {
+                if (trim((string) $value) === '') {
+                    continue;
+                }
+                $val = $attr->values()->where('value', $value)->first()
+                    ?? $attr->values()->create([
+                        'value' => $value,
+                        'modifier' => 0,
+                        'position' => $attr->values()->count(),
+                    ]);
+                $ids[] = $val->id;
+            }
+
+            if ($ids !== []) {
+                $variant->attributeValues()->syncWithoutDetaching($ids);
+                $tertaut = true;
+            }
+        }
+
+        if (! $tertaut) {
+            // Baris varian tanpa atribut (berkas format lama yang tidak punya
+            // kolom atribut sama sekali): bangun dari nama varian supaya TIDAK
             // pernah ada varian yatim — dulu inilah yang membuat produk hasil
             // impor punya varian tapi tab Atribut kosong sama sekali.
             $this->atributDariNama($parent, $variant);
@@ -1186,10 +1236,30 @@ class ProductCatalogController extends Controller
                 : [['name' => 'Varian', 'values' => [$nama !== '' ? $nama : (string) $variant->sku]]];
         }
 
-        $row = self::rowDariPasangan($pasangan);
-
         $this->sinkronAtributProduk($parent, ['pasangan' => $pasangan]);
-        $this->tautkanAtributVarian($parent, $variant, $row);
+
+        // Tautkan langsung: pasangan di sini sudah lengkap (nama + nilai),
+        // jadi tidak lewat pasanganDenganNamaInduk lagi.
+        foreach ($pasangan as ['name' => $namaAttr, 'values' => $values]) {
+            $attr = $parent->attributes()
+                ->whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower(trim($namaAttr))])
+                ->first();
+            if ($attr === null) {
+                continue;
+            }
+
+            $ids = [];
+            foreach ($values as $value) {
+                $val = $attr->values()->where('value', $value)->first();
+                if ($val !== null) {
+                    $ids[] = $val->id;
+                }
+            }
+
+            if ($ids !== []) {
+                $variant->attributeValues()->syncWithoutDetaching($ids);
+            }
+        }
     }
 
     /**

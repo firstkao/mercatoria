@@ -45,18 +45,18 @@ test('ekspor CSV memuat produk dan baris variannya dengan header yang dikenali i
     $lines = array_values(array_filter(explode("\n", str_replace("\r", '', $csv))));
 
     // Header: harga/berat/stok cuma SATU kolom (dibaca menurut `tipe` baris),
-    // atribut = penentu varian, lalu baris varian dengan SKU-nya sendiri.
-    // kategori_merch / gambar / deskripsi_gambar / induk tidak ikut.
+    // atribut = penentu varian, nama varian TIDAK ditulis (dibentuk dari
+    // nilainya). kategori_merch / gambar / deskripsi_gambar / induk tidak ikut.
     expect($csv)->toStartWith("\xEF\xBB\xBF") // BOM: Excel aman
         ->and(trim($lines[0], "\xEF\xBB\xBF"))->toBe(
             'tipe,nama_produk,sku_produk,status,ketersediaan,price_rmb,berat_gram,toko,tags,'
             .'atribut1_nama,atribut1_nilai,atribut2_nama,atribut2_nilai,atribut3_nama,atribut3_nilai,'
-            .'nama_varian,sku_varian,sku_induk'
+            .'sku_varian,sku_induk'
         );
 
     $barisProduk = array_map('str_getcsv', $lines);
     $produk = collect($barisProduk)->firstWhere(2, 'REOG-001');
-    $varian = collect($barisProduk)->firstWhere(17, 'REOG-001');
+    $varian = collect($barisProduk)->firstWhere(15, 'REOG-001-PH');
 
     // Setiap baris selebar header — tanpa ini kolom bergeser dan berkas hasil
     // ekspor rusak saat diimpor balik.
@@ -77,9 +77,8 @@ test('ekspor CSV memuat produk dan baris variannya dengan header yang dikenali i
         ->and($varian[1])->toBe('')                // nama_produk
         ->and($varian[5])->toBe('100')             // price_rmb = harga varian
         ->and($varian[6])->toBe('300')             // berat_gram = berat varian
-        ->and($varian[15])->toBe('Phainon')        // nama_varian
-        ->and($varian[16])->toBe('REOG-001-PH')    // sku_varian
-        ->and($varian[17])->toBe('REOG-001');      // sku_induk = SKU produk
+        ->and($varian[15])->toBe('REOG-001-PH')    // sku_varian
+        ->and($varian[16])->toBe('REOG-001');      // sku_induk = SKU produk
 });
 
 test('produk SIMPLE tetap mengekspor harga & berat induknya', function () {
@@ -104,7 +103,7 @@ test('produk SIMPLE tetap mengekspor harga & berat induknya', function () {
     expect($baris[0])->toBe('simple')
         ->and($baris[5])->toBe('55')     // price_rmb — milik induk
         ->and($baris[6])->toBe('450')    // berat_gram — milik induk
-        ->and($baris[15])->toBe('');     // nama_varian kosong: bukan baris varian
+        ->and($baris[15])->toBe('');     // sku_varian kosong: bukan baris varian
 });
 
 test('ekspor mengikuti filter status yang sedang aktif', function () {

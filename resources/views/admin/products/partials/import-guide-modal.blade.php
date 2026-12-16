@@ -62,7 +62,6 @@
                             <th style="padding:7px 10px; font-weight:600;">price_rmb</th>
                             <th style="padding:7px 10px; font-weight:600;">atribut1_nama</th>
                             <th style="padding:7px 10px; font-weight:600;">atribut1_nilai</th>
-                            <th style="padding:7px 10px; font-weight:600;">nama_varian</th>
                             <th style="padding:7px 10px; font-weight:600;">sku_induk</th>
                         </tr>
                     </thead>
@@ -75,7 +74,6 @@
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;"><b>Karakter</b></td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
-                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
                         </tr>
                         <tr>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">variation</td>
@@ -83,7 +81,6 @@
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">110</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
-                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;"><b>Phainon</b></td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;"><b>Phainon</b></td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;"><b>STANDEE-1</b></td>
                         </tr>
@@ -93,7 +90,6 @@
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">120</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
-                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;"><b>Mydei</b></td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;"><b>Mydei</b></td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;"><b>STANDEE-1</b></td>
                         </tr>
@@ -105,17 +101,15 @@
                             <td style="padding:7px 10px; color:#aaa;">(kosong)</td>
                             <td style="padding:7px 10px; color:#aaa;">(kosong)</td>
                             <td style="padding:7px 10px; color:#aaa;">(kosong)</td>
-                            <td style="padding:7px 10px; color:#aaa;">(kosong)</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
             <div style="padding:12px 14px; border:1px solid #E7D3AE; border-radius:10px; background:#FDF9F2; margin-bottom:10px;">
-                <p style="margin:0 0 6px; font-size:12.5px; font-weight:700; color:#8A5B12;">Nilai atribut = nama varian</p>
+                <p style="margin:0 0 6px; font-size:12.5px; font-weight:700; color:#8A5B12;">Nama varian tidak perlu ditulis</p>
                 <p style="margin:0; font-size:12.5px; line-height:19px; color:#7A622F;">
-                    Di baris <code>variation</code>, <code>atribut1_nilai</code> dan <code>nama_varian</code> isinya <b>sama</b> — "Phainon" ya Phainon.
-                    <code>atribut1_nilai</code> yang menyusun daftar pilihan di halaman produk, <code>nama_varian</code> yang tampil ke pembeli.
-                    Isi salah satunya saja juga boleh — sistem menyalin dari yang terisi.
+                    Nama pilihan dibentuk otomatis dari nilainya: <code>Phainon</code>. Kalau produknya punya beberapa pilihan
+                    (mis. Karakter + Ukuran), nama variannya jadi <code>Phainon / M</code> — digabung otomatis, kamu tidak menulisnya ulang.
                 </p>
             </div>
             <div style="padding:12px 14px; border:1px solid #E7D3AE; border-radius:10px; background:#FDF9F2; margin-bottom:10px;">
@@ -142,8 +136,7 @@
                     ['nama_produk', 'Nama yang dilihat pembeli di toko. Hanya di baris produk.'],
                     ['sku_produk', 'Kode unik buatanmu untuk barang ini (mis. STANDEE-1). Boleh dikosongkan — sistem akan memberi kode sendiri.'],
                     ['atribut{n}_nama', 'Nama pilihannya, mis. "Karakter" atau "Ukuran". Cukup ditulis sekali di baris induk.'],
-                    ['atribut{n}_nilai', 'Satu pilihan, ditulis di baris variannya (mis. Phainon) — nilainya sama dengan nama varian.'],
-                    ['nama_varian', 'Nama pilihan yang tampil ke pembeli (mis. Phainon).'],
+                    ['atribut{n}_nilai', 'Satu pilihan, ditulis di baris variannya (mis. Phainon) — sekaligus menjadi nama variannya.'],
                     ['sku_varian', 'Kode untuk pilihan itu. Tidak wajib dan tidak harus unik — yang unik hanya SKU produk.'],
                     ['sku_induk', 'Kode produk induknya. Ini penghubungnya — wajib sama persis dengan sku_produk di baris induk.'],
                     ['price_rmb', 'Harga modal Yuan. Baris simple = harga produk; baris variation = harga varian itu.'],
