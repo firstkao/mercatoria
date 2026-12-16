@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\PaymentMethod;
 use App\Services\Order\ShippingCalculatorService;
 
 function checkoutService(): ShippingCalculatorService
@@ -96,8 +97,29 @@ test('fee qris hanya jika tagihan minimal 500 ribu', function () {
         ->and($tepat['tagihan_web'])->toEqual(500150.0)
         ->and($bawah['fee_qris'])->toEqual(0.0)
         ->and($nonQris['fee_qris'])->toEqual(0.0)
-        // ShopeePay = e-wallet, tidak kena fee QRIS.
+        // ShopeePay bukan metode QRIS, tidak kena fee QRIS.
         ->and($shopeePay['fee_qris'])->toEqual(0.0);
+});
+
+test('metode bernama "QRIS BNI" (kode lain) tetap wajib fee 0,03% — aturan nama/kode', function () {
+    PaymentMethod::query()->create([
+        'code' => 'qrisbni',
+        'name' => 'QRIS BNI',
+        'type' => 'qr_code',
+        'fee' => 0.03,
+        'is_active' => true,
+    ]);
+
+    $result = checkoutService()->calculateCheckoutTotal(
+        [['final_price_bersih' => 500000, 'qty' => 1]],
+        0,
+        'fp',
+        'toco',
+        'qrisbni'
+    );
+
+    expect($result['fee_qris'])->toEqual(150.0)
+        ->and($result['tagihan_web'])->toEqual(500150.0);
 });
 
 test('fee qris juga berlaku untuk dp di atas threshold', function () {

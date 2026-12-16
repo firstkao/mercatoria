@@ -86,8 +86,7 @@
                         <label for="pm-type-select">Tipe</label>
                         <select name="type" id="pm-type-select">
                             <option value="bank_transfer" @selected(old('type') === 'bank_transfer')>Bank Transfer</option>
-                            <option value="qris" @selected(old('type') === 'qris')>QR Code</option>
-                            <option value="e_wallet" @selected(old('type') === 'e_wallet')>E-Wallet</option>
+                            <option value="qr_code" @selected(old('type') === 'qr_code')>QR Code</option>
                         </select>
                     </div>
                     <div>
@@ -217,8 +216,7 @@
                                     <select data-field="type" data-orig="{{ $method->type }}" onchange="togglePmRowFields(this)"
                                             style="border:1px solid #ddd; border-radius:8px; padding:6px 8px; font-size:13px;">
                                         <option value="bank_transfer" @selected($method->type === 'bank_transfer')>Bank Transfer</option>
-                                        <option value="qris" @selected($method->type === 'qris')>QR Code</option>
-                                        <option value="e_wallet" @selected($method->type === 'e_wallet')>E-Wallet</option>
+                                        <option value="qr_code" @selected($method->type === 'qr_code')>QR Code</option>
                                     </select>
                                 </td>
                                 <td style="padding:12px 16px;" class="pm-detail-cell">

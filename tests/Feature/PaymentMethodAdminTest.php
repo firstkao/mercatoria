@@ -69,13 +69,33 @@ test('seeder menetapkan tipe metode bayar sesuai aturan', function () {
     $this->seed(PaymentMethodSeeder::class);
 
     expect(PaymentMethod::where('code', 'bca')->value('type'))->toBe('bank_transfer')
-        ->and(PaymentMethod::where('code', 'qris')->value('type'))->toBe('qris')
-        // ShopeePay = e-wallet (visual QR), bukan QRIS.
-        ->and(PaymentMethod::where('code', 'shopeepay')->value('type'))->toBe('e_wallet')
-        ->and((float) PaymentMethod::where('code', 'shopeepay')->value('fee'))->toBe(0.0);
+        // QRIS & ShopeePay = METODE; tipe keduanya qr_code. QRIS bukan tipe.
+        ->and(PaymentMethod::where('code', 'qris')->value('type'))->toBe('qr_code')
+        ->and(PaymentMethod::where('code', 'shopeepay')->value('type'))->toBe('qr_code')
+        ->and(PaymentMethod::where('type', 'e_wallet')->count())->toBe(0)
+        ->and(PaymentMethod::where('type', 'qris')->count())->toBe(0)
+        ->and(PaymentMethod::where('type', 'e_wallet')->count())->toBe(0)
+        ->and((float) PaymentMethod::where('code', 'shopeepay')->value('fee'))->toBe(0.0)
+        // Metode QRIS wajib fee 0,03%.
+        ->and((float) PaymentMethod::where('code', 'qris')->value('fee'))->toBe(0.03);
 });
 
-test('admin dapat menyimpan metode bayar bertipe e_wallet', function () {
+test('metode ber-nama QRIS wajib fee 0,03% — input admin dipaksa', function () {
+    $admin = User::factory()->admin()->create();
+
+    // Admin nyoba pasang fee 5.000 untuk metode bernama "QRIS BNI" — dipaksa 0,03.
+    $this->actingAs($admin)->post('/office/payment-methods', [
+        'code' => 'qrisbni',
+        'name' => 'QRIS BNI',
+        'type' => 'qr_code',
+        'fee' => 5000,
+        'is_active' => 1,
+    ])->assertRedirect();
+
+    expect((float) PaymentMethod::where('code', 'qrisbni')->value('fee'))->toBe(0.03);
+});
+
+test('admin tidak bisa menyimpan tipe di luar bank_transfer & qr_code', function () {
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin)->post('/office/payment-methods', [
@@ -83,7 +103,7 @@ test('admin dapat menyimpan metode bayar bertipe e_wallet', function () {
         'name' => 'GoPay',
         'type' => 'e_wallet',
         'is_active' => 1,
-    ])->assertRedirect();
+    ])->assertSessionHasErrors('type');
 
-    expect(PaymentMethod::where('code', 'gopay')->value('type'))->toBe('e_wallet');
+    expect(PaymentMethod::where('code', 'gopay')->exists())->toBeFalse();
 });

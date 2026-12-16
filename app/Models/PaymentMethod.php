@@ -37,6 +37,16 @@ class PaymentMethod extends Model
         ];
     }
 
+    /**
+     * Aturan pemilik: metode dengan kode/nama mengandung "qris" (mis. QRIS,
+     * "QRIS BNI") wajib fee 0,03% — dipaksa di form admin & dihitung checkout.
+     */
+    public static function isQrisLike(string $code, string $name = ''): bool
+    {
+        return str_contains(mb_strtolower($code), 'qris')
+            || str_contains(mb_strtolower($name), 'qris');
+    }
+
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class, 'payment_method', 'code');

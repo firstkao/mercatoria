@@ -84,10 +84,12 @@ class PaymentMethodController extends Controller
      */
     private function validateMethod(Request $request, ?PaymentMethod $method = null): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'code' => ['required', 'string', 'max:20', $method ? 'unique:payment_methods,code,'.$method->id : 'unique:payment_methods,code'],
             'name' => ['required', 'string', 'max:50'],
-            'type' => ['nullable', 'string', 'in:bank_transfer,qris,e_wallet'],
+            // Dua tipe saja: transfer pakai nomor rekening, sisanya QR —
+            // QRIS & e-wallet sama-sama masuk tipe qr_code.
+            'type' => ['nullable', 'string', 'in:bank_transfer,qr_code'],
             'fee' => ['nullable', 'numeric', 'min:0'],
             'bank_name' => ['nullable', 'string', 'max:50'],
             'account_number' => ['nullable', 'string', 'max:50'],
@@ -95,5 +97,13 @@ class PaymentMethodController extends Controller
             'qr_image_path' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'instructions' => ['nullable', 'string'],
         ]);
+
+        // Aturan pemilik: metode QRIS (kode ATAU nama mengandung "qris")
+        // wajib fee 0,03% — dipaksa di sini, input admin tidak bisa mengubahnya.
+        if (PaymentMethod::isQrisLike($data['code'], $data['name'] ?? '')) {
+            $data['fee'] = 0.03;
+        }
+
+        return $data;
     }
 }

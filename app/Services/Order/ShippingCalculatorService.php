@@ -2,6 +2,7 @@
 
 namespace App\Services\Order;
 
+use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Services\User\ResellerService;
@@ -192,6 +193,21 @@ class ShippingCalculatorService
      *     fee_co_marketplace: float
      * }
      */
+    /**
+     * Metode qris-ish: kode ATAU nama metode bayar mengandung "qris"
+     * (case-insensitive) — fee 0,03% wajib berlaku untuk semuanya.
+     */
+    private function isQrisMethod(string $methodCode): bool
+    {
+        if (str_contains(mb_strtolower($methodCode), 'qris')) {
+            return true;
+        }
+
+        return str_contains(mb_strtolower(
+            (string) PaymentMethod::query()->where('code', $methodCode)->value('name')
+        ), 'qris');
+    }
+
     public function calculateCheckoutTotal(
         array $items,
         float $discount = 0,
@@ -212,10 +228,12 @@ class ShippingCalculatorService
             ? $totalBarang * $dpPercent
             : $totalBarang;
 
-        // Fee QRIS hanya jika: method=qris DAN nominal ≥ threshold.
-        // Dibulatkan ke rupiah penuh supaya nominal di layar checkout (JS) dan tagihan_web tersimpan
-        // tidak bisa berbeda beberapa sen.
-        $feeQris = ($method === 'qris' && $nominalTagihanWeb >= $qrisThreshold)
+        // Fee QRIS hanya jika metodenya qris-ish (kode ATAU nama mengandung
+        // "qris" — mis. "QRIS BNI") DAN nominal ≥ threshold. Aturan pemilik:
+        // metode QRIS wajib kena fee 0,03%. Dibulatkan ke rupiah penuh supaya
+        // nominal di layar checkout (JS) dan tagihan_web tersimpan tidak bisa
+        // berbeda beberapa sen.
+        $feeQris = ($this->isQrisMethod($method) && $nominalTagihanWeb >= $qrisThreshold)
             ? round($nominalTagihanWeb * $qrisRate)
             : 0.0;
 

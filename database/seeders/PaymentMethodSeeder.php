@@ -24,8 +24,10 @@ class PaymentMethodSeeder extends Seeder
             [
                 'code' => PaymentMethod::CODE_QRIS,
                 'name' => 'QRIS',
-                'type' => 'qris',
-                'fee' => 0,
+                // Tipe qr_code — QRIS itu METODE; tipenya QR Code.
+                'type' => 'qr_code',
+                // Aturan pemilik: metode QRIS wajib fee 0,03%.
+                'fee' => 0.03,
                 'qr_image_path' => null,
                 'instructions' => 'Scan QR di bawah ini untuk bayar. Fee 0,03% jika total ≥ Rp 500.000.',
                 'is_active' => true,
@@ -33,7 +35,7 @@ class PaymentMethodSeeder extends Seeder
             [
                 'code' => PaymentMethod::CODE_SHOPEEPAY,
                 'name' => 'ShopeePay',
-                'type' => 'e_wallet',
+                'type' => 'qr_code',
                 'fee' => 0,
                 'qr_image_path' => null,
                 'instructions' => 'Scan QR ShopeePay di bawah ini untuk bayar.',
