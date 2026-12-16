@@ -71,7 +71,7 @@
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Standee Arknights</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">STANDEE-1</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Karakter</td>
-                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Phainon | Mydei</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(boleh kosong)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
@@ -80,29 +80,39 @@
                         <tr>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
-                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Karakter</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Phainon</td>
-                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Phainon</td>
-                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">STANDEE-1-PH</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(otomatis)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">STANDEE-1</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">110</td>
                         </tr>
                         <tr>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
-                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Karakter</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Mydei</td>
-                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Mydei</td>
-                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">STANDEE-1-MD</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(otomatis)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">STANDEE-1</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">120</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
+            <p style="margin:0 0 10px; font-size:12.5px; line-height:19px; color:#757575;">
+                <b>Yang dicetak tebal adalah yang wajib.</b> Hanya itu. Daftar pilihan (Phainon, Mydei) <b>disimpulkan sendiri</b> dari baris-baris varian — kamu tidak perlu menulis ulang daftarnya di baris induk.
+            </p>
+            <div style="padding:12px 14px; border:1px solid #C9D7F0; border-radius:10px; background:#F4F7FD; margin-bottom:22px;">
+                <p style="margin:0 0 6px; font-size:12.5px; font-weight:700; color:#2A4A86;">Kalau kamu sudah punya daftar pilihan di Excel</p>
+                <p style="margin:0; font-size:12.5px; line-height:19px; color:#41547A;">
+                    Boleh ditempel sekaligus di kolom <code>atribut1_nilai</code> dengan pemisah <code>|</code> — mis. <code>Phainon|Mydei</code>.
+                    Hasilnya sama; importer menggabungkan keduanya.
+                </p>
+            </div>
             <p style="margin:0 0 22px; font-size:12.5px; line-height:19px; color:#757575;">
-                Baca polanya: baris pertama <b>membuat produk &amp; daftar pilihannya</b> (Phainon, Mydei).
-                Dua baris berikutnya <b>membuat pilihannya</b> — dan kolom <code>sku_induk</code> yang menghubungkan pilihan ke produknya.
+                Baca polanya: baris pertama <b>membuat produk &amp; menamai pilihannya</b> ("Karakter").
+                Dua baris berikutnya <b>membuat pilihannya</b> (Phainon, Mydei) — kolom <code>sku_induk</code> yang menghubungkan pilihan ke produknya.
                 Kalau kamu punya satu barang saja tanpa pilihan, cukup satu baris dan kolom pilihan dikosongkan.
             </p>
 
@@ -112,10 +122,10 @@
                 @foreach ([
                     ['nama_produk', 'Nama yang dilihat pembeli di toko.'],
                     ['sku_produk', 'Kode unik buatanmu untuk barang ini (mis. STANDEE-1). Boleh dikosongkan — sistem akan memberi kode sendiri.'],
-                    ['atribut{n}_nama', 'Nama pilihannya, mis. "Karakter" atau "Ukuran".'],
-                    ['atribut{n}_nilai', 'Semua pilihan yang tersedia, dipisah tanda | (garis tegak). Mis. Phainon | Mydei.'],
-                    ['nama_varian', 'Nama satu pilihan, mis. Phainon.'],
-                    ['sku_varian', 'Kode unik untuk pilihan itu (mis. STANDEE-1-PH).'],
+                    ['atribut{n}_nama', 'Nama pilihannya, mis. "Karakter" atau "Ukuran". Cukup ditulis sekali di baris induk.'],
+                    ['atribut{n}_nilai', 'Boleh dikosongkan — daftar pilihan sudah otomatis diambil dari baris varian. Isi hanya kalau kamu memang sudah punya daftarnya (pisahkan dengan | ).'],
+                    ['nama_varian', 'Nama satu pilihan, mis. Phainon. Ini satu-satunya yang wajib di baris varian.'],
+                    ['sku_varian', 'Kode unik untuk pilihan itu. Boleh dikosongkan — dibuat otomatis dari namanya.'],
                     ['sku_induk', 'Kode produk induknya. Ini penghubungnya — wajib sama persis dengan sku_produk di baris induk.'],
                     ['price_rmb / price_rmb_varian', 'Harga modal dalam Yuan. Produk tanpa pilihan: price_rmb. Produk dengan pilihan: isi di tiap varian.'],
                     ['berat_gram / berat_gram_varian', 'Berat barang dalam gram.'],
@@ -135,7 +145,7 @@
             <ul style="margin:0 0 20px; padding-left:22px; font-size:13px; line-height:22px; color:#555;">
                 <li><b>Urutan baris tidak masalah.</b> Produk induk boleh ditulis di bawah pilihannya.</li>
                 <li><b>Tulis kode produk (sku_induk) dengan benar.</b> Kalau salah ketik, pilihan itu dilewati dan dilaporkan di atas tabel.</li>
-                <li><b>Isi dulu atributnya.</b> Tanpa nama &amp; nilai pilihan, produk tidak punya daftar pilihan di halaman toko.</li>
+                <li><b>Isi dulu nama pilihannya</b> di baris induk (mis. "Karakter"). Nilai-nilainya menyusul sendiri dari baris varian.</li>
                 <li><b>Simpan sebagai CSV</b> (bukan .xlsx). Di Excel: <i>File → Save As → CSV UTF-8</i>.</li>
             </ul>
 

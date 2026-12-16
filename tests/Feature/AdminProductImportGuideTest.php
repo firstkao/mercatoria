@@ -68,8 +68,10 @@ test('template CSV bisa diunduh, berisi header yang dikenali importer', function
 
     expect($csv)->toStartWith("\xEF\xBB\xBF") // BOM: Excel Windows aman
         ->and($header)->toContain('tipe')
-        ->and($header)->toContain('induk')
-        ->and($header)->toContain('atribut1_nama_produk');
+        ->and($header)->toContain('sku_induk')
+        ->and($header)->toContain('atribut1_nama')
+        ->and($header)->not->toContain('induk')            // diganti sku_induk
+        ->and($header)->not->toContain('atribut1_nama_produk');
 
     // Setiap baris punya jumlah kolom yang sama dengan header.
     foreach ($lines as $row) {
@@ -79,10 +81,12 @@ test('template CSV bisa diunduh, berisi header yang dikenali importer', function
     // Ada baris produk variable + baris varian yang merujuk SKU induknya.
     $produk = collect($lines)->firstWhere(0, 'variable');
     $varian = collect($lines)->firstWhere(0, 'variation');
+    $kolomInduk = array_search('sku_induk', $header, true);
+    $kolomSkuProduk = array_search('sku_produk', $header, true);
 
     expect($produk)->not->toBeNull()
         ->and($varian)->not->toBeNull()
-        ->and($varian[3])->toBe($produk[2]);
+        ->and($varian[$kolomInduk])->toBe($produk[$kolomSkuProduk]);
 });
 
 test('template memuat contoh NYATA dari katalog bila ada produk bervarian ber-atribut', function () {
@@ -119,6 +123,9 @@ test('TEMPLATE YANG DIUNDUH BISA LANGSUNG DIIMPOR — menghasilkan atribut + var
 
     expect($contoh->attributes)->toHaveCount(1)
         ->and($contoh->attributes->first()->name)->toBe('Karakter')
+        // Template sengaja TIDAK menulis daftar nilai — disimpulkan dari baris varian.
+        ->and($contoh->attributes->first()->values->pluck('value')->sort()->values()->all())
+        ->toEqual(['Karakter A', 'Karakter B'])
         ->and($contoh->variants()->count())->toBe(2)
         ->and($contoh->variants()->has('attributeValues')->count())->toBe(2)
         // Produk simple dari template juga masuk.

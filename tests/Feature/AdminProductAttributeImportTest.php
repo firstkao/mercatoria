@@ -245,6 +245,46 @@ test('format TERBARU: produk simple & dua atribut sekaligus', function () {
         ->and($variant->attributeValues()->pluck('value')->sort()->values()->all())->toEqual(['Karakter A', 'S']);
 });
 
+test('AUTO: daftar nilai atribut disimpulkan dari baris varian — tidak perlu menulis "A|B"', function () {
+    Game::factory()->create();
+
+    // Yang diisi hanya: nama pilihan di induk, nama varian di tiap baris.
+    $csv = bugHeaderFinal()."\n"
+        ."variable,Standee,STANDEE-9,draft,tersedia,,,,Karakter,,,,,,,\n"
+        ."variation,,,,,,,,,,,,Phainon,STANDEE-9-PH,STANDEE-9,110,300,tersedia\n"
+        ."variation,,,,,,,,,,,,Mydei,STANDEE-9-MD,STANDEE-9,120,300,kosong\n";
+
+    $this->actingAs($this->admin)->post('/office/products/import', ['file' => bugCsvUpload($csv)]);
+
+    $product = Product::where('sku', 'STANDEE-9')->firstOrFail();
+    $attr = $product->attributes()->firstOrFail();
+
+    expect($attr->name)->toBe('Karakter')
+        ->and($attr->values->pluck('value')->sort()->values()->all())->toEqual(['Mydei', 'Phainon'])
+        ->and(ProductVariant::where('sku', 'STANDEE-9-PH')->firstOrFail()->attributeValues()->pluck('value')->all())->toEqual(['Phainon']);
+});
+
+test('AUTO: baris varian tanpa SKU/kode khusus tetap tertaut atributnya', function () {
+    Game::factory()->create();
+
+    // Varian cuma punya nama — SKU dibuat otomatis dari nama, atribut ditebak.
+    $csv = bugHeaderFinal()."\n"
+        ."variable,Standee,STANDEE-8,draft,tersedia,,,,Karakter,,,,,,,\n"
+        ."variation,,,,,,,,,,,,Phainon,,,,,\n"
+        ."variation,,,,,,,,,,,,Mydei,,,,,\n";
+
+    $this->actingAs($this->admin)->post('/office/products/import', ['file' => bugCsvUpload($csv)]);
+
+    $product = Product::where('sku', 'STANDEE-8')->firstOrFail();
+    $nilai = ProductVariant::where('product_id', $product->id)
+        ->with('attributeValues')->get()
+        ->flatMap(fn ($v) => $v->attributeValues->pluck('value'))->sort()->values()->all();
+
+    expect($product->attributes()->first()->values->pluck('value')->sort()->values()->all())
+        ->toEqual(['Mydei', 'Phainon'])
+        ->and($nilai)->toEqual(['Mydei', 'Phainon']);
+});
+
 test('produk hasil impor lama yang atributnya hilang bisa diperbaiki dari CSV yang sama', function () {
     Game::factory()->create();
 
