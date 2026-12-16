@@ -33,22 +33,24 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class ProductCatalogController extends Controller
 {
-    /** Header CSV — harus klop dengan alias MerchImport::readCsv(). */
+    /**
+     * Kolom inti CSV — 10 kolom, sengaja ringkas (kategori_merch, gambar,
+     * deskripsi_gambar tidak ikut: impor cuma butuh data yang membentuk
+     * varian; gambar diunggah lewat form produk).
+     */
     private const HEADER = [
-        'tipe', 'nama', 'sku', 'induk', 'price_rmb', 'berat_gram', 'ketersediaan',
-        'status', 'kategori_merch', 'toko', 'tags', 'gambar', 'deskripsi_gambar',
-        'atribut1_nama', 'atribut1_nilai', 'atribut2_nama', 'atribut2_nilai', 'atribut3_nama', 'atribut3_nilai',
+        'tipe', 'nama', 'sku', 'induk', 'price_rmb', 'berat_gram', 'ketersediaan', 'status', 'toko', 'tags',
     ];
 
     /**
      * Pasangan kolom atribut PRODUK (baris induk), ala WooCommerce
      * "Attribute N name" / "Attribute N value(s)".
      *
-     * Dipisah dari atribut1..3 karena 3 kolom tidak cukup: produk nyata punya
-     * 4+ atribut (Karakter, Ukuran, Warna, Bahan) dan dulu kelebihannya
-     * dibuang diam-diam saat ekspor. Diimpor DI BELAKANG kolom apa pun
-     * (`atribut{n}_nama_produk` boleh tak terbatas) sehingga berkas lama
-     * tetap terbaca.
+     * Letaknya LANGSUNG setelah kolom inti (bukan di belakang) supaya bentuk
+     * berkas mudah dibaca. Dipisah dari atribut1..3 — 3 kolom tidak cukup:
+     * produk nyata punya 4+ atribut (Karakter, Ukuran, Warna, Bahan) dan dulu
+     * kelebihannya dibuang diam-diam saat ekspor. Jumlah pasangannya mengikuti
+     * header, jadi boleh tak terbatas.
      */
     private const PRODUK_ATTR_NAMA = 'atribut%d_nama_produk';
 
@@ -213,46 +215,33 @@ class ProductCatalogController extends Controller
             ->first();
 
         $baris = [];
-        $kedalaman = max(3, $produk ? $produk->attributes->count() : 3);
-
-        $header = array_slice(self::HEADER, 0, 13);
-        for ($i = 1; $i <= $kedalaman; $i++) {
-            $header[] = sprintf(self::PRODUK_ATTR_NAMA, $i);
-            $header[] = sprintf(self::PRODUK_ATTR_NILAI, $i);
-        }
+        $this->atributKedalaman = max(1, $produk ? $produk->attributes->count() : 1);
 
         if ($produk !== null) {
-            $this->atributKedalaman = $kedalaman;
             $baris[] = $this->productRow($produk);
             foreach ($produk->variants->sortBy('id') as $variant) {
                 $baris[] = $this->variantRow($variant);
             }
         }
 
+        $header = $this->headerRow();
+
         // Baris tambahan bertanda CONTOH: bentuk yang paling sering ditanyakan
         // (produk variable baru + 2 variannya) — gampang dihapus pengguna.
         // Bentuk sel HARUS sama dengan productRow/variantRow:
-        //   13 kolom inti + 6 sel atribut (atribut1..3 = pasangan milik baris
-        //   varian; di baris produk selalu kosong) + pasangan atribut produk.
-        $enamKosong = ['', '', '', '', '', ''];
+        //   10 kolom inti → pasangan atribut PRODUK → 3 pasang atribut VARIAN.
+        $intiProduk = ['variable', 'CONTOH — Produk Variable', 'CONTOH-VAR-1', '', '100', '300', 'tersedia', 'draft', '', ''];
+        $intiVarian = ['variation', 'CONTOH — Varian A', 'CONTOH-VAR-1-A', 'CONTOH-VAR-1', '110', '300', 'tersedia', '', '', ''];
+        $intiVarianB = ['variation', 'CONTOH — Varian B', 'CONTOH-VAR-1-B', 'CONTOH-VAR-1', '120', '320', 'kosong', '', '', ''];
+        $atributProdukKosong = $this->isiKosong($this->atributKedalaman * 2);
 
+        $baris[] = array_merge($intiProduk, ['Karakter', 'Karakter A|Karakter B'], $atributProdukKosong, ['Karakter', 'Karakter A', '', '', '', '']);
+        $baris[] = array_merge($intiVarian, ['Karakter', 'Karakter A'], ['Karakter', 'Karakter A', '', '', '', '']);
+        $baris[] = array_merge($intiVarianB, ['Karakter', 'Karakter B'], ['Karakter', 'Karakter B', '', '', '', '']);
         $baris[] = array_merge(
-            ['variable', 'CONTOH — Produk Variable', 'CONTOH-VAR-1', '', '100', '300', 'tersedia', 'draft', '', '', '', '', ''],
-            $enamKosong,
-            ['Karakter', 'Karakter A|Karakter B'],
-        );
-        $baris[] = array_merge(
-            ['variation', 'Karakter A', 'CONTOH-VAR-1-A', 'CONTOH-VAR-1', '110', '300', 'tersedia', '', '', '', '', '', ''],
-            ['Karakter', 'Karakter A', '', '', '', ''],
-        );
-        $baris[] = array_merge(
-            ['variation', 'Karakter B', 'CONTOH-VAR-1-B', 'CONTOH-VAR-1', '120', '320', 'kosong', '', '', '', '', '', ''],
-            ['Karakter', 'Karakter B', '', '', '', ''],
-        );
-        $baris[] = array_merge(
-            ['simple', 'CONTOH — Produk Simple', 'CONTOH-SIMPLE-1', '', '50', '150', 'tersedia', 'draft', '', '', '', '', ''],
-            $enamKosong,
-            [''],
+            ['simple', 'CONTOH — Produk Simple', 'CONTOH-SIMPLE-1', '', '50', '150', 'tersedia', 'draft', '', ''],
+            $atributProdukKosong,
+            ['', '', '', '', '', ''],
         );
 
         return response()->streamDownload(function () use ($header, $baris): void {
@@ -345,16 +334,12 @@ class ProductCatalogController extends Controller
             $product->weight_gram === null ? '' : (string) $product->weight_gram,
             (string) $product->availability,
             (string) $product->status,
-            // Kolom ini menyimpan NAMA game saat impor (lihat resolveGameId), supaya
-            // produk baru punya induk game yang benar — bukan kategori merch.
-            (string) ($product->game?->name ?? ''),
             (string) ($product->store?->name ?? ''),
             $product->tags->pluck('slug')->implode(', '),
-            (string) ($product->image_path ?? ''),
-            (string) ($product->description_image_path ?? ''),
-            // Kolom atribut1..3 milik baris varian — di baris produk selalu kosong.
-            '', '', '', '', '', '',
+            // Atribut produk LANGSUNG setelah kolom inti (lihat PRODUK_ATTR_NAMA).
             ...$atribut,
+            // 6 kolom atribut1..3 milik baris VARIAN — di baris produk kosong.
+            ...$this->isiKosong(6),
         ];
     }
 
@@ -374,9 +359,10 @@ class ProductCatalogController extends Controller
             '',
             '',
             '',
-            (string) ($variant->image_path ?? ''),
-            '',
             ...$this->atributVarianColumns($variant),
+            // Padanan kolom produk di atas (atribut{n}_nama_produk) — kosong di
+            // baris varian, lihat headerRow().
+            ...$this->isiKosong(max(1, $this->atributKedalaman) * 2),
         ];
     }
 
@@ -416,22 +402,37 @@ class ProductCatalogController extends Controller
         return $out;
     }
 
-    /** Header baris produk: 13 kolom inti + pasangan atribut produk sebanyak atribut terbanyak. */
+    /**
+     * Header CSV. Bentuknya: 10 kolom inti → pasangan atribut PRODUK
+     * (atribut{n}_nama_produk / _nilai_produk, jumlah mengikuti atribut
+     * terbanyak) → 3 pasang atribut VARIAN (atribut1..3, ala WooCommerce).
+     * Atribut produk sengaja di depan supaya berkas mudah dibaca.
+     */
     private function headerRow(): array
     {
-        $max = max(1, $this->atributKedalaman);
+        $header = self::HEADER;
 
-        $header = array_slice(self::HEADER, 0, 13);
-        for ($i = 1; $i <= $max; $i++) {
+        for ($i = 1; $i <= max(1, $this->atributKedalaman); $i++) {
             $header[] = sprintf(self::PRODUK_ATTR_NAMA, $i);
             $header[] = sprintf(self::PRODUK_ATTR_NILAI, $i);
+        }
+
+        for ($i = 1; $i <= 3; $i++) {
+            $header[] = 'atribut'.$i.'_nama';
+            $header[] = 'atribut'.$i.'_nilai';
         }
 
         return $header;
     }
 
-    /** Jumlah maksimum atribut produk di rentang yang diekspor (minimal 3). */
-    private int $atributKedalaman = 3;
+    /** Jumlah maksimum atribut produk di rentang yang diekspor (minimal 1). */
+    private int $atributKedalaman = 1;
+
+    /** @return list<string> Sel kosong sebanyak $n — pelengkap baris CSV. */
+    private function isiKosong(int $n): array
+    {
+        return array_fill(0, max(0, $n), '');
+    }
 
     // ────────────────────────────── Impor
 
@@ -463,9 +464,9 @@ class ProductCatalogController extends Controller
         // -3, …) supaya setiap baris tetap jadi produk baru.
         $product->sku = $sku !== '' ? $this->skuUnikProduk($sku) : $this->skuImporOtomatis();
 
-        // Produk baru wajib punya game. Kolom kategori_merch berisi NAMA game
-        // saat ekspor; kalau kosong/tak dikenal, pakai game pertama supaya
-        // impor tetap menghasilkan produk yang bisa dikelola.
+        // Produk baru wajib punya game. Kolom kategori_merch (bila ada) berisi
+        // NAMA game saat ekspor lama; kalau kosong/tak dikenal, pakai game
+        // pertama supaya impor tetap menghasilkan produk yang bisa dikelola.
         $product->game_id = $this->resolveGameId(trim((string) ($row['kategori_merch'] ?? '')))
             ?? Game::query()->orderBy('id')->value('id');
         if ($product->game_id === null) {
@@ -478,6 +479,8 @@ class ProductCatalogController extends Controller
         $product->save();
 
         $this->syncTags($product, (string) ($row['tags'] ?? ''));
+        // Kolom gambar hanya ada di berkas lama / ekspor versi sebelumnya —
+        // tetap dibaca supaya berkas itu tidak kehilangan fotonya.
         $this->syncImage($product, (string) ($row['gambar'] ?? ''), 'image_path');
         $this->syncImage($product, (string) ($row['deskripsi_gambar'] ?? ''), 'description_image_path');
 

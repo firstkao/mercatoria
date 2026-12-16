@@ -406,12 +406,6 @@ document.getElementById('import-csv-input')?.addEventListener('change', function
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && modal.style.display === 'flex') tutup();
     });
-
-    // "Sudah siap" → tutup modal & langsung buka pemilih berkas.
-    modal.querySelector('[data-import-guide-pick]')?.addEventListener('click', function () {
-        tutup();
-        document.getElementById('import-csv-input')?.click();
-    });
 })();
 
 const bulkActionSelect = document.getElementById('bulk-action-select');

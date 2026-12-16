@@ -27,6 +27,8 @@ function bugCsvUpload(string $content): UploadedFile
     return new UploadedFile($path, 'produk.csv', 'text/csv', null, true);
 }
 
+// Header format LAMA (13 kolom inti, termasuk kategori_merch/gambar). Importer
+// wajib tetap membacanya — berkas produksi & produk.csv pemilik bentuknya ini.
 function bugHeader(array $extra = []): string
 {
     return implode(',', array_merge([
@@ -34,6 +36,22 @@ function bugHeader(array $extra = []): string
         'kategori_merch', 'toko', 'tags', 'gambar', 'deskripsi_gambar',
         'atribut1_nama', 'atribut1_nilai', 'atribut2_nama', 'atribut2_nilai', 'atribut3_nama', 'atribut3_nilai',
     ], $extra));
+}
+
+// Header format BARU: 10 kolom inti → atribut produk → atribut varian.
+function bugHeaderBaru(int $atributProduk = 1): string
+{
+    $head = ['tipe', 'nama', 'sku', 'induk', 'price_rmb', 'berat_gram', 'ketersediaan', 'status', 'toko', 'tags'];
+    for ($i = 1; $i <= $atributProduk; $i++) {
+        $head[] = 'atribut'.$i.'_nama_produk';
+        $head[] = 'atribut'.$i.'_nilai_produk';
+    }
+    for ($i = 1; $i <= 3; $i++) {
+        $head[] = 'atribut'.$i.'_nama';
+        $head[] = 'atribut'.$i.'_nilai';
+    }
+
+    return implode(',', $head);
 }
 
 beforeEach(function () {
@@ -106,10 +124,33 @@ test('ekspor menulis atribut di baris VARIAN juga, bukan hanya di induk', functi
     $idxVarianNilai = array_search('atribut1_nilai', $header, true);
 
     expect($idxProdukNama)->not->toBeFalse()
+        // Atribut produk ada SEBELUM atribut varian di header.
+        ->and($idxProdukNama)->toBeLessThan($idxVarianNama)
         ->and($induk[$idxProdukNama])->toBe('Karakter')
         ->and($induk[$idxProdukNilai])->toBe('Phainon')
         ->and($varian[$idxVarianNama])->toBe('Karakter')
-        ->and($varian[$idxVarianNilai])->toBe('Phainon');
+        ->and($varian[$idxVarianNilai])->toBe('Phainon')
+        // Kolom yang dihapus tidak ikut diekspor.
+        ->and($header)->not->toContain('kategori_merch')
+        ->and($header)->not->toContain('gambar')
+        ->and($header)->not->toContain('deskripsi_gambar');
+});
+
+test('format BARU: header 10 kolom inti + atribut produk + atribut varian diterima', function () {
+    Game::factory()->create();
+
+    $csv = bugHeaderBaru()."\n"
+        ."variable,Reog,REOG-9,,100,200,tersedia,draft,,,Karakter,Phainon|Mydei,,,,\n"
+        ."variation,Phainon,REOG-9-PH,REOG-9,120,300,tersedia,,,,,,Karakter,Phainon,,,,\n";
+
+    $this->actingAs($this->admin)->post('/office/products/import', ['file' => bugCsvUpload($csv)]);
+
+    $product = Product::where('sku', 'REOG-9')->firstOrFail();
+
+    expect($product->attributes)->toHaveCount(1)
+        ->and($product->attributes->first()->values->pluck('value')->sort()->values()->all())
+        ->toEqual(['Mydei', 'Phainon'])
+        ->and($product->variants()->has('attributeValues')->count())->toBe(1);
 });
 
 test('lebih dari 3 atribut tetap utuh lewat round-trip ekspor → impor', function () {

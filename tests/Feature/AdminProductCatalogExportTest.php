@@ -44,8 +44,14 @@ test('ekspor CSV memuat produk dan baris variannya dengan header yang dikenali i
     $csv = exportedCsv($this->admin);
     $lines = array_values(array_filter(explode("\n", str_replace("\r", '', $csv))));
 
+    // Header ringkas: 10 kolom inti → atribut produk → atribut varian.
+    // kategori_merch / gambar / deskripsi_gambar sengaja TIDAK ikut.
     expect($csv)->toStartWith("\xEF\xBB\xBF") // BOM: Excel aman
-        ->and(trim($lines[0], "\xEF\xBB\xBF"))->toBe('tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status,kategori_merch,toko,tags,gambar,deskripsi_gambar,atribut1_nama,atribut1_nilai,atribut2_nama,atribut2_nilai,atribut3_nama,atribut3_nilai');
+        ->and(trim($lines[0], "\xEF\xBB\xBF"))->toBe(
+            'tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status,toko,tags,'
+            .'atribut1_nama_produk,atribut1_nilai_produk,'
+            .'atribut1_nama,atribut1_nilai,atribut2_nama,atribut2_nilai,atribut3_nama,atribut3_nilai'
+        );
 
     $barisProduk = array_map('str_getcsv', $lines);
     $produk = collect($barisProduk)->firstWhere(2, 'REOG-001');
@@ -53,7 +59,7 @@ test('ekspor CSV memuat produk dan baris variannya dengan header yang dikenali i
 
     expect($produk[0])->toBe('variable')
         ->and($produk[7])->toBe('published')
-        ->and($produk[10])->toBe('terlaris')
+        ->and($produk[9])->toBe('terlaris')
         ->and($varian[0])->toBe('variation')
         ->and($varian[3])->toBe('REOG-001')   // induk = SKU produk
         ->and($varian[5])->toBe('300');

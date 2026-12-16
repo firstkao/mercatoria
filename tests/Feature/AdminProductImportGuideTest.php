@@ -21,20 +21,24 @@ test('halaman produk memuat panduan impor sebagai modal, bukan tautan halaman ba
         ->assertSee('Format CSV Impor Produk')
         ->assertSee('1 baris = 1 SKU')
         ->assertSee('Urutan baris bebas')
-        ->assertSee('Atribut wajib ada')
         ->assertSee('atribut1_nama_produk')
+        // Kolom yang sengaja dihapus tidak didokumentasikan lagi.
+        ->assertDontSee('kategori_merch')
+        ->assertDontSee('deskripsi_gambar')
         ->getContent();
 
     // Tidak ada lagi halaman panduan terpisah.
     expect($html)->not->toContain('/products/import-guide');
 });
 
-test('modal punya tombol unduh contoh + pilih berkas langsung', function () {
+test('modal panduan murni panduan — aksi impor tidak diduplikasi di dalamnya', function () {
     $this->actingAs($this->admin)->get('/office/products')
         ->assertOk()
         ->assertSee(route('office.products.import-template'), false)
         ->assertSee('Unduh CSV Contoh')
-        ->assertSee('Sudah Siap — Pilih Berkas');
+        // Tombol impor cukup satu: di header halaman, bukan di modal.
+        ->assertDontSee('Sudah Siap — Pilih Berkas')
+        ->assertDontSee('data-import-guide-pick', false);
 });
 
 test('modal memperingatkan data lama yang variannya tanpa atribut', function () {
