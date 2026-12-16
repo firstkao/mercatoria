@@ -17,11 +17,11 @@ test('halaman produk memuat panduan impor sebagai modal, bukan tautan halaman ba
         ->assertOk()
         ->assertSee('id="import-csv-guide"', false)
         ->assertSee('id="import-guide-modal"', false)
-        // Isi panduan ikut ter-render di dalam modal.
-        ->assertSee('Format CSV Impor Produk')
-        ->assertSee('1 baris = 1 SKU')
-        ->assertSee('Urutan baris bebas')
-        ->assertSee('atribut1_nama_produk')
+        // Panduannya berbahasa manusia, bukan istilah teknis mentah.
+        ->assertSee('Cara Impor Produk dari Excel')
+        ->assertSee('Produk pilihan')
+        ->assertSee('Unduh Contoh Berkasnya')
+        ->assertSee('Aman dicoba')
         // Kolom yang sengaja dihapus tidak didokumentasikan lagi.
         ->assertDontSee('kategori_merch')
         ->assertDontSee('deskripsi_gambar')

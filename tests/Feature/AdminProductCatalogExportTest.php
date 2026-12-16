@@ -63,13 +63,35 @@ test('ekspor CSV memuat produk dan baris variannya dengan header yang dikenali i
         ->and($produk[2])->toBe('REOG-001')        // sku_produk
         ->and($produk[3])->toBe('published')
         ->and($produk[8])->toBe('terlaris')        // tags
+        // Harga & berat milik varian — baris induk variable dikosongkan.
+        ->and($produk[5])->toBe('')
+        ->and($produk[6])->toBe('')
         // Baris varian: kolom produk kosong, identitas ada di kolom varian.
         ->and($varian[0])->toBe('variation')
         ->and($varian[1])->toBe('')                // nama_produk
         ->and($varian[16])->toBe('Phainon')        // nama_varian
         ->and($varian[17])->toBe('REOG-001-PH')    // sku_varian
         ->and($varian[18])->toBe('REOG-001')       // sku_induk = SKU produk
+        ->and($varian[19])->toBe('100')            // price_rmb_varian
         ->and($varian[20])->toBe('300');           // berat_gram_varian
+});
+
+test('produk SIMPLE tetap mengekspor harga & berat induknya', function () {
+    Product::factory()->create([
+        'sku' => 'SIMPLE-1',
+        'type' => Product::TYPE_SINGLE,
+        'price_rmb' => 55,
+        'weight_gram' => 450,
+    ]);
+
+    $lines = array_map('str_getcsv', array_values(array_filter(explode("\n", str_replace("\r", '', exportedCsv($this->admin))))));
+    array_shift($lines);
+
+    $baris = collect($lines)->firstWhere(2, 'SIMPLE-1');
+
+    expect($baris[0])->toBe('simple')
+        ->and($baris[5])->toBe('55')    // price_rmb
+        ->and($baris[6])->toBe('450');  // berat_gram
 });
 
 test('ekspor mengikuti filter status yang sedang aktif', function () {

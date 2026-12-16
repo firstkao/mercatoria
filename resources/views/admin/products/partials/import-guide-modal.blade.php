@@ -1,21 +1,22 @@
 {{--
-    Panduan format CSV impor — MODAL, bukan halaman/route terpisah.
+    Panduan impor CSV — MODAL, bukan halaman/route terpisah.
 
-    Isinya sengaja pendek: pemilik butuh (1) bentuk yang benar, (2) berkas
-    contoh yang tinggal diisi, (3) 3 aturan yang paling sering bikin gagal.
-    Dikosongkan otomatis oleh JS (lihat #import-csv-guide di index.blade.php).
+    Ditulis untuk orang NON-TEKNIS: pakai analogi (produk induk = daftar
+    pilihan, varian = pilihan yang dibeli), kolom dinamai seperti yang dipahami
+    pemilik, dan istilah teknis (SKU, slug, CSV) selalu diberi arti. Contoh
+    nyata diambil dari katalog supaya bisa dibandingkan langsung.
 --}}
 <div id="import-guide-modal" role="dialog" aria-modal="true" aria-labelledby="import-guide-title"
      style="position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.4); display:none; align-items:center; justify-content:center; padding:16px;">
-    <div style="background:#fff; border-radius:16px; width:100%; max-width:720px; max-height:86vh; overflow-y:auto; box-shadow:0 25px 50px rgba(0,0,0,0.18);">
+    <div style="background:#fff; border-radius:16px; width:100%; max-width:760px; max-height:88vh; overflow-y:auto; box-shadow:0 25px 50px rgba(0,0,0,0.18);">
 
         <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:20px 22px 14px; border-bottom:1px solid #F9FAFB;">
             <div>
-                <p id="import-guide-title" style="margin:0; font-size:16px; font-weight:700; color:#26222f; letter-spacing:-0.01em;">
-                    Format CSV Impor Produk
+                <p id="import-guide-title" style="margin:0; font-size:17px; font-weight:700; color:#26222f; letter-spacing:-0.01em;">
+                    Cara Impor Produk dari Excel
                 </p>
-                <p style="margin:4px 0 0; font-size:12px; color:#757575;">
-                    Unduh berkas contoh, isi, lalu pilih berkasnya lewat tombol Impor CSV.
+                <p style="margin:4px 0 0; font-size:13px; color:#757575; line-height:20px;">
+                    Isi daftar produkmu di satu berkas, unggah sekali, semua produk masuk sekaligus.
                 </p>
             </div>
             <button type="button" data-import-guide-close
@@ -23,113 +24,132 @@
         </div>
 
         <div style="padding:18px 22px;">
-            {{-- Panduan = panduan. Aksi impor ada di tombol "Impor CSV" di
-                 sebelahnya — modal ini tidak menduplikasinya. --}}
-            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+
+            {{-- 1. Tiga langkah --}}
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
                 <a href="{{ route('office.products.import-template') }}"
-                   style="display:inline-flex; align-items:center; gap:8px; background:#26222f; color:#fff; border:1px solid #26222f; padding:10px 18px; border-radius:9999px; font-size:13px; font-weight:600; text-decoration:none;">
-                    <i class="bi bi-file-earmark-arrow-down"></i> Unduh CSV Contoh
+                   style="display:inline-flex; align-items:center; gap:8px; background:#26222f; color:#fff; border:1px solid #26222f; padding:11px 20px; border-radius:9999px; font-size:14px; font-weight:600; text-decoration:none;">
+                    <i class="bi bi-file-earmark-arrow-down"></i> Unduh Contoh Berkasnya
                 </a>
             </div>
-
-            <p style="margin:0 0 8px; font-size:12px; font-weight:700; color:#555; text-transform:uppercase; letter-spacing:0.06em;">Bentuk berkas</p>
-            <pre style="margin:0 0 8px; overflow-x:auto; padding:12px 14px; background:#F9FAFB; border:1px solid #ddd; border-radius:10px; font-size:12px; line-height:19px; color:#26222f;">tipe,nama_produk,sku_produk,status,ketersediaan,price_rmb,berat_gram,toko,tags,atribut1_nama,atribut1_nilai,nama_varian,sku_varian,sku_induk,price_rmb_varian,berat_gram_varian,ketersediaan_varian
-variable,Reog Ponorogo,REOG-1,draft,tersedia,100,,,,Karakter,Karakter A|Karakter B,,,,,,
-variation,,,,,,,,,Karakter A,,Karakter A,REOG-1-A,REOG-1,110,300,tersedia
-variation,,,,,,,,,Karakter B,,Karakter B,REOG-1-B,REOG-1,120,320,kosong</pre>
-            <p style="margin:0 0 16px; font-size:12px; line-height:19px; color:#757575;">
-                Urutannya: <b>atribut &amp; nilai dulu</b> (itu yang menentukan varian apa saja yang ada), baru <b>baris varian</b> — dan setiap varian punya SKU sendiri (<code>sku_varian</code>), dirujuk ke induknya lewat <code>sku_induk</code>.
-            </p>
-
-            <p style="margin:0 0 8px; font-size:12px; font-weight:700; color:#555; text-transform:uppercase; letter-spacing:0.06em;">Kolom</p>
-            <table style="width:100%; border-collapse:collapse; font-size:12px; color:#555; margin-bottom:16px;">
-                <thead>
-                    <tr style="background:#F9FAFB;">
-                        <th style="text-align:left; padding:8px 10px; font-weight:700; color:#555; width:150px;">Kolom</th>
-                        <th style="text-align:left; padding:8px 10px; font-weight:700; color:#555;">Isi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr style="border-bottom:1px solid #F9FAFB;">
-                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">tipe</td>
-                        <td style="padding:8px 10px;"><code>simple</code> (tanpa varian), <code>variable</code> (produk bervarian), <code>variation</code> (baris varian)</td>
-                    </tr>
-                    <tr style="border-bottom:1px solid #F9FAFB;">
-                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">nama_produk, sku_produk</td>
-                        <td style="padding:8px 10px;">Nama &amp; SKU produk — hanya di baris produk. SKU kosong → dibuat otomatis; bentrok → dibuat unik (<code>REOG-2 → REOG-2-2</code>)</td>
-                    </tr>
-                    <tr style="border-bottom:1px solid #F9FAFB;">
-                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">status</td>
-                        <td style="padding:8px 10px;"><code>published</code> / <code>draft</code> / <code>hidden</code> (kosong → draft)</td>
-                    </tr>
-                    <tr style="border-bottom:1px solid #F9FAFB;">
-                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">price_rmb, berat_gram</td>
-                        <td style="padding:8px 10px;">Harga modal Yuan &amp; berat gram (produk tanpa varian)</td>
-                    </tr>
-                    <tr style="border-bottom:1px solid #F9FAFB;">
-                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">ketersediaan</td>
-                        <td style="padding:8px 10px;"><code>tersedia</code> / <code>kosong</code> / <code>po</code> (kosong → tersedia)</td>
-                    </tr>
-                    <tr style="border-bottom:1px solid #F9FAFB;">
-                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">toko, tags</td>
-                        <td style="padding:8px 10px;">Toko diabaikan; tag = slug dipisah koma (<code>last-stock,presale</code>)</td>
-                    </tr>
-                    <tr style="border-bottom:1px solid #F9FAFB;">
-                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">atribut{n}_nama, atribut{n}_nilai</td>
-                        <td style="padding:8px 10px;">Nama atribut &amp; <b>semua nilainya</b> dipisah <code>|</code>. Nama atribut cukup ditulis di baris produk — baris varian tinggal mengisi nilainya. Jumlah pasangan tidak dibatasi.</td>
-                    </tr>
-                    <tr style="border-bottom:1px solid #F9FAFB;">
-                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">nama_varian, sku_varian, sku_induk</td>
-                        <td style="padding:8px 10px;">Satu baris per varian. <code>sku_induk</code> <b>wajib</b> = <code>sku_produk</code> induknya</td>
-                    </tr>
-                    <tr>
-                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">price_rmb_varian, berat_gram_varian, ketersediaan_varian</td>
-                        <td style="padding:8px 10px;">Harga / berat / stok khusus varian itu</td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <p style="margin:0 0 8px; font-size:12px; font-weight:700; color:#555; text-transform:uppercase; letter-spacing:0.06em;">Tiga aturan penting</p>
-            <ol style="margin:0 0 16px; padding-left:20px; font-size:13px; line-height:21px; color:#555;">
-                <li><b>1 baris = 1 SKU.</b> Produk variable di 1 baris <code>variable</code>, lalu tiap variannya di baris <code>variation</code> dengan <code>induk</code> = SKU induknya.</li>
-                <li><b>Urutan baris bebas.</b> Semua produk dibuat dulu, baru varian ditautkan — varian sebelum induknya tetap aman.</li>
-                <li><b>Atribut wajib ada</b> (produk atau varian). Tanpa atribut, tab Atribut produk kosong. Kalau dua-duanya kosong, importer menurunkan atribut dari nama varian.</li>
+            <ol style="margin:0 0 22px; padding-left:22px; font-size:13.5px; line-height:22px; color:#555;">
+                <li><b>Unduh contoh berkasnya</b> (tombol di atas). Sudah berisi produk dari tokomu sebagai contoh — buka dengan Excel atau Google Sheets.</li>
+                <li><b>Ganti isinya</b> dengan produk yang mau kamu masukkan. Hapus baris contoh kalau sudah tidak perlu.</li>
+                <li><b>Simpan sebagai CSV</b>, lalu klik tombol <b>Impor CSV</b> di halaman Semua Produk dan pilih berkasnya.</li>
             </ol>
 
-            <p style="margin:0 0 8px; font-size:12px; font-weight:700; color:#555; text-transform:uppercase; letter-spacing:0.06em;">Dua kelompok kolom atribut</p>
-            <table style="width:100%; border-collapse:collapse; font-size:12px; color:#555; margin-bottom:16px;">
-                <thead>
-                    <tr style="background:#F9FAFB;">
-                        <th style="text-align:left; padding:8px 10px; font-weight:700; color:#555;">Kolom</th>
-                        <th style="text-align:left; padding:8px 10px; font-weight:700; color:#555; width:100px;">Untuk</th>
-                        <th style="text-align:left; padding:8px 10px; font-weight:700; color:#555;">Isi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr style="border-bottom:1px solid #F9FAFB;">
-                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">atribut1_nama_produk, atribut1_nilai_produk, …</td>
-                        <td style="padding:8px 10px;">produk</td>
-                        <td style="padding:8px 10px;">Semua nilai produk, dipisah <code>|</code>. Jumlah pasangan tidak dibatasi.</td>
-                    </tr>
-                    <tr>
-                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">atribut1_nama hingga atribut3_nilai</td>
-                        <td style="padding:8px 10px;">varian</td>
-                        <td style="padding:8px 10px;">Satu pasang nama + nilai milik <b>satu varian</b>.</td>
-                    </tr>
-                </tbody>
-            </table>
+            {{-- 2. Analogi --}}
+            <div style="padding:14px 16px; background:#F9FAFB; border-radius:12px; margin-bottom:22px;">
+                <p style="margin:0 0 8px; font-size:13.5px; font-weight:700; color:#26222f;">Satu produk, dua kemungkinan bentuk</p>
+                <ul style="margin:0; padding-left:20px; font-size:13px; line-height:21px; color:#555;">
+                    <li><b>Produk biasa</b> (satu barang, satu harga) — mis. <i>Stiker A</i>.</li>
+                    <li><b>Produk pilihan</b> (pelanggan memilih) — mis. <i>Standee Arknights</i>. Di halaman produk, pelanggan melihat daftar <b>Karakter</b> dan memilih salah satu. Tiap pilihan itulah yang disebut <b>varian</b>, dan masing-masing punya harga & stok sendiri.</li>
+                </ul>
+            </div>
 
-            <div style="display:flex; gap:10px; align-items:flex-start; padding:12px 14px; border:1px solid #A7D7B4; border-radius:10px; background:#F1F9F4; font-size:12px; line-height:19px; color:#167A3D;">
+            {{-- 3. Bentuk berkas --}}
+            <p style="margin:0 0 8px; font-size:13.5px; font-weight:700; color:#26222f;">Bentuk berkasnya seperti ini</p>
+            <p style="margin:0 0 10px; font-size:13px; line-height:20px; color:#757575;">
+                Satu baris = satu barang. Produk berisi pilihan ditulis <b>berurutan</b>: baris induk (daftar pilihannya), lalu satu baris untuk setiap pilihan.
+            </p>
+            <div style="overflow-x:auto; margin-bottom:10px;">
+                <table style="border-collapse:collapse; font-size:12px; color:#555; white-space:nowrap;">
+                    <thead>
+                        <tr style="background:#26222f; color:#fff;">
+                            <th style="padding:7px 10px; font-weight:600;">nama_produk</th>
+                            <th style="padding:7px 10px; font-weight:600;">sku_produk</th>
+                            <th style="padding:7px 10px; font-weight:600;">atribut1_nama</th>
+                            <th style="padding:7px 10px; font-weight:600;">atribut1_nilai</th>
+                            <th style="padding:7px 10px; font-weight:600;">nama_varian</th>
+                            <th style="padding:7px 10px; font-weight:600;">sku_varian</th>
+                            <th style="padding:7px 10px; font-weight:600;">sku_induk</th>
+                            <th style="padding:7px 10px; font-weight:600;">price_rmb_varian</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="background:#FFFDF5;">
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Standee Arknights</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">STANDEE-1</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Karakter</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Phainon | Mydei</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Karakter</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Phainon</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Phainon</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">STANDEE-1-PH</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">STANDEE-1</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">110</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Karakter</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Mydei</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Mydei</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">STANDEE-1-MD</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">STANDEE-1</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">120</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p style="margin:0 0 22px; font-size:12.5px; line-height:19px; color:#757575;">
+                Baca polanya: baris pertama <b>membuat produk &amp; daftar pilihannya</b> (Phainon, Mydei).
+                Dua baris berikutnya <b>membuat pilihannya</b> — dan kolom <code>sku_induk</code> yang menghubungkan pilihan ke produknya.
+                Kalau kamu punya satu barang saja tanpa pilihan, cukup satu baris dan kolom pilihan dikosongkan.
+            </p>
+
+            {{-- 4. Istilah --}}
+            <p style="margin:0 0 10px; font-size:13.5px; font-weight:700; color:#26222f;">Arti kolomnya</p>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px; margin-bottom:22px;">
+                @foreach ([
+                    ['nama_produk', 'Nama yang dilihat pembeli di toko.'],
+                    ['sku_produk', 'Kode unik buatanmu untuk barang ini (mis. STANDEE-1). Boleh dikosongkan — sistem akan memberi kode sendiri.'],
+                    ['atribut{n}_nama', 'Nama pilihannya, mis. "Karakter" atau "Ukuran".'],
+                    ['atribut{n}_nilai', 'Semua pilihan yang tersedia, dipisah tanda | (garis tegak). Mis. Phainon | Mydei.'],
+                    ['nama_varian', 'Nama satu pilihan, mis. Phainon.'],
+                    ['sku_varian', 'Kode unik untuk pilihan itu (mis. STANDEE-1-PH).'],
+                    ['sku_induk', 'Kode produk induknya. Ini penghubungnya — wajib sama persis dengan sku_produk di baris induk.'],
+                    ['price_rmb / price_rmb_varian', 'Harga modal dalam Yuan. Produk tanpa pilihan: price_rmb. Produk dengan pilihan: isi di tiap varian.'],
+                    ['berat_gram / berat_gram_varian', 'Berat barang dalam gram.'],
+                    ['ketersediaan / ketersediaan_varian', 'tersedia, kosong, atau po (pre-order).'],
+                    ['status', 'published (langsung tampil), draft (disimpan dulu), hidden (disembunyikan).'],
+                    ['tags', 'Label barang, mis. last-stock. Beberapa label dipisah koma.'],
+                ] as $istilah)
+                    <div style="padding:10px 12px; background:#F9FAFB; border-radius:10px;">
+                        <p style="margin:0 0 3px; font-size:12px; font-weight:700; color:#26222f;">{{ $istilah[0] }}</p>
+                        <p style="margin:0; font-size:12.5px; line-height:18px; color:#757575;">{{ $istilah[1] }}</p>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- 5. Aturan --}}
+            <p style="margin:0 0 10px; font-size:13.5px; font-weight:700; color:#26222f;">Yang perlu diingat</p>
+            <ul style="margin:0 0 20px; padding-left:22px; font-size:13px; line-height:22px; color:#555;">
+                <li><b>Urutan baris tidak masalah.</b> Produk induk boleh ditulis di bawah pilihannya.</li>
+                <li><b>Tulis kode produk (sku_induk) dengan benar.</b> Kalau salah ketik, pilihan itu dilewati dan dilaporkan di atas tabel.</li>
+                <li><b>Isi dulu atributnya.</b> Tanpa nama &amp; nilai pilihan, produk tidak punya daftar pilihan di halaman toko.</li>
+                <li><b>Simpan sebagai CSV</b> (bukan .xlsx). Di Excel: <i>File → Save As → CSV UTF-8</i>.</li>
+            </ul>
+
+            <div style="display:flex; gap:10px; align-items:flex-start; padding:13px 15px; border:1px solid #A7D7B4; border-radius:12px; background:#F1F9F4; font-size:13px; line-height:20px; color:#167A3D;">
                 <i class="bi bi-check2-circle"></i>
-                <span><b>Impor selalu menambah</b>, tidak pernah menimpa/menghapus produk lama. Impor berkas yang sama dua kali = dua salinan.</span>
+                <span><b>Aman dicoba.</b> Impor hanya <b>menambah</b> — produk yang sudah ada tidak akan tertimpa atau terhapus. Kalau ada yang salah, cukup hapus produk hasil impornya lalu impor berkas yang sudah diperbaiki.</span>
             </div>
 
             @if ($guideAdaVarianTanpaAtribut)
-                <div style="margin-top:10px; display:flex; gap:10px; align-items:flex-start; padding:12px 14px; border:1px solid #F3C4C4; border-radius:10px; background:#FFF5F5; font-size:12px; line-height:19px; color:#9E2B25;">
+                <div style="margin-top:10px; display:flex; gap:10px; align-items:flex-start; padding:13px 15px; border:1px solid #F3C4C4; border-radius:12px; background:#FFF5F5; font-size:13px; line-height:20px; color:#9E2B25;">
                     <i class="bi bi-exclamation-triangle"></i>
                     <span>
-                        Ada produk bervarian <b>tanpa atribut</b> (sisa impor versi lama). Perbaiki dengan
-                        <code>php artisan products:repair-attributes --dry-run</code>, lalu tanpa <code>--dry-run</code>.
+                        Ada produk lama yang punya pilihan tetapi <b>belum punya daftar pilihan</b> (sisa impor versi sebelumnya).
+                        Minta admin teknis menjalankan <code>php artisan products:repair-attributes</code> — data lamanya akan dilengkapi otomatis.
                     </span>
                 </div>
             @endif

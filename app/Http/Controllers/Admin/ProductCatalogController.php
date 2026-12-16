@@ -351,6 +351,11 @@ class ProductCatalogController extends Controller
             $atribut[] = $attr->values->sortBy('position')->pluck('value')->implode('|');
         }
 
+        // Harga & berat cuma milik produk SIMPLE: produk variable mengambil
+        // harga/berat dari tiap varian, jadi kolomnya dikosongkan — bukan
+        // disalin dari induk yang bisa membingungkan saat diedit.
+        $punyaHargaInduk = $product->type !== Product::TYPE_VARIABLE;
+
         return array_merge(
             [
                 $product->type === Product::TYPE_VARIABLE ? 'variable' : 'simple',
@@ -359,8 +364,8 @@ class ProductCatalogController extends Controller
                 (string) $product->sku,
                 (string) $product->status,
                 (string) $product->availability,
-                $product->price_rmb === null ? '' : (string) $product->price_rmb,
-                $product->weight_gram === null ? '' : (string) $product->weight_gram,
+                ! $punyaHargaInduk || $product->price_rmb === null ? '' : (string) $product->price_rmb,
+                ! $punyaHargaInduk || $product->weight_gram === null ? '' : (string) $product->weight_gram,
                 (string) ($product->store?->name ?? ''),
                 $product->tags->pluck('slug')->implode(', '),
                 // Atribut + semua nilainya (pengisi varian)
