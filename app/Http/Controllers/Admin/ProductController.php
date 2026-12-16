@@ -127,6 +127,13 @@ class ProductController extends Controller
             'games' => Game::orderBy('name')->get(),
             'developers' => Developer::orderBy('name')->get(),
             'tags' => Tag::orderBy('name')->get(),
+            // Modal panduan impor: tampilkan peringatan data lama tanpa atribut
+            // (sisa impor versi lama) supaya pemilik tahu harus menjalankan
+            // products:repair-attributes.
+            'importGuideWarning' => Product::where('type', Product::TYPE_VARIABLE)
+                ->whereHas('variants')
+                ->whereDoesntHave('attributes')
+                ->exists(),
         ]);
     }
 

@@ -5,24 +5,54 @@ use App\Models\Product;
 use App\Models\User;
 
 /**
- * Panduan impor CSV: pemilik tidak bisa menebak format dari berkas ekspor saja
- * (ekspor selalu menyertakan kolom di luar format minimal), jadi panduan +
- * template unduhan adalah bagian dari fitur impor — bukan dokumentasi terpisah.
+ * Panduan impor CSV = MODAL di halaman produk (bukan route/halaman sendiri) +
+ * berkas contoh yang bisa diunduh lalu langsung diimpor.
  */
 beforeEach(function () {
     $this->admin = User::factory()->admin()->create();
 });
 
-test('halaman panduan impor menjelaskan aturan induk, atribut, dan kolom wajib', function () {
-    $this->actingAs($this->admin)->get('/office/products/import-guide')
+test('halaman produk memuat panduan impor sebagai modal, bukan tautan halaman baru', function () {
+    $html = $this->actingAs($this->admin)->get('/office/products')
         ->assertOk()
-        ->assertSee('Panduan Impor Produk')
-        ->assertSee('induk', false)
-        ->assertSee('atribut1_nama')
-        ->assertSee('Unduh Template')
-        ->assertSee('Tiga aturan yang paling penting')
-        // Berkas imigrasi tanpa kolom atribut tetap didokumentasikan.
-        ->assertSee('Berkas lama tanpa kolom atribut');
+        ->assertSee('id="import-csv-guide"', false)
+        ->assertSee('id="import-guide-modal"', false)
+        // Isi panduan ikut ter-render di dalam modal.
+        ->assertSee('Format CSV Impor Produk')
+        ->assertSee('1 baris = 1 SKU')
+        ->assertSee('Urutan baris bebas')
+        ->assertSee('Atribut wajib ada')
+        ->assertSee('atribut1_nama_produk')
+        ->getContent();
+
+    // Tidak ada lagi halaman panduan terpisah.
+    expect($html)->not->toContain('/products/import-guide');
+});
+
+test('modal punya tombol unduh contoh + pilih berkas langsung', function () {
+    $this->actingAs($this->admin)->get('/office/products')
+        ->assertOk()
+        ->assertSee(route('office.products.import-template'), false)
+        ->assertSee('Unduh CSV Contoh')
+        ->assertSee('Sudah Siap — Pilih Berkas');
+});
+
+test('modal memperingatkan data lama yang variannya tanpa atribut', function () {
+    $rusak = Product::factory()->create(['type' => Product::TYPE_VARIABLE, 'sku' => 'RUSAK-9']);
+    $rusak->variants()->create(['name' => 'Phainon', 'sku' => 'RUSAK-9-PH']);
+
+    $this->actingAs($this->admin)->get('/office/products')
+        ->assertOk()
+        ->assertSee('products:repair-attributes');
+});
+
+test('modal tidak menampilkan peringatan kalau semua produk sehat', function () {
+    $sehat = Product::factory()->create(['type' => Product::TYPE_VARIABLE, 'sku' => 'SEHAT-9']);
+    $sehat->attributes()->create(['name' => 'Karakter']);
+
+    $this->actingAs($this->admin)->get('/office/products')
+        ->assertOk()
+        ->assertDontSee('products:repair-attributes');
 });
 
 test('template CSV bisa diunduh, berisi header yang dikenali importer', function () {
@@ -91,16 +121,8 @@ test('TEMPLATE YANG DIUNDUH BISA LANGSUNG DIIMPOR — menghasilkan atribut + var
         ->and(Product::where('sku', 'CONTOH-SIMPLE-1')->exists())->toBeTrue();
 });
 
-test('panduan & template ditolak untuk non-admin', function () {
+test('template ditolak untuk non-admin', function () {
     $customer = User::factory()->create();
 
-    $this->actingAs($customer)->get('/office/products/import-guide')->assertForbidden();
     $this->actingAs($customer)->get('/office/products/import-template')->assertForbidden();
-});
-
-test('halaman produk punya tautan ke panduan impor', function () {
-    $this->actingAs($this->admin)->get('/office/products')
-        ->assertOk()
-        ->assertSee(route('office.products.import-guide'), false)
-        ->assertSee('Panduan');
 });

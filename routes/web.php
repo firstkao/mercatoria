@@ -217,9 +217,8 @@ Route::middleware(['auth', 'auth.session', 'admin', 'no.store'])->prefix('office
     // tertangkap sebagai {product}.
     Route::get('/products/export', [AdminProductCatalogController::class, 'export'])->name('products.export');
     Route::post('/products/import', [AdminProductCatalogController::class, 'import'])->name('products.import');
-    // Panduan format CSV + berkas contoh yang bisa langsung diisi (impor jauh
-    // lebih sering salah daripada ekspor, jadi panduannya di dalam aplikasi).
-    Route::get('/products/import-guide', [AdminProductCatalogController::class, 'importGuide'])->name('products.import-guide');
+    // Berkas contoh impor: bentuk CSV yang benar, tinggal diisi & diimpor.
+    // Panduannya sendiri berupa modal di halaman produk (tanpa route baru).
     Route::get('/products/import-template', [AdminProductCatalogController::class, 'importTemplate'])->name('products.import-template');
     Route::get('/products/{product}/edit', [AdminProductController::class, 'edit'])->name('products.edit');
     Route::put('/products/{product}', [AdminProductController::class, 'update'])->name('products.update');

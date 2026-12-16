@@ -28,12 +28,13 @@
                     style="display:inline-flex; align-items:center; gap:8px; background:#fff; color:#26222f; border:1px solid #ddd; padding:10px 20px; border-radius:9999px; font-size:14px; font-weight:600; cursor:pointer;">
                 <i class="bi bi-upload"></i>Impor CSV
             </button>
-            {{-- Panduan format: impor jauh lebih sering salah daripada ekspor. --}}
-            <a href="{{ route('office.products.import-guide') }}"
-               title="Format kolom, aturan baris varian, dan berkas contoh"
-               style="display:inline-flex; align-items:center; gap:6px; background:#fff; color:#555; border:1px solid #ddd; padding:10px 16px; border-radius:9999px; font-size:13px; font-weight:600; text-decoration:none;">
-                <i class="bi bi-info-circle"></i>Panduan
-            </a>
+            {{-- Panduan format sebagai MODAL: impor jauh lebih sering salah
+                 daripada ekspor, tapi tidak perlu halaman/route sendiri. --}}
+            <button type="button" id="import-csv-guide"
+                    title="Bentuk CSV yang benar + berkas contoh yang tinggal diisi"
+                    style="display:inline-flex; align-items:center; gap:6px; background:#fff; color:#555; border:1px solid #ddd; padding:10px 16px; border-radius:9999px; font-size:13px; font-weight:600; cursor:pointer;">
+                <i class="bi bi-question-circle"></i>Panduan
+            </button>
             <a href="{{ route('office.products.create') }}"
                style="display:inline-flex; align-items:center; gap:8px; background:#26222f; color:#fff; border:1px solid #26222f; padding:10px 20px; border-radius:9999px; font-size:14px; font-weight:600; text-decoration:none;">
                 <i class="bi bi-plus-lg"></i> Tambah Produk
@@ -56,6 +57,9 @@
         <i class="bi bi-hourglass-split"></i>
         <span>Mengimpor berkas — jangan tutup halaman ini. Atribut &amp; varian sedang ditautkan…</span>
     </div>
+
+    {{-- Panduan format (modal). Disiapkan di controller: cukup sekali query. --}}
+    @include('admin.products.partials.import-guide-modal', ['guideAdaVarianTanpaAtribut' => $importGuideWarning ?? false])
 
     {{-- Tab Status --}}
     @php
@@ -369,6 +373,46 @@ document.getElementById('import-csv-input')?.addEventListener('change', function
         }
     });
 });
+
+// Panduan impor: modal (bukan halaman) — isinya bentuk CSV + berkas contoh.
+(function () {
+    const openBtn = document.getElementById('import-csv-guide');
+    const modal = document.getElementById('import-guide-modal');
+    if (!openBtn || !modal) return;
+
+    const panel = modal.firstElementChild;
+
+    function buka() {
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        modal.querySelector('[data-import-guide-close]')?.focus();
+    }
+
+    function tutup() {
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+        openBtn.focus();
+    }
+
+    openBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        buka();
+    });
+
+    modal.querySelectorAll('[data-import-guide-close]').forEach(el => el.addEventListener('click', tutup));
+    modal.addEventListener('click', function (e) {
+        if (!panel.contains(e.target)) tutup();
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal.style.display === 'flex') tutup();
+    });
+
+    // "Sudah siap" → tutup modal & langsung buka pemilih berkas.
+    modal.querySelector('[data-import-guide-pick]')?.addEventListener('click', function () {
+        tutup();
+        document.getElementById('import-csv-input')?.click();
+    });
+})();
 
 const bulkActionSelect = document.getElementById('bulk-action-select');
 const bulkTagWrap = document.getElementById('bulk-tag-wrap');

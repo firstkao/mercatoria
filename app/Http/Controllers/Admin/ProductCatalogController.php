@@ -15,7 +15,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -199,33 +198,10 @@ class ProductCatalogController extends Controller
     }
 
     /**
-     * Panduan format CSV impor (halaman admin). Isinya diambil dari data hidup:
-     * kolom wajib, aturan kolom `induk`, dan cara atribut dibentuk — tiga hal
-     * yang paling sering bikin impor "berhasil" tapi produknya kosong.
-     */
-    public function importGuide(): View
-    {
-        $contoh = Product::query()
-            ->with(['attributes.values', 'variants.attributeValues.attribute'])
-            ->where('type', Product::TYPE_VARIABLE)
-            ->whereHas('attributes.values')
-            ->latest('id')
-            ->first();
-
-        return view('admin.products.import-guide', [
-            'contoh' => $contoh,
-            'adaVarianTanpaAtribut' => Product::query()
-                ->where('type', Product::TYPE_VARIABLE)
-                ->whereHas('variants')
-                ->whereDoesntHave('attributes')
-                ->exists(),
-        ]);
-    }
-
-    /**
-     * Unduh berkas contoh siap isi. Diisi contoh NYATA dari katalog (produk
-     * variable pertama yang punya atribut) supaya pemilik melihat bentuk baris
-     * induk + baris varian yang benar, bukan placeholder abstrak.
+     * Unduh berkas contoh siap isi — bagian dari panduan impor (modal di halaman
+     * produk). Diisi contoh NYATA dari katalog (produk variable terbaru yang
+     * punya atribut) supaya pemilik melihat bentuk baris induk + baris varian
+     * yang benar, bukan placeholder abstrak.
      */
     public function importTemplate(): StreamedResponse
     {
