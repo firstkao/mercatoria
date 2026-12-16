@@ -59,7 +59,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('product_id')->constrained('products')->cascadeOnDelete();
             $table->string('name', 150);
-            $table->string('sku', 64)->nullable()->unique();
+            // SKU varian TIDAK dijaga unik di level DB (ala WooCommerce):
+            // yang unik cukup SKU induk — varian beda produk boleh ber-SKU sama.
+            $table->string('sku', 64)->nullable();
             $table->decimal('price_rmb', 10, 2)->nullable();
             $table->decimal('discount_amount', 12, 2)->nullable();
             $table->date('discount_start')->nullable();

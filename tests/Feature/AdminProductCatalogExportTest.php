@@ -45,7 +45,7 @@ test('ekspor CSV memuat produk dan baris variannya dengan header yang dikenali i
     $lines = array_values(array_filter(explode("\n", str_replace("\r", '', $csv))));
 
     expect($csv)->toStartWith("\xEF\xBB\xBF") // BOM: Excel aman
-        ->and(trim($lines[0], "\xEF\xBB\xBF"))->toBe('tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status,kategori_merch,toko,tags,gambar,deskripsi_gambar');
+        ->and(trim($lines[0], "\xEF\xBB\xBF"))->toBe('tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status,kategori_merch,toko,tags,gambar,deskripsi_gambar,atribut1_nama,atribut1_nilai,atribut2_nama,atribut2_nilai,atribut3_nama,atribut3_nilai');
 
     $barisProduk = array_map('str_getcsv', $lines);
     $produk = collect($barisProduk)->firstWhere(2, 'REOG-001');
@@ -95,8 +95,9 @@ test('impor CSV round-trip dari hasil ekspor mengembalikan produk + varian (mode
 });
 
 test('impor ulang CSV sama menambah salinan baru — 1 produk diimpor 2x jadi 2', function () {
-    // Impor ala injeksi: setiap baris jadi entri baru. SKU bentrok dibuatkan
-    // unik (suffix -2), varian salinannya menempel induk salinannya.
+    // Impor ala injeksi: setiap baris jadi entri baru. SKU induk bentrok
+    // dibuatkan unik (suffix -2); SKU varian ikut CSV apa adanya — boleh sama
+    // antar produk (ala WooCommerce), yang membedakan induknya.
     // Impor butuh game induk (fallback: game pertama) — CSV tanpa nama game.
     \App\Models\Game::factory()->create();
 
@@ -113,9 +114,23 @@ test('impor ulang CSV sama menambah salinan baru — 1 produk diimpor 2x jadi 2'
     expect(Product::where('sku', 'REOG-2')->count())->toBe(1)
         ->and(Product::where('sku', 'REOG-2-2')->count())->toBe(1)
         ->and(Product::count())->toBe(2)
-        // Varian salinan kedua menempel induk salinan kedua.
-        ->and(ProductVariant::where('sku', 'REOG-2-PH-2')->value('product_id'))->toBe(Product::where('sku', 'REOG-2-2')->value('id'))
-        ->and((float) ProductVariant::where('sku', 'REOG-2-PH-2')->value('price_rmb'))->toEqual(120.0);
+        // SKU varian identik antar produk — gak diberi akhiran, yang beda induknya.
+        ->and(ProductVariant::where('sku', 'REOG-2-PH')->count())->toBe(2)
+        ->and(ProductVariant::where('sku', 'REOG-2-PH')->where('product_id', Product::where('sku', 'REOG-2-2')->value('id'))->value('price_rmb'))->toBe('120.00')
+        ->and((float) ProductVariant::where('sku', 'REOG-2-PH')->where('product_id', Product::where('sku', 'REOG-2')->value('id'))->value('price_rmb'))->toEqual(120.0);
+});
+
+test('dua produk beda boleh punya varian ber-SKU sama', function () {
+    \App\Models\Game::factory()->create();
+    $productA = Product::factory()->create(['sku' => 'AAA-1', 'type' => Product::TYPE_VARIABLE]);
+    $productB = Product::factory()->create(['sku' => 'BBB-1', 'type' => Product::TYPE_VARIABLE]);
+
+    $variantA = $productA->variants()->create(['name' => 'Phainon', 'sku' => 'PH-1', 'price_rmb' => 10, 'weight_gram' => 100, 'availability' => 'tersedia']);
+    $variantB = $productB->variants()->create(['name' => 'Phainon', 'sku' => 'PH-1', 'price_rmb' => 20, 'weight_gram' => 100, 'availability' => 'tersedia']);
+
+    expect(ProductVariant::where('sku', 'PH-1')->count())->toBe(2)
+        ->and($variantA->fresh()->product_id)->toBe($productA->id)
+        ->and($variantB->fresh()->product_id)->toBe($productB->id);
 });
 
 test('impor tidak menimpa data produk lama — SKU sama jadi salinan baru dengan SKU unik', function () {
@@ -216,4 +231,71 @@ test('export & import katalog ditolak untuk non-admin', function () {
 
     $this->actingAs($customer)->get('/office/products/export')->assertForbidden();
     $this->actingAs($customer)->post('/office/products/import', ['file' => csvUpload($csv)])->assertForbidden();
+});
+
+test('semua varian produk A selalu berinduk ke satu produk A — urutan baris & SKU kembar tidak mengganggu', function () {
+    \App\Models\Game::factory()->create();
+
+    // Varian ditulis SEBELUM baris induknya — tidak boleh tercecer.
+    // Baris produk dengan SKU sama muncul dua kali — varian tetap satu induk.
+    $csv = "tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status,kategori_merch,toko,tags,gambar,deskripsi_gambar\n"
+        ."variation,Varian Satu,VAR-1,A,,100,tersedia,,,,,,\n"
+        ."variation,Varian Dua,VAR-2,A,,120,tersedia,,,,,,\n"
+        ."variable,Produk A,A,,100,200,tersedia,draft,,,,,\n"
+        ."variable,Produk A Duplikat,A,,100,200,tersedia,draft,,,,,\n";
+
+    $this->actingAs($this->admin)
+        ->post('/office/products/import', ['file' => csvUpload($csv)])
+        ->assertRedirect(route('office.products.index'));
+
+    $indukPertama = Product::where('sku', 'A')->value('id'); // salinan pertama pegang SKU apa adanya
+    $indukDuplikat = Product::where('sku', 'A-2')->value('id'); // salinan kedua diberi suffix
+
+    expect(Product::count())->toBe(2)
+        ->and(ProductVariant::where('product_id', $indukPertama)->count())->toBe(2)
+        ->and(ProductVariant::where('product_id', $indukDuplikat)->count())->toBe(0)
+        ->and(ProductVariant::where('sku', 'VAR-1')->value('product_id'))->toBe($indukPertama)
+        ->and(ProductVariant::where('sku', 'VAR-2')->value('product_id'))->toBe($indukPertama);
+});
+
+test('impor membawa atribut: nilai bersih di DB, varian nempel nilai atributnya', function () {
+    \App\Models\Game::factory()->create();
+
+    $csv = "tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status,kategori_merch,toko,tags,gambar,deskripsi_gambar,atribut1_nama,atribut1_nilai,atribut2_nama,atribut2_nilai,atribut3_nama,atribut3_nilai\n"
+        ."variable,Reog,REOG-3,,100,200,tersedia,draft,,,,,,Karakter,Phainon|Mydei,,,,\n"
+        ."variation,Phainon,REOG-3-PH,REOG-3,120,300,tersedia,,,,,,,Karakter,Phainon,,,,\n"
+        // Guard data kotor: sel gabungan "Karakter=Phainon" tanpa kolom nama.
+        ."variation,Mydei,REOG-3-MD,REOG-3,140,300,tersedia,,,,,,,Karakter=Mydei,,,,\n";
+
+    $this->actingAs($this->admin)
+        ->post('/office/products/import', ['file' => csvUpload($csv)])
+        ->assertRedirect(route('office.products.index'));
+
+    $product = Product::where('sku', 'REOG-3')->firstOrFail();
+
+    // Nilai atribut bersih — TIDAK ada "Karakter=Phainon" di DB.
+    $attr = $product->attributes()->where('name', 'Karakter')->firstOrFail();
+    expect($attr->values->pluck('value')->sort()->values()->all())->toEqual(['Mydei', 'Phainon'])
+        ->and(Product::query()->where('sku', 'REOG-3')->get())
+        ->and(ProductVariant::where('sku', 'REOG-3-PH')->firstOrFail()->attributeValues()->count())->toBe(1)
+        ->and(ProductVariant::where('sku', 'REOG-3-PH')->firstOrFail()->attributeValues()->first()->value)->toBe('Phainon')
+        // Varian dari sel gabungan tetap bersih & tertaut.
+        ->and(ProductVariant::where('sku', 'REOG-3-MD')->firstOrFail()->attributeValues()->first()->value)->toBe('Mydei')
+        ->and(ProductVariant::where('sku', 'REOG-3-MD')->firstOrFail()->name)->toBe('Mydei');
+
+    // Generate Varian kini MENGAKUI varian impor (ada pivot) — gak dihapus.
+    $this->actingAs($this->admin)->postJson("/office/products/{$product->id}/generate-variations")
+        ->assertOk()
+        ->assertJson(['created' => 0, 'kept' => 2, 'deleted' => 0]);
+});
+
+test('berat varian kosong ikut berat induk (ala WooCommerce)', function () {
+    $product = Product::factory()->create(['type' => Product::TYPE_VARIABLE, 'weight_gram' => 250]);
+    $variant = $product->variants()->create(['name' => 'Chibi', 'price_rmb' => 10, 'availability' => 'tersedia']);
+
+    expect($variant->effectiveWeight())->toBe(250);
+
+    // Berat varian terisi → miliknya yang dipakai.
+    $variant->update(['weight_gram' => 400]);
+    expect($variant->fresh()->effectiveWeight())->toBe(400);
 });

@@ -79,13 +79,28 @@ class ProductController extends Controller
         $variant = null;
         if ($request->filled('variant')) {
             $variant = $product->variants->firstWhere('id', (int) $request->query('variant'));
+
+            // Varian tanpa harga (hasil impor yang belum diisi) tidak dijual —
+            // tampilkan halaman dalam keadaan default, bukan harga Rp 0.
+            if ($variant && $variant->price_rmb === null) {
+                $variant = null;
+            }
         }
 
         // Produk variable tanpa varian dipilih: harga awal = varian termurah
         // (harga level produk variable dipaksa 0 oleh admin — jangan dipakai untuk display).
+        // Varian tanpa harga ikut disembunyikan dari rentang (ala WooCommerce).
+        // Semua varian belum berharga → halaman tetap aman, harga menampilkan
+        // "Harga menyusul" (bukan Rp 0) dan pembelian dimatikan.
         $priceRange = null;
-        if ($product->isVariable() && ! $variant && $product->variants->isNotEmpty()) {
+        $tanpaHargaVarian = $product->isVariable()
+            && $product->variants->isNotEmpty()
+            && $product->variants->every(fn (ProductVariant $v) => $v->price_rmb === null);
+        if ($tanpaHargaVarian) {
+            $pricing = ['final_price_bersih' => 0, 'base_price_bersih' => 0, 'coins' => 0];
+        } elseif ($product->isVariable() && ! $variant && $product->variants->isNotEmpty()) {
             $variantPricings = $product->variants
+                ->filter(fn (ProductVariant $v) => $v->price_rmb !== null)
                 ->map(fn (ProductVariant $v) => $this->shipping->calculateItemShipping($product, $v));
             $pricing = $variantPricings->sortBy('final_price_bersih')->first();
 
@@ -100,7 +115,7 @@ class ProductController extends Controller
         }
 
         $variantOptions = $product->isVariable()
-            ? $product->variants->map(function (ProductVariant $v) use ($product): array {
+            ? $product->variants->filter(fn (ProductVariant $v) => $v->price_rmb !== null)->map(function (ProductVariant $v) use ($product): array {
                 $p = $this->shipping->calculateItemShipping($product, $v);
 
                 return [

@@ -119,12 +119,18 @@
                     <h1 class="pp-title">{{ $product->name }}</h1>
 
                     <p class="pp-price" id="pp-price">
-                        @if (($variant?->hasActiveDiscount() ?? false) || $product->hasActiveDiscount())
+                        @if ($tanpaHargaVarian ?? false)
+                            <span style="color:#9E9E9E;">Harga menyusul</span>
+                        @elseif (($variant?->hasActiveDiscount() ?? false) || $product->hasActiveDiscount())
                             <s>{{ format_rp($pricing['base_price_bersih']) }}</s>
                         @endif
                         {{-- Produk variable tanpa varian dipilih: harga awal = harga termurah,
                              atau range bila harga antar varian berbeda. Prefix dihapus JS
                              begitu varian dipilih supaya tidak misleading. --}}
+                        {{-- Produk variable tanpa varian dipilih: harga awal = harga termurah,
+                             atau range bila harga antar varian berbeda. Prefix dihapus JS
+                             begitu varian dipilih supaya tidak misleading. --}}
+                        @unless ($tanpaHargaVarian ?? false)
                         @if ($product->isVariable() && ! $variant && $product->variants->isNotEmpty())
                             <span class="pp-price-from">Mulai dari</span>
                             @if ($priceRange)
@@ -136,6 +142,7 @@
                         @else
                             {{ format_rp($pricing['final_price_bersih']) }}
                         @endif
+                        @endunless
                     </p>
 
                     @if ($coins > 0)

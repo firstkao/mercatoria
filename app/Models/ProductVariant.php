@@ -139,14 +139,11 @@ class ProductVariant extends Model
     }
 
     /**
-     * Berat efektif (gram). Produk variable: berat murni dari varian (tanpa fallback ke General).
+     * Berat efektif (gram). Kosong = ikut berat induk (ala WooCommerce);
+     * induk tanpa berat pun dihitung 0.
      */
     public function effectiveWeight(): int
     {
-        if ($this->product?->isVariable()) {
-            return $this->weight_gram ?? 0;
-        }
-
         return $this->weight_gram ?? $this->product?->effectiveWeight() ?? 0;
     }
 

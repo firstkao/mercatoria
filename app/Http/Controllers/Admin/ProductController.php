@@ -760,11 +760,16 @@ class ProductController extends Controller
                 if ($sku === '') {
                     $changes['sku'] = null;
                 } else {
-                    $taken = ProductVariant::where('sku', $sku)->whereKeyNot($variant->id)->exists();
+                    // Ala WooCommerce: SKU varian harus beda hanya di dalam
+                    // produk yang sama — varian produk lain boleh ber-SKU sama.
+                    $taken = ProductVariant::where('sku', $sku)
+                        ->where('product_id', $variant->product_id)
+                        ->whereKeyNot($variant->id)
+                        ->exists();
 
                     if ($taken) {
                         throw ValidationException::withMessages([
-                            "variants.{$id}.sku" => "SKU varian '{$sku}' sudah dipakai varian lain.",
+                            "variants.{$id}.sku" => "SKU varian '{$sku}' sudah dipakai varian lain di produk ini.",
                         ]);
                     }
 

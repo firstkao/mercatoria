@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Game;
 use App\Models\Product;
+use App\Models\ProductAttribute;
 use App\Models\ProductVariant;
 use App\Models\Tag;
 use App\Services\Image\ImageWatermarkService;
@@ -36,6 +37,7 @@ class ProductCatalogController extends Controller
     private const HEADER = [
         'tipe', 'nama', 'sku', 'induk', 'price_rmb', 'berat_gram', 'ketersediaan',
         'status', 'kategori_merch', 'toko', 'tags', 'gambar', 'deskripsi_gambar',
+        'atribut1_nama', 'atribut1_nilai', 'atribut2_nama', 'atribut2_nilai', 'atribut3_nama', 'atribut3_nilai',
     ];
 
     /** Ekspor katalog sesuai filter yang sedang aktif di halaman produk. */
@@ -93,31 +95,21 @@ class ProductCatalogController extends Controller
         $gagal = [];
 
         DB::transaction(function () use ($rows, &$stats, &$parentIds, &$gagal): void {
+            // Dua tahap agar penautan induk kaku & tidak tergantung urutan
+            // baris: (1) semua baris produk dibuat dulu, (2) baru semua baris
+            // varian ditautkan ke induknya — varian produk A selalu punya induk
+            // A yang sama, bukan tercecer ke produk lain karena urutan CSV.
+
+            // Tahap 1 — baris produk. SKU yang muncul dua kali di berkas tetap
+            // jadi dua produk (impor selalu nambah), tapi pemilik "SKU itu" di
+            // tahap 2 adalah yang PERTAMA — biar konsisten satu induk.
             foreach ($rows as $baris => $row) {
-                $type = mb_strtolower(trim((string) ($row['tipe'] ?? 'single')));
-                $sku = trim((string) ($row['sku'] ?? ''));
-                $name = trim((string) ($row['nama'] ?? ''));
-
-                if (str_starts_with($type, 'variation')) {
-                    // Induk dicari dari produk yang baru diimpor di berkas ini
-                    // lebih dulu; kalau tidak ada, produk lama dengan SKU itu
-                    // dipakai — varian barunya tetap ditambah ke situ.
-                    $parentKey = trim((string) ($row['induk'] ?? ''));
-                    $parentId = $parentKey !== ''
-                        ? ($parentIds[$parentKey] ?? Product::query()->where('sku', $parentKey)->value('id'))
-                        : null;
-
-                    if (! $parentId || ($sku === '' && $name === '')) {
-                        $stats['dilewati']++;
-                        $gagal[] = 'baris '.($baris + 2).': varian tanpa induk dikenal';
-
-                        continue;
-                    }
-
-                    $this->tambahVarianBaru((int) $parentId, $row, $sku, $name, $stats);
-
+                if (str_starts_with(mb_strtolower(trim((string) ($row['tipe'] ?? 'single'))), 'variation')) {
                     continue;
                 }
+
+                $sku = trim((string) ($row['sku'] ?? ''));
+                $name = trim((string) ($row['nama'] ?? ''));
 
                 if ($sku === '' && $name === '') {
                     $stats['dilewati']++;
@@ -135,8 +127,35 @@ class ProductCatalogController extends Controller
 
                 // Kunci = SKU dari CSV (bukan hasil pembuatan unik) — kolom
                 // `induk` di baris varian merujuk SKU CSV.
-                $parentIds[$sku] = $product->id;
+                $parentIds[$sku] ??= $product->id;
                 $stats['produk']++;
+            }
+
+            // Tahap 2 — baris varian, ikut induk dari SKU CSV.
+            foreach ($rows as $baris => $row) {
+                if (! str_starts_with(mb_strtolower(trim((string) ($row['tipe'] ?? 'single'))), 'variation')) {
+                    continue;
+                }
+
+                $sku = trim((string) ($row['sku'] ?? ''));
+                $name = trim((string) ($row['nama'] ?? ''));
+
+                // Induk dicari dari produk yang baru diimpor di berkas ini
+                // lebih dulu; kalau tidak ada, produk lama dengan SKU itu
+                // dipakai — varian barunya tetap ditambah ke situ.
+                $parentKey = trim((string) ($row['induk'] ?? ''));
+                $parentId = $parentKey !== ''
+                    ? ($parentIds[$parentKey] ?? Product::query()->where('sku', $parentKey)->value('id'))
+                    : null;
+
+                if (! $parentId || ($sku === '' && $name === '')) {
+                    $stats['dilewati']++;
+                    $gagal[] = 'baris '.($baris + 2).': varian tanpa induk dikenal';
+
+                    continue;
+                }
+
+                $this->tambahVarianBaru((int) $parentId, $row, $sku, $name, $stats);
             }
         });
 
@@ -220,6 +239,7 @@ class ProductCatalogController extends Controller
             $product->tags->pluck('slug')->implode(', '),
             (string) ($product->image_path ?? ''),
             (string) ($product->description_image_path ?? ''),
+            ...$this->atributColumns($product->attributes),
         ];
     }
 
@@ -241,7 +261,54 @@ class ProductCatalogController extends Controller
             '',
             (string) ($variant->image_path ?? ''),
             '',
+            ...$this->atributVarianColumns($variant),
         ];
+    }
+
+    /**
+     * Kolom atribut utk baris produk: pasangan (nama, semua nilai dipisah |).
+     *
+     * @param  iterable<int, ProductAttribute>  $attributes
+     * @return array<int, string>
+     */
+    private function atributColumns(iterable $attributes): array
+    {
+        $out = ['', '', '', '', '', ''];
+
+        $i = 0;
+        foreach ($attributes->sortBy('position') as $attr) {
+            if ($i >= 3) {
+                break; // CSV hanya muat 3 pasang kolom atribut
+            }
+            $out[$i * 2] = (string) $attr->name;
+            $out[($i * 2) + 1] = $attr->values->sortBy('position')->pluck('value')->implode('|');
+            $i++;
+        }
+
+        return $out;
+    }
+
+    /**
+     * Kolom atribut utk baris varian: tiap pasangan (nama atribut, nilai
+     * milik varian ini) — ala WooCommerce (Attribute N Name/Value(s)).
+     *
+     * @return array<int, string>
+     */
+    private function atributVarianColumns(ProductVariant $variant): array
+    {
+        $out = ['', '', '', '', '', ''];
+
+        $i = 0;
+        foreach ($variant->attributeValues as $value) {
+            if ($i >= 3) {
+                break;
+            }
+            $out[$i * 2] = (string) $value->attribute?->name;
+            $out[($i * 2) + 1] = (string) $value->value;
+            $i++;
+        }
+
+        return $out;
     }
 
     // ────────────────────────────── Impor
@@ -292,7 +359,129 @@ class ProductCatalogController extends Controller
         $this->syncImage($product, (string) ($row['gambar'] ?? ''), 'image_path');
         $this->syncImage($product, (string) ($row['deskripsi_gambar'] ?? ''), 'description_image_path');
 
+        // Baris produk variable bawa daftar nilai atributnya (Nama: A|B) —
+        // Generate Varian nanti menurunkan varian dari sini.
+        if ($product->type === Product::TYPE_VARIABLE) {
+            $this->sinkronAtributProduk($product, $row);
+        }
+
         return $product->refresh();
+    }
+
+    /**
+     * Cuci pasangan atribut dari CSV. Penjaga data bersih: sel gabungan
+     * "Karakter=Phainon" (di kolom nama maupun nilai) dipisah jadi nama
+     * "Karakter" + nilai "Phainon" — nilai atribut di DB tidak pernah
+     * memuat "Nama=" di dalamnya.
+     *
+     * @return array<int, array{name: string, values: list<string>}>
+     */
+    private function pasanganAtribut(array $row): array
+    {
+        $hasil = [];
+
+        for ($i = 1; $i <= 3; $i++) {
+            $nama = trim((string) ($row['atribut'.$i.'_nama'] ?? ''));
+            $nilai = trim((string) ($row['atribut'.$i.'_nilai'] ?? ''));
+
+            if ($nama === '' && $nilai === '') {
+                continue;
+            }
+
+            // Sel gabungan "Nama=nilai" — di kolom nilai (tanpa nama) atau di
+            // kolom nama (nilai kosong).
+            if ($nama !== '' && str_starts_with($nilai, $nama.'=')) {
+                $nilai = trim(substr($nilai, strlen($nama) + 1));
+            } elseif ($nama !== '' && $nilai === '' && str_contains($nama, '=')) {
+                [$nama, $nilai] = array_pad(explode('=', $nama, 2), 2, '');
+                $nama = trim($nama);
+                $nilai = trim($nilai);
+            } elseif ($nama === '' && str_contains($nilai, '=')) {
+                [$nama, $nilai] = array_pad(explode('=', $nilai, 2), 2, '');
+                $nama = trim($nama);
+                $nilai = trim($nilai);
+            }
+
+            if ($nama === '' || $nilai === '') {
+                continue;
+            }
+
+            $values = array_values(array_filter(
+                array_map('trim', explode('|', $nilai)),
+                fn ($v) => $v !== '',
+            ));
+            if ($values === []) {
+                continue;
+            }
+
+            $hasil[] = ['name' => $nama, 'values' => $values];
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Buat/perbarui atribut produk dari CSV: atribut dicocokkan per NAMA
+     * (huruf besar/kecil & spasi diabaikan), nilainya dicocokkan per teks.
+     */
+    private function sinkronAtributProduk(Product $product, array $row): void
+    {
+        foreach ($this->pasanganAtribut($row) as $urut => ['name' => $nama, 'values' => $values]) {
+            $attr = $product->attributes()
+                ->whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower(trim($nama))])
+                ->first();
+            if ($attr === null) {
+                $attr = $product->attributes()->create([
+                    'name' => $nama,
+                    'position' => $product->attributes()->count(),
+                ]);
+            }
+
+            foreach ($values as $value) {
+                if ($attr->values()->where('value', $value)->exists()) {
+                    continue;
+                }
+                $attr->values()->create([
+                    'value' => $value,
+                    'modifier' => 0,
+                    'position' => $attr->values()->count(),
+                ]);
+            }
+        }
+    }
+
+    /**
+     * Tautkan varian ke nilai atribut dari CSV (ala WooCommerce: baris variation
+     * membawa pasangan atributnya sendiri). Nilai baru pada induk ikut dibuat.
+     *
+     * @param  array<string, string>  $row
+     */
+    private function tautkanAtributVarian(Product $parent, ProductVariant $variant, array $row): void
+    {
+        foreach ($this->pasanganAtribut($row) as ['name' => $nama, 'values' => $values]) {
+            $attr = $parent->attributes()
+                ->whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower(trim($nama))])
+                ->first();
+            if ($attr === null) {
+                $attr = $parent->attributes()->create([
+                    'name' => $nama,
+                    'position' => $parent->attributes()->count(),
+                ]);
+            }
+
+            $ids = [];
+            foreach ($values as $value) {
+                $val = $attr->values()->where('value', $value)->first()
+                    ?? $attr->values()->create([
+                        'value' => $value,
+                        'modifier' => 0,
+                        'position' => $attr->values()->count(),
+                    ]);
+                $ids[] = $val->id;
+            }
+
+            $variant->attributeValues()->syncWithoutDetaching($ids);
+        }
     }
 
     /** SKU acak untuk baris CSV tanpa kolom sku — dijamin belum terpakai. */
@@ -316,18 +505,14 @@ class ProductCatalogController extends Controller
         return $hasil;
     }
 
-    /** SKU varian yang bentrok dibuatkan unik dengan pola yang sama. */
-    private function skuUnikVarian(string $sku): string
-    {
-        $hasil = $sku;
-        for ($n = 2; ProductVariant::query()->where('sku', $hasil)->exists(); $n++) {
-            $hasil = $sku.'-'.$n;
-        }
-
-        return $hasil;
-    }
-
     /**
+     * @param  array<string, string>  $row
+     * @param  array<string, int>  $stats
+     */
+    /**
+     * Tambah varian baru dari baris CSV. Ala WooCommerce: SKU varian boleh
+     * sama antar produk — ikut CSV apa adanya; yang unik cukup SKU induk.
+     *
      * @param  array<string, string>  $row
      * @param  array<string, int>  $stats
      */
@@ -341,13 +526,17 @@ class ProductCatalogController extends Controller
 
         $this->fillNumbers($attributes, $row);
 
-        // Setiap baris varian jadi varian baru — SKU bentrok dibuatkan unik.
-        $variant = ProductVariant::create($attributes + [
-            'sku' => $sku !== '' ? $this->skuUnikVarian($sku) : null,
-        ]);
+        $variant = ProductVariant::create($attributes + ['sku' => $sku !== '' ? $sku : null]);
         $stats['varian']++;
 
         $this->syncImage($variant, (string) ($row['gambar'] ?? ''), 'image_path');
+
+        // Tautkan atribut baris varian (ala WooCommerce) — supaya Generate
+        // Varian mengenali varian ini bagian dari matriks atribut.
+        $parent = Product::query()->find($productId);
+        if ($parent !== null) {
+            $this->tautkanAtributVarian($parent, $variant, $row);
+        }
     }
 
     /**

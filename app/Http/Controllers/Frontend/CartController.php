@@ -75,6 +75,18 @@ class CartController extends Controller
             ? $product->variants()->findOrFail($request->input('variant_id'))
             : null;
 
+        // Penjaga: varian produk VARIABLE tanpa harga tidak pernah masuk
+        // keranjang — bisa jadi hasil impor yang belum diisi harganya (ala
+        // WooCommerce, varian tanpa harga tidak diperdagangkan). Di produk
+        // single, harga varian kosong jatuh ke harga induk — tetap sah.
+        if ($variant && $product->isVariable() && $variant->price_rmb === null) {
+            $message = 'Varian ini belum diatur harganya — pilih varian lain atau hubungi admin.';
+
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $message], 422)
+                : redirect()->route('product.show', [$product->game?->slug, $product->slug])->withErrors(['qty' => $message]);
+        }
+
         $this->carts->add($request->user(), $product, $variant, (int) $request->input('qty', 1));
 
         ActivityLog::record('add_to_cart', 'Tambah ke keranjang');

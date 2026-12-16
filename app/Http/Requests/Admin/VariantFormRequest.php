@@ -26,7 +26,10 @@ class VariantFormRequest extends FormRequest
      */
     public function rules(): array
     {
-        $sku = Rule::unique('product_variants', 'sku');
+        // Ala WooCommerce: SKU varian harus beda hanya di dalam produk yang
+        // sama — varian produk lain boleh ber-SKU sama.
+        $sku = Rule::unique('product_variants', 'sku')
+            ->where('product_id', $this->route('product')?->id);
 
         if ($this->route('variant') instanceof ProductVariant) {
             $sku->ignore($this->route('variant'));

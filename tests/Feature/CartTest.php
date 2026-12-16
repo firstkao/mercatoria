@@ -141,3 +141,18 @@ test('tombol cart memakai komponen x-button', function () {
         // Class lama tombol checkout sudah tidak dipakai.
         ->and($html)->not->toContain('cart-go');
 });
+
+test('varian produk variable tanpa harga tidak bisa masuk keranjang', function () {
+    $user = User::factory()->create();
+    $product = Product::factory()->create(['type' => Product::TYPE_VARIABLE, 'price_rmb' => 0]);
+    $variant = ProductVariant::factory()->create(['product_id' => $product->id, 'price_rmb' => null]);
+
+    $this->actingAs($user)->post('/cart', [
+        'product_id' => $product->id,
+        'variant_id' => $variant->id,
+        'qty' => 1,
+        'tnc' => '1',
+    ])->assertSessionHasErrors();
+
+    expect(Cart::where('user_id', $user->id)->count())->toBe(0);
+});
