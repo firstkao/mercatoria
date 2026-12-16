@@ -28,6 +28,12 @@
                     style="display:inline-flex; align-items:center; gap:8px; background:#fff; color:#26222f; border:1px solid #ddd; padding:10px 20px; border-radius:9999px; font-size:14px; font-weight:600; cursor:pointer;">
                 <i class="bi bi-upload"></i>Impor CSV
             </button>
+            {{-- Panduan format: impor jauh lebih sering salah daripada ekspor. --}}
+            <a href="{{ route('office.products.import-guide') }}"
+               title="Format kolom, aturan baris varian, dan berkas contoh"
+               style="display:inline-flex; align-items:center; gap:6px; background:#fff; color:#555; border:1px solid #ddd; padding:10px 16px; border-radius:9999px; font-size:13px; font-weight:600; text-decoration:none;">
+                <i class="bi bi-info-circle"></i>Panduan
+            </a>
             <a href="{{ route('office.products.create') }}"
                style="display:inline-flex; align-items:center; gap:8px; background:#26222f; color:#fff; border:1px solid #26222f; padding:10px 20px; border-radius:9999px; font-size:14px; font-weight:600; text-decoration:none;">
                 <i class="bi bi-plus-lg"></i> Tambah Produk
@@ -42,6 +48,14 @@
         @csrf
         <input type="file" name="file" id="import-csv-input" accept=".csv,text/csv" required onchange="if (this.files.length) this.form.submit();">
     </form>
+
+    {{-- Indikator proses: berkas besar butuh beberapa detik (gambar diunduh,
+         watermark). Tanpa ini tombol terasa mati dan pemilik mengklik ulang. --}}
+    <div id="import-csv-progress" hidden
+         style="display:flex; align-items:center; gap:10px; margin-bottom:16px; padding:12px 16px; border:1px solid #ddd; border-radius:12px; background:#F9FAFB; font-size:13px; color:#555;">
+        <i class="bi bi-hourglass-split"></i>
+        <span>Mengimpor berkas — jangan tutup halaman ini. Atribut &amp; varian sedang ditautkan…</span>
+    </div>
 
     {{-- Tab Status --}}
     @php
@@ -336,6 +350,23 @@
 document.getElementById('check-all-products')?.addEventListener('change', function () {
     document.querySelectorAll('input[name="ids[]"]').forEach(cb => {
         cb.checked = this.checked;
+    });
+});
+
+// Tampilkan indikator + matikan tombol selama berkas diproses (impor bisa
+// lama: gambar diunduh & diberi watermark). Submit ada di onchange input.
+document.getElementById('import-csv-input')?.addEventListener('change', function () {
+    if (!this.files.length) return;
+
+    const progress = document.getElementById('import-csv-progress');
+    if (progress) progress.hidden = false;
+
+    document.querySelectorAll('button, a').forEach(function (el) {
+        const label = (el.textContent || '').trim();
+        if (label.includes('Impor CSV') || label.includes('Ekspor CSV') || label === 'Panduan') {
+            el.style.pointerEvents = 'none';
+            el.style.opacity = '.6';
+        }
     });
 });
 

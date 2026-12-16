@@ -264,6 +264,17 @@
                                 @include('admin.products.partials.attributes')
                             </div>
 
+                            {{-- Produk hasil impor lama bisa punya varian tetapi NOTHING
+                                 atribut — tab ini kosong dan tidak jelas harus mulai
+                                 dari mana. Arahkan ke perbaikan otomatis. --}}
+                            @if ($attrCount === 0 && $product->exists && $product->variants()->exists())
+                                <div style="margin-top:12px; padding:12px 14px; border:1px solid #F3C4C4; border-radius:10px; background:#FFF5F5; font-size:13px; color:#9E2B25; line-height:20px;">
+                                    Produk ini punya {{ $product->variants()->count() }} varian tetapi belum punya atribut
+                                    (sisa impor CSV lama). Jalankan <code>php artisan products:repair-attributes</code>
+                                    untuk membangun atribut dari nama varian — atau tambah manual di sini.
+                                </div>
+                            @endif
+
                             <div style="margin-top:16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                                 {{-- AJAX: mode edit simpan atribut di tempat; mode create auto-draft lalu pindah ke edit. --}}
                                 <button type="button" id="btn-save-attrs"
