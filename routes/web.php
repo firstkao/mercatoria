@@ -337,6 +337,7 @@ Route::middleware(['auth', 'auth.session', 'admin', 'no.store'])->prefix('office
 
     // ── Pengguna ──
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::post('/users/import', [AdminUserController::class, 'importCsv'])->name('users.import');
     Route::get('/customers/rank', [AdminCustomerRankController::class, 'index'])->name('customers.rank');
     Route::get('/customers/rank/export', [AdminCustomerRankController::class, 'export'])->name('customers.rank.export');
     Route::post('/users/{user}/gift', [AdminCustomerRankController::class, 'gift'])->name('users.gift');

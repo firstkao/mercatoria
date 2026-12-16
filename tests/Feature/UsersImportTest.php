@@ -114,3 +114,39 @@ test('users:import baris tanpa email dilewati — dry-run tidak menulis', functi
     expect(User::where('email', 'sah@example.com')->exists())->toBeTrue()
         ->and(User::count())->toBe(1);
 });
+
+test('impor customer via UI admin: pilih berkas CSV → user & customer terbentuk', function () {
+    $this->seed(IndonesiaRegionsSeeder::class);
+    $admin = User::factory()->admin()->create();
+
+    $csv = writeCustomerCsv(sys_get_temp_dir().'/users-import-ui.csv', [
+        ['Pembeli UI', '2026-01-05 00:00:00', 'ui-import@example.com', '150.000', 'Yogyakarta', '55111', '081234567890'],
+    ]);
+    $upload = new \Illuminate\Http\Testing\File('customers.csv', fopen($csv, 'rb'));
+
+    $this->actingAs($admin)->post(route('office.users.import'), ['file' => $upload])
+        ->assertRedirect(route('office.users.index'))
+        ->assertSessionHas('status');
+
+    $user = User::where('email', 'ui-import@example.com')->firstOrFail();
+    expect($user->is_migrated)->toBeTrue()
+        ->and($user->email_verified_at)->not->toBeNull()
+        ->and(Hash::check('password', $user->password))->toBeFalse() // hash acak, bukan password default
+        ->and($user->customer()->first()->current_state)->toBe('customer');
+});
+
+test('impor customer via UI menolak berkas yang bukan CSV', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->post(route('office.users.import'), [
+        'file' => \Illuminate\Http\Testing\File::fake()->createWithContent('palsu.exe', 'MZ...'),
+    ])->assertSessionHasErrors('file');
+});
+
+test('impor customer via UI ditolak untuk non-admin', function () {
+    $customer = User::factory()->create(['role' => User::ROLE_CUSTOMER]);
+
+    $this->actingAs($customer)->post(route('office.users.import'), [
+        'file' => \Illuminate\Http\Testing\File::fake()->createWithContent('c.csv', "Nama,Email\nA,a@b.co\n"),
+    ])->assertForbidden();
+});

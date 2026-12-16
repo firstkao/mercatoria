@@ -33,11 +33,23 @@
         <div style="display:flex; align-items:center; gap:8px;">
             <span style="background:#E8F5E9; color:#167A3D; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">{{ $stats['admin'] }} Admin</span>
             <span style="background:#F9FAFB; color:#555; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">{{ $stats['customer'] }} Pelanggan</span>
+            {{-- Impor arsip customer (CSV export WooCommerce) — idempoten by email,
+                 tanpa menghapus siapa pun: pilih berkas, langsung diproses. --}}
+            <button type="button" class="usr-btn usr-btn-ghost" onclick="document.getElementById('users-import-input').click();">
+                <i class="bi bi-upload"></i>Impor CSV
+            </button>
             <a href="{{ route('office.users.create') }}" class="usr-btn usr-btn-primary" style="height:38px;">
                 <i class="bi bi-plus-lg"></i>Tambah Pengguna
             </a>
         </div>
     </div>
+
+    {{-- Form impor tersembunyi — di luar form search (anti nested form).
+         Logika & aturannya sama dengan perintah `users:import` (UsersImportService). --}}
+    <form id="users-import-form" method="POST" action="{{ route('office.users.import') }}" enctype="multipart/form-data" style="display:none;">
+        @csrf
+        <input type="file" name="file" id="users-import-input" accept=".csv,text/csv" required onchange="if (this.files.length) this.form.submit();">
+    </form>
 
     {{-- Search --}}
     <div style="background:#fff; border:1px solid #ddd; border-radius:16px; padding:20px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">

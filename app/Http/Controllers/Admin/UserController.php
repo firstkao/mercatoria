@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\VisitorTracking;
 use App\Services\User\ResellerService;
 use App\Services\User\UserNotificationService;
+use App\Services\UsersImportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,6 +56,29 @@ class UserController extends Controller
             'q' => $q,
             'blockedUserIds' => $blockedUserIds,
         ]);
+    }
+
+    /**
+     * Impor arsip customer via UI (CSV export WooCommerce) — logika sama dengan
+     * perintah `users:import`, tinggal di UsersImportService. Pilih berkas,
+     * langsung diproses: idempoten by email, tanpa menghapus siapa pun.
+     */
+    public function importCsv(Request $request, UsersImportService $service): RedirectResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:csv,txt', 'max:8192'],
+        ]);
+
+        $rows = $service->readCsv($request->file('file')->getRealPath());
+        if ($rows === []) {
+            return back()->with('error', 'CSV kosong atau header tidak dikenali.');
+        }
+
+        $result = $service->importRows($rows);
+
+        AdminLog::record($request->user(), 'create', 'User', null, null, $result['stats'], 'Impor arsip customer (CSV)');
+
+        return redirect()->route('office.users.index')->with('status', $result['pesan']);
     }
 
     public function create(): View
