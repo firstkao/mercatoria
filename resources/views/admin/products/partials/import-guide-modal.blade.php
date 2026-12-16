@@ -63,18 +63,20 @@
                             <th style="padding:7px 10px; font-weight:600;">nama_varian</th>
                             <th style="padding:7px 10px; font-weight:600;">sku_varian</th>
                             <th style="padding:7px 10px; font-weight:600;">sku_induk</th>
+                            <th style="padding:7px 10px; font-weight:600;">price_rmb</th>
                             <th style="padding:7px 10px; font-weight:600;">price_rmb_varian</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr style="background:#FFFDF5;">
-                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Standee Arknights</td>
-                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">STANDEE-1</td>
-                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Karakter</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;"><b>Standee Arknights</b></td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;"><b>STANDEE-1</b></td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;"><b>Karakter</b></td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(boleh kosong)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong — harga di tiap varian)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
                         </tr>
                         <tr>
@@ -82,9 +84,10 @@
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
-                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Phainon</td>
-                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(otomatis)</td>
-                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">STANDEE-1</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;"><b>Phainon</b></td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(boleh kosong)</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;"><b>STANDEE-1</b></td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">110</td>
                         </tr>
                         <tr>
@@ -92,13 +95,33 @@
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
-                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">Mydei</td>
-                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(otomatis)</td>
-                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">STANDEE-1</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;"><b>Mydei</b></td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(boleh kosong)</td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;"><b>STANDEE-1</b></td>
+                            <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4; color:#aaa;">(kosong)</td>
                             <td style="padding:7px 10px; border-bottom:1px solid #F1F0F4;">120</td>
+                        </tr>
+                        <tr style="background:#FBFBFC;">
+                            <td style="padding:7px 10px;"><b>Stiker A</b></td>
+                            <td style="padding:7px 10px;"><b>STIKER-1</b></td>
+                            <td style="padding:7px 10px; color:#aaa;">(kosong)</td>
+                            <td style="padding:7px 10px; color:#aaa;">(kosong)</td>
+                            <td style="padding:7px 10px; color:#aaa;">(kosong)</td>
+                            <td style="padding:7px 10px; color:#aaa;">(kosong)</td>
+                            <td style="padding:7px 10px; color:#aaa;">(kosong)</td>
+                            <td style="padding:7px 10px;"><b>50</b></td>
+                            <td style="padding:7px 10px; color:#aaa;">(kosong)</td>
                         </tr>
                     </tbody>
                 </table>
+            </div>
+            <div style="padding:12px 14px; border:1px solid #E7D3AE; border-radius:10px; background:#FDF9F2; margin-bottom:10px;">
+                <p style="margin:0 0 6px; font-size:12.5px; font-weight:700; color:#8A5B12;">Harga ditaruh di mana? Lihat barisnya.</p>
+                <p style="margin:0; font-size:12.5px; line-height:19px; color:#7A622F;">
+                    Baris <b>simple</b> (Stiker A) → harga di kolom <code>price_rmb</code> pada baris itu.
+                    Baris <b>variable</b> (Standee) → kolom <code>price_rmb</code> dikosongkan, harga ditulis di tiap baris varian pada <code>price_rmb_varian</code>.
+                    Aturan yang sama berlaku untuk <code>berat_gram</code> / <code>berat_gram_varian</code>.
+                </p>
             </div>
             <p style="margin:0 0 10px; font-size:12.5px; line-height:19px; color:#757575;">
                 <b>Yang dicetak tebal adalah yang wajib.</b> Hanya itu. Daftar pilihan (Phainon, Mydei) <b>disimpulkan sendiri</b> dari baris-baris varian — kamu tidak perlu menulis ulang daftarnya di baris induk.
@@ -127,8 +150,8 @@
                     ['nama_varian', 'Nama satu pilihan, mis. Phainon. Ini satu-satunya yang wajib di baris varian.'],
                     ['sku_varian', 'Kode unik untuk pilihan itu. Boleh dikosongkan — dibuat otomatis dari namanya.'],
                     ['sku_induk', 'Kode produk induknya. Ini penghubungnya — wajib sama persis dengan sku_produk di baris induk.'],
-                    ['price_rmb / price_rmb_varian', 'Harga modal dalam Yuan. Produk tanpa pilihan: price_rmb. Produk dengan pilihan: isi di tiap varian.'],
-                    ['berat_gram / berat_gram_varian', 'Berat barang dalam gram.'],
+                    ['price_rmb / price_rmb_varian', 'Harga modal dalam Yuan. Produk biasa (simple): isi price_rmb di barisnya. Produk dengan pilihan: kosongkan price_rmb induk, isi price_rmb_varian di tiap varian.'],
+                    ['berat_gram / berat_gram_varian', 'Berat barang dalam gram — aturannya sama dengan harga.'],
                     ['ketersediaan / ketersediaan_varian', 'tersedia, kosong, atau po (pre-order).'],
                     ['status', 'published (langsung tampil), draft (disimpan dulu), hidden (disembunyikan).'],
                     ['tags', 'Label barang, mis. last-stock. Beberapa label dipisah koma.'],

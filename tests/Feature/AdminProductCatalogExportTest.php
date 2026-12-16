@@ -58,6 +58,12 @@ test('ekspor CSV memuat produk dan baris variannya dengan header yang dikenali i
     $produk = collect($barisProduk)->firstWhere(2, 'REOG-001');
     $varian = collect($barisProduk)->firstWhere(17, 'REOG-001-PH');
 
+    // Setiap baris selebar header — tanpa ini kolom bergeser dan berkas hasil
+    // ekspor rusak saat diimpor balik.
+    foreach (array_slice($barisProduk, 1) as $row) {
+        expect($row)->toHaveCount(count($barisProduk[0]));
+    }
+
     expect($produk[0])->toBe('variable')
         ->and($produk[1])->toBe('Reog Premium')    // nama_produk
         ->and($produk[2])->toBe('REOG-001')        // sku_produk
@@ -85,13 +91,20 @@ test('produk SIMPLE tetap mengekspor harga & berat induknya', function () {
     ]);
 
     $lines = array_map('str_getcsv', array_values(array_filter(explode("\n", str_replace("\r", '', exportedCsv($this->admin))))));
-    array_shift($lines);
 
+    // Produk simple TIDAK punya atribut: sel atributnya tetap harus dipad
+    // sampai selebar header, kalau tidak kolom harga/varian bergeser.
+    foreach (array_slice($lines, 1) as $row) {
+        expect($row)->toHaveCount(count($lines[0]));
+    }
+
+    array_shift($lines);
     $baris = collect($lines)->firstWhere(2, 'SIMPLE-1');
 
     expect($baris[0])->toBe('simple')
-        ->and($baris[5])->toBe('55')    // price_rmb
-        ->and($baris[6])->toBe('450');  // berat_gram
+        ->and($baris[5])->toBe('55')     // price_rmb — milik induk
+        ->and($baris[6])->toBe('450')    // berat_gram — milik induk
+        ->and($baris[15])->toBe('');     // nama_varian kosong: bukan baris varian
 });
 
 test('ekspor mengikuti filter status yang sedang aktif', function () {
