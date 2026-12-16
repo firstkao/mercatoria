@@ -21,8 +21,10 @@ class HeroSlideController extends Controller
 
     public function index(): View
     {
+        // Daftar admin: terbaru di atas biar gampang cari slide yang baru
+        // ditambah/diubah. Urutan depan tetap dari sort_order (HomeController).
         return view('admin.hero-slides.index', [
-            'slides' => HeroSlide::orderBy('sort_order')->orderBy('id')->get(),
+            'slides' => HeroSlide::orderByDesc('id')->get(),
         ]);
     }
 
