@@ -171,12 +171,11 @@ test('form edit memuat partial varian dan Simpan Varians tidak ikut form utama',
     $html = actingAs($admin)->get("/office/products/{$product->id}/edit")->assertOk()->getContent();
 
     expect(str_contains($html, 'Simpan Varians'))->toBeTrue()
-        // Input baris milik form di luar form produk utama — kini
-        // form-attributes-replace, yang mengirim atribut + isian tabel varian
-        // sekaligus ("Simpan & Isi Varian") sehingga harga/berat tidak hilang
-        // saat daftar nilai atribut diganti.
-        ->and(str_contains($html, 'id="form-attributes-replace"'))->toBeTrue()
-        ->and(str_contains($html, 'form="form-attributes-replace" name="rows['.$variant->id.'][sku]"'))->toBeTrue()
+        // Input baris milik form tersendiri (form-variants-save), BUKAN form
+        // produk utama — model WooCommerce: Simpan Varians = aksi sendiri, ganti
+        // harga/berat cukup dari tab Varian tanpa menyimpan seluruh produk.
+        ->and(str_contains($html, 'id="form-variants-save"'))->toBeTrue()
+        ->and(str_contains($html, 'form="form-variants-save" name="variants['.$variant->id.'][sku]"'))->toBeTrue()
         // Form hapus per varian yang lama sudah tidak ada (hapus via AJAX).
         ->and(str_contains($html, 'form-variant-del'))->toBeFalse();
 });

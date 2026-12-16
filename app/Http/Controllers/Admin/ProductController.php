@@ -298,25 +298,12 @@ class ProductController extends Controller
         [$old, $new] = AdminLog::diff($product, array_keys($data), $data);
 
         DB::transaction(function () use ($product, $data, $request): void {
-            // Snapshot isian tabel varian SEBELUM rekonsiliasi menghapus baris yang
-            // kombinasi nilainya berubah. Tanpa ini, mengganti seluruh nilai atribut
-            // lewat "Simpan Perubahan" membuang harga/berat/SKU yang sudah diisi.
-            $isianVarian = [];
-            foreach ((array) $request->input('variants', []) as $id => $row) {
-                if (is_array($row)) {
-                    $isianVarian[(int) $id] = $row;
-                }
-            }
-            $petaVarian = $this->variantComboPeta(array_keys($isianVarian));
-
             $product->update($data);
             $product->tags()->sync($request->input('tags', []));
             $this->syncAttributes($request, $product);
             $this->syncVariants($request, $product);
-            if ($request->boolean('attributes_present')) {
-                $this->variantSummary = $this->reconcileVariants($product);
-                $this->isiVarianBaru($product, $isianVarian, $petaVarian);
-            }
+            // Model WooCommerce: Simpan Perubahan GAK menyentuh struktur varian —
+            // varian hanya digerakkan dari tab Varian (Generate/Simpan Varian/Hapus).
         });
 
         $this->fillSummaryPrice($product);
@@ -356,21 +343,12 @@ class ProductController extends Controller
             'attributes.*.values.*.modifier' => ['nullable', 'integer', 'between:0,99'],
         ]);
 
-        // Umpan pemilik 14 Des (laporan kedua): keputusan varian ikut MAKSUD DI FORM,
-        // bukan tipe basi di DB — produk Single yang diganti "Produk Variable" di
-        // dropdown (belum Simpan global) tetap menerima tabel varian di respons.
-        // Dulu: cek hanya lihat tipe di DB → tab Varian kosong sampai Simpan global.
-        $wantVariants = $product->type === Product::TYPE_VARIABLE
-            || $request->input('type') === Product::TYPE_VARIABLE;
-
+        // Model WooCommerce: Simpan Atribut murni atribut — varian TIDAK disentuh.
+        // Varian hanya digerakkan dari tab Varian: Generate / Tambah Manual /
+        // Simpan Varian / Hapus (lihat generateVariations & saveVariants).
         try {
-            DB::transaction(function () use ($request, $product, $wantVariants): void {
+            DB::transaction(function () use ($request, $product): void {
                 $this->syncAttributes($request, $product);
-                // Keputusan desain (UX): simpan atribut = varian IKUT disesuaikan —
-                // dulu butuh tombol "Generate" terpisah baru muncul varian.
-                if ($wantVariants) {
-                    $this->variantSummary = $this->reconcileVariants($product);
-                }
             });
         } catch (ValidationException $e) {
             return response()->json([
@@ -381,12 +359,6 @@ class ProductController extends Controller
 
         $product->load('attributes.values');
 
-        $variants = null;
-        if ($wantVariants) {
-            $product->load('variants.attributeValues');
-            $variants = $this->renderVariantsPartial($product)->render();
-        }
-
         return response()->json([
             'success' => true,
             'html' => view('admin.products.partials.attributes', [
@@ -394,17 +366,6 @@ class ProductController extends Controller
                 'isSplitBox' => $product->is_split_box,
             ])->render(),
             'attrCount' => $product->attributes->count(),
-            // Tabel varian ikut di-refresh tanpa reload (kalau produk variable).
-            'variantsHtml' => $variants,
-            'variant_count' => $product->variants()->count(),
-            'variant_summary' => $this->variantSummary,
-            // URL varian — dibutuhkan JS kalau halaman dimuat saat produk belum
-            // ada / tipe belum variable (alur draft baru & ganti tipe).
-            'urls' => [
-                'table' => route('office.products.variants-table', $product),
-                'save' => route('office.products.variants-save', $product),
-                'generate' => route('office.products.generate-variations', $product),
-            ],
         ]);
     }
 
@@ -438,10 +399,13 @@ class ProductController extends Controller
                         continue;
                     }
 
-                    // Penjaga kloter (Split Box) — lihat prepareSplitBoxReplace().
-                    // Hapus lewat query builder: model delete() akan menghapus
-                    // baris pengganti ber-id sama yang dibuat penjaga itu.
-                    $this->prepareSplitBoxReplace($variant);
+                    // Penjaga kloter (Split Box): slot berkloter jadi batu nisan,
+                    // bukan dihapus. Selain itu hapus via query builder.
+                    if ($this->tombstoneSplitBoxSlot($variant)) {
+                        $kept++;
+
+                        continue;
+                    }
                     $this->deleteVariantWithFiles($variant);
                     ProductVariant::query()->whereKey($variant->id)->delete();
                     $deleted++;
@@ -505,9 +469,14 @@ class ProductController extends Controller
                     continue;
                 }
 
-                // Hapus lewat query builder supaya baris pengganti penjaga kloter
-                // (lihat prepareSplitBoxReplace) tidak ikut terhapus.
-                $this->prepareSplitBoxReplace($variant);
+                // Penjaga kloter (Split Box): slot berkloter jadi batu nisan.
+                if ($this->tombstoneSplitBoxSlot($variant)) {
+                    $kept++;
+
+                    continue;
+                }
+                // Hapus lewat query builder supaya baris batu nisan yang lain
+                // tidak ikut terhapus.
                 $this->deleteVariantWithFiles($variant);
                 ProductVariant::query()->whereKey($variant->id)->delete();
                 $deleted++;
@@ -633,6 +602,11 @@ class ProductController extends Controller
         $kept = $summary['kept'];
         $deleted = $summary['deleted'];
 
+        // Slot Split Box mengikuti susunan varian hasil rekonsiliasi — varian
+        // baru dapat slot sendiri, slot berkloter tetap menempel di varian
+        // batu nisannya (lihat tombstoneSplitBoxSlot).
+        $this->syncSplitBox($product);
+
         AdminLog::record($request->user(), 'create', 'Product', $product->id, null, [
             'created' => $created,
             'kept' => $kept,
@@ -645,9 +619,10 @@ class ProductController extends Controller
             'created' => $created,
             'kept' => $kept,
             'deleted' => $deleted,
-            // Keputusan desain: generate kini tanpa reload halaman — total varian
-            // dikirim supaya JS bisa memperbarui counter partial langsung.
-            'variant_count' => $product->variants()->count(),
+            // Partial tabel varian terbaru — tombol Generate memperbarui tab Varian
+            // tanpa reload (ala WooCommerce, generate langsung terlihat).
+            'html' => $this->renderVariantsPartial($product->load('variants.attributeValues'))->render(),
+            'variantCount' => $product->variants()->count(),
         ]);
     }
 
@@ -909,6 +884,19 @@ class ProductController extends Controller
             'split_name' => ['required', 'string', 'max:150'],
             'split_price_rmb' => ['required', 'numeric', 'min:0'],
         ]);
+
+        // Penjaga server: tombol hanya dirender untuk produk variable dengan
+        // atribut "Tipe" (Random + Set), jadi endpointnya juga menolak yang lain.
+        $nilaiTipe = $product->attributes
+            ->filter(fn ($a) => strtolower(trim((string) $a->name)) === 'tipe')
+            ->flatMap(fn ($a) => $a->values->map(fn ($v) => strtolower(trim((string) $v->value))));
+        $bolehSplitBox = $product->type === 'variable'
+            && ! $product->is_split_box
+            && $nilaiTipe->contains('random')
+            && $nilaiTipe->contains('set');
+        if (! $bolehSplitBox) {
+            return back()->withErrors(['split_name' => 'Split Box hanya untuk produk variable dengan atribut Tipe Random dan Set.']);
+        }
 
         $copy = $this->duplicateProduct($product, $request->user(), withVariants: false);
 
@@ -1373,30 +1361,33 @@ class ProductController extends Controller
      * Rekonsiliasi selalu membuat varian dengan id baru, jadi id ini tidak
      * dipakai ulang dan tidak ada tumbukan.
      */
-    private function prepareSplitBoxReplace(ProductVariant $variant): void
+    /**
+     * Penjaga kloter (Split Box): slot yang sudah dipakai kloter (qty_taken > 0)
+     * tidak boleh hilang saat rekonsiliasi — order lama merujuk batch slot itu.
+     * Varianya dijadikan batu nisan: nama ditandai, stok kosong, dihitung varian
+     * manual. Return true kalau varian jadi batu nisan (tidak boleh dihapus).
+     */
+    private function tombstoneSplitBoxSlot(ProductVariant $variant): bool
     {
-        foreach ($variant->splitBoxSlots()->get() as $slot) {
-            $punyaRiwayat = $slot->batchSlots()->where('qty_taken', '>', 0)->exists();
+        if (! $variant->product->is_split_box) {
+            return false;
+        }
 
-            // Belum ada kloter terpakai: slot boleh ikut hilang lalu dibangun
-            // ulang oleh syncSplitBox (qty_per_box dari form tetap dipakai).
-            if (! $punyaRiwayat) {
-                continue;
+        foreach ($variant->splitBoxSlots()->get() as $slot) {
+            if (! $slot->batchSlots()->where('qty_taken', '>', 0)->exists()) {
+                continue; // belum ada kloter terpakai: slot boleh ikut hilang
             }
 
-            $pengganti = (new ProductVariant)->forceFill([
-                'id' => $variant->id,
-                'product_id' => $variant->product_id,
+            $variant->forceFill([
                 'name' => 'Karakter dihapus: '.mb_strimwidth((string) $variant->name, 0, 100, '…'),
-                'sku' => $variant->sku,
-                'price_rmb' => $variant->price_rmb,
-                'weight_gram' => $variant->weight_gram,
                 'availability' => Product::AVAIL_KOSONG,
                 'is_manual' => true,
-            ]);
-            $pengganti->exists = false;
-            $pengganti->save();
+            ])->save();
+
+            return true;
         }
+
+        return false;
     }
 
     /** Hapus file gambar varian (master, hasil optimasi, dan turunannya) tanpa menyentuh baris DB. */
@@ -1415,308 +1406,6 @@ class ProductController extends Controller
     // PRIVATE HELPERS
     // ──────────────────────────────────────
 
-    /**
-     * Tombol "Simpan & Terapkan" di tab Atribut: mengganti seluruh nilai atribut
-     * DAN mengisi baris tabel varian dalam satu transaksi.
-     *
-     * Kenapa perlu: "Simpan Atribut" mengirim tanpa data varian, sedangkan
-     * "Simpan Varians" hanya mengubah baris yang SUDAH ada. Begitu daftar nilai
-     * diganti (mis. "Chibi" menjadi "Action Figure"), rekonsiliasi menghapus
-     * semua varian lama lalu membuat baris baru — SKU, harga, berat, dan foto
-     * yang sudah diisi ikut hilang, dan produk hanya bisa punya satu harga baru.
-     */
-    public function replaceAttributes(Request $request, Product $product): JsonResponse
-    {
-        abort_unless($product->type === Product::TYPE_VARIABLE, 422, 'Produk ini bukan variable.');
-
-        $request->validate([
-            'attributes' => ['present', 'array'],
-            'attributes.*.id' => ['nullable', 'integer'],
-            'attributes.*.name' => ['nullable', 'string', 'max:150'],
-            'attributes.*.values' => ['nullable', 'array'],
-            'attributes.*.values.*.id' => ['nullable', 'integer'],
-            'attributes.*.values.*.value' => ['nullable', 'string', 'max:255'],
-            'attributes.*.values.*.modifier' => ['nullable', 'integer', 'between:0,99'],
-            'previous_attribute_ids' => ['nullable', 'array'],
-            'previous_attribute_ids.*' => ['integer'],
-            'rows' => ['nullable', 'array'],
-            'rows.*.attr' => ['nullable', 'string', 'max:2000'],
-            'rows.*.sku' => ['nullable', 'string', 'max:64'],
-            'rows.*.price_rmb' => ['nullable', 'numeric', 'gt:0'],
-            'rows.*.discount_amount' => ['nullable', 'numeric', 'min:0'],
-            'rows.*.weight_gram' => ['nullable', 'integer', 'min:1'],
-            'rows.*.availability' => ['nullable', Rule::in([Product::AVAIL_TERSEDIA, Product::AVAIL_KOSONG])],
-        ], [], [
-            'rows.*.sku' => 'SKU varian',
-            'rows.*.price_rmb' => 'harga varian',
-            'rows.*.discount_amount' => 'diskon varian',
-            'rows.*.weight_gram' => 'berat varian',
-            'rows.*.availability' => 'ketersediaan varian',
-        ]);
-
-        try {
-            $ringkasan = DB::transaction(function () use ($request, $product): string {
-                $sebelum = $request->input('previous_attribute_ids');
-                $sebelum = is_array($sebelum)
-                    ? array_map('intval', $sebelum)
-                    : $product->attributes()->pluck('id')->map(fn ($id) => (int) $id)->all();
-
-                // Baris tabel yang terlihat di halaman ini, dalam urutan render.
-                /** @var \Illuminate\Support\Collection<int, array{key: string, row: array<string, mixed>}> $baris */
-                $baris = collect((array) $request->input('rows', []))
-                    ->map(fn ($row, $key): array => ['key' => (string) $key, 'row' => (array) $row])
-                    ->values();
-
-                // Kombinasi nilai atribut SEBELUM syncAttributes: nilai atribut yang
-                // di-rename tetap memakai id yang sama, jadi kuncinya masih sahih
-                // setelah rekonsiliasi. Harus dibaca di sini — baris yang dihapus
-                // syncAttributes tidak bisa lagi dibaca setelahnya.
-                $perKunciLama = $this->variantComboPeta(
-                    array_map('intval', array_keys((array) $request->input('rows', [])))
-                );
-
-                // `attr` = daftar id nilai atribut penyusun baris (JSON) — inilah
-                // kunci yang tahan terhadap nama kombinasi yang berubah.
-                $terikat = [];
-                $urut = [];
-                foreach ($baris as $item) {
-                    $attr = (string) ($item['row']['attr'] ?? '');
-                    if ($attr !== '') {
-                        $terikat[$item['key']] = $this->comboKey(array_keys((array) json_decode($attr, true)));
-                    } else {
-                        $urut[] = $item['key'];
-                    }
-                }
-
-                $this->syncAttributes($request, $product);
-                $this->reconcileVariants($product);
-
-                $baru = $product->variants()->with('attributeValues')->orderBy('id')->get();
-                $perKunci = [];
-                foreach ($baru as $variant) {
-                    $perKunci[$this->comboKey($variant->attributeValues->pluck('id')->all())] = $variant;
-                }
-
-                // Pemetaan kunci baris → varian tujuan.
-                $target = [];
-                $sisa = [];
-                $dipakai = [];
-                foreach ($terikat as $key => $kunci) {
-                    if (isset($perKunci[$kunci]) && ! isset($dipakai[$kunci])) {
-                        $target[$key] = $perKunci[$kunci];
-                        $dipakai[$kunci] = true;
-                    }
-                }
-                foreach ($baru as $variant) {
-                    $kunci = $this->comboKey($variant->attributeValues->pluck('id')->all());
-                    if (! isset($dipakai[$kunci])) {
-                        $sisa[] = $variant;
-                    }
-                }
-                foreach ($urut as $pos => $key) {
-                    if (isset($sisa[$pos])) {
-                        $target[$key] = $sisa[$pos];
-                    }
-                }
-
-                // Baris yang atributnya TIDAK dikirim (mis. tabel varian halaman 2
-                // karena pagination) tetap harus ikut pindah — kombinasi nilainya
-                // dicocokkan lewat previous_attribute_ids yang dikirim JS.
-                $sudah = array_map(fn ($v) => $v->id, $target);
-                $isianLain = [];
-                foreach ($baru as $variant) {
-                    if (in_array($variant->id, $sudah, true)) {
-                        continue;
-                    }
-
-                    $nilai = $variant->attributeValues->pluck('id')->map(fn ($v) => (int) $v)->all();
-                    if ($nilai === [] || array_diff($nilai, $sebelum) !== []) {
-                        continue;
-                    }
-
-                    $isianLain[$variant->id] = [
-                        'sku' => $variant->sku,
-                        'price_rmb' => $variant->price_rmb,
-                        'discount_amount' => $variant->discount_amount,
-                        'weight_gram' => $variant->weight_gram,
-                        'availability' => $variant->availability,
-                    ];
-                }
-
-                // Cegah SKU dobel sebelum menyentuh DB (kolom sku UNIQUE → kalau
-                // lolos, MariaDB melempar 1062 tanpa pesan yang bisa dibaca admin).
-                $this->assertReplaceSkusUnik($target);
-
-                $diisi = 0;
-                foreach ($baris as $item) {
-                    $variant = $target[$item['key']] ?? null;
-                    if ($variant === null) {
-                        continue;
-                    }
-
-                    $row = $item['row'];
-                    $data = [];
-                    foreach (['sku', 'price_rmb', 'weight_gram', 'availability'] as $field) {
-                        if (array_key_exists($field, $row) && $row[$field] !== null && $row[$field] !== '') {
-                            $data[$field] = $row[$field];
-                        }
-                    }
-                    // Diskon nominal varian (RMB) — kosong = hapus diskon, sama
-                    // seperti simpanVariants(); tanpa ini isian kolom Diskon di
-                    // tabel varian tidak pernah tersimpan.
-                    if (array_key_exists('discount_amount', $row)) {
-                        $nominal = trim((string) ($row['discount_amount'] ?? ''));
-                        $data['discount_amount'] = $nominal === '' ? null : (float) $nominal;
-                    }
-                    if ($data === []) {
-                        continue;
-                    }
-
-                    $variant->fill($data)->save();
-                    $diisi++;
-                }
-
-                // Simpan Varians mungkin sudah menyentuh produk ini lebih dulu
-                // (relasi & atribut masih sama) — pindahkan isian halaman lain
-                // setelahnya supaya tidak tertimpa.
-                $petaLain = [];
-                foreach (array_keys($isianLain) as $id) {
-                    $petaLain[$id] = $perKunciLama[$id] ?? [];
-                }
-                $this->isiVarianBaru($product, $isianLain, $petaLain);
-
-                // Split Box wajib seragam — kalau baris tabel varian mengisi harga/
-                // berat berbeda (atau lebih dari satu harga di antara varian),
-                // gagalkan SEBELUM commit, bukan diam-diam melanggar aturan.
-                if ($product->is_split_box) {
-                    $semua = $product->variants()->get();
-                    $harga = $semua->map(fn ($v) => (float) ($v->price_rmb ?? 0))->filter(fn ($p) => $p > 0)->unique();
-                    $berat = $semua->map(fn ($v) => (int) ($v->weight_gram ?? 0))->filter(fn ($w) => $w > 0)->unique();
-
-                    if ($harga->count() > 1 || $berat->count() > 1) {
-                        throw ValidationException::withMessages([
-                            'rows' => 'Produk Split Box: harga & berat semua varian harus sama — seragamkan dulu di tabel varian.',
-                        ]);
-                    }
-                }
-
-                return "{$diisi} baris varian diisi, ".$product->variants()->count().' varian total.';
-            });
-        } catch (ValidationException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => implode(' ', collect($e->errors())->flatten()->all()),
-                'errors' => $e->errors(),
-            ], 422);
-        }
-
-        $product->load('attributes.values');
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Atribut & varian tersimpan — '.$ringkasan,
-            'html' => view('admin.products.partials.attributes', [
-                'product' => $product,
-                'isSplitBox' => $product->is_split_box,
-            ])->render(),
-            'attrCount' => $product->attributes()->count(),
-            'previousAttributeIds' => $product->attributes()->pluck('id')->map(fn ($id) => (int) $id)->values()->all(),
-            'variantsHtml' => $this->renderVariantsPartial($product->refresh())->render(),
-            'variantCount' => $product->variants()->count(),
-            'urls' => [
-                'table' => route('office.products.variants-table', $product),
-                'save' => route('office.products.variants-save', $product),
-                'generate' => route('office.products.generate-variations', $product),
-            ],
-        ]);
-    }
-
-    /** Kunci kombinasi nilai atribut — id dinormalkan & diurutkan seperti rekonsiliasi. */
-    private function comboKey(array $valueIds): string
-    {
-        $ids = array_map('intval', $valueIds);
-        sort($ids);
-
-        return implode('-', $ids);
-    }
-
-    /**
-     * Id nilai atribut per varian dari isian tabel varian (`variants` di form
-     * produk utama) — key = id varian, value = daftar id nilai atribut asal.
-     *
-     * Dipakai sebelum rekonsiliasi: tanpa ini, mengganti seluruh nilai atribut
-     * membuat penghapusan varian lama terjadi lebih dulu sehingga isian tabel
-     * varian (harga/berat/SKU) tidak punya tujuan lagi dan hilang.
-     *
-     * @return array<int, array<int, int>>
-     */
-    private function variantComboPeta(array $ids): array
-    {
-        if ($ids === []) {
-            return [];
-        }
-
-        $peta = [];
-        foreach (ProductVariant::with('attributeValues')->whereIn('id', $ids)->get() as $variant) {
-            $peta[$variant->id] = $variant->attributeValues->pluck('id')->map(fn ($v) => (int) $v)->all();
-        }
-
-        return $peta;
-    }
-
-    /**
-     * Pindahkan isian baris tabel varian lama ke varian hasil rekonsiliasi yang
-     * kombinasi nilainya SAMA. Rekonsiliasi mempertahankan varian yang cocok
-     * (id tetap), jadi hanya baris yang kombinasi nilainya berubah yang perlu
-     * dipindah. Kolom kosong dilewati supaya tidak menimpa apa pun, dan SKU
-     * yang bentrok dikosongkan (produk induk tetap jadi cadangan lewat
-     * effectiveSku()) — bukan menggagalkan seluruh penyimpanan.
-     *
-     * Catatan id: id baris lama di sini adalah id SEBELUM rekonsiliasi, jadi
-     * peta harus dibaca lebih dulu ($this->variantComboPeta) — bukan sesudah.
-     *
-     * @param  array<int, array<string, mixed>>  $baris  id varian lama → kolom yang diisi
-     * @param  array<int, array<int, int>>       $peta   id varian lama → id nilai atributnya
-     */
-    private function isiVarianBaru(Product $product, array $baris, array $peta): void
-    {
-        if ($baris === [] || $peta === []) {
-            return;
-        }
-
-        $perKunci = [];
-        foreach ($product->variants()->with('attributeValues')->get() as $variant) {
-            $perKunci[$this->comboKey($variant->attributeValues->pluck('id')->all())] = $variant;
-        }
-
-        foreach ($baris as $id => $data) {
-            if (! isset($peta[$id])) {
-                continue;
-            }
-
-            $variant = $perKunci[$this->comboKey($peta[$id])] ?? null;
-            if ($variant === null) {
-                continue;
-            }
-
-            // Varian yang sama (rekonsiliasi mempertahankan id) sudah berisi data
-            // ini — tidak perlu ditulis dua kali.
-            if ($variant->id === $id) {
-                continue;
-            }
-
-            $bersih = array_filter($data, fn ($v) => $v !== null && $v !== '');
-            if ($bersih === []) {
-                continue;
-            }
-
-            if (isset($bersih['sku']) && ProductVariant::where('sku', $bersih['sku'])->whereKeyNot($variant->id)->exists()) {
-                unset($bersih['sku']);
-            }
-
-            $variant->fill($bersih)->save();
-        }
-    }
 
     /**
      * SKU ganda di satu request ditolak lebih awal (kolom sku UNIQUE → kalau

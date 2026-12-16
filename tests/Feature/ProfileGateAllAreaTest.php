@@ -17,15 +17,16 @@ use App\Models\User;
 
 function gateUser(array $overrides = []): User
 {
+    // provinsi/kota/kode_pos kolom NOT NULL — arsip import mengisinya 'n/a'.
     return User::factory()->create(array_merge([
         'is_migrated' => true,
         'email_verified_at' => now(),
         'no_hp' => null,
-        'provinsi' => null,
-        'kota' => null,
+        'provinsi' => 'n/a',
+        'kota' => 'n/a',
         'kecamatan' => null,
         'alamat' => null,
-        'kode_pos' => null,
+        'kode_pos' => 'n/a',
         'tgl_lahir' => null,
     ], $overrides));
 }
@@ -135,7 +136,49 @@ test('login user biasa tetap ke dashboard', function () {
 
 test('akun Sócio juga ditahan gerbang walau tanggal lahir tidak diisi saat daftar', function () {
     $user = gateUser();
-    Customer::create(['user_id' => $user->id, 'current_state' => 'customer', 'reseller_status' => 'aktif']);
+    Customer::factory()->create(['user_id' => $user->id, 'current_state' => 'customer', 'reseller_status' => 'aktif']);
 
     $this->actingAs($user)->get(route('dashboard'))->assertRedirect(route('profile.edit'));
+});
+
+test('admin & super admin tidak digerbang verifikasi email maupun kelengkapan profil', function () {
+    // Data sengaja bolong semua + email belum terverifikasi — tetap bebas.
+    $admin = User::factory()->create([
+        'role' => User::ROLE_ADMIN,
+        'email_verified_at' => null,
+        'no_hp' => null,
+        'provinsi' => 'n/a',
+        'kota' => 'n/a',
+        'kecamatan' => null,
+        'alamat' => null,
+        'kode_pos' => 'n/a',
+        'tgl_lahir' => null,
+    ]);
+
+    expect($admin->hasVerifiedEmail())->toBeTrue()
+        ->and($admin->profileGaps())->toBe([])
+        ->and($admin->needsProfileUpdate())->toBeFalse();
+
+    // Gerbang tidak menahan: dashboard langsung terbuka.
+    $this->actingAs($admin)->get(route('dashboard'))->assertOk();
+});
+
+test('super admin pun bebas dari gerbang verifikasi & kelengkapan profil', function () {
+    $super = User::factory()->create([
+        'role' => User::ROLE_SUPER_ADMIN,
+        'email_verified_at' => null,
+        'no_hp' => null,
+        'provinsi' => 'n/a',
+        'kota' => 'n/a',
+        'kecamatan' => null,
+        'alamat' => null,
+        'kode_pos' => 'n/a',
+        'tgl_lahir' => null,
+    ]);
+
+    expect($super->hasVerifiedEmail())->toBeTrue()
+        ->and($super->profileGaps())->toBe([])
+        ->and($super->needsProfileUpdate())->toBeFalse();
+
+    $this->actingAs($super)->get(route('dashboard'))->assertOk();
 });

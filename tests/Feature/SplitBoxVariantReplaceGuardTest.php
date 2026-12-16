@@ -1,35 +1,57 @@
 <?php
 
+use App\Models\Developer;
+use App\Models\Game;
 use App\Models\Product;
 use App\Models\SplitBoxBatch;
+use App\Models\Store;
 use App\Models\User;
 
 /**
  * Rekonsiliasi varian pada produk Split Box: slot yang kloternya sudah memakai
  * stok (qty_taken > 0) tidak boleh ikut hilang saat karakter diganti — order
  * lama merujuk batch slot lewat order_items.split_box_batch_slot_id.
+ *
+ * Alur model WooCommerce: Simpan Atribut murni atribut, rekonsiliasi lewat
+ * Generate Varian (slot ikut dibangun ulang oleh syncSplitBox di Generate).
  */
-beforeEach(function () {
-    $this->admin = User::factory()->admin()->create();
-    $this->product = Product::factory()->create([
-        'type' => Product::TYPE_VARIABLE,
+function splitBoxAdmin(): User
+{
+    return User::factory()->admin()->create();
+}
+
+function splitBoxProduct(User $admin): Product
+{
+    $game = Game::factory()->create();
+    $store = Store::factory()->create();
+
+    $admin = $admin->fresh();
+    test()->actingAs($admin)->post('/office/products', [
+        'game_id' => $game->id,
+        'developer_id' => Developer::factory()->create()->id,
+        'store_id' => $store->id,
+        'name' => 'Split Box Uji',
         'sku' => 'SPLIT-001',
         'price_rmb' => 0,
+        'weight_gram' => 100,
+        'availability' => 'tersedia',
+        'type' => 'variable',
         'is_split_box' => true,
-    ]);
-});
+        'attributes' => [
+            ['name' => 'Karakter', 'values' => [['value' => 'Chibi', 'modifier' => 0]]],
+        ],
+        'attributes_present' => '1',
+    ])->assertRedirect();
+
+    return Product::where('sku', 'SPLIT-001')->firstOrFail();
+}
 
 test('ganti karakter Split Box: slot berkloter tetap ada lewat baris pengganti (qty_taken utuh)', function () {
-    $attr = $this->product->attributes()->create(['name' => 'Karakter', 'position' => 0]);
-    $chibi = $attr->values()->create(['value' => 'Chibi', 'modifier' => 0]);
+    $admin = splitBoxAdmin();
+    $product = splitBoxProduct($admin);
 
-    $this->actingAs($this->admin)
-        ->postJson("/office/products/{$this->product->id}/attributes", [
-            'attributes' => [['id' => $attr->id, 'name' => 'Karakter', 'values' => [['id' => $chibi->id, 'value' => 'Chibi', 'modifier' => 0]]]],
-            'attributes_present' => '1',
-        ])->assertOk();
-
-    $splitBox = $this->product->splitBox()->firstOrFail();
+    $attr = $product->attributes()->firstOrFail();
+    $splitBox = $product->splitBox()->firstOrFail();
     $slot = $splitBox->slots()->firstOrFail();
     $slot->update(['qty_per_box' => 2, 'sort_order' => 7]);
 
@@ -41,12 +63,18 @@ test('ganti karakter Split Box: slot berkloter tetap ada lewat baris pengganti (
         'qty_taken' => 1,
     ]);
 
-    // Ganti seluruh nilai: Chibi -> Action Figure.
-    $this->actingAs($this->admin)
-        ->postJson("/office/products/{$this->product->id}/attributes", [
+    // Ganti seluruh nilai: Chibi -> Action Figure. Simpan Atribut murni atribut.
+    $this->actingAs($admin)
+        ->postJson("/office/products/{$product->id}/attributes", [
             'attributes' => [['id' => $attr->id, 'name' => 'Karakter', 'values' => [['value' => 'Action Figure', 'modifier' => 0]]]],
             'attributes_present' => '1',
         ])->assertOk();
+
+    expect($product->variants()->count())->toBe(1); // belum Generate — varian lama masih ada
+
+    // Generate Varian: rekonsiliasi + slot ikut disinkronkan.
+    $this->actingAs($admin)
+        ->postJson("/office/products/{$product->id}/generate-variations")->assertOk();
 
     // Riwayat kloter tetap menempel di slot lama (via baris pengganti).
     $batchSlot->refresh();
@@ -60,31 +88,29 @@ test('ganti karakter Split Box: slot berkloter tetap ada lewat baris pengganti (
         ->and($slotBaru->variant->availability)->toBe(Product::AVAIL_KOSONG);
 
     // Karakter baru tetap dibuat & dapat slot sendiri.
-    $karakterBaru = $this->product->variants()->where('name', 'Action Figure')->firstOrFail();
+    $karakterBaru = $product->variants()->where('name', 'Action Figure')->firstOrFail();
     expect($karakterBaru->id)->not->toBe($slot->variant_id)
         ->and($splitBox->slots()->where('variant_id', $karakterBaru->id)->exists())->toBeTrue();
 });
 
 test('ganti karakter Split Box tanpa kloter terpakai: slot ikut dibangun ulang fresh', function () {
-    $attr = $this->product->attributes()->create(['name' => 'Karakter', 'position' => 0]);
-    $attr->values()->create(['value' => 'Chibi', 'modifier' => 0]);
+    $admin = splitBoxAdmin();
+    $product = splitBoxProduct($admin);
 
-    $this->actingAs($this->admin)
-        ->postJson("/office/products/{$this->product->id}/attributes", [
-            'attributes' => [['id' => $attr->id, 'name' => 'Karakter', 'values' => [['value' => 'Chibi', 'modifier' => 0]]]],
-            'attributes_present' => '1',
-        ])->assertOk();
+    $attr = $product->attributes()->firstOrFail();
+    $slotLamaId = $product->splitBox()->firstOrFail()->slots()->value('id');
 
-    $slotLamaId = $this->product->splitBox()->firstOrFail()->slots()->value('id');
-
-    $this->actingAs($this->admin)
-        ->postJson("/office/products/{$this->product->id}/attributes", [
+    $this->actingAs($admin)
+        ->postJson("/office/products/{$product->id}/attributes", [
             'attributes' => [['id' => $attr->id, 'name' => 'Karakter', 'values' => [['value' => 'Phainon', 'modifier' => 0]]]],
             'attributes_present' => '1',
         ])->assertOk();
 
-    $variants = $this->product->variants()->get();
-    $slots = $this->product->splitBox()->firstOrFail()->slots()->get();
+    $this->actingAs($admin)
+        ->postJson("/office/products/{$product->id}/generate-variations")->assertOk();
+
+    $variants = $product->variants()->get();
+    $slots = $product->splitBox()->firstOrFail()->slots()->get();
 
     expect($variants->pluck('name')->all())->toBe(['Phainon'])
         ->and($slots)->toHaveCount(1)

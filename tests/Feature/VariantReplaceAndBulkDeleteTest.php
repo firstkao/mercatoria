@@ -18,7 +18,7 @@ function variableProductForReplace(): Product
     ]);
 }
 
-test('ganti nilai atribut = varian lama terganti penuh, tidak nyangkut (pivot cascade + rekonsiliasi)', function () {
+test('ganti nilai atribut lalu Generate: varian lama terganti penuh, tidak nyangkut', function () {
     $admin = variantAdmin();
     $product = variableProductForReplace();
 
@@ -27,16 +27,14 @@ test('ganti nilai atribut = varian lama terganti penuh, tidak nyangkut (pivot ca
         $attr->values()->create(['value' => $v, 'modifier' => 0]);
     }
 
-    // Rekonsiliasi pertama: 3 varian dari nilai a, b, c.
+    // Generate pertama: 3 varian dari nilai a, b, c.
     $this->actingAs($admin)
-        ->postJson("/office/products/{$product->id}/attributes", [
-            'attributes' => [['id' => $attr->id, 'name' => 'Karakter', 'values' => $attr->values->map(fn ($val) => ['id' => $val->id, 'value' => $val->value, 'modifier' => 0])->all()]],
-            'attributes_present' => '1',
-        ])->assertOk();
+        ->postJson("/office/products/{$product->id}/generate-variations")->assertOk();
 
     expect($product->variants()->count())->toBe(3);
 
-    // Pemilik mengganti seluruh nilai jadi d, e, f (a, b, c dihapus dari form).
+    // Pemilik mengganti seluruh nilai jadi d, e, f — Simpan Atribut gak
+    // menyentuh varian; Generate yang merekonsiliasi (basi hapus, baru bikin).
     $newValues = [
         ['value' => 'd', 'modifier' => 0],
         ['value' => 'e', 'modifier' => 0],
@@ -48,6 +46,11 @@ test('ganti nilai atribut = varian lama terganti penuh, tidak nyangkut (pivot ca
             'attributes' => [['id' => $attr->id, 'name' => 'Karakter', 'values' => $newValues]],
             'attributes_present' => '1',
         ])->assertOk();
+
+    expect($product->variants()->count())->toBe(3); // lama masih ada — belum Generate
+
+    $this->actingAs($admin)
+        ->postJson("/office/products/{$product->id}/generate-variations")->assertOk();
 
     // Varian a/b/c ilang semua — tinggal d/e/f.
     expect($product->variants()->count())->toBe(3)
@@ -62,20 +65,20 @@ test('varian manual (Tambah Manual) tetap dilindungi rekonsiliasi lewat penanda 
     $attr->values()->create(['value' => 'a', 'modifier' => 0]);
 
     $this->actingAs($admin)
-        ->postJson("/office/products/{$product->id}/attributes", [
-            'attributes' => [['id' => $attr->id, 'name' => 'Karakter', 'values' => [['value' => 'a', 'modifier' => 0]]]],
-            'attributes_present' => '1',
-        ])->assertOk();
+        ->postJson("/office/products/{$product->id}/generate-variations")->assertOk();
 
     // Tambah Manual: varian bebas tanpa nilai atribut, ditandai is_manual.
     $manual = $product->variants()->create(['name' => 'Varian Spesial', 'is_manual' => true, 'availability' => 'tersedia']);
 
-    // Ganti nilai a → z: varian hasil atribut terganti, varian manual tetap hidup.
+    // Ganti nilai a → z lalu Generate: varian hasil atribut terganti, varian manual tetap hidup.
     $this->actingAs($admin)
         ->postJson("/office/products/{$product->id}/attributes", [
             'attributes' => [['id' => $attr->id, 'name' => 'Karakter', 'values' => [['value' => 'z', 'modifier' => 0]]]],
             'attributes_present' => '1',
         ])->assertOk();
+
+    $this->actingAs($admin)
+        ->postJson("/office/products/{$product->id}/generate-variations")->assertOk();
 
     $names = $product->variants()->pluck('name')->toArray();
 

@@ -111,6 +111,21 @@ class User extends Authenticatable implements MustVerifyEmail
         return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_SUPER_ADMIN], true);
     }
 
+    /**
+     * Verifikasi email bukan urusan admin & super admin — mereka pengelola
+     * back-office, bukan pelanggan. Override ini membebaskan mereka dari
+     * gerbang verifikasi (checkout, cek-in, reseller) sekaligus banner
+     * "kirim ulang link verifikasi".
+     */
+    public function hasVerifiedEmail(): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        return $this->email_verified_at !== null;
+    }
+
     public function isSuperAdmin(): bool
     {
         return $this->role === self::ROLE_SUPER_ADMIN;
@@ -145,13 +160,22 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function profileGaps(): array
     {
+        // Admin & super admin tidak digerbang kelengkapan data — mereka
+        // pengelola back-office, bukan pelanggan.
+        if ($this->isAdmin()) {
+            return [];
+        }
+
         $gaps = [];
 
         if (! filled($this->no_hp)) {
             $gaps['no_hp'] = 'Nomor HP belum diisi.';
         }
 
-        $regionLengkap = filled($this->provinsi) && filled($this->kota) && filled($this->kecamatan);
+        // Placeholder arsip dari import: provinsi/kota 'n/a' berarti datanya
+        // memang tidak ada (kolom DB-nya NOT NULL, import menulis 'n/a').
+        $terisi = fn (mixed $v): bool => filled($v) && ! preg_match('/^n\/?a$/i', trim((string) $v));
+        $regionLengkap = $terisi($this->provinsi) && $terisi($this->kota) && filled($this->kecamatan);
         if (! $regionLengkap) {
             $gaps['provinsi'] = 'Provinsi, kota/kabupaten, dan kecamatan belum lengkap.';
         }

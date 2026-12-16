@@ -56,7 +56,7 @@ test('simpan atribut via endpoint ajax memperbarui atribut tanpa menyentuh field
         ->and($response->json('html'))->toContain('Ukuran Ganti')->toContain('M');
 });
 
-test('simpan atribut mengembalikan tabel varian terisi + ringkasan rekonsiliasi (umpan pemilik 14 Des)', function () {
+test('simpan atribut murni atribut — varian TIDAK disentuh (model WooCommerce)', function () {
     $admin = productAdmin();
     $product = variableProduct();
 
@@ -67,25 +67,30 @@ test('simpan atribut mengembalikan tabel varian terisi + ringkasan rekonsiliasi 
         $variant->attributeValues()->sync([$val->id]);
     }
 
+    // Rekam harga varian — setelah Simpan Atribut, isian varian harus tetap utuh.
+    $hargaSebelum = $product->variants()->orderBy('id')->pluck('price_rmb')->all();
+
     $response = $this->actingAs($admin)
         ->postJson("/office/products/{$product->id}/attributes", [
             'attributes' => [[
                 'id' => $attr->id,
-                'name' => 'Karakter',
+                'name' => 'Karakter Ganti',
                 'values' => $attr->values->map(fn ($v) => ['id' => $v->id, 'value' => $v->value, 'modifier' => 0])->all(),
             ]],
             'attributes_present' => '1',
         ]);
 
-    $response->assertOk();
+    $response->assertOk()
+        ->assertJson(['success' => true, 'attrCount' => 1]);
 
-    expect($response->json('variant_count'))->toBe(3)
-        ->and($response->json('variant_summary'))->toMatchArray(['created' => 0, 'kept' => 3, 'deleted' => 0])
-        // Tabel varian wajib utuh di respons — inilah yang mengisi tab Varian tanpa reload.
-        ->and($response->json('variantsHtml'))->toContain('Variasi (3)')->toContain('Stainless');
+    // Atribut terganti, varian tidak disentuh sama sekali — jumlah, harga,
+    // dan penautan nilai tetap persis sebelum Simpan Atribut.
+    expect($product->variants()->count())->toBe(3)
+        ->and($product->variants()->orderBy('id')->pluck('price_rmb')->all())->toEqual($hargaSebelum)
+        ->and($response->json('variantsHtml'))->toBeNull();
 });
 
-test('hapus atribut terpakai varian kini lolos dan varian yatim ikut dibersihkan lewat endpoint ajax', function () {
+test('hapus atribut lewat Simpan Atribut gak menyentuh varian (model WooCommerce)', function () {
     $admin = productAdmin();
     $product = variableProduct();
 
@@ -108,8 +113,10 @@ test('hapus atribut terpakai varian kini lolos dan varian yatim ikut dibersihkan
 
     $response->assertOk();
 
+    // Atribut hilang, varian tetap utuh — pembersihannya lewat tab Varian
+    // (Hapus Terpilih / Hapus Semua / Generate), bukan diam-diam dari Simpan Atribut.
     expect($product->fresh()->attributes()->count())->toBe(0)
-        ->and($product->variants()->count())->toBe(0);
+        ->and($product->variants()->count())->toBe(1);
 });
 
 test('simpan atribut di produk baru lewat silent store ajax mengembalikan product_id', function () {

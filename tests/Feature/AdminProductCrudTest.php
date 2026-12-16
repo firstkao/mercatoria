@@ -14,6 +14,23 @@ function adminUser(): User
     return User::factory()->admin()->create();
 }
 
+/** Produk sumber yang sah untuk Split Box: variable + atribut Tipe (Random + Set). */
+function produkSumberSplitBox(string $name, array $extra = []): Product
+{
+    $product = Product::factory()->create(array_merge([
+        'name' => $name,
+        'type' => Product::TYPE_VARIABLE,
+        'price_rmb' => 0,
+    ], $extra));
+
+    $attr = $product->attributes()->create(['name' => 'Tipe', 'position' => 0]);
+    foreach (['Random', 'Set'] as $i => $value) {
+        $attr->values()->create(['value' => $value, 'modifier' => 0, 'position' => $i]);
+    }
+
+    return $product;
+}
+
 test('admin dapat membuat produk baru', function () {
     $admin = adminUser();
     $game = Game::factory()->create();
@@ -127,7 +144,7 @@ test('field produk wajib divalidasi', function () {
 
 test('buat split box menyalin produk tanpa varian dengan is_split_box aktif', function () {
     $admin = User::factory()->admin()->create();
-    $product = Product::factory()->create(['name' => 'Figure Asli', 'price_rmb' => 100, 'is_active' => true]);
+    $product = produkSumberSplitBox('Figure Asli', ['price_rmb' => 100, 'is_active' => true]);
     ProductVariant::factory()->create(['product_id' => $product->id]);
 
     $this->actingAs($admin)->post("/office/products/{$product->id}/split-clone", [
@@ -278,7 +295,7 @@ test('varian tidak dibuat inline saat buat produk — via generate variations', 
 
 test('Buat Split Box: nama diberi suffix (Split Box) dan slug di-regenerate dari nama', function () {
     $admin = adminUser();
-    $product = Product::factory()->create(['name' => 'Millennium T-Shirt', 'slug' => 'millennium-tshirt']);
+    $product = produkSumberSplitBox('Millennium T-Shirt', ['slug' => 'millennium-tshirt']);
 
     $this->actingAs($admin)->post(route('office.products.split-clone', $product), [
         'split_name' => 'Millennium T-Shirt', 'split_price_rmb' => 10,
@@ -393,9 +410,9 @@ test('tab atribut & variasi terpisah, tabel variasi punya SKU, foto, & hapus mas
     $expectations = [
         'tombol simpan atribut' => str_contains($html, 'Simpan Atribut'),
         'tombol gabungan lama hilang' => ! str_contains($html, 'Simpan & Generate Varian'),
-        // Tombol 'Buat Variasi Otomatis' dipensiunkan — Simpan Atribut sudah merekonsiliasi.
+        // Tombol 'Buat Variasi Otomatis' dipensiunkan — tugasnya pindah ke tombol Generate Varian.
         'tombol tambah manual' => str_contains($html, 'Tambah Manual'),
-        'tombol hapus semua varian' => str_contains($html, 'Hapus SEMUA varian? Atribut akan tetap ada.'),
+        'tombol hapus semua varian' => str_contains($html, 'Hapus SEMUA varian produk ini? Atribut & nilainya tetap ada.'),
         'route hapus semua' => str_contains($html, route('office.products.variants.destroy-all', $product)),
         'form tambah manual' => str_contains($html, 'id="form-variant-new"')
             && str_contains($html, route('office.products.variants.store', $product)),

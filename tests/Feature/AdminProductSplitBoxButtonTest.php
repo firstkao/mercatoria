@@ -78,6 +78,37 @@ test('tombol Split Box TIDAK muncul kalau Tipe bukan Random + Set', function () 
     }
 });
 
+test('produk single dengan Tipe Random + Set pun TIDAK dapat tombol Split Box', function () {
+    $admin = User::factory()->admin()->create();
+
+    $product = Product::factory()->create(['type' => 'single', 'sku' => 'SPLIT-NO-6', 'price_rmb' => 10]);
+    $attr = $product->attributes()->create(['name' => 'Tipe', 'position' => 0]);
+    $attr->values()->create(['value' => 'Random', 'modifier' => 0]);
+    $attr->values()->create(['value' => 'Set', 'modifier' => 0]);
+
+    $this->actingAs($admin)->get(route('office.products.edit', $product))
+        ->assertOk()
+        ->assertDontSee('id="btn-open-split-clone"', false)
+        ->assertDontSee('id="modal-split-clone"', false);
+});
+
+test('endpoint split-clone menolak produk yang tidak memenuhi syarat', function () {
+    $admin = User::factory()->admin()->create();
+
+    // Produk single (bukan variable): tombolnya gak ada, endpoint pun menolak.
+    $product = Product::factory()->create(['type' => 'single', 'sku' => 'SPLIT-NO-7', 'price_rmb' => 10]);
+    $attr = $product->attributes()->create(['name' => 'Tipe', 'position' => 0]);
+    $attr->values()->create(['value' => 'Random', 'modifier' => 0]);
+    $attr->values()->create(['value' => 'Set', 'modifier' => 0]);
+
+    $this->actingAs($admin)->post(route('office.products.split-clone', $product), [
+        'split_name' => $product->name.' (Split Box)',
+        'split_price_rmb' => 100,
+    ])->assertSessionHasErrors('split_name');
+
+    expect(Product::where('name', 'like', '%(Split Box)%')->exists())->toBeFalse();
+});
+
 test('tombol Split Box juga tidak muncul di produk yang sudah Split Box', function () {
     $admin = User::factory()->admin()->create();
     $product = produkDenganAtributTipe(['Random', 'Set']);

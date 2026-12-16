@@ -10,15 +10,16 @@
     $isSplitBox = $product->exists && $product->is_split_box;
     $currentStatus = old('status', $product->exists ? ($product->status ?: ($product->is_active ? 'published' : 'draft')) : 'draft');
     $attrCount = $product->exists ? $product->attributes->count() : 0;
-    $hasSplitBoxAttr = $product->exists && $product->attributes->contains(fn ($a) => in_array(strtolower(trim($a->name)), ['random', 'set']));
-    // Tombol "Split Box" hanya untuk produk sumber paket: atribut bernama "Tipe"
-    // dengan nilai Random dan Set. Produk yang sudah Split Box tidak perlu tombol ini.
+    // Tombol "Split Box" hanya untuk produk variable dengan atribut bernama
+    // "Tipe" yang berisi nilai Random dan Set. Produk yang sudah Split Box
+    // tidak perlu tombol ini.
     $nilaiAtributTipe = $product->exists
         ? $product->attributes
             ->filter(fn ($a) => strtolower(trim((string) $a->name)) === 'tipe')
             ->flatMap(fn ($a) => $a->values->map(fn ($v) => strtolower(trim((string) $v->value))))
         : collect();
     $bolehSplitBox = $product->exists
+        && $product->type === 'variable'
         && ! $product->is_split_box
         && $nilaiAtributTipe->contains('random')
         && $nilaiAtributTipe->contains('set');
@@ -269,13 +270,7 @@
                                         style="background:#26222f; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
                                     Simpan Atribut
                                 </button>
-                                <button type="button" id="btn-replace-attrs"
-                                        data-url="{{ $product->exists ? route('office.products.attributes-replace', $product) : '' }}"
-                                        data-attr-ids="{{ $product->exists ? $product->attributes()->pluck('id')->map(fn ($id) => (int) $id)->implode(',') : '' }}"
-                                        style="background:#fff; color:#26222f; border:1px solid #26222f; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
-                                    Simpan &amp; Isi Varian
-                                </button>
-                                <span style="font-size:12px; color:#757575;">Simpan Atribut membuang baris varian yang sudah tidak cocok; “Simpan &amp; Isi Varian” menulis atribut + isian tabel varian sekaligus.</span>
+                                <span style="font-size:12px; color:#757575;">Model WooCommerce: Simpan Atribut cuma menyimpan atribut — varian dibuat lewat tombol “Generate Varian” di tab Varian.</span>
                             </div>
                             {{-- Keputusan desain: pesan atribut tampil inline di seksi ini — bukan kotak global atas halaman. --}}
                             <div id="attr-msg" style="display:none; padding:10px 14px; border-radius:10px; margin-top:12px; font-size:13px;"></div>
@@ -290,23 +285,12 @@
                                     @include('admin.products.partials.variants', ['product' => $product])
                                 @elseif (! $product->exists)
                                     <p style="margin:0; padding:16px; border:1px dashed #ddd; border-radius:12px; color:#757575; font-size:13px;">
-                                        Simpan atribut dulu — tabel varian muncul otomatis setelah produk tersimpan.
+                                        Simpan atribut dulu — setelah produk tersimpan, buat varian lewat tombol “Generate Varian” di sini.
                                     </p>
                                 @endif
                             </div>
                             {{-- Pesan varian tampil inline di seksi ini — bukan kotak global atas halaman. --}}
                             <div id="var-msg" style="display:none; padding:10px 14px; border-radius:10px; margin-top:12px; font-size:13px;"></div>
-
-                            {{-- Form pengganti form-variants-save: "Simpan & Isi Varian" mengirim
-                                 isian tab Atribut + baris tabel varian dalam SATU transaksi
-                                 (attributeFormData() meng-clone isi form ini). File ikut
-                                 multipart; foto varian yang dipilih tetap diproses. --}}
-                            <form id="form-attributes-replace" method="POST" enctype="multipart/form-data"
-                                  action="{{ $product->exists ? route('office.products.attributes-replace', $product) : '' }}"
-                                  data-attr-ids="{{ $product->exists ? $product->attributes()->pluck('id')->map(fn ($id) => (int) $id)->implode(',') : '' }}"
-                                  style="display:none">
-                                @csrf
-                            </form>
                         </div>
                     </div>
                 </div>
@@ -786,90 +770,6 @@
         flash('error', list && list.length ? list : (e && e.message ? [e.message] : ['Gagal menyimpan. Coba lagi.']), target);
     }
 
-    /**
-     * "Simpan & Isi Varian": kirim atribut + isian tabel varian dalam satu
-     * request. Tanpa ini, mengganti nilai atribut menghapus varian lama lalu
-     * membuat baris kosong baru — harga/berat/SKU yang sudah diisi hilang.
-     *
-     * Isi #form-attributes-replace (input baris di partial varian) di-clone,
-     * lalu elemen tab Atribut dipindah sementara ke elemen lepas supaya ikut
-     * ter-clone (cloneNode tidak membawa input yang menempel via atribut `form`).
-     */
-    function replaceAttributesFormData(replaceForm) {
-        var scope = document.getElementById('product-form-scope');
-        var host = document.createElement('div');
-        if (scope) host.appendChild(scope);
-
-        var fd;
-        try {
-            fd = new FormData(replaceForm);
-        } finally {
-            if (host.firstChild) form.parentNode.insertBefore(host.firstChild, form.nextSibling);
-        }
-
-        attrList.querySelectorAll('[name^="attributes["]').forEach(function (el) {
-            if (el.type === 'file') return;
-            fd.append(el.name, el.value);
-        });
-        // Atribut yang ada SAAT form dimuat — server memakainya untuk membedakan
-        // nilai yang tetap dipakai vs benar-benar diganti.
-        fd.append('previous_attribute_ids', (replaceForm.getAttribute('data-attr-ids') || '').split(','));
-        if (typeSel) fd.append('type', typeSel.value);
-
-        return fd;
-    }
-
-    (function () {
-        var replaceBtn = document.getElementById('btn-replace-attrs');
-        var replaceForm = document.getElementById('form-attributes-replace');
-        if (!replaceBtn || !replaceForm) return;
-
-        replaceBtn.addEventListener('click', function () {
-            clearFlash();
-
-            if (!replaceBtn.getAttribute('data-url')) {
-                flash('error', 'Simpan produk dulu — tombol ini butuh produk tersimpan.', 'attr');
-                return;
-            }
-
-            var label = replaceBtn.textContent;
-            replaceBtn.disabled = true;
-            replaceBtn.textContent = 'Menyimpan…';
-            var finish = function () { replaceBtn.disabled = false; replaceBtn.textContent = label; };
-
-            fetch(replaceBtn.getAttribute('data-url'), {
-                method: 'POST',
-                headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
-                body: replaceAttributesFormData(replaceForm),
-            }).then(function (res) {
-                return res.json().then(function (data) { return { ok: res.ok, data: data }; });
-            }).then(function (hasil) {
-                var data = hasil.data;
-                if (!hasil.ok || !data.success) throw { message: data.message, errors: data.errors };
-
-                attrList.innerHTML = data.html;
-                attrList.setAttribute('data-attr-count', String(data.attrCount));
-                attrIndex = data.attrCount;
-                attrsAtLoad = attributesFingerprint();
-                replaceForm.setAttribute('data-attr-ids', (data.previousAttributeIds || []).join(','));
-                updateHint();
-                var attrHint = document.querySelector('[data-attr-hint]');
-                if (data.attrCount > 0 && attrHint) attrHint.remove();
-
-                if (data.variantsHtml) {
-                    if (variantsList) {
-                        refreshVariantsList(data.variantsHtml);
-                        openTab('varian');
-                    } else {
-                        flash('success', data.message, 'attr');
-                    }
-                } else {
-                    flash('success', data.message, 'attr');
-                }
-            }).catch(function (e) { showJsonErrors(e, 'attr'); }).finally(finish);
-        });
-    })();
-
     document.getElementById('btn-save-attrs').addEventListener('click', function () {
         clearFlash();
         var btn = this;
@@ -894,54 +794,9 @@
                 // Atribut sudah ada isinya — panduan awal tidak relevan lagi.
                 var attrHint = document.querySelector('[data-attr-hint]');
                 if (data.attrCount > 0 && attrHint) attrHint.remove();
-                // Keputusan desain: simpan atribut = varian ikut disesuaikan.
-                // Lewat refreshVariantsList — bukan innerHTML mentah — supaya
-                // tombol di tab Varian (Simpan Varians, Generate, Tambah Manual,
-                // bulk bar) langsung ter-bind ulang dan HIDUP tanpa reload.
-                if (data.variantsHtml) {
-                    // Halaman mungkin dimuat saat produk belum ada / tipe belum
-                    // variable — #variants-list & form simpan belum ada: bangun
-                    // sendiri + pasang URL dari respons (umpan pemilik 14 Des).
-                    if (!variantsList) {
-                        var panel = document.querySelector('[data-prod-panel="varian"]');
-                        if (panel) {
-                            var old = panel.querySelector('#variants-list');
-                            if (old) old.remove();
-                            var wrap = document.createElement('div');
-                            wrap.id = 'variants-list';
-                            wrap.setAttribute('data-variant-count', '0');
-                            panel.insertBefore(wrap, panel.firstChild);
-                            variantsList = wrap;
-                        }
-                    }
-                    if (data.urls) {
-                        variantsTableUrl = data.urls.table;
-                        if (saveVariantsForm) {
-                            saveVariantsForm.setAttribute('action', data.urls.save);
-                        } else {
-                            var f = document.createElement('form');
-                            f.id = 'form-variants-save';
-                            f.method = 'POST';
-                            f.enctype = 'multipart/form-data';
-                            f.style.display = 'none';
-                            f.setAttribute('action', data.urls.save);
-                            f.innerHTML = '<input type="hidden" name="_token" value="' + csrf + '">';
-                            document.body.appendChild(f);
-                            saveVariantsForm = f;
-                        }
-                        saveVariantsUrl = data.urls.save;
-                    }
-                    refreshVariantsList(data.variantsHtml);
-                    if (data.variant_count !== undefined && variantsList) {
-                        variantsList.setAttribute('data-variant-count', String(data.variant_count));
-                    }
-                }
-                var summary = data.variant_summary || {};
-                var msg = 'Atribut tersimpan.';
-                if (data.variant_count !== undefined) {
-                    msg += ' Varian: ' + (summary.created || 0) + ' baru, ' + (summary.kept || 0) + ' tetap, ' + (summary.deleted || 0) + ' dihapus (total ' + data.variant_count + ').';
-                }
-                flash('success', msg, 'attr');
+                // Model WooCommerce: Simpan Atribut gak menyentuh varian — tab
+                // Varian di-update lewat Generate/Simpan Varians di tempatnya.
+                flash('success', 'Atribut tersimpan.', 'attr');
             }).catch(function (e) { showJsonErrors(e, 'attr'); }).finally(finish);
             return;
         }
@@ -1108,8 +963,9 @@
             variantsList.querySelectorAll('[data-up]').forEach(initUploadBox);
         }
 
-        // Tombol Simpan Varians hidup di partial.
+        // Tombol Simpan Varians & Generate Varian hidup di partial.
         bindSaveVariantsButton();
+        bindGenerateVariantsButton();
     }
 
     /** Tukar isi #variants-list dengan HTML partial baru, lalu bind ulang. */
@@ -1123,6 +979,31 @@
         if (newVp) newVp.value = String(variantsNavPage);
         bindVariantsArea();
         updateHint();
+    }
+
+    /** Tombol Generate Varian: bikin varian dari kombinasi atribut (ala WooCommerce "Generate variations"). */
+    function bindGenerateVariantsButton() {
+        var btn = document.getElementById('btn-generate-variants');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+            clearFlash();
+            var label = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Menyusun…';
+
+            fetch(btn.getAttribute('data-generate'), {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            }).then(function (res) { return res.json(); }).then(function (data) {
+                if (!data.success) throw { message: data.message, errors: data.errors };
+                refreshVariantsList(data.html);
+                if (data.variantCount !== undefined) variantsList.setAttribute('data-variant-count', String(data.variantCount));
+                flash('success', data.message || 'Varian digenerate.', 'var');
+            }).catch(function (e) { showJsonErrors(e, 'var'); }).finally(function () {
+                btn.disabled = false;
+                btn.textContent = label;
+            });
+        });
     }
 
     /** Tombol Simpan Varians: AJAX terpisah dari Simpan produk utama. */

@@ -23,11 +23,8 @@ function exportedCsv(User $admin, array $params = []): string
     $response = test()->actingAs($admin)->get('/office/products/export'.($params ? '?'.http_build_query($params) : ''));
     $response->assertOk();
 
-    ob_start();
-    $response->streamedContent();
-    $content = (string) ob_get_clean();
-
-    return $content;
+    // streamedContent() sudah mengembalikan isi stream — tidak lewat output buffer.
+    return $response->streamedContent();
 }
 
 beforeEach(function () {
@@ -63,7 +60,9 @@ test('ekspor CSV memuat produk dan baris variannya dengan header yang dikenali i
 });
 
 test('ekspor mengikuti filter status yang sedang aktif', function () {
-    Product::factory()->create(['sku' => 'DRAFT-1', 'status' => Product::STATUS_DRAFT]);
+    // Factory mengirim is_active=true — status eksplisit DRAFT akan tertimpa model
+    // (is_active menang), jadi produk draf dibuat lewat is_active=false.
+    Product::factory()->create(['sku' => 'DRAFT-1', 'is_active' => false]);
     Product::factory()->create(['sku' => 'PUB-1', 'status' => Product::STATUS_PUBLISHED]);
 
     $csv = exportedCsv($this->admin, ['status' => 'published']);
@@ -95,7 +94,12 @@ test('impor CSV round-trip dari hasil ekspor mengembalikan produk + varian (mode
         ->and((int) $varian->weight_gram)->toBe(300);
 });
 
-test('impor ulang bersifat idempoten — tidak menggandakan produk/varian dengan SKU sama', function () {
+test('impor ulang CSV sama menambah salinan baru — 1 produk diimpor 2x jadi 2', function () {
+    // Impor ala injeksi: setiap baris jadi entri baru. SKU bentrok dibuatkan
+    // unik (suffix -2), varian salinannya menempel induk salinannya.
+    // Impor butuh game induk (fallback: game pertama) — CSV tanpa nama game.
+    \App\Models\Game::factory()->create();
+
     $csv = "tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status,kategori_merch,toko,tags,gambar,deskripsi_gambar\n"
         ."variable,Reog,REOG-2,,100,300,tersedia,draft,,,,,\n"
         ."variation,Phainon,REOG-2-PH,REOG-2,120,300,tersedia,,,,,,\n";
@@ -107,8 +111,41 @@ test('impor ulang bersifat idempoten — tidak menggandakan produk/varian dengan
     }
 
     expect(Product::where('sku', 'REOG-2')->count())->toBe(1)
-        ->and(ProductVariant::where('sku', 'REOG-2-PH')->count())->toBe(1)
-        ->and((float) ProductVariant::where('sku', 'REOG-2-PH')->value('price_rmb'))->toEqual(120.0);
+        ->and(Product::where('sku', 'REOG-2-2')->count())->toBe(1)
+        ->and(Product::count())->toBe(2)
+        // Varian salinan kedua menempel induk salinan kedua.
+        ->and(ProductVariant::where('sku', 'REOG-2-PH-2')->value('product_id'))->toBe(Product::where('sku', 'REOG-2-2')->value('id'))
+        ->and((float) ProductVariant::where('sku', 'REOG-2-PH-2')->value('price_rmb'))->toEqual(120.0);
+});
+
+test('impor tidak menimpa data produk lama — SKU sama jadi salinan baru dengan SKU unik', function () {
+    // Produk lama sudah diedit lewat web: tetap utuh. Baris CSV dengan SKU
+    // yang sama masuk sebagai salinan baru (EDIT-1-2), bukan menimpa.
+    $lama = Product::factory()->create([
+        'sku' => 'EDIT-1',
+        'name' => 'Reog Premium (editan)',
+        'price_rmb' => 999,
+        'availability' => 'habis',
+    ]);
+
+    $csv = "tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status,kategori_merch,toko,tags,gambar,deskripsi_gambar\n"
+        ."simple,Reog Premium Sumber CSV,EDIT-1,,55,150,tersedia,published,,,,,\n"
+        ."simple,Produk Benar-Benar Baru,BARU-9,,80,200,tersedia,draft,,,,,\n";
+
+    $this->actingAs($this->admin)
+        ->post('/office/products/import', ['file' => csvUpload($csv)])
+        ->assertRedirect(route('office.products.index'));
+
+    $lama->refresh();
+    expect($lama->name)->toBe('Reog Premium (editan)')
+        ->and((float) $lama->price_rmb)->toEqual(999.0)
+        ->and($lama->availability)->toBe('habis')
+        ->and(Product::where('sku', 'EDIT-1')->count())->toBe(1)
+        // Salinan baru dengan SKU unik + produk baru dari baris lain.
+        ->and(Product::where('sku', 'EDIT-1-2')->value('name'))->toBe('Reog Premium Sumber CSV')
+        ->and((float) Product::where('sku', 'EDIT-1-2')->value('price_rmb'))->toEqual(55.0)
+        ->and(Product::where('sku', 'BARU-9')->exists())->toBeTrue()
+        ->and(Product::count())->toBe(3);
 });
 
 test('impor varian tanpa induk yang dikenal dilewati dan dilaporkan', function () {
@@ -123,29 +160,54 @@ test('impor varian tanpa induk yang dikenal dilewati dan dilaporkan', function (
     expect(ProductVariant::where('sku', 'YATIM-1')->exists())->toBeFalse();
 });
 
-test('mode sinkron menghapus produk yang tidak ada di CSV', function () {
-    Product::factory()->create(['sku' => 'DIPERTAHANKAN']);
-    $dihapus = Product::factory()->create(['sku' => 'HILANG']);
+test('impor tidak pernah menghapus produk di luar CSV — nambah, bukan replace (umpan pemilik)', function () {
+    // Keputusan desain: impor hanya menambah. Mode "sinkron" yang menghapus
+    // katalog di luar CSV dipensiunkan — dulu popup confirm() asing gampang
+    // mengarahkan pemilik ke mode hapus.
+    Product::factory()->create(['sku' => 'LAMA-1']);
+    Product::factory()->create(['sku' => 'LAMA-2']);
 
     $csv = "tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status,kategori_merch,toko,tags,gambar,deskripsi_gambar\n"
-        ."simple,Produk Lama,DIPERTAHANKAN,,100,200,tersedia,draft,,,,,\n";
+        ."simple,Produk Baru,BARU-1,,100,200,tersedia,draft,,,,,\n";
 
     $this->actingAs($this->admin)
         ->post('/office/products/import', ['file' => csvUpload($csv), 'mode' => 'sync'])
         ->assertRedirect(route('office.products.index'));
 
-    expect(Product::where('sku', 'HILANG')->exists())->toBeFalse()
-        ->and(Product::where('sku', 'DIPERTAHANKAN')->exists())->toBeTrue()
-        ->and($dihapus->fresh())->toBeNull();
+    expect(Product::where('sku', 'BARU-1')->exists())->toBeTrue()
+        ->and(Product::where('sku', 'LAMA-1')->exists())->toBeTrue()
+        ->and(Product::where('sku', 'LAMA-2')->exists())->toBeTrue()
+        ->and(Product::count())->toBe(3);
 });
 
-test('halaman products menampilkan tombol Ekspor & Impor CSV', function () {
+test('impor lima produk lama tetap utuh saat CSV berisi produk baru saja (skenario pemilik)', function () {
+    $lama = collect(['KAOS-1', 'KAOS-2', 'GANTUNGAN-1', 'STIKER-1', 'POSTER-1'])
+        ->map(fn ($sku) => Product::factory()->create(['sku' => $sku]));
+
+    $csv = "tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status,kategori_merch,toko,tags,gambar,deskripsi_gambar\n"
+        ."simple,Reog Baru A,REOG-A,,50,100,tersedia,draft,,,,,\n"
+        ."simple,Reog Baru B,REOG-B,,60,110,tersedia,draft,,,,,\n";
+
+    $this->actingAs($this->admin)
+        ->post('/office/products/import', ['file' => csvUpload($csv)])
+        ->assertRedirect(route('office.products.index'));
+
+    expect(Product::count())->toBe(7)
+        ->and($lama->every(fn ($p) => $p->fresh()->exists))->toBeTrue()
+        ->and(Product::where('sku', 'REOG-A')->exists())->toBeTrue()
+        ->and(Product::where('sku', 'REOG-B')->exists())->toBeTrue();
+});
+
+test('halaman products menampilkan tombol Ekspor & Impor CSV tanpa popup asing', function () {
     $this->actingAs($this->admin)->get('/office/products')
         ->assertOk()
         ->assertSee('Ekspor CSV')
         ->assertSee('Impor CSV')
         ->assertSee(route('office.products.export'), false)
-        ->assertSee(route('office.products.import'), false);
+        ->assertSee(route('office.products.import'), false)
+        // Popup confirm()/alert() asing dilarang — impor langsung diproses.
+        ->assertDontSee('Mode SINKRON', false)
+        ->assertDontSee('submitImportCsv', false);
 });
 
 test('export & import katalog ditolak untuk non-admin', function () {

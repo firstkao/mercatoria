@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Game;
-use App\Models\OrderItemSnapshot;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Tag;
@@ -13,7 +12,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -70,14 +68,19 @@ class ProductCatalogController extends Controller
     }
 
     /**
-     * Impor CSV (multipart). SKU jadi kunci (firstOrNew → idempoten), status
-     * ikut CSV, varian ditautkan lewat kolom `induk`. Berkas tidak disimpan.
+     * Impor CSV (multipart). Setiap baris selalu jadi entri BARU — impornya
+     * ala injeksi: katalog 5 produk diimpor 10 jadi 15. SKU yang bentrok
+     * dibuatkan SKU unik (suffix -2, -3, …), varian ditautkan lewat kolom
+     * `induk`. Berkas tidak disimpan.
+     *
+     * Impor tidak pernah mengubah/menghapus produk yang sudah ada, apa pun isi
+     * CSV (keputusan desain: katalog buatan pemilik yang sudah diedit lewat
+     * web aman dari file CSV).
      */
     public function import(Request $request): RedirectResponse
     {
         $request->validate([
             'file' => ['required', 'file', 'mimes:csv,txt', 'max:8192'],
-            'mode' => ['nullable', 'in:update,sync'],
         ]);
 
         $rows = $this->readCsv($request->file('file')->getRealPath());
@@ -85,7 +88,6 @@ class ProductCatalogController extends Controller
             return back()->with('error', 'CSV kosong atau header tidak dikenali.');
         }
 
-        $mode = (string) $request->input('mode', 'update');
         $stats = ['produk' => 0, 'varian' => 0, 'dilewati' => 0];
         $parentIds = [];
         $gagal = [];
@@ -97,6 +99,9 @@ class ProductCatalogController extends Controller
                 $name = trim((string) ($row['nama'] ?? ''));
 
                 if (str_starts_with($type, 'variation')) {
+                    // Induk dicari dari produk yang baru diimpor di berkas ini
+                    // lebih dulu; kalau tidak ada, produk lama dengan SKU itu
+                    // dipakai — varian barunya tetap ditambah ke situ.
                     $parentKey = trim((string) ($row['induk'] ?? ''));
                     $parentId = $parentKey !== ''
                         ? ($parentIds[$parentKey] ?? Product::query()->where('sku', $parentKey)->value('id'))
@@ -109,8 +114,7 @@ class ProductCatalogController extends Controller
                         continue;
                     }
 
-                    $this->upsertVariant((int) $parentId, $row, $sku, $name);
-                    $stats['varian']++;
+                    $this->tambahVarianBaru((int) $parentId, $row, $sku, $name, $stats);
 
                     continue;
                 }
@@ -121,7 +125,7 @@ class ProductCatalogController extends Controller
                     continue;
                 }
 
-                $product = $this->upsertProduct($row, $sku, $name);
+                $product = $this->tambahProdukBaru($row, $sku, $name);
                 if ($product === null) {
                     $stats['dilewati']++;
                     $gagal[] = 'baris '.($baris + 2).': produk tidak bisa dibuat ('.$sku.')';
@@ -129,24 +133,14 @@ class ProductCatalogController extends Controller
                     continue;
                 }
 
-                $parentIds[$product->sku] = $product->id;
+                // Kunci = SKU dari CSV (bukan hasil pembuatan unik) — kolom
+                // `induk` di baris varian merujuk SKU CSV.
+                $parentIds[$sku] = $product->id;
                 $stats['produk']++;
             }
         });
 
-        $pesan = "Impor selesai — produk: {$stats['produk']}, varian: {$stats['varian']}, dilewati: {$stats['dilewati']}.";
-
-        if ($mode === 'sync' && $parentIds !== []) {
-            // Mode sinkron: produk yang TIDAK ada di CSV dihapus permanen.
-            // Foto ikut dibersihkan hanya bila tidak dipakai snapshot order.
-            $sisa = Product::query()->whereNotIn('id', array_values($parentIds))->get();
-            foreach ($sisa as $product) {
-                $this->deleteProductFiles($product);
-                $product->delete();
-            }
-
-            $pesan .= " Mode sinkron: {$sisa->count()} produk di luar CSV dihapus.";
-        }
+        $pesan = "Impor selesai — produk ditambah: {$stats['produk']}, varian ditambah: {$stats['varian']}, dilewati: {$stats['dilewati']}.";
 
         if ($gagal !== []) {
             return redirect()->route('office.products.index')
@@ -255,7 +249,7 @@ class ProductCatalogController extends Controller
     /**
      * @param  array<string, string>  $row
      */
-    private function upsertProduct(array $row, string $sku, string $name): ?Product
+    private function tambahProdukBaru(array $row, string $sku, string $name): ?Product
     {
         $attributes = [
             'name' => mb_substr($name !== '' ? $name : $sku, 0, 150),
@@ -273,27 +267,24 @@ class ProductCatalogController extends Controller
             $attributes['is_active'] = $status !== Product::STATUS_HIDDEN;
         }
 
-        // SKU = kunci impor. Tanpa SKU, nama dipakai sebagai kunci (template
-        // sederhana boleh kosong di kolom sku).
-        $product = $sku !== ''
-            ? Product::query()->firstOrNew(['sku' => $sku])
-            : Product::query()->firstOrNew(['name' => $attributes['name']]);
-
+        $product = new Product;
         $product->fill($attributes);
+        // Kolom sku wajib terisi (NOT NULL + unique): pakai SKU CSV, kalau kosong
+        // buatkan otomatis; SKU yang sudah terpakai dibuatkan unik (suffix -2,
+        // -3, …) supaya setiap baris tetap jadi produk baru.
+        $product->sku = $sku !== '' ? $this->skuUnikProduk($sku) : $this->skuImporOtomatis();
 
-        if (! $product->exists) {
-            // Produk baru wajib punya game. Kolom kategori_merch berisi NAMA game
-            // saat ekspor; kalau kosong/tak dikenal, pakai game pertama supaya
-            // impor tetap menghasilkan produk yang bisa dikelola.
-            $product->game_id = $this->resolveGameId(trim((string) ($row['kategori_merch'] ?? '')))
-                ?? Game::query()->orderBy('id')->value('id');
-            if ($product->game_id === null) {
-                return null; // belum ada game sama sekali — produk mustahil dibuat
-            }
-            $product->slug = $this->uniqueSlug((string) $attributes['name']);
-            $product->status = $attributes['status'] ?? Product::STATUS_DRAFT;
-            $product->is_active = $attributes['is_active'] ?? true;
+        // Produk baru wajib punya game. Kolom kategori_merch berisi NAMA game
+        // saat ekspor; kalau kosong/tak dikenal, pakai game pertama supaya
+        // impor tetap menghasilkan produk yang bisa dikelola.
+        $product->game_id = $this->resolveGameId(trim((string) ($row['kategori_merch'] ?? '')))
+            ?? Game::query()->orderBy('id')->value('id');
+        if ($product->game_id === null) {
+            return null; // belum ada game sama sekali — produk mustahil dibuat
         }
+        $product->slug = $this->uniqueSlug((string) $attributes['name']);
+        $product->status = $attributes['status'] ?? Product::STATUS_DRAFT;
+        $product->is_active = $attributes['is_active'] ?? true;
 
         $product->save();
 
@@ -304,10 +295,43 @@ class ProductCatalogController extends Controller
         return $product->refresh();
     }
 
+    /** SKU acak untuk baris CSV tanpa kolom sku — dijamin belum terpakai. */
+    private function skuImporOtomatis(): string
+    {
+        do {
+            $sku = 'CSV-'.strtoupper(bin2hex(random_bytes(4)));
+        } while (Product::query()->where('sku', $sku)->exists());
+
+        return $sku;
+    }
+
+    /** SKU yang bentrok dibuatkan unik: REOG-2 → REOG-2-2, -3, dst. */
+    private function skuUnikProduk(string $sku): string
+    {
+        $hasil = $sku;
+        for ($n = 2; Product::query()->where('sku', $hasil)->exists(); $n++) {
+            $hasil = $sku.'-'.$n;
+        }
+
+        return $hasil;
+    }
+
+    /** SKU varian yang bentrok dibuatkan unik dengan pola yang sama. */
+    private function skuUnikVarian(string $sku): string
+    {
+        $hasil = $sku;
+        for ($n = 2; ProductVariant::query()->where('sku', $hasil)->exists(); $n++) {
+            $hasil = $sku.'-'.$n;
+        }
+
+        return $hasil;
+    }
+
     /**
      * @param  array<string, string>  $row
+     * @param  array<string, int>  $stats
      */
-    private function upsertVariant(int $productId, array $row, string $sku, string $name): void
+    private function tambahVarianBaru(int $productId, array $row, string $sku, string $name, array &$stats): void
     {
         $attributes = [
             'product_id' => $productId,
@@ -317,14 +341,11 @@ class ProductCatalogController extends Controller
 
         $this->fillNumbers($attributes, $row);
 
-        $variant = $sku !== ''
-            ? ProductVariant::query()->firstOrNew(['sku' => $sku])
-            : ProductVariant::query()->firstOrNew(['product_id' => $productId, 'name' => $attributes['name']]);
-
-        // Varian berpindah induk saat SKU-nya sudah ada di produk lain: ikut
-        // CSV (sumber kebenaran), bukan diam-diam menempel induk lama.
-        $variant->fill($attributes);
-        $variant->save();
+        // Setiap baris varian jadi varian baru — SKU bentrok dibuatkan unik.
+        $variant = ProductVariant::create($attributes + [
+            'sku' => $sku !== '' ? $this->skuUnikVarian($sku) : null,
+        ]);
+        $stats['varian']++;
 
         $this->syncImage($variant, (string) ($row['gambar'] ?? ''), 'image_path');
     }
@@ -484,35 +505,5 @@ class ProductCatalogController extends Controller
         fclose($handle);
 
         return $rows;
-    }
-
-    private function deleteProductFiles(Product $product): void
-    {
-        $paths = array_filter([$product->image_path, $product->description_image_path]);
-
-        foreach ($product->variants as $variant) {
-            $paths[] = $variant->image_path;
-        }
-
-        foreach (array_filter($paths) as $path) {
-            if (! Str::startsWith($path, 'products/')) {
-                continue;
-            }
-
-            // Foto yang dibekukan di snapshot order masih dipakai halaman riwayat
-            // pesanan, jadi berkasnya jangan dihapus.
-            $dipakai = OrderItemSnapshot::query()
-                ->where(fn ($q) => $q->where('product_image_path', $path)->orWhere('variant_image_path', $path))
-                ->exists();
-            if ($dipakai) {
-                continue;
-            }
-
-            foreach (['app/private/', 'app/private/originals/'] as $prefix) {
-                if (File::exists(storage_path($prefix.$path))) {
-                    File::delete(storage_path($prefix.$path));
-                }
-            }
-        }
     }
 }

@@ -35,24 +35,13 @@
         </div>
     </div>
 
-    {{-- Form impor tersembunyi: di luar form filter/bulk supaya tidak nested (HTML invalid). --}}
+    {{-- Form impor tersembunyi: di luar form filter/bulk supaya tidak nested (HTML invalid).
+         Impor selalu menambah/memperbarui sesuai SKU — tidak pernah menghapus produk lama,
+         jadi tanpa dialog apa pun: pilih berkas, langsung diproses. --}}
     <form id="import-csv-form" method="POST" action="{{ route('office.products.import') }}" enctype="multipart/form-data" style="display:none;">
         @csrf
-        <input type="file" name="file" id="import-csv-input" accept=".csv,text/csv" required onchange="submitImportCsv(this)">
-        <input type="hidden" name="mode" value="update">
+        <input type="file" name="file" id="import-csv-input" accept=".csv,text/csv" required onchange="if (this.files.length) this.form.submit();">
     </form>
-    <script>
-        // Dua mode impor: default menambah/memperbarui sesuai SKU; mode sinkron
-        // menghapus produk yang tidak ada di CSV — hanya lewat konfirmasi eksplisit.
-        function submitImportCsv(input) {
-            if (!input.files.length) return;
-            var form = input.form;
-            form.querySelector('[name=mode]').value = confirm(
-                'Mode SINKRON: produk yang tidak ada di CSV akan DIHAPUS permanen.\n\nOK = sinkron (hapus), Batal = hanya tambah/perbarui.'
-            ) ? 'sync' : 'update';
-            form.submit();
-        }
-    </script>
 
     {{-- Tab Status --}}
     @php

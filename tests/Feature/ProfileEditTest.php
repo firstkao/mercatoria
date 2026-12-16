@@ -19,7 +19,7 @@ test('user dapat melihat dan mengubah profil', function () {
         'kecamatan' => 'Kebayoran Baru',
         'alamat' => 'Jalan Baru No. 1, RT 02/RW 05',
         'kode_pos' => '12120',
-    ])->assertRedirect('/profile/edit');
+    ])->assertRedirect('/dashboard');
 
     $user->refresh();
     expect($user->name)->toBe('Nama Baru')

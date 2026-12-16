@@ -83,12 +83,12 @@ test('produk variable: create, generate variations, harga per varian, checkout',
         ->and($product->attributes()->count())->toBe(1)
         ->and($product->attributes()->first()->values()->count())->toBe(2);
 
-    // Umpan pemilik 14 Des: varian sudah dibuat OTOMATIS saat create (atribut di-ikut-
-    // rekonsiliasi) — generate ulang tinggal mempertahankan, tanpa duplikasi.
+    // Umpan pemilik 14 Des: produk variable baru dengan atribut langsung punya
+    // varian — generate ulang tinggal mempertahankan, tanpa duplikasi.
     $this->actingAs($admin)
         ->post("/office/products/{$product->id}/generate-variations")
         ->assertOk()
-        ->assertJson(['success' => true, 'created' => 0, 'kept' => 2, 'deleted' => 0, 'variant_count' => 2]);
+        ->assertJson(['success' => true, 'created' => 0, 'kept' => 2, 'deleted' => 0, 'variantCount' => 2]);
 
     $variants = $product->variants()->orderBy('id')->get();
     expect($variants)->toHaveCount(2)
@@ -305,7 +305,7 @@ test('generate varian 4 x 2 menghasilkan 8 kombinasi', function () {
 
     $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations")
         ->assertOk()
-        ->assertJson(['success' => true, 'created' => 0, 'kept' => 8, 'deleted' => 0, 'variant_count' => 8]);
+        ->assertJson(['success' => true, 'created' => 0, 'kept' => 8, 'deleted' => 0, 'variantCount' => 8]);
 
     $variants = $product->variants()->withCount('attributeValues')->get();
 
@@ -370,13 +370,13 @@ test('menambah atribut lalu generate menghapus varian yang sudah basi', function
         ],
     ])->assertSessionHasNoErrors();
 
-    // Simpan produk kini merekonsiliasi langsung: varian basi S/M hilang,
-    // kombinasi 2x2 terbentuk tanpa perlu tekan Generate lagi.
-    expect($product->variants()->count())->toBe(4);
+    // Model WooCommerce: Simpan Perubahan GAK menyentuh varian — atribut baru
+    // tersimpan, varian lama tetap utuh sampai pemilik menekan Generate.
+    expect($product->variants()->count())->toBe(2);
 
     $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations")
         ->assertOk()
-        ->assertJson(['created' => 0, 'kept' => 4, 'deleted' => 0]);
+        ->assertJson(['created' => 4, 'kept' => 0, 'deleted' => 2]);
 
     expect($product->variants()->count())->toBe(4);
 });
@@ -476,13 +476,13 @@ test('hapus semua varian membuka jalan untuk mengubah atribut', function () {
         ],
     ];
 
-    // Ganti nilai S + M jadi S saja langsung lolos — varian yang memakai nilai
-    // M otomatis terkonsiliasi (tanpa palang yang memaksa hapus varian manual).
+    // Ganti nilai S + M jadi S saja langsung lolos — atribut tersimpan, tapi
+    // varian TIDAK disentuh (model WooCommerce: atribut & varian dipisah).
     $this->actingAs($admin)->put("/office/products/{$product->id}", $payload())
         ->assertSessionHasNoErrors();
 
     expect($ukuran->values()->count())->toBe(1)
-        ->and($product->variants()->count())->toBe(1);
+        ->and($product->variants()->count())->toBe(2);
 
     // Admin menekan "Hapus Semua Varian" — bersih dan atribut tetap utuh.
     $this->actingAs($admin)->delete("/office/products/{$product->id}/variants")->assertRedirect();
@@ -490,11 +490,13 @@ test('hapus semua varian membuka jalan untuk mengubah atribut', function () {
     expect($product->variants()->count())->toBe(0)
         ->and($product->attributes()->count())->toBe(1);
 
-    // Simpan atribut lagi tetap sehat.
-    $this->actingAs($admin)->put("/office/products/{$product->id}", $payload())
-        ->assertSessionHasNoErrors();
+    // Generate ulang: hanya kombinasi dari nilai yang tersisa (S) yang muncul.
+    $this->actingAs($admin)->postJson("/office/products/{$product->id}/generate-variations")
+        ->assertOk()
+        ->assertJson(['created' => 1, 'kept' => 0, 'deleted' => 0]);
 
-    expect($ukuran->values()->count())->toBe(1);
+    expect($ukuran->values()->count())->toBe(1)
+        ->and($product->variants()->count())->toBe(1);
 });
 
 test('snapshot pesanan memakai sku induk bila sku varian kosong', function () {
@@ -769,7 +771,7 @@ test('produk variable tanpa varian tetap diturunkan ke draft saat diterbitkan', 
     expect(session('warning'))->toContain('varian');
 });
 
-test('varian manual selamat dari rekonsiliasi Simpan Atribut lewat penanda is_manual', function () {
+test('varian manual selamat dari rekonsiliasi lewat penanda is_manual', function () {
     // Keputusan desain: Tambah Manual = varian bebas di luar matriks atribut —
     // penanda is_manual yang melindunginya, bukan lagi heuristik "tanpa pivot".
     $admin = User::factory()->admin()->create();
@@ -786,14 +788,9 @@ test('varian manual selamat dari rekonsiliasi Simpan Atribut lewat penanda is_ma
     $attr = $product->attributes()->create(['name' => 'Ukuran', 'position' => 1]);
     $vals = collect(['S', 'M'])->map(fn ($v, $i) => $attr->values()->create(['value' => $v, 'modifier' => 0, 'position' => $i]));
 
-    $res = $this->actingAs($admin)->postJson(route('office.products.attributes', $product), [
-        'attributes_present' => '1',
-        'attributes' => [[
-            'id' => $attr->id,
-            'name' => 'Ukuran',
-            'values' => $vals->map(fn ($v) => ['id' => $v->id, 'value' => $v->value, 'modifier' => 0])->all(),
-        ]],
-    ]);
+    // Model WooCommerce: rekonsiliasi hidup di tombol Generate Varian, bukan di
+    // Simpan Atribut — varian manual tetap dilindungi lewat penanda is_manual.
+    $res = $this->actingAs($admin)->postJson(route('office.products.generate-variations', $product));
 
     $res->assertOk();
 

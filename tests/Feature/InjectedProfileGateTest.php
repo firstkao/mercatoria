@@ -99,10 +99,10 @@ test('akun inject tetap bisa membuka & mengirim form profil sendiri (jalur kelua
         'kode_pos' => '12110',
     ];
 
-    // Tanpa tanggal lahir: profil belum lengkap → tetap di halaman edit, dengan pesan.
+    // Tanpa tanggal lahir: profil belum lengkap → ditolak dengan pesan (tgl_lahir
+    // wajib untuk melengkapi profil dan terkunci permanen setelah disimpan).
     $response = $this->actingAs($user)->put(route('profile.update'), $payload);
-    $response->assertSessionDoesntHaveErrors();
-    $response->assertSessionHas('status', 'Profil diperbarui.');
+    $response->assertSessionHasErrors(['tgl_lahir']);
 
     // Sekali lagi + tanggal lahir → lengkap, langsung dilepas ke dashboard.
     $response = $this->actingAs($user)->put(route('profile.update'), $payload + ['tgl_lahir' => '1998-05-04']);
@@ -162,8 +162,10 @@ test('akun biasa (bukan inject) tidak diganggu gerbang walau profilnya polos', f
 test('admin akun inject tidak tertahan gerbang (panel office tetap normal)', function () {
     $admin = injectedUser(['role' => User::ROLE_ADMIN]);
 
+    // Admin gak ikut gerbang: kelengkapan profil bukan urusannya.
     expect($admin->isMigrated())->toBeTrue()
-        ->and($admin->profileGaps())->not->toBeEmpty();
+        ->and($admin->profileGaps())->toBe([])
+        ->and($admin->needsProfileUpdate())->toBeFalse();
 
     $this->actingAs($admin)->get('/semua-produk')->assertOk();
 });
