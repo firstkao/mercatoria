@@ -70,8 +70,13 @@ test('template CSV bisa diunduh, berisi header yang dikenali importer', function
         ->and($header)->toContain('tipe')
         ->and($header)->toContain('sku_induk')
         ->and($header)->toContain('atribut1_nama')
+        ->and($header)->toContain('atribut1_nilai')
         ->and($header)->not->toContain('induk')            // diganti sku_induk
-        ->and($header)->not->toContain('atribut1_nama_produk');
+        ->and($header)->not->toContain('atribut1_nama_produk')
+        // Harga/berat/stok cuma satu kolom, dibaca menurut `tipe` barisnya.
+        ->and($header)->not->toContain('price_rmb_varian')
+        ->and($header)->not->toContain('berat_gram_varian')
+        ->and($header)->not->toContain('ketersediaan_varian');
 
     // Setiap baris punya jumlah kolom yang sama dengan header.
     foreach ($lines as $row) {

@@ -55,7 +55,8 @@ function bugHeaderBaru(int $atributProduk = 1): string
     return implode(',', $head);
 }
 
-// Header format TERBARU: atribut & nilai dulu, lalu baris varian dengan SKU-nya.
+// Header format TERBARU: harga/berat/stok cuma satu kolom, nilai atribut di
+// baris varian, lalu identitas varian.
 function bugHeaderFinal(int $pasangan = 1): string
 {
     $head = ['tipe', 'nama_produk', 'sku_produk', 'status', 'ketersediaan', 'price_rmb', 'berat_gram', 'toko', 'tags'];
@@ -63,7 +64,7 @@ function bugHeaderFinal(int $pasangan = 1): string
         $head[] = 'atribut'.$i.'_nama';
         $head[] = 'atribut'.$i.'_nilai';
     }
-    $head = array_merge($head, ['nama_varian', 'sku_varian', 'sku_induk', 'price_rmb_varian', 'berat_gram_varian', 'ketersediaan_varian']);
+    $head = array_merge($head, ['nama_varian', 'sku_varian', 'sku_induk']);
 
     return implode(',', $head);
 }
@@ -118,7 +119,7 @@ test('baris produk variable tanpa atribut tetap menghasilkan atribut yang bisa d
         ->and($variant->attributeValues()->first()->value)->toBe('Chibi');
 });
 
-test('ekspor menulis atribut di baris VARIAN juga, bukan hanya di induk', function () {
+test('ekspor menulis nilai atribut di baris VARIAN, baris induk hanya nama atributnya', function () {
     $product = Product::factory()->create(['type' => Product::TYPE_VARIABLE, 'sku' => 'RT-1']);
     $attr = $product->attributes()->create(['name' => 'Karakter', 'position' => 0]);
     $phainon = $attr->values()->create(['value' => 'Phainon', 'position' => 0]);
@@ -132,18 +133,19 @@ test('ekspor menulis atribut di baris VARIAN juga, bukan hanya di induk', functi
     $induk = collect($lines)->firstWhere(2, 'RT-1');
     $varian = collect($lines)->firstWhere(2, 'RT-1-PH');
 
-    $idxProdukNama = array_search('atribut1_nama_produk', $header, true);
-    $idxProdukNilai = array_search('atribut1_nilai_produk', $header, true);
-    $idxVarianNama = array_search('atribut1_nama', $header, true);
-    $idxVarianNilai = array_search('atribut1_nilai', $header, true);
+    $idxNama = array_search('atribut1_nama', $header, true);
+    $idxNilai = array_search('atribut1_nilai', $header, true);
 
-    expect($idxProdukNama)->not->toBeFalse()
-        // Atribut produk ada SEBELUM atribut varian di header.
-        ->and($idxProdukNama)->toBeLessThan($idxVarianNama)
-        ->and($induk[$idxProdukNama])->toBe('Karakter')
-        ->and($induk[$idxProdukNilai])->toBe('Phainon')
-        ->and($varian[$idxVarianNama])->toBe('Karakter')
-        ->and($varian[$idxVarianNilai])->toBe('Phainon')
+    expect($idxNama)->not->toBeFalse()
+        // Baris induk: Cuma nama atributnya.
+        ->and($induk[$idxNama])->toBe('Karakter')
+        ->and($induk[$idxNilai])->toBe('')
+        // Baris varian: nilainya — sama dengan nama variannya.
+        ->and($varian[$idxNama])->toBe('Karakter')
+        ->and($varian[$idxNilai])->toBe('Phainon')
+        // Harga cuma satu kolom, dibaca menurut tipe barisnya.
+        ->and($header)->toContain('price_rmb')
+        ->and($header)->not->toContain('price_rmb_varian')
         // Kolom yang dihapus tidak ikut diekspor.
         ->and($header)->not->toContain('kategori_merch')
         ->and($header)->not->toContain('gambar')
@@ -193,15 +195,16 @@ test('lebih dari 3 atribut tetap utuh lewat round-trip ekspor → impor', functi
         ->and($varianBaru->attributeValues()->count())->toBe(4);
 });
 
-test('format TERBARU: atribut di baris produk, varian cukup mengisi nilainya + SKU sendiri', function () {
+test('format TERBARU: nilai atribut = nama varian, satu harga dibaca menurut tipe baris', function () {
     Game::factory()->create();
 
-    // Baris varian TIDAK mengulang nama atribut & tidak mengisi kolom produk —
-    // hanya nilai atribut + identitas variannya.
+    // Baris induk cuma menamai atributnya; tiap baris varian mengisi SATU
+    // nilai — sama dengan nama variannya. Harga/berat/stok pakai kolom yang
+    // sama dengan baris produk.
     $csv = bugHeaderFinal()."\n"
-        ."variable,Reog Baru,REOG-77,draft,tersedia,100,,last-stock,Karakter,Karakter A|Karakter B,Phainon|Mydei,,,,,,\n"
-        ."variation,,,,,,,last-stock,Karakter A,,Karakter A,REOG-77-A,REOG-77,110,300,tersedia\n"
-        ."variation,,,,,,,,Karakter B,,Karakter B,REOG-77-B,REOG-77,120,320,kosong\n";
+        ."variable,Reog Baru,REOG-77,draft,tersedia,,,,last-stock,Karakter,,,,,\n"
+        ."variation,,,,tersedia,110,300,,,Karakter A,REOG-77-A,REOG-77\n"
+        ."variation,,,,kosong,120,320,,,Karakter B,REOG-77-B,REOG-77\n";
 
     $this->actingAs($this->admin)->post('/office/products/import', ['file' => bugCsvUpload($csv)]);
 
@@ -212,7 +215,6 @@ test('format TERBARU: atribut di baris produk, varian cukup mengisi nilainya + S
         ->and($product->attributes->first()->name)->toBe('Karakter')
         ->and($product->attributes->first()->values->pluck('value')->sort()->values()->all())
         ->toEqual(['Karakter A', 'Karakter B'])
-        // Varian punya SKU & harga sendiri, tertaut ke nilainya.
         ->and($product->variants()->count())->toBe(2);
 
     $varianA = ProductVariant::where('sku', 'REOG-77-A')->firstOrFail();
@@ -228,13 +230,15 @@ test('format TERBARU: atribut di baris produk, varian cukup mengisi nilainya + S
         ->toEqual(['Karakter B']);
 });
 
-test('format TERBARU: produk simple & dua atribut sekaligus', function () {
+test('format TERBARU: dua atribut, nilainya di baris varian + produk simple', function () {
     Game::factory()->create();
 
     $csv = bugHeaderFinal(2)."\n"
-        ."variable,Reog Dua Atribut,REOG-88,published,tersedia,100,,,"
-        ."Karakter,Karakter A|Karakter B,Ukuran,S|M,,,,,\n"
-        ."variation,,,,,,,Karakter A,S,Karakter A/Ukuran,REOG-88-AS,REOG-88,110,300,tersedia\n";
+        ."variable,Reog Dua Atribut,REOG-88,published,tersedia,,,,,"
+        ."Karakter,,Ukuran,,,,,\n"
+        ."variation,,,,tersedia,110,300,,,Karakter A,,S,,REOG-88-AS,REOG-88\n"
+        ."simple,Stiker,STIKER-5,published,tersedia,50,120,,,"
+        .",,,,,,\n";
 
     $this->actingAs($this->admin)->post('/office/products/import', ['file' => bugCsvUpload($csv)]);
 
@@ -242,36 +246,38 @@ test('format TERBARU: produk simple & dua atribut sekaligus', function () {
     $variant = ProductVariant::where('sku', 'REOG-88-AS')->firstOrFail();
 
     expect($product->attributes->pluck('name')->sort()->values()->all())->toEqual(['Karakter', 'Ukuran'])
-        ->and($variant->attributeValues()->pluck('value')->sort()->values()->all())->toEqual(['Karakter A', 'S']);
+        ->and($variant->attributeValues()->pluck('value')->sort()->values()->all())->toEqual(['Karakter A', 'S'])
+        // Produk simple: harga & berat di barisnya sendiri.
+        ->and((float) Product::where('sku', 'STIKER-5')->value('price_rmb'))->toEqual(50.0)
+        ->and((int) Product::where('sku', 'STIKER-5')->value('weight_gram'))->toBe(120);
 });
 
-test('AUTO: daftar nilai atribut disimpulkan dari baris varian — tidak perlu menulis "A|B"', function () {
+test('AUTO: nilai atribut ikut tertulis walau nama varian dikosongkan', function () {
     Game::factory()->create();
 
-    // Yang diisi hanya: nama pilihan di induk, nama varian di tiap baris.
+    // Hanya atribut1_nilai yang diisi — nama varian disalin dari situ.
     $csv = bugHeaderFinal()."\n"
-        ."variable,Standee,STANDEE-9,draft,tersedia,,,,Karakter,,,,,,,\n"
-        ."variation,,,,,,,,,,,,Phainon,STANDEE-9-PH,STANDEE-9,110,300,tersedia\n"
-        ."variation,,,,,,,,,,,,Mydei,STANDEE-9-MD,STANDEE-9,120,300,kosong\n";
+        ."variable,Standee,STANDEE-7,draft,tersedia,,,,,Karakter,,,,,\n"
+        ."variation,,,,tersedia,110,,,,'',Phainon,,STANDEE-7\n"
+        ."variation,,,,tersedia,120,,,,'',Mydei,,STANDEE-7\n";
 
     $this->actingAs($this->admin)->post('/office/products/import', ['file' => bugCsvUpload($csv)]);
 
-    $product = Product::where('sku', 'STANDEE-9')->firstOrFail();
-    $attr = $product->attributes()->firstOrFail();
+    $product = Product::where('sku', 'STANDEE-7')->firstOrFail();
 
-    expect($attr->name)->toBe('Karakter')
-        ->and($attr->values->pluck('value')->sort()->values()->all())->toEqual(['Mydei', 'Phainon'])
-        ->and(ProductVariant::where('sku', 'STANDEE-9-PH')->firstOrFail()->attributeValues()->pluck('value')->all())->toEqual(['Phainon']);
+    expect($product->attributes()->first()->values->pluck('value')->sort()->values()->all())
+        ->toEqual(['Mydei', 'Phainon'])
+        ->and($product->variants()->pluck('name')->sort()->values()->all())->toEqual(['Mydei', 'Phainon']);
 });
 
 test('AUTO: baris varian tanpa SKU/kode khusus tetap tertaut atributnya', function () {
     Game::factory()->create();
 
-    // Varian cuma punya nama — SKU dibuat otomatis dari nama, atribut ditebak.
+    // Varian cuma punya nama — SKU dibiarkan kosong (pakai SKU induk saat read).
     $csv = bugHeaderFinal()."\n"
-        ."variable,Standee,STANDEE-8,draft,tersedia,,,,Karakter,,,,,,,\n"
-        ."variation,,,,,,,,,,,,Phainon,,,,,\n"
-        ."variation,,,,,,,,,,,,Mydei,,,,,\n";
+        ."variable,Standee,STANDEE-8,draft,tersedia,,,,,Karakter,,,,,\n"
+        ."variation,,,,tersedia,,300,,,Phainon,,STANDEE-8\n"
+        ."variation,,,,tersedia,,300,,,Mydei,,STANDEE-8\n";
 
     $this->actingAs($this->admin)->post('/office/products/import', ['file' => bugCsvUpload($csv)]);
 
@@ -281,8 +287,10 @@ test('AUTO: baris varian tanpa SKU/kode khusus tetap tertaut atributnya', functi
         ->flatMap(fn ($v) => $v->attributeValues->pluck('value'))->sort()->values()->all();
 
     expect($product->attributes()->first()->values->pluck('value')->sort()->values()->all())
-        ->toEqual(['Mydei', 'Phainon'])
-        ->and($nilai)->toEqual(['Mydei', 'Phainon']);
+        ->toEqual(['Phainon', 'Mydei'])
+        ->and($nilai)->toEqual(['Mydei', 'Phainon'])
+        // SKU varian TIDAK dikarang: kosong, dan effectiveSku() jatuh ke induk.
+        ->and(ProductVariant::where('product_id', $product->id)->pluck('sku')->filter()->all())->toBe([]);
 });
 
 test('produk hasil impor lama yang atributnya hilang bisa diperbaiki dari CSV yang sama', function () {
