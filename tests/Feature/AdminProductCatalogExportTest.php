@@ -44,25 +44,32 @@ test('ekspor CSV memuat produk dan baris variannya dengan header yang dikenali i
     $csv = exportedCsv($this->admin);
     $lines = array_values(array_filter(explode("\n", str_replace("\r", '', $csv))));
 
-    // Header ringkas: 10 kolom inti → atribut produk → atribut varian.
-    // kategori_merch / gambar / deskripsi_gambar sengaja TIDAK ikut.
+    // Header: atribut & nilai dulu (penentu varian), lalu baris varian dengan
+    // SKU-nya sendiri. kategori_merch / gambar / deskripsi_gambar / induk
+    // tidak ikut (varian dirujuk lewat sku_induk).
     expect($csv)->toStartWith("\xEF\xBB\xBF") // BOM: Excel aman
         ->and(trim($lines[0], "\xEF\xBB\xBF"))->toBe(
-            'tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status,toko,tags,'
-            .'atribut1_nama_produk,atribut1_nilai_produk,'
-            .'atribut1_nama,atribut1_nilai,atribut2_nama,atribut2_nilai,atribut3_nama,atribut3_nilai'
+            'tipe,nama_produk,sku_produk,status,ketersediaan,price_rmb,berat_gram,toko,tags,'
+            .'atribut1_nama,atribut1_nilai,atribut2_nama,atribut2_nilai,atribut3_nama,atribut3_nilai,'
+            .'nama_varian,sku_varian,sku_induk,price_rmb_varian,berat_gram_varian,ketersediaan_varian'
         );
 
     $barisProduk = array_map('str_getcsv', $lines);
     $produk = collect($barisProduk)->firstWhere(2, 'REOG-001');
-    $varian = collect($barisProduk)->firstWhere(2, 'REOG-001-PH');
+    $varian = collect($barisProduk)->firstWhere(17, 'REOG-001-PH');
 
     expect($produk[0])->toBe('variable')
-        ->and($produk[7])->toBe('published')
-        ->and($produk[9])->toBe('terlaris')
+        ->and($produk[1])->toBe('Reog Premium')    // nama_produk
+        ->and($produk[2])->toBe('REOG-001')        // sku_produk
+        ->and($produk[3])->toBe('published')
+        ->and($produk[8])->toBe('terlaris')        // tags
+        // Baris varian: kolom produk kosong, identitas ada di kolom varian.
         ->and($varian[0])->toBe('variation')
-        ->and($varian[3])->toBe('REOG-001')   // induk = SKU produk
-        ->and($varian[5])->toBe('300');
+        ->and($varian[1])->toBe('')                // nama_produk
+        ->and($varian[16])->toBe('Phainon')        // nama_varian
+        ->and($varian[17])->toBe('REOG-001-PH')    // sku_varian
+        ->and($varian[18])->toBe('REOG-001')       // sku_induk = SKU produk
+        ->and($varian[20])->toBe('300');           // berat_gram_varian
 });
 
 test('ekspor mengikuti filter status yang sedang aktif', function () {

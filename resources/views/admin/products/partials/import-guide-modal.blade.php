@@ -33,19 +33,19 @@
             </div>
 
             <p style="margin:0 0 8px; font-size:12px; font-weight:700; color:#555; text-transform:uppercase; letter-spacing:0.06em;">Bentuk berkas</p>
-            <pre style="margin:0 0 8px; overflow-x:auto; padding:12px 14px; background:#F9FAFB; border:1px solid #ddd; border-radius:10px; font-size:12px; line-height:19px; color:#26222f;">tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status,toko,tags,atribut1_nama_produk,atribut1_nilai_produk,atribut1_nama,atribut1_nilai
-variable,Reog Ponorogo,REOG-1,,100,500,tersedia,draft,,,Karakter,Karakter A|Karakter B,,
-variation,Karakter A,REOG-1-A,REOG-1,110,500,tersedia,,,,,,,Karakter,Karakter A
-variation,Karakter B,REOG-1-B,REOG-1,120,520,kosong,,,,,,,Karakter,Karakter B</pre>
+            <pre style="margin:0 0 8px; overflow-x:auto; padding:12px 14px; background:#F9FAFB; border:1px solid #ddd; border-radius:10px; font-size:12px; line-height:19px; color:#26222f;">tipe,nama_produk,sku_produk,status,ketersediaan,price_rmb,berat_gram,toko,tags,atribut1_nama,atribut1_nilai,nama_varian,sku_varian,sku_induk,price_rmb_varian,berat_gram_varian,ketersediaan_varian
+variable,Reog Ponorogo,REOG-1,draft,tersedia,100,,,,Karakter,Karakter A|Karakter B,,,,,,
+variation,,,,,,,,,Karakter A,,Karakter A,REOG-1-A,REOG-1,110,300,tersedia
+variation,,,,,,,,,Karakter B,,Karakter B,REOG-1-B,REOG-1,120,320,kosong</pre>
             <p style="margin:0 0 16px; font-size:12px; line-height:19px; color:#757575;">
-                10 kolom inti → <code>atribut{n}_nama_produk</code>/<code>_nilai_produk</code> (milik produk) → <code>atribut1..3</code> (milik tiap varian).
+                Urutannya: <b>atribut &amp; nilai dulu</b> (itu yang menentukan varian apa saja yang ada), baru <b>baris varian</b> — dan setiap varian punya SKU sendiri (<code>sku_varian</code>), dirujuk ke induknya lewat <code>sku_induk</code>.
             </p>
 
-            <p style="margin:0 0 8px; font-size:12px; font-weight:700; color:#555; text-transform:uppercase; letter-spacing:0.06em;">Kolom inti</p>
+            <p style="margin:0 0 8px; font-size:12px; font-weight:700; color:#555; text-transform:uppercase; letter-spacing:0.06em;">Kolom</p>
             <table style="width:100%; border-collapse:collapse; font-size:12px; color:#555; margin-bottom:16px;">
                 <thead>
                     <tr style="background:#F9FAFB;">
-                        <th style="text-align:left; padding:8px 10px; font-weight:700; color:#555; width:130px;">Kolom</th>
+                        <th style="text-align:left; padding:8px 10px; font-weight:700; color:#555; width:150px;">Kolom</th>
                         <th style="text-align:left; padding:8px 10px; font-weight:700; color:#555;">Isi</th>
                     </tr>
                 </thead>
@@ -55,40 +55,36 @@ variation,Karakter B,REOG-1-B,REOG-1,120,520,kosong,,,,,,,Karakter,Karakter B</p
                         <td style="padding:8px 10px;"><code>simple</code> (tanpa varian), <code>variable</code> (produk bervarian), <code>variation</code> (baris varian)</td>
                     </tr>
                     <tr style="border-bottom:1px solid #F9FAFB;">
-                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">nama</td>
-                        <td style="padding:8px 10px;">Nama produk / varian</td>
-                    </tr>
-                    <tr style="border-bottom:1px solid #F9FAFB;">
-                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">sku</td>
-                        <td style="padding:8px 10px;">Kosong → dibuat otomatis. Bentrok → dibuat unik (<code>REOG-2 → REOG-2-2</code>)</td>
-                    </tr>
-                    <tr style="border-bottom:1px solid #F9FAFB;">
-                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">induk</td>
-                        <td style="padding:8px 10px;"><b>Wajib di baris <code>variation</code></b>: SKU produk induknya</td>
-                    </tr>
-                    <tr style="border-bottom:1px solid #F9FAFB;">
-                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">price_rmb</td>
-                        <td style="padding:8px 10px;">Harga modal Yuan (angka, titik desimal)</td>
-                    </tr>
-                    <tr style="border-bottom:1px solid #F9FAFB;">
-                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">berat_gram</td>
-                        <td style="padding:8px 10px;">Berat gram; kosong → ikut berat induk</td>
-                    </tr>
-                    <tr style="border-bottom:1px solid #F9FAFB;">
-                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">ketersediaan</td>
-                        <td style="padding:8px 10px;"><code>tersedia</code> / <code>kosong</code> / <code>po</code> (kosong → tersedia)</td>
+                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">nama_produk, sku_produk</td>
+                        <td style="padding:8px 10px;">Nama &amp; SKU produk — hanya di baris produk. SKU kosong → dibuat otomatis; bentrok → dibuat unik (<code>REOG-2 → REOG-2-2</code>)</td>
                     </tr>
                     <tr style="border-bottom:1px solid #F9FAFB;">
                         <td style="padding:8px 10px; font-weight:600; color:#26222f;">status</td>
                         <td style="padding:8px 10px;"><code>published</code> / <code>draft</code> / <code>hidden</code> (kosong → draft)</td>
                     </tr>
                     <tr style="border-bottom:1px solid #F9FAFB;">
-                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">toko</td>
-                        <td style="padding:8px 10px;">Nama toko — diabaikan saat impor</td>
+                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">price_rmb, berat_gram</td>
+                        <td style="padding:8px 10px;">Harga modal Yuan &amp; berat gram (produk tanpa varian)</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #F9FAFB;">
+                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">ketersediaan</td>
+                        <td style="padding:8px 10px;"><code>tersedia</code> / <code>kosong</code> / <code>po</code> (kosong → tersedia)</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #F9FAFB;">
+                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">toko, tags</td>
+                        <td style="padding:8px 10px;">Toko diabaikan; tag = slug dipisah koma (<code>last-stock,presale</code>)</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #F9FAFB;">
+                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">atribut{n}_nama, atribut{n}_nilai</td>
+                        <td style="padding:8px 10px;">Nama atribut &amp; <b>semua nilainya</b> dipisah <code>|</code>. Nama atribut cukup ditulis di baris produk — baris varian tinggal mengisi nilainya. Jumlah pasangan tidak dibatasi.</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #F9FAFB;">
+                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">nama_varian, sku_varian, sku_induk</td>
+                        <td style="padding:8px 10px;">Satu baris per varian. <code>sku_induk</code> <b>wajib</b> = <code>sku_produk</code> induknya</td>
                     </tr>
                     <tr>
-                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">tags</td>
-                        <td style="padding:8px 10px;">Slug tag dipisah koma: <code>last-stock,presale</code></td>
+                        <td style="padding:8px 10px; font-weight:600; color:#26222f;">price_rmb_varian, berat_gram_varian, ketersediaan_varian</td>
+                        <td style="padding:8px 10px;">Harga / berat / stok khusus varian itu</td>
                     </tr>
                 </tbody>
             </table>

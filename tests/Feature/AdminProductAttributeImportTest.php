@@ -38,7 +38,8 @@ function bugHeader(array $extra = []): string
     ], $extra));
 }
 
-// Header format BARU: 10 kolom inti → atribut produk → atribut varian.
+// Header kolom-bersama versi lama (nama_produk per-varian) — importer wajib
+// tetap membacanya.
 function bugHeaderBaru(int $atributProduk = 1): string
 {
     $head = ['tipe', 'nama', 'sku', 'induk', 'price_rmb', 'berat_gram', 'ketersediaan', 'status', 'toko', 'tags'];
@@ -50,6 +51,19 @@ function bugHeaderBaru(int $atributProduk = 1): string
         $head[] = 'atribut'.$i.'_nama';
         $head[] = 'atribut'.$i.'_nilai';
     }
+
+    return implode(',', $head);
+}
+
+// Header format TERBARU: atribut & nilai dulu, lalu baris varian dengan SKU-nya.
+function bugHeaderFinal(int $pasangan = 1): string
+{
+    $head = ['tipe', 'nama_produk', 'sku_produk', 'status', 'ketersediaan', 'price_rmb', 'berat_gram', 'toko', 'tags'];
+    for ($i = 1; $i <= $pasangan; $i++) {
+        $head[] = 'atribut'.$i.'_nama';
+        $head[] = 'atribut'.$i.'_nilai';
+    }
+    $head = array_merge($head, ['nama_varian', 'sku_varian', 'sku_induk', 'price_rmb_varian', 'berat_gram_varian', 'ketersediaan_varian']);
 
     return implode(',', $head);
 }
@@ -177,6 +191,58 @@ test('lebih dari 3 atribut tetap utuh lewat round-trip ekspor → impor', functi
 
     expect($baru->attributes->pluck('name')->sort()->values()->all())->toEqual(collect($names)->sort()->values()->all())
         ->and($varianBaru->attributeValues()->count())->toBe(4);
+});
+
+test('format TERBARU: atribut di baris produk, varian cukup mengisi nilainya + SKU sendiri', function () {
+    Game::factory()->create();
+
+    // Baris varian TIDAK mengulang nama atribut & tidak mengisi kolom produk —
+    // hanya nilai atribut + identitas variannya.
+    $csv = bugHeaderFinal()."\n"
+        ."variable,Reog Baru,REOG-77,draft,tersedia,100,,last-stock,Karakter,Karakter A|Karakter B,Phainon|Mydei,,,,,,\n"
+        ."variation,,,,,,,last-stock,Karakter A,,Karakter A,REOG-77-A,REOG-77,110,300,tersedia\n"
+        ."variation,,,,,,,,Karakter B,,Karakter B,REOG-77-B,REOG-77,120,320,kosong\n";
+
+    $this->actingAs($this->admin)->post('/office/products/import', ['file' => bugCsvUpload($csv)]);
+
+    $product = Product::where('sku', 'REOG-77')->firstOrFail();
+
+    expect($product->name)->toBe('Reog Baru')
+        ->and($product->attributes)->toHaveCount(1)
+        ->and($product->attributes->first()->name)->toBe('Karakter')
+        ->and($product->attributes->first()->values->pluck('value')->sort()->values()->all())
+        ->toEqual(['Karakter A', 'Karakter B'])
+        // Varian punya SKU & harga sendiri, tertaut ke nilainya.
+        ->and($product->variants()->count())->toBe(2);
+
+    $varianA = ProductVariant::where('sku', 'REOG-77-A')->firstOrFail();
+
+    expect($varianA->product_id)->toBe($product->id)
+        ->and($varianA->name)->toBe('Karakter A')
+        ->and((float) $varianA->price_rmb)->toEqual(110.0)
+        ->and((int) $varianA->weight_gram)->toBe(300)
+        ->and($varianA->availability)->toBe('tersedia')
+        ->and($varianA->attributeValues()->pluck('value')->all())->toEqual(['Karakter A'])
+        // Generate Varian mengenali kedua varian (tidak dibuat ulang).
+        ->and(ProductVariant::where('sku', 'REOG-77-B')->firstOrFail()->attributeValues()->pluck('value')->all())
+        ->toEqual(['Karakter B']);
+});
+
+test('format TERBARU: produk simple & dua atribut sekaligus', function () {
+    Game::factory()->create();
+
+    $csv = bugHeaderFinal(2)."\n"
+        ."variable,Reog Dua Atribut,REOG-88,published,tersedia,100,,,"
+        ."Karakter,Karakter A|Karakter B,Ukuran,S|M,,,,,\n"
+        ."variation,,,,,,,Karakter A,S,Karakter A/Ukuran,REOG-88-AS,REOG-88,110,300,tersedia\n";
+
+    $this->actingAs($this->admin)->post('/office/products/import', ['file' => bugCsvUpload($csv)]);
+
+    $product = Product::where('sku', 'REOG-88')->firstOrFail();
+    $variant = ProductVariant::where('sku', 'REOG-88-AS')->firstOrFail();
+
+    expect($product->attributes->pluck('name')->sort()->values()->all())->toEqual(['Karakter', 'Ukuran'])
+        ->and($variant->attributeValues()->pluck('value')->sort()->values()->all())->toEqual(['Karakter A', 'S']);
 });
 
 test('produk hasil impor lama yang atributnya hilang bisa diperbaiki dari CSV yang sama', function () {
