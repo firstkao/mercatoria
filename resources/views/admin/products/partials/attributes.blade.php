@@ -15,7 +15,7 @@
             </div>
             <div style="padding:12px 16px;">
                 <div class="pf-vals" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-                    @foreach ($attr->values as $j => $val)
+                    @foreach ($attr->values->reverse() as $j => $val)
                         <span class="pf-val" data-val style="display:inline-flex; align-items:center; gap:4px; border:1px solid #ddd; border-radius:9999px; padding:2px 6px; background:#F9FAFB;">
                             <input type="hidden" name="attributes[{{ $i }}][values][{{ $j }}][id]" value="{{ $val->id }}">
                             <input type="text" name="attributes[{{ $i }}][values][{{ $j }}][value]" value="{{ $val->value }}"

@@ -120,9 +120,11 @@
                     <i class="bi bi-plus-lg"></i>
                     Tambah Pesanan
                 </a>
-                <a href="{{ route('office.reports.export') }}" class="or-btn or-btn-secondary">
+                {{-- Ekspor order — ikut filter tabel yang sedang aktif
+                     (status, kata kunci, bulan), kolom lengkap. --}}
+                <a href="{{ route('office.orders.export', request()->only(['status', 'q', 'm', 'sort'])) }}" class="or-btn or-btn-secondary">
                     <i class="bi bi-download"></i>
-                    Ekspor
+                    Ekspor CSV
                 </a>
             </div>
         </div>

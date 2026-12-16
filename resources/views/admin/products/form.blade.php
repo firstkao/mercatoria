@@ -714,9 +714,10 @@
             if (exists) return;
             var j = parseInt(box.getAttribute('data-next'), 10) || 0;
             box.setAttribute('data-next', j + 1);
-            var adder = box.querySelector('[data-val-add]');
-            adder.insertAdjacentHTML('beforebegin', valueHtml(i, j, text));
-            adder.previousElementSibling.querySelector('input[type="text"]').value = text;
+            // Nilai terbaru nempel paling depan (atas) — memudahkan menambah
+            // manual tanpa mencari di ujung daftar.
+            box.querySelector('.pf-vals').insertAdjacentHTML('afterbegin', valueHtml(i, j, text));
+            box.querySelector('.pf-vals').firstElementChild.querySelector('input[type="text"]').value = text;
             added = true;
         });
         if (added) updateHint();

@@ -38,6 +38,10 @@
             <button type="button" class="usr-btn usr-btn-ghost" onclick="document.getElementById('users-import-input').click();">
                 <i class="bi bi-upload"></i>Impor CSV
             </button>
+            {{-- Ekspor arsip customer — ikut kata kunci pencarian aktif, unduh langsung. --}}
+            <a href="{{ route('office.users.export', request()->only('q')) }}" class="usr-btn usr-btn-ghost">
+                <i class="bi bi-download"></i>Ekspor CSV
+            </a>
             <a href="{{ route('office.users.create') }}" class="usr-btn usr-btn-primary" style="height:38px;">
                 <i class="bi bi-plus-lg"></i>Tambah Pengguna
             </a>

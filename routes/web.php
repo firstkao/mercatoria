@@ -283,6 +283,7 @@ Route::middleware(['auth', 'auth.session', 'admin', 'no.store'])->prefix('office
     Route::post('/progress-item/items/bulk', [AdminProgressItemController::class, 'bulkUpdate'])->name('progress-item.items.bulk');
     Route::post('/progress-item/items/{item}', [AdminProgressItemController::class, 'updateItem'])->name('progress-item.items.update');
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/export', [AdminOrderController::class, 'exportCsv'])->name('orders.export');
     Route::get('/orders/inject', [AdminInjectOrderController::class, 'index'])->name('orders.inject');
     Route::post('/orders/inject', [AdminInjectOrderController::class, 'store'])->name('orders.inject.store');
     Route::post('/orders/bulk-status', [AdminOrderController::class, 'bulkStatus'])->name('orders.bulk-status');
@@ -337,6 +338,7 @@ Route::middleware(['auth', 'auth.session', 'admin', 'no.store'])->prefix('office
 
     // ── Pengguna ──
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::get('/users/export', [AdminUserController::class, 'exportCsv'])->name('users.export');
     Route::post('/users/import', [AdminUserController::class, 'importCsv'])->name('users.import');
     Route::get('/customers/rank', [AdminCustomerRankController::class, 'index'])->name('customers.rank');
     Route::get('/customers/rank/export', [AdminCustomerRankController::class, 'export'])->name('customers.rank.export');

@@ -14,6 +14,7 @@ use App\Services\UsersImportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
@@ -56,6 +57,50 @@ class UserController extends Controller
             'q' => $q,
             'blockedUserIds' => $blockedUserIds,
         ]);
+    }
+
+    /**
+     * Ekspor CSV arsip customer — header bahasa Indonesia yang sama dengan
+     * format impor WooCommerce, jadi hasil ekspor bisa diimpor ulang
+     * langsung. Mengikuti kata kunci pencarian yang sedang aktif.
+     */
+    public function exportCsv(Request $request): StreamedResponse
+    {
+        $q = (string) $request->query('q', '');
+
+        AdminLog::record($request->user(), 'read', 'User', null, null, ['q' => $q], 'Ekspor arsip customer (CSV)');
+
+        return response()->streamDownload(function () use ($q): void {
+            $out = fopen('php://output', 'w');
+
+            // BOM UTF-8: tanpa ini Excel Windows merusak huruf beraksen.
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['nama', 'email', 'mendaftar', 'nomor telepon penagihan', 'provinsi', 'kota', 'kode pos']);
+
+            User::query()
+                ->orderBy('id')
+                ->when($q !== '', function ($query) use ($q) {
+                    $like = '%'.$q.'%';
+                    $query->where(fn ($sub) => $sub->where('name', 'like', $like)
+                        ->orWhere('email', 'like', $like)
+                        ->orWhere('no_hp', 'like', $like));
+                })
+                ->chunk(200, function ($users) use ($out): void {
+                    foreach ($users as $user) {
+                        fputcsv($out, [
+                            $user->name,
+                            $user->email,
+                            optional($user->email_verified_at)->format('Y-m-d H:i:s'),
+                            (string) $user->no_hp,
+                            (string) $user->provinsi,
+                            (string) $user->kota,
+                            (string) $user->kode_pos,
+                        ]);
+                    }
+                });
+
+            fclose($out);
+        }, 'pengguna-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     /**

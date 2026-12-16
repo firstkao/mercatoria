@@ -18,6 +18,7 @@ use App\Services\User\UserTierService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -89,6 +90,62 @@ class OrderController extends Controller
             in_array($column, ['id', 'created_at', 'total'], true) ? $column : 'id',
             $direction === 'asc' ? 'asc' : 'desc',
         ];
+    }
+
+    /**
+     * Ekspor CSV daftar order — mengikuti filter yang sedang aktif
+     * (status, kata kunci, bulan) persis seperti yang tampil di tabel.
+     */
+    public function exportCsv(Request $request): StreamedResponse
+    {
+        [$sort, $direction] = $this->resolveSort((string) $request->query('sort', 'id:desc'));
+
+        AdminLog::record($request->user(), 'read', 'Order', null, null, $request->only(['status', 'q', 'm']), 'Ekspor order (CSV)');
+
+        return response()->streamDownload(function () use ($request, $sort, $direction): void {
+            $out = fopen('php://output', 'w');
+
+            // BOM UTF-8: tanpa ini Excel Windows merusak huruf beraksen.
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['no_order', 'tanggal', 'customer', 'email', 'status', 'metode_bayar', 'total', 'jumlah_item']);
+
+            Order::query()
+                ->with('user')
+                ->withCount('items')
+                ->when($request->filled('status'), fn ($q) => $q->where('status', $request->query('status')))
+                ->when($request->filled('q'), function ($q) use ($request) {
+                    $term = $request->query('q');
+                    $q->where(function ($w) use ($term) {
+                        $w->where('no_order', 'like', "%{$term}%")
+                            ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%"));
+                    });
+                })
+                ->when($request->filled('m'), function ($q) use ($request) {
+                    $month = (string) $request->query('m');
+
+                    if (preg_match('/^\d{4}-\d{2}$/', $month)) {
+                        $start = Carbon::createFromFormat('Y-m-d', $month.'-01')->startOfMonth();
+                        $q->whereBetween('created_at', [$start, $start->copy()->endOfMonth()]);
+                    }
+                })
+                ->orderBy($sort, $direction)
+                ->chunk(200, function ($orders) use ($out): void {
+                    foreach ($orders as $order) {
+                        fputcsv($out, [
+                            $order->no_order,
+                            optional($order->created_at)->format('Y-m-d H:i:s'),
+                            (string) optional($order->user)->name,
+                            (string) optional($order->user)->email,
+                            $order->status,
+                            (string) $order->payment_method,
+                            $order->total,
+                            $order->items_count,
+                        ]);
+                    }
+                });
+
+            fclose($out);
+        }, 'order-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     /**
