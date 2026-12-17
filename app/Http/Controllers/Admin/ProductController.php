@@ -1046,6 +1046,30 @@ class ProductController extends Controller
     {
         $product->load(['variants.attributeValues.attribute', 'tags', 'merchCategory', 'game', 'developer', 'attributes.values']);
 
+        // Sama dengan halaman depan: rentang harga & penanda varian tanpa
+        // harga dihitung dari varian yang benar-benar berharga (ala
+        // WooCommerce) — preview harus tampil persis seperti pembeli melihat.
+        $priceRange = null;
+        $tanpaHargaVarian = $product->isVariable()
+            && $product->variants->isNotEmpty()
+            && $product->variants->every(fn (ProductVariant $v) => $v->price_rmb === null);
+        if ($tanpaHargaVarian) {
+            $pricing = ['final_price_bersih' => 0, 'base_price_bersih' => 0, 'coins' => 0];
+        } elseif ($product->isVariable() && $product->variants->isNotEmpty()) {
+            $variantPricings = $product->variants
+                ->filter(fn (ProductVariant $v) => $v->price_rmb !== null)
+                ->map(fn (ProductVariant $v) => $this->shipping->calculateItemShipping($product, $v));
+            $pricing = $variantPricings->sortBy('final_price_bersih')->first();
+
+            $min = $variantPricings->min('final_price_bersih');
+            $max = $variantPricings->max('final_price_bersih');
+            if ((float) $min !== (float) $max) {
+                $priceRange = [(float) $min, (float) $max];
+            }
+        } else {
+            $pricing = $this->shipping->calculateItemShipping($product);
+        }
+
         return view('frontend.product.show', [
             'game' => $product->game,
             'product' => $product,
@@ -1053,7 +1077,9 @@ class ProductController extends Controller
                 ? $product->hasBuyableVariant()
                 : $product->availability === Product::AVAIL_TERSEDIA,
             'variant' => null,
-            'pricing' => $this->shipping->calculateItemShipping($product),
+            'pricing' => $pricing,
+            'priceRange' => $priceRange,
+            'tanpaHargaVarian' => $tanpaHargaVarian,
             'variantOptions' => [],
             'userState' => null,
             'kuotaViewUsed' => null,
