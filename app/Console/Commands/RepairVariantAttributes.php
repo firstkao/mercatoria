@@ -148,10 +148,18 @@ class RepairVariantAttributes extends Command
 
             if ($label === []) {
                 $sku = mb_strtolower(trim((string) $variant->sku));
-                $cocok = $sku === '' ? null : collect($nilaiInduk)->first(fn ($v) => mb_strtolower($v) === $sku);
+                $cocok = $sku === '' ? null : collect($nilaiInduk)->first(function ($v) use ($sku) {
+                    // Bagian pertama daftar bisa masih menempel prefiks nama
+                    // produk — cocokkan juga kalau berakhirannya sama.
+                    $kunci = mb_strtolower($v);
+
+                    return $kunci === $sku || str_ends_with($kunci, $sku);
+                });
 
                 if ($cocok !== null) {
-                    $label = [['Karakter', $cocok]];
+                    // Nilai kanonis = SKU variannya sendiri ("琴柳"), bukan
+                    // segmen utuh ber-prefiks ("签名板-…-琴柳").
+                    $label = [['Karakter', trim((string) $variant->sku)]];
                 } else {
                     $nama = trim((string) $variant->name);
                     $label = [['Varian', $nama !== '' ? $nama : (string) $variant->sku]];

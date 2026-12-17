@@ -12,6 +12,16 @@ beforeEach(function () {
     $this->admin = User::factory()->admin()->create();
 });
 
+/** CSV template dengan BOM dibuang — Excel-style parsing yang bersih. */
+function parseTemplateCsv(string $csv): array
+{
+    $bersih = preg_replace('/^'."\xEF\xBB\xBF".'/', '', $csv);
+
+    return array_map('str_getcsv', array_values(array_filter(
+        explode("\n", str_replace("\r", '', $bersih))
+    )));
+}
+
 test('halaman produk memuat panduan impor sebagai modal, bukan tautan halaman baru', function () {
     $html = $this->actingAs($this->admin)->get('/office/products')
         ->assertOk()
@@ -35,7 +45,7 @@ test('modal panduan murni panduan — aksi impor tidak diduplikasi di dalamnya',
     $this->actingAs($this->admin)->get('/office/products')
         ->assertOk()
         ->assertSee(route('office.products.import-template'), false)
-        ->assertSee('Unduh CSV Contoh')
+        ->assertSee('Unduh Contoh Berkasnya')
         // Tombol impor cukup satu: di header halaman, bukan di modal.
         ->assertDontSee('Sudah Siap — Pilih Berkas')
         ->assertDontSee('data-import-guide-pick', false);
@@ -63,7 +73,7 @@ test('template CSV bisa diunduh, berisi header yang dikenali importer', function
     Game::factory()->create();
 
     $csv = $this->actingAs($this->admin)->get('/office/products/import-template')->streamedContent();
-    $lines = array_map('str_getcsv', array_values(array_filter(explode("\n", str_replace("\r", '', $csv)))));
+    $lines = parseTemplateCsv($csv);
     $header = array_shift($lines);
 
     expect($csv)->toStartWith("\xEF\xBB\xBF") // BOM: Excel Windows aman
@@ -94,25 +104,25 @@ test('template CSV bisa diunduh, berisi header yang dikenali importer', function
         ->and($varian[$kolomInduk])->toBe($produk[$kolomSkuProduk]);
 });
 
-test('template memuat contoh NYATA dari katalog bila ada produk bervarian ber-atribut', function () {
-    $product = Product::factory()->create([
-        'name' => 'Reog Asli Katalog',
-        'sku' => 'ASLI-1',
-        'type' => Product::TYPE_VARIABLE,
-    ]);
-    $attr = $product->attributes()->create(['name' => 'Karakter']);
-    $attr->values()->create(['value' => 'Phainon']);
-    $product->variants()->create(['name' => 'Phainon', 'sku' => 'ASLI-1-PH', 'price_rmb' => 10]);
+test('template selalu berisi dua contoh: produk pilihan & barang biasa', function () {
+    // Template TIDAK lagi mengambil baris dari katalog (bisa bocor data &
+    // jadi berkas aneh) — isinya contoh tetap yang ringkas & enak dibaca.
+    Product::factory()->create(['name' => 'Reog Asli Katalog', 'sku' => 'ASLI-1', 'type' => Product::TYPE_VARIABLE]);
 
     $csv = $this->actingAs($this->admin)->get('/office/products/import-template')->streamedContent();
 
-    expect($csv)->toContain('ASLI-1')
-        ->and($csv)->toContain('Reog Asli Katalog')
-        ->and($csv)->toContain('Karakter');
+    expect($csv)->toContain('Standee Karakter (CONTOH)')
+        ->and($csv)->toContain('Stiker Photocard (CONTOH)')
+        ->and($csv)->toContain('STANDEE-001')
+        ->and($csv)->toContain('Phainon')
+        // Katalog asli TIDAK ikut terbawa ke template.
+        ->and($csv)->not->toContain('ASLI-1')
+        ->and($csv)->not->toContain('Reog Asli Katalog');
 });
 
 test('TEMPLATE YANG DIUNDUH BISA LANGSUNG DIIMPOR — menghasilkan atribut + varian', function () {
     // Kontrak paling penting: berkas contoh tidak boleh menghasilkan produk rusak.
+    Game::factory()->create();
     $csv = $this->actingAs($this->admin)->get('/office/products/import-template')->streamedContent();
 
     $path = tempnam(sys_get_temp_dir(), 'tmpl').'.csv';
@@ -124,17 +134,17 @@ test('TEMPLATE YANG DIUNDUH BISA LANGSUNG DIIMPOR — menghasilkan atribut + var
         ])
         ->assertRedirect(route('office.products.index'));
 
-    $contoh = Product::where('sku', 'CONTOH-VAR-1')->firstOrFail();
+    $contoh = Product::where('sku', 'STANDEE-001')->firstOrFail();
 
     expect($contoh->attributes)->toHaveCount(1)
         ->and($contoh->attributes->first()->name)->toBe('Karakter')
         // Template sengaja TIDAK menulis daftar nilai — disimpulkan dari baris varian.
         ->and($contoh->attributes->first()->values->pluck('value')->sort()->values()->all())
-        ->toEqual(['Karakter A', 'Karakter B'])
+        ->toEqual(['Mydei', 'Phainon'])
         ->and($contoh->variants()->count())->toBe(2)
         ->and($contoh->variants()->has('attributeValues')->count())->toBe(2)
         // Produk simple dari template juga masuk.
-        ->and(Product::where('sku', 'CONTOH-SIMPLE-1')->exists())->toBeTrue();
+        ->and(Product::where('sku', 'STIKER-001')->exists())->toBeTrue();
 });
 
 test('template ditolak untuk non-admin', function () {

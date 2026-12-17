@@ -127,15 +127,6 @@ test('ekspor menulis nilai atribut di baris VARIAN, baris induk hanya nama atrib
     $variant = $product->variants()->create(['name' => 'Phainon', 'sku' => 'RT-1-PH', 'price_rmb' => 10]);
     $variant->attributeValues()->attach([$phainon->id]);
 
-    // Bangun dulu katalog dengan atribut yang sama, supaya nama atribut di
-    // baris induk tidak hilang saat berkasnya TIDAK punya baris produk.
-    $product = Product::factory()->create(['type' => Product::TYPE_VARIABLE, 'sku' => 'RT-1']);
-    $attr = $product->attributes()->create(['name' => 'Karakter', 'position' => 0]);
-    $phainon = $attr->values()->create(['value' => 'Phainon', 'position' => 0]);
-
-    $variant = $product->variants()->create(['name' => 'Phainon', 'sku' => 'RT-1-PH', 'price_rmb' => 10]);
-    $variant->attributeValues()->attach([$phainon->id]);
-
     $csv = $this->actingAs($this->admin)->get('/office/products/export')->streamedContent();
     $lines = array_map('str_getcsv', array_values(array_filter(explode("\n", str_replace("\r", '', $csv)))));
     $header = array_shift($lines);
@@ -206,6 +197,26 @@ test('lebih dari 3 atribut tetap utuh lewat round-trip ekspor → impor', functi
         ->and($varianBaru->attributeValues()->count())->toBe(4);
 });
 
+// Baris format TERBARU dibangun programatik biar kolomnya tak mungkin silih.
+// Urutan kolom: tipe, nama_produk, sku_produk, status, ketersediaan,
+// price_rmb, berat_gram, toko, tags, [atributN_nama, atributN_nilai]…,
+// sku_varian, sku_induk.
+function bugFinalRow(int $pasangan, array $nilaiAtribut = [], ?string $skuVarian = null, ?string $skuInduk = null, array $inti = []): string
+{
+    $inti = array_pad($inti, 9, '');
+    $kolom = array_slice($inti, 0, 9);
+
+    for ($i = 1; $i <= $pasangan; $i++) {
+        $kolom[] = $nilaiAtribut[$i - 1]['nama'] ?? '';
+        $kolom[] = $nilaiAtribut[$i - 1]['nilai'] ?? '';
+    }
+
+    $kolom[] = $skuVarian ?? '';
+    $kolom[] = $skuInduk ?? '';
+
+    return implode(',', $kolom);
+}
+
 test('format TERBARU: nama varian dibentuk dari nilai atributnya', function () {
     Game::factory()->create();
 
@@ -213,9 +224,9 @@ test('format TERBARU: nama varian dibentuk dari nilai atributnya', function () {
     // nilai. Nama varian TIDAK ditulis — dibentuk dari nilai itu.
     // Harga/berat/stok pakai kolom yang sama dengan baris produk.
     $csv = bugHeaderFinal()."\n"
-        ."variable,Reog Baru,REOG-77,draft,tersedia,,,,last-stock,Karakter,,,,,\n"
-        ."variation,,,,tersedia,110,300,,,Karakter A,REOG-77-A,REOG-77\n"
-        ."variation,,,,kosong,120,320,,,Karakter B,REOG-77-B,REOG-77\n";
+        .bugFinalRow(1, [['nama' => 'Karakter']], null, null, ['variable', 'Reog Baru', 'REOG-77', 'draft', 'tersedia', '', '', '', 'last-stock'])."\n"
+        .bugFinalRow(1, [['nilai' => 'Karakter A']], 'REOG-77-A', 'REOG-77', ['variation', '', '', '', 'tersedia', '110', '300'])."\n"
+        .bugFinalRow(1, [['nilai' => 'Karakter B']], 'REOG-77-B', 'REOG-77', ['variation', '', '', '', 'kosong', '120', '320'])."\n";
 
     $this->actingAs($this->admin)->post('/office/products/import', ['file' => bugCsvUpload($csv)]);
 
@@ -246,11 +257,9 @@ test('format TERBARU: dua atribut, nama varian gabungan otomatis', function () {
     Game::factory()->create();
 
     $csv = bugHeaderFinal(2)."\n"
-        ."variable,Reog Dua Atribut,REOG-88,published,tersedia,,,,,"
-        ."Karakter,,Ukuran,,,,,\n"
-        ."variation,,,,tersedia,110,300,,,Karakter A,,S,,REOG-88-AS,REOG-88\n"
-        ."simple,Stiker,STIKER-5,published,tersedia,50,120,,,"
-        .",,,,,,\n";
+        .bugFinalRow(2, [['nama' => 'Karakter'], ['nama' => 'Ukuran']], null, null, ['variable', 'Reog Dua Atribut', 'REOG-88', 'published', 'tersedia'])."\n"
+        .bugFinalRow(2, [['nilai' => 'Karakter A'], ['nilai' => 'S']], 'REOG-88-AS', 'REOG-88', ['variation', '', '', '', 'tersedia', '110', '300'])."\n"
+        .bugFinalRow(2, [], null, null, ['simple', 'Stiker', 'STIKER-5', 'published', 'tersedia', '50', '120'])."\n";
 
     $this->actingAs($this->admin)->post('/office/products/import', ['file' => bugCsvUpload($csv)]);
 
@@ -271,9 +280,9 @@ test('AUTO: varian tanpa SKU tetap tertaut atribut induknya', function () {
 
     // Varian cuma punya nilai atribut — SKU dibiarkan kosong.
     $csv = bugHeaderFinal()."\n"
-        ."variable,Standee,STANDEE-8,draft,tersedia,,,,,Karakter,,,,,\n"
-        ."variation,,,,tersedia,,300,,,,,STANDEE-8\n"
-        ."variation,,,,tersedia,,300,,,,,STANDEE-8\n";
+        .bugFinalRow(1, [['nama' => 'Karakter']], null, null, ['variable', 'Standee', 'STANDEE-8', 'draft', 'tersedia'])."\n"
+        .bugFinalRow(1, [['nilai' => 'Karakter A']], null, 'STANDEE-8', ['variation', '', '', '', 'tersedia', '', '300'])."\n"
+        .bugFinalRow(1, [['nilai' => 'Karakter B']], null, 'STANDEE-8', ['variation', '', '', '', 'tersedia', '', '300'])."\n";
 
     $this->actingAs($this->admin)->post('/office/products/import', ['file' => bugCsvUpload($csv)]);
 
@@ -281,9 +290,11 @@ test('AUTO: varian tanpa SKU tetap tertaut atribut induknya', function () {
     $varian = ProductVariant::where('product_id', $product->id)->with('attributeValues')->get();
 
     expect($product->attributes()->first()->values->pluck('value')->sort()->values()->all())
-        ->toEqual(['Mydei', 'Phainon'])
+        ->toEqual(['Karakter A', 'Karakter B'])
         ->and($varian->flatMap(fn ($v) => $v->attributeValues->pluck('value'))->sort()->values()->all())
-        ->toEqual(['Mydei', 'Phainon'])
+        ->toEqual(['Karakter A', 'Karakter B'])
+        // Nama varian dibentuk dari nilainya.
+        ->and($varian->pluck('name')->sort()->values()->all())->toEqual(['Karakter A', 'Karakter B'])
         // SKU varian TIDAK dikarang: kosong, effectiveSku() jatuh ke induk.
         ->and($varian->pluck('sku')->filter()->all())->toBe([]);
 });

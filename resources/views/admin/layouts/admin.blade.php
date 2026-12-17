@@ -562,7 +562,7 @@
                         <form method="POST" action="{{ route('logout') }}" class="shrink-0 ml-1">
                             @csrf
                             <button type="submit"
-                                    class="flex h-8 w-8 items-center justify-center rounded-lg text-[#757575] transition-colors hover:bg-red-50 hover:text-red-600"
+                                    class="flex h-8 w-8 items-center justify-center rounded-lg text-[#757575] transition-colors hover:bg-[#FFF5F5] hover:text-[#9E2B25]"
                                     title="Keluar">
                                 <i class="bi bi-box-arrow-right" style="font-size:1.15rem;"></i>
                             </button>
