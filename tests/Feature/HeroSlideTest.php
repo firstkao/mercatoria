@@ -23,6 +23,25 @@ test('hero slide aktif tampil di landing dengan struktur image url', function ()
         ->toContain('/promo/merch-sale');
 });
 
+test('landing menampilkan placeholder saat belum ada hero slide aktif', function () {
+    $html = $this->get('/')->getContent();
+
+    expect($html)->toContain('img/placeholder/placeholder-lanskap-1200x400.png');
+});
+
+test('hero slide dengan file gambar hilang menampilkan placeholder', function () {
+    HeroSlide::factory()->create([
+        'image' => 'hero-slides/hilang-'.uniqid().'.jpg',
+        'url' => '/promo-hilang',
+        'is_active' => true,
+    ]);
+
+    $html = $this->get('/')->getContent();
+
+    expect($html)->toContain('img/placeholder/placeholder-lanskap-1200x400.png')
+        ->toContain('/promo-hilang');
+});
+
 test('hero slide nonaktif tidak tampil di landing', function () {
     HeroSlide::factory()->create([
         'image' => '/images/hero-mati.jpg',
@@ -45,6 +64,15 @@ test('controller landing mengirim heroSlides berstruktur image url terurut', fun
     // Contract: kumpulan {image, url} terurut sort_order
     expect($heroSlides->pluck('image')->all())->toBe(['/img/pertama.jpg', '/img/kedua.jpg'])
         ->and($heroSlides->pluck('url')->all())->toBe(['/b', '/a']);
+});
+
+test('admin hero slide memakai placeholder saat file gambar hilang', function () {
+    $admin = User::factory()->admin()->create();
+    HeroSlide::factory()->create(['image' => 'hero-slides/hilang-'.uniqid().'.jpg']);
+
+    $html = $this->actingAs($admin)->get('/office/hero-slides')->assertOk()->getContent();
+
+    expect($html)->toContain('img/placeholder/placeholder-lanskap-1200x400.png');
 });
 
 test('admin dapat membuat mengubah dan menghapus hero slide', function () {

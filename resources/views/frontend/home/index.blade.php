@@ -50,6 +50,14 @@
                             @endforeach
                         </div>
                     </div>
+                @else
+                    <div class="hp-hero-box">
+                        <div class="hp-hero-track">
+                            <div class="hp-slide is-on">
+                                <img src="{{ asset('img/placeholder/placeholder-lanskap-1200x400.png') }}" alt="Belum ada banner promo" style="width:100%;height:100%;object-fit:contain;background:#eff1f3">
+                            </div>
+                        </div>
+                    </div>
                 @endif
                 <div class="hp-line"></div>
             </section>

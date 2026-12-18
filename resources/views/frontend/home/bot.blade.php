@@ -19,14 +19,18 @@
 
             {{-- ═══ HERO (statis, tanpa JS) ═══ --}}
             <section id="hero" class="hp-hero">
-                @foreach (($heroSlides ?? []) as $slide)
+                @forelse (($heroSlides ?? []) as $slide)
                     @php($slideImage = data_get($slide, 'image'))
                     @php($slideDisplay = $slideImage ? \App\Services\Image\ImageOptimizerService::displayPath($slideImage, 'compressed') : null)
                     @php($slideImageExists = $slideDisplay && \Illuminate\Support\Facades\Storage::disk('local')->exists($slideDisplay))
                     <a href="{{ data_get($slide, 'url') ?? '#' }}" class="hp-hero-track" style="display:block;margin-bottom:12px">
                         <img src="{{ $slideImageExists ? \Illuminate\Support\Facades\Storage::url($slideDisplay) : asset('img/placeholder/placeholder-lanskap-1200x400.png') }}" alt=""{{ $loop->first ? '' : ' loading="lazy"' }} style="width:100%;height:100%;object-fit:{{ $slideImageExists ? 'cover' : 'contain' }};background:#eff1f3">
                     </a>
-                @endforeach
+                @empty
+                    <div class="hp-hero-track" style="display:block;margin-bottom:12px">
+                        <img src="{{ asset('img/placeholder/placeholder-lanskap-1200x400.png') }}" alt="Belum ada banner promo" style="width:100%;height:100%;object-fit:contain;background:#eff1f3">
+                    </div>
+                @endforelse
                 <div class="hp-line"></div>
             </section>
 

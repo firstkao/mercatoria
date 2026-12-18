@@ -23,11 +23,16 @@ class PublicSlugController extends Controller
 
     public function show(Request $request, string $slug): View|RedirectResponse
     {
-        // Satu gerbang untuk SEMUA halaman publik (keputusan pemilik 8 Des “dilarang
-        // keras liat-liat”): katalog, game, halaman CMS, dan preorder wajib akun —
+        // Gerbang halaman publik: katalog, game, dan halaman CMS wajib akun —
         // manusia tanpa login dipantulkan ke login; bot terverifikasi tetap boleh
-        // membaca untuk SEO (PRD 7.2/8.8).
-        if (! $request->user() && ! $this->crawler->mayReadCatalog($request)) {
+        // membaca untuk SEO (PRD 7.2/8.8). Pengecualian: halaman preorder
+        // (/preorder-baru dan slug preorder-* individual) boleh dibaca guest.
+        $preorderPage = $slug === 'preorder-baru'
+            ? null
+            : PreorderPage::where('slug', $slug)->first();
+        $isPublicPreorder = $slug === 'preorder-baru' || $preorderPage !== null;
+
+        if (! $request->user() && ! $this->crawler->mayReadCatalog($request) && ! $isPublicPreorder) {
             app(Ga4EventService::class)->track('guest_redirected_to_login', [
                 'url_path' => '/'.$slug,
             ]);
@@ -95,8 +100,6 @@ class PublicSlugController extends Controller
                 'seo' => $this->seo->meta('Pre-order Baru', $rows->first()->meta_description),
             ]);
         }
-
-        $preorderPage = PreorderPage::where('slug', $slug)->first();
 
         if ($preorderPage) {
             // Draft, atau blok lewat end = hilang dari publik.

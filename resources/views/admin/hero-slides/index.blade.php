@@ -141,13 +141,9 @@
                     <div data-up>
                         <label for="hero-image-{{ $slide->id }}" data-up-frame
                                style="display:flex; min-height:110px; cursor:pointer; flex-direction:column; align-items:center; justify-content:center; gap:6px; border:1px dashed #ddd; border-radius:12px; background:#F9FAFB; padding:12px; text-align:center; color:#757575;">
-                            @if ($slide->image)
-                                <img src="{{ \Illuminate\Support\Facades\Storage::url($slide->image) }}" alt="Slide"
-                                     data-up-preview style="width:100%; aspect-ratio:16/9; border-radius:8px; object-fit:cover;">
-                            @else
-                                <img data-up-preview alt="" hidden style="width:100%; aspect-ratio:16/9; border-radius:8px; object-fit:cover;">
-                                <i class="bi bi-image" data-up-ph style="font-size:1.4rem;"></i>
-                            @endif
+                            <x-product-image :path="$slide->image" alt=""
+                                :placeholder="asset('img/placeholder/placeholder-lanskap-1200x400.png')"
+                                data-up-preview style="width:100%; aspect-ratio:16/9; border-radius:8px; object-fit:cover;" />
                             <span style="font-size:11px; font-weight:500;" data-up-label>Ganti</span>
                         </label>
                         <input type="file" name="image" id="hero-image-{{ $slide->id }}" accept=".jpg,.jpeg,.png,.webp" data-up-input style="display:none;">

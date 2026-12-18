@@ -185,10 +185,40 @@ test('halaman preorder draft tidak dapat diakses publik', function () {
     ]);
 
     // Slug tunggal = halaman gabungan; entri draf diabaikan → menyusul.
-    // Tamu: dinding login dulu (kebijakan 8 Des 2026), baru cek konten dengan akun.
-    $this->get('/preorder-baru')->assertRedirect('/login');
-    $this->flushSession();
+    // Preorder boleh dilihat tamu maupun akun login.
+    $this->get('/preorder-baru')->assertOk()->assertSee('Menyusul', false);
     $this->actingAs(User::factory()->create())->get('/preorder-baru')->assertOk()->assertSee('Menyusul', false);
+});
+
+test('guest dapat melihat halaman preorder-baru yang aktif', function () {
+    $today = now('Asia/Jakarta');
+    PreorderPage::create([
+        'title' => 'PO',
+        'slug' => 'preorder-aktif',
+        'status' => 'publish',
+        'content' => json_encode(['v' => 4, 'blocks' => [
+            ['banner' => 'preorder/guest-banner.webp', 'start' => $today->toDateString(), 'end' => $today->copy()->addDays(5)->toDateString(), 'bonus' => ['nominal' => 500, 'items' => 0], 'tiers' => []],
+        ]]),
+    ]);
+
+    $this->get('/preorder-baru')
+        ->assertOk()
+        ->assertSee('preorder/guest-banner.webp')
+        ->assertSee('Ketentuan Bonus');
+});
+
+test('guest dapat melihat halaman preorder individual yang live', function () {
+    $today = now('Asia/Jakarta');
+    PreorderPage::create([
+        'title' => 'PO',
+        'slug' => 'preorder-guest123',
+        'status' => 'publish',
+        'content' => json_encode(['v' => 4, 'blocks' => [
+            ['banner' => 'preorder/individual.webp', 'start' => $today->toDateString(), 'end' => $today->copy()->addDays(5)->toDateString(), 'bonus' => ['nominal' => 100, 'items' => 0], 'tiers' => []],
+        ]]),
+    ]);
+
+    $this->get('/preorder-guest123')->assertOk()->assertSee('preorder/individual.webp');
 });
 
 test('guest tidak dapat mengelola halaman preorder', function () {
