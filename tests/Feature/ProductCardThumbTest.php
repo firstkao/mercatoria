@@ -53,6 +53,20 @@ test('kartu produk tanpa gambar menampilkan placeholder', function () {
         'shipping' => app(ShippingCalculatorService::class),
     ]);
 
-    expect($html)->toContain('Tanpa Foto')
+    expect($html)->toContain('img/placeholder/placeholder-produk-800x800.png')
+        ->and($html)->not->toContain('Tanpa Foto')
         ->and(ImageOptimizerService::url(null, 'thumb'))->toBeNull();
+});
+
+test('kartu produk dengan file gambar hilang menampilkan placeholder', function () {
+    $product = productFinal255();
+    $product->update(['image_path' => 'products/hilang-'.uniqid().'.jpg']);
+
+    $html = (string) $this->blade('<x-product-card :product="$product" :shipping="$shipping" />', [
+        'product' => $product->fresh(),
+        'shipping' => app(ShippingCalculatorService::class),
+    ]);
+
+    expect($html)->toContain('img/placeholder/placeholder-produk-800x800.png')
+        ->and($html)->toContain('alt="Foto produk belum tersedia:');
 });

@@ -5,6 +5,11 @@
 @section('content')
     @php
         $mainPath = $variant?->image_path ?? $product->image_path;
+        $mainDisplay = $mainPath ? \App\Services\Image\ImageOptimizerService::displayPath($mainPath, 'thumb') : null;
+        $mainExists = $mainDisplay && \Illuminate\Support\Facades\Storage::disk('local')->exists($mainDisplay);
+        $mainImageUrl = $mainExists
+            ? \App\Services\Image\ImageOptimizerService::fullUrl($mainPath)
+            : asset('img/placeholder/placeholder-produk-800x800.png');
         // PRD §52.3 / v4.21: Sócio tidak bisa memakai share link — fitur share
         // (dan +koin-nya) adalah benefit buyer; blok share disembunyikan + POST
         // /share ditolak di ShareController.
@@ -66,7 +71,7 @@
                         @if ($flagTag)
                             <span class="pp-flag {{ $flagClass }}">{{ $flagTag->name }}</span>
                         @endif
-                        @if ($mainPath)
+                        @if ($mainExists)
                             <img id="product-main-img" class="pp-img"
                                  src="{{ \App\Services\Image\ImageOptimizerService::fullUrl($mainPath) }}"
                                  data-full="{{ \App\Services\Image\ImageOptimizerService::fullUrl($mainPath) }}"
@@ -76,7 +81,7 @@
                                 <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>
                             </div>
                         @else
-                            <div class="pp-noimg">Tanpa Foto</div>
+                            <img id="product-main-img" class="pp-img" src="{{ $mainImageUrl }}" alt="Foto produk belum tersedia: {{ $product->name }}" style="object-fit:contain;background:#eff1f3">
                         @endif
                     </div>
 
@@ -86,14 +91,14 @@
                                 <button type="button" class="{{ $mainPath === $thumb['path'] ? 'is-on' : '' }}" title="{{ $thumb['label'] }}"
                                         data-full="{{ \App\Services\Image\ImageOptimizerService::fullUrl($thumb['path']) }}"
                                         onclick="var u=this.dataset.full;document.getElementById('product-main-img').src=u;document.getElementById('product-main-img').dataset.full=u;document.getElementById('lightbox-img').src=u;">
-                                    <img src="{{ \App\Services\Image\ImageOptimizerService::url($thumb['path'], 'thumb') }}" alt="{{ $thumb['label'] }}">
+                                    <x-product-image :path="$thumb['path']" :alt="$thumb['label']" />
                                 </button>
                             @endforeach
                         </div>
                     @endif
 
                     {{-- Lightbox --}}
-                    @if ($mainPath)
+                    @if ($mainExists)
                         <dialog id="product-lightbox" class="m-0 h-full w-full max-h-none max-w-none bg-transparent p-0">
                             <div class="fixed inset-0 flex items-center justify-center bg-black/85 p-4"
                                  onclick="if(event.target===this)this.closest('dialog').close()">
@@ -349,9 +354,7 @@
             <p>Produk sudah masuk ke keranjang belanja kamu.</p>
 
             <div class="pp-modal-product">
-                @if ($mainPath)
-                    <img src="{{ \App\Services\Image\ImageOptimizerService::url($mainPath, 'thumb') }}" alt="{{ $product->name }}">
-                @endif
+                <x-product-image :path="$mainPath" :alt="$product->name" />
                 <div class="pp-modal-pinfo">
                     <div class="pp-modal-pname">{{ $product->name }}</div>
                     <div class="pp-modal-pprice" id="pp-modal-price">{{ format_rp($pricing['final_price_bersih']) }}</div>

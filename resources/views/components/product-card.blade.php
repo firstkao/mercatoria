@@ -10,9 +10,6 @@
     // master ber-watermark. Fallback aman: tanpa varian thumb -> file asli
     // (ImageOptimizerService::displayPath sudah menangani urutan fallback).
     $cardImage = $matchedVariant?->image_path ?? $product->image_path;
-    $cardImageSrc = $cardImage
-        ? (\App\Services\Image\ImageOptimizerService::url($cardImage, 'thumb') ?? Storage::url($cardImage))
-        : null;
 @endphp
 
 @once
@@ -33,11 +30,6 @@
             transition: transform .3s ease;
         }
         .pc-card:hover .pc-img > img { transform: scale(1.03); }
-        .pc-noimg {
-            display: flex; width: 100%; height: 100%; align-items: center; justify-content: center;
-            font-size: 11px; line-height: 16px; letter-spacing: .15em; text-transform: uppercase; color: #757575;
-        }
-
         .pc-tags { position: absolute; top: 0; left: 0; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
         .pc-flag {
             height: 22px; padding: 0 16px 0 9px; line-height: 22px;
@@ -77,11 +69,7 @@
 
 <a href="{{ $href }}" class="pc-card">
     <div class="pc-img">
-        @if ($cardImageSrc)
-            <img src="{{ $cardImageSrc }}" alt="{{ $product->name }}" loading="lazy" decoding="async">
-        @else
-            <div class="pc-noimg">Tanpa Foto</div>
-        @endif
+        <x-product-image :path="$cardImage" :alt="$product->name" loading="lazy" decoding="async" />
 
         {{-- Tag selalu tampil, termasuk di kartu ringkas (produk terkait). --}}
         @if ($tags->isNotEmpty())

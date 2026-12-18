@@ -75,9 +75,7 @@
                                     </td>
                                     <td>
                                         <a href="{{ $url }}" class="ac-cart-thumb">
-                                            @if ($img)
-                                                <img loading="lazy" src="{{ \App\Services\Image\ImageOptimizerService::url($img, 'thumb') }}" alt="{{ $item->product->name }}">
-                                            @endif
+                                            <x-product-image :path="$img" :alt="$item->product->name" loading="lazy" />
                                         </a>
                                     </td>
                                     <td>

@@ -153,6 +153,7 @@ class AppServiceProvider extends ServiceProvider
                     ->get()
                     ->map(fn (Product $product) => [
                         'image' => $product->image_path ? Storage::url($product->image_path) : null,
+                        'image_path' => $product->image_path,
                         'url' => $product->game ? '/'.$product->game->slug.'/'.$product->slug : null,
                         'name' => $product->name,
                         // Variable: harga varian termurah (induk price_rmb = 0).

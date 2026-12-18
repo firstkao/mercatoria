@@ -105,9 +105,8 @@
                     @isset($footerTopProducts)
                         @foreach ($footerTopProducts as $product)
                             <li class="flex items-center gap-2.5 border-b border-white/10 pb-2">
-                                @if (data_get($product, 'image'))
-                                    <img src="{{ data_get($product, 'image') }}" alt="" class="h-12 w-12 shrink-0 rounded object-cover">
-                                @endif
+                                <x-product-image :path="data_get($product, 'image_path')" alt=""
+                                    class="h-12 w-12 shrink-0 rounded object-cover" />
                                 <div class="min-w-0">
                                     <a href="{{ data_get($product, 'url') ?? '#' }}" class="block truncate text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]">
                                         {{ data_get($product, 'name') }}

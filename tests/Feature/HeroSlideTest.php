@@ -4,10 +4,14 @@ use App\Models\AdminLog;
 use App\Models\HeroSlide;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 test('hero slide aktif tampil di landing dengan struktur image url', function () {
+    $path = 'hero-slides/hero-promo-'.uniqid().'.jpg';
+    Storage::disk('local')->put($path, 'x');
+
     HeroSlide::factory()->create([
-        'image' => '/images/hero-promo.jpg',
+        'image' => $path,
         'url' => '/promo/merch-sale',
         'sort_order' => 1,
         'is_active' => true,
@@ -15,7 +19,7 @@ test('hero slide aktif tampil di landing dengan struktur image url', function ()
 
     $html = $this->get('/')->getContent();
 
-    expect($html)->toContain('/images/hero-promo.jpg')
+    expect($html)->toContain($path)
         ->toContain('/promo/merch-sale');
 });
 

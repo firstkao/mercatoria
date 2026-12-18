@@ -28,10 +28,11 @@
                     <div class="hp-hero-box" id="hero-carousel">
                         <div class="hp-hero-track" id="hero-track">
                             @foreach ($heroSlides as $i => $slide)
+                                @php($slideImage = data_get($slide, 'image'))
+                                @php($slideDisplay = $slideImage ? \App\Services\Image\ImageOptimizerService::displayPath($slideImage, 'compressed') : null)
+                                @php($slideImageExists = $slideDisplay && \Illuminate\Support\Facades\Storage::disk('local')->exists($slideDisplay))
                                 <a href="{{ data_get($slide, 'url') ?? '#' }}" class="hp-slide {{ $i === 0 ? 'is-on' : '' }}" data-hero-slide="{{ $i }}" aria-label="Lihat promo, slide {{ $i + 1 }} dari {{ count($heroSlides) }}">
-                                    @if (data_get($slide, 'image'))
-                                        <img src="{{ \Illuminate\Support\Facades\Storage::url(data_get($slide, 'image')) }}" alt=""{{ $i === 0 ? '' : ' loading="lazy"' }}>
-                                    @endif
+                                    <img src="{{ $slideImageExists ? \Illuminate\Support\Facades\Storage::url($slideDisplay) : asset('img/placeholder/placeholder-lanskap-1200x400.png') }}" alt="" style="object-fit:{{ $slideImageExists ? 'cover' : 'contain' }};background:#eff1f3"{{ $i === 0 ? '' : ' loading="lazy"' }}>
                                 </a>
                             @endforeach
                         </div>
@@ -60,13 +61,11 @@
 
                 <div class="hp-games">
                     @forelse (($games ?? collect()) as $game)
+                        @php($gameLogo = $game->logo_path ? \App\Services\Image\ImageOptimizerService::displayPath($game->logo_path, 'thumb') : null)
+                        @php($gameLogoExists = $gameLogo && \Illuminate\Support\Facades\Storage::disk('local')->exists($gameLogo))
                         <a href="{{ route('catalog.game', $game->slug) }}" class="hp-game">
                             <div class="hp-game-img">
-                                @if ($game->logo_path)
-                                    <img src="{{ \App\Services\Image\ImageOptimizerService::url($game->logo_path, 'thumb') }}" alt="{{ $game->name }}" loading="lazy" decoding="async">
-                                @else
-                                    <div class="hp-game-ph" aria-hidden="true">{{ mb_strtoupper(mb_substr($game->name, 0, 1)) }}</div>
-                                @endif
+                                <img src="{{ $gameLogoExists ? \Illuminate\Support\Facades\Storage::url($gameLogo) : asset('img/placeholder/placeholder-profil-512x512.png') }}" alt="{{ $game->name }}" loading="lazy" decoding="async">
                                 <div class="hp-game-label"><h3>{{ $game->name }}</h3></div>
                             </div>
                         </a>
@@ -84,9 +83,7 @@
                     @forelse (($products ?? collect()) as $product)
                         <a href="{{ route('product.show', [$product->game->slug, $product->slug]) }}" class="hp-card">
                             <div class="hp-card-img">
-                                @if ($product->image_path)
-                                    <img src="{{ \App\Services\Image\ImageOptimizerService::url($product->image_path, 'thumb') }}" alt="{{ $product->name }}" loading="lazy" decoding="async">
-                                @endif
+                                <x-product-image :path="$product->image_path" :alt="$product->name" loading="lazy" decoding="async" />
                                 @if ($product->tags->contains('slug', 'presale'))
                                     <span class="hp-flag is-presale">PRESALE</span>
                                 @elseif ($product->tags->contains('slug', 'limited'))

@@ -79,11 +79,7 @@
                             @endphp
                             <tr>
                                 <td>
-                                    @if ($itemImg)
-                                        <img loading="lazy" src="{{ \App\Services\Image\ImageOptimizerService::url($itemImg, 'thumb') }}" alt="{{ $snapshot->product_name }}" class="ac-od-thumb">
-                                    @else
-                                        <span class="ac-od-nofoto">Foto</span>
-                                    @endif
+                                    <x-product-image :path="$itemImg" :alt="$snapshot->product_name" loading="lazy" class="ac-od-thumb" />
                                 </td>
                                 <td>
                                     <p class="ac-od-name">{{ $snapshot->product_name }}</p>

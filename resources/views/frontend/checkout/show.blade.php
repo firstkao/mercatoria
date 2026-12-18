@@ -114,9 +114,7 @@
             <td style="color:#26222f;font-weight:500;font-size:14px;">{{ $loop->iteration }}</td>
             <td>
                 <span class="ck-thumb">
-                    @if ($img)
-                        <img src="{{ \App\Services\Image\ImageOptimizerService::url($img, 'thumb') }}" alt="{{ $item->product->name }}">
-                    @endif
+                    <x-product-image :path="$img" :alt="$item->product->name" />
                 </span>
             </td>
             <td>

@@ -30,10 +30,9 @@
         @if ($game)
             {{-- Header Game --}}
             <div class="cg-head">
-                @if ($game->logo_path ?? null)
-                    <img src="{{ \App\Services\Image\ImageOptimizerService::url($game->logo_path, 'thumb') }}" alt="{{ $game->name }}"
-                         class="cg-logo">
-                @endif
+                <x-product-image :path="$game->logo_path ?? null" alt=""
+                    :placeholder="asset('img/placeholder/placeholder-profil-512x512.png')"
+                    class="cg-logo" />
                 <h1 class="au-title cg-title is-head">{{ $game->name }}</h1>
             </div>
 
@@ -142,9 +141,7 @@
                                 <li>
                                     <a href="/{{ $offer->game->slug }}/{{ $offer->slug }}" class="cg-offer">
                                         <span class="cg-thumb">
-                                            @if ($offer->image_path)
-                                                <img src="{{ \App\Services\Image\ImageOptimizerService::url($offer->image_path, 'thumb') }}" alt="">
-                                            @endif
+                                            <x-product-image :path="$offer->image_path" :alt="$offer->name" />
                                         </span>
                                         <p class="cg-offer-name">{{ $offer->name }}</p>
                                     </a>
