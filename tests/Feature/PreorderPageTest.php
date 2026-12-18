@@ -207,7 +207,7 @@ test('guest dapat melihat halaman preorder-baru yang aktif', function () {
         ->assertSee('Ketentuan Bonus');
 });
 
-test('guest dapat melihat halaman preorder individual yang live', function () {
+test('slug preorder individual diarahkan ke halaman gabungan /preorder-baru', function () {
     $today = now('Asia/Jakarta');
     PreorderPage::create([
         'title' => 'PO',
@@ -218,7 +218,8 @@ test('guest dapat melihat halaman preorder individual yang live', function () {
         ]]),
     ]);
 
-    $this->get('/preorder-guest123')->assertOk()->assertSee('preorder/individual.webp');
+    $this->get('/preorder-guest123')->assertRedirect('/preorder-baru');
+    $this->actingAs(User::factory()->create())->get('/preorder-guest123')->assertRedirect('/preorder-baru');
 });
 
 test('guest tidak dapat mengelola halaman preorder', function () {

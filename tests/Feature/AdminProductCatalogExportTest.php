@@ -167,6 +167,34 @@ test('impor ulang CSV sama menambah salinan baru — 1 produk diimpor 2x jadi 2'
         ->and((float) ProductVariant::where('sku', 'REOG-2-PH')->where('product_id', Product::where('sku', 'REOG-2')->value('id'))->value('price_rmb'))->toEqual(120.0);
 });
 
+test('impor CSV menghormati status draft, hidden, published, dan default draft', function () {
+    \App\Models\Game::factory()->create();
+
+    $csv = "tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status,kategori_merch,toko,tags,gambar,deskripsi_gambar\n"
+        ."simple,Draf Impor,DRAFT-IMP,,50,100,tersedia,draft,,,,,\n"
+        ."simple,Disembunyikan Impor,HIDDEN-IMP,,50,100,tersedia,hidden,,,,,\n"
+        ."simple,Terbit Impor,PUB-IMP,,50,100,tersedia,published,,,,,\n"
+        ."simple,Tanpa Status Impor,BLANK-IMP,,50,100,tersedia,,,,,,\n";
+
+    $this->actingAs($this->admin)
+        ->post('/office/products/import', ['file' => csvUpload($csv)])
+        ->assertRedirect(route('office.products.index'));
+
+    $draft = Product::where('sku', 'DRAFT-IMP')->firstOrFail();
+    $hidden = Product::where('sku', 'HIDDEN-IMP')->firstOrFail();
+    $published = Product::where('sku', 'PUB-IMP')->firstOrFail();
+    $blank = Product::where('sku', 'BLANK-IMP')->firstOrFail();
+
+    expect($draft->status)->toBe(Product::STATUS_DRAFT)
+        ->and($draft->is_active)->toBeFalse()
+        ->and($hidden->status)->toBe(Product::STATUS_HIDDEN)
+        ->and($hidden->is_active)->toBeFalse()
+        ->and($published->status)->toBe(Product::STATUS_PUBLISHED)
+        ->and($published->is_active)->toBeTrue()
+        ->and($blank->status)->toBe(Product::STATUS_DRAFT)
+        ->and($blank->is_active)->toBeFalse();
+});
+
 test('dua produk beda boleh punya varian ber-SKU sama', function () {
     \App\Models\Game::factory()->create();
     $productA = Product::factory()->create(['sku' => 'AAA-1', 'type' => Product::TYPE_VARIABLE]);

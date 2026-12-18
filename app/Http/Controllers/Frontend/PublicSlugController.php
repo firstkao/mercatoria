@@ -23,16 +23,18 @@ class PublicSlugController extends Controller
 
     public function show(Request $request, string $slug): View|RedirectResponse
     {
+        // Semua PO publik hanya ada di satu halaman /preorder-baru. Slug unik
+        // entri preorder-* adalah identifier internal admin; bila diakses,
+        // arahkan ke halaman gabungan.
+        if ($slug !== 'preorder-baru' && PreorderPage::where('slug', $slug)->exists()) {
+            return redirect()->route('page.preorder-baru');
+        }
+
         // Gerbang halaman publik: katalog, game, dan halaman CMS wajib akun —
         // manusia tanpa login dipantulkan ke login; bot terverifikasi tetap boleh
-        // membaca untuk SEO (PRD 7.2/8.8). Pengecualian: halaman preorder
-        // (/preorder-baru dan slug preorder-* individual) boleh dibaca guest.
-        $preorderPage = $slug === 'preorder-baru'
-            ? null
-            : PreorderPage::where('slug', $slug)->first();
-        $isPublicPreorder = $slug === 'preorder-baru' || $preorderPage !== null;
-
-        if (! $request->user() && ! $this->crawler->mayReadCatalog($request) && ! $isPublicPreorder) {
+        // membaca untuk SEO (PRD 7.2/8.8). Pengecualian: /preorder-baru boleh
+        // dibaca guest karena seluruh PO publik ada di halaman itu.
+        if (! $request->user() && ! $this->crawler->mayReadCatalog($request) && $slug !== 'preorder-baru') {
             app(Ga4EventService::class)->track('guest_redirected_to_login', [
                 'url_path' => '/'.$slug,
             ]);
@@ -98,23 +100,6 @@ class PublicSlugController extends Controller
                 'blocks' => $blocks,
                 'legacyHtml' => null,
                 'seo' => $this->seo->meta('Pre-order Baru', $rows->first()->meta_description),
-            ]);
-        }
-
-        if ($preorderPage) {
-            // Draft, atau blok lewat end = hilang dari publik.
-            // Cron preorder:expire menghapus entri lewat end beserta fotonya.
-            if (! $preorderPage->isLive()) {
-                abort(404);
-            }
-
-            return view('frontend.preorder.show', [
-                'title' => $preorderPage->title,
-                'blocks' => $preorderPage->activeBlocks(),
-                'legacyHtml' => is_string($preorderPage->content) && str_starts_with(trim($preorderPage->content), '<')
-                    ? $preorderPage->content
-                    : null,
-                'seo' => $this->seo->meta($preorderPage->title, $preorderPage->meta_description),
             ]);
         }
 

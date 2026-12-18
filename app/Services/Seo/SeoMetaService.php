@@ -265,8 +265,10 @@ class SeoMetaService
             $add('/'.$page->slug, $page->updated_at?->toDateString());
         }
 
-        foreach (PreorderPage::where('status', 'publish')->get(['slug', 'updated_at']) as $page) {
-            $add('/'.$page->slug, $page->updated_at?->toDateString());
+        // Semua PO publik ada di satu halaman /preorder-baru, bukan slug entri admin.
+        $latestPreorder = PreorderPage::where('status', 'publish')->orderByDesc('updated_at')->first(['updated_at']);
+        if ($latestPreorder !== null) {
+            $add('/preorder-baru', $latestPreorder->updated_at?->toDateString());
         }
 
         return $entries;

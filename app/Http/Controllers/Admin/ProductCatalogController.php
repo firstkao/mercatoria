@@ -569,7 +569,6 @@ class ProductCatalogController extends Controller
         $status = trim((string) ($row['status'] ?? ''));
         if (in_array($status, [Product::STATUS_PUBLISHED, Product::STATUS_DRAFT, Product::STATUS_HIDDEN], true)) {
             $attributes['status'] = $status;
-            $attributes['is_active'] = $status !== Product::STATUS_HIDDEN;
         }
 
         $product = new Product;
@@ -588,8 +587,11 @@ class ProductCatalogController extends Controller
             return null; // belum ada game sama sekali — produk mustahil dibuat
         }
         $product->slug = $this->uniqueSlug((string) $attributes['name']);
+        // Status eksplisit menang; is_active disinkronkan model saat saving
+        // (published -> true, draft/hidden -> false). Jangan set is_active di
+        // sini: dua-duanya dirty membuat model baru menganggap is_active menang
+        // dan menimpa draft/hidden menjadi published.
         $product->status = $attributes['status'] ?? Product::STATUS_DRAFT;
-        $product->is_active = $attributes['is_active'] ?? true;
 
         $product->save();
 
