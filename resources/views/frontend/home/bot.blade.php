@@ -93,5 +93,7 @@
 
     @include('frontend.partials._footer')
 
+    {{-- Halaman mandiri: panah ke atas + WA admin, sama seperti beranda. --}}
+    <x-floating-actions />
 </body>
 </html>

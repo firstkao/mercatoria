@@ -1070,6 +1070,27 @@ class ProductController extends Controller
             $pricing = $this->shipping->calculateItemShipping($product);
         }
 
+        // Opsi varian untuk JS chip atribut: dulu selalu [] di preview, jadi
+        // mengklik chip tidak memunculkan harga/SKU varian — preview sekarang
+        // membawa data yang sama dengan halaman pembeli.
+        $variantOptions = $product->isVariable()
+            ? $product->variants->filter(fn (ProductVariant $v) => $v->price_rmb !== null)->map(function (ProductVariant $v) use ($product): array {
+                $p = $this->shipping->calculateItemShipping($product, $v);
+
+                return [
+                    'id' => $v->id,
+                    'sku' => $v->sku,
+                    'values' => $v->attributeValues->pluck('id')->map(fn ($id) => (int) $id)->all(),
+                    'final_price' => format_rp($p['final_price_bersih']),
+                    'base_price' => format_rp($p['base_price_bersih']),
+                    'coins' => number_format(intdiv((int) $p['final_price_bersih'], 100), 0, ',', '.'),
+                    'has_discount' => $v->hasActiveDiscount() || $product->hasActiveDiscount(),
+                    'availability' => $v->availability,
+                    'image' => $v->image_path ? ImageOptimizerService::fullUrl($v->image_path) : null,
+                ];
+            })->values()->all()
+            : [];
+
         return view('frontend.product.show', [
             'game' => $product->game,
             'product' => $product,
@@ -1080,7 +1101,7 @@ class ProductController extends Controller
             'pricing' => $pricing,
             'priceRange' => $priceRange,
             'tanpaHargaVarian' => $tanpaHargaVarian,
-            'variantOptions' => [],
+            'variantOptions' => $variantOptions,
             'userState' => null,
             'kuotaViewUsed' => null,
             'kuotaViewTotal' => null,

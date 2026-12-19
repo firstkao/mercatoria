@@ -121,8 +121,9 @@ test('UAT page CMS: draft lalu publish tampil publik', function () {
     $page = Page::where('slug', 'promo-akhir')->firstOrFail();
 
     auth()->logout();
-    // Kebijakan 8 Des 2026: tamu dipantulkan ke dinding login (bukan 404 publik).
-    $this->get('/promo-akhir')->assertRedirect('/login');
+    // Halaman CMS publik (kebijakan 19 Des 2026): tamu pun 404 untuk draf,
+    // lalu langsung tampil setelah dipublish — tanpa dinding login.
+    $this->get('/promo-akhir')->assertNotFound();
     $this->flushSession();
     $this->actingAs(User::factory()->create())->get('/promo-akhir')->assertNotFound();
 
@@ -132,7 +133,7 @@ test('UAT page CMS: draft lalu publish tampil publik', function () {
         ->assertSessionHasNoErrors();
 
     auth()->logout();
-    $this->get('/promo-akhir')->assertRedirect('/login');
+    $this->get('/promo-akhir')->assertOk()->assertSee('Halo', false);
     $this->flushSession();
     $this->actingAs(User::factory()->create())->get('/promo-akhir')->assertOk()->assertSee('Halo', false);
 });

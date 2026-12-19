@@ -12,6 +12,8 @@ class ProductView extends Model
     use HasFactory;
 
     // View tracking = append-only event log, tidak pernah update.
+    // Keputusan pemilik 19 Des 2026: SETIAP kunjungan detail produk = 1 baris,
+    // termasuk produk yang sama dibuka berulang.
     public const UPDATED_AT = null;
 
     protected $fillable = [

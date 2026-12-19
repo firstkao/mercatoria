@@ -36,6 +36,8 @@
     /* Notice (sama dengan keranjang/checkout) */
     .ac-note { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; padding: 14px 23px; border-top: 3px solid #26222f; background: #f7f6f7; font-size: 15px; line-height: 22px; }
     .ac-note b { font-weight: 700; }
+    /* Keterangan kuota sudah direset bulan ini — netral, bukan ajakan chat. */
+    .ac-note-quiet { font-size: 13px; color: #757575; }
 
     /* Banner ulang tahun — satu-satunya blok gelap selebar baris, momen rayakan (reward via user:birthday-bonus). */
     .ac-bday { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; padding: 20px 24px; border-radius: 12px; background: #26222f; color: #fff; }
@@ -230,6 +232,9 @@
     .ac-cart-table td { height: 93px; padding: 12px; vertical-align: middle; }
     .ac-cart-table .c-check { width: 44px; padding-left: 16px; }
     .ac-cart-thumb { display: block; width: 70px; height: 70px; background: #f1f1f1; }
+    /* Kuota view habis: thumbnail & nama tetap tampil, tapi bukan tautan. */
+    .ac-cart-thumb.is-locked, .ac-cart-name.is-locked { cursor: not-allowed; }
+    .ac-cart-thumb.is-locked { opacity: .65; }
     .ac-cart-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .ac-cart-name { display: block; font-weight: 500; color: #26222f; text-decoration: none; }
     .ac-cart-name:hover { color: #0C6FA6; }

@@ -2,14 +2,23 @@
 
 namespace App\Services\User;
 
+use App\Models\Customer;
 use App\Models\Product;
 use App\Models\ProductView;
 use App\Models\User;
-use Illuminate\Database\QueryException;
 
 /**
  * State user (PRD 7.1/7.9) + kuota view (PRD 7.19) + countdown (PRD 7.10)
  * untuk blok dashboard Crush/Ex/ONS (Design Spec 10.1).
+ *
+ * Keputusan pemilik 19 Des 2026 (revisi kebijakan kuota view):
+ *  1. Setiap kunjungan detail produk = 1 hitungan, termasuk produk yang sama
+ *     dibuka berulang ("produk yang pernah dilihat juga tetap menghitung").
+ *     Kunjungan berikutnya ketika kuota sudah habis TIDAK dicatat.
+ *  2. Reset kuota hanya 1x per bulan kalender, dilakukan admin. Karena itu
+ *     tombol WA "minta reset view" dihapus dari dashboard (kuota tak bisa
+ *     ditambah sesuka hati lewat chat).
+ *  3. MVP/Sócio tidak dibatasi.
  */
 class UserStateService
 {
@@ -54,8 +63,33 @@ class UserStateService
     }
 
     /**
+     * Periode kuota berjalan, format "YYYY-MM" (kalender WIB).
+     * Dipakai sebagai penanda "bulan ini kuotanya sudah direset".
+     */
+    public function currentPeriod(): string
+    {
+        return now('Asia/Jakarta')->format('Y-m');
+    }
+
+    /**
+     * Apakah kuota user masih boleh dipakai untuk membuka detail produk.
+     * Sisa kuota > 0 = boleh. User tanpa kuota (MVP/Sócio) selalu boleh.
+     */
+    public function mayViewProduct(User $user): bool
+    {
+        if (! $this->isViewLimited($user)) {
+            return true;
+        }
+
+        return $this->remainingViews($user) > 0;
+    }
+
+    /**
      * Record 1 view = 1 hitungan (PRD 7.19).
-     * firstOrCreate: produk yang sama dibuka berulang TIDAK nambah hitungan.
+     *
+     * Keputusan pemilik 19 Des 2026: SETIAP kunjungan dihitung, termasuk produk
+     * yang sudah pernah dilihat. Pemanggil wajib memeriksa mayViewProduct()
+     * lebih dulu — kunjungan tanpa sisa kuota tidak boleh dicatat.
      */
     public function recordView(User $user, Product $product): void
     {
@@ -63,15 +97,11 @@ class UserStateService
             return;
         }
 
-        try {
-            ProductView::firstOrCreate(
-                ['user_id' => $user->id, 'product_id' => $product->id],
-                ['viewed_at' => now()]
-            );
-        } catch (QueryException) {
-            // [FIX #2] Race condition: 2 request barengan — unique constraint.
-            // Sudah tercatat, abaikan.
-        }
+        ProductView::create([
+            'user_id' => $user->id,
+            'product_id' => $product->id,
+            'viewed_at' => now(),
+        ]);
     }
 
     /**
@@ -91,6 +121,63 @@ class UserStateService
     public function remainingViews(User $user): int
     {
         return max(0, (int) setting('view_limit', 10) - $this->viewUsage($user)['used']);
+    }
+
+    /**
+     * Kuota habis (badge/tombol minta reset).
+     */
+    public function isQuotaExhausted(User $user): bool
+    {
+        return $this->isViewLimited($user) && $this->remainingViews($user) <= 0;
+    }
+
+    /**
+     * Masih boleh minta reset kuota bulan ini? Keputusan pemilik 19 Des 2026:
+     * reset hanya 1x per bulan kalender, jadi permintaan kedua di bulan yang
+     * sama tidak dilayani — tombol/permintaannya disembunyikan.
+     */
+    public function canRequestReset(User $user): bool
+    {
+        // Dibaca ulang dari DB: relasi `customer` yang sudah ter-cache bisa
+        // menyimpan periode lama setelah admin baru saja mereset kuota.
+        $period = Customer::query()->where('user_id', $user->id)->value('view_quota_period');
+
+        if ($period === null && $user->customer === null) {
+            return $this->stateName($user) === 'crush';
+        }
+
+        return (string) $period !== $this->currentPeriod();
+    }
+
+    /**
+     * Admin membuka kembali kuota view user: hapus seluruh hitungan dan tandai
+     * periode bulan ini sudah dipakai. Hanya 1x per bulan kalender.
+     *
+     * @return bool false bila bulan ini sudah pernah direset.
+     */
+    public function resetQuota(User $user): bool
+    {
+        $customer = Customer::query()->where('user_id', $user->id)->first();
+
+        if ($customer === null) {
+            // Crush belum punya baris Customer (baru dibuat saat jadi MVP).
+            ProductView::where('user_id', $user->id)->delete();
+
+            return true;
+        }
+
+        if ((string) $customer->view_quota_period === $this->currentPeriod()) {
+            return false;
+        }
+
+        ProductView::where('user_id', $user->id)->delete();
+
+        $customer->forceFill([
+            'view_quota_period' => $this->currentPeriod(),
+            'view_quota_reset_at' => now(),
+        ])->save();
+
+        return true;
     }
 
     /**

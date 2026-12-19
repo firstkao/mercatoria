@@ -72,38 +72,13 @@
         @include('frontend.partials._footer')
     @endif
 
-    {{-- Tombol WhatsApp mengapung — SEMUA halaman user (pemilik 11 Des). --}}
-    <x-floating-wa />
-
-    {{-- Back-to-top floating (muncul saat scroll > 400px) — ditempatkan DI ATAS
-         tombol WA supaya tidak saling menutupi (pemilik 11 Des). --}}
-    <button id="back-to-top" type="button"
-            class="fixed bottom-24 right-5 z-40 hidden h-11 w-11 items-center justify-center rounded-full border border-rule bg-white text-ink shadow-sm transition-colors hover:border-ink"
-            aria-label="Kembali ke atas">
-        <x-icons.chevron-up width="16" height="16" />
-    </button>
+    {{-- Aksi mengapung SEMUA halaman user: panah ke atas + WhatsApp admin dalam
+         satu tumpukan (keputusan pemilik 19 Des 2026 — sebelumnya panah ke atas
+         tertutup tombol WA di beranda dan tak ada sama sekali di halaman mandiri). --}}
+    <x-floating-actions />
 
     <script>
-        (function () {
-            var btn = document.getElementById('back-to-top');
-            if (!btn) return;
-            function onScroll() {
-                if (window.scrollY > 400) {
-                    btn.classList.remove('hidden');
-                    btn.classList.add('flex');
-                } else {
-                    btn.classList.add('hidden');
-                    btn.classList.remove('flex');
-                }
-            }
-            window.addEventListener('scroll', onScroll, { passive: true });
-            btn.addEventListener('click', function () {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
-            onScroll();
-        })();
-
-        @if (\Illuminate\Support\Facades\Route::has('profile.notifications.unread-count'))
+        @if (auth()->check() && \Illuminate\Support\Facades\Route::has('profile.notifications.unread-count'))
         (function () {
             var badge = document.querySelector('[data-unread]');
             if (!badge) return;

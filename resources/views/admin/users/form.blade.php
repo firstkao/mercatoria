@@ -387,6 +387,39 @@
             <form id="user-reset-password-form" method="POST" action="{{ route('office.users.force-reset-password', $user) }}" data-confirm="Kirim link reset password ke {{ $user->email }}?">
                 @csrf
             </form>
+
+            @php
+                // Keputusan pemilik 19 Des 2026: reset kuota view maks. 1x per bulan
+                // kalender. Tombolnya hanya muncul saat kuota benar-benar habis, dan
+                // mati bila periode bulan ini sudah dipakai.
+                $stateSvc = app(\App\Services\User\UserStateService::class);
+                $kuotaTerpakai = $stateSvc->viewUsage($user)['used'];
+                $kuotaTotal = $stateSvc->viewUsage($user)['total'];
+                $kuotaHabisAdmin = $stateSvc->isQuotaExhausted($user);
+                $bolehReset = $stateSvc->canRequestReset($user);
+            @endphp
+            <div class="mt-5 rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">
+                <p class="usr-section mb-2">Kuota View Produk</p>
+                <p class="mb-3 text-sm text-[#26222f]">
+                    Terpakai <b>{{ $kuotaTerpakai }}</b> dari <b>{{ $kuotaTotal }}</b>
+                    @if ($user->customer?->view_quota_reset_at)
+                        · terakhir direset {{ $user->customer->view_quota_reset_at->translatedFormat('d F Y') }}
+                    @endif
+                </p>
+                @if (! $kuotaHabisAdmin)
+                    <p class="mb-0 text-xs text-[#757575]">Kuota masih ada — reset belum diperlukan.</p>
+                @elseif (! $bolehReset)
+                    <p class="mb-0 text-xs text-[#757575]">Kuota sudah direset bulan ini. Reset berikutnya baru bisa dilakukan bulan depan.</p>
+                @else
+                    <form method="POST" action="{{ route('office.users.reset-view-quota', $user) }}"
+                          data-confirm="Buka kembali kuota view {{ $user->name }}? Reset hanya boleh 1x per bulan.">
+                        @csrf
+                        <button type="submit" class="usr-btn usr-btn-primary" style="height:34px; padding:0 16px; font-size:13px;">
+                            <i class="bi bi-arrow-counterclockwise"></i>Reset Kuota View
+                        </button>
+                    </form>
+                @endif
+            </div>
         @endif
     </div>
 

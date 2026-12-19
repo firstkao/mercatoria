@@ -170,7 +170,9 @@
         })();
     </script>
 
-    {{-- Homepage = halaman mandiri (bukan extends layouts.app) → tombol WA-nya tetap di sini; halaman lain lewat layouts/app. --}}
-    <x-floating-wa />
+    {{-- Homepage = halaman mandiri (bukan extends layouts.app) → aksi mengapungnya
+         tetap di sini; halaman lain lewat layouts/app. Satu komponen untuk
+         panah ke atas + WhatsApp supaya keduanya tidak bertumpuk. --}}
+    <x-floating-actions />
 </body>
 </html>

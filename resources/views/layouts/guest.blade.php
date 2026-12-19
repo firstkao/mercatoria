@@ -37,5 +37,8 @@
     </main>
 
     @include('frontend.partials._footer')
+
+    {{-- Halaman auth juga halaman user: tetap ada panah ke atas + WA admin. --}}
+    <x-floating-actions />
 </body>
 </html>

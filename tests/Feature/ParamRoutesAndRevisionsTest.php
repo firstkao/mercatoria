@@ -17,11 +17,14 @@ test('{slug}: halaman publish tampil, draft dan slug tak dikenal 404', function 
     Page::factory()->create(['slug' => 'halaman-a', 'status' => 'publish', 'title' => 'Halaman A']);
     Page::factory()->create(['slug' => 'halaman-b', 'status' => 'draft']);
 
-    // Tamu murni dulu: dinding login untuk slug yang ada maupun yang tak dikenal
-    // (kebijakan 8 Des 2026); draft & slug tak dikenal 404 baru terlihat saat login.
-    $this->get('/halaman-a')->assertRedirect('/login');
+    // Halaman CMS publik: tamu boleh baca tanpa login (kebijakan 19 Des 2026).
+    // Draft tetap 404; slug tak dikenal jatuh ke gerbang katalog → tamu ke login,
+    // akun login dapat 404.
+    $this->get('/halaman-a')->assertOk()->assertSee('Halaman A');
+    $this->get('/halaman-b')->assertNotFound();
     $this->get('/slug-tidak-ada')->assertRedirect('/login');
 
+    $this->flushSession();
     $this->actingAs(User::factory()->create())->get('/halaman-a')->assertOk()->assertSee('Halaman A');
     $this->get('/halaman-b')->assertNotFound();
     $this->get('/slug-tidak-ada')->assertNotFound();
@@ -31,10 +34,14 @@ test('{slug}: preorder page publish tampil, draft 404', function () {
     PreorderPage::create(['title' => 'PO A', 'slug' => 'po-a', 'content' => '<p>isi</p>', 'status' => 'publish']);
     PreorderPage::create(['title' => 'PO B', 'slug' => 'po-b', 'content' => '<p>isi</p>', 'status' => 'draft']);
 
-    $this->get('/po-a')->assertRedirect('/login');
+    // Preorder publik: tamu ikut diarahkan ke halaman gabungan (kebijakan 19 Des 2026).
+    $this->get('/po-a')->assertRedirect('/preorder-baru');
+    $this->get('/po-b')->assertRedirect('/preorder-baru');
+
     $this->flushSession();
-    $this->actingAs(User::factory()->create())->get('/po-a')->assertOk();
-    $this->get('/po-b')->assertNotFound();
+    // Slug entri preorder individual kini mengarah ke halaman gabungan /preorder-baru.
+    $this->actingAs(User::factory()->create())->get('/po-a')->assertRedirect('/preorder-baru');
+    $this->get('/po-b')->assertRedirect('/preorder-baru');
 });
 
 test('reset-password/{token}: guest melihat form, token palsu ditolak, token valid mengganti password', function () {

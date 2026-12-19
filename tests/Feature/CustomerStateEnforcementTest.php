@@ -6,6 +6,7 @@ use App\Models\Game;
 use App\Models\Product;
 use App\Models\ProductView;
 use App\Models\User;
+use App\Services\User\UserStateService;
 
 /**
  * PRD 7.9: pelanggan berstatus Blocked hanya boleh melihat dashboard.
@@ -92,7 +93,23 @@ test('kuota view habis menutup detail produk baru', function () {
     expect(ProductView::where('user_id', $user->id)->count())->toBe(10);
 });
 
-test('produk yang sudah pernah dilihat tetap bisa dibuka ulang walau kuota habis', function () {
+/* Keputusan pemilik 19 Des 2026: "produk yang pernah dilihat juga tetap
+   menghitung view" — bukan lagi 1 produk = 1 hitungan seumur akun. */
+test('membuka produk yang sama dua kali menghabiskan dua kuota', function () {
+    $game = Game::factory()->create(['slug' => 'genshin-impact', 'is_active' => true]);
+    $product = Product::factory()->create(['game_id' => $game->id, 'price_rmb' => 35, 'weight_gram' => 200]);
+
+    $user = customerWithState('Crush');
+
+    $this->actingAs($user)->get(route('product.show', [$game, $product]))->assertOk();
+    $this->flushSession();
+    $this->actingAs($user)->get(route('product.show', [$game, $product]))->assertOk();
+
+    expect(ProductView::where('user_id', $user->id)->count())->toBe(2)
+        ->and(app(UserStateService::class)->remainingViews($user))->toBe(8);
+});
+
+test('produk yang sudah pernah dilihat ikut ditutup setelah kuota habis', function () {
     $game = Game::factory()->create(['slug' => 'genshin-impact', 'is_active' => true]);
     $seen = Product::factory()->count(10)->create(['game_id' => $game->id, 'price_rmb' => 35, 'weight_gram' => 200]);
 
@@ -101,10 +118,12 @@ test('produk yang sudah pernah dilihat tetap bisa dibuka ulang walau kuota habis
         ProductView::create(['user_id' => $user->id, 'product_id' => $product->id, 'viewed_at' => now()]);
     }
 
-    // Buka ulang produk ke-1: tidak menambah hitungan, jadi tidak ditolak.
+    // Kebijakan baru: kuota habis = detail produk tertutup semua, termasuk yang
+    // sudah pernah dibuka (dulu masih boleh dibuka ulang tanpa menambah hitungan).
     $this->actingAs($user)
         ->get(route('product.show', [$game, $seen->first()]))
-        ->assertOk();
+        ->assertRedirect(route('dashboard'))
+        ->assertSessionHas('error');
 
     expect(ProductView::where('user_id', $user->id)->count())->toBe(10);
 });

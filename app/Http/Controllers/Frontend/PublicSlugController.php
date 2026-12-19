@@ -23,25 +23,10 @@ class PublicSlugController extends Controller
 
     public function show(Request $request, string $slug): View|RedirectResponse
     {
-        // Semua PO publik hanya ada di satu halaman /preorder-baru. Slug unik
-        // entri preorder-* adalah identifier internal admin; bila diakses,
-        // arahkan ke halaman gabungan.
-        if ($slug !== 'preorder-baru' && PreorderPage::where('slug', $slug)->exists()) {
-            return redirect()->route('page.preorder-baru');
-        }
-
-        // Gerbang halaman publik: katalog, game, dan halaman CMS wajib akun —
-        // manusia tanpa login dipantulkan ke login; bot terverifikasi tetap boleh
-        // membaca untuk SEO (PRD 7.2/8.8). Pengecualian: /preorder-baru boleh
-        // dibaca guest karena seluruh PO publik ada di halaman itu.
-        if (! $request->user() && ! $this->crawler->mayReadCatalog($request) && $slug !== 'preorder-baru') {
-            app(Ga4EventService::class)->track('guest_redirected_to_login', [
-                'url_path' => '/'.$slug,
-            ]);
-
-            return redirect()->guest(route('login'));
-        }
-
+        // Halaman CMS & preorder adalah halaman publik: boleh dibaca tanpa akun
+        // (keputusan pemilik 19 Des 2026 — halaman informasi tidak boleh
+        // menghalangi calon pembeli). Yang tetap bergerbang hanya katalog game
+        // & detail produk, lihat blok gerbang di bawah.
         $page = Page::where('slug', $slug)->first();
 
         if ($page) {
@@ -53,6 +38,13 @@ class PublicSlugController extends Controller
                 'page' => $page,
                 'seo' => $this->seo->meta($page->title, $page->meta_description),
             ]);
+        }
+
+        // Semua PO publik hanya ada di satu halaman /preorder-baru. Slug unik
+        // entri preorder-* adalah identifier internal admin; bila diakses,
+        // arahkan ke halaman gabungan.
+        if ($slug !== 'preorder-baru' && PreorderPage::where('slug', $slug)->exists()) {
+            return redirect()->route('page.preorder-baru');
         }
 
         // Halaman preorder publik: SEMUA entri banner (masing-masing entri
@@ -107,7 +99,16 @@ class PublicSlugController extends Controller
             return view('coming-soon');
         }
 
-        // Bot tanpa bukti DNS = manusia (PRD 8.8) — sudah tersaring di gerbang atas.
+        // ═══ Gerbang katalog: manusia wajib login, bot terverifikasi boleh baca (PRD 7.2/8.8) ═══
+        // Hanya menyentuh slug game/detail, bukan halaman CMS & preorder di atas.
+        if (! $request->user() && ! $this->crawler->mayReadCatalog($request)) {
+            app(Ga4EventService::class)->track('guest_redirected_to_login', [
+                'url_path' => '/'.$slug,
+            ]);
+
+            return redirect()->guest(route('login'));
+        }
+
         $game = Game::where('slug', $slug)->firstOrFail();
 
         return $this->catalog->game($request, $game);

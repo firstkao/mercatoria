@@ -68,8 +68,14 @@ class ProfileController extends Controller
         $viewUsage = $viewLimited ? $state->viewUsage($user) : null;
 
         // PRD 7.20: pesan WA prefill sesuai state (PR UI).
+        // Keputusan pemilik 19 Des 2026: reset kuota view hanya 1x per bulan
+        // kalender, jadi tombol minta reset HILANG begitu jatah bulan ini
+        // dipakai — tidak ada gunanya menawarkan chat yang pasti ditolak.
+        $quotaHabis = $viewLimited && $state->remainingViews($user) <= 0;
+        $bolehMintaReset = $quotaHabis && $state->canRequestReset($user);
+
         $waMessage = match (true) {
-            $viewLimited => 'Halo Admin, saya mau minta reset view produk.',
+            $bolehMintaReset => 'Halo Admin, saya mau minta reset view produk.',
             $userState === 'blocked' => 'Halo Admin, saya mau minta unblock akun.',
             default => null,
         };
@@ -100,8 +106,10 @@ class ProfileController extends Controller
             'userState' => $userState,
             'kuotaViewUsed' => $viewUsage['used'] ?? null,
             'kuotaViewTotal' => $viewUsage['total'] ?? null,
+            'kuotaHabis' => $quotaHabis,
+            'resetBulanIni' => $viewLimited && ! $state->canRequestReset($user),
             'countdownState' => $viewLimited ? $state->countdownLabel($user) : null,
-            'waUrl' => $viewLimited ? setting('url_whatsapp') : null,
+            'waUrl' => $bolehMintaReset ? setting('url_whatsapp') : null,
             'waUrlPrefill' => $waUrlPrefill,
             // PRD 7.7 + AMANDEMEN v4.19: badge tier none bila tidak ada belanja dalam window.
             'tierBadge' => $customer && app(UserTierService::class)->windowSum($customer) > 0

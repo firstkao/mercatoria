@@ -23,6 +23,13 @@
             <div class="ac-cart-alert">{{ $purgedNotice }}</div>
         @endif
 
+        @if (! empty($kuotaHabis))
+            <div class="ac-cart-alert">
+                Kuota view produk kamu sudah habis — barang di keranjang tetap bisa dibayar, tapi detail produknya tidak bisa dibuka lagi.
+                <a href="{{ route('dashboard') }}">Buka dashboard</a> untuk melihat status kuota.
+            </div>
+        @endif
+
         @error('qty')
             <div class="ac-cart-alert">{{ $message }}</div>
         @enderror
@@ -66,6 +73,10 @@
                                     $price = $r['p']['final_price_bersih'];
                                     $img = $item->variant?->image_path ?? $item->product->image_path;
                                     $url = '/'.$item->product->game->slug.'/'.$item->product->slug;
+                                    // Kuota view habis: barang tetap bisa dibayar, tetapi
+                                    // tautan detail produk dimatikan (keputusan pemilik
+                                    // 19 Des 2026 — kunjungan akan memantul ke dashboard).
+                                    $tautanMati = $kuotaHabis ?? false;
                                 @endphp
                                 <tr data-row data-price="{{ $price }}" data-sub="{{ $price * $item->qty }}">
                                     <td class="c-check">
@@ -74,12 +85,22 @@
                                                @if ($item->bundle_group_id) data-bundle="{{ $item->bundle_group_id }}" @endif>
                                     </td>
                                     <td>
-                                        <a href="{{ $url }}" class="ac-cart-thumb">
-                                            <x-product-image :path="$img" :alt="$item->product->name" loading="lazy" />
-                                        </a>
+                                        @if ($tautanMati)
+                                            <span class="ac-cart-thumb is-locked" title="Kuota view habis — detail produk tidak bisa dibuka">
+                                                <x-product-image :path="$img" :alt="$item->product->name" loading="lazy" />
+                                            </span>
+                                        @else
+                                            <a href="{{ $url }}" class="ac-cart-thumb">
+                                                <x-product-image :path="$img" :alt="$item->product->name" loading="lazy" />
+                                            </a>
+                                        @endif
                                     </td>
                                     <td>
-                                        <a href="{{ $url }}" class="ac-cart-name">{{ $item->product->name }}</a>
+                                        @if ($tautanMati)
+                                            <span class="ac-cart-name is-locked">{{ $item->product->name }}</span>
+                                        @else
+                                            <a href="{{ $url }}" class="ac-cart-name">{{ $item->product->name }}</a>
+                                        @endif
                                         @if ($item->variant)
                                             <p class="ac-cart-variant">{{ $item->variant->attributeLabel() ?? 'Varian: '.$item->variant->name }}</p>
                                         @endif

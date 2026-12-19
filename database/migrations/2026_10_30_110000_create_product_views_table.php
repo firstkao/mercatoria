@@ -8,7 +8,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // PRD 7.19: kuota view 10 produk untuk Crush/Ex/ONS — 1 produk = 1 hitungan.
+        // PRD 7.19: kuota view 10 untuk Crush/Ex/ONS. Keputusan pemilik 19 Des 2026
+        // (deviasi D13): setiap kunjungan detail produk = 1 hitungan, termasuk
+        // produk yang sama dibuka berulang — jadi tidak ada unique (user, produk).
         Schema::create('product_views', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
@@ -18,8 +20,8 @@ return new class extends Migration
             // [FIX] Append-only: tidak perlu updated_at
             $table->timestamp('created_at')->useCurrent();
 
-            // 1 produk = 1 hitungan per user.
-            $table->unique(['user_id', 'product_id']);
+            // Index biasa (bukan unique) — baris append-only per kunjungan.
+            $table->index(['user_id', 'product_id'], 'product_views_user_product_idx');
 
             // Index untuk query kuota: WHERE user_id = ? AND viewed_at >= ?
             $table->index(['user_id', 'viewed_at'], 'product_views_user_viewed_idx');

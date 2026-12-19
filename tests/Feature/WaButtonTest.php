@@ -1,10 +1,13 @@
 <?php
 
+use App\Models\Cart;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\ProductView;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\Cart\CartService;
+use App\Services\User\UserStateService;
 
 test('tombol wa: blocked selalu tampil, crush saat kuota habis, memakai prefill', function () {
     Setting::create(['key' => 'url_whatsapp', 'value' => 'https://wa.me/628111', 'type' => 'string', 'group' => 'social']);
@@ -32,4 +35,90 @@ test('tombol wa: blocked selalu tampil, crush saat kuota habis, memakai prefill'
     $this->flushSession();
     $this->actingAs($crushBaru)->get('/dashboard')->assertOk()
         ->assertDontSee(rawurlencode('Halo Admin, saya mau minta reset view produk.'), false);
+});
+
+test('kuota sudah direset bulan ini: tombol minta reset hilang', function () {
+    Setting::create(['key' => 'url_whatsapp', 'value' => 'https://wa.me/628111', 'type' => 'string', 'group' => 'social']);
+
+    // Keputusan pemilik 19 Des 2026: reset kuota maksimal 1x per bulan kalender,
+    // jadi setelah jatah bulan ini dipakai tombol WA minta reset tidak ditawarkan.
+    $user = User::factory()->create(['role' => User::ROLE_CRUSH]);
+    Customer::factory()->create([
+        'user_id' => $user->id,
+        'current_state' => 'Crush',
+        'view_quota_period' => now('Asia/Jakarta')->format('Y-m'),
+        'view_quota_reset_at' => now(),
+    ]);
+
+    foreach (Product::factory()->count(10)->create() as $product) {
+        ProductView::create(['user_id' => $user->id, 'product_id' => $product->id, 'viewed_at' => now()]);
+    }
+
+    $this->actingAs($user)->get('/dashboard')->assertOk()
+        ->assertDontSee(rawurlencode('Halo Admin, saya mau minta reset view produk.'), false)
+        ->assertSee('Kuota sudah direset bulan ini', false);
+
+    // Bulan depan jatahnya kembali: periode tersimpan beda -> tombol muncul lagi.
+    $user->customer->forceFill(['view_quota_period' => now('Asia/Jakarta')->subMonth()->format('Y-m')])->save();
+
+    $this->flushSession();
+    $this->actingAs($user)->get('/dashboard')->assertOk()
+        ->assertSee(rawurlencode('Halo Admin, saya mau minta reset view produk.'), false);
+});
+
+test('reset kuota view admin hanya sekali per bulan', function () {
+    $admin = User::factory()->create(['role' => User::ROLE_SUPER_ADMIN]);
+    $user = User::factory()->create(['role' => User::ROLE_CRUSH]);
+    $customer = Customer::factory()->create(['user_id' => $user->id, 'current_state' => 'Crush']);
+
+    foreach (Product::factory()->count(10)->create() as $product) {
+        ProductView::create(['user_id' => $user->id, 'product_id' => $product->id, 'viewed_at' => now()]);
+    }
+
+    $states = app(UserStateService::class);
+    expect($states->remainingViews($user))->toBe(0)
+        ->and($states->canRequestReset($user))->toBeTrue();
+
+    $this->actingAs($admin)->post("/office/users/{$user->id}/reset-view-quota")
+        ->assertSessionHas('status');
+
+    expect($states->remainingViews($user))->toBe(10)
+        ->and(ProductView::where('user_id', $user->id)->count())->toBe(0)
+        ->and($customer->fresh()->view_quota_period)->toBe($states->currentPeriod())
+        ->and($states->canRequestReset($user))->toBeFalse();
+
+    // Percobaan kedua di bulan yang sama ditolak (kuota tidak ditambah lagi).
+    ProductView::create(['user_id' => $user->id, 'product_id' => Product::factory()->create()->id, 'viewed_at' => now()]);
+
+    $this->flushSession();
+    $this->actingAs($admin)->post("/office/users/{$user->id}/reset-view-quota")
+        ->assertSessionHas('error');
+
+    expect(ProductView::where('user_id', $user->id)->count())->toBe(1);
+});
+
+test('kuota habis: barang di keranjang tetap bisa dibayar tapi detail produk ditutup', function () {
+    $user = User::factory()->create(['role' => User::ROLE_CRUSH]);
+    Customer::factory()->create(['user_id' => $user->id, 'current_state' => 'Crush']);
+
+    $produk = productFinal255();
+
+    // Masukkan ke keranjang selagi kuota masih ada.
+    app(CartService::class)->add($user, $produk, null, 1);
+
+    foreach (Product::factory()->count(10)->create() as $p) {
+        ProductView::create(['user_id' => $user->id, 'product_id' => $p->id, 'viewed_at' => now()]);
+    }
+
+    // Keranjang tetap terbuka & tidak ada tautan ke detail produk.
+    $cart = $this->actingAs($user)->get(route('cart.index'))->assertOk();
+    expect($cart->viewData('kuotaHabis'))->toBeTrue();
+    $cart->assertSee('barang di keranjang tetap bisa dibayar', false)
+        ->assertDontSee('/'.$produk->game->slug.'/'.$produk->slug.'"', false);
+
+    $this->flushSession();
+
+    // Checkout (langkah bayar) tetap boleh dibuka — cukup pilih barangnya dulu.
+    $cartId = Cart::where('user_id', $user->id)->value('id');
+    $this->actingAs($user)->get(route('checkout.show', ['items' => [$cartId]]))->assertOk();
 });

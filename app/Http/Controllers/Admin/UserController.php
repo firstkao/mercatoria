@@ -10,17 +10,18 @@ use App\Models\User;
 use App\Models\VisitorTracking;
 use App\Services\User\ResellerService;
 use App\Services\User\UserNotificationService;
+use App\Services\User\UserStateService;
 use App\Services\UsersImportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class UserController extends Controller
 {
@@ -178,6 +179,46 @@ class UserController extends Controller
         AdminLog::record($request->user(), 'force_reset_password', 'User', $user->id, null, null, 'Kirim link reset password manual');
 
         return redirect()->route('office.users.index')->with('status', 'Link reset password dikirim ke email user.');
+    }
+
+    /**
+     * Keputusan pemilik 19 Des 2026: kuota view (Crush/Ex/ONS/Grace) bisa
+     * dibuka kembali oleh admin, maksimal SEKALI per bulan kalender per akun.
+     * Penjaga bulanan ada di UserStateService agar permintaan kedua ditolak.
+     */
+    public function resetViewQuota(Request $request, User $user, UserStateService $states): RedirectResponse
+    {
+        $back = $request->headers->get('referer') ?? route('office.users.edit', $user);
+
+        $done = $states->resetQuota($user);
+
+        if (! $done) {
+            $period = $states->currentPeriod();
+
+            return redirect()->to($back)
+                ->with('error', "Kuota view {$user->name} sudah direset bulan ini ({$period}). Reset berikutnya baru bisa dilakukan bulan depan.");
+        }
+
+        AdminLog::record(
+            $request->user(),
+            'view_counter_reset',
+            'User',
+            $user->id,
+            null,
+            ['view_quota_period' => $states->currentPeriod()],
+            'Reset kuota view produk (maks. 1x per bulan)'
+        );
+
+        app(UserNotificationService::class)->notify(
+            $user,
+            'view_quota_reset',
+            'Kuota view produk kamu sudah direset',
+            '/dashboard',
+            'Kuota jelajah katalog kamu kembali penuh. Reset berikutnya baru bisa diminta bulan depan.'
+        );
+
+        return redirect()->to($back)
+            ->with('status', "Kuota view {$user->name} berhasil direset.");
     }
 
     /**

@@ -90,7 +90,7 @@
                             @foreach ($thumbs as $thumb)
                                 <button type="button" class="{{ $mainPath === $thumb['path'] ? 'is-on' : '' }}" title="{{ $thumb['label'] }}"
                                         data-full="{{ \App\Services\Image\ImageOptimizerService::fullUrl($thumb['path']) }}"
-                                        onclick="var u=this.dataset.full;document.getElementById('product-main-img').src=u;document.getElementById('product-main-img').dataset.full=u;document.getElementById('lightbox-img').src=u;">
+                                        onclick="var u=this.dataset.full;var m=document.getElementById('product-main-img');if(m){m.src=u;m.dataset.full=u;}var l=document.getElementById('lightbox-img');if(l){l.src=u;}">
                                     <x-product-image :path="$thumb['path']" :alt="$thumb['label']" />
                                 </button>
                             @endforeach
@@ -326,9 +326,11 @@
             <div class="pp-tabs"><span class="pp-tab">Deskripsi</span></div>
 
             @if ($product->description_image_path)
-                <img class="pp-desc" loading="lazy"
-                     src="{{ \App\Services\Image\ImageOptimizerService::url($product->description_image_path, 'compressed') }}"
-                     alt="Deskripsi {{ $product->name }}">
+                {{-- Foto deskripsi bisa hilang dari disk (produk hasil impor lama).
+                     Komponen ini mengecek file dulu, jadi yang tampil placeholder —
+                     bukan ikon gambar rusak. --}}
+                <x-product-image :path="$product->description_image_path" size="compressed"
+                    class="pp-desc" loading="lazy" :alt="'Deskripsi '.$product->name" />
             @endif
 
             @if ($related->isNotEmpty())

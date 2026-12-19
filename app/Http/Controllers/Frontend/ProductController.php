@@ -7,7 +7,6 @@ use App\Models\Customer;
 use App\Models\Game;
 use App\Models\Product;
 use App\Models\ProductVariant;
-use App\Models\ProductView;
 use App\Services\Image\ImageOptimizerService;
 use App\Services\Order\ShippingCalculatorService;
 use App\Services\Seo\Ga4EventService;
@@ -35,28 +34,23 @@ class ProductController extends Controller
 
         $user = $request->user();
         if ($user) {
-            // PRD 7.9: Crush/Ex/ONS/Grace = 10x view produk. Kuota habis →
-            // tidak boleh membuka produk baru (produk yang sudah pernah
-            // dilihat tetap boleh dibuka ulang — tidak menambah hitungan).
-            if ($this->userState->isViewLimited($user)) {
-                $alreadyViewed = ProductView::query()
-                    ->where('user_id', $user->id)
-                    ->where('product_id', $product->id)
-                    ->exists();
+            // PRD 7.9 + keputusan pemilik 19 Des 2026: Crush/Ex/ONS/Grace = 10x
+            // view produk, dan SETIAP kunjungan menghitung (termasuk produk yang
+            // sudah pernah dibuka). Kuota habis → detail produk tidak bisa dibuka
+            // sama sekali; barang yang sudah ada di keranjang tetap bisa dibayar
+            // lewat /cart dan /checkout yang tidak lewat sini.
+            if (! $this->userState->mayViewProduct($user)) {
+                $total = (int) setting('view_limit', 10);
 
-                if (! $alreadyViewed && $this->userState->remainingViews($user) <= 0) {
-                    $total = (int) setting('view_limit', 10);
+                // PRD 38: kuota view habis terasa oleh user.
+                app(Ga4EventService::class)->track('view_limit_reached', [
+                    'view_limit' => $total,
+                    'product_slug' => $product->slug,
+                ]);
 
-                    // PRD 38: kuota view habis terasa oleh user.
-                    app(Ga4EventService::class)->track('view_limit_reached', [
-                        'view_limit' => $total,
-                        'product_slug' => $product->slug,
-                    ]);
-
-                    return redirect()
-                        ->route('dashboard')
-                        ->with('error', 'Kuota view produk kamu ('.$total.' produk) sudah habis. Melakukan pembelian akan mengembalikan state dan kuota view kamu.');
-                }
+                return redirect()
+                    ->route('dashboard')
+                    ->with('error', 'Kuota view produk kamu ('.$total.' produk) sudah habis. Reset kuota bisa diminta lewat admin, maksimal 1x per bulan — atau selesaikan pembelian untuk jadi MVP tanpa batas.');
             }
 
             $this->userState->recordView($user, $product);
@@ -179,6 +173,7 @@ class ProductController extends Controller
             'priceRange' => $priceRange,
             'variantOptions' => $variantOptions,
             'userState' => $userState,
+            'kuotaHabis' => $userState !== null && $this->userState->isQuotaExhausted($user),
             'kuotaViewUsed' => $viewUsage['used'] ?? null,
             'kuotaViewTotal' => $viewUsage['total'] ?? null,
             'related' => $related,

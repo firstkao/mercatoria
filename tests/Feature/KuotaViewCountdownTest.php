@@ -3,7 +3,7 @@
 use App\Models\ProductView;
 use App\Models\User;
 
-test('product view tercatat unik per produk untuk user crush', function () {
+test('setiap kunjungan produk tercatat untuk user crush', function () {
     $user = User::factory()->create(['role' => User::ROLE_CRUSH]);
     $product = productFinal255();
 
@@ -11,7 +11,8 @@ test('product view tercatat unik per produk untuk user crush', function () {
     $this->flushSession();
     $this->actingAs($user)->get('/'.$product->game->slug.'/'.$product->slug)->assertOk();
 
-    expect(ProductView::where('user_id', $user->id)->where('product_id', $product->id)->count())->toBe(1);
+    // Keputusan pemilik 19 Des 2026: kunjungan kedua tetap dihitung.
+    expect(ProductView::where('user_id', $user->id)->where('product_id', $product->id)->count())->toBe(2);
 
     // MVP unlimited: view tidak dicatat.
     $mvp = User::factory()->create();
@@ -30,12 +31,13 @@ test('kuota view berkurang per produk unik dan tampil di dashboard', function ()
     $this->flushSession();
     $this->actingAs($user)->get('/'.$kedua->game->slug.'/'.$kedua->slug)->assertOk();
     $this->flushSession();
+    // Kebijakan 19 Des 2026: buka ulang produk pertama ikut menghabiskan kuota.
     $this->actingAs($user)->get('/'.$pertama->game->slug.'/'.$pertama->slug)->assertOk();
 
     $dashboard = $this->actingAs($user)->get('/dashboard')->assertOk();
 
     expect($dashboard->viewData('userState'))->toBe('crush')
-        ->and($dashboard->viewData('kuotaViewUsed'))->toBe(2)
+        ->and($dashboard->viewData('kuotaViewUsed'))->toBe(3)
         ->and($dashboard->viewData('kuotaViewTotal'))->toBe(10);
 
     // MVP: blok kuota/countdown disembunyikan.

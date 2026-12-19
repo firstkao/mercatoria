@@ -42,15 +42,22 @@
                  (semua halaman user) — tidak diduplikasi di sini. --}}
         @endif
 
-        @if (in_array($userState ?? '', ['crush', 'ex', 'ons']))
+        @if (in_array($userState ?? '', ['crush', 'ex', 'ons', 'grace']))
             @php $kuotaHabis = ($kuotaViewUsed ?? 0) >= ($kuotaViewTotal ?? 10); @endphp
             <div class="ac-note">
                 <span>Kuota View: <b>{{ $kuotaViewUsed ?? 0 }}/{{ $kuotaViewTotal ?? 10 }}</b></span>
                 @if (!empty($countdownState))
                     <span>{{ $countdownState }}</span>
                 @endif
-                @if ($kuotaHabis && !empty($waUrlPrefill))
-                    <a href="{{ $waUrlPrefill }}" target="_blank" rel="noopener" class="ac-btn is-wa is-sm">WA</a>
+                @if ($kuotaHabis)
+                    {{-- Keputusan pemilik 19 Des 2026: reset kuota maksimal 1x per
+                         bulan kalender — tombol WA minta reset hilang setelah jatah
+                         bulan ini terpakai. --}}
+                    @if (!empty($waUrlPrefill) && empty($resetBulanIni))
+                        <a href="{{ $waUrlPrefill }}" target="_blank" rel="noopener" class="ac-btn is-wa is-sm">WA</a>
+                    @elseif (!empty($resetBulanIni))
+                        <span class="ac-note-quiet">Kuota sudah direset bulan ini — permintaan berikutnya bulan depan.</span>
+                    @endif
                 @endif
             </div>
         @endif

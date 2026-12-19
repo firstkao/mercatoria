@@ -85,7 +85,8 @@ test('UAT preorder page: validasi, draft lalu publish tampil publik', function (
 
     auth()->logout();
     $this->flushSession();
-    $this->get('/preorder-baru')->assertOk(); // tamu boleh lihat; draf → halaman menyusul
+    $this->get('/preorder-baru')->assertOk(); // preorder publik; draf → halaman menyusul
+    $this->flushSession();
     $this->actingAs(User::factory()->create())->get('/preorder-baru')->assertOk();
 
     $this->flushSession();
@@ -93,7 +94,7 @@ test('UAT preorder page: validasi, draft lalu publish tampil publik', function (
         ->assertSessionHasNoErrors();
     auth()->logout();
     $this->flushSession();
-    $this->get('/preorder-baru')->assertOk()->assertSee('Halo PO', false);
+    $this->get('/preorder-baru')->assertOk()->assertSee('Halo PO', false); // tamu pun melihatnya
 });
 
 test('UAT laporan: export CSV berisi header dan order', function () {

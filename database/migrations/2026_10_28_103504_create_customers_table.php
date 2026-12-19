@@ -21,6 +21,11 @@ return new class extends Migration
             $table->timestamp('unblock_grace_until')->nullable();
             $table->string('tier', 16)->default('classic');
             $table->decimal('total_belanja', 15, 2)->default(0);
+            // Keputusan pemilik 19 Des 2026 (deviasi D13): reset kuota view maks 1x
+            // per bulan kalender WIB. `view_quota_period` menyimpan "YYYY-MM"
+            // periode yang jatah resetnya sudah dipakai admin.
+            $table->string('view_quota_period', 7)->nullable();
+            $table->timestamp('view_quota_reset_at')->nullable();
             // PRD §52 v4.20: reseller = lapisan flag di atas Customer (bukan role baru).
             $table->string('reseller_status', 16)->default('none'); // none|pending|aktif|ditangguhkan
             $table->string('reseller_tier', 16)->nullable();        // null|r1|r2|r3

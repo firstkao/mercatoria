@@ -185,7 +185,7 @@ test('halaman preorder draft tidak dapat diakses publik', function () {
     ]);
 
     // Slug tunggal = halaman gabungan; entri draf diabaikan → menyusul.
-    // Preorder boleh dilihat tamu maupun akun login.
+    // Preorder publik: tamu maupun akun sama-sama dapat halaman "Menyusul".
     $this->get('/preorder-baru')->assertOk()->assertSee('Menyusul', false);
     $this->actingAs(User::factory()->create())->get('/preorder-baru')->assertOk()->assertSee('Menyusul', false);
 });
@@ -205,6 +205,11 @@ test('guest dapat melihat halaman preorder-baru yang aktif', function () {
         ->assertOk()
         ->assertSee('preorder/guest-banner.webp')
         ->assertSee('Ketentuan Bonus');
+
+    $this->flushSession();
+    $this->actingAs(User::factory()->create())->get('/preorder-baru')
+        ->assertOk()
+        ->assertSee('preorder/guest-banner.webp');
 });
 
 test('slug preorder individual diarahkan ke halaman gabungan /preorder-baru', function () {
@@ -218,7 +223,10 @@ test('slug preorder individual diarahkan ke halaman gabungan /preorder-baru', fu
         ]]),
     ]);
 
+    // Preorder publik — tamu pun ikut dialihkan ke halaman gabungan.
     $this->get('/preorder-guest123')->assertRedirect('/preorder-baru');
+    $this->flushSession();
+
     $this->actingAs(User::factory()->create())->get('/preorder-guest123')->assertRedirect('/preorder-baru');
 });
 

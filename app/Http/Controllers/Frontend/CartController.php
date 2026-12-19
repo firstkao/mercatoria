@@ -14,6 +14,7 @@ use App\Models\UserVoucher;
 use App\Providers\AppServiceProvider;
 use App\Services\Cart\CartService;
 use App\Services\SplitBox\SplitBoxService;
+use App\Services\User\UserStateService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,11 +46,17 @@ class CartController extends Controller
             ->count();
         $coinBalance = (int) Coin::where('user_id', $request->user()->id)->value('balance');
 
+        // Keputusan pemilik 19 Des 2026: kuota view habis → barang yang sudah di
+        // keranjang tetap bisa dibayar, tapi tautan ke detail produknya dimatikan
+        // (detail produk akan memantulkan ke dashboard).
+        $states = app(UserStateService::class);
+
         return view('frontend.cart.index', [
             'items' => $items,
             'purgedNotice' => $purgedNotice,
             'voucherCount' => $voucherCount,
             'coinBalance' => $coinBalance,
+            'kuotaHabis' => $states->isQuotaExhausted($request->user()),
         ]);
     }
 
