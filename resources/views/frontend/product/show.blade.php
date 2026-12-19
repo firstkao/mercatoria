@@ -55,9 +55,11 @@
             <div style="margin:0 0 16px;padding:12px 16px;border:1px solid rgba(158,43,37,.4);background:#fff;font-size:14px;line-height:21px;color:#9E2B25;">{{ session('error') }}</div>
         @endif
 
-        @if (in_array($userState ?? '', ['crush', 'ex', 'ons']) && isset($kuotaViewTotal))
+        {{-- Banner sisa kuota: 'grace' ikut dibatasi (VIEW_LIMITED) dan angka
+             sisa dihitung dengan clamp 0, supaya tidak pernah tampil negatif. --}}
+        @if (in_array($userState ?? '', ['crush', 'ex', 'ons', 'grace']) && isset($kuotaViewTotal))
             <div style="width:min(1300px, calc(100vw - 48px));margin:16px auto 0;padding:10px 16px;border:1px solid #fcd34d;background:#fffbeb;font-size:13px;color:#78350f;">
-                Kuota jelajah katalog kamu tersisa {{ ($kuotaViewTotal - ($kuotaViewUsed ?? 0)) }} dari {{ $kuotaViewTotal }} produk.
+                Kuota jelajah katalog kamu tersisa {{ max(0, (int) $kuotaViewTotal - (int) ($kuotaViewUsed ?? 0)) }} dari {{ $kuotaViewTotal }} kunjungan produk.
             </div>
         @endif
 

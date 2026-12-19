@@ -393,8 +393,9 @@
                 // kalender. Tombolnya hanya muncul saat kuota benar-benar habis, dan
                 // mati bila periode bulan ini sudah dipakai.
                 $stateSvc = app(\App\Services\User\UserStateService::class);
-                $kuotaTerpakai = $stateSvc->viewUsage($user)['used'];
-                $kuotaTotal = $stateSvc->viewUsage($user)['total'];
+                $kuota = $stateSvc->viewUsage($user);
+                $kuotaTerpakai = $kuota['used'];
+                $kuotaTotal = $kuota['total'];
                 $kuotaHabisAdmin = $stateSvc->isQuotaExhausted($user);
                 $bolehReset = $stateSvc->canRequestReset($user);
             @endphp
@@ -402,8 +403,8 @@
                 <p class="usr-section mb-2">Kuota View Produk</p>
                 <p class="mb-3 text-sm text-[#26222f]">
                     Terpakai <b>{{ $kuotaTerpakai }}</b> dari <b>{{ $kuotaTotal }}</b>
-                    @if ($user->customer?->view_quota_reset_at)
-                        · terakhir direset {{ $user->customer->view_quota_reset_at->translatedFormat('d F Y') }}
+                    @if ($user->view_quota_reset_at)
+                        · terakhir direset {{ $user->view_quota_reset_at->translatedFormat('d F Y') }}
                     @endif
                 </p>
                 @if (! $kuotaHabisAdmin)

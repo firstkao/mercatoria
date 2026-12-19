@@ -8,7 +8,9 @@ use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 
 test('waUrlPrefill memuat pesan sesuai state crush dan blocked', function () {
-    Setting::create(['key' => 'url_whatsapp', 'value' => 'https://wa.me/6281234567890', 'type' => 'string', 'group' => 'social', 'description' => 'test']);
+    // Prefill disusun dari `wa_admin` (nomor tombol WA mengapung), bukan dari
+    // `url_whatsapp` yang default-nya "#" — dulu menghasilkan tautan rusak "#?text=".
+    Setting::create(['key' => 'wa_admin', 'value' => '6281234567890', 'type' => 'string', 'group' => 'social', 'description' => 'test']);
     Cache::forget('app_settings_all');
 
     // Keputusan pemilik 19 Des 2026: prefill reset ikut syarat kuota habis

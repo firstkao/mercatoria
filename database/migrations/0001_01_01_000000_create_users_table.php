@@ -41,6 +41,12 @@ return new class extends Migration
             $table->timestamp('social_follow_seen_at')->nullable();
             $table->boolean('is_migrated')->default(false);
             $table->timestamp('last_login')->nullable();
+            // Keputusan pemilik 19 Des 2026 (deviasi D13): reset kuota view maks 1x
+            // per bulan kalender WIB. Penandanya di `users`, bukan `customers` —
+            // akun Crush belum tentu punya baris customers, dan tanpa penanda itu
+            // reset bisa diulang berkali-kali (temuan audit 19 Des).
+            $table->string('view_quota_period', 7)->nullable();
+            $table->timestamp('view_quota_reset_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
 

@@ -59,7 +59,9 @@
                         @if ($range)
                             <p class="preorder-bonus-text">Masa preorder: <strong>{{ $range }}</strong></p>
                         @endif
-                        <p class="preorder-bonus-text">Ada pertanyaan soal preorder ini? <a href="{{ setting('url_whatsapp', '#') }}" target="_blank" rel="noopener" style="color:#0C6FA6; text-decoration:underline; text-underline-offset:2px;">Chat admin lewat WhatsApp</a>.</p>
+                        @if ($waChat = wa_link('Halo Admin, saya mau tanya soal preorder ini.'))
+                            <p class="preorder-bonus-text">Ada pertanyaan soal preorder ini? <a href="{{ $waChat }}" target="_blank" rel="noopener" style="color:#0C6FA6; text-decoration:underline; text-underline-offset:2px;">Chat admin lewat WhatsApp</a>.</p>
+                        @endif
                     </div>
                 @endif
 

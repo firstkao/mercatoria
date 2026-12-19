@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Admin\PreorderPageController;
 use App\Models\PreorderPage;
+use App\Models\Setting;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 
 test('tiap simpan dari form buat = entri banner baru dengan slug unik', function () {
     $admin = User::factory()->admin()->create();
@@ -288,6 +290,42 @@ test('konten lama v3/v2 tampil sebagai satu banner (kompatibel lama)', function 
     expect(str_contains($html, 'Ketentuan Bonus'))->toBeTrue()
         ->and(str_contains($html, 'Januari 2027'))->toBeTrue()
         ->and(str_contains($html, 'item bonus'))->toBeFalse();
+});
+
+test('blok chat admin di preorder memakai wa_admin dan hilang saat kosong', function () {
+    // Dulu tautannya dari `url_whatsapp` (default "#") sehingga jadi tautan mati.
+    $today = now('Asia/Jakarta');
+    PreorderPage::create([
+        'title' => 'PO',
+        'slug' => 'preorder-wa',
+        'status' => 'publish',
+        'content' => json_encode([
+            'v' => 4,
+            'blocks' => [[
+                'banner' => 'preorder/wa.webp',
+                'start' => $today->toDateString(),
+                'end' => $today->copy()->addDays(5)->toDateString(),
+                'bonus' => ['nominal' => 500, 'items' => 0],
+                'tiers' => [],
+            ]],
+        ]),
+    ]);
+
+    $user = User::factory()->create();
+
+    // wa_admin kosong → ajakan chat tidak dirender (tidak ada tautan mati).
+    $this->actingAs($user)->get('/preorder-baru')->assertOk()
+        ->assertDontSee('Chat admin lewat WhatsApp', false);
+
+    Setting::updateOrCreate(['key' => 'wa_admin'], ['value' => '0812-3456-7890', 'type' => 'string', 'group' => 'social']);
+    Cache::forget('app_settings_all');
+
+    $this->flushSession();
+    $html = $this->actingAs($user)->get('/preorder-baru')->assertOk()->getContent();
+
+    expect($html)->toContain('Chat admin lewat WhatsApp')
+        ->toContain('https://wa.me/6281234567890?text=')
+        ->toContain(rawurlencode('Halo Admin, saya mau tanya soal preorder ini.'));
 });
 
 test('dashboard menandai preorder yang segera berakhir (<= 3 hari)', function () {

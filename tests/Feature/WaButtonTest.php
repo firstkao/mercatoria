@@ -10,7 +10,7 @@ use App\Services\Cart\CartService;
 use App\Services\User\UserStateService;
 
 test('tombol wa: blocked selalu tampil, crush saat kuota habis, memakai prefill', function () {
-    Setting::create(['key' => 'url_whatsapp', 'value' => 'https://wa.me/628111', 'type' => 'string', 'group' => 'social']);
+    Setting::create(['key' => 'wa_admin', 'value' => '628111', 'type' => 'string', 'group' => 'social']);
 
     // Blocked: akun terkunci -> tombol WA selalu tampil dengan pesan unblock (PRD 7.20).
     $blocked = User::factory()->create();
@@ -38,16 +38,19 @@ test('tombol wa: blocked selalu tampil, crush saat kuota habis, memakai prefill'
 });
 
 test('kuota sudah direset bulan ini: tombol minta reset hilang', function () {
-    Setting::create(['key' => 'url_whatsapp', 'value' => 'https://wa.me/628111', 'type' => 'string', 'group' => 'social']);
+    Setting::create(['key' => 'wa_admin', 'value' => '628111', 'type' => 'string', 'group' => 'social']);
 
     // Keputusan pemilik 19 Des 2026: reset kuota maksimal 1x per bulan kalender,
     // jadi setelah jatah bulan ini dipakai tombol WA minta reset tidak ditawarkan.
-    $user = User::factory()->create(['role' => User::ROLE_CRUSH]);
+    // Penanda periode ada di baris `users` (Crush belum punya baris customers).
+    $user = User::factory()->create([
+        'role' => User::ROLE_CRUSH,
+        'view_quota_period' => now('Asia/Jakarta')->format('Y-m'),
+        'view_quota_reset_at' => now(),
+    ]);
     Customer::factory()->create([
         'user_id' => $user->id,
         'current_state' => 'Crush',
-        'view_quota_period' => now('Asia/Jakarta')->format('Y-m'),
-        'view_quota_reset_at' => now(),
     ]);
 
     foreach (Product::factory()->count(10)->create() as $product) {
@@ -59,7 +62,7 @@ test('kuota sudah direset bulan ini: tombol minta reset hilang', function () {
         ->assertSee('Kuota sudah direset bulan ini', false);
 
     // Bulan depan jatahnya kembali: periode tersimpan beda -> tombol muncul lagi.
-    $user->customer->forceFill(['view_quota_period' => now('Asia/Jakarta')->subMonth()->format('Y-m')])->save();
+    $user->forceFill(['view_quota_period' => now('Asia/Jakarta')->subMonth()->format('Y-m')])->save();
 
     $this->flushSession();
     $this->actingAs($user)->get('/dashboard')->assertOk()
@@ -69,7 +72,7 @@ test('kuota sudah direset bulan ini: tombol minta reset hilang', function () {
 test('reset kuota view admin hanya sekali per bulan', function () {
     $admin = User::factory()->create(['role' => User::ROLE_SUPER_ADMIN]);
     $user = User::factory()->create(['role' => User::ROLE_CRUSH]);
-    $customer = Customer::factory()->create(['user_id' => $user->id, 'current_state' => 'Crush']);
+    Customer::factory()->create(['user_id' => $user->id, 'current_state' => 'Crush']);
 
     foreach (Product::factory()->count(10)->create() as $product) {
         ProductView::create(['user_id' => $user->id, 'product_id' => $product->id, 'viewed_at' => now()]);
@@ -84,10 +87,35 @@ test('reset kuota view admin hanya sekali per bulan', function () {
 
     expect($states->remainingViews($user))->toBe(10)
         ->and(ProductView::where('user_id', $user->id)->count())->toBe(0)
-        ->and($customer->fresh()->view_quota_period)->toBe($states->currentPeriod())
+        ->and($user->fresh()->view_quota_period)->toBe($states->currentPeriod())
         ->and($states->canRequestReset($user))->toBeFalse();
 
     // Percobaan kedua di bulan yang sama ditolak (kuota tidak ditambah lagi).
+    ProductView::create(['user_id' => $user->id, 'product_id' => Product::factory()->create()->id, 'viewed_at' => now()]);
+
+    $this->flushSession();
+    $this->actingAs($admin)->post("/office/users/{$user->id}/reset-view-quota")
+        ->assertSessionHas('error');
+
+    expect(ProductView::where('user_id', $user->id)->count())->toBe(1);
+});
+
+test('reset kuota crush tanpa baris customer tetap dijaga 1x per bulan', function () {
+    // Regresi audit 19 Des 2026: penanda periode dulu disimpan di `customers`,
+    // padahal akun Crush belum punya baris itu — penjagaan bulanan tidak pernah
+    // berlaku dan admin bisa mereset kuota berkali-kali di bulan yang sama.
+    $admin = User::factory()->create(['role' => User::ROLE_SUPER_ADMIN]);
+    $user = User::factory()->create(['role' => User::ROLE_CRUSH]);
+
+    expect(Customer::where('user_id', $user->id)->exists())->toBeFalse();
+
+    foreach (Product::factory()->count(10)->create() as $product) {
+        ProductView::create(['user_id' => $user->id, 'product_id' => $product->id, 'viewed_at' => now()]);
+    }
+
+    $this->actingAs($admin)->post("/office/users/{$user->id}/reset-view-quota")
+        ->assertSessionHas('status');
+
     ProductView::create(['user_id' => $user->id, 'product_id' => Product::factory()->create()->id, 'viewed_at' => now()]);
 
     $this->flushSession();

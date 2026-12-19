@@ -23,7 +23,9 @@
 
     /* Kepala halaman */
     .ac-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; }
-    .ac-title { margin: 0 0 0 -8px; font-size: 28px; line-height: 34px; font-weight: 500; color: #26222f; }
+    /* Judul rata dengan garis konten: dulu ditarik -8px supaya optical-align,
+       hasilnya justru menggantung keluar dari semua blok di bawahnya. */
+    .ac-title { margin: 0; font-size: 28px; line-height: 34px; font-weight: 500; color: #26222f; }
     .ac-lead { margin: 6px 0 0; font-size: 15px; line-height: 22px; color: #555; }
     .ac-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; line-height: 20px; color: #555; }
 
@@ -36,6 +38,12 @@
     /* Notice (sama dengan keranjang/checkout) */
     .ac-note { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; padding: 14px 23px; border-top: 3px solid #26222f; background: #f7f6f7; font-size: 15px; line-height: 22px; }
     .ac-note b { font-weight: 700; }
+    /* Strip kuota view di dashboard: dua datum di kiri, aksi di kanan. Tanpa ini
+       seluruh isi menumpuk di tepi kiri bar 1184px dan tombol WA menempel
+       ke teks — di layar sempit keduanya berdesakan. */
+    .ac-note.is-quota { justify-content: space-between; }
+    .ac-quota-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
+    .ac-quota-meta > span { white-space: nowrap; }
     /* Keterangan kuota sudah direset bulan ini — netral, bukan ajakan chat. */
     .ac-note-quiet { font-size: 13px; color: #757575; }
 
@@ -62,7 +70,10 @@
     /* Rail tier absolut: node pada posisi ambang tier (gold/platinum relatif platinum).
        Node tercapai = bulatan ink; node berikutnya = bulatan hollow; tier saat ini
        diberi halo lembut sebagai penanda posisi. */
-    .ac-rail { margin-top: 16px; padding: 3px 0; }
+    /* Padding samping selebar setengah node: node di 0%/100% digeser -50%,
+       jadi tanpa ruang ini bulatan ujung menembus container dan memicu
+       scroll horizontal di dalam .ac-progress. */
+    .ac-rail { margin-top: 16px; padding: 3px 7px; }
     .ac-rail-track { position: relative; height: 8px; border-radius: 9999px; background: #e8e8ec; }
     .ac-rail-fill { position: absolute; inset: 0 auto 0 0; border-radius: 9999px; background: #26222f; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
     .ac-rail-node { position: absolute; top: 50%; width: 13px; height: 13px; border-radius: 9999px; background: #fff; border: 2px solid #c9c9d1; transform: translate(-50%, -50%); }
@@ -142,8 +153,10 @@
 
     /* Section (header bar #fbfbfb) */
     .ac-sec { margin-top: 24px; border: 1px solid #ddd; }
-    .ac-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 53px; padding: 0 20px; border-bottom: 1px solid #ddd; background: #fbfbfb; }
-    .ac-sec-h h2 { margin: 0; font-size: 19px; line-height: 52px; font-weight: 400; color: #26222f; }
+    /* Tinggi dari padding, bukan angka mati: line-height 52px di dalam header
+       53px membuat judul menempel ke garis atas & bawah. */
+    .ac-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 14px 20px; border-bottom: 1px solid #ddd; background: #fbfbfb; }
+    .ac-sec-h h2 { margin: 0; font-size: 19px; line-height: 26px; font-weight: 400; color: #26222f; }
     .ac-body { padding: 20px; }
     .ac-body .au-form { margin-top: 0; }
     .ac-empty { padding: 44px 20px; text-align: center; font-size: 15px; color: #555; }
@@ -382,8 +395,12 @@
         .ac-stat-v { font-size: 20px; line-height: 26px; }
         .ac-stat-v.is-xl { font-size: 28px; line-height: 34px; }
         .ac-bday { padding: 16px 18px; }
-        .ac-sec-h { height: auto; min-height: 53px; padding: 10px 14px; gap: 8px; }
+        .ac-sec-h { min-height: 52px; padding: 14px 14px; gap: 8px; }
         .ac-sec-h h2 { flex: 1 1 auto; font-size: 16px; line-height: 22px; white-space: nowrap; }
+        /* 7 chip di 360px sempat tinggal 27px — huruf "H1" menempel border.
+           Gap dirapatkan supaya tiap chip tetap punya ruang dalam. */
+        .ci-track { gap: 5px; }
+        .ci-day { padding: 10px 0; }
         .ac-sec-h > a { flex: none; white-space: nowrap; }
         /* Mobile ala WooCommerce: toolbar akun tidak boleh makan layar —
            tab nav & chip filter jadi SATU baris scroll horizontal, bukan

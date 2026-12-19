@@ -79,10 +79,7 @@ class ProfileController extends Controller
             $userState === 'blocked' => 'Halo Admin, saya mau minta unblock akun.',
             default => null,
         };
-        $waUrl = setting('url_whatsapp');
-        $waUrlPrefill = $waMessage && $waUrl
-            ? $waUrl.(str_contains((string) $waUrl, '?') ? '&' : '?').'text='.rawurlencode($waMessage)
-            : null;
+        $waUrlPrefill = $waMessage ? wa_link($waMessage) : null;
 
         // PRD 9.2/9.6: banner ulang tahun — reward (koin + voucher) dikirim otomatis via user:birthday-bonus.
         $isBirthday = ! $isReseller && $user->tgl_lahir !== null && $user->tgl_lahir->isBirthday();
@@ -109,7 +106,7 @@ class ProfileController extends Controller
             'kuotaHabis' => $quotaHabis,
             'resetBulanIni' => $viewLimited && ! $state->canRequestReset($user),
             'countdownState' => $viewLimited ? $state->countdownLabel($user) : null,
-            'waUrl' => $bolehMintaReset ? setting('url_whatsapp') : null,
+            'waUrl' => $bolehMintaReset ? wa_link() : null,
             'waUrlPrefill' => $waUrlPrefill,
             // PRD 7.7 + AMANDEMEN v4.19: badge tier none bila tidak ada belanja dalam window.
             'tierBadge' => $customer && app(UserTierService::class)->windowSum($customer) > 0

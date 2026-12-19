@@ -34,8 +34,6 @@ class Customer extends Model
         'unblock_grace_until',
         'tier',
         'total_belanja',
-        'view_quota_period',
-        'view_quota_reset_at',
         'reseller_status',
         'reseller_tier',
         'reseller_acc_at',
@@ -48,7 +46,6 @@ class Customer extends Model
             'unblock_count' => 'integer',
             'unblock_grace_until' => 'datetime',
             'total_belanja' => 'decimal:2',
-            'view_quota_reset_at' => 'datetime',
             'reseller_acc_at' => 'datetime',
             'state_updated_at' => 'datetime',
         ];

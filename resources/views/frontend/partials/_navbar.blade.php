@@ -82,13 +82,28 @@
         <a href="{{ route('search') }}" class="text-[#26222f] transition-colors hover:text-[#0C6FA6]" aria-label="Cari">
             <x-icons.magnifying-glass width="18" height="18" />
         </a>
-        <div class="flex items-center gap-2.5 text-[#26222f]">
-            <a href="{{ setting('url_instagram', '#') }}" class="transition-colors hover:text-[#0C6FA6]" aria-label="Instagram"><x-icons.instagram width="16" height="16" /></a>
-            <a href="{{ setting('url_facebook', '#') }}" class="transition-colors hover:text-[#0C6FA6]" aria-label="Facebook"><x-icons.facebook width="16" height="16" /></a>
-            <a href="{{ setting('url_x', '#') }}" class="transition-colors hover:text-[#0C6FA6]" aria-label="X"><x-icons.twitter-x width="16" height="16" /></a>
-            <a href="{{ setting('url_threads', '#') }}" class="transition-colors hover:text-[#0C6FA6]" aria-label="Threads"><x-icons.threads width="16" height="16" /></a>
-            <a href="{{ setting('url_whatsapp', '#') }}" class="transition-colors hover:text-[#0C6FA6]" aria-label="WhatsApp"><x-icons.whatsapp width="16" height="16" /></a>
-        </div>
+        {{-- Ikon sosmed: render hanya yang settingnya sudah diisi. Default
+             setting adalah "#", dan tautan mati "#" bikin klik melompat ke
+             atas halaman (temuan audit 19 Des 2026). WA memakai `wa_admin` —
+             nomor yang sama dengan tombol WA mengapung. --}}
+        @php
+            $socialIcons = array_filter([
+                'url_instagram' => ['instagram', 'Instagram'],
+                'url_facebook' => ['facebook', 'Facebook'],
+                'url_x' => ['twitter-x', 'X'],
+                'url_threads' => ['threads', 'Threads'],
+            ], fn ($key) => social_link($key) !== null, ARRAY_FILTER_USE_KEY);
+        @endphp
+        @if ($socialIcons || wa_link())
+            <div class="flex items-center gap-2.5 text-[#26222f]">
+                @foreach ($socialIcons as $key => [$icon, $label])
+                    <a href="{{ social_link($key) }}" target="_blank" rel="noopener" class="transition-colors hover:text-[#0C6FA6]" aria-label="{{ $label }}"><x-dynamic-component :component="'icons.'.$icon" width="16" height="16" /></a>
+                @endforeach
+                @if ($waIcon = wa_link())
+                    <a href="{{ $waIcon }}" target="_blank" rel="noopener" class="transition-colors hover:text-[#0C6FA6]" aria-label="WhatsApp"><x-icons.whatsapp width="16" height="16" /></a>
+                @endif
+            </div>
+        @endif
         @auth
             <a href="{{ route('cart.index') }}" class="group flex items-center gap-2 {{ $cartActive ? 'text-[#0C6FA6] font-semibold' : 'text-[#26222f]' }} transition-colors hover:text-[#0C6FA6]" aria-label="Keranjang" @if ($cartActive) aria-current="page" @endif>
                 <span data-cart-total class="text-[13px] font-bold" @if (empty($cartTotal)) style="display:none" @endif>{{ format_rp($cartTotal ?? 0) }}</span>

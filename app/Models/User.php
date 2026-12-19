@@ -78,6 +78,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'has_seen_tour',
         'is_migrated',
         'last_login',
+        'view_quota_period',
+        'view_quota_reset_at',
     ];
 
     protected function casts(): array
@@ -89,6 +91,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'has_seen_tour' => 'boolean',
             'is_migrated' => 'boolean',
             'last_login' => 'datetime',
+            'view_quota_reset_at' => 'datetime',
         ];
     }
 

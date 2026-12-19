@@ -44,11 +44,13 @@
 
         @if (in_array($userState ?? '', ['crush', 'ex', 'ons', 'grace']))
             @php $kuotaHabis = ($kuotaViewUsed ?? 0) >= ($kuotaViewTotal ?? 10); @endphp
-            <div class="ac-note">
-                <span>Kuota View: <b>{{ $kuotaViewUsed ?? 0 }}/{{ $kuotaViewTotal ?? 10 }}</b></span>
-                @if (!empty($countdownState))
-                    <span>{{ $countdownState }}</span>
-                @endif
+            <div class="ac-note is-quota">
+                <div class="ac-quota-meta">
+                    <span>Kuota View: <b>{{ $kuotaViewUsed ?? 0 }}/{{ $kuotaViewTotal ?? 10 }}</b></span>
+                    @if (!empty($countdownState))
+                        <span>{{ $countdownState }}</span>
+                    @endif
+                </div>
                 @if ($kuotaHabis)
                     {{-- Keputusan pemilik 19 Des 2026: reset kuota maksimal 1x per
                          bulan kalender — tombol WA minta reset hilang setelah jatah

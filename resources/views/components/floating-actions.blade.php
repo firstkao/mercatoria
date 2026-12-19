@@ -8,10 +8,7 @@
     Keputusan pemilik 19 Des 2026: satu tumpukan vertikal, jarak tetap, urutan
     WhatsApp di bawah (paling dekat jempol) dan panah ke atas di atasnya.
 --}}
-@php($wa = preg_replace('/\D/', '', (string) setting('wa_admin', '')))
-@if ($wa !== '')
-    @php($wa = str_starts_with($wa, '0') ? '62'.substr($wa, 1) : $wa)
-@endif
+@php($wa = wa_number())
 
 <div class="floatstack">
     {{-- Kembali ke atas: muncul setelah 400px scroll, siapa pun boleh lihat. --}}
@@ -20,7 +17,7 @@
     </button>
 
     @if ($wa !== '')
-        <a href="https://wa.me/{{ $wa }}"
+        <a href="{{ wa_link() }}"
            target="_blank"
            rel="noopener noreferrer"
            aria-label="Chat admin via WhatsApp"

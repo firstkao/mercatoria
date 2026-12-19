@@ -145,6 +145,64 @@ if (! function_exists('setting')) {
     }
 }
 
+if (! function_exists('social_link')) {
+    /**
+     * Tautan sosmed/marketplace dari setting, atau null bila belum diisi.
+     *
+     * Semua key sosmed default-nya "#", yang kalau dirender apa adanya jadi
+     * tautan mati (klik = lompat ke atas halaman). Pemanggil cukup menyembunyikan
+     * ikonnya saat null.
+     */
+    function social_link(string $key): ?string
+    {
+        $url = trim((string) setting($key, ''));
+
+        return in_array($url, ['', '#'], true) ? null : $url;
+    }
+}
+
+if (! function_exists('wa_number')) {
+    /**
+     * Nomor WhatsApp admin ternormalisasi (62xxx, tanpa spasi/tanda baca).
+     * Sumber tunggal: setting `wa_admin`. String kosong = tombol WA disembunyikan.
+     */
+    function wa_number(): string
+    {
+        $digits = preg_replace('/\D/', '', (string) setting('wa_admin', ''));
+
+        if ($digits === '') {
+            return '';
+        }
+
+        return str_starts_with($digits, '0') ? '62'.substr($digits, 1) : $digits;
+    }
+}
+
+if (! function_exists('wa_link')) {
+    /**
+     * Tautan chat WhatsApp admin, opsional dengan pesan terisi otomatis.
+     *
+     * Memakai nomor `wa_admin` karena itulah nomor yang dipakai tombol WA
+     * mengapung. `url_whatsapp` hanya dipakai bila benar-benar berisi URL
+     * (default-nya "#", yang dulu menghasilkan tautan rusak `#?text=...`).
+     */
+    function wa_link(?string $message = null): ?string
+    {
+        $number = wa_number();
+        $url = $number !== '' ? 'https://wa.me/'.$number : (string) setting('url_whatsapp', '');
+
+        if ($url === '' || $url === '#') {
+            return null;
+        }
+
+        if ($message === null || $message === '') {
+            return $url;
+        }
+
+        return $url.(str_contains($url, '?') ? '&' : '?').'text='.rawurlencode($message);
+    }
+}
+
 if (! function_exists('rmb_rate')) {
     /**
      * Kurs RMB → IDR dari setting rate_rmb_idr (default 3000).

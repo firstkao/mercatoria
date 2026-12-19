@@ -2,7 +2,6 @@
 
 namespace App\Services\User;
 
-use App\Models\Customer;
 use App\Models\Product;
 use App\Models\ProductView;
 use App\Models\User;
@@ -138,13 +137,13 @@ class UserStateService
      */
     public function canRequestReset(User $user): bool
     {
-        // Dibaca ulang dari DB: relasi `customer` yang sudah ter-cache bisa
-        // menyimpan periode lama setelah admin baru saja mereset kuota.
-        $period = Customer::query()->where('user_id', $user->id)->value('view_quota_period');
-
-        if ($period === null && $user->customer === null) {
-            return $this->stateName($user) === 'crush';
+        if (! $this->isViewLimited($user)) {
+            return false;
         }
+
+        // Dibaca ulang dari DB: model yang sudah ter-cache bisa menyimpan
+        // periode lama setelah admin baru saja mereset kuota.
+        $period = User::query()->whereKey($user->id)->value('view_quota_period');
 
         return (string) $period !== $this->currentPeriod();
     }
@@ -157,25 +156,22 @@ class UserStateService
      */
     public function resetQuota(User $user): bool
     {
-        $customer = Customer::query()->where('user_id', $user->id)->first();
+        // Penanda bulan disimpan di baris `users`, bukan `customers`: akun Crush
+        // belum punya baris customers (baru dibuat saat naik ke MVP), sehingga
+        // penjaga bulanan di customers tidak pernah berlaku untuk mereka —
+        // admin bisa mereset berkali-kali di bulan yang sama (temuan audit 19 Des).
+        $period = User::query()->whereKey($user->id)->value('view_quota_period');
 
-        if ($customer === null) {
-            // Crush belum punya baris Customer (baru dibuat saat jadi MVP).
-            ProductView::where('user_id', $user->id)->delete();
-
-            return true;
-        }
-
-        if ((string) $customer->view_quota_period === $this->currentPeriod()) {
+        if ((string) $period === $this->currentPeriod()) {
             return false;
         }
 
         ProductView::where('user_id', $user->id)->delete();
 
-        $customer->forceFill([
+        User::query()->whereKey($user->id)->update([
             'view_quota_period' => $this->currentPeriod(),
             'view_quota_reset_at' => now(),
-        ])->save();
+        ]);
 
         return true;
     }

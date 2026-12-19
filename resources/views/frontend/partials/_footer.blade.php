@@ -12,18 +12,38 @@
                 <a href="{{ route('home') }}" class="inline-flex flex-col items-center no-underline">
                     <img src="{{ asset('logo.png') }}" alt="Mercatoria" class="h-12 w-auto lg:h-14" width="1608" height="494">
                 </a>
-                <div class="mt-6 flex items-center justify-center gap-4">
-                    {{-- Nudge a11y (audit rond 4): hit area ≥24px — ikon 18px + padding 3px. --}}
-                    <a href="{{ setting('url_instagram', '#') }}" style="padding:3px" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]" aria-label="Instagram"><x-icons.instagram width="18" height="18" /></a>
-                    <a href="{{ setting('url_facebook', '#') }}" style="padding:3px" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]" aria-label="Facebook"><x-icons.facebook width="18" height="18" /></a>
-                    <a href="{{ setting('url_x', '#') }}" style="padding:3px" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]" aria-label="X"><x-icons.twitter-x width="18" height="18" /></a>
-                    <a href="{{ setting('url_threads', '#') }}" style="padding:3px" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]" aria-label="Threads"><x-icons.threads width="18" height="18" /></a>
-                    <a href="{{ setting('url_whatsapp', '#') }}" style="padding:3px" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]" aria-label="WhatsApp"><x-icons.whatsapp width="18" height="18" /></a>
-                </div>
-                <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-                    <a href="{{ setting('url_toco', '#') }}" class="inline-flex items-center gap-1.5 rounded-[20px] border border-white/25 px-4 py-1.5 text-[11px] font-bold text-white transition-colors hover:border-white/50">TOCO <x-icons.arrow-right width="12" height="12" /></a>
-                    <a href="{{ setting('url_shopee', '#') }}" class="inline-flex items-center gap-1.5 rounded-[20px] border border-white/25 px-4 py-1.5 text-[11px] font-bold text-white transition-colors hover:border-white/50">SHOPEE <x-icons.arrow-right width="12" height="12" /></a>
-                </div>
+                {{-- Ikon sosmed & tombol marketplace: hanya dirender bila setting-nya
+                     berisi URL sungguhan (default "#" = tautan mati). --}}
+                @php
+                    $socialIcons = array_filter([
+                        'url_instagram' => ['instagram', 'Instagram'],
+                        'url_facebook' => ['facebook', 'Facebook'],
+                        'url_x' => ['twitter-x', 'X'],
+                        'url_threads' => ['threads', 'Threads'],
+                    ], fn ($key) => social_link($key) !== null, ARRAY_FILTER_USE_KEY);
+                    $marketplaces = array_filter([
+                        'url_toco' => 'TOCO',
+                        'url_shopee' => 'SHOPEE',
+                    ], fn ($key) => social_link($key) !== null, ARRAY_FILTER_USE_KEY);
+                @endphp
+                @if ($socialIcons || wa_link())
+                    <div class="mt-6 flex items-center justify-center gap-4">
+                        {{-- Nudge a11y (audit rond 4): hit area ≥24px — ikon 18px + padding 3px. --}}
+                        @foreach ($socialIcons as $key => [$icon, $label])
+                            <a href="{{ social_link($key) }}" target="_blank" rel="noopener" style="padding:3px" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]" aria-label="{{ $label }}"><x-dynamic-component :component="'icons.'.$icon" width="18" height="18" /></a>
+                        @endforeach
+                        @if ($waIcon = wa_link())
+                            <a href="{{ $waIcon }}" target="_blank" rel="noopener" style="padding:3px" class="text-[#B0B3C5] transition-colors hover:text-[#4FC3F7]" aria-label="WhatsApp"><x-icons.whatsapp width="18" height="18" /></a>
+                        @endif
+                    </div>
+                @endif
+                @if ($marketplaces)
+                    <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                        @foreach ($marketplaces as $key => $label)
+                            <a href="{{ social_link($key) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-[20px] border border-white/25 px-4 py-1.5 text-[11px] font-bold text-white transition-colors hover:border-white/50">{{ $label }} <x-icons.arrow-right width="12" height="12" /></a>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
             {{-- Footer Game --}}

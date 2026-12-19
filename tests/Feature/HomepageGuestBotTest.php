@@ -48,6 +48,40 @@ test('navbar footer identik dipakai halaman auth', function () {
         ->toContain('Login');
 });
 
+test('ikon WA navbar & footer memakai wa_admin dan hilang saat kosong', function () {
+    // Ikon sosmed dulu memakai `url_whatsapp` (default "#") → tautan mati.
+    // Sekarang satu sumber: `wa_link()` dari `wa_admin`.
+    $this->get('/')->assertOk()->assertDontSee('aria-label="WhatsApp"', false);
+
+    Setting::updateOrCreate(['key' => 'wa_admin'], ['value' => '0812-3456-7890', 'type' => 'string', 'group' => 'social']);
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    // Ikon di navbar + footer, plus tombol mengapung = minimal 3 tautan.
+    expect(substr_count($html, 'aria-label="WhatsApp"'))->toBeGreaterThanOrEqual(2)
+        ->and(substr_count($html, 'https://wa.me/6281234567890'))->toBeGreaterThanOrEqual(3);
+});
+
+test('ikon sosmed & marketplace hilang saat setting masih default dan muncul saat diisi', function () {
+    // Default semua key sosmed adalah "#" → dulu tetap dirender sebagai tautan
+    // mati (klik = lompat ke atas halaman). Kini hanya dirender bila berisi URL.
+    $this->get('/')->assertOk()
+        ->assertDontSee('aria-label="Instagram"', false)
+        ->assertDontSee('>TOCO', false)
+        ->assertDontSee('>SHOPEE', false);
+
+    Setting::updateOrCreate(['key' => 'url_instagram'], ['value' => 'https://instagram.com/mercatoria', 'type' => 'string', 'group' => 'social']);
+    Setting::updateOrCreate(['key' => 'url_shopee'], ['value' => 'https://shopee.co.id/mercatoria', 'type' => 'string', 'group' => 'social']);
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)->toContain('href="https://instagram.com/mercatoria"')
+        ->toContain('href="https://shopee.co.id/mercatoria"')
+        // Facebook/X/Threads tetap kosong → tidak ada tautan mati "#".
+        ->not->toContain('aria-label="Facebook"')
+        ->not->toContain('>TOCO');
+});
+
 test('tombol WhatsApp mengapung tampil di beranda saat wa_admin diisi, hilang saat kosong', function () {
     $game = Game::factory()->create(['name' => 'Zenless Zone Zero', 'slug' => 'zzz', 'is_active' => true]);
 
