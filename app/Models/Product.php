@@ -84,8 +84,28 @@ class Product extends Model
     {
         static::saving(function (self $product): void {
             if (! $product->exists) {
-                // Model baru: status eksplisit menang, kecuali is_active juga di-set
-                // (mis. duplikat produk mewarisi status 'published' dari aslinya).
+                // Model baru: status eksplisit menang.
+                // Jika status sudah di-set eksplisit (draft/hidden/published dari CSV),
+                // jangan di-override sama is_active default true.
+                $validStatuses = [self::STATUS_PUBLISHED, self::STATUS_DRAFT, self::STATUS_HIDDEN];
+                $statusIsExplicit = $product->isDirty('status')
+                    && in_array($product->status, $validStatuses, true)
+                    && $product->status !== null;
+
+                if ($statusIsExplicit && ! $product->isDirty('is_active')) {
+                    // Status eksplisit dari CSV, simpan is_active berdasarkan status
+                    $product->is_active = $product->status === self::STATUS_PUBLISHED;
+
+                    return;
+                }
+
+                if ($statusIsExplicit && $product->isDirty('is_active')) {
+                    // Status eksplisit tapi is_active juga di-set: jaga status jadi apa adanya
+                    // dan jangan izinkan blok-blok di bawah menimpa status ini.
+                    return;
+                }
+
+                // Fallback lama kalo status bukan nilai eksplisit
                 if ($product->isDirty('status') && $product->status !== null && ! $product->isDirty('is_active')) {
                     $product->is_active = $product->status === self::STATUS_PUBLISHED;
 
