@@ -284,6 +284,21 @@ class SettingsController extends Controller
                 // Email stop reason (textarea)
                 $key === 'email_stop_reason' => ['nullable', 'string', 'max:1000'],
 
+                // SEO: token verifikasi Google Search Console. Admin sering menempel
+                // baris lengkap "google-site-verification=...", jadi awalan itu boleh
+                // ikut; helper google_site_verification() yang membuangnya.
+                $key === 'google_site_verification' => ['nullable', 'string', 'max:200', function (string $attribute, mixed $value, Closure $fail) {
+                    $token = preg_replace('/^\s*google-site-verification\s*=\s*/i', '', trim((string) $value));
+
+                    if ($token === '') {
+                        return;
+                    }
+
+                    if (preg_match('/^[A-Za-z0-9_-]{8,120}$/', $token) !== 1) {
+                        $fail('Token verifikasi Google tidak valid. Tempel token dari Search Console (huruf, angka, - dan _ saja).');
+                    }
+                }],
+
                 // SEO: judul beranda & meta description — panjang aman untuk SERP.
                 $key === 'seo_home_title' => ['nullable', 'string', 'max:120'],
                 $key === 'seo_home_description' => ['nullable', 'string', 'max:320'],
@@ -350,7 +365,7 @@ class SettingsController extends Controller
             str_starts_with($key, 'watermark_'),
             str_starts_with($key, 'image_watermark'), $key === 'heavy_watermark' => 'security',
 
-            str_starts_with($key, 'ga4_') => 'seo',
+            str_starts_with($key, 'ga4_'), str_starts_with($key, 'google_') => 'seo',
 
             str_starts_with($key, 'bot_') => 'security',
 

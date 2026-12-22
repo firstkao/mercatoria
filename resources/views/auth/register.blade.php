@@ -37,7 +37,7 @@
             @if ($socio)
                 <div class="au-note">
                     <x-icons.exclamation-triangle-fill class="au-ico" width="18" height="18" />
-                    <span>Setelah daftar, verifikasi email. Begitu email terverifikasi, akun Sócio otomatis aktif (tanpa ACC admin) dan harga khusus langsung berlaku.</span>
+                    <span>Setelah daftar, verifikasi email. Begitu email terverifikasi, akun Sócio otomatis aktif dan harga khusus langsung berlaku.</span>
                 </div>
             @endif
 

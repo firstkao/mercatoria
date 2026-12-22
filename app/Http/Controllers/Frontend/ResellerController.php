@@ -93,7 +93,7 @@ class ResellerController extends Controller
 
         return redirect()->route('reseller.show')->with(
             'status',
-            'Akun dibuat. Cek email untuk verifikasi — akun Sócio otomatis aktif setelah email terverifikasi (tanpa ACC admin).'
+            'Akun dibuat. Cek email untuk verifikasi — akun Sócio otomatis aktif setelah email terverifikasi.'
         );
     }
 

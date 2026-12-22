@@ -13,6 +13,8 @@
 <meta name="description" content="{{ $pageDesc }}">
 <meta name="robots" content="{{ $pageRobots }}">
 
+<x-google-verification />
+
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ $pageTitle }}">
 <meta property="og:description" content="{{ $pageDesc }}">

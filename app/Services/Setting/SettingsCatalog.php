@@ -155,6 +155,7 @@ final class SettingsCatalog
         ['key' => 'promo_min_spend', 'value' => '150000', 'type' => 'int', 'group' => 'display', 'description' => 'Minimal belanja untuk memakai kode promo (IDR); 0 = tanpa syarat.'],
 
         // SEO
+        ['key' => 'google_site_verification', 'value' => '', 'type' => 'string', 'group' => 'seo', 'description' => 'Token verifikasi Google Search Console (tempel token saja atau baris lengkap "google-site-verification=...").'],
         ['key' => 'ga4_measurement_id', 'value' => '', 'type' => 'string', 'group' => 'seo', 'description' => 'GA4 Measurement ID (format G-XXXXXXXXXX).'],
         ['key' => 'ga4_api_secret', 'value' => '', 'type' => 'string', 'group' => 'seo', 'description' => 'GA4 API Secret (Measurement Protocol, untuk event cron server-side).'],
         ['key' => 'seo_home_title', 'value' => 'MERCATORIA', 'type' => 'string', 'group' => 'seo', 'description' => 'Judul beranda (title tag hasil pencarian).'],

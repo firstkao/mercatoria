@@ -155,6 +155,99 @@ test('halaman detail produk memuat meta og spesifik dan json-ld product + breadc
         ->and($html)->toContain('priceCurrency":"IDR"');
 });
 
+test('token google search console dirender sebagai meta tag di halaman publik', function () {
+    Setting::create([
+        'key' => 'google_site_verification',
+        'value' => 'vLe_14ALde_JWh1-SNaaK2f_5mDj7PXiGQT1m8JQTls',
+        'type' => 'string',
+        'group' => 'seo',
+    ]);
+
+    // Beranda & halaman statis (jalur layouts.app).
+    expect($this->get('/')->assertOk()->getContent())
+        ->toContain('<meta name="google-site-verification" content="vLe_14ALde_JWh1-SNaaK2f_5mDj7PXiGQT1m8JQTls">');
+});
+
+test('baris lengkap google-site-verification= diterima tanpa menghasilkan tag dobel', function () {
+    // Admin menempel baris dari Search Console apa adanya.
+    Setting::create([
+        'key' => 'google_site_verification',
+        'value' => '  google-site-verification=vLe_14ALde_JWh1-SNaaK2f_5mDj7PXiGQT1m8JQTls ', // sengaja ada spasi
+        'type' => 'string',
+        'group' => 'seo',
+    ]);
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)->toContain('content="vLe_14ALde_JWh1-SNaaK2f_5mDj7PXiGQT1m8JQTls"')
+        ->and($html)->not->toContain('google-site-verification=google-site-verification')
+        ->and(substr_count($html, '<meta name="google-site-verification"'))->toBe(1);
+});
+
+test('token google kosong tidak merender tag apa pun', function () {
+    // Belum diisi admin: jangan sampai ada tag dengan content="" yang ditolak
+    // Search Console, dan jangan sampai menyisakan atribut kosong.
+    expect($this->get('/'))->assertOk()->getContent()
+        ->not->toContain('google-site-verification');
+});
+
+test('token google yang mengandung markup tidak bocor ke html', function () {
+    Setting::create([
+        'key' => 'google_site_verification',
+        'value' => '"><script>alert(1)</script>',
+        'type' => 'string',
+        'group' => 'seo',
+    ]);
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)->not->toContain('<script>alert(1)</script>')
+        ->and($html)->not->toContain('google-site-verification" content=""><script');
+});
+
+test('halaman auth noindex tidak memuat tag google verification', function () {
+    Setting::create([
+        'key' => 'google_site_verification',
+        'value' => 'vLe_14ALde_JWh1-SNaaK2f_5mDj7PXiGQT1m8JQTls',
+        'type' => 'string',
+        'group' => 'seo',
+    ]);
+
+    // Login & register memakai layouts.guest (noindex).
+    expect($this->get('/login')->assertOk()->getContent())
+        ->not->toContain('google-site-verification');
+
+    expect($this->get('/register')->assertOk()->getContent())
+        ->not->toContain('google-site-verification');
+
+    // Verify-email & 2FA memakai layouts.app meski halaman auth — harus tetap
+    // bebas tag karena rutenya ada di daftar pengecualian komponen.
+    $user = User::factory()->create(['email_verified_at' => null]);
+
+    expect($this->actingAs($user)->get('/email/verify')->assertOk()->getContent())
+        ->not->toContain('google-site-verification');
+});
+
+test('halaman katalog & produk publik tetap memuat tag google verification', function () {
+    Setting::create([
+        'key' => 'google_site_verification',
+        'value' => 'vLe_14ALde_JWh1-SNaaK2f_5mDj7PXiGQT1m8JQTls',
+        'type' => 'string',
+        'group' => 'seo',
+    ]);
+
+    $game = Game::factory()->create(['slug' => 'genshin-impact', 'name' => 'Genshin Impact', 'is_active' => true]);
+
+    // Katalog butuh login untuk pengunjung biasa, jadi diuji sebagai user login;
+    // halamannya sendiri tetap halaman publik yang dirayapi Google.
+    expect($this->actingAs(User::factory()->create())->get('/'.$game->slug)->assertOk()->getContent())
+        ->toContain('google-site-verification" content="vLe_14ALde_JWh1-SNaaK2f_5mDj7PXiGQT1m8JQTls"');
+
+    // Varian ringan untuk crawler juga harus membawa tag yang sama.
+    expect($this->withHeader('User-Agent', 'Googlebot/2.1')->get('/')->assertOk()->getContent())
+        ->toContain('google-site-verification" content="vLe_14ALde_JWh1-SNaaK2f_5mDj7PXiGQT1m8JQTls"');
+});
+
 test('halaman katalog game memuat meta og spesifik', function () {
     $game = Game::factory()->create(['slug' => 'genshin-impact', 'name' => 'Genshin Impact', 'is_active' => true]);
 

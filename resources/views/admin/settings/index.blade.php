@@ -167,7 +167,7 @@
                 }
                 if ($group === 'seo') {
                     if (str_starts_with($key, 'ga4_')) return 'Analytics';
-                    if ($key === 'seo_robots_extra') return 'Teknis';
+                    if ($key === 'seo_robots_extra' || str_starts_with($key, 'google_')) return 'Teknis';
                     return 'Beranda';
                 }
                 return [

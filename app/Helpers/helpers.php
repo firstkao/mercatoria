@@ -145,6 +145,24 @@ if (! function_exists('setting')) {
     }
 }
 
+if (! function_exists('google_site_verification')) {
+    /**
+     * Token verifikasi Google Search Console, atau null bila belum diisi.
+     *
+     * Admin boleh menempel token saja (`vLe_14AL...`) atau baris lengkap dari
+     * Search Console (`google-site-verification=vLe_14AL...`); awalan itu dibuang
+     * di sini supaya tag yang dirender tidak pernah dobel.
+     */
+    function google_site_verification(): ?string
+    {
+        $raw = trim((string) setting('google_site_verification', ''));
+
+        $token = preg_replace('/^\s*google-site-verification\s*=\s*/i', '', $raw);
+
+        return preg_match('/^[A-Za-z0-9_-]{8,120}$/', (string) $token) === 1 ? $token : null;
+    }
+}
+
 if (! function_exists('social_link')) {
     /**
      * Tautan sosmed/marketplace dari setting, atau null bila belum diisi.
