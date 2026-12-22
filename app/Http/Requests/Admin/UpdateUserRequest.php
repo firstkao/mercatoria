@@ -29,7 +29,7 @@ class UpdateUserRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'min:2', 'max:100'],
             'email' => ['required', 'email', 'unique:users,email,'.$this->route('user')->id],
-            'role' => ['sometimes', 'in:crush,customer,admin,super_admin'],
+            'role' => ['sometimes', 'in:crush,customer,admin,super_admin,assistant'],
             'password' => ['nullable', 'string', Password::defaults()],
             // Keputusan desain: admin bisa konfigurasi alamat saat sunting —
             // aturan sama dengan create (UserController::store). Form selalu

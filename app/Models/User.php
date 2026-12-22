@@ -56,6 +56,8 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public const ROLE_SUPER_ADMIN = 'super_admin';
 
+    public const ROLE_ASSISTANT = 'assistant';
+
     /** Panjang minimal alamat jalan — samakan dengan validasi ProfileController::update(). */
     public const MIN_ALAMAT = 15;
 
@@ -132,6 +134,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isSuperAdmin(): bool
     {
         return $this->role === self::ROLE_SUPER_ADMIN;
+    }
+
+    public function isAssistant(): bool
+    {
+        return $this->role === self::ROLE_ASSISTANT;
     }
 
     /**

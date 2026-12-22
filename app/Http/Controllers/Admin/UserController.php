@@ -141,7 +141,7 @@ class UserController extends Controller
             'password' => ['nullable', 'string', PasswordRule::defaults()],
             // Role saat CREATE: super_admin boleh memilih (keputusan desain — sebelumnya
             // dropdown create cuma Customer walau yang membuka super_admin); admin lain hanya customer.
-            'role' => ['nullable', 'in:'.(auth()->user()->isSuperAdmin() ? 'crush,customer,admin,super_admin' : 'customer')],
+            'role' => ['nullable', 'in:'.(auth()->user()->isSuperAdmin() ? 'crush,customer,admin,super_admin,assistant' : 'customer')],
             'tgl_lahir' => ['nullable', 'date', 'before:today', 'after:1900-01-01'],
             'no_hp' => ['required', 'regex:/^(?:\+?62|0)8[1-9][0-9]{6,11}$/'],
             'provinsi' => ['required', 'string', 'max:100'],

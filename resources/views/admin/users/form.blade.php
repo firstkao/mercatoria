@@ -103,7 +103,7 @@
                             {{-- Super_admin boleh pilih role saat membuat akun (keputusan desain:
                                  sebelumnya dropdown create selalu cuma Customer walau yang buka super_admin). --}}
                             <select name="role" style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
-                                @foreach (['customer' => 'Customer', 'admin' => 'Admin', 'super_admin' => 'Super Admin', 'crush' => 'Crush'] as $value => $label)
+                                @foreach (['customer' => 'Customer', 'admin' => 'Admin', 'super_admin' => 'Super Admin', 'crush' => 'Crush', 'assistant' => 'Assistant'] as $value => $label)
                                     <option value="{{ $value }}" @selected(old('role', 'customer') === $value)>{{ $label }}</option>
                                 @endforeach
                             </select>
@@ -114,7 +114,7 @@
                         @endif
                     @elseif (auth()->user()->can('changeRole', $user))
                         <select name="role" style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
-                            @foreach (['crush' => 'Crush', 'customer' => 'Customer', 'admin' => 'Admin', 'super_admin' => 'Super Admin'] as $value => $label)
+                            @foreach (['crush' => 'Crush', 'customer' => 'Customer', 'admin' => 'Admin', 'super_admin' => 'Super Admin', 'assistant' => 'Assistant'] as $value => $label)
                                 <option value="{{ $value }}" @selected(old('role', $user->role) === $value)>{{ $label }}</option>
                             @endforeach
                         </select>
