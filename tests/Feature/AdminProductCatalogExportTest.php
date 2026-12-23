@@ -238,16 +238,76 @@ test('impor tidak menimpa data produk lama — SKU sama jadi salinan baru dengan
         ->and(Product::count())->toBe(3);
 });
 
-test('impor varian tanpa induk yang dikenal dilewati dan dilaporkan', function () {
+test('impor ditolak total bila ada varian yang induknya tidak dikenal', function () {
+    // Impor bersifat injektif: kalau sebagian baris tetap masuk, pemilik yang
+    // membetulkan CSV lalu mengimpor ulang akan menggandakan produk yang tadi
+    // sudah berhasil (SKU jadi -2, -3, …). Jadi berkas dengan varian yatim
+    // dibatalkan utuh — termasuk baris yang sebenarnya valid.
     $csv = "tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status,kategori_merch,toko,tags,gambar,deskripsi_gambar\n"
+        ."simple,Produk Valid,VALID-1,,100,200,tersedia,draft,,,,,\n"
         ."variation,Yatim,YATIM-1,TIDAK-ADA,10,100,tersedia,,,,,,\n";
 
     $this->actingAs($this->admin)
+        ->from('/office/products')
         ->post('/office/products/import', ['file' => csvUpload($csv)])
-        ->assertRedirect(route('office.products.index'))
+        ->assertRedirect('/office/products')
         ->assertSessionHas('error');
 
-    expect(ProductVariant::where('sku', 'YATIM-1')->exists())->toBeFalse();
+    expect(ProductVariant::where('sku', 'YATIM-1')->exists())->toBeFalse()
+        ->and(Product::where('sku', 'VALID-1')->exists())->toBeFalse()
+        ->and(Product::count())->toBe(0);
+});
+
+test('pesan penolakan menyebut nomor baris, SKU varian, dan SKU induk', function () {
+    $csv = "tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status\n"
+        ."variable,Produk A,A,,100,200,tersedia,draft\n"
+        ."variation,Yatim,YATIM-9,INDUK-HILANG,10,100,tersedia,\n";
+
+    $this->actingAs($this->admin)
+        ->from('/office/products')
+        ->post('/office/products/import', ['file' => csvUpload($csv)])
+        ->assertRedirect('/office/products')
+        ->assertSessionHas('error');
+
+    $pesan = (string) session('error');
+
+    expect($pesan)->toContain('Impor dibatalkan')
+        ->and($pesan)->toContain('baris 3')
+        ->and($pesan)->toContain('YATIM-9')
+        ->and($pesan)->toContain('INDUK-HILANG');
+});
+
+test('varian boleh ditulis sebelum baris induknya di berkas', function () {
+    // Urutan baris bukan syarat: gerbang memeriksa SELURUH berkas lebih dulu.
+    \App\Models\Game::factory()->create();
+
+    $csv = "tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status\n"
+        ."variation,Varian Satu,VAR-DULU-1,INDUK-BELAKANG,120,300,tersedia,\n"
+        ."variable,Produk Belakang,INDUK-BELAKANG,,100,200,tersedia,draft\n";
+
+    $this->actingAs($this->admin)
+        ->from('/office/products')
+        ->post('/office/products/import', ['file' => csvUpload($csv)])
+        ->assertRedirect(route('office.products.index'))
+        ->assertSessionMissing('error');
+
+    expect(Product::where('sku', 'INDUK-BELAKANG')->exists())->toBeTrue()
+        ->and(ProductVariant::where('sku', 'VAR-DULU-1')->exists())->toBeTrue();
+});
+
+test('induk yang hanya ada di katalog tetap sah — variannya menempel ke produk lama', function () {
+    $lama = Product::factory()->create(['sku' => 'LAMA-INDUK', 'type' => Product::TYPE_VARIABLE]);
+
+    $csv = "tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status\n"
+        ."variation,Varian Baru,VAR-BARU-1,LAMA-INDUK,120,300,tersedia,\n";
+
+    $this->actingAs($this->admin)
+        ->from('/office/products')
+        ->post('/office/products/import', ['file' => csvUpload($csv)])
+        ->assertRedirect(route('office.products.index'))
+        ->assertSessionMissing('error');
+
+    expect(ProductVariant::where('sku', 'VAR-BARU-1')->value('product_id'))->toBe($lama->id);
 });
 
 test('impor tidak pernah menghapus produk di luar CSV — nambah, bukan replace (umpan pemilik)', function () {

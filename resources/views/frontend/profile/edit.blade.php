@@ -93,7 +93,7 @@
                             <input type="hidden" name="kecamatan_id" id="kecamatan_id" value="{{ old('kecamatan_id') }}">
                         </div>
                         <div>
-                            <label for="kode_pos" class="au-label">Kode Pos <i>*</i></label>
+                            <label for="kode_pos" class="au-label">Desa / Kelurahan <i>*</i></label>
                             <select name="kode_pos" id="kode_pos" required class="au-input is-dim @if (isset($profileGaps['kode_pos'])) is-gap @endif">
                                 <option value="">{{ old('kode_pos', $user->kode_pos) ?: 'Memuat...' }}</option>
                             </select>
@@ -181,9 +181,9 @@
                                                     var kecMatched = fillSelect(kecSel, districts, 'Pilih Kecamatan', 'nama', 'nama', userKec);
                                                     enable(kecSel);
                                                     if (!userKec || !kecMatched) { enable(posSel); return; }
-                                                    return fetchJson('{{ route("api.regions.postalCodes", ["district" => "__ID__"]) }}'.replace('__ID__', kecId.value))
+                                                    return fetchJson('{{ route("api.regions.villages", ["district" => "__ID__"]) }}'.replace('__ID__', kecId.value))
                                                         .then(function (codes) {
-                                                            fillSelect(posSel, codes, 'Pilih Kode Pos', 'kode', 'kode', userPos);
+                                                            fillSelect(posSel, codes, 'Pilih Desa/Kelurahan', 'kode', 'label', userPos);
                                                             enable(posSel);
                                                         })
                                                         .catch(function () {
@@ -264,9 +264,9 @@
                                 posSel.innerHTML = '<option value="">Pilih Kecamatan dulu</option>';
                                 return;
                             }
-                            fetchJson('{{ route("api.regions.postalCodes", ["district" => "__ID__"]) }}'.replace('__ID__', kecId.value))
+                            fetchJson('{{ route("api.regions.villages", ["district" => "__ID__"]) }}'.replace('__ID__', kecId.value))
                                 .then(function (data) {
-                                    fillSelect(posSel, data, 'Pilih Kode Pos', 'kode', 'kode');
+                                    fillSelect(posSel, data, 'Pilih Desa/Kelurahan', 'kode', 'label');
                                     enable(posSel);
                                 })
                                 .catch(function () {

@@ -35,11 +35,15 @@ test('akun inject dengan profil belum lengkap ditahan di halaman profil saat jel
         ->assertSee('Nomor HP belum diisi', false);
 });
 
-test('akun inject juga ditahan di dashboard — gerbang berlaku di semua area login', function () {
+test('gerbang menjaga area jualan; dashboard & notifikasi tetap terbuka', function () {
     $user = injectedUser();
 
-    $this->actingAs($user)->get(route('dashboard'))->assertRedirect(route('profile.edit'));
-    $this->actingAs($user)->get(route('profile.notifications'))->assertRedirect(route('profile.edit'));
+    $this->actingAs($user)->get('/semua-produk')->assertRedirect(route('profile.edit'));
+    $this->actingAs($user)->get(route('cart.index'))->assertRedirect(route('profile.edit'));
+
+    // Keputusan pemilik 24 Des 2026: gerbang dibatasi ke area katalog & produk.
+    $this->actingAs($user)->get(route('dashboard'))->assertOk();
+    $this->actingAs($user)->get(route('profile.notifications'))->assertOk();
 });
 
 test('tanggal lahir termasuk syarat gerbang (dulu hanya gerbang checkout)', function () {
@@ -68,7 +72,7 @@ test('AJAX yang ditahan gerbang dapat 409 JSON berisi daftar kekurangan, bukan H
     $user = injectedUser();
 
     $this->actingAs($user)
-        ->getJson(route('profile.notifications.unread-count'))
+        ->getJson('/semua-produk')
         ->assertStatus(409)
         ->assertJsonPath('profile_required', true)
         ->assertJsonStructure(['gaps', 'profile_url']);

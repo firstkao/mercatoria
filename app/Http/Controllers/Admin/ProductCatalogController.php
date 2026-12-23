@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\OrphanVariantImportException;
 use App\Http\Controllers\Controller;
 use App\Models\Game;
 use App\Models\Product;
@@ -132,6 +133,16 @@ class ProductCatalogController extends Controller
             return back()->with('error', 'CSV kosong atau header tidak dikenali.');
         }
 
+        // Gerbang sebelum menyentuh database: impor bersifat INJEKTIF, jadi
+        // membiarkan sebagian baris masuk lalu menyuruh pemilik mengimpor ulang
+        // akan menggandakan produk yang tadi sudah berhasil (SKU jadi -2, -3, …).
+        // Varian yatim = berkasnya yang salah, bukan katalognya.
+        try {
+            $this->pastikanSemuaIndukVarianAda($rows);
+        } catch (OrphanVariantImportException $e) {
+            return back()->with('error', $e->getMessage().' '.implode(' · ', array_slice($e->details(), 0, 10)).(count($e->details()) > 10 ? ' · …' : ''));
+        }
+
         $stats = ['produk' => 0, 'varian' => 0, 'dilewati' => 0];
         $parentIds = [];
         $gagal = [];
@@ -254,6 +265,9 @@ class ProductCatalogController extends Controller
                 $adaNilai = collect($this->pasanganAtribut($row))
                     ->contains(fn ($p) => implode('', $p['values']) !== '');
 
+                // Induk yang SKU-nya tidak dikenal sudah ditolak di gerbang
+                // awal, jadi yang tersisa di sini hanya baris yang benar-benar
+                // tidak membawa data apa pun (tanpa SKU, nama, maupun nilai).
                 if (! $parentId || ($sku === '' && $name === '' && ! $adaNilai)) {
                     $stats['dilewati']++;
                     $gagal[] = 'baris '.($baris + 2).': varian tanpa induk dikenal';
@@ -274,6 +288,79 @@ class ProductCatalogController extends Controller
         }
 
         return redirect()->route('office.products.index')->with('status', $pesan);
+    }
+
+    /**
+     * Tolak berkas lebih awal bila ada baris varian yang `sku_induk`-nya tidak
+     * dikenal — baik di berkas ini maupun di katalog.
+     *
+     * Urutan baris TIDAK menjadi syarat (varian boleh ditulis sebelum induknya),
+     * jadi kumpulan SKU produk dibaca dari SELURUH berkas lebih dulu. Induk yang
+     * hanya ada di database tetap sah: varian barunya menempel ke produk lama.
+     *
+     * @param  array<int, array<string, string|null>>  $rows
+     *
+     * @throws OrphanVariantImportException
+     */
+    private function pastikanSemuaIndukVarianAda(array $rows): void
+    {
+        $skuProdukBerkas = [];
+        foreach ($rows as $row) {
+            if (str_starts_with(mb_strtolower(trim((string) ($row['tipe'] ?? 'single'))), 'variation')) {
+                continue;
+            }
+            $sku = trim((string) ($row['sku_produk'] ?? '')) !== ''
+                ? trim((string) $row['sku_produk'])
+                : trim((string) ($row['sku'] ?? ''));
+            if ($sku !== '') {
+                $skuProdukBerkas[$sku] = true;
+            }
+        }
+
+        // Kumpulkan dulu supaya cukup satu query untuk semua induk yang tidak
+        // ada di berkas.
+        $kandidat = [];
+        $detail = [];
+        foreach ($rows as $baris => $row) {
+            if (! str_starts_with(mb_strtolower(trim((string) ($row['tipe'] ?? 'single'))), 'variation')) {
+                continue;
+            }
+            $induk = trim((string) ($row['sku_induk'] ?? '')) !== ''
+                ? trim((string) $row['sku_induk'])
+                : trim((string) ($row['induk'] ?? ''));
+            if ($induk === '' || isset($skuProdukBerkas[$induk])) {
+                continue;
+            }
+            $skuVarian = trim((string) ($row['sku_varian'] ?? '')) !== ''
+                ? trim((string) $row['sku_varian'])
+                : trim((string) ($row['sku'] ?? ''));
+            $kandidat[$induk] = true;
+            $detail[] = ['baris' => $baris + 2, 'induk' => $induk, 'varian' => $skuVarian];
+        }
+
+        if ($detail === []) {
+            return;
+        }
+
+        $adaDiKatalog = Product::query()
+            ->whereIn('sku', array_keys($kandidat))
+            ->pluck('sku')
+            ->all();
+        $adaDiKatalog = array_flip($adaDiKatalog);
+
+        $yatim = [];
+        foreach ($detail as $satu) {
+            if (isset($adaDiKatalog[$satu['induk']])) {
+                continue;
+            }
+            $yatim[] = 'baris '.$satu['baris'].': varian '
+                .($satu['varian'] !== '' ? '"'.$satu['varian'].'"' : '(tanpa SKU)')
+                .' → induk "'.$satu['induk'].'" tidak ditemukan';
+        }
+
+        if ($yatim !== []) {
+            throw new OrphanVariantImportException($yatim);
+        }
     }
 
     /**

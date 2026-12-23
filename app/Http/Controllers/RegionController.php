@@ -8,7 +8,7 @@ use Illuminate\Http\JsonResponse;
 class RegionController extends Controller
 {
     /**
-     * Dropdown berantai alamat (PRD 7.3): provinsi -> kota -> kecamatan -> kode pos.
+     * Dropdown berantai alamat (PRD 7.3): provinsi -> kota -> kecamatan -> desa/kelurahan.
      * Data publik untuk form register & edit profil (guest boleh akses).
      */
     public function provinces(): JsonResponse
@@ -46,17 +46,37 @@ class RegionController extends Controller
         );
     }
 
-    public function postalCodes(int $district): JsonResponse
+    /**
+     * Desa/kelurahan dalam satu kecamatan, lengkap dengan kode posnya.
+     *
+     * Dulu endpoint ini mengembalikan kode pos saja dan membuang duplikatnya
+     * (`unique('name')`), sehingga desa dengan zip sama hilang dari daftar.
+     * Sekarang tiap desa adalah baris sendiri: `kode` = kode pos untuk form,
+     * `desa` = nama desa/kelurahan untuk label.
+     */
+    public function villages(int $district): JsonResponse
     {
-        // Satu kecamatan bisa punya banyak desa dengan zip yang sama — tampilkan kode sekali.
         return response()->json(
-            IndonesiaRegion::type(IndonesiaRegion::TYPE_KODE_POS)
+            IndonesiaRegion::type(IndonesiaRegion::TYPE_DESA)
                 ->where('parent_id', $district)
                 ->orderBy('name')
-                ->get(['id', 'name'])
-                ->unique('name')
-                ->map(fn ($r) => ['id' => $r->id, 'kode' => $r->name])
+                ->get(['id', 'name', 'postal_code', 'subtype'])
+                ->map(fn ($r) => [
+                    'id' => $r->id,
+                    'desa' => $r->name,
+                    'kode' => $r->postal_code,
+                    'tipe' => $r->subtype,
+                    'label' => $r->postal_code ? $r->name.' — '.$r->postal_code : $r->name,
+                ])
                 ->values()
         );
+    }
+
+    /**
+     * @deprecated Pakai villages(); dipertahankan agar tautan/form lama tidak 404.
+     */
+    public function postalCodes(int $district): JsonResponse
+    {
+        return $this->villages($district);
     }
 }

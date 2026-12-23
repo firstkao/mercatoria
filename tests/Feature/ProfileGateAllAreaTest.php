@@ -4,15 +4,16 @@ use App\Models\Customer;
 use App\Models\User;
 
 /**
- * PRD 48.5 — gerbang profil akun arsip (is_migrated).
+ * PRD 48.5 — gerbang profil untuk SEMUA user (keputusan pemilik 24 Des 2026).
  *
- * Temuan audit yang ditutup di sini:
- *  1. needsProfileUpdate() mengabaikan tgl_lahir → akun inject bisa menjelajah
- *     tanpa tanggal lahir dan gerbangnya terasa mati.
- *  2. Gerbang hanya menempel di grup keranjang/katalog; dashboard & halaman
- *     profil lain bebas diakses.
- *  3. Redirect gerbang tanpa alasan, dan /profile/edit tidak menyebut apa yang
- *     kurang + tidak menyediakan input tanggal lahir.
+ * Riwayat kebijakan:
+ *  1. Awalnya hanya akun arsip (is_migrated) yang digerbang, dan
+ *     needsProfileUpdate() mengabaikan tgl_lahir sehingga gerbangnya mati.
+ *  2. Lalu gerbang dipasang GLOBAL di semua area login.
+ *  3. Kebijakan sekarang: gerbang berlaku untuk SEMUA user, tapi cakupannya
+ *     dibatasi ke area jualan — katalog, detail produk, pencarian, dan alur
+ *     keranjang/checkout/pesanan. Dashboard & halaman profil tetap terbuka
+ *     supaya user punya jalan keluar dari gerbang.
  */
 
 function gateUser(array $overrides = []): User
@@ -62,9 +63,10 @@ test('alamat warisan arsip yang bukan alamat sungguhan tetap dianggap kurang', f
     }
 });
 
-test('needsProfileUpdate hanya berlaku untuk akun arsip (is_migrated)', function () {
-    // Data bolong tapi bukan akun arsip → bukan urusan gerbang ini.
+test('needsProfileUpdate berlaku untuk SEMUA user, bukan cuma akun arsip', function () {
+    // Keputusan pemilik 24 Des 2026: siapa pun yang mau "jajan" wajib lengkap.
     $biasa = User::factory()->create([
+        'is_migrated' => false,
         'email_verified_at' => now(),
         'no_hp' => null,
         'alamat' => null,
@@ -72,18 +74,29 @@ test('needsProfileUpdate hanya berlaku untuk akun arsip (is_migrated)', function
     ]);
 
     expect($biasa->profileGaps())->not->toBe([])
-        ->and($biasa->needsProfileUpdate())->toBeFalse();
+        ->and($biasa->needsProfileUpdate())->toBeTrue();
+
+    // Profil lengkap → gerbang lepas walau akunnya bukan arsip.
+    expect(gateComplete($biasa)->refresh()->needsProfileUpdate())->toBeFalse();
 });
 
-test('gerbang menahan di SEMUA area login, bukan cuma katalog', function () {
+test('gerbang menahan di area jualan: katalog, detail produk, keranjang & pesanan', function () {
     $user = gateUser();
 
-    $this->actingAs($user)->get(route('dashboard'))->assertRedirect(route('profile.edit'));
+    $this->actingAs($user)->get('/semua-produk')->assertRedirect(route('profile.edit'));
+    $this->actingAs($user)->get('/search?q=figure')->assertRedirect(route('profile.edit'));
     $this->actingAs($user)->get(route('cart.index'))->assertRedirect(route('profile.edit'));
+    $this->actingAs($user)->get(route('checkout.show'))->assertRedirect(route('profile.edit'));
     $this->actingAs($user)->get(route('orders.index'))->assertRedirect(route('profile.edit'));
-    $this->actingAs($user)->get(route('profile.notifications'))->assertRedirect(route('profile.edit'));
+});
 
-    // Jalur keluar gerbang tetap terbuka.
+test('dashboard & halaman profil tetap terbuka — bukan bagian area jualan', function () {
+    // Keputusan pemilik 24 Des 2026: gerbang cukup di area katalog & produk,
+    // bukan seluruh area login. Dashboard & profil jadi jalan keluar gerbang.
+    $user = gateUser();
+
+    $this->actingAs($user)->get(route('dashboard'))->assertOk();
+    $this->actingAs($user)->get(route('profile.notifications'))->assertOk();
     $this->actingAs($user)->get(route('profile.edit'))->assertOk();
     $this->actingAs($user)->get(route('profile.complete'))->assertOk();
 });
@@ -99,8 +112,9 @@ test('profile lengkap melepas gerbang di semua halaman', function () {
 test('request JSON yang ditahan gerbang dibalas 409 + daftar kekurangan', function () {
     $user = gateUser();
 
+    // Pakai route bergerbang (/semua-produk) — endpoint notifikasi kini terbuka.
     $this->actingAs($user)
-        ->getJson(route('profile.notifications.unread-count'))
+        ->getJson('/semua-produk')
         ->assertStatus(409)
         ->assertJsonPath('profile_required', true)
         ->assertJsonPath('profile_url', route('profile.edit'))
@@ -138,7 +152,7 @@ test('akun Sócio juga ditahan gerbang walau tanggal lahir tidak diisi saat daft
     $user = gateUser();
     Customer::factory()->create(['user_id' => $user->id, 'current_state' => 'customer', 'reseller_status' => 'aktif']);
 
-    $this->actingAs($user)->get(route('dashboard'))->assertRedirect(route('profile.edit'));
+    $this->actingAs($user)->get('/semua-produk')->assertRedirect(route('profile.edit'));
 });
 
 test('admin & super admin tidak digerbang verifikasi email maupun kelengkapan profil', function () {

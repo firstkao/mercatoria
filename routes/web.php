@@ -72,15 +72,14 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/sitemap.xml', [HomeController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [HomeController::class, 'robots'])->name('robots');
 
-// PRD 48.5: gerbang profil akun arsip hasil inject — dipasang GLOBAL untuk semua
-// request web, bukan ditempel per grup route (dulu dashboard & halaman profil lain
-// bebas diakses tanpa alamat/tanggal lahir sehingga gerbangnya terasa mati).
-// Middleware ini no-op untuk tamu, admin, akun non-arsip, dan profil yang sudah
-// lengkap; rute keluar-gerbang (edit profil, isi tanggal lahir, verifikasi email,
-// logout) masuk daftar ALLOWED_ROUTES. Respons JSON (AJAX/Livewire/polling) dapat
-// 409 + daftar kekurangan, bukan redirect HTML.
-Route::middleware(EnsureProfileComplete::class)->group(function (): void {
-
+// PRD 48.5: gerbang profil TIDAK lagi dipasang global. Keputusan pemilik 24 Des
+// 2026 — gerbang hanya menjaga area jualan (katalog, detail produk, pencarian,
+// dan alur keranjang/checkout); lihat dua grup route yang memakainya di bawah.
+// Dashboard & halaman profil sengaja dibiarkan terbuka supaya user punya jalan
+// keluar dari gerbang. Middleware ini no-op untuk tamu, admin, dan profil yang
+// sudah lengkap; rute keluar-gerbang (edit profil, isi tanggal lahir, verifikasi
+// email, logout) masuk daftar ALLOWED_ROUTES. Respons JSON (AJAX/Livewire/polling)
+// dapat 409 + daftar kekurangan, bukan redirect HTML.
 Route::get('/menyusul', ComingSoonController::class)->name('coming-soon');
 // Halaman CMS publik (PRD 25/36) — daftar slug sumber tunggal di Page::STATIC_SLUGS.
 foreach (Page::STATIC_SLUGS as $staticPage) {
@@ -113,6 +112,7 @@ Route::prefix('api/regions')->group(function () {
     Route::get('/provinces', [RegionController::class, 'provinces'])->name('api.regions.provinces');
     Route::get('/regencies/{province}', [RegionController::class, 'regencies'])->name('api.regions.regencies');
     Route::get('/districts/{regency}', [RegionController::class, 'districts'])->name('api.regions.districts');
+    Route::get('/villages/{district}', [RegionController::class, 'villages'])->name('api.regions.villages');
     Route::get('/postal-codes/{district}', [RegionController::class, 'postalCodes'])->name('api.regions.postalCodes');
 });
 
@@ -432,10 +432,14 @@ Route::middleware(['auth', 'auth.session', 'admin', 'no.store'])->prefix('office
 |--------------------------------------------------------------------------
 | Cart, Checkout, Orders (PRD 16) — butuh login
 |--------------------------------------------------------------------------
+| EnsureProfileComplete HANYA menempel di grup keranjang/checkout/pesanan —
+| bukan di seluruh grup auth — karena pintu "jajan" inilah yang butuh profil
+| lengkap. Dashboard & halaman profil tetap terbuka (keputusan pemilik 24 Des
+| 2026: gerbang cukup di area katalog & produk, bukan seluruh area login).
 */
-Route::middleware(['auth', 'auth.session', EnsureProfileComplete::class])->group(function () {
+Route::middleware(['auth', 'auth.session'])->group(function () {
     // PRD 7.9: pelanggan Blocked tidak boleh berbelanja sama sekali — dashboard tetap terbuka.
-    Route::middleware(EnforceCustomerState::class)->group(function () {
+    Route::middleware([EnforceCustomerState::class, EnsureProfileComplete::class])->group(function () {
         Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
         Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
         Route::patch('/cart/{cart}', [CartController::class, 'update'])->name('cart.update');
@@ -505,6 +509,9 @@ Route::middleware(['auth', 'auth.session', EnsureProfileComplete::class])->group
 |--------------------------------------------------------------------------
 | Katalog (PRD 13.8 + 8.8) — crawler boleh baca untuk SEO, manusia wajib login
 |--------------------------------------------------------------------------
+| PRD 48.5: gerbang profil juga menempel di sini — katalog & detail produk
+| adalah area "jajan", jadi profil wajib lengkap dulu. Crawler tetap lolos
+| lewat AllowCrawlerOrAuth (indexing SEO tidak boleh ikut tertahan).
 */
 Route::middleware([AllowCrawlerOrAuth::class, EnforceCustomerState::class, EnsureProfileComplete::class])->group(function () {
     // ═══ Static routes DULU ═══
@@ -532,5 +539,3 @@ Route::get('/preorder-baru', [PublicSlugController::class, 'show'])
     ->name('page.preorder-baru');
 
 Route::get('/{slug}', [PublicSlugController::class, 'show'])->name('catalog.game');
-
-}); // ← tutup grup gerbang profil (EnsureProfileComplete)

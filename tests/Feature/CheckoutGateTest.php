@@ -22,9 +22,12 @@ test('user tanpa tanggal lahir ditolak saat buat pesanan', function () {
     $user->forceFill(['tgl_lahir' => null])->save();
     $cart = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id]);
 
+    // Gerbang profil (EnsureProfileComplete) menangkap lebih dulu dan mengirim
+    // ke /profile/edit — halaman itu menampilkan SEMUA kekurangan sekaligus
+    // (nomor HP, alamat, kode pos, tanggal lahir), bukan cuma tanggal lahir.
     $this->actingAs($user)->post('/checkout', checkoutPayload([
         'cart_item_ids' => [$cart->id],
-    ]))->assertRedirect('/profile/complete');
+    ]))->assertRedirect('/profile/edit');
 
     expect(Order::count())->toBe(0);
 });

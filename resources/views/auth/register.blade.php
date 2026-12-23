@@ -119,7 +119,7 @@
                     </div>
 
                     <div>
-                        <label for="kode_pos" class="au-label">Kode Pos <i>*</i></label>
+                        <label for="kode_pos" class="au-label">Desa / Kelurahan <i>*</i></label>
                         <select name="kode_pos" id="kode_pos" required disabled aria-describedby="kode_pos-err" class="au-input {{ $errors->has('kode_pos') ? 'is-invalid' : '' }}">
                             <option value="">Pilih Kecamatan dulu</option>
                         </select>
@@ -224,9 +224,9 @@
                             posSel.innerHTML = '<option value="">Pilih Kecamatan dulu</option>';
                             return;
                         }
-                        fetchJson('{{ route("api.regions.postalCodes", ["district" => "__ID__"]) }}'.replace('__ID__', kecId.value))
+                        fetchJson('{{ route("api.regions.villages", ["district" => "__ID__"]) }}'.replace('__ID__', kecId.value))
                             .then(function (data) {
-                                fillSelect(posSel, data, 'Pilih Kode Pos', 'kode', 'kode');
+                                fillSelect(posSel, data, 'Pilih Desa/Kelurahan', 'kode', 'label');
                                 posSel.disabled = false;
                             })
                             .catch(function () {

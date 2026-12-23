@@ -16,12 +16,25 @@ class IndonesiaRegion extends Model
 
     public const TYPE_KECAMATAN = 'kecamatan';
 
-    public const TYPE_KODE_POS = 'kode_pos';
+    /**
+     * Level terbawah: desa atau kelurahan (Kemendagri). Dulu bernama "kode_pos",
+     * tapi barisnya sebenarnya mewakili desa — kode pos cuma atributnya, bukan
+     * identitasnya (satu kode pos bisa dipakai sampai 108 desa).
+     */
+    public const TYPE_DESA = 'desa';
+
+    /** @deprecated Pakai TYPE_DESA; dipertahankan agar kode lama tetap jalan. */
+    public const TYPE_KODE_POS = self::TYPE_DESA;
+
+    public const SUBTYPE_DESA = 'desa';
+
+    public const SUBTYPE_KELURAHAN = 'kelurahan';
 
     protected $fillable = [
         'parent_id',
         'type',
         'name',
+        'postal_code',
         'code',
         'subtype',
     ];

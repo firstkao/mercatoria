@@ -8,8 +8,16 @@ function regionChainFixture(): void
     $prov = IndonesiaRegion::create(['parent_id' => null, 'type' => 'provinsi', 'name' => 'DKI Jakarta']);
     $kota = IndonesiaRegion::create(['parent_id' => $prov->id, 'type' => 'kota', 'name' => 'Kota Jakarta Selatan', 'subtype' => 'kota']);
     $kec = IndonesiaRegion::create(['parent_id' => $kota->id, 'type' => 'kecamatan', 'name' => 'Kebayoran Baru']);
-    IndonesiaRegion::create(['parent_id' => $kec->id, 'type' => 'kode_pos', 'name' => '12120']);
-    IndonesiaRegion::create(['parent_id' => $kec->id, 'type' => 'kode_pos', 'name' => '12130']);
+    // Level terbawah kini desa/kelurahan: nama desa di `name`, kode pos di
+    // kolom `postal_code` (lihat IndonesiaRegionImporter::desaRows()).
+    IndonesiaRegion::create([
+        'parent_id' => $kec->id, 'type' => 'desa', 'subtype' => 'kelurahan',
+        'name' => 'Gunung', 'postal_code' => '12120',
+    ]);
+    IndonesiaRegion::create([
+        'parent_id' => $kec->id, 'type' => 'desa', 'subtype' => 'kelurahan',
+        'name' => 'Melawai', 'postal_code' => '12130',
+    ]);
 }
 
 test('regions:audit melaporkan nama wilayah lama + kandidat penggantinya', function () {

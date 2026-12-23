@@ -23,14 +23,25 @@ test('api regions memberi data berantai sesuai parent', function () {
     expect(collect($districts)->pluck('nama'))->toContain('Menteng');
 
     $menteng = collect($districts)->firstWhere('nama', 'Menteng');
-    $codes = $this->getJson('/api/regions/postal-codes/'.$menteng['id'])->assertOk()->json();
-    expect(collect($codes)->pluck('kode'))->toContain('10310');
+    $villages = $this->getJson('/api/regions/villages/'.$menteng['id'])->assertOk()->json();
+    expect(collect($villages)->pluck('kode'))->toContain('10310')
+        ->and(collect($villages)->every(fn ($v) => filled($v['desa']) && filled($v['kode'])))->toBeTrue();
 
-    // Banyak desa dalam satu kecamatan berbagi zip yang sama: API cukup mengembalikannya sekali.
+    // Satu kode pos dipakai banyak desa: dulu endpoint membuang duplikatnya
+    // (`unique('name')`) sehingga 7 desa Bakongan menyusut jadi 1 baris zip.
     $bakongan = IndonesiaRegion::type('kecamatan')->where('code', '110101')->firstOrFail();
-    $kodesBakongan = collect($this->getJson('/api/regions/postal-codes/'.$bakongan->id)->assertOk()->json())->pluck('kode');
-    expect($kodesBakongan->unique()->count())->toBe($kodesBakongan->count())
-        ->and($kodesBakongan)->toContain('23773');
+    $desaBakongan = collect($this->getJson('/api/regions/villages/'.$bakongan->id)->assertOk()->json());
+    expect($desaBakongan)->not->toBeEmpty()
+        ->and($desaBakongan->pluck('desa'))->toContain('Keude Bakongan')
+        ->and($desaBakongan->pluck('kode')->unique()->all())->toBe(['23773'])
+        // `label` inilah yang tampil di dropdown: nama desa + kode posnya.
+        ->and($desaBakongan->firstWhere('desa', 'Keude Bakongan')['label'])->toBe('Keude Bakongan — 23773');
+
+    // Nama desa kini tersimpan di `name`, bukan kode pos yang menimpanya.
+    $keude = IndonesiaRegion::type('desa')->where('code', '1101012001')->firstOrFail();
+    expect($keude->name)->toBe('Keude Bakongan')
+        ->and($keude->postal_code)->toBe('23773')
+        ->and($keude->subtype)->toBe('desa');
 });
 
 test('register dengan data dropdown menyimpan id dan nama alamat', function () {
@@ -130,7 +141,10 @@ test('data wilayah lengkap: 38 provinsi, lebih dari 500 kota, lebih dari 5000 ke
     expect(IndonesiaRegion::type('provinsi')->count())->toBe(38)
         ->and(IndonesiaRegion::type('kota')->count())->toBeGreaterThan(500)
         ->and(IndonesiaRegion::type('kecamatan')->count())->toBeGreaterThan(5000)
-        ->and(IndonesiaRegion::type('kode_pos')->count())->toBeGreaterThan(80000);
+        ->and(IndonesiaRegion::type('desa')->count())->toBeGreaterThan(80000)
+        // Kelurahan tetap dikenali dari `subtype`, tidak dilebur jadi desa biasa.
+        ->and(IndonesiaRegion::type('desa')->where('subtype', IndonesiaRegion::SUBTYPE_KELURAHAN)->count())->toBeGreaterThan(8000)
+        ->and(IndonesiaRegion::type('desa')->whereNull('postal_code')->count())->toBe(0);
 });
 
 test('chain check data lengkap menolak kota Jakarta dengan kecamatan Medan', function () {

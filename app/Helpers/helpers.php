@@ -163,6 +163,26 @@ if (! function_exists('google_site_verification')) {
     }
 }
 
+if (! function_exists('csp_nonce')) {
+    /**
+     * Nonce CSP untuk request berjalan.
+     *
+     * Belum dipakai di header CSP (script-src masih 'unsafe-inline'), jadi
+     * memakai nonce sekarang justru akan MEMATIKAN inline script yang ada.
+     * Helper ini disiapkan untuk tahap migrasi: begitu satu area sudah
+     * dipindah ke `@vite`/blok ber-nonce, cukup daftarkan nonce-nya ke CSP.
+     * Selama itu, nilainya hanya ditempel sebagai atribut yang diabaikan browser.
+     */
+    function csp_nonce(): string
+    {
+        if (app()->bound('csp.nonce')) {
+            return (string) app()->make('csp.nonce');
+        }
+
+        return '';
+    }
+}
+
 if (! function_exists('social_link')) {
     /**
      * Tautan sosmed/marketplace dari setting, atau null bila belum diisi.

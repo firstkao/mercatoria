@@ -17,23 +17,29 @@ class IndonesiaRegionImporter
 {
     private const CHUNK = 500;
 
+    /**
+     * Pemisah baris desa yang dipadatkan. Unit Separator (0x1F) dipilih karena
+     * tidak mungkin muncul di nama desa/kecamatan, berbeda dengan '|' atau ','.
+     */
+    private const DESA_SEPARATOR = "\x1f";
+
     private const DATA_DIR = __DIR__.'/../../database/seeders/data';
 
     /**
      * Timpa isi tabel dengan dataset CSV lengkap (idempoten).
      *
-     * @return array{provinsi: int, kota: int, kecamatan: int, kode_pos: int}
+     * @return array{provinsi: int, kota: int, kecamatan: int, desa: int}
      */
     public function import(): array
     {
-        ['provinsi' => $provinsi, 'kota' => $kota, 'kota_provinsi' => $kotaProvinsi, 'kecamatan' => $kecamatan, 'kode_pos' => $kodePos] = $this->load();
+        ['provinsi' => $provinsi, 'kota' => $kota, 'kota_provinsi' => $kotaProvinsi, 'kecamatan' => $kecamatan, 'desa' => $desa] = $this->load();
 
         $connection = DB::connection();
         $wasLogging = $connection->logging();
         $connection->disableQueryLog();
 
         try {
-            DB::transaction(function () use ($provinsi, $kota, $kotaProvinsi, $kecamatan, $kodePos): void {
+            DB::transaction(function () use ($provinsi, $kota, $kotaProvinsi, $kecamatan, $desa): void {
                 $this->wipe();
 
                 $now = now();
@@ -53,7 +59,7 @@ class IndonesiaRegionImporter
                     ->where('type', IndonesiaRegion::TYPE_KECAMATAN)
                     ->pluck('id', 'code');
 
-                $this->insertStream($this->kodePosRows($kodePos, $kecamatanIds, $now));
+                $this->insertStream($this->desaRows($desa, $kecamatanIds, $now));
             });
         } finally {
             if ($wasLogging) {
@@ -65,7 +71,7 @@ class IndonesiaRegionImporter
             'provinsi' => DB::table('indonesia_regions')->where('type', IndonesiaRegion::TYPE_PROVINSI)->count(),
             'kota' => DB::table('indonesia_regions')->where('type', IndonesiaRegion::TYPE_KOTA)->count(),
             'kecamatan' => DB::table('indonesia_regions')->where('type', IndonesiaRegion::TYPE_KECAMATAN)->count(),
-            'kode_pos' => DB::table('indonesia_regions')->where('type', IndonesiaRegion::TYPE_KODE_POS)->count(),
+            'desa' => DB::table('indonesia_regions')->where('type', IndonesiaRegion::TYPE_DESA)->count(),
         ];
     }
 
@@ -126,23 +132,29 @@ class IndonesiaRegionImporter
     }
 
     /**
-     * @param  array<int, string>  $kodePos
+     * Level terbawah dataset: desa/kelurahan.
+     *
+     * `name` diisi nama desa (dulu keliru diisi kode pos), `postal_code` diisi
+     * kode pos dari CSV, `subtype` menandai desa vs kelurahan.
+     *
+     * @param  array<int, string>  $desa  Baris padat: "zip|kodeWilayah|nama|isKelurahan"
      * @param  Collection<string, int>  $kecamatanIds
      * @param  \DateTimeInterface  $now
      * @return \Generator<int, array<string, mixed>>
      */
-    private function kodePosRows(array $kodePos, $kecamatanIds, $now): \Generator
+    private function desaRows(array $desa, $kecamatanIds, $now): \Generator
     {
-        foreach ($kodePos as $packed) {
-            [$zip, $fullCode, $kecCode] = explode('|', $packed);
+        foreach ($desa as $packed) {
+            [$kecCode, $fullCode, $nama, $zip, $isKelurahan] = explode(self::DESA_SEPARATOR, $packed);
 
             yield $this->row(
                 $kecamatanIds[$kecCode],
-                IndonesiaRegion::TYPE_KODE_POS,
-                $zip,
+                IndonesiaRegion::TYPE_DESA,
+                $nama,
                 $fullCode,
-                null,
-                $now
+                $isKelurahan === '1' ? IndonesiaRegion::SUBTYPE_KELURAHAN : IndonesiaRegion::SUBTYPE_DESA,
+                $now,
+                $zip
             );
         }
     }
@@ -151,12 +163,13 @@ class IndonesiaRegionImporter
      * @param  \DateTimeInterface  $now
      * @return array<string, mixed>
      */
-    private function row(int|string|null $parentId, string $type, string $name, string $code, ?string $subtype, $now): array
+    private function row(int|string|null $parentId, string $type, string $name, string $code, ?string $subtype, $now, ?string $postalCode = null): array
     {
         return [
             'parent_id' => $parentId,
             'type' => $type,
             'name' => $name,
+            'postal_code' => $postalCode,
             'code' => $code,
             'subtype' => $subtype,
             'created_at' => $now,
@@ -189,7 +202,7 @@ class IndonesiaRegionImporter
     {
         // Urut anak-ke-induk agar FK diri sendiri tetap konsisten.
         foreach ([
-            IndonesiaRegion::TYPE_KODE_POS,
+            IndonesiaRegion::TYPE_DESA,
             IndonesiaRegion::TYPE_KECAMATAN,
             IndonesiaRegion::TYPE_KOTA,
             IndonesiaRegion::TYPE_PROVINSI,
@@ -226,13 +239,20 @@ class IndonesiaRegionImporter
 
         // Satu peta kabupaten -> nama provinsi dari data desa: memisahkan Papua Barat
         // vs Papua Barat Daya yang berbagi kode "92" di file provinsi/kota.
-        // Baris kode pos disimpan padat ("zip|kodeWilayah|kodeKecamatan"): 83k baris
-        // sebagai string kecil jauh lebih hemat memori daripada array-of-arrays.
+        // Baris desa disimpan padat (lihat DESA_SEPARATOR): 83k baris sebagai string
+        // kecil jauh lebih hemat memori daripada array-of-arrays.
         $kotaProvinsi = [];
-        $kodePos = [];
+        $desa = [];
         foreach ($this->readCsv('kodepos_parsed.csv') as $row) {
             $kotaProvinsi[$row[3].$row[4]] = $row[14];
-            $kodePos[] = $row[1].'|'.$row[7].'|'.$row[3].$row[4].$row[5];
+            // Kolom CSV: 1=kode_pos, 7=full_code, 10=desa, 8=is_kelurahan
+            $desa[] = implode(self::DESA_SEPARATOR, [
+                $row[3].$row[4].$row[5], // kode kecamatan (induk)
+                $row[7],                 // kode Kemendagri desa
+                $row[10],                // nama desa/kelurahan
+                $row[1],                 // kode pos
+                $row[8],                 // 1 = kelurahan
+            ]);
         }
 
         return [
@@ -240,7 +260,7 @@ class IndonesiaRegionImporter
             'kota' => $kota,
             'kota_provinsi' => $kotaProvinsi,
             'kecamatan' => $kecamatan,
-            'kode_pos' => $kodePos,
+            'desa' => $desa,
         ];
     }
 

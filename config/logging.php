@@ -82,6 +82,18 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Laporan pelanggaran CSP (mode Report-Only). Channel terpisah supaya
+        // tidak tenggelam di laravel.log dan berotasi sendiri — endpoint
+        // penerimanya bisa dipanggil siapa pun, jadi volumenya tak terkendali.
+        // 7 file harian cukup untuk menampung beberapa hari pengamatan.
+        'csp' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/csp.log'),
+            'level' => 'warning',
+            'days' => 7,
+            'replace_placeholders' => true,
+        ],
+
         'monthly' => [
             'driver' => 'monthly',
             'path' => storage_path('logs/laravel.log'),

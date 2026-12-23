@@ -59,7 +59,7 @@ class AuditRegionNames extends Command
     private function audit(): array
     {
         $byType = [];
-        foreach (IndonesiaRegion::query()->get(['id', 'parent_id', 'type', 'name']) as $region) {
+        foreach (IndonesiaRegion::query()->get(['id', 'parent_id', 'type', 'name', 'postal_code']) as $region) {
             $byType[$region->type][$region->id] = $region;
         }
 
@@ -78,9 +78,11 @@ class AuditRegionNames extends Command
             $districtsByParent[$row->parent_id][Str::lower(trim($row->name))] = $row;
         }
 
+        // Level terbawah kini berisi desa/kelurahan; kode posnya ada di kolom
+        // `postal_code`, dan satu kecamatan bisa punya banyak desa per kode pos.
         $codesByParent = [];
-        foreach ($byType[IndonesiaRegion::TYPE_KODE_POS] ?? [] as $row) {
-            $codesByParent[$row->parent_id][] = Str::lower(trim($row->name));
+        foreach ($byType[IndonesiaRegion::TYPE_DESA] ?? [] as $row) {
+            $codesByParent[$row->parent_id][] = Str::lower(trim((string) $row->postal_code));
         }
 
         $users = User::query()
@@ -132,10 +134,10 @@ class AuditRegionNames extends Command
                 $issues[] = $this->issue($user, 'kecamatan_id', (string) $user->kecamatan_id, 'id daftar sekarang: '.$district->id);
             }
 
-            $codes = $codesByParent[$district->id] ?? [];
+            $codes = array_values(array_unique(array_filter($codesByParent[$district->id] ?? [])));
 
-            if ($codes !== [] && ! in_array(Str::lower(trim($user->kode_pos)), $codes, true)) {
-                $issues[] = $this->issue($user, 'kode_pos', $user->kode_pos, 'kode di daftar: '.implode(', ', array_slice($codes, 0, 5)));
+            if ($codes !== [] && ! in_array(Str::lower(trim((string) $user->kode_pos)), $codes, true)) {
+                $issues[] = $this->issue($user, 'kode_pos', (string) $user->kode_pos, 'kode di daftar: '.implode(', ', array_slice($codes, 0, 5)));
             }
         }
 

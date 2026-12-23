@@ -140,7 +140,7 @@
                             <input type="text" name="no_hp" value="{{ old('no_hp', $user->no_hp) }}" required data-validate-phone placeholder="08xxxxxxxxxx"
                                    inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="usr-input">
                         </div>
-                        {{-- Dropdown berantai Provinsi → Kota → Kecamatan → Kode Pos,
+                        {{-- Dropdown berantai Provinsi → Kota → Kecamatan → Desa/Kelurahan,
                              UX sama dengan halaman Edit Profil (keputusan pemilik 29 Nov). --}}
                         <div>
                             <label class="usr-label">Provinsi <span class="usr-req">*</span></label>
@@ -167,7 +167,7 @@
                             <input type="hidden" name="kecamatan_id" id="admin-kecamatan_id" value="{{ old('kecamatan_id') }}">
                         </div>
                         <div>
-                            <label class="usr-label">Kode Pos <span class="usr-req">*</span></label>
+                            <label class="usr-label">Desa / Kelurahan <span class="usr-req">*</span></label>
                             <select name="kode_pos" id="admin-kode_pos" required class="usr-region usr-input is-dim" disabled>
                                 <option value="">{{ old('kode_pos', $user->kode_pos) ?: 'Memuat...' }}</option>
                             </select>
@@ -268,7 +268,7 @@
                                     // tetap menampilkan nilai lama sebagai opsi warisan.
                                     fillSelect(kecSel, [], 'Pilih Kecamatan', 'nama', 'nama', oldKec, kecId);
                                     enable(kecSel);
-                                    fillSelect(posSel, [], 'Pilih Kode Pos', 'kode', 'kode', oldPos);
+                                    fillSelect(posSel, [], 'Pilih Desa/Kelurahan', 'kode', 'label', oldPos);
                                     enable(posSel);
                                 }
                             })
@@ -293,7 +293,7 @@
                                 if (oldKec && kecMatched) {
                                     loadKodePos();
                                 } else if (oldKec) {
-                                    fillSelect(posSel, [], 'Pilih Kode Pos', 'kode', 'kode', oldPos);
+                                    fillSelect(posSel, [], 'Pilih Desa/Kelurahan', 'kode', 'label', oldPos);
                                     enable(posSel);
                                 }
                             })
@@ -309,9 +309,9 @@
                             lock(posSel, 'Pilih Kecamatan dulu');
                             return;
                         }
-                        fetchJson('{{ route("api.regions.postalCodes", ["district" => "__ID__"]) }}'.replace('__ID__', kecId.value))
+                        fetchJson('{{ route("api.regions.villages", ["district" => "__ID__"]) }}'.replace('__ID__', kecId.value))
                             .then(function (data) {
-                                fillSelect(posSel, data, 'Pilih Kode Pos', 'kode', 'kode', oldPos);
+                                fillSelect(posSel, data, 'Pilih Desa/Kelurahan', 'kode', 'label', oldPos);
                                 enable(posSel);
                             })
                             .catch(function () {

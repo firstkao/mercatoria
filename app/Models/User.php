@@ -209,16 +209,22 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * PRD 48.5: akun arsip hasil inject wajib melengkapi profil sebelum bisa
-     * menjelajah & bertransaksi — lihat profileGaps() untuk daftar syaratnya.
+     * PRD 48.5: SIAPA PUN yang mau berbelanja wajib melengkapi profil dulu —
+     * lihat profileGaps() untuk daftar syaratnya. Keputusan pemilik 24 Des 2026:
+     * gerbang tidak lagi hanya untuk akun arsip (is_migrated). Alasannya
+     * operasional — alamat kirim dipakai untuk tarif ongkir & resi, jadi data
+     * bolong bikin pesanan tidak bisa dikirim.
      *
-     * Hanya berlaku untuk akun arsip (is_migrated): akun yang mendaftar sendiri
-     * sudah dipandu form registrasi + gerbang checkout, jadi data yang bolong
-     * di sana bukan urusan gerbang ini.
+     * Cakupan area: katalog, detail produk, dan seluruh alur keranjang/checkout
+     * (lihat routes/web.php). Dashboard & halaman profil tetap terbuka supaya
+     * user punya jalan keluar dari gerbang.
+     *
+     * Admin/super admin selalu lolos karena profileGaps() mengembalikan []
+     * untuk mereka.
      */
     public function needsProfileUpdate(): bool
     {
-        return $this->isMigrated() && $this->profileGaps() !== [];
+        return $this->profileGaps() !== [];
     }
 
     /**

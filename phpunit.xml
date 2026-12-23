@@ -32,6 +32,8 @@
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TURNSTILE_SECRET_KEY" value="" force="true"/>
         <env name="TURNSTILE_SITE_KEY" value="" force="true"/>
+        <!-- CSP selalu ditegakkan saat test; mode Report-Only hanya opt-in. -->
+        <env name="CSP_REPORT_ONLY" value="false" force="true"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>

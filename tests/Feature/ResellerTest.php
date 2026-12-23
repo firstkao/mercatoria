@@ -260,12 +260,24 @@ test('diskon Sócio new: Classic 0%, Silver otomatis saat window capai 500 rb', 
         ->and(app(ResellerService::class)->currentDiskonPersen())->toBe(2.0);
 });
 
-test('Sócio aktif boleh checkout tanpa tanggal lahir', function () {
+test('Sócio aktif tetap wajib lengkapi profil sebelum checkout', function () {
+    // Keputusan pemilik 24 Des 2026: gerbang profil berlaku untuk SEMUA user,
+    // termasuk Sócio. Dulu Sócio dibebaskan dari syarat tanggal lahir; sekarang
+    // tidak — alamat & nomor HP dibutuhkan untuk ongkir dan resi.
     [$user, $customer] = tierUser(['tgl_lahir' => null]);
     $customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()]);
 
+    expect($user->fresh()->profileGaps())->not->toBe([]);
+
+    $this->actingAs($user)->get(route('cart.index'))->assertRedirect(route('profile.edit'));
+});
+
+test('Sócio dengan profil lengkap lolos gate email checkout', function () {
+    [$user, $customer] = tierUser(['tgl_lahir' => '1998-05-04']);
+    $customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()]);
+
     $request = Request::create('/checkout', 'POST');
-    $request->setUserResolver(fn () => $user);
+    $request->setUserResolver(fn () => $user->fresh());
 
     $response = app(EnsureCheckoutReady::class)->handle($request, fn () => response('ok'));
 
@@ -423,7 +435,10 @@ test('order Sócio tidak menghasilkan bonus referee/referral (koin)', function (
     expect(CoinTransaction::whereIn('type', $rewardTypes)->count())->toBe(0);
 });
 
-test('Sócio: checkout tanpa warning tanggal lahir, tapi verifikasi email tetap wajib', function () {
+test('Sócio: profil belum lengkap ditahan gerbang, verifikasi email tetap wajib setelahnya', function () {
+    // Keputusan pemilik 24 Des 2026: Sócio TIDAK lagi dibebaskan dari syarat
+    // kelengkapan profil — alamat & nomor HP dipakai untuk ongkir dan resi.
+    // Dulu test ini memastikan Sócio bisa buka checkout tanpa tanggal lahir.
     [$user, $customer] = tierUser(['tgl_lahir' => null]);
     $customer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()]);
 
@@ -433,17 +448,23 @@ test('Sócio: checkout tanpa warning tanggal lahir, tapi verifikasi email tetap 
         'qty' => 1,
     ]);
 
-    $html = $this->actingAs($user)
+    $this->actingAs($user)
+        ->get(route('checkout.show', ['items' => [$cart->id]]))
+        ->assertRedirect(route('profile.edit'));
+
+    // Profil lengkap → checkout terbuka, dan benefit Sócio (DP/koin) tetap disembunyikan.
+    $user->forceFill(['tgl_lahir' => '1998-05-04'])->save();
+
+    $html = $this->actingAs($user->refresh())
         ->get(route('checkout.show', ['items' => [$cart->id]]))
         ->assertOk()
         ->getContent();
 
-    expect($html)->not->toContain('Tanggal lahir belum diisi')
-        ->not->toContain('Bayar 50% dulu')
+    expect($html)->not->toContain('Bayar 50% dulu')
         ->not->toContain('Gunakan Koin');
 
     // Email belum terverifikasi → gate order tetap menolak (gate kanonik: CheckoutGateTest).
-    [$unverified, $unverifiedCustomer] = tierUser(['tgl_lahir' => null]);
+    [$unverified, $unverifiedCustomer] = tierUser(['tgl_lahir' => '1998-05-04']);
     $unverified->forceFill(['email_verified_at' => null])->save();
     $unverifiedCustomer->update(['reseller_status' => 'aktif', 'reseller_acc_at' => now()]);
 
