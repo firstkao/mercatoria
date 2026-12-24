@@ -357,6 +357,32 @@
                 </div>
             </div>
 
+            <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:24px;">
+                <h3 style="margin:0 0 4px; font-size:14px; font-weight:600; color:#26222f;">Kurir &amp; Ongkir Otomatis</h3>
+                <p style="margin:0 0 16px; font-size:12px; color:#757575; line-height:1.5;">
+                    Tarif dihitung dari berat kiriman ke alamat pembeli lewat RajaOngkir. API key tidak diatur di sini —
+                    hanya lewat <code style="font-family:var(--font-mono, monospace);">RAJAONGKIR_API_KEY</code> di file <code style="font-family:var(--font-mono, monospace);">.env</code>.
+                    Selama ID tujuan asal kosong, ongkir tidak dihitung (perilaku seperti sekarang).
+                </p>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px;">
+                    @foreach ([
+                        ['rajaongkir_origin_id', 'ID Tujuan Asal Gudang', 'number', 'Kosongkan bila belum aktif. Angka dari endpoint destination RajaOngkir. BUKAN ID wilayah internal.'],
+                        ['rajaongkir_origin_label', 'Label Asal Kirim', 'text', 'Ditampilkan ke pembeli, mis. "Batam Center, Batam".'],
+                        ['rajaongkir_default_courier', 'Kurir yang Dicek', 'text', 'Pisah koma, huruf kecil: jne,jnt,sicepat.'],
+                        ['rajaongkir_rounding_gram', 'Pembulatan Berat', 'number', '1000 = tiap mulai 1 kg. 0 = berat apa adanya.'],
+                        ['shipping_free_min_total', 'Gratis Ongkir Mulai', 'number', 'Total belanja minimum (Rp). 0 = tanpa gratis ongkir.'],
+                    ] as [$key, $label, $inputType, $hint])
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;" for="setting-{{ $key }}">{{ $label }}</label>
+                            <input type="{{ $inputType }}" name="settings[{{ $key }}]" id="setting-{{ $key }}" value="{{ $sv($key) }}"
+                                   style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                            <p style="margin:4px 0 0; font-size:12px; color:#757575;">{{ $hint }}</p>
+                            @error('settings.'.$key)<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
             <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#26222f;">Batas Bayar &amp; Pembulatan</h3>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px; margin-bottom:24px;">
                 @foreach ([

@@ -234,6 +234,8 @@ class SettingsController extends Controller
             'qris_threshold',
             'promo_min_spend',
             'promo_discount',
+            'rajaongkir_rounding_gram',
+            'shipping_free_min_total',
         ];
 
         $boolKeys = [
@@ -318,6 +320,24 @@ class SettingsController extends Controller
                     }
                 }],
 
+                // Ongkir otomatis (RajaOngkir). ID tujuan gudang boleh kosong
+                // (fitur belum aktif), tapi kalau diisi harus angka — id wilayah
+                // RajaOngkir bukan teks dan salah tempel di sini membuat tarif 0.
+                $key === 'rajaongkir_origin_id' => ['nullable', 'integer', 'min:1'],
+                $key === 'rajaongkir_origin_label' => ['nullable', 'string', 'max:120'],
+                // Daftar kurir: kode kecil dipisah koma, hanya huruf/angka.
+                $key === 'rajaongkir_default_courier' => ['nullable', 'string', 'max:100', function (string $attribute, mixed $value, Closure $fail) {
+                    $codes = array_filter(array_map('trim', explode(',', strtolower((string) $value))));
+
+                    foreach ($codes as $code) {
+                        if (preg_match('/^[a-z]+$/', $code) !== 1) {
+                            $fail('Daftar kurir hanya boleh berisi kode huruf kecil dipisah koma, contoh: jne,jnt,sicepat.');
+
+                            return;
+                        }
+                    }
+                }],
+
                 // Watermark text
                 $key === 'watermark_text' => ['nullable', 'string', 'max:255'],
 
@@ -357,7 +377,9 @@ class SettingsController extends Controller
             str_starts_with($key, 'rate_'), str_starts_with($key, 'profit_'),
             str_starts_with($key, 'ongkir_'), str_starts_with($key, 'default_weight'),
             str_starts_with($key, 'fee_'), str_starts_with($key, 'qris_'),
-            str_starts_with($key, 'dp_') => 'pricing',
+            str_starts_with($key, 'dp_'),
+            str_starts_with($key, 'rajaongkir_'),
+            str_starts_with($key, 'shipping_') => 'pricing',
 
             str_starts_with($key, 'email_'), str_starts_with($key, 'notif_'),
             $key === 'pause_customer_emails' => 'email',

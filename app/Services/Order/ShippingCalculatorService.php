@@ -177,16 +177,43 @@ class ShippingCalculatorService
     }
 
     /**
+     * Total berat kiriman (gram) — berat efektif per item × qty.
+     *
+     * Berat dipakai API tarif kurir (RajaOngkir): pembulatan ke atas per kg
+     * dilakukan kurir, jadi di sini cukup jumlah apa adanya. Berat 0 tetap
+     * dikembalikan sebagai 0 supaya pemanggil bisa memutuskan fallback
+     * (`default_weight_gram`) sendiri, bukan diam-diam menebak.
+     *
+     * @param  array<int, array{weight_gram?: int|float|null, qty: int}>  $items
+     */
+    public function totalWeightGram(array $items): int
+    {
+        return (int) collect($items)->sum(function ($item): int {
+            $berat = (int) ($item['weight_gram'] ?? 0);
+            $qty = max(0, (int) ($item['qty'] ?? 0));
+
+            return $berat * $qty;
+        });
+    }
+
+    /**
      * Total order di checkout (PRD 20.6) — TANPA CEILING lagi.
      * Harga item sudah fix (dibulatkan sekali di calculateItemShipping).
      *
      * Semua key SELALU return (0 kalau tidak berlaku) supaya frontend tidak undefined.
+     *
+     * Ongkir opsional: `$shippingCost` hanya diisi oleh server (hasil tarif
+     * kurir yang sudah dibekukan), TIDAK PERNAH dari input form — kalau user
+     * bisa mengirim angkanya sendiri, ongkir jadi gratis. Default 0 menjaga
+     * seluruh pemanggil lama (katalog, admin, tes) berperilaku persis seperti
+     * sebelum fitur ongkir ada.
      *
      * @param  array<int, array{final_price_bersih: float|int, qty: int}>  $items
      * @return array{
      *     subtotal: float,
      *     discount: float,
      *     total_barang: float,
+     *     shipping_cost: float,
      *     fee_qris: float,
      *     tagihan_web: float,
      *     estimasi_co_marketplace: float,
@@ -213,10 +240,15 @@ class ShippingCalculatorService
         float $discount = 0,
         string $scheme = 'fp',
         string $platform = 'toco',
-        string $method = 'bca'
+        string $method = 'bca',
+        float $shippingCost = 0
     ): array {
         $subtotal = (float) collect($items)->sum(fn ($i) => $i['final_price_bersih'] * $i['qty']);
-        $totalBarang = max(0, $subtotal - $discount);
+
+        // Ongkir masuk SEBELUM diskon skema: DP dihitung dari barang + ongkir,
+        // karena kurir tetap harus dibayar penuh walau barang didiskon.
+        $shippingCost = max(0, round($shippingCost, 2));
+        $totalBarang = max(0, $subtotal - $discount) + $shippingCost;
 
         // ═══ QRIS fee: hanya jika method=qris DAN tagihan ≥ threshold ═══
         $qrisThreshold = (float) setting('qris_threshold', 500000);
@@ -247,6 +279,7 @@ class ShippingCalculatorService
                 'subtotal' => $subtotal,
                 'discount' => $discount,
                 'total_barang' => $totalBarang,
+                'shipping_cost' => $shippingCost,
                 'fee_qris' => $feeQris,
                 'tagihan_web' => round($totalBarang + $feeQris, 2),
                 'estimasi_co_marketplace' => 0.0,
@@ -266,6 +299,7 @@ class ShippingCalculatorService
             'subtotal' => $subtotal,
             'discount' => $discount,
             'total_barang' => $totalBarang,
+            'shipping_cost' => $shippingCost,
             'fee_qris' => $feeQris,
             'tagihan_web' => round($dp + $feeQris, 2),
             'estimasi_co_marketplace' => $estimasiCo,

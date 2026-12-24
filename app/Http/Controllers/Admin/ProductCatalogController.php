@@ -102,6 +102,14 @@ class ProductCatalogController extends Controller
                     foreach ($products as $product) {
                         fputcsv($out, $this->productRow($product));
 
+                        // Baris varian hanya untuk produk variable. Kalau ada
+                        // data lama yang menyimpan varian di produk simple,
+                        // jangan diekspor — kalau ikut, berkasnya akan impor
+                        // balik sebagai varian yatim/tipe salah.
+                        if ($product->type !== Product::TYPE_VARIABLE) {
+                            continue;
+                        }
+
                         foreach ($product->variants->sortBy('id') as $variant) {
                             fputcsv($out, $this->variantRow($product, $variant));
                         }
@@ -133,10 +141,11 @@ class ProductCatalogController extends Controller
             return back()->with('error', 'CSV kosong atau header tidak dikenali.');
         }
 
-        // Gerbang sebelum menyentuh database: impor bersifat INJEKTIF, jadi
-        // membiarkan sebagian baris masuk lalu menyuruh pemilik mengimpor ulang
-        // akan menggandakan produk yang tadi sudah berhasil (SKU jadi -2, -3, …).
-        // Varian yatim = berkasnya yang salah, bukan katalognya.
+        // Diperiksa lebih dulu, SEBELUM ada data yang ditulis ke katalog.
+        // Impor selalu menambah, jadi kalau berkas ini baru ditolak setelah
+        // sebagian baris masuk, katalog akan berisi impor setengah jadi dan
+        // berkas yang sudah diperbaiki tidak bisa lagi diimpor dengan bersih.
+        // Lebih baik tidak ada yang masuk sama sekali.
         try {
             $this->pastikanSemuaIndukVarianAda($rows);
         } catch (OrphanVariantImportException $e) {
@@ -265,12 +274,19 @@ class ProductCatalogController extends Controller
                 $adaNilai = collect($this->pasanganAtribut($row))
                     ->contains(fn ($p) => implode('', $p['values']) !== '');
 
-                // Induk yang SKU-nya tidak dikenal sudah ditolak di gerbang
-                // awal, jadi yang tersisa di sini hanya baris yang benar-benar
-                // tidak membawa data apa pun (tanpa SKU, nama, maupun nilai).
+                // Induk yang SKU-nya tidak dikenal maupun yang bertipe simple
+                // sudah ditolak di gerbang awal, jadi yang tersisa di sini hanya
+                // baris yang benar-benar tidak membawa data apa pun: tanpa SKU
+                // varian, tanpa nama, dan tanpa nilai atribut.
+                //
+                // Batasan yang diketahui: varian LAMA yang sudah telanjur masuk
+                // tanpa identitas (dibuat sebelum aturan "minimal SKU atau
+                // nilai atribut" berlaku) akan jatuh ke sini saat berkasnya
+                // diimpor balik — barisnya dilewati, bukan dibuat ulang.
                 if (! $parentId || ($sku === '' && $name === '' && ! $adaNilai)) {
                     $stats['dilewati']++;
-                    $gagal[] = 'baris '.($baris + 2).': varian tanpa induk dikenal';
+                    $gagal[] = 'baris '.($baris + 2).': varian tanpa SKU dan tanpa pilihan atribut '
+                        .'— dilewati karena tidak bisa dibedakan dari varian lain';
 
                     continue;
                 }
@@ -317,6 +333,22 @@ class ProductCatalogController extends Controller
             }
         }
 
+        // Tipe induk yang ditulis DI BERKAS ini ikut dicatat: baris produk di
+        // berkas yang sama bisa saja bertipe simple, dan varian tidak boleh
+        // menempel ke situ.
+        $tipeProdukBerkas = [];
+        foreach ($rows as $row) {
+            if (str_starts_with(mb_strtolower(trim((string) ($row['tipe'] ?? 'single'))), 'variation')) {
+                continue;
+            }
+            $sku = trim((string) ($row['sku_produk'] ?? '')) !== ''
+                ? trim((string) $row['sku_produk'])
+                : trim((string) ($row['sku'] ?? ''));
+            if ($sku !== '') {
+                $tipeProdukBerkas[$sku] = mb_strtolower(trim((string) ($row['tipe'] ?? 'single')));
+            }
+        }
+
         // Kumpulkan dulu supaya cukup satu query untuk semua induk yang tidak
         // ada di berkas.
         $kandidat = [];
@@ -328,34 +360,67 @@ class ProductCatalogController extends Controller
             $induk = trim((string) ($row['sku_induk'] ?? '')) !== ''
                 ? trim((string) $row['sku_induk'])
                 : trim((string) ($row['induk'] ?? ''));
-            if ($induk === '' || isset($skuProdukBerkas[$induk])) {
+            if ($induk === '') {
                 continue;
             }
             $skuVarian = trim((string) ($row['sku_varian'] ?? '')) !== ''
                 ? trim((string) $row['sku_varian'])
                 : trim((string) ($row['sku'] ?? ''));
+
+            // Induk ditulis di berkas ini dan tipenya simple → tolak, tanpa
+            // perlu tanya database.
+            if (isset($tipeProdukBerkas[$induk])) {
+                if (! str_starts_with($tipeProdukBerkas[$induk], Product::TYPE_VARIABLE)) {
+                    $detail[] = ['baris' => $baris + 2, 'induk' => $induk, 'varian' => $skuVarian, 'sebab' => 'simple']; // sengaja ditandai, diolah di bawah
+                }
+
+                continue;
+            }
+
             $kandidat[$induk] = true;
-            $detail[] = ['baris' => $baris + 2, 'induk' => $induk, 'varian' => $skuVarian];
+            $detail[] = ['baris' => $baris + 2, 'induk' => $induk, 'varian' => $skuVarian, 'sebab' => 'cek-katalog'];
         }
 
         if ($detail === []) {
             return;
         }
 
-        $adaDiKatalog = Product::query()
-            ->whereIn('sku', array_keys($kandidat))
-            ->pluck('sku')
-            ->all();
-        $adaDiKatalog = array_flip($adaDiKatalog);
+        // Satu query: SKU → tipe produk untuk induk yang tidak ada di berkas.
+        $katalog = [];
+        foreach ($kandidat as $skuKandidat => $_) {
+            $katalog[$skuKandidat] = null;
+        }
+        Product::query()
+            ->whereIn('sku', array_keys($katalog))
+            ->get(['sku', 'type'])
+            ->each(function ($p) use (&$katalog): void {
+                $katalog[$p->sku] = (string) $p->type;
+            });
 
         $yatim = [];
         foreach ($detail as $satu) {
-            if (isset($adaDiKatalog[$satu['induk']])) {
+            if ($satu['sebab'] === 'simple') {
+                $yatim[] = 'baris '.$satu['baris'].': varian '
+                    .($satu['varian'] !== '' ? '"'.$satu['varian'].'"' : '(tanpa SKU)')
+                    .' → induk "'.$satu['induk'].'" bertipe simple (varian hanya untuk produk variable)';
+
                 continue;
             }
-            $yatim[] = 'baris '.$satu['baris'].': varian '
-                .($satu['varian'] !== '' ? '"'.$satu['varian'].'"' : '(tanpa SKU)')
-                .' → induk "'.$satu['induk'].'" tidak ditemukan';
+
+            $tipe = $katalog[$satu['induk']] ?? null;
+            if ($tipe === null) {
+                $yatim[] = 'baris '.$satu['baris'].': varian '
+                    .($satu['varian'] !== '' ? '"'.$satu['varian'].'"' : '(tanpa SKU)')
+                    .' → induk "'.$satu['induk'].'" tidak ditemukan';
+
+                continue;
+            }
+
+            if ($tipe !== Product::TYPE_VARIABLE) {
+                $yatim[] = 'baris '.$satu['baris'].': varian '
+                    .($satu['varian'] !== '' ? '"'.$satu['varian'].'"' : '(tanpa SKU)')
+                    .' → induk "'.$satu['induk'].'" bertipe '.$tipe.' (varian hanya untuk produk variable)';
+            }
         }
 
         if ($yatim !== []) {
@@ -1234,6 +1299,17 @@ class ProductCatalogController extends Controller
         $sku = trim((string) ($row['sku_varian'] ?? '')) !== '' ? trim((string) $row['sku_varian']) : $sku;
 
         $parent = Product::query()->find($productId);
+
+        // Jaring pengaman terakhir: varian hanya boleh menempel ke produk
+        // variable. Gerbang awal sudah menolak berkas yang induknya simple,
+        // tapi pemeriksaan ini menjaga kalau-kalau jalur lain memanggil method
+        // ini tanpa lewat gerbang.
+        if ($parent === null || $parent->type !== Product::TYPE_VARIABLE) {
+            $stats['dilewati']++;
+
+            return;
+        }
+
         $pasangan = $this->pasanganAtribut($row);
 
         // Nama varian TIDAK ditulis di CSV: dibentuk dari nilai atributnya —

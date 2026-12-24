@@ -27,6 +27,23 @@ function exportedCsv(User $admin, array $params = []): string
     return $response->streamedContent();
 }
 
+/**
+ * Baris CSV hasil ekspor sebagai array asosiatif (header -> nilai), supaya test
+ * bisa memeriksa isi tanpa peduli urutan kolom.
+ *
+ * @return list<array<string, string>>
+ */
+function csvBarisEkspor(string $csv): array
+{
+    $lines = array_values(array_filter(explode("\n", str_replace("\r", '', $csv))));
+    $header = array_map(fn ($h) => trim((string) $h, "\xEF\xBB\xBF"), str_getcsv(array_shift($lines)));
+
+    return array_map(
+        fn (string $line) => array_combine($header, array_pad(str_getcsv($line), count($header), '')),
+        $lines
+    );
+}
+
 beforeEach(function () {
     $this->admin = User::factory()->admin()->create();
 });
@@ -139,6 +156,90 @@ test('impor CSV round-trip dari hasil ekspor mengembalikan produk + varian (mode
         ->and($produkBaru->type)->toBe(Product::TYPE_VARIABLE)
         ->and($varian->product_id)->toBe($produkBaru->id)
         ->and((int) $varian->weight_gram)->toBe(300);
+});
+
+test('ekspor tidak pernah menghasilkan varian yatim: tiap baris varian menunjuk induk yang ada di berkas', function () {
+    // Penjaga kontrak yang paling penting: CSV hasil ekspor harus SELALU lolos
+    // gerbang impor. Kalau suatu saat logika ekspor berubah dan menulis baris
+    // varian tanpa induk yang cocok, test ini merah sebelum CSV-nya dipakai.
+    $a = Product::factory()->create(['name' => 'Standee A', 'sku' => 'IND-A', 'type' => Product::TYPE_VARIABLE]);
+    $a->variants()->create(['name' => 'Phainon', 'sku' => 'IND-A-PH', 'price_rmb' => 100, 'weight_gram' => 300]);
+    $a->variants()->create(['name' => 'Mydei', 'sku' => 'IND-A-MD', 'price_rmb' => 120, 'weight_gram' => 300]);
+
+    $b = Product::factory()->create(['name' => 'Standee B', 'sku' => 'IND-B', 'type' => Product::TYPE_VARIABLE]);
+    $b->variants()->create(['name' => 'Phainon', 'sku' => 'IND-B-PH', 'price_rmb' => 100, 'weight_gram' => 300]);
+
+    $baris = csvBarisEkspor(exportedCsv($this->admin));
+
+    $skusProduk = [];
+    $urutProduk = [];
+
+    foreach ($baris as $i => $data) {
+        if (! str_starts_with(strtolower($data['tipe']), 'variation')) {
+            $skusProduk[$data['sku_produk']] = true;
+            $urutProduk[$data['sku_produk']] = $i;
+
+            continue;
+        }
+
+        // 1. Induk selalu ditulis, tidak pernah kosong.
+        expect(trim($data['sku_induk']))->not->toBe('', 'baris varian tanpa sku_induk');
+
+        // 2. Induk itu benar-benar ada sebagai baris produk di berkas yang sama.
+        expect($skusProduk)->toHaveKey($data['sku_induk']);
+
+        // 3. Baris produk induknya sudah ditulis lebih dulu (importer boleh
+        //    tak peduli urutan, tapi berkasnya harus enak dibaca manusia).
+        expect($urutProduk[$data['sku_induk']])->toBeLessThan($i);
+    }
+
+    expect(array_keys($skusProduk))->toEqualCanonicalizing(['IND-A', 'IND-B']);
+});
+
+test('kasus tepi: SKU varian kembar antar produk, dan varian tanpa identitas jadi batasan yang jujur', function () {
+    // SKU varian boleh kosong (kolom DB nullable) dan boleh sama antar produk
+    // (ala WooCommerce) — yang membedakan hanya induknya. Ekspor tetap harus
+    // menulis induk yang benar untuk masing-masing.
+    $a = Product::factory()->create(['sku' => 'KEMBAR-A', 'type' => Product::TYPE_VARIABLE]);
+    $a->variants()->create(['name' => 'Tanpa SKU', 'sku' => null, 'price_rmb' => 10, 'weight_gram' => 50]);
+
+    $b = Product::factory()->create(['sku' => 'KEMBAR-B', 'type' => Product::TYPE_VARIABLE]);
+    $b->variants()->create(['name' => 'Sama', 'sku' => 'SAMA-1', 'price_rmb' => 20, 'weight_gram' => 60]);
+    $a->variants()->create(['name' => 'Sama', 'sku' => 'SAMA-1', 'price_rmb' => 30, 'weight_gram' => 70]);
+
+    // Produk tanpa varian sama sekali: tidak boleh memunculkan baris varian.
+    Product::factory()->create(['sku' => 'SIMPLE-1', 'type' => Product::TYPE_SINGLE]);
+
+    $varian = collect(csvBarisEkspor(exportedCsv($this->admin)))
+        ->filter(fn ($d) => str_starts_with(strtolower($d['tipe']), 'variation'));
+
+    // Dua varian ber-SKU SAMA-1 harus menunjuk induk masing-masing, bukan salah satu.
+    $sama = $varian->filter(fn ($d) => $d['sku_varian'] === 'SAMA-1')->pluck('sku_induk')->all();
+    expect($sama)->toEqualCanonicalizing(['KEMBAR-A', 'KEMBAR-B']);
+
+    // Varian tanpa SKU tetap membawa induk yang sah.
+    $tanpaSku = $varian->first(fn ($d) => $d['sku_varian'] === '');
+    expect($tanpaSku)->not->toBeNull()
+        ->and($tanpaSku['sku_induk'])->toBe('KEMBAR-A');
+
+    expect($varian->where('sku_induk', 'SIMPLE-1'))->toBeEmpty();
+
+    // Batasan yang diketahui (dan disepakati): varian LAMA yang tidak punya SKU
+    // sekaligus tidak punya nilai atribut tidak bisa dipasangkan kembali saat
+    // diimpor — tidak ada satu pun kolom yang menandainya. Yang dijaga: impor
+    // tetap jalan, produk lain masuk, dan baris itu dilaporkan dengan alasan
+    // yang bisa dicari (nomor baris + sebab), bukan hilang diam-diam.
+    \App\Models\Game::factory()->create();
+
+    $this->actingAs($this->admin)
+        ->from('/office/products')
+        ->post('/office/products/import', ['file' => csvUpload(exportedCsv($this->admin))])
+        ->assertRedirect(route('office.products.index'))
+        ->assertSessionHas('error', fn ($pesan) => str_contains($pesan, 'tanpa SKU dan tanpa pilihan atribut'));
+
+    // 3 produk lama + 3 salinan hasil impor; varian SAMA-1 jadi 4 (2 lama + 2 baru).
+    expect(Product::count())->toBe(6)
+        ->and(ProductVariant::query()->where('sku', 'SAMA-1')->count())->toBe(4);
 });
 
 test('impor ulang CSV sama menambah salinan baru — 1 produk diimpor 2x jadi 2', function () {
@@ -433,4 +534,111 @@ test('berat varian kosong ikut berat induk (ala WooCommerce)', function () {
     // Berat varian terisi → miliknya yang dipakai.
     $variant->update(['weight_gram' => 400]);
     expect($variant->fresh()->effectiveWeight())->toBe(400);
+});
+
+test('induk bertipe simple di berkas yang sama menolak seluruh berkas', function () {
+    // Varian hanya sah untuk produk variable. Induk yang ditulis sebagai
+    // `simple` di berkas yang sama sudah cukup untuk membatalkan impor —
+    // tanpa perlu bertanya ke katalog.
+    $csv = "tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status
+"
+        ."simple,Produk Simple,SIMPLE-INDUK,,100,200,tersedia,draft
+"
+        ."variation,Varian Nakal,VAR-SIMPLE-1,SIMPLE-INDUK,10,100,tersedia,
+";
+
+    $this->actingAs($this->admin)
+        ->from('/office/products')
+        ->post('/office/products/import', ['file' => csvUpload($csv)])
+        ->assertRedirect('/office/products')
+        ->assertSessionHas('error');
+
+    $pesan = (string) session('error');
+
+    expect($pesan)->toContain('Impor dibatalkan')
+        ->and($pesan)->toContain('baris 3')
+        ->and($pesan)->toContain('VAR-SIMPLE-1')
+        ->and($pesan)->toContain('bertipe simple');
+
+    // Tidak ada yang masuk sama sekali — produk induknya pun tidak.
+    expect(Product::count())->toBe(0)
+        ->and(ProductVariant::count())->toBe(0);
+});
+
+test('induk simple yang sudah ada di katalog juga menolak seluruh berkas', function () {
+    // Jalur kedua: induk tidak ada di berkas, tapi di katalog bertipe single.
+    Product::factory()->create(['sku' => 'SIMPLE-LAMA', 'type' => Product::TYPE_SINGLE]);
+
+    $csv = "tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status
+"
+        ."variation,Varian Nakal,VAR-SIMPLE-2,SIMPLE-LAMA,10,100,tersedia,
+";
+
+    $this->actingAs($this->admin)
+        ->from('/office/products')
+        ->post('/office/products/import', ['file' => csvUpload($csv)])
+        ->assertRedirect('/office/products')
+        ->assertSessionHas('error');
+
+    $pesan = (string) session('error');
+
+    expect($pesan)->toContain('bertipe single')
+        ->and(ProductVariant::where('sku', 'VAR-SIMPLE-2')->exists())->toBeFalse();
+});
+
+test('varian ditolak saat ditambahkan ke produk simple lewat halaman produk', function () {
+    // Penjagaan lapis kedua di sisi UI: walaupun tidak lewat CSV, varian tidak
+    // boleh menempel ke produk simple.
+    $simple = Product::factory()->create(['sku' => 'UI-SIMPLE', 'type' => Product::TYPE_SINGLE]);
+
+    $this->actingAs($this->admin)
+        ->from("/office/products/{$simple->id}/edit")
+        ->post(route('office.products.variants.store', $simple), [
+            'name' => 'Nakal', 'sku' => 'NAKAL-1', 'price_rmb' => 10, 'weight_gram' => 10,
+            'availability' => 'tersedia',
+        ])
+        ->assertSessionHasErrors('name');
+
+    expect($simple->refresh()->variants()->count())->toBe(0);
+
+    // Simpan massal juga menolak.
+    $this->flushSession();
+    $this->actingAs($adminSimple = $this->admin)
+        ->post(route('office.products.variants-save', $simple), [
+            'variants' => [['name' => 'Nakal', 'sku' => 'NAKAL-2', 'price_rmb' => 10]],
+        ])
+        ->assertStatus(422);
+
+    expect($simple->refresh()->variants()->count())->toBe(0);
+});
+
+test('Split Box tidak bisa dibuat lewat impor CSV', function () {
+    // Split Box itu one-time/limited dan hanya lahir dari halaman produk
+    // (duplikasi produk sumber). Impor sengaja tidak pernah membaca kolom
+    // Split Box: kalau CSV membawanya, flag itu diabaikan dan produknya masuk
+    // sebagai produk biasa.
+    \App\Models\Game::factory()->create();
+
+    $csv = "tipe,nama,sku,induk,price_rmb,berat_gram,ketersediaan,status,is_split_box
+"
+        ."variable,Produk Split Palsu,SPLIT-CSV,,100,200,tersedia,draft,1
+"
+        ."variation,Variannya,VAR-SPLIT-1,SPLIT-CSV,10,100,tersedia,,1
+";
+
+    $this->actingAs($this->admin)
+        ->from('/office/products')
+        ->post('/office/products/import', ['file' => csvUpload($csv)])
+        ->assertRedirect(route('office.products.index'))
+        ->assertSessionMissing('error');
+
+    $produk = Product::where('sku', 'SPLIT-CSV')->firstOrFail();
+
+    // Produknya masuk normal, tapi TIDAK jadi Split Box.
+    expect((bool) $produk->is_split_box)->toBeFalse()
+        ->and($produk->splitBox)->toBeNull()
+        ->and($produk->type)->toBe(Product::TYPE_VARIABLE)
+        // Variannya tetap ikut, karena induknya variable.
+        ->and($produk->variants()->count())->toBe(1)
+        ->and(Product::where('is_split_box', true)->count())->toBe(0);
 });

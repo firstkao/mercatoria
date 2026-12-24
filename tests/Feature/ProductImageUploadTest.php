@@ -67,7 +67,11 @@ test('upload gambar deskripsi produk', function () {
 
 test('upload gambar varian', function () {
     $admin = User::factory()->admin()->create();
+    // Fixture global ini bertipe single (dipakai 130 test lain untuk hitungan
+    // harga/ongkir), sedangkan varian hanya boleh menempel ke produk variable.
+    // Jadi tipenya diubah khusus di sini.
     $product = productFinal255();
+    $product->forceFill(['type' => Product::TYPE_VARIABLE])->save();
 
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [
         'name' => 'Varian Foto',
@@ -78,7 +82,7 @@ test('upload gambar varian', function () {
         'image' => UploadedFile::fake()->image('varian.jpg'),
     ])->assertRedirect();
 
-    $variant = $product->variants()->where('name', 'Varian Foto')->firstOrFail();
+    $variant = $product->refresh()->variants()->where('name', 'Varian Foto')->firstOrFail();
 
     expect($variant->image_path)->toContain('products/')
         ->and(file_exists(storage_path('app/private/'.$variant->image_path)))->toBeTrue();

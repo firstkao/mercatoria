@@ -197,7 +197,7 @@ test('produk Split Box otomatis punya SplitBox dan slot per varian', function ()
     expect($product->fresh()->splitBox)->not->toBeNull();
 
     $this->actingAs($admin)->post(route('office.products.variants.store', $product), [
-        'name' => 'Karakter A', 'price_rmb' => 10, 'weight_gram' => 10, 'availability' => 'tersedia',
+        'name' => 'Karakter A', 'sku' => 'KAR-A', 'price_rmb' => 10, 'weight_gram' => 10, 'availability' => 'tersedia',
     ])->assertSessionHasNoErrors();
 
     $slots = $product->fresh()->splitBox->slots;

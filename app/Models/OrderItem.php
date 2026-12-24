@@ -28,6 +28,7 @@ class OrderItem extends Model
         'product_id',
         'variant_id',
         'qty',
+        'weight_gram',
         'refunded_qty',
         'status',
         'bundle_group_id',
@@ -39,6 +40,7 @@ class OrderItem extends Model
     {
         return [
             'qty' => 'integer',
+            'weight_gram' => 'integer',
             'refunded_qty' => 'integer',
         ];
     }

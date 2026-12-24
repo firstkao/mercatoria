@@ -544,6 +544,13 @@ class ProductController extends Controller
      */
     public function saveVariants(Request $request, Product $product): JsonResponse
     {
+        if ($product->type !== Product::TYPE_VARIABLE) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Produk simple tidak punya varian. Ubah tipe produk ke variable dulu.',
+            ], 422);
+        }
+
         try {
             DB::transaction(function () use ($request, $product): void {
                 $this->syncVariants($request, $product);
@@ -730,6 +737,12 @@ class ProductController extends Controller
      */
     private function syncVariants(Request $request, Product $product): void
     {
+        // Tabel varian hanya relevan untuk produk variable; produk simple yang
+        // menyimpan tabel ini tidak boleh melahirkan varian.
+        if ($product->type !== Product::TYPE_VARIABLE) {
+            return;
+        }
+
         $rows = $request->input('variants');
 
         if (! is_array($rows) || $rows === []) {
@@ -1246,6 +1259,12 @@ class ProductController extends Controller
 
     public function storeVariant(VariantFormRequest $request, Product $product): RedirectResponse
     {
+        // Varian hanya milik produk bertipe variable. Produk simple tidak
+        // memakai matriks varian — harga & beratnya ada di baris produk.
+        if ($product->type !== Product::TYPE_VARIABLE) {
+            return back()->withErrors(['name' => 'Produk simple tidak punya varian. Ubah tipe produk ke variable dulu.']);
+        }
+
         $data = $request->validated();
 
         if ($request->hasFile('image')) {

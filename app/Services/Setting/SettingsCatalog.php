@@ -31,6 +31,15 @@ final class SettingsCatalog
         ['key' => 'ongkir_btm_jkt_per_kg', 'value' => '60000', 'type' => 'int', 'group' => 'pricing', 'description' => 'Ongkir Batam → Jakarta per kg (IDR).'],
         ['key' => 'ongkir_btm_jkt_factor', 'value' => '0.5', 'type' => 'string', 'group' => 'pricing', 'description' => 'Faktor pengali ongkir Batam → Jakarta (1 = tarif penuh, 0,5 = setengah tarif). Keputusan pemilik 3 Des.'],
         ['key' => 'default_weight_gram', 'value' => '0', 'type' => 'int', 'group' => 'pricing', 'description' => 'Default berat produk (gram). 0 = admin wajib input.'],
+
+        // Kurir & ongkir otomatis (RajaOngkir). API key TIDAK disimpan di sini —
+        // kredensial tetap di .env (RAJAONGKIR_API_KEY) supaya tidak ikut
+        // terekspos lewat halaman Settings atau log perubahan admin.
+        ['key' => 'rajaongkir_origin_id', 'value' => '', 'type' => 'int', 'group' => 'pricing', 'description' => 'ID tujuan asal kirim (destination_id RajaOngkir gudang). Kosong = ongkir otomatis belum aktif.'],
+        ['key' => 'rajaongkir_origin_label', 'value' => '', 'type' => 'string', 'group' => 'pricing', 'description' => 'Label asal kirim untuk ditampilkan ke pembeli (mis. "Batam Center, Batam").'],
+        ['key' => 'rajaongkir_default_courier', 'value' => 'jne,jnt,sicepat', 'type' => 'string', 'group' => 'pricing', 'description' => 'Kurir yang dicek tarifnya, pisah koma (jne, jnt, sicepat, anteraja, ninja, pos, tiki).'],
+        ['key' => 'rajaongkir_rounding_gram', 'value' => '1000', 'type' => 'int', 'group' => 'pricing', 'description' => 'Pembulatan berat ke atas (gram). 1000 = tiap mulai 1 kg; 0 = pakai berat apa adanya.'],
+        ['key' => 'shipping_free_min_total', 'value' => '0', 'type' => 'int', 'group' => 'pricing', 'description' => 'Minimal total belanja untuk gratis ongkir (IDR). 0 = tidak ada gratis ongkir.'],
         ['key' => 'price_rounding', 'value' => '5000', 'type' => 'int', 'group' => 'pricing', 'description' => 'Pembulatan harga ke kelipatan (hanya di harga item/varian).'],
         ['key' => 'fee_toco_fp', 'value' => '1', 'type' => 'int', 'group' => 'pricing', 'description' => 'Fee Toco Full Payment (IDR).'],
         ['key' => 'fee_toco_dp', 'value' => '0', 'type' => 'int', 'group' => 'pricing', 'description' => 'Fee Toco Down Payment (IDR).'],

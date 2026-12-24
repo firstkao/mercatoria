@@ -244,15 +244,25 @@ test('bulk edit harga RMB varian: hanya varian produk itu, validasi harga positi
     $this->actingAs(User::factory()->create())->postJson($url, ['price_rmb' => 5, 'ids' => [$a->id]])->assertForbidden();
 });
 
-test('varian: SKU boleh kosong (tidak auto-generate), nama, harga, dan berat wajib', function () {
+test('varian: SKU wajib (atau punya nilai atribut), nama, harga, dan berat wajib', function () {
     $admin = adminUser();
-    $product = Product::factory()->create(['sku' => 'PRD-1']);
+    $product = Product::factory()->create(['sku' => 'PRD-1', 'type' => Product::TYPE_VARIABLE]);
 
+    // Varian tanpa SKU dan tanpa nilai atribut tidak punya identitas sama sekali:
+    // saat katalog diekspor lalu diimpor, barisnya tidak bisa dipasangkan
+    // kembali ke induknya. Jadi ditolak sejak pembuatan, bukan dibiarkan lolos.
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [
         'name' => 'Size L', 'price_rmb' => 10, 'weight_gram' => 100, 'availability' => 'tersedia',
+    ])->assertSessionHasErrors('sku');
+
+    expect($product->variants()->count())->toBe(0);
+
+    $this->flushSession();
+    $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [
+        'name' => 'Size L', 'sku' => 'X-L', 'price_rmb' => 10, 'weight_gram' => 100, 'availability' => 'tersedia',
     ])->assertSessionHasNoErrors();
 
-    expect($product->variants()->first()->sku)->toBeNull();
+    expect($product->variants()->first()->sku)->toBe('X-L');
 
     $this->flushSession();
     $this->actingAs($admin)->post("/office/products/{$product->id}/variants", [
