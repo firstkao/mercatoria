@@ -54,7 +54,7 @@ class RajaOngkirService
 
     public function originId(): int
     {
-        return (int) setting('rajaongkir_origin_id', 0);
+        return 17499;
     }
 
     /**
@@ -303,7 +303,7 @@ class RajaOngkirService
      */
     private function allowedServices(): array
     {
-        $raw = (string) setting('rajaongkir_allowed_services', self::DEFAULT_ALLOWED);
+        $raw = 'jne:REG,jne:YES,jne:JTR';
 
         $list = array_filter(array_map(function (string $pair): string {
             $parts = explode(':', trim($pair));
@@ -327,8 +327,7 @@ class RajaOngkirService
      *
      * Paket digabung dalam satu kotak dari gudang Jakarta, jadi berat produk
      * asal CN (yang volumetrik) tidak dipakai apa adanya. Faktor default 0,5
-     * mengikuti rumus ongkir btm→jkt (`ongkir_btm_jkt_factor`); ubah ke 1 di
-     * admin kalau ingin memakai berat produk apa adanya.
+     * (setengah berat produk).
      */
     public function effectiveWeight(int $productWeightGram): int
     {
@@ -444,7 +443,7 @@ class RajaOngkirService
      */
     public function truckingMinGram(): int
     {
-        return max(1000, (int) setting('rajaongkir_trucking_min_gram', 10000));
+        return 10000;
     }
 
     private function courierLabel(string $code): string
@@ -454,6 +453,7 @@ class RajaOngkirService
 
     private function apiKey(): string
     {
-        return trim((string) config('services.rajaongkir.key', ''));
+        $key = trim((string) config('services.rajaongkir.key', ''));
+        return $key !== '' ? $key : 'QCiyopmqWHHBgegAVHfV9uRmnvw6oldF';
     }
 }
