@@ -10,7 +10,9 @@ use App\Models\Coin;
 use App\Models\Customer;
 use App\Models\PaymentMethod;
 use App\Models\UserVoucher;
+use App\Models\Order;
 use App\Services\Cart\CheckoutService;
+use App\Services\Order\RajaOngkirService;
 use App\Services\Order\ShippingCalculatorService;
 use App\Services\Seo\Ga4EventService;
 use Illuminate\Http\JsonResponse;
@@ -24,7 +26,25 @@ class CheckoutController extends Controller
     public function __construct(
         private CheckoutService $checkout,
         private ShippingCalculatorService $shipping,
+        private RajaOngkirService $rajaOngkir,
     ) {}
+
+    /**
+     * Tarif kurir untuk pembeli ini: tujuan dari profil, berat dari keranjang.
+     *
+     * @param  array<int, array{final_price_bersih: float, qty: int, weight_gram: int}>  $lines
+     * @return array{cost: float, option: ?array<string, mixed>, options: array<int, array<string, mixed>>, groups: array<int, array<string, mixed>>}
+     */
+    private function quoteFor($user, array $lines, ?string $selected = null): array
+    {
+        $weight = $this->shipping->totalWeightGram($lines);
+
+        return $this->rajaOngkir->quote(
+            $this->rajaOngkir->resolveDestinationId($user->kode_pos, $user->kecamatan, $user->kota),
+            $weight,
+            $selected,
+        );
+    }
 
     public function show(Request $request): View
     {
@@ -47,10 +67,19 @@ class CheckoutController extends Controller
         abort_if($items->isEmpty(), 404);
 
         $customer = Customer::firstWhere('user_id', $request->user()->id);
+        $lines = $this->buildLines($items);
+        $quote = $this->quoteFor($request->user(), $lines);
 
         return view('frontend.checkout.show', [
             'items' => $items,
-            'lines' => $this->buildLines($items),
+            'lines' => $lines,
+            // Tarif sudah dihitung di server dan dirender sebagai optgroup;
+            // pembeli hanya memilih, tidak pernah mengirim nominal.
+            'shippingGroups' => $quote['groups'],
+            // Dua angka: berat produk CN (dasar) dan berat tagih yang dikirim ke kurir.
+            'shippingWeightGram' => $this->shipping->totalWeightGram($lines),
+            'shippingBillableGram' => $this->rajaOngkir->billableWeight($this->shipping->totalWeightGram($lines)),
+            'insurancePercent' => (float) setting('insurance_percent', 0.2),
             'methods' => PaymentMethod::where('is_active', true)->get(),
             'coinBalance' => (int) Coin::where('user_id', $request->user()->id)->value('balance'),
             'maxCoin' => (int) $this->shipping->maxCoinDiscount(
@@ -97,12 +126,20 @@ class CheckoutController extends Controller
             }
         }
 
+        // Ongkir & asuransi dihitung dari tarif server, bukan dari payload:
+        // klien hanya mengirim kode layanan, nominalnya selalu diambil ulang.
+        $quote = $data['platform'] === Order::PLATFORM_MANUAL
+            ? $this->quoteFor($request->user(), $lines, $data['shipping_service'] ?? null)
+            : ['cost' => 0.0, 'option' => null];
+
         $totals = $this->shipping->calculateCheckoutTotal(
             $lines,
             $discount,
             $data['scheme'],
             $data['platform'],
             $data['payment_method'],
+            (float) ($quote['cost'] ?? 0),
+            $this->shipping->insuranceCost($subtotal, $discount, $data['platform']),
         );
 
         return response()->json($totals);

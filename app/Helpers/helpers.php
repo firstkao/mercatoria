@@ -556,6 +556,31 @@ if (! function_exists('generate_order_number')) {
     }
 }
 
+if (! function_exists('prose_heading_levels')) {
+    /**
+     * Halaman CMS menyimpan sub-judul sebagai <h3> tanpa <h2>, sehingga struktur
+     * dokumen melompat h1 → h3 (gagal aturan heading berurutan & pembaca layar).
+     * Kalau konten tidak punya <h2> sama sekali, sub-judul dinaikkan satu tingkat.
+     *
+     * Dijalankan SETELAH faq_to_details supaya <h4 class="faq-q"> sudah menjelma
+     * <details> dan tidak ikut tergeser.
+     */
+    function prose_heading_levels(?string $html): string
+    {
+        $html = (string) $html;
+
+        if ($html === '' || stripos($html, '<h2') !== false) {
+            return $html;
+        }
+
+        $html = preg_replace('/<h3\b/i', '<h2', $html) ?? $html;
+        $html = preg_replace('/<\/h3>/i', '</h2>', $html) ?? $html;
+        $html = preg_replace('/<h4\b/i', '<h3', $html) ?? $html;
+
+        return preg_replace('/<\/h4>/i', '</h3>', $html) ?? $html;
+    }
+}
+
 if (! function_exists('faq_to_details')) {
     /**
      * Ubah blok Q&A dari editor halaman CMS menjadi accordion <details>.

@@ -2,6 +2,7 @@
 
 namespace App\Services\Order;
 
+use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -208,12 +209,17 @@ class ShippingCalculatorService
      * seluruh pemanggil lama (katalog, admin, tes) berperilaku persis seperti
      * sebelum fitur ongkir ada.
      *
+     * Premi asuransi (`$insuranceCost`) mengikuti aturan yang sama: hanya dari
+     * server, ditagih sebagai baris terpisah dari ongkir, dan ikut masuk
+     * `total_barang` supaya DP, fee QRIS, dan sisa pelunasan semuanya konsisten.
+     *
      * @param  array<int, array{final_price_bersih: float|int, qty: int}>  $items
      * @return array{
      *     subtotal: float,
      *     discount: float,
      *     total_barang: float,
      *     shipping_cost: float,
+     *     insurance_cost: float,
      *     fee_qris: float,
      *     tagihan_web: float,
      *     estimasi_co_marketplace: float,
@@ -226,13 +232,16 @@ class ShippingCalculatorService
      */
     private function isQrisMethod(string $methodCode): bool
     {
-        if (str_contains(mb_strtolower($methodCode), 'qris')) {
-            return true;
+        // Gunakan method code dari database untuk menghindari spoofing string
+        $method = PaymentMethod::query()->where('code', $methodCode)->first();
+        if (!is_null($method)) {
+            return str_contains(mb_strtolower($method->name), 'qris');
         }
-
-        return str_contains(mb_strtolower(
-            (string) PaymentMethod::query()->where('code', $methodCode)->value('name')
-        ), 'qris');
+        // Fallback: cek pada kode mentah jika record tidak ditemukan
+        return str_contains(mb_strtolower($methodCode), 'qris')
+            || str_contains(mb_strtolower(
+                (string) PaymentMethod::query()->where('code', $methodCode)->value('name')
+            ), 'qris');
     }
 
     public function calculateCheckoutTotal(
@@ -241,18 +250,21 @@ class ShippingCalculatorService
         string $scheme = 'fp',
         string $platform = 'toco',
         string $method = 'bca',
-        float $shippingCost = 0
+        float $shippingCost = 0,
+        float $insuranceCost = 0
     ): array {
         $subtotal = (float) collect($items)->sum(fn ($i) => $i['final_price_bersih'] * $i['qty']);
 
         // Ongkir masuk SEBELUM diskon skema: DP dihitung dari barang + ongkir,
-        // karena kurir tetap harus dibayar penuh walau barang didiskon.
+        // karena kurir tetap harus dibayar penuh walau barang didiskon. Premi
+        // asuransi diperlakukan sama — ia biaya pengiriman, bukan barang.
         $shippingCost = max(0, round($shippingCost, 2));
-        $totalBarang = max(0, $subtotal - $discount) + $shippingCost;
+        $insuranceCost = max(0, round($insuranceCost, 2));
+        $totalBarang = max(0, $subtotal - $discount) + $shippingCost + $insuranceCost;
 
         // ═══ QRIS fee: hanya jika method=qris DAN tagihan ≥ threshold ═══
-        $qrisThreshold = (float) setting('qris_threshold', 500000);
-        $qrisRate = (float) setting('fee_qris_percent', 0.03) / 100;
+        $qrisThreshold = min(max((float) setting('qris_threshold', 500000), 0), 10000000);
+        $qrisRate = min(max((float) setting('fee_qris_percent', 0.03), 0.0001), 1.0) / 100;
         $dpPercent = ((float) setting('dp_minimum_percent', 50)) / 100;
 
         // Nominal yang benar-benar dibayar di web (FP=100%, DP=50%)
@@ -285,6 +297,7 @@ class ShippingCalculatorService
                 'discount' => $discount,
                 'total_barang' => $totalBarang,
                 'shipping_cost' => $shippingCost,
+                'insurance_cost' => $insuranceCost,
                 'fee_qris' => $feeQris,
                 'tagihan_web' => round($totalBarang + $feeQris, 2),
                 'estimasi_co_marketplace' => 0.0,
@@ -307,11 +320,42 @@ class ShippingCalculatorService
             'discount' => $discount,
             'total_barang' => $totalBarang,
             'shipping_cost' => $shippingCost,
+            'insurance_cost' => $insuranceCost,
             'fee_qris' => $feeQris,
             'tagihan_web' => round($dp + $feeQris, 2),
             'estimasi_co_marketplace' => $estimasiCo,
             'fee_co_marketplace' => 0.0,
         ];
+    }
+
+    /**
+     * Premi asuransi pengiriman: persen dari nilai barang SETELAH diskon.
+     *
+     * Dasar pengenaan sengaja nilai barang, bukan total tagihan: premi adalah
+     * ganti rugi atas isi paket, jadi tidak boleh ikut membesar karena ongkir
+     * atau karena pembeli memilih QRIS. Diskon mengurangi nilai yang
+     * dipertanggungkan, sama seperti harga yang benar-benar dibayar.
+     *
+     * Mengembalikan 0 untuk order marketplace: barang dikirim penjual
+     * marketplace dan sudah ditanggung platformnya, jadi menghitung premi di
+     * sini berarti menagih jasa yang tidak kita berikan.
+     */
+    public function insuranceCost(float $subtotal, float $discount, string $platform): float
+    {
+        if ($platform !== Order::PLATFORM_MANUAL) {
+            return 0.0;
+        }
+
+        $percent = (float) setting('insurance_percent', 0.2);
+
+        if ($percent <= 0) {
+            return 0.0;
+        }
+
+        $nilaiBarang = max(0, $subtotal - $discount);
+        $minimum = (float) setting('insurance_min_cost', 0);
+
+        return max($minimum, round($nilaiBarang * ($percent / 100), 2));
     }
 
     /**

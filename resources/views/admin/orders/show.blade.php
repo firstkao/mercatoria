@@ -339,7 +339,29 @@
                                 </tr>
                             @endif
                         @endif
-                        {{-- Ongkir = costing internal (sudah dalam harga jual), tidak dihitung ke total — tidak ditampilkan. --}}
+                        {{-- Ongkir & premi asuransi ditagih ke pembeli di atas harga barang,
+                             jadi admin harus bisa melihat keduanya untuk mencocokkan
+                             setoran kurir dengan yang dibayar pembeli. --}}
+                        @if ((float) $order->shipping_cost > 0)
+                            <tr>
+                                <td class="label">
+                                    Ongkir {{ doc_platform_label((string) $order->platform, $order->courier) }}{{ $order->courier_service ? ' '.$order->courier_service : '' }}
+                                    @if ($order->shipping_etd)<div style="margin-top:2px; font-size:12px; font-weight:400; color:#757575;">Estimasi {{ $order->shipping_etd }}</div>@endif
+                                </td>
+                                <td class="val">{{ format_rp($order->shipping_cost) }}</td>
+                            </tr>
+                        @endif
+                        @if ((float) $order->insurance_cost > 0)
+                            <tr>
+                                <td class="label">
+                                    Asuransi Pengiriman
+                                    @if ((float) $order->insurance_percent > 0)
+                                        <div style="margin-top:2px; font-size:12px; font-weight:400; color:#757575;">{{ rtrim(rtrim(number_format((float) $order->insurance_percent, 2, ',', '.'), '0'), ',') }}% dari nilai barang</div>
+                                    @endif
+                                </td>
+                                <td class="val">{{ format_rp($order->insurance_cost) }}</td>
+                            </tr>
+                        @endif
                         <tr class="grand-total">
                             <td class="label" style="color:#26222f;">Total Pesanan</td>
                             <td class="val">{{ format_rp($order->total) }}</td>

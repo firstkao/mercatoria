@@ -120,6 +120,42 @@ test('label pengiriman tanpa alamat memberi peringatan, bukan dokumen kosong', f
     expect($html)->toContain('Alamat pengiriman belum terisi di order ini.');
 });
 
+test('label pengiriman mencetak berat tagih, bukan berat produk', function () {
+    $order = placeLabelOrder();
+
+    // Berat produk CN (weight_gram) sengaja dibuat jauh lebih besar: yang
+    // diserahkan ke kurir adalah berat tagih hasil faktor btm→jkt.
+    $order->forceFill(['weight_gram' => 10000, 'billable_weight_gram' => 5000])->save();
+
+    $html = view('admin.orders.shipping-label', ['order' => $order->fresh(['items.snapshot', 'user'])])->render();
+
+    expect($html)->toContain('5.000 gram')
+        // Berat produk tetap tercetak kecil sebagai asal-usul saat kurir menimbang ulang.
+        ->and($html)->toContain('Berat produk 10.000 g');
+});
+
+test('label pengiriman memakai berat produk bila berat tagih belum ada', function () {
+    $order = placeLabelOrder();
+    $order->forceFill(['weight_gram' => 500, 'billable_weight_gram' => 0])->save();
+
+    $html = view('admin.orders.shipping-label', ['order' => $order->fresh(['items.snapshot', 'user'])])->render();
+
+    // Order lama sebelum RajaOngkir aktif tidak boleh tercetak 0 gram.
+    expect($html)->toContain('500 gram')
+        ->and($html)->not->toContain('Berat produk');
+});
+
+test('packing list mencetak berat tagih beserta berat produk', function () {
+    $order = placeLabelOrder();
+    $order->forceFill(['weight_gram' => 10000, 'billable_weight_gram' => 5000])->save();
+
+    $html = view('admin.orders.packing-list', ['order' => $order->fresh(['items.snapshot', 'user'])])->render();
+
+    expect($html)->toContain('Berat Tagih')
+        ->and($html)->toContain('5.000 gram')
+        ->and($html)->toContain('produk 10.000 g');
+});
+
 test('customer dan guest tidak bisa unduh label pengiriman', function () {
     $order = placeLabelOrder();
 

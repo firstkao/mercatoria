@@ -31,7 +31,7 @@
 
         /* Judul */
         .hp-h2 { margin: 52px 0 0; text-align: center; font-size: 50px; line-height: 60px; font-weight: 700; color: #26222f; }
-        .hp-sub { margin: 23px 0 0; text-align: center; font-size: 15px; line-height: 22px; font-weight: 700; color: #757575; }
+        .hp-sub { margin: 23px 0 0; text-align: center; font-size: 15px; line-height: 22px; font-weight: 700; color: #5c5866; }
 
         /* Grid game: 6 kolom × 173px */
         .hp-games { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 20px; row-gap: 20px; margin-top: 27px; }
@@ -52,7 +52,7 @@
         .hp-price { margin: 8px 0 0; font-size: 14px; line-height: 21px; font-weight: 500; color: #0C6FA6; }
         .hp-price s { color: rgba(38,34,47,.4); }
         .hp-price i { font-style: normal; color: rgba(38,34,47,.4); }
-        .hp-empty { grid-column: 1 / -1; text-align: center; font-size: 14px; color: rgba(38,34,47,.45); }
+        .hp-empty { grid-column: 1 / -1; text-align: center; font-size: 14px; color: rgba(38,34,47,.68); }
 
         /* Ribbon LIMITED / PRESALE */
         .hp-flag { position: absolute; top: 0; left: 0; z-index: 9; height: 21px; padding: 0 15px 0 9px; font-size: 15px; line-height: 21px; font-weight: 500; text-transform: uppercase; color: #fff;

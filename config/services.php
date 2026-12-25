@@ -44,6 +44,19 @@ return [
         'required' => env('TURNSTILE_REQUIRED'),
     ],
 
+    // Ongkir otomatis (RajaOngkir v1 / Komerce). Kredensial di .env supaya
+    // tidak pernah ikut terekspos lewat halaman Settings atau log admin.
+    // Host lama (api.rajaongkir.com/starter) sudah mati — jangan dihidupkan
+    // lagi; semua endpoint kini di rajaongkir.komerce.id/api/v1.
+    'rajaongkir' => [
+        'key' => env('RAJAONGKIR_API_KEY'),
+        'base_url' => env('RAJAONGKIR_BASE_URL', 'https://rajaongkir.komerce.id/api/v1'),
+        'timeout' => (int) env('RAJAONGKIR_TIMEOUT', 8),
+        // Tarif disimpan 10 menit: harga kurir tidak berubah tiap detik, dan
+        // checkout memanggil summary berulang tiap pembeli ganti metode bayar.
+        'cache_minutes' => (int) env('RAJAONGKIR_CACHE_MINUTES', 10),
+    ],
+
     // PRD 9.5 — geo-IP lookup untuk share (stevebauman/location).
     'location' => [
         'driver' => env('LOCATION_DRIVER', 'ipinfo'),

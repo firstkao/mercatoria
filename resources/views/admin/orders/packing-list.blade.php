@@ -82,7 +82,23 @@
                         <div style="margin-top:6px;"><span style="color:#94A3B8;">Platform</span> &nbsp;<span style="font-weight:600; color:#047857;">{{ $platformLabel }}</span></div>
                         @if ($order->isManualShipment())
                             {{-- Order kurir: gudang butuh berat untuk banding tarif & ongkir untuk rekonsiliasi. --}}
-                            <div style="margin-top:6px;"><span style="color:#94A3B8;">Berat Total</span> &nbsp;<span style="font-weight:500; color:#334155;">{{ number_format((int) $order->weight_gram, 0, ',', '.') }} gram</span></div>
+                            {{-- Layanan ikut dicetak supaya pemilihan REG/YES di loket tidak
+                                 tertukar — tarif di label harus sama dengan yang dibayar. --}}
+                            <div style="margin-top:6px;"><span style="color:#94A3B8;">Layanan</span> &nbsp;<span style="font-weight:500; color:#334155;">{{ $platformLabel }}{{ $order->courier_service ? ' '.$order->courier_service : '' }}@if ($order->shipping_etd) · {{ $order->shipping_etd }}@endif</span></div>
+                            {{-- Berat tagih dipakai untuk banding tarif di loket; berat produk CN
+                                 tetap dicetak kecil supaya gudang bisa menelusuri asalnya.
+                                 Order lama (billable 0) jatuh ke berat produk agar tidak tercetak 0 gram. --}}
+                            @php
+                                $beratTagih = (int) ($order->billable_weight_gram ?: $order->weight_gram);
+                                $beratProduk = (int) $order->weight_gram;
+                                // Disusun sebagai teks utuh: direktif Blade yang menempel
+                                // pada huruf (mis. "gram@if") tidak ikut dikompilasi.
+                                $beratTeks = number_format($beratTagih, 0, ',', '.').' gram';
+                                if ($beratProduk > 0 && $beratProduk !== $beratTagih) {
+                                    $beratTeks .= ' (produk '.number_format($beratProduk, 0, ',', '.').' g)';
+                                }
+                            @endphp
+                            <div style="margin-top:6px;"><span style="color:#94A3B8;">Berat Tagih</span> &nbsp;<span style="font-weight:500; color:#334155;">{{ $beratTeks }}</span></div>
                             <div style="margin-top:6px;"><span style="color:#94A3B8;">Ongkir</span> &nbsp;<span style="font-weight:500; color:#334155;">{{ (float) $order->shipping_cost > 0 ? format_rp($order->shipping_cost) : 'Dihitung admin' }}</span></div>
                         @endif
                     </div>

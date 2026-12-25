@@ -171,6 +171,8 @@ class OrderController extends Controller
 
     public function show(Order $order): View
     {
+        abort_unless($order->user_id === auth()->id() || auth()->user()->role === 'admin', 403);
+
         $order->load(['items.snapshot', 'payments', 'statusLogs', 'user.customer', 'userVoucher.voucher']);
 
         $visit = VisitorTracking::where('user_id', $order->user_id)->oldest('id')->first();

@@ -39,7 +39,13 @@ final class SettingsCatalog
         ['key' => 'rajaongkir_origin_label', 'value' => '', 'type' => 'string', 'group' => 'pricing', 'description' => 'Label asal kirim untuk ditampilkan ke pembeli (mis. "Batam Center, Batam").'],
         ['key' => 'rajaongkir_default_courier', 'value' => 'jne,jnt,sicepat', 'type' => 'string', 'group' => 'pricing', 'description' => 'Kurir yang dicek tarifnya, pisah koma (jne, jnt, sicepat, anteraja, ninja, pos, tiki).'],
         ['key' => 'rajaongkir_rounding_gram', 'value' => '1000', 'type' => 'int', 'group' => 'pricing', 'description' => 'Pembulatan berat ke atas (gram). 1000 = tiap mulai 1 kg; 0 = pakai berat apa adanya.'],
+        ['key' => 'rajaongkir_weight_factor', 'value' => '0.5', 'type' => 'string', 'group' => 'pricing', 'description' => 'Faktor berat btm→jkt sebelum dibulatkan (0,5 = paket digabung satu kotak jadi setengah berat produk CN). 1 = pakai berat produk apa adanya.'],
+        ['key' => 'rajaongkir_allowed_services', 'value' => 'jne:REG,jne:YES,jne:OKE,jne:SPS,jne:JTR', 'type' => 'string', 'group' => 'pricing', 'description' => 'Layanan kurir yang boleh tampil ke pembeli (format kurir:LAYANAN, pisah koma). Wajib whitelist: varian JTR<130/>130/>200 bertarif jutaan dan bukan tarif kiriman.'],
+        ['key' => 'rajaongkir_trucking_min_gram', 'value' => '10000', 'type' => 'int', 'group' => 'pricing', 'description' => 'Berat minimum (gram) sebelum layanan curah/trucking ditawarkan. JTR memang minimum 10 kg.'],
         ['key' => 'shipping_free_min_total', 'value' => '0', 'type' => 'int', 'group' => 'pricing', 'description' => 'Minimal total belanja untuk gratis ongkir (IDR). 0 = tidak ada gratis ongkir.'],
+        // Asuransi pengiriman: wajib, ditagih sebagai baris terpisah dari ongkir.
+        ['key' => 'insurance_percent', 'value' => '0.2', 'type' => 'string', 'group' => 'pricing', 'description' => 'Premi asuransi pengiriman (persen dari nilai barang setelah diskon). 0 = asuransi gratis/tidak ditagih.'],
+        ['key' => 'insurance_min_cost', 'value' => '0', 'type' => 'int', 'group' => 'pricing', 'description' => 'Premi asuransi minimum (IDR). 0 = tanpa minimum.'],
         ['key' => 'price_rounding', 'value' => '5000', 'type' => 'int', 'group' => 'pricing', 'description' => 'Pembulatan harga ke kelipatan (hanya di harga item/varian).'],
         ['key' => 'fee_toco_fp', 'value' => '1', 'type' => 'int', 'group' => 'pricing', 'description' => 'Fee Toco Full Payment (IDR).'],
         ['key' => 'fee_toco_dp', 'value' => '0', 'type' => 'int', 'group' => 'pricing', 'description' => 'Fee Toco Down Payment (IDR).'],

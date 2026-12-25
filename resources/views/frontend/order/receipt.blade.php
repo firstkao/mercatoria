@@ -57,19 +57,18 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Receipt {{ $order->no_order }} — Mercatoria</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', system-ui, sans-serif; background-color: #F1F5F9; color: #0F172A; margin: 0; }
-        .toolbar { position: sticky; top: 0; z-index: 10; background-color: #FFFFFF; border-bottom: 1px solid #E2E8F0; padding: 10px 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
-        .toolbar a, .toolbar button { display: inline-block; padding: 8px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid #E2E8F0; background-color: #FFFFFF; color: #334155; cursor: pointer; }
-        .toolbar .btn-print { background-color: {{ $accent }}; border-color: {{ $accent }}; color: #FFFFFF; }
-        .toolbar .toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #334155; cursor: pointer; }
-        .paper { max-width: 820px; margin: 20px auto 40px; background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px 32px; }
+        body { font-family: 'Roboto', system-ui, sans-serif; background-color: var(--color-neutral-paper); color: var(--color-ink); margin: 0; }
+        .toolbar { position: sticky; top: 0; z-index: 10; background-color: var(--color-neutral-paper); border-bottom: 1px solid var(--color-rule); padding: 10px 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+        .toolbar a, .toolbar button { display: inline-block; padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; border: 1px solid var(--color-rule); background-color: var(--color-neutral-paper); color: var(--color-ink); cursor: pointer; }
+        .toolbar .btn-print { background-color: var(--color-secondary-accent-sky); border-color: var(--color-secondary-accent-sky); color: #FFFFFF; }
+        .toolbar .toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--color-neutral-muted); cursor: pointer; }
+        .paper { max-width: 820px; margin: 20px auto 40px; background-color: #FFFFFF; border: 1px solid var(--color-rule); border-radius: 8px; padding: 24px 32px; }
         .sigbar { width: 100%; border-collapse: separate; border-spacing: 0; }
         .sigbar td { height: 6px; padding: 0; }
         .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: #94A3B8; }
         .muted { color: #64748B; }
-        h1 { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -0.5px; text-transform: uppercase; color: {{ $accent }}; margin: 0; }
+        h1 { font-family: 'Roboto', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.5px; text-transform: uppercase; color: var(--color-secondary-accent-sky); margin: 0; }
         .stamp { display: inline-block; border: 2px solid #059669; color: #059669; background-color: #ECFDF5; padding: 4px 14px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; transform: rotate(-5deg); border-radius: 8px; }
         .stamp-dp { border-color: {{ $accent }}; color: {{ $accent }}; background-color: #EEF1FB; }
         .stamp-unpaid { border-color: #F59E0B; color: #B45309; background-color: #FFFBEB; }

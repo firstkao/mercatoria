@@ -46,11 +46,26 @@ return new class extends Migration
             // beda sumber, jangan ditukar. Dibekukan saat order dibuat agar
             // tarif bisa direproduksi walau data wilayah berubah.
             $table->unsignedInteger('weight_gram')->default(0);
+            // Berat yang benar-benar dikirim ke kurir. Berbeda dari weight_gram
+            // (berat produk asal CN, volumetrik): paket digabung satu kotak dari
+            // gudang Jakarta, jadi beratnya dikali faktor btm→jkt (default 0,5)
+            // lalu dibulatkan ke atas per kg. Dua kolom disimpan supaya angka
+            // CN asli tetap bisa ditelusuri saat menagih selisih berat.
+            $table->unsignedInteger('billable_weight_gram')->default(0);
             $table->unsignedBigInteger('destination_id')->nullable();
             $table->string('courier', 20)->nullable();
             $table->string('courier_service', 40)->nullable();
             $table->string('shipping_etd', 30)->nullable();
             $table->decimal('shipping_cost', 14, 2)->default(0);
+            // Premi asuransi pengiriman (persen dari nilai barang setelah diskon).
+            // Disimpan terpisah dari shipping_cost supaya invoice bisa
+            // menampilkannya sebagai baris sendiri dan laporan bisa memisahkan
+            // pendapatan ongkir dari pendapatan premi.
+            $table->decimal('insurance_cost', 12, 2)->default(0);
+            // Tarif premi yang benar-benar dipakai saat order dibuat. Disimpan
+            // karena admin bisa mengubah setting nanti — nilai di order lama
+            // tidak boleh ikut berubah (jejak audit seperti snapshot harga).
+            $table->decimal('insurance_percent', 5, 2)->nullable();
             // Resi terpisah dari status order: barang bisa dikirim walau status belum "selesai".
             $table->string('tracking_number', 60)->nullable();
             $table->timestamp('shipped_at')->nullable();

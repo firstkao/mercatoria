@@ -173,5 +173,6 @@ class OrderPaymentController extends Controller
     {
         abort_unless($payment->order_id === $order->id, 404);
         abort_unless($payment->status === Payment::STATUS_PENDING, 422);
+        abort_unless(bccomp($payment->amount, $order->total) >= 0 && bccomp($payment->amount, $order->total) <= 0, 422);
     }
 }

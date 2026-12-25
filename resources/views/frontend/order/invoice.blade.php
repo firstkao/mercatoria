@@ -77,23 +77,15 @@
         {{-- Font comp (Inter/Plus Jakarta/Cinzel) ter-install lokal (OFL, resources/fonts)
              — @font-face file:// dibaca Dompdf; fallback tetap DejaVu bila gagal. --}}
         @php
-            $fontBase = str_replace('\\', '/', resource_path('fonts'));
-        @endphp
-        @font-face { font-family: 'Inter'; src: url('file://{{ $fontBase }}/Inter-Regular.ttf'); font-weight: normal; font-style: normal; }
-        @font-face { font-family: 'Inter'; src: url('file://{{ $fontBase }}/Inter-Bold.ttf'); font-weight: bold; font-style: normal; }
-        @font-face { font-family: 'Plus Jakarta Sans'; src: url('file://{{ $fontBase }}/PlusJakartaSans-Regular.ttf'); font-weight: normal; font-style: normal; }
-        @font-face { font-family: 'Plus Jakarta Sans'; src: url('file://{{ $fontBase }}/PlusJakartaSans-Bold.ttf'); font-weight: bold; font-style: normal; }
-        @font-face { font-family: 'Cinzel'; src: url('file://{{ $fontBase }}/Cinzel-Bold.ttf'); font-weight: bold; font-style: normal; }
-        @font-face { font-family: 'Noto Sans SC'; src: url('file://{{ $fontBase }}/NotoSansSC-Regular.ttf'); font-weight: normal; font-style: normal; }
-        @font-face { font-family: 'Noto Sans SC'; src: url('file://{{ $fontBase }}/NotoSansSC-Bold.ttf'); font-weight: bold; font-style: normal; }
-        @font-face { font-family: 'Noto Sans SC'; src: url('file://{{ $fontBase }}/NotoSansSC-Bold.ttf'); font-weight: 600; font-style: normal; }
-        body { font-family: 'Inter', 'Helvetica', 'DejaVu Sans', 'Noto Sans SC', sans-serif; font-size: 11.5px; color: #0F172A; margin: 0; background-color: #F9FAFB; }
-        {{-- Dompdf 3.1 punya fallback PER-GLYPH: family terakhir yang punya glyph dipakai.
-             Noto Sans SC di ujung stack = Latin tetap Inter, karakter Mandarin otomatis
-             jatuh ke Noto. Weight 600 butuh @font-face tersendiri (dompdf memetakan
-             600 sebagai subtype "600", bukan "bold") — tanpa itu CJK jadi "?????". --}}
-        .mono { font-family: 'Roboto Mono', 'DejaVu Sans Mono', 'Noto Sans SC', monospace; }
-        .display { font-family: 'Plus Jakarta Sans', 'Inter', 'DejaVu Sans', 'Noto Sans SC', sans-serif; }
+            @font-face { font-family: 'Roboto'; src: url('file://{{ resource_path('fonts/Roboto-Regular.ttf') }); font-weight: normal; font-style: normal; }
+        @font-face { font-family: 'Roboto'; src: url('file://{{ resource_path('fonts/Roboto-Bold.ttf') }); font-weight: bold; font-style: normal; }
+        @font-face { font-family: 'Roboto Mono'; src: url('file://{{ resource_path('fonts/RobotoMono-Regular.ttf') }); font-weight: normal; font-style: normal; }
+        @font-face { font-family: 'Roboto Mono'; src: url('file://{{ resource_path('fonts/RobotoMono-Bold.ttf') }); font-weight: bold; font-style: normal; }
+        body { font-family: 'Roboto', 'Helvetica', 'DejaVu Sans', sans-serif; font-size: 14px; color: var(--color-neutral-paper); margin: 0; background-color: var(--color-neutral-paper); }
+        --color-neutral-paper: #F7F7F7;
+        {{-- Falls back to system font if Roboto unavailable --}}
+        .mono { font-family: 'Roboto Mono', monospace; }
+        .display { font-family: 'Roboto', 'Helvetica', 'DejaVu Sans', sans-serif; }
         .paper { background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; margin: 8px; padding: 10px 28px 10px; }
         .sigbar { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; border-radius: 0; }
         .sigbar td { height: 6px; padding: 0; }
@@ -316,7 +308,28 @@
                     <table style="width:100%; border-collapse:collapse; font-size:12px;">
                         <tr><td style="padding:4px 0; color:#475569;">Subtotal Item</td><td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#0F172A; white-space:nowrap;">{{ format_rp($order->subtotal) }}</td></tr>
                         @if ((float) $order->shipping_cost > 0)
-                            <tr><td style="padding:4px 0; color:#475569;">Ongkir {{ $platformLabel }}</td><td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#0F172A; white-space:nowrap;">{{ format_rp($order->shipping_cost) }}</td></tr>
+                            <tr>
+                                <td style="padding:4px 0; color:#475569;">
+                                    Ongkir {{ $platformLabel }}{{ $order->courier_service ? ' '.$order->courier_service : '' }}
+                                    @if ($order->shipping_etd)
+                                        <br><span style="font-size:10px; color:#94A3B8;">Estimasi {{ $order->shipping_etd }}</span>
+                                    @endif
+                                </td>
+                                <td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#0F172A; white-space:nowrap;">{{ format_rp($order->shipping_cost) }}</td>
+                            </tr>
+                        @endif
+                        {{-- Premi asuransi ditagih terpisah dari ongkir: nilainya persentase
+                             dari nilai barang, dan persentase itu ikut dibekukan di order. --}}
+                        @if ((float) $order->insurance_cost > 0)
+                            <tr>
+                                <td style="padding:4px 0; color:#475569;">
+                                    Asuransi Pengiriman
+                                    @if ((float) $order->insurance_percent > 0)
+                                        <br><span style="font-size:10px; color:#94A3B8;">{{ rtrim(rtrim(number_format((float) $order->insurance_percent, 2, ',', '.'), '0'), ',') }}% dari nilai barang</span>
+                                    @endif
+                                </td>
+                                <td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#0F172A; white-space:nowrap;">{{ format_rp($order->insurance_cost) }}</td>
+                            </tr>
                         @endif
                         @if ((float) $order->discount_amount > 0)
                             <tr>

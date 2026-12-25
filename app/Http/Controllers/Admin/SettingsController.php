@@ -218,6 +218,10 @@ class SettingsController extends Controller
         $percentKeys = [
             'profit_percent', 'fee_qris_percent', 'dp_minimum_percent',
             'image_watermark_opacity', 'fee_shopee_dp',
+            // Premi asuransi: 0,2% adalah nilai sah, jadi wajib ikut daftar
+            // persen — kalau jatuh ke aturan numeric umum, nilai desimal
+            // seperti ini tetap lolos tapi batas atasnya tidak terjaga.
+            'insurance_percent',
             // Audit setting (ronde lanjutan): dua key persen koin yang tadinya
             // jatuh ke default string bebas.
             'coin_order_percent', 'coin_max_discount_percent',
@@ -235,6 +239,9 @@ class SettingsController extends Controller
             'promo_min_spend',
             'promo_discount',
             'rajaongkir_rounding_gram',
+            'rajaongkir_weight_factor',
+            'rajaongkir_trucking_min_gram',
+            'insurance_min_cost',
             'shipping_free_min_total',
         ];
 
@@ -276,6 +283,32 @@ class SettingsController extends Controller
 
                 // Numeric / price fields (tanpa overlap)
                 in_array($key, $numericKeys) => ['required', 'numeric', 'min:0'],
+
+
+                // Whitelist layanan kurir: format "kurir:LAYANAN" dipisah koma.
+                // Divalidasi ketat karena nilai ini menentukan tarif mana yang
+                // boleh muncul di checkout — salah isi bisa memunculkan varian
+                // charter JTR bertarif jutaan rupiah untuk paket 1 kg.
+                $key === 'rajaongkir_allowed_services' => ['nullable', 'string', 'max:500', function (string $attribute, mixed $value, Closure $fail) {
+                    $tokens = array_values(array_filter(array_map('trim', explode(',', (string) $value)), fn ($t) => $t !== ''));
+
+                    foreach ($tokens as $token) {
+                        if (! preg_match('/^[a-z]{2,10}:[A-Za-z0-9<>]+$/', $token)) {
+                            $fail("Format \"{$token}\" tidak dikenal. Gunakan kurir:LAYANAN, mis. jne:REG.");
+
+                            continue;
+                        }
+
+                        // Varian charter JTR<130 / JTR>130 / JTR>200 adalah sewa
+                        // truk borongan: tarifnya tetap Rp 4,5–5,6 juta di berat
+                        // berapa pun, jadi paket 1 kg bisa tertagih jutaan kalau
+                        // lolos. Ditolak di sini supaya admin tahu alasannya,
+                        // bukan diam-diam dibuang nanti.
+                        if (str_contains($token, '<') || str_contains($token, '>')) {
+                            $fail("\"{$token}\" adalah varian charter (sewa truk borongan), bukan tarif kiriman. Hapus dari daftar — cukup tulis jne:JTR.");
+                        }
+                    }
+                }],
 
                 // Email fields
                 in_array($key, $emailKeys) => ['nullable', 'email', 'max:255'],

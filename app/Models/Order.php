@@ -118,11 +118,18 @@ class Order extends Model
         'shipping_district',
         'shipping_postal_code',
         'weight_gram',
+        // Berat yang dikirim ke kurir (setelah faktor btm→jkt + pembulatan kg).
+        'billable_weight_gram',
         'destination_id',
         'courier',
         'courier_service',
         'shipping_etd',
         'shipping_cost',
+        // Premis asuransi disimpan terpisah dari ongkir supaya laporan bisa
+        // memisahkan pendapatan kurir dan premi, dan persentase yang dipakai
+        // saat order dibekukan (setting bisa berubah kapan saja).
+        'insurance_cost',
+        'insurance_percent',
         'tracking_number',
         'shipped_at',
         'cancel_reason',
@@ -148,8 +155,11 @@ class Order extends Model
             'coin_spent' => 'integer',
             'total' => 'decimal:2',
             'weight_gram' => 'integer',
+            'billable_weight_gram' => 'integer',
             'destination_id' => 'integer',
             'shipping_cost' => 'decimal:2',
+            'insurance_cost' => 'decimal:2',
+            'insurance_percent' => 'decimal:2',
             'shipped_at' => 'datetime',
             'fee_qris' => 'decimal:2',
             'tagihan_web' => 'decimal:2',

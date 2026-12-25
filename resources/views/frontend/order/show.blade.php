@@ -132,7 +132,21 @@
                         </div>
                     @endif
                     @if ((float) $order->shipping_cost > 0)
-                        <div class="od-sum-row"><dt>Ongkir {{ doc_platform_label((string) $order->platform, $order->courier) }}</dt><dd>{{ format_rp($order->shipping_cost) }}</dd></div>
+                        <div class="od-sum-row">
+                            <dt>
+                                Ongkir {{ doc_platform_label((string) $order->platform, $order->courier) }}{{ $order->courier_service ? ' '.$order->courier_service : '' }}
+                                @if ($order->shipping_etd)<small class="od-sum-sub">{{ $order->shipping_etd }}</small>@endif
+                            </dt>
+                            <dd>{{ format_rp($order->shipping_cost) }}</dd>
+                        </div>
+                    @endif
+                    {{-- Premi asuransi baris terpisah: pembeli harus bisa membedakan
+                         biaya kirim, premi, dan harga barang yang ia beli. --}}
+                    @if ((float) $order->insurance_cost > 0)
+                        <div class="od-sum-row">
+                            <dt>Asuransi Pengiriman @if ((float) $order->insurance_percent > 0)<small class="od-sum-sub">{{ rtrim(rtrim(number_format((float) $order->insurance_percent, 2, ',', '.'), '0'), ',') }}%</small>@endif</dt>
+                            <dd>{{ format_rp($order->insurance_cost) }}</dd>
+                        </div>
                     @endif
                     <div class="od-sum-row is-main"><dt>Total Harga Barang</dt><dd>{{ format_rp($order->total) }}</dd></div>
                     @if (($paymentMethod->type ?? '') === 'qris' && (float) $order->fee_qris > 0)
@@ -149,8 +163,12 @@
                     @if ($biayaCo > 0)
                         <div class="od-sum-row is-total"><dt>Bayar di CO {{ ucfirst($order->platform) }}</dt><dd>{{ format_rp($biayaCo) }}</dd></div>
                     @elseif ($order->isManualShipment())
-                        {{-- Kurir manual tidak punya CO: yang ditagih terpisah adalah ongkir. --}}
-                        <div class="od-sum-row"><dt>Ongkir {{ doc_platform_label((string) $order->platform, $order->courier) }}</dt><dd>{{ (float) $order->shipping_cost > 0 ? format_rp($order->shipping_cost) : 'Dihitung admin' }}</dd></div>
+                        {{-- Ongkir & premi sudah tampil di rincian atas. Di sini hanya
+                             dicatat sebagai penutup kalau nilainya belum tersimpan
+                             (order lama sebelum RajaOngkir aktif). --}}
+                        @if ((float) $order->shipping_cost <= 0)
+                            <div class="od-sum-row"><dt>Ongkir {{ doc_platform_label((string) $order->platform, $order->courier) }}</dt><dd>Dihitung admin</dd></div>
+                        @endif
                     @endif
                     @if ($order->scheme === 'dp' && $paidVerified > 0)
                         <div class="od-sum-row"><dt>Sudah dibayar</dt><dd>{{ format_rp($paidVerified) }}</dd></div>

@@ -34,6 +34,9 @@ class CheckoutRequest extends FormRequest
             // 'manual' = kurir (JNE), bukan marketplace; courier wajib ikut.
             'platform' => ['required', 'in:toco,shopee,manual'],
             'courier' => ['nullable', 'required_if:platform,manual', 'in:jne'],
+            // Layanan kurir dari tarif RajaOngkir, format "jne:REG". Hanya kode
+            // layanan yang divalidasi di sini — nominalnya dihitung ulang server.
+            'shipping_service' => ['nullable', 'string', 'max:32', 'regex:/^[a-z]+:[A-Z0-9<>]+$/'],
             'scheme' => ['required', 'in:fp,dp'],
             'payment_method' => ['required', 'in:bca,qris,shopeepay'],
             'discount_type' => ['nullable', 'in:none,coin,voucher'],
@@ -76,6 +79,14 @@ class CheckoutRequest extends FormRequest
                 $validator->errors()->add('user_voucher_id', 'Pilih voucher yang akan dipakai.');
             }
 
+            // Kurir wajib bayar penuh: ongkir & premi asuransi adalah biaya nyata
+            // yang harus dilunasi di muka, bukan bagian barang yang boleh dicicil.
+            // Ditawarkan juga ke frontend (opsi DP disembunyikan), tapi aturan
+            // sesungguhnya dijaga di sini — request langsung tetap ditolak.
+            if ($this->input('platform') === Order::PLATFORM_MANUAL && $this->input('scheme') === 'dp') {
+                $validator->errors()->add('scheme', 'Pembayaran DP tidak tersedia untuk pengiriman kurir — ongkir dan asuransi harus dilunasi di muka. Pilih Bayar Penuh.');
+            }
+
             // PRD §52 v4.21: koin & voucher MATI untuk semua status Sócio (bukan
             // hanya aktif); skema wajib fp.
             $customer = Customer::firstWhere('user_id', $this->user()?->id);
@@ -99,6 +110,9 @@ class CheckoutRequest extends FormRequest
             'platform' => $this->input('platform'),
             'courier' => $this->input('platform') === Order::PLATFORM_MANUAL
                 ? ($this->input('courier') ?: Order::COURIER_JNE)
+                : null,
+            'shipping_service' => $this->input('platform') === Order::PLATFORM_MANUAL
+                ? $this->input('shipping_service')
                 : null,
             'scheme' => $this->input('scheme'),
             'payment_method' => $this->input('payment_method'),

@@ -148,7 +148,35 @@
                                     <label class="ck-opt"><input type="radio" name="platform" value="manual" class="summary-trigger"><span>JNE<small>Dikirim ke alamat</small></span></label>
                                 </div>
                                 <input type="hidden" name="courier" id="courier_hidden" value="">
-                                <p class="ck-hint" id="courier-hint" style="display:none;">Alamat &amp; nomor HP dari profilmu dipakai sebagai alamat kirim. Ongkir dihitung admin setelah pesanan dibuat.</p>
+                                <p class="ck-hint" id="courier-hint" style="display:none;">Alamat &amp; nomor HP dari profilmu dipakai sebagai alamat kirim.</p>
+
+                                {{-- Layanan kurir: optgroup (JNE Reguler / JNE Trucking) dari
+                                     tarif yang sudah dihitung server. Nominal dikirim hanya
+                                     untuk ditampilkan — server menghitung ulang saat pesanan
+                                     dibuat, jadi nilai ini tidak bisa dipalsukan. --}}
+                                <div class="ck-field" id="shipping-service-field" style="display:none; margin-top:14px;">
+                                    <label for="shipping_service" class="ck-label">Layanan Pengiriman</label>
+
+                                    @if ($shippingGroups !== [])
+                                        <select name="shipping_service" id="shipping_service" class="ck-input summary-trigger">
+                                            @foreach ($shippingGroups as $group)
+                                                <optgroup label="{{ $group['label'] }}">
+                                                    @foreach ($group['options'] as $opt)
+                                                        <option value="{{ $opt['code'] }}:{{ $opt['service'] }}"
+                                                                data-cost="{{ (int) $opt['cost'] }}">
+                                                            {{ $opt['service'] }} — {{ format_rp($opt['cost']) }}{{ $opt['etd'] ? ' · '.$opt['etd'] : '' }}
+                                                        </option>
+                                                    @endforeach
+                                                </optgroup>
+                                            @endforeach
+                                        </select>
+                                        {{-- Yang ditagih kurir adalah berat tagih (produk CN × faktor btm→jkt,
+                                             dibulatkan per kg). Berat CN tetap ditampilkan sebagai asal-usulnya. --}}
+                                        <p class="ck-hint">Berat kiriman {{ number_format($shippingBillableGram / 1000, 2, ',', '.') }} kg — sudah digabung dalam satu kotak &amp; dibulatkan sesuai aturan kurir.</p>
+                                    @else
+                                        <p class="ck-hint">Ongkir untuk alamatmu belum bisa dihitung otomatis. Pesanan tetap bisa dibuat dan ongkir akan ditagih admin setelah dicek.</p>
+                                    @endif
+                                </div>
                             </div>
 
                             <div class="ck-field">
@@ -156,7 +184,10 @@
                                 <div class="ck-opts">
                                     <label class="ck-opt"><input type="radio" name="scheme" value="fp" class="summary-trigger" checked><span>Bayar Penuh<small>Langsung lunas</small></span></label>
                                     @if (! $isReseller)
-                                        <label class="ck-opt"><input type="radio" name="scheme" value="dp" class="summary-trigger"><span>DP<small>50% dulu, sisanya saat barang tiba</small></span></label>
+                                        {{-- DP disembunyikan otomatis saat pembeli memilih kurir:
+                                             ongkir & asuransi harus lunas di muka, tidak bisa
+                                             dicicil. Aturan yang sama dijaga di server. --}}
+                                        <label class="ck-opt" id="scheme-dp-opt"><input type="radio" name="scheme" value="dp" class="summary-trigger"><span>DP<small>50% dulu, sisanya saat barang tiba</small></span></label>
                                     @endif
                                 </div>
                             </div>
@@ -265,12 +296,16 @@
                             <div class="ck-sum-row"><dt>Subtotal</dt><dd id="sum-subtotal">{{ format_rp($initialSubtotal) }}</dd></div>
                             <div class="ck-sum-row is-minus" id="row-discount" style="display:none;"><dt>Diskon</dt><dd id="sum-discount">- Rp0</dd></div>
                             <div class="ck-sum-row is-main"><dt>Total Harga Barang</dt><dd id="sum-total">{{ format_rp($initialSubtotal) }}</dd></div>
+                            {{-- Ongkir & premi asuransi tampil SEBELUM total bayar, sebagai
+                                 biaya pengiriman yang berdiri sendiri — bukan bagian harga
+                                 barang. Dasar DP tetap barang + keduanya (aturan kurir
+                                 harus dibayar penuh), tapi pembeli perlu melihat asalnya. --}}
+                            <div class="ck-sum-row is-muted" id="row-ongkir" style="display:none;"><dt id="sum-ongkir-label">Ongkir</dt><dd id="sum-ongkir">Rp 0</dd></div>
+                            <div class="ck-sum-row is-muted" id="row-asuransi" style="display:none;"><dt>Asuransi Pengiriman</dt><dd id="sum-asuransi">Rp 0</dd></div>
                             <div class="ck-sum-row is-muted" id="row-fee-qris" style="display:none;"><dt>Fee QRIS</dt><dd id="sum-fee-qris">Rp0</dd></div>
                             <div class="ck-sum-row is-total"><dt>Bayar di Web</dt><dd id="sum-tagihan">{{ format_rp($initialSubtotal) }}</dd></div>
                             <div class="ck-sum-row is-muted" id="row-estimasi" style="display:none;"><dt id="sum-estimasi-label">Bayar di CO Toco</dt><dd id="sum-estimasi">Rp0</dd></div>
                             <div class="ck-sum-row is-muted" id="row-fee-co"><dt id="sum-fee-co-label">Bayar di CO Toco</dt><dd id="sum-fee-co">Rp0</dd></div>
-                            {{-- Order kurir: ongkir belum dihitung sistem, ditagih terpisah oleh admin. --}}
-                            <div class="ck-sum-row is-muted" id="row-ongkir" style="display:none;"><dt>Ongkir (JNE)</dt><dd id="sum-ongkir">Dihitung admin</dd></div>
                         </dl>
                         <x-button type="submit" class="ck-go">Buat Pesanan</x-button>
                     </section>
@@ -297,6 +332,11 @@
                     feeTocoFp: @json((float) setting('fee_toco_fp', 1)),
                     feeShopeeDp: @json((float) setting('fee_shopee_dp', 25)) / 100,
                     feeTocoDp: @json((float) setting('fee_toco_dp', 0)),
+                    // Premi asuransi = persen dari nilai barang setelah diskon,
+                    // dengan minimum dari setting. Dihitung ulang di server saat
+                    // pesanan dibuat; angka di sini hanya untuk tampilan instan.
+                    insurancePercent: @json((float) $insurancePercent) / 100,
+                    insuranceMin: @json((float) setting('insurance_min_cost', 0)),
                 };
 
                 // ═══ Voucher lookup maps ═══
@@ -322,8 +362,44 @@
                 const rowFeeCo = document.getElementById('row-fee-co');
                 const rowDiscount = document.getElementById('row-discount');
                 const rowOngkir = document.getElementById('row-ongkir');
+                const rowAsuransi = document.getElementById('row-asuransi');
+                const sumOngkir = document.getElementById('sum-ongkir');
+                const sumOngkirLabel = document.getElementById('sum-ongkir-label');
+                const sumAsuransi = document.getElementById('sum-asuransi');
+                const shippingService = document.getElementById('shipping_service');
+                const shippingServiceField = document.getElementById('shipping-service-field');
+                const schemeDpOpt = document.getElementById('scheme-dp-opt');
                 const courierHidden = document.getElementById('courier_hidden');
                 const courierHint = document.getElementById('courier-hint');
+
+                // ═══ Ongkir & premi asuransi ═══
+                // Nilai diambil dari tarif yang sudah dirender server (atribut
+                // data-cost), BUKAN dihitung ulang dari tabel kurir di browser.
+                // Server tetap menghitung ulang saat pesanan dibuat; ini hanya
+                // supaya ringkasan langsung berubah saat pembeli ganti layanan.
+                function getShippingCost() {
+                    if (form.platform.value !== 'manual') return 0;
+                    if (!shippingService) return 0;
+                    const opt = shippingService.options[shippingService.selectedIndex];
+                    return opt ? (parseInt(opt.dataset.cost) || 0) : 0;
+                }
+
+                // Premi dihitung dari nilai barang setelah diskon (bukan dari
+                // ongkir), persis seperti ShippingCalculatorService::insuranceCost.
+                function getInsuranceCost(totalBarang) {
+                    if (form.platform.value !== 'manual') return 0;
+                    if (!CONFIG.insurancePercent) return 0;
+                    const premi = Math.round(totalBarang * CONFIG.insurancePercent);
+                    return Math.max(CONFIG.insuranceMin || 0, premi);
+                }
+
+                // Label ongkir memakai layanan yang dipilih supaya pembeli tahu
+                // tarif mana yang sedang dilihat (JNE REG vs JTR).
+                function shippingLabel() {
+                    if (!shippingService) return 'Ongkir';
+                    const opt = shippingService.options[shippingService.selectedIndex];
+                    return opt ? 'Ongkir (' + opt.textContent.split(' — ')[0].trim() + ')' : 'Ongkir';
+                }
 
                 let selectedVoucherId = 0;
 
@@ -362,6 +438,20 @@
                     const manual = form.platform.value === 'manual';
                     if (courierHidden) courierHidden.value = manual ? 'jne' : '';
                     if (courierHint) courierHint.style.display = manual ? '' : 'none';
+                    if (shippingServiceField) shippingServiceField.style.display = manual ? '' : 'none';
+
+                    // Kurir wajib bayar penuh: ongkir & asuransi adalah biaya nyata
+                    // yang harus dilunasi di muka, bukan bagian barang yang bisa
+                    // dicicil. Opsi DP disembunyikan dan pilihan dipaksa ke FP
+                    // supaya pembeli tidak mengira DP masih berlaku.
+                    if (schemeDpOpt) {
+                        schemeDpOpt.style.display = manual ? 'none' : '';
+                        if (manual) {
+                            const fpRadio = schemeDpOpt.querySelector('input[value="fp"]');
+                            const fpGlobal = form.querySelector('input[name="scheme"][value="fp"]');
+                            if (fpGlobal) fpGlobal.checked = true;
+                        }
+                    }
 
                     // Clear inactive inputs
                     if (!useCoin.checked) coinAmount.value = '';
@@ -414,11 +504,21 @@
                 function calculateInstant() {
                     const subtotal = CONFIG.subtotal;
                     const discount = getDiscount();
-                    const totalBarang = Math.max(0, subtotal - discount);
+
+                    // Harga barang saja — ini yang tampil di "Total Harga Barang".
+                    const hargaBarang = Math.max(0, subtotal - discount);
+
                     const scheme = form.scheme.value;
                     const isManual = form.platform.value === 'manual';
                     const platform = form.platform.value;
                     const method = form.payment_method.value;
+
+                    // Ongkir & premi adalah biaya pengiriman: ditampilkan terpisah,
+                    // tapi tetap ikut dasar DP dan fee QRIS — persis seperti
+                    // calculateCheckoutTotal di server (kurir harus dibayar penuh).
+                    const ongkir = getShippingCost();
+                    const asuransi = getInsuranceCost(hargaBarang);
+                    const totalBarang = hargaBarang + ongkir + asuransi;
 
                     // QRIS fee
                     const nominalTagihan = scheme === 'dp' ? totalBarang * CONFIG.dpPercent : totalBarang;
@@ -429,11 +529,9 @@
                     let tagihanWeb, estimasi, feeCo;
 
                     if (isManual) {
-                        // Kurir (JNE): tidak ada CO marketplace sama sekali;
-                        // ongkir ditagih admin di luar nominal barang.
-                        tagihanWeb = scheme === 'dp'
-                            ? Math.round((totalBarang * CONFIG.dpPercent) + feeQris)
-                            : Math.round(totalBarang + feeQris);
+                        // Kurir: tanpa CO marketplace, dan wajib bayar penuh —
+                        // ongkir + asuransi tidak bisa dicicil.
+                        tagihanWeb = Math.round(totalBarang + feeQris);
                         estimasi = 0;
                         feeCo = 0;
                     } else if (scheme === 'dp') {
@@ -453,7 +551,10 @@
                     // Update ringkasan
                     document.getElementById('sum-subtotal').textContent = rp(subtotal);
                     document.getElementById('sum-discount').textContent = '- ' + rp(discount);
-                    document.getElementById('sum-total').textContent = rp(totalBarang);
+                    document.getElementById('sum-total').textContent = rp(hargaBarang);
+                    sumOngkir.textContent = rp(ongkir);
+                    sumOngkirLabel.textContent = shippingLabel();
+                    sumAsuransi.textContent = rp(asuransi);
                     document.getElementById('sum-fee-qris').textContent = rp(feeQris);
                     document.getElementById('sum-tagihan').textContent = rp(tagihanWeb);
                     document.getElementById('sum-estimasi').textContent = rp(estimasi);
@@ -463,7 +564,11 @@
                     rowFeeQris.style.display = feeQris > 0 ? '' : 'none';
                     rowEstimasi.style.display = (!isManual && scheme === 'dp') ? '' : 'none';
                     rowFeeCo.style.display = (!isManual && scheme !== 'dp') ? '' : 'none';
-                    rowOngkir.style.display = isManual ? '' : 'none';
+                    // Baris hanya muncul kalau ada nominalnya: menampilkan "Rp 0"
+                    // akan terbaca sebagai gratis ongkir, padahal artinya tarif
+                    // belum tersedia.
+                    rowOngkir.style.display = ongkir > 0 ? '' : 'none';
+                    rowAsuransi.style.display = asuransi > 0 ? '' : 'none';
                     rowDiscount.style.display = discount > 0 ? '' : 'none';
                 }
 
@@ -477,6 +582,9 @@
                         discount_type: discountTypeHidden.value,
                         coin_amount: useCoin.checked && coinAmount.value ? Number(coinAmount.value) : null,
                         user_voucher_id: voucherIdHidden.value ? Number(voucherIdHidden.value) : null,
+                        // Kode layanan saja — nominal ongkir selalu dihitung ulang
+                        // server dari tarif RajaOngkir, tidak pernah dari sini.
+                        shipping_service: shippingService ? shippingService.value : null,
                     };
 
                     try {
@@ -507,10 +615,15 @@
                         document.getElementById('sum-estimasi-label').textContent = coLabel;
                         document.getElementById('sum-fee-co-label').textContent = coLabel;
 
+                        sumOngkir.textContent = rp(s.shipping_cost);
+                        sumOngkirLabel.textContent = shippingLabel();
+                        sumAsuransi.textContent = rp(s.insurance_cost ?? 0);
+
                         rowFeeQris.style.display = s.fee_qris > 0 ? '' : 'none';
                         rowEstimasi.style.display = (!isManual && form.scheme.value === 'dp') ? '' : 'none';
                         rowFeeCo.style.display = (!isManual && form.scheme.value !== 'dp') ? '' : 'none';
-                        rowOngkir.style.display = isManual ? '' : 'none';
+                        rowOngkir.style.display = (s.shipping_cost || 0) > 0 ? '' : 'none';
+                        rowAsuransi.style.display = (s.insurance_cost || 0) > 0 ? '' : 'none';
                         rowDiscount.style.display = s.discount > 0 ? '' : 'none';
                     } catch (e) {
                         // Biarkan nilai instant

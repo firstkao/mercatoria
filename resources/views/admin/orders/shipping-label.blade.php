@@ -101,6 +101,30 @@
                     <div class="kv" style="margin-top:3px;">{{ $order->items->count() }} jenis barang — lihat Packing List</div>
                 </td>
             </tr>
+            {{-- Layanan & berat dibaca petugas saat menyerahkan paket ke kurir:
+                 salah pilih REG vs YES di loket berarti tarif di label tidak cocok
+                 dengan yang dibayar pembeli. --}}
+            <tr>
+                <td style="width:50%; vertical-align:top; padding-top:12px;">
+                    <div class="section-label">Layanan</div>
+                    <div class="kv" style="margin-top:3px;">
+                        <b>{{ $platformLabel }}{{ $order->courier_service ? ' '.$order->courier_service : '' }}</b>
+                        @if ($order->shipping_etd)
+                            <span style="color:#475569;"> · {{ $order->shipping_etd }}</span>
+                        @endif
+                    </div>
+                </td>
+                <td style="width:50%; vertical-align:top; padding-top:12px;">
+                    <div class="section-label">Berat</div>
+                    {{-- Berat tagih = berat yang diserahkan ke kurir (produk CN difaktorkan
+                         btm→jkt lalu dibulatkan per kg). Berat produk tetap dicantumkan
+                         kecil sebagai asal-usul kalau kurir menimbang ulang. --}}
+                    <div class="kv mono" style="margin-top:3px;"><b>{{ number_format((int) ($order->billable_weight_gram ?: $order->weight_gram), 0, ',', '.') }} gram</b></div>
+                    @if ((int) $order->billable_weight_gram > 0 && (int) $order->billable_weight_gram !== (int) $order->weight_gram)
+                        <div style="margin-top:2px; font-size:10px; color:#94A3B8;">Berat produk {{ number_format((int) $order->weight_gram, 0, ',', '.') }} g</div>
+                    @endif
+                </td>
+            </tr>
         </table>
 
         <div class="footer-note" style="margin-top:16px; padding-top:10px; border-top:1px solid #F1F5F9;">

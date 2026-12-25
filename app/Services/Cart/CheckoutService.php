@@ -18,6 +18,7 @@ use App\Models\UserVoucher;
 use App\Notifications\OrderCreatedNotification;
 use App\Services\Admin\AdminNotificationService;
 use App\Services\Order\OrderStatusService;
+use App\Services\Order\RajaOngkirService;
 use App\Services\Order\ShippingCalculatorService;
 use App\Services\Order\SnapshotImageService;
 use App\Services\Seo\Ga4EventService;
@@ -32,6 +33,7 @@ class CheckoutService
     public function __construct(
         private ShippingCalculatorService $shipping,
         private CoinWalletService $coins,
+        private RajaOngkirService $rajaOngkir,
     ) {}
 
     /**
@@ -53,6 +55,14 @@ class CheckoutService
             ->whereNotNull('reseller_status')
             ->where('reseller_status', '!=', 'none')
             ->exists();
+        // Jaring pengaman kedua: walaupun CheckoutRequest sudah menolak
+        // platform=manual + scheme=dp dengan pesan jelas, jalur lain (API,
+        // retry lama, atau pemanggil langsung) tetap dinormalkan ke FP supaya
+        // order kurir tidak pernah tersimpan sebagai cicilan.
+        if (($data['platform'] ?? null) === Order::PLATFORM_MANUAL) {
+            $data['scheme'] = 'fp';
+        }
+
         if ($isReseller) {
             $data['scheme'] = 'fp';
             // Koin & voucher bukan benefit Sócio (keputusan pemilik).
@@ -124,17 +134,6 @@ class CheckoutService
 
             [$discountType, $discountAmount, $coinSpent, $userVoucher] = $this->resolveDiscount($user, $data, $subtotal);
 
-            $totals = $this->shipping->calculateCheckoutTotal(
-                $lines->map(fn ($line) => [
-                    'final_price_bersih' => $line['pricing']['final_price_bersih'],
-                    'qty' => $line['cart']->qty,
-                ])->all(),
-                $discountAmount,
-                $data['scheme'],
-                $data['platform'],
-                $data['payment_method'],
-            );
-
             // Kurir manual (JNE) saja yang membawa berat & courier: order
             // marketplace tidak dihitung ongkir kirimnya sama sekali, jadi
             // beratnya sengaja 0 supaya tidak terbaca sebagai tarif yang hilang.
@@ -146,6 +145,52 @@ class CheckoutService
                 ])->all())
                 : 0;
 
+            // Ongkir dihitung ulang dari tarif server, BUKAN dari angka kiriman
+            // browser: kalau nominal dari klien dipercaya, siapa pun bisa
+            // checkout dengan ongkir Rp 1. Pilihan kurir hanya menentukan tarif
+            // mana yang diambil dari daftar hasil API.
+            $quote = $isManual
+                ? $this->rajaOngkir->quote(
+                    $this->rajaOngkir->resolveDestinationId(
+                        $user->kode_pos,
+                        $user->kecamatan,
+                        $user->kota,
+                    ),
+                    $weightGram,
+                    $data['shipping_service'] ?? null,
+                )
+                : ['cost' => 0.0, 'option' => null, 'options' => [], 'groups' => []];
+
+            // Tolak order yang minta kurir tapi tarifnya tidak bisa dipastikan.
+            // Membiarkannya lewat berarti order terbuat dengan ongkir 0 dan
+            // selisihnya ditanggung toko tanpa jejak.
+            //
+            // Pengecualian: selama RajaOngkir belum dikonfigurasi admin, sistem
+            // kembali ke perilaku lama (ongkir ditagih admin terpisah) supaya
+            // toko yang belum mengisi ID tujuan asal tidak jadi tidak bisa
+            // menerima pesanan sama sekali.
+            if ($isManual && $this->rajaOngkir->isConfigured() && $quote['option'] === null) {
+                throw ValidationException::withMessages([
+                    'shipping_service' => 'Ongkir untuk alamat ini belum bisa dihitung. Pilih ulang layanan pengiriman, atau hubungi admin.',
+                ]);
+            }
+
+            $shippingCost = (float) $quote['cost'];
+            $insuranceCost = $this->shipping->insuranceCost($subtotal, $discountAmount, $data['platform']);
+
+            $totals = $this->shipping->calculateCheckoutTotal(
+                $lines->map(fn ($line) => [
+                    'final_price_bersih' => $line['pricing']['final_price_bersih'],
+                    'qty' => $line['cart']->qty,
+                ])->all(),
+                $discountAmount,
+                $data['scheme'],
+                $data['platform'],
+                $data['payment_method'],
+                $shippingCost,
+                $insuranceCost,
+            );
+
             $order = Order::create([
                 'user_id' => $user->id,
                 'no_order' => generate_order_number(),
@@ -153,7 +198,19 @@ class CheckoutService
                 'scheme' => $data['scheme'],
                 'platform' => $data['platform'],
                 'courier' => $isManual ? ($data['courier'] ?? Order::COURIER_JNE) : null,
+                'courier_service' => $quote['option']['service'] ?? null,
+                'shipping_etd' => $quote['option']['etd'] ?? null,
+                'shipping_cost' => $totals['shipping_cost'],
+                'insurance_cost' => $totals['insurance_cost'],
+                'insurance_percent' => $isManual ? setting('insurance_percent', 0.2) : null,
                 'weight_gram' => $weightGram,
+                // Berat yang benar-benar dikirim ke kurir: sudah dikali faktor
+                // btm→jkt dan dibulatkan ke atas per kg. Disimpan terpisah supaya
+                // label gudang tetap mencetak angka yang ditagih kurir, sementara
+                // berat produk CN tetap bisa ditelusuri dari `weight_gram`.
+                'billable_weight_gram' => $isManual
+                    ? $this->rajaOngkir->billableWeight($weightGram)
+                    : 0,
                 // Alamat kirim dibekukan dari profil saat order dibuat HANYA untuk
                 // kurir manual: label pengiriman & invoice membaca kolom ini, dan
                 // alamat setelah checkout bisa berubah tanpa mengubah resi lama.
