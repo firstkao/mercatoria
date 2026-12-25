@@ -60,7 +60,7 @@
                 <x-turnstile />
 
                 {{-- Guard double-submit (umpan: OTP terkirim 2x) — tombol mati segera setelah submit. --}}
-                <button type="submit" class="au-btn" data-login-submit>Masuk</button>
+                <button type="submit" class="au-btn" data-login-submit disabled>Masuk</button>
 
                 @if ($socioIntent)
                     <p class="au-center">
@@ -83,12 +83,17 @@
     </div>
 
     <script>
-        // Guard double-submit (umpan: OTP terkirim 2x) — tombol mati segera setelah form kirim.
+        // Guard double-submit (umpan: OTP terkirim 2x) — tombol mati segera setelah submit, + show busy state.
         (function () {
             var form = document.querySelector('form[action*="login"], form');
             var btn = document.querySelector('[data-login-submit]');
             if (form && btn) {
-                form.addEventListener('submit', function () { btn.disabled = true; });
+                form.addEventListener('submit', function () {
+                    btn.disabled = true;
+                    btn.setAttribute('aria-busy', 'true');
+                });
+                // Reset saat form di-load ulang (biar tidak kena state lama dari sesi sebelumnya)
+                btn.removeAttribute('aria-busy');
             }
         })();
     </script>
