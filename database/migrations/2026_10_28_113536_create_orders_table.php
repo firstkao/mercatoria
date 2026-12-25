@@ -39,6 +39,21 @@ return new class extends Migration
             $table->string('shipping_city', 100)->nullable();
             $table->string('shipping_district', 100)->nullable();
             $table->string('shipping_postal_code', 10)->nullable();
+            // Pengiriman kurir (RajaOngkir). Nullable/berdefault supaya alur
+            // marketplace tetap valid: shipping_cost 0 = ongkir belum dihitung.
+            // destination_id = id tujuan milik RajaOngkir (endpoint
+            // destination/domestic-destination), BUKAN id indonesia_regions —
+            // beda sumber, jangan ditukar. Dibekukan saat order dibuat agar
+            // tarif bisa direproduksi walau data wilayah berubah.
+            $table->unsignedInteger('weight_gram')->default(0);
+            $table->unsignedBigInteger('destination_id')->nullable();
+            $table->string('courier', 20)->nullable();
+            $table->string('courier_service', 40)->nullable();
+            $table->string('shipping_etd', 30)->nullable();
+            $table->decimal('shipping_cost', 14, 2)->default(0);
+            // Resi terpisah dari status order: barang bisa dikirim walau status belum "selesai".
+            $table->string('tracking_number', 60)->nullable();
+            $table->timestamp('shipped_at')->nullable();
             // PRD 50: hitungan tier idempotent.
             $table->timestamp('tier_counted_at')->nullable();
             $table->decimal('tier_counted_amount', 14, 2)->nullable();
@@ -62,6 +77,7 @@ return new class extends Migration
 
             $table->index(['status', 'penalty_deadline_at']);
             $table->index(['created_at']);
+            $table->index(['courier', 'tracking_number']);
         });
     }
 

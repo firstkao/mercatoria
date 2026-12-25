@@ -137,12 +137,18 @@
                     <section class="ck-sec">
                         <h2>Pembayaran</h2>
                         <div class="ck-body">
+                            {{-- Satu grup: marketplace (Toco/Shopee) atau kurir (JNE).
+                                 JNE disimpan sebagai platform=manual + courier=jne supaya
+                                 laporan lama tetap membaca satu kolom. --}}
                             <div class="ck-field">
-                                <span class="ck-label">Platform Marketplace</span>
+                                <span class="ck-label">Pengiriman</span>
                                 <div class="ck-opts">
                                     <label class="ck-opt"><input type="radio" name="platform" value="toco" class="summary-trigger" checked><span>Toco</span></label>
                                     <label class="ck-opt"><input type="radio" name="platform" value="shopee" class="summary-trigger"><span>Shopee</span></label>
+                                    <label class="ck-opt"><input type="radio" name="platform" value="manual" class="summary-trigger"><span>JNE<small>Dikirim ke alamat</small></span></label>
                                 </div>
+                                <input type="hidden" name="courier" id="courier_hidden" value="">
+                                <p class="ck-hint" id="courier-hint" style="display:none;">Alamat &amp; nomor HP dari profilmu dipakai sebagai alamat kirim. Ongkir dihitung admin setelah pesanan dibuat.</p>
                             </div>
 
                             <div class="ck-field">
@@ -263,6 +269,8 @@
                             <div class="ck-sum-row is-total"><dt>Bayar di Web</dt><dd id="sum-tagihan">{{ format_rp($initialSubtotal) }}</dd></div>
                             <div class="ck-sum-row is-muted" id="row-estimasi" style="display:none;"><dt id="sum-estimasi-label">Bayar di CO Toco</dt><dd id="sum-estimasi">Rp0</dd></div>
                             <div class="ck-sum-row is-muted" id="row-fee-co"><dt id="sum-fee-co-label">Bayar di CO Toco</dt><dd id="sum-fee-co">Rp0</dd></div>
+                            {{-- Order kurir: ongkir belum dihitung sistem, ditagih terpisah oleh admin. --}}
+                            <div class="ck-sum-row is-muted" id="row-ongkir" style="display:none;"><dt>Ongkir (JNE)</dt><dd id="sum-ongkir">Dihitung admin</dd></div>
                         </dl>
                         <x-button type="submit" class="ck-go">Buat Pesanan</x-button>
                     </section>
@@ -313,6 +321,9 @@
                 const rowEstimasi = document.getElementById('row-estimasi');
                 const rowFeeCo = document.getElementById('row-fee-co');
                 const rowDiscount = document.getElementById('row-discount');
+                const rowOngkir = document.getElementById('row-ongkir');
+                const courierHidden = document.getElementById('courier_hidden');
+                const courierHint = document.getElementById('courier-hint');
 
                 let selectedVoucherId = 0;
 
@@ -345,6 +356,12 @@
                     // Toggle boxes
                     coinBox.hidden = !useCoin.checked;
                     voucherBox.hidden = !useVoucher.checked;
+
+                    // Jalur kurir: courier wajib ikut, kalau marketplace dikosongkan
+                    // supaya validasi server (required_if) tidak menolak order lama.
+                    const manual = form.platform.value === 'manual';
+                    if (courierHidden) courierHidden.value = manual ? 'jne' : '';
+                    if (courierHint) courierHint.style.display = manual ? '' : 'none';
 
                     // Clear inactive inputs
                     if (!useCoin.checked) coinAmount.value = '';
@@ -399,6 +416,7 @@
                     const discount = getDiscount();
                     const totalBarang = Math.max(0, subtotal - discount);
                     const scheme = form.scheme.value;
+                    const isManual = form.platform.value === 'manual';
                     const platform = form.platform.value;
                     const method = form.payment_method.value;
 
@@ -410,7 +428,15 @@
 
                     let tagihanWeb, estimasi, feeCo;
 
-                    if (scheme === 'dp') {
+                    if (isManual) {
+                        // Kurir (JNE): tidak ada CO marketplace sama sekali;
+                        // ongkir ditagih admin di luar nominal barang.
+                        tagihanWeb = scheme === 'dp'
+                            ? Math.round((totalBarang * CONFIG.dpPercent) + feeQris)
+                            : Math.round(totalBarang + feeQris);
+                        estimasi = 0;
+                        feeCo = 0;
+                    } else if (scheme === 'dp') {
                         const dp = totalBarang * CONFIG.dpPercent;
                         const sisa = totalBarang - dp;
                         tagihanWeb = Math.round(dp + feeQris);
@@ -435,8 +461,9 @@
 
                     // Show/hide rows
                     rowFeeQris.style.display = feeQris > 0 ? '' : 'none';
-                    rowEstimasi.style.display = scheme === 'dp' ? '' : 'none';
-                    rowFeeCo.style.display = scheme === 'dp' ? 'none' : '';
+                    rowEstimasi.style.display = (!isManual && scheme === 'dp') ? '' : 'none';
+                    rowFeeCo.style.display = (!isManual && scheme !== 'dp') ? '' : 'none';
+                    rowOngkir.style.display = isManual ? '' : 'none';
                     rowDiscount.style.display = discount > 0 ? '' : 'none';
                 }
 
@@ -473,13 +500,17 @@
                         document.getElementById('sum-tagihan').textContent = rp(s.tagihan_web);
                         document.getElementById('sum-estimasi').textContent = rp(s.estimasi_co_marketplace ?? 0);
                         document.getElementById('sum-fee-co').textContent = rp(s.fee_co_marketplace ?? 0);
-                        const coLabel = 'Bayar di CO ' + (platform === 'shopee' ? 'Shopee' : 'Toco');
+                        // Label CO dibaca di sini (bukan dari calculateInstant)
+                        // karena nilainya hanya hidup di scope fungsi itu.
+                        const isManual = form.platform.value === 'manual';
+                        const coLabel = 'Bayar di CO ' + (form.platform.value === 'shopee' ? 'Shopee' : 'Toco');
                         document.getElementById('sum-estimasi-label').textContent = coLabel;
                         document.getElementById('sum-fee-co-label').textContent = coLabel;
 
                         rowFeeQris.style.display = s.fee_qris > 0 ? '' : 'none';
-                        rowEstimasi.style.display = form.scheme.value === 'dp' ? '' : 'none';
-                        rowFeeCo.style.display = form.scheme.value === 'dp' ? 'none' : '';
+                        rowEstimasi.style.display = (!isManual && form.scheme.value === 'dp') ? '' : 'none';
+                        rowFeeCo.style.display = (!isManual && form.scheme.value !== 'dp') ? '' : 'none';
+                        rowOngkir.style.display = isManual ? '' : 'none';
                         rowDiscount.style.display = s.discount > 0 ? '' : 'none';
                     } catch (e) {
                         // Biarkan nilai instant

@@ -87,9 +87,16 @@ if (! function_exists('doc_platform_label')) {
      * Peta dari setting doc_platform_label format 'kode=Label,kode=Label';
      * kode tak terdaftar tetap tampil pakai ucfirst, bukan kosong.
      */
-    function doc_platform_label(string $platform): string
+    function doc_platform_label(string $platform, ?string $courier = null): string
     {
         $platform = trim($platform);
+
+        // Kurir manual bukan marketplace: dokumen harus mencetak nama kurirnya
+        // (JNE), bukan "Manual" yang tidak berarti apa-apa bagi gudang.
+        if ($platform === \App\Models\Order::PLATFORM_MANUAL) {
+            return strtoupper(trim((string) $courier)) ?: 'Kurir';
+        }
+
         if ($platform === '') {
             return '-';
         }

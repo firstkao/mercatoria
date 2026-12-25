@@ -135,12 +135,35 @@ class CheckoutService
                 $data['payment_method'],
             );
 
+            // Kurir manual (JNE) saja yang membawa berat & courier: order
+            // marketplace tidak dihitung ongkir kirimnya sama sekali, jadi
+            // beratnya sengaja 0 supaya tidak terbaca sebagai tarif yang hilang.
+            $isManual = $data['platform'] === Order::PLATFORM_MANUAL;
+            $weightGram = $isManual
+                ? $this->shipping->totalWeightGram($lines->map(fn ($line) => [
+                    'weight_gram' => $line['pricing']['weight_gram'] ?? 0,
+                    'qty' => $line['cart']->qty,
+                ])->all())
+                : 0;
+
             $order = Order::create([
                 'user_id' => $user->id,
                 'no_order' => generate_order_number(),
                 'status' => OrderStatus::MenungguPembayaran->value,
                 'scheme' => $data['scheme'],
                 'platform' => $data['platform'],
+                'courier' => $isManual ? ($data['courier'] ?? Order::COURIER_JNE) : null,
+                'weight_gram' => $weightGram,
+                // Alamat kirim dibekukan dari profil saat order dibuat HANYA untuk
+                // kurir manual: label pengiriman & invoice membaca kolom ini, dan
+                // alamat setelah checkout bisa berubah tanpa mengubah resi lama.
+                // Marketplace tidak dikirim admin, jadi kolomnya dibiarkan kosong.
+                'shipping_address' => $isManual ? $user->alamat : null,
+                'shipping_phone' => $isManual ? $user->no_hp : null,
+                'shipping_province' => $isManual ? $user->provinsi : null,
+                'shipping_city' => $isManual ? $user->kota : null,
+                'shipping_district' => $isManual ? $user->kecamatan : null,
+                'shipping_postal_code' => $isManual ? $user->kode_pos : null,
                 'payment_method' => $data['payment_method'],
                 'subtotal' => $totals['subtotal'],
                 'discount_type' => $discountType,
@@ -177,6 +200,7 @@ class CheckoutService
                     'product_id' => $cart->product_id,
                     'variant_id' => $cart->variant_id,
                     'qty' => $cart->qty,
+                    'weight_gram' => $isManual ? (int) ($line['pricing']['weight_gram'] ?? 0) : 0,
                     'bundle_group_id' => $cart->bundle_group_id,
                     'split_box_slot_id' => $splitSlot?->id,
                 ]);

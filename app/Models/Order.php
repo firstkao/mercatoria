@@ -76,6 +76,15 @@ class Order extends Model
 
     public const PLATFORM_SHOPEE = 'shopee';
 
+    /**
+     * Kurir manual (JNE dsb): bukan marketplace, jadi fee CO nol dan ongkir
+     * dihitung terpisah. Disimpan di kolom platform yang sama supaya laporan
+     * lama tetap membaca satu kolom; nama kuriirnya di `courier`.
+     */
+    public const PLATFORM_MANUAL = 'manual';
+
+    public const COURIER_JNE = 'jne';
+
     public const DISCOUNT_COIN = 'coin';
 
     public const DISCOUNT_VOUCHER = 'voucher';
@@ -159,6 +168,29 @@ class Order extends Model
             'penalty_paid_at' => 'datetime',
             'penalty_unlocked_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Pesanan yang dikirim lewat kurir (bukan marketplace). Order seperti ini
+     * TIDAK punya baris "Bayar di CO" — ongkirnya ditagih terpisah.
+     */
+    public function isManualShipment(): bool
+    {
+        return $this->platform === self::PLATFORM_MANUAL;
+    }
+
+    /**
+     * Label pengiriman/platform untuk layar & dokumen. Marketplace memakai
+     * nama platform; kurir manual memakai nama kurirnya (JNE), sehingga
+     * dokumen tidak pernah menulis "Bayar di CO Manual".
+     */
+    public function platformLabel(): string
+    {
+        if ($this->isManualShipment()) {
+            return strtoupper((string) ($this->courier ?: 'Kurir'));
+        }
+
+        return ucfirst((string) $this->platform);
     }
 
     /** @return BelongsTo<User, $this> */

@@ -398,6 +398,32 @@ class OrderController extends Controller
     }
 
     /**
+     * Label pengiriman (tempel di bungkusan) — sengaja terpisah dari packing list:
+     * di label ini alamat pembeli justru intinya, packing list tetap tanpa alamat.
+     * Order kurir manual belum punya resi/tarif, jadi label hanya mencetak alamat
+     * beku di order (bukan profil terkini).
+     */
+    public function shippingLabel(Request $request, Order $order): Response
+    {
+        $order->load(['items.snapshot', 'user']);
+
+        $pdf = Pdf::loadView('admin.orders.shipping-label', ['order' => $order])->setPaper('a4');
+
+        AdminLog::record($request->user(), 'download_shipping_label', 'Order', $order->id, null, null, 'Download Label Pengiriman');
+
+        // PRD 38: admin event spesifik.
+        app(Ga4EventService::class)->track('admin_download_shipping_label', [
+            'no_order' => $order->no_order,
+            'platform' => $order->platform,
+        ]);
+
+        return response($pdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="label-'.$order->no_order.'.pdf"',
+        ]);
+    }
+
+    /**
      * PRD 18.7/22.6: Download Invoice PDF (baca dari snapshot).
      */
     public function invoice(Request $request, Order $order): Response

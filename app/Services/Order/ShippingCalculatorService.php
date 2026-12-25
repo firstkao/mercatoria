@@ -269,9 +269,14 @@ class ShippingCalculatorService
             ? round($nominalTagihanWeb * $qrisRate)
             : 0.0;
 
+        // Kurir manual (JNE) bukan marketplace: tidak ada CO marketplace sama
+        // sekali. Tanpa cabang ini, ternary di bawah diam-diam memberi angka
+        // fee Toco ke order kurir.
+        $isManual = $platform === 'manual';
+
         // ═══ Skema FP (Full Payment) ═══
         if ($scheme !== 'dp') {
-            $feeCo = (float) ($platform === 'shopee'
+            $feeCo = $isManual ? 0.0 : (float) ($platform === 'shopee'
                 ? setting('fee_shopee_fp', 2000)
                 : setting('fee_toco_fp', 1));
 
@@ -291,9 +296,11 @@ class ShippingCalculatorService
         $dp = $totalBarang * $dpPercent;
         $sisa = $totalBarang - $dp;
 
-        $estimasiCo = $platform === 'shopee'
-            ? round($sisa * (1 + ((float) setting('fee_shopee_dp', 25)) / 100), 2)
-            : round($sisa + (float) setting('fee_toco_dp', 0), 2);
+        $estimasiCo = $isManual
+            ? 0.0
+            : ($platform === 'shopee'
+                ? round($sisa * (1 + ((float) setting('fee_shopee_dp', 25)) / 100), 2)
+                : round($sisa + (float) setting('fee_toco_dp', 0), 2));
 
         return [
             'subtotal' => $subtotal,

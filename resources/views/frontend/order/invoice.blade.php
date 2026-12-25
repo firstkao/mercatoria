@@ -49,6 +49,9 @@
         ? (float) $order->estimasi_co_marketplace
         : (float) $order->fee_co_marketplace;
 
+    // Kurir manual (JNE) dicetak sebagai nama kurir, bukan "Manual".
+    $platformLabel = doc_platform_label((string) $order->platform, $order->courier);
+
     // ── Stempel status bayar ──
     $paidVerified = (float) $order->payments()->where('status', 'verified')->sum('amount');
     $orderTotal = (float) $order->total;
@@ -312,6 +315,9 @@
                 <td style="width:50%; vertical-align:top;">
                     <table style="width:100%; border-collapse:collapse; font-size:12px;">
                         <tr><td style="padding:4px 0; color:#475569;">Subtotal Item</td><td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#0F172A; white-space:nowrap;">{{ format_rp($order->subtotal) }}</td></tr>
+                        @if ((float) $order->shipping_cost > 0)
+                            <tr><td style="padding:4px 0; color:#475569;">Ongkir {{ $platformLabel }}</td><td class="mono" style="padding:4px 0; text-align:right; font-weight:500; color:#0F172A; white-space:nowrap;">{{ format_rp($order->shipping_cost) }}</td></tr>
+                        @endif
                         @if ((float) $order->discount_amount > 0)
                             <tr>
                                 <td style="padding:4px 0; color:#475569;">Diskon @if ($couponCode || $coinSpent > 0)<br><span style="font-size:10px; color:#94A3B8;">@if ($couponCode)(Kupon "{{ $couponCode }}") @endif @if ($coinSpent > 0){{ $couponCode ? '&' : '' }} {{ number_format($coinSpent, 0, ',', '.') }} Koin @endif</span>@endif</td>

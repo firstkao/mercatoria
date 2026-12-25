@@ -174,13 +174,19 @@ class CheckoutController extends Controller
 
     /**
      * @param  Collection<int, Cart>  $items
-     * @return array<int, array{final_price_bersih: float, qty: int}>
+     * @return array<int, array{final_price_bersih: float, qty: int, weight_gram: int}>
      */
     private function buildLines($items): array
     {
-        return $items->map(fn (Cart $cart) => [
-            'final_price_bersih' => $this->shipping->calculateItemShipping($cart->product, $cart->variant)['final_price_bersih'],
-            'qty' => $cart->qty,
-        ])->all();
+        return $items->map(function (Cart $cart): array {
+            $pricing = $this->shipping->calculateItemShipping($cart->product, $cart->variant);
+
+            return [
+                'final_price_bersih' => $pricing['final_price_bersih'],
+                'qty' => $cart->qty,
+                // Berat efektif per unit — totalnya dipakai jalur kurir manual.
+                'weight_gram' => (int) ($pricing['weight_gram'] ?? 0),
+            ];
+        })->all();
     }
 }

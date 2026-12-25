@@ -17,6 +17,8 @@ return new class extends Migration
             $table->foreignId('split_box_slot_id')->nullable()->constrained('split_box_slots')->nullOnDelete();
             $table->foreignId('split_box_batch_slot_id')->nullable()->constrained('split_box_batch_slots')->nullOnDelete();
             $table->unsignedSmallInteger('qty');
+            // Berat per baris dibekukan: berat produk bisa berubah setelah order.
+            $table->unsignedInteger('weight_gram')->default(0);
             // Baris tetap ada; qty asli tidak diubah, hanya dicatat berapa unit yang sudah direfund.
             $table->unsignedSmallInteger('refunded_qty')->default(0);
             // Status per item (PRD 18): global order mengikuti item paling awal.

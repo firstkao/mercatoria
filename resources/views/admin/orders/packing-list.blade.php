@@ -12,7 +12,7 @@
         $logoData = 'data:'.(mime_content_type(storage_path('app/private/'.$logoPath)) ?: 'image/png').';base64,'.base64_encode((string) file_get_contents(storage_path('app/private/'.$logoPath)));
     }
     $logoSize = (int) setting('doc_logo_size', 56);
-    $platformLabel = doc_platform_label((string) $order->platform);
+    $platformLabel = doc_platform_label((string) $order->platform, $order->courier);
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -80,6 +80,11 @@
                         <div style="margin-top:6px;"><span style="color:#94A3B8;">Tanggal Order</span> &nbsp;<span style="font-weight:500; color:#334155;">{{ $order->created_at->timezone('Asia/Jakarta')->translatedFormat('d F Y') }}</span></div>
                         <div style="margin-top:6px;"><span style="color:#94A3B8;">Pembeli</span> &nbsp;<span style="font-weight:500; color:#334155;">{{ $order->user->name }}</span></div>
                         <div style="margin-top:6px;"><span style="color:#94A3B8;">Platform</span> &nbsp;<span style="font-weight:600; color:#047857;">{{ $platformLabel }}</span></div>
+                        @if ($order->isManualShipment())
+                            {{-- Order kurir: gudang butuh berat untuk banding tarif & ongkir untuk rekonsiliasi. --}}
+                            <div style="margin-top:6px;"><span style="color:#94A3B8;">Berat Total</span> &nbsp;<span style="font-weight:500; color:#334155;">{{ number_format((int) $order->weight_gram, 0, ',', '.') }} gram</span></div>
+                            <div style="margin-top:6px;"><span style="color:#94A3B8;">Ongkir</span> &nbsp;<span style="font-weight:500; color:#334155;">{{ (float) $order->shipping_cost > 0 ? format_rp($order->shipping_cost) : 'Dihitung admin' }}</span></div>
+                        @endif
                     </div>
                 </td>
             </tr>

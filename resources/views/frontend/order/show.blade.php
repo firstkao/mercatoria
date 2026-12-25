@@ -131,6 +131,9 @@
                             <dd>- {{ format_rp($order->discount_amount) }}</dd>
                         </div>
                     @endif
+                    @if ((float) $order->shipping_cost > 0)
+                        <div class="od-sum-row"><dt>Ongkir {{ doc_platform_label((string) $order->platform, $order->courier) }}</dt><dd>{{ format_rp($order->shipping_cost) }}</dd></div>
+                    @endif
                     <div class="od-sum-row is-main"><dt>Total Harga Barang</dt><dd>{{ format_rp($order->total) }}</dd></div>
                     @if (($paymentMethod->type ?? '') === 'qris' && (float) $order->fee_qris > 0)
                         <div class="od-sum-row"><dt>Fee QRIS</dt><dd>{{ format_rp($order->fee_qris) }}</dd></div>
@@ -145,6 +148,9 @@
                     <div class="od-sum-row is-total"><dt>Bayar di Web</dt><dd>{{ format_rp($order->tagihan_web) }}</dd></div>
                     @if ($biayaCo > 0)
                         <div class="od-sum-row is-total"><dt>Bayar di CO {{ ucfirst($order->platform) }}</dt><dd>{{ format_rp($biayaCo) }}</dd></div>
+                    @elseif ($order->isManualShipment())
+                        {{-- Kurir manual tidak punya CO: yang ditagih terpisah adalah ongkir. --}}
+                        <div class="od-sum-row"><dt>Ongkir {{ doc_platform_label((string) $order->platform, $order->courier) }}</dt><dd>{{ (float) $order->shipping_cost > 0 ? format_rp($order->shipping_cost) : 'Dihitung admin' }}</dd></div>
                     @endif
                     @if ($order->scheme === 'dp' && $paidVerified > 0)
                         <div class="od-sum-row"><dt>Sudah dibayar</dt><dd>{{ format_rp($paidVerified) }}</dd></div>

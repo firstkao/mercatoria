@@ -13,7 +13,7 @@
     $fontBase = str_replace('\\', '/', resource_path('fonts'));
     $logoSize = (int) setting('doc_logo_size', 56);
     $emailCs = setting('doc_email_cs', 'info@mercatoria.id');
-    $platformLabel = doc_platform_label((string) $order->platform);
+    $platformLabel = doc_platform_label((string) $order->platform, $order->courier);
     $penerima = $order->user?->name ?? '-';
     $alamatBaris = collect([
         $order->shipping_address,
@@ -72,7 +72,7 @@
                     <h1 class="display">Label Pengiriman</h1>
                     <div style="margin-top:10px; font-size:12px;">
                         <div><span style="color:#94A3B8;">No. Order</span> &nbsp;<span class="mono" style="font-weight:600; color:#0F172A;">#{{ $order->no_order }}</span></div>
-                        <div style="margin-top:6px;"><span style="color:#94A3B8;">Tanggal Order</span> &nbsp;<span style="font-weight:500; color:#334155;">{{ $order->created_at->timezone('Asia/Jakarta')->format('d F Y') }}</span></div>
+                        <div style="margin-top:6px;"><span style="color:#94A3B8;">Tanggal Order</span> &nbsp;<span style="font-weight:500; color:#334155;">{{ $order->created_at->timezone('Asia/Jakarta')->translatedFormat('d F Y') }}</span></div>
                         <div style="margin-top:6px;"><span style="color:#94A3B8;">Platform</span> &nbsp;<span style="font-weight:600; color:#047857;">{{ $platformLabel }}</span></div>
                     </div>
                 </td>

@@ -72,6 +72,7 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <a href="{{ route('orders.invoice', $order->no_order) }}" target="_blank" class="ord-btn ord-btn-secondary">Invoice PDF</a>
             <a href="{{ route('office.orders.packing-list', $order) }}" class="ord-btn ord-btn-secondary">Packing List</a>
+            <a href="{{ route('office.orders.shipping-label', $order) }}" class="ord-btn ord-btn-secondary">Label Pengiriman</a>
         </div>
     </div>
 

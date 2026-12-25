@@ -31,7 +31,9 @@ class CheckoutRequest extends FormRequest
                 }
             }],
             'cart_item_ids.*' => ['integer'],
-            'platform' => ['required', 'in:toco,shopee'],
+            // 'manual' = kurir (JNE), bukan marketplace; courier wajib ikut.
+            'platform' => ['required', 'in:toco,shopee,manual'],
+            'courier' => ['nullable', 'required_if:platform,manual', 'in:jne'],
             'scheme' => ['required', 'in:fp,dp'],
             'payment_method' => ['required', 'in:bca,qris,shopeepay'],
             'discount_type' => ['nullable', 'in:none,coin,voucher'],
@@ -95,6 +97,9 @@ class CheckoutRequest extends FormRequest
     {
         return [
             'platform' => $this->input('platform'),
+            'courier' => $this->input('platform') === Order::PLATFORM_MANUAL
+                ? ($this->input('courier') ?: Order::COURIER_JNE)
+                : null,
             'scheme' => $this->input('scheme'),
             'payment_method' => $this->input('payment_method'),
             'discount_type' => $this->input('discount_type'),
