@@ -28,7 +28,7 @@ class RajaOngkirService
      * JTR biasa (per-kg) tetap dipakai: 20 kg = Rp 560.000, 130 kg = Rp 3,64
      * juta — selalu lebih murah daripada varian charter di berat yang sama.
      */
-    private const DEFAULT_ALLOWED = 'jne:REG,jne:YES,jne:OKE,jne:SPS,jne:JTR';
+    private const DEFAULT_ALLOWED = 'jne:CTC,jne:CTCYES,jne:CTCSPS,jne:JTR';
 
     /**
      * Layanan curah yang hanya masuk akal untuk kiriman besar. Minimum JTR
@@ -303,7 +303,7 @@ class RajaOngkirService
      */
     private function allowedServices(): array
     {
-        $raw = 'jne:REG,jne:YES,jne:JTR';
+        $raw = 'jne:CTC,jne:CTCYES,jne:CTCSPS,jne:JTR';
 
         $list = array_filter(array_map(function (string $pair): string {
             $parts = explode(':', trim($pair));
