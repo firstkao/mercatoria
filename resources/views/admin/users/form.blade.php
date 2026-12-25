@@ -4,22 +4,22 @@
 
 @section('content')
 <style>
-    .usr-input { height:40px; width:100%; border:1px solid #ddd; border-radius:8px; padding:0 12px;
-                 font-size:14px; color:#26222f; background:#fff; }
-    .usr-input:focus { outline:none; border-color:#26222f; box-shadow:0 0 0 1px #26222f; }
-    .usr-input:disabled { background:#F9FAFB; color:#757575; cursor:not-allowed; }
-    .usr-textarea { width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px;
-                    font-size:14px; color:#26222f; background:#fff; resize:none; min-height:40px; box-sizing:border-box; }
-    .usr-textarea:focus { outline:none; border-color:#26222f; box-shadow:0 0 0 1px #26222f; }
-    .usr-label { display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px; }
+    .usr-input { height:40px; width:100%; border:1px solid var(--color-rule); border-radius:8px; padding:0 12px;
+                 font-size:14px; color:var(--color-ink); background:var(--color-neutral-paper); }
+    .usr-input:focus { outline:none; border-color:var(--color-ink); box-shadow:0 0 0 1px var(--color-ink); }
+    .usr-input:disabled { background:var(--color-neutral-color); color:var(--color-neutral-muted); cursor:not-allowed; }
+    .usr-textarea { width:100%; border:1px solid var(--color-rule); border-radius:8px; padding:10px 12px;
+                    font-size:14px; color:var(--color-ink); background:var(--color-neutral-paper); resize:none; min-height:40px; box-sizing:border-box; }
+    .usr-textarea:focus { outline:none; border-color:var(--color-ink); box-shadow:0 0 0 1px var(--color-ink); }
+    .usr-label { display:block; font-size:12px; font-weight:500; color:var(--color-neutral-muted); margin-bottom:6px; }
     .usr-req { color:#9E2B25; }
-    .usr-section { margin:0 0 14px; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:#757575; }
+    .usr-section { margin:0 0 14px; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--color-neutral-muted); }
     .usr-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:38px; padding:0 20px;
                border-radius:9999px; font-size:14px; font-weight:600; cursor:pointer; text-decoration:none; }
-    .usr-btn-primary { background:#26222f; color:#fff; border:1px solid #26222f; transition:background 0.15s, border-color 0.15s; }
-    .usr-btn-primary:hover { background:#3F3A4A; border-color:#3F3A4A; }
-    .usr-btn-ghost { background:#fff; color:#555; border:1px solid #ddd; font-size:13px; font-weight:500; height:38px; transition:border-color 0.15s; }
-    .usr-btn-ghost:hover { border-color:#757575; }
+    .usr-btn-primary { background:var(--color-ink); color:var(--color-white); border:1px solid var(--color-ink); transition:background 0.15s, border-color 0.15s; }
+    .usr-btn-primary:hover { background:var(--color-neutral-color); border-color:var(--color-neutral-color); }
+    .usr-btn-ghost { background:var(--color-neutral-paper); color:#555; border:1px solid var(--color-rule); font-size:14px; font-weight:500; height:38px; transition:border-color 0.15s; }
+    .usr-btn-ghost:hover { border-color:var(--color-neutral-muted); }
 </style>
 <div class="w-full min-h-screen bg-[#F8F9FA] p-4 sm:p-6 lg:p-8">
 
@@ -58,7 +58,7 @@
             @if ($user->exists) @method('PUT') @endif
 
             @if ($errors->any())
-                <div class="mb-4 flex items-start gap-2 rounded-lg border border-[#F3C4C4] bg-[#FFF5F5] px-4 py-3 text-[13px] text-[#9E2B25]">
+                <div class="mb-4 flex items-start gap-2 rounded-lg border border-[#F3C4C4] bg-[#FFF5F5] px-4 py-3 text-[14px] text-[var(--color-danger)]">
                     <i class="bi bi-exclamation-circle mt-0.5"></i>
                     <div>
                         @foreach ($errors->all() as $error)
@@ -88,7 +88,7 @@
                              tidak boleh nested di dalam form utama). --}}
                         <label class="usr-label">Password</label>
                         <button type="submit" form="user-reset-password-form"
-                                style="display:inline-flex;align-items:center;gap:6px;border:1px solid #ddd;border-radius:8px;background:#fff;padding:8px 14px;font-size:13px;font-weight:500;color:#26222f;cursor:pointer;">
+                                style="display:inline-flex;align-items:center;gap:6px;border:1px solid var(--color-rule);border-radius:8px;background:var(--color-neutral-paper);padding:8px 14px;font-size:14px;font-weight:500;color:#26222f;cursor:pointer;">
                             Kirim Link Reset ke Email
                         </button>
                     @else
@@ -97,29 +97,29 @@
                     @endif
                 </div>
                 <div>
-                    <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Role</label>
+                    <label style="display:block; font-size:12px; font-weight:500; color:var(--color-neutral-muted); margin-bottom:6px;">Role</label>
                     @if (! $user->exists)
                         @if (auth()->user()->isSuperAdmin())
                             {{-- Super_admin boleh pilih role saat membuat akun (keputusan desain:
                                  sebelumnya dropdown create selalu cuma Customer walau yang buka super_admin). --}}
-                            <select name="role" style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
+                            <select name="role" style="border:1px solid var(--color-rule); border-radius:8px; padding:8px 12px; font-size:14px; background:var(--color-neutral-paper);">
                                 @foreach (['customer' => 'Customer', 'admin' => 'Admin', 'super_admin' => 'Super Admin', 'crush' => 'Crush', 'assistant' => 'Assistant'] as $value => $label)
                                     <option value="{{ $value }}" @selected(old('role', 'customer') === $value)>{{ $label }}</option>
                                 @endforeach
                             </select>
                         @else
-                            <select name="role" style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
+                            <select name="role" style="border:1px solid var(--color-rule); border-radius:8px; padding:8px 12px; font-size:14px; background:var(--color-neutral-paper);">
                                 <option value="customer" @selected(old('role', 'customer') === 'customer')>Customer</option>
                             </select>
                         @endif
                     @elseif (auth()->user()->can('changeRole', $user))
-                        <select name="role" style="border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff;">
+                        <select name="role" style="border:1px solid var(--color-rule); border-radius:8px; padding:8px 12px; font-size:14px; background:var(--color-neutral-paper);">
                             @foreach (['crush' => 'Crush', 'customer' => 'Customer', 'admin' => 'Admin', 'super_admin' => 'Super Admin', 'assistant' => 'Assistant'] as $value => $label)
                                 <option value="{{ $value }}" @selected(old('role', $user->role) === $value)>{{ $label }}</option>
                             @endforeach
                         </select>
                     @else
-                        <span style="display:inline-flex; align-items:center; height:38px; background:#F9FAFB; color:#757575; font-size:13px; font-weight:600; padding:0 12px; border-radius:8px;">
+                        <span style="display:inline-flex; align-items:center; height:38px; background:var(--color-neutral-color); color:var(--color-neutral-muted); font-size:14px; font-weight:600; padding:0 12px; border-radius:8px;">
                             {{ \Illuminate\Support\Str::headline($user->role) }}
                         </span>
                     @endif
@@ -241,7 +241,7 @@
 
                     function fallbackInput(sel, val) {
                         sel.outerHTML = '<input type="text" name="' + sel.name + '" id="' + sel.id + '" value="' + (val || '') + '" required maxlength="100"'
-                            + ' style="width:190px; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px;">';
+                            + ' style="width:190px; border:1px solid var(--color-rule); border-radius:8px; padding:8px 12px; font-size:14px;">';
                     }
 
                     function lock(sel, msg) {
@@ -415,7 +415,7 @@
                     <form method="POST" action="{{ route('office.users.reset-view-quota', $user) }}"
                           data-confirm="Buka kembali kuota view {{ $user->name }}? Reset hanya boleh 1x per bulan.">
                         @csrf
-                        <button type="submit" class="usr-btn usr-btn-primary" style="height:34px; padding:0 16px; font-size:13px;">
+                        <button type="submit" class="usr-btn usr-btn-primary" style="height:34px; padding:0 16px; font-size:14px;">
                             <i class="bi bi-arrow-counterclockwise"></i>Reset Kuota View
                         </button>
                     </form>
@@ -433,7 +433,7 @@
                     <p class="mb-0 text-sm text-[#26222f]">{{ data_get($visit, 'source') }}</p>
                 @endif
                 @if (data_get($visit, 'landing_page'))
-                    <p class="mb-0 mt-1 text-[13px] text-[#757575]">{{ data_get($visit, 'landing_page') }}</p>
+                    <p class="mb-0 mt-1 text-[14px] text-[var(--color-neutral-muted)]">{{ data_get($visit, 'landing_page') }}</p>
                 @endif
             </div>
         @endif

@@ -41,7 +41,7 @@
         <div class="ac-head">
             <div>
                 <h1 class="ac-title">Detail Pesanan</h1>
-                <p class="ac-lead">Nomor Pesanan <b style="color:#26222f">{{ $order->no_order }}</b></p>
+                <p class="ac-lead">Nomor Pesanan <b style="color:var(--color-ink)">{{ $order->no_order }}</b></p>
                 <div class="ac-meta">
                     <x-order-status-badge :status="$order->status" size="lg" />
                     <a href="{{ route('orders.invoice', $order->no_order) }}" class="ac-btn is-ghost is-sm">
@@ -192,7 +192,7 @@
                     <h2>Batas Waktu Pelunasan &amp; Pengambilan</h2>
                 </div>
                 <div class="ac-body">
-                    <p style="margin:0 0 8px;font-size:14px;color:#555">
+                    <p style="margin:0 0 8px;font-size:14px;color:var(--color-neutral-muted)">
                         Barang sudah sampai di gudang Indonesia. Selesaikan pelunasan lewat marketplace dan ambil
                         barang sebelum <strong>{{ $order->pickup_deadline_at->translatedFormat('d M Y, H:i') }}</strong> WIB.
                         @if ($sisaJam > 0)
@@ -216,15 +216,15 @@
                     <h2>{{ $isDenda ? 'Denda Belum Dibayar' : 'Tagihan Belum Dibayar' }}</h2>
                 </div>
                 <div class="ac-body">
-                    <p style="margin:0 0 14px;font-size:14px;color:#555">
-                        {{ $isDenda ? 'Denda' : 'Tagihan' }}: <strong style="color:#26222f">{{ format_rp($isDenda ? $order->penalty_amount : $order->tagihan_web) }}</strong>
+                    <p style="margin:0 0 14px;font-size:14px;color:var(--color-neutral-muted)">
+                        {{ $isDenda ? 'Denda' : 'Tagihan' }}: <strong style="color:var(--color-ink)">{{ format_rp($isDenda ? $order->penalty_amount : $order->tagihan_web) }}</strong>
                         @if ($isDenda && $order->penalty_deadline_at)
                             · Batas waktu: {{ $order->penalty_deadline_at->translatedFormat('d M Y, H:i') }} WIB
                         @elseif ($order->payment_deadline_at)
                             · Batas waktu: {{ $order->payment_deadline_at->translatedFormat('d M Y, H:i') }} WIB
                         @endif
                     </p>
-                    <p style="margin:0 0 18px;font-size:13px;line-height:20px;color:#555">
+                    <p style="margin:0 0 18px;font-size:13px;line-height:20px;color:var(--color-neutral-muted)">
                         Instruksi transfer dan unggah bukti bayar ada di halaman pembayaran.
                     </p>
                     <a href="{{ route('orders.pay', $order->no_order) }}" class="ac-btn" onclick="window.mtGa4 && mtGa4('click_bayar_unggah_bukti', { no_order: @js($order->no_order) })">Bayar Sekarang</a>

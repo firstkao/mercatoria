@@ -8,9 +8,9 @@
                border-radius:9999px; font-size:14px; font-weight:600; cursor:pointer; text-decoration:none; }
     .usr-btn-primary { background:#26222f; color:#fff; border:1px solid #26222f; }
     .usr-btn-primary:hover { background:#3F3A4A; border-color:#3F3A4A; }
-    .usr-btn-ghost { background:#fff; color:#555; border:1px solid #ddd; height:34px; padding:0 16px; font-size:13px; font-weight:500; }
+    .usr-btn-ghost { background:#fff; color:#555; border:1px solid #ddd; height:34px; padding:0 16px; font-size:14px; font-weight:500; }
     .usr-btn-ghost:hover { border-color:#757575; }
-    .usr-btn-danger { background:#FFF5F5; color:#9E2B25; border:1px solid #F3C4C4; height:34px; padding:0 16px; font-size:13px; font-weight:500; }
+    .usr-btn-danger { background:#FFF5F5; color:#9E2B25; border:1px solid #F3C4C4; height:34px; padding:0 16px; font-size:14px; font-weight:500; }
     .usr-btn-danger:hover { border-color:#9E2B25; }
     .usr-badge { display:inline-block; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px; }
 </style>
@@ -28,7 +28,7 @@
     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
         <div>
             <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-0.02em; color:#26222f;">Pengguna</h1>
-            <p style="margin:4px 0 0; font-size:13px; color:#757575;">Kelola pengguna sistem — akun admin & pelanggan.</p>
+            <p style="margin:4px 0 0; font-size:14px; color:#757575;">Kelola pengguna sistem — akun admin & pelanggan.</p>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
             <span style="background:#E8F5E9; color:#167A3D; font-size:12px; font-weight:600; padding:4px 10px; border-radius:9999px;">{{ $stats['admin'] }} Admin</span>
@@ -77,7 +77,7 @@
     {{-- Tabel --}}
     <div style="background:#fff; border:1px solid #ddd; border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
         <div style="padding:16px 20px; border-bottom:1px solid #F9FAFB;">
-            <h2 style="margin:0; font-size:16px; font-weight:700; color:#26222f;">Daftar Pengguna</h2>
+            <h2 style="margin:0; font-size:14px; font-weight:700; color:#26222f;">Daftar Pengguna</h2>
             <p style="margin:4px 0 0; font-size:12px; color:#757575;">Pilih baris lalu Hapus Terpilih untuk hapus massal. Semua pengeditan data lewat tombol Sunting.</p>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 20px; border-bottom:1px solid #F9FAFB; flex-wrap:wrap; gap:12px;">
@@ -86,9 +86,9 @@
                     <input type="checkbox" id="user-select-all" style="accent-color:#26222f; width:16px; height:16px;">
                     Pilih Semua
                 </label>
-                <span id="user-selected-info" style="font-size:13px; color:#757575;">0 terpilih</span>
+                <span id="user-selected-info" style="font-size:14px; color:#757575;">0 terpilih</span>
             </div>
-            <button type="button" id="user-bulk-delete" class="usr-btn usr-btn-danger" style="height:36px; padding:0 16px; font-size:13px;" disabled>
+            <button type="button" id="user-bulk-delete" class="usr-btn usr-btn-danger" style="height:36px; padding:0 16px; font-size:14px;" disabled>
                 <i class="bi bi-trash3"></i>Hapus Terpilih
             </button>
         </div>
@@ -114,8 +114,8 @@
                                     <input type="checkbox" class="user-checkbox" data-id="{{ $user->id }}" style="accent-color:#26222f; width:16px; height:16px;">
                                 </td>
                                 <td style="padding:12px 16px; font-size:14px; font-weight:500; color:#26222f;">{{ $user->name }}</td>
-                                <td style="padding:12px 16px; font-size:13px; color:#757575;">{{ $user->email }}</td>
-                                <td style="padding:12px 16px; font-size:13px; color:#757575;">{{ $user->no_hp ?? '—' }}</td>
+                                <td style="padding:12px 16px; font-size:14px; color:#757575;">{{ $user->email }}</td>
+                                <td style="padding:12px 16px; font-size:14px; color:#757575;">{{ $user->no_hp ?? '—' }}</td>
                                 <td style="padding:12px 16px;">
                                     @php
                                         // Warna per level peran — makin tinggi makin gelap.
@@ -167,7 +167,7 @@
                 </table>
             </div>
             <div style="padding:16px 20px; border-top:1px solid #F9FAFB; display:flex; justify-content:space-between; align-items:center;">
-                <p style="margin:0; font-size:13px; color:#757575;"><strong style="color:#26222f;">{{ $users->count() }}</strong> pengguna di halaman ini</p>
+                <p style="margin:0; font-size:14px; color:#757575;"><strong style="color:#26222f;">{{ $users->count() }}</strong> pengguna di halaman ini</p>
             </div>
         @else
             <div style="padding:48px 20px; text-align:center; color:#757575;">
@@ -181,7 +181,7 @@
         <div style="margin-top:20px;">{{ $users->links('pagination::admin-pager') }}</div>
     @endif
 
-    <div style="margin-top:20px; background:#F9FAFB; border:1px solid #ddd; border-radius:12px; padding:16px; font-size:13px; color:#757575;">
+    <div style="margin-top:20px; background:#F9FAFB; border:1px solid #ddd; border-radius:12px; padding:16px; font-size:14px; color:#757575;">
         <i class="bi bi-info-circle" style="color:#26222f; margin-right:6px;"></i>
         Semua pengeditan data lewat tombol Sunting. Centang baris lalu klik Hapus Terpilih — user berriwayat order otomatis dilewati.
     </div>
@@ -195,7 +195,7 @@
             <form method="POST" action="{{ route('office.users.destroy', $user) }}" style="padding:24px;">
                 @csrf @method('DELETE')
                 <p style="margin:0; font-size:15px; font-weight:600; color:#26222f;">Hard Delete "{{ $user->name }}"?</p>
-                <p style="margin:8px 0 0; font-size:13px; color:#757575;">Ketik email persis untuk konfirmasi.</p>
+                <p style="margin:8px 0 0; font-size:14px; color:#757575;">Ketik email persis untuk konfirmasi.</p>
                 <input type="text" name="confirm_email" placeholder="{{ $user->email }}" required
                        oninput="this.form.querySelector('[type=submit]').disabled = this.value !== '{{ $user->email }}'"
                        style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; margin-top:12px; box-sizing:border-box;">
@@ -213,8 +213,8 @@
 <dialog id="bulk-del" style="margin:auto; width:calc(100% - 2rem); max-width:440px; border:1px solid #ddd; border-radius:16px; padding:0; box-shadow:0 25px 50px rgba(0,0,0,0.15);">
     <form id="user-bulk-form" style="padding:24px;">
         <p style="margin:0; font-size:15px; font-weight:600; color:#26222f;">Hapus <span id="bulk-del-count">0</span> pengguna?</p>
-        <p style="margin:8px 0 0; font-size:13px; color:#757575;">Penghapusan permanen — user berriwayat order, akun sendiri, dan super_admin otomatis dilewati.</p>
-        <ul id="bulk-del-names" style="margin:12px 0 0; padding:12px 16px; background:#FFF5F5; border-radius:10px; font-size:13px; color:#9E2B25; max-height:140px; overflow-y:auto;"></ul>
+        <p style="margin:8px 0 0; font-size:14px; color:#757575;">Penghapusan permanen — user berriwayat order, akun sendiri, dan super_admin otomatis dilewati.</p>
+        <ul id="bulk-del-names" style="margin:12px 0 0; padding:12px 16px; background:#FFF5F5; border-radius:10px; font-size:14px; color:#9E2B25; max-height:140px; overflow-y:auto;"></ul>
         <input type="text" id="bulk-del-confirm" placeholder="Ketik HAPUS untuk konfirmasi" autocomplete="off"
                oninput="this.form.querySelector('[type=submit]').disabled = this.value !== 'HAPUS'"
                style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; margin-top:12px; box-sizing:border-box;">
@@ -232,11 +232,11 @@
             <div id="user-modal-icon" style="width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#E8F5E9;"></div>
             <div>
                 <p id="user-modal-title" style="font-size:15px; font-weight:600; color:#26222f; margin:0;">Berhasil</p>
-                <p id="user-modal-text" style="font-size:13px; color:#757575; margin:4px 0 0;"></p>
+                <p id="user-modal-text" style="font-size:14px; color:#757575; margin:4px 0 0;"></p>
             </div>
         </div>
         <div style="margin-top:20px; display:flex; justify-content:flex-end;">
-            <button id="user-modal-ok" style="padding:8px 18px; border-radius:9999px; border:none; background:#26222f; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">Mengerti</button>
+            <button id="user-modal-ok" style="padding:8px 18px; border-radius:9999px; border:none; background:#26222f; color:#fff; font-size:14px; font-weight:600; cursor:pointer;">Mengerti</button>
         </div>
     </div>
 </div>
