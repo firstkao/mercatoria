@@ -60,7 +60,7 @@
                 <x-turnstile />
 
                 {{-- Guard double-submit (umpan: OTP terkirim 2x) — tombol mati segera setelah submit. --}}
-                <button type="submit" class="au-btn" data-login-submit disabled>Masuk</button>
+                <button type="submit" class="au-btn" data-login-submit>Masuk</button>
 
                 @if ($socioIntent)
                     <p class="au-center">
@@ -93,6 +93,7 @@
                     btn.setAttribute('aria-busy', 'true');
                 });
                 // Reset saat form di-load ulang (biar tidak kena state lama dari sesi sebelumnya)
+                btn.disabled = false;
                 btn.removeAttribute('aria-busy');
             }
         })();
