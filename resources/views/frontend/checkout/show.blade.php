@@ -577,6 +577,7 @@
                     const payload = {
                         cart_item_ids: cartItemIds,
                         platform: form.platform.value,
+                        courier: form.platform.value === 'manual' ? 'jne' : null,
                         scheme: form.scheme.value,
                         payment_method: form.payment_method.value,
                         discount_type: discountTypeHidden.value,
