@@ -150,7 +150,7 @@ class RajaOngkirService
      */
     public function couriers(): array
     {
-        $raw = (string) setting('rajaongkir_default_courier', 'jne');
+        $raw = 'jne';
         $codes = array_filter(array_map(
             fn (string $c) => strtolower(trim($c)),
             explode(',', $raw)
@@ -331,7 +331,7 @@ class RajaOngkirService
      */
     public function effectiveWeight(int $productWeightGram): int
     {
-        $factor = (float) setting('rajaongkir_weight_factor', 0.5);
+        $factor = 0.5;
         $factor = max(0.0, $factor);
 
         return max(0, (int) round($productWeightGram * $factor));

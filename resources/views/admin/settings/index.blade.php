@@ -358,21 +358,12 @@
             </div>
 
             <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:24px;">
-                <h3 style="margin:0 0 4px; font-size:14px; font-weight:600; color:#26222f;">Kurir &amp; Ongkir Otomatis</h3>
+                <h3 style="margin:0 0 4px; font-size:14px; font-weight:600; color:#26222f;">Asuransi &amp; Gratis Ongkir</h3>
                 <p style="margin:0 0 16px; font-size:12px; color:#757575; line-height:1.5;">
-                    Tarif dihitung dari berat kiriman ke alamat pembeli lewat RajaOngkir. API key tidak diatur di sini —
-                    hanya lewat <code style="font-family:var(--font-mono, monospace);">RAJAONGKIR_API_KEY</code> di file <code style="font-family:var(--font-mono, monospace);">.env</code>.
-                    Selama ID tujuan asal kosong, ongkir tidak dihitung (perilaku seperti sekarang).
+                    Kurir &amp; ongkir otomatis (JNE REG/YES/JTR) dihitung dari RajaOngkir — konfigurasi ada di kode, tidak perlu diatur di sini.
                 </p>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px;">
                     @foreach ([
-                        ['rajaongkir_origin_id', 'ID Tujuan Asal Gudang', 'number', 'Kosongkan bila belum aktif. Angka dari endpoint destination RajaOngkir. BUKAN ID wilayah internal.'],
-                        ['rajaongkir_origin_label', 'Label Asal Kirim', 'text', 'Ditampilkan ke pembeli, mis. "Batam Center, Batam".'],
-                        ['rajaongkir_default_courier', 'Kurir yang Dicek', 'text', 'Pisah koma, huruf kecil: jne,jnt,sicepat.'],
-                        ['rajaongkir_rounding_gram', 'Pembulatan Berat', 'number', '1000 = tiap mulai 1 kg. 0 = berat apa adanya.'],
-                        ['rajaongkir_weight_factor', 'Faktor Berat btm→jkt', 'text', 'Berat produk CN dikali angka ini sebelum dibulatkan. 0,5 = paket digabung satu kotak jadi separuh berat produk. 1 = pakai berat produk apa adanya.'],
-                        ['rajaongkir_trucking_min_gram', 'Minimum Berat Trucking', 'number', 'Gram. Layanan curah (JTR) baru ditawarkan di atas berat ini. Default 10000 = 10 kg.'],
-                        ['rajaongkir_allowed_services', 'Layanan Kurir Diizinkan', 'text', 'Pisah koma, format kurir:LAYANAN. Contoh: jne:REG,jne:YES,jne:OKE,jne:SPS,jne:JTR. Jangan tambahkan varian charter JTR&lt;130 / JTR&gt;130 / JTR&gt;200 — tarifnya jutaan rupiah.'],
                         ['insurance_percent', 'Premi Asuransi', 'text', 'Persen dari nilai barang setelah diskon (mis. 0.2 = 0,2%). 0 = tanpa premi.'],
                         ['insurance_min_cost', 'Premi Asuransi Minimum', 'number', 'Rupiah. Premi tidak akan di bawah angka ini. 0 = tanpa minimum.'],
                         ['shipping_free_min_total', 'Gratis Ongkir Mulai', 'number', 'Total belanja minimum (Rp). 0 = tanpa gratis ongkir.'],
