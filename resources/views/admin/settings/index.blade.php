@@ -313,7 +313,7 @@
                         <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;">Default Berat Produk (gram)</label>
                         <input type="text" name="settings[default_weight_gram]" value="{{ $sv('default_weight_gram') }}"
                                style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
-                        <p style="margin:4px 0 0; font-size:12px; color:#757575;">Set 0 = admin wajib input berat per produk.</p>
+                        <p style="margin:4px 0 0; font-size:12px; color:#757575;">0 = wajib input manual.</p>
                     </div>
                 </div>
             </div>
@@ -364,9 +364,10 @@
                 </p>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px;">
                     @foreach ([
-                        ['insurance_percent', 'Premi Asuransi', 'text', 'Persen dari nilai barang setelah diskon (mis. 0.2 = 0,2%). 0 = tanpa premi.'],
-                        ['insurance_min_cost', 'Premi Asuransi Minimum', 'number', 'Rupiah. Premi tidak akan di bawah angka ini. 0 = tanpa minimum.'],
-                        ['shipping_free_min_total', 'Gratis Ongkir Mulai', 'number', 'Total belanja minimum (Rp). 0 = tanpa gratis ongkir.'],
+                        ['insurance_percent', 'Premi Asuransi', 'text', 'Persen dari nilai barang. 0 = tanpa premi.'],
+                        ['insurance_min_cost', 'Premi Asuransi Minimum', 'number', 'Premi minimum (Rp). 0 = tanpa minimum.'],
+                        ['shipping_free_min_total', 'Gratis Ongkir Mulai', 'number', 'Min. belanja gratis ongkir (Rp). 0 = tidak ada.'],
+                        
                     ] as [$key, $label, $inputType, $hint])
                         <div>
                             <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;" for="setting-{{ $key }}">{{ $label }}</label>
