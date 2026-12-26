@@ -44,7 +44,7 @@
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F9FAFB;border-radius:8px;">
                                 <tr>
                                     <td style="padding:12px 16px;font-size:13px;color:#555555;border-bottom:2px solid #FFFFFF;">Total Harga Barang</td>
-                                    <td align="right" style="padding:12px 16px;font-size:13px;font-weight:600;color:#26222f;border-bottom:2px solid #FFFFFF;">{{ format_rp($order->total) }}</td>
+                                    <td align="right" style="padding:12px 16px;font-size:13px;font-weight:600;color:#26222f;border-bottom:2px solid #FFFFFF;">{{ format_rp($order->totalBarang()) }}</td>
                                 </tr>
                                 <tr>
                                     <td style="padding:12px 16px;font-size:13px;color:#555555;border-bottom:2px solid #FFFFFF;">Tagihan Web</td>

@@ -181,6 +181,24 @@ class Order extends Model
     }
 
     /**
+     * Harga barang saja: subtotal dikurangi diskon, TANPA ongkir dan premi
+     * asuransi.
+     *
+     * Jangan tertukar dengan kolom `total`, yang nilainya sudah termasuk ongkir
+     * dan asuransi (lihat ShippingCalculatorService::calculateCheckoutTotal —
+     * kurir harus dibayar penuh, jadi keduanya masuk dasar DP dan fee QRIS).
+     * `total` tetap dipakai untuk semua hitungan uang: sisa pelunasan, refund,
+     * laporan, dan stempel lunas.
+     *
+     * Pakai method ini untuk baris yang BERNIAT menampilkan harga barang,
+     * misalnya "Total Harga Barang" di halaman pesanan dan email konfirmasi.
+     */
+    public function totalBarang(): float
+    {
+        return max(0.0, (float) $this->subtotal - (float) $this->discount_amount);
+    }
+
+    /**
      * Pesanan yang dikirim lewat kurir (bukan marketplace). Order seperti ini
      * TIDAK punya baris "Bayar di CO" — ongkirnya ditagih terpisah.
      */

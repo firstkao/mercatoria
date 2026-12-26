@@ -61,6 +61,14 @@ class PageSeeder extends Seeder
 <p>Ya, <strong>Mercatoria</strong> membuka kesempatan untuk mendaftar sebagai <em>reseller</em>. Pendaftaran dapat dilakukan melalui halaman <a href="/reseller"><strong>Reseller</strong></a>.</p>
 <h4 class="faq-q">Di mana aturan lengkap soal pembatalan pesanan, pengembalian dana/barang, garansi, dan penitipan barang?</h4>
 <p>Aturan lengkapnya dikumpulkan di halaman <a href="/tnc"><strong>Syarat &amp; Ketentuan</strong></a>.</p>
+<h4 class="faq-q">Kurir apa saja yang tersedia untuk pengiriman langsung?</h4>
+<p>Saat checkout, kamu bisa memilih pengiriman langsung via kurir: <strong>JNE</strong>, <strong>J&T Express</strong>, atau <strong>Lion Parcel</strong>. Masing-masing menawarkan beberapa layanan (REG/YES/SPS untuk JNE, EZ untuk J&T, REGPACK/BIGPACK untuk Lion Parcel). Ongkir dihitung otomatis berdasarkan berat dan alamat tujuan.</p>
+<h4 class="faq-q">Apa bedanya checkout via marketplace (Toco/Shopee) dengan via kurir?</h4>
+<p>Checkout via <strong>marketplace</strong> (Toco/Shopee): barang dikirim dari gudang China ke gudang Indonesia, lalu customer melunasi &amp; mengambil/memesan ongkir lokal. Checkout via <strong>kurir</strong> (JNE/J&T/Lion Parcel): barang dikirim langsung dari gudang China ke alamat customer di Indonesia tanpa transit gudang Indonesia — cocok untuk yang mau cepat terima.</p>
+<h4 class="faq-q">Apakah asuransi pengiriman tersedia untuk kurir?</h4>
+<p>Ya. Setiap kurir memiliki premi asuransi berbeda: JNE 0,2%, J&T 0,2%, Lion Parcel 0,4% dari nilai barang setelah diskon. Premi dihitung otomatis saat checkout.</p>
+<h4 class="faq-q">Apakah bisa memilih kurir dan marketplace sekaligus?</h4>
+<p>Tidak. Satu pesanan hanya bisa menggunakan satu jalur pengiriman: marketplace (Toco/Shopee) ATAU kurir (JNE/J&T/Lion Parcel). Pilih sesuai kebutuhanmu.</p>
 HTML;
 
     public function run(): void
@@ -119,6 +127,15 @@ HTML,
 <li><strong>DP:</strong> lunasi sisa 50% + biaya admin lewat checkout marketplace.</li>
 </ul>
 <p>Tidak ada tombol pelunasan di website — pelunasan terjadi lewat marketplace. Wajib checkout maksimal <strong>7 hari</strong> sejak barang sampai di gudang Indonesia; lebih dari itu pesanan berstatus Hangus. Tidak ada biaya ongkir tambahan di website — pengiriman lokal dari gudang Jakarta memakai logistik marketplace. Setelah checkout, pesananmu dikirim ke alamatmu.</p>
+<h3>7b. Alternatif: Pengiriman Langsung via Kurir</h3>
+<p>Selain jalur marketplace, kamu juga bisa memilih <strong>pengiriman langsung via kurir</strong> saat checkout: <strong>JNE</strong>, <strong>J&T Express</strong>, atau <strong>Lion Parcel</strong>. Barang dikirim langsung dari gudang China ke alamatmu di Indonesia tanpa transit gudang Indonesia.</p>
+<ul>
+<li>Pilih kurir di halaman checkout → pilih layanan (REG/YES/SPS untuk JNE, EZ untuk J&T, REGPACK/BIGPACK untuk Lion Parcel).</li>
+<li>Ongkir dihitung otomatis berdasarkan berat barang dan alamat tujuan.</li>
+<li>Premi asuransi per kurir: JNE 0,2%, J&T 0,2%, Lion Parcel 0,4% dari nilai barang.</li>
+<li>Pesanan kurir wajib <strong>Bayar Penuh</strong> (skema DP tidak tersedia).</li>
+<li>Satu pesanan hanya bisa menggunakan satu jalur: marketplace ATAU kurir.</li>
+</ul>
 <h3>8. Kumpulkan Koin, Banyak Caranya</h3>
 <ul>
 <li><strong>Share produk:</strong> dapat +5 koin per klik (per IP unik Indonesia).</li>
@@ -165,6 +182,15 @@ HTML,
 <li>Personal order/request barang tertentu dilayani dengan ketentuan di FAQ; risiko transaksi pihak ketiga (Taobao) berada di luar tanggung jawab <strong>MERCATORIA</strong>.</li>
 <li>Perlindungan data pribadi diatur terpisah pada halaman <a href="/kebijakan-privasi"><strong>Kebijakan Privasi</strong></a>.</li>
 <li>Aturan khusus akun, koin, voucher, dan program referral mengikuti ketentuan yang ditampilkan pada halaman terkait di situs.</li>
+</ul>
+<h3>9. Pengiriman via Kurir (JNE / J&T / Lion Parcel)</h3>
+<ul>
+<li>Pengiriman langsung via kurir (JNE, J&T Express, Lion Parcel) tersedia sebagai alternatif dari jalur marketplace (Toco/Shopee).</li>
+<li>Satu pesanan hanya dapat menggunakan satu jalur pengiriman: marketplace ATAU kurir.</li>
+<li>Ongkir dihitung otomatis berdasarkan berat barang dan alamat tujuan, dan ditampilkan saat checkout.</li>
+<li>Premi asuransi per kurir: JNE 0,2%, J&T 0,2%, Lion Parcel 0,4% dari nilai barang setelah diskon.</li>
+<li>Untuk pesanan kurir, barang dikirim langsung dari gudang China ke alamat customer di Indonesia tanpa transit gudang Indonesia.</li>
+<li>Pesanan kurir wajib dibayar penuh (Full Payment) — skema DP tidak tersedia untuk jalur kurir.</li>
 </ul>
 HTML,
             'kebijakan-privasi' => <<<'HTML'

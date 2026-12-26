@@ -200,11 +200,12 @@
 
                             <div class="ck-field">
                                 <label for="payment_method" class="ck-label">Metode Pembayaran</label>
-                                <select name="payment_method" id="payment_method" class="ck-input summary-trigger">
-                                    @foreach ($methods as $method)
-                                        <option value="{{ $method->code }}">{{ $method->name }}</option>
-                                    @endforeach
-                                </select>
+                                @foreach ($methods as $method)
+                                    <label class="ck-opt" style="display:inline-block; margin-right:16px;">
+                                        <input type="radio" name="payment_method" value="{{ $method->code }}" class="summary-trigger">
+                                        <span>{{ $method->name }}</span>
+                                    </label>
+                                @endforeach
                             </div>
                         </div>
                     </section>

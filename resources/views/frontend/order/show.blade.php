@@ -148,7 +148,10 @@
                             <dd>{{ format_rp($order->insurance_cost) }}</dd>
                         </div>
                     @endif
-                    <div class="od-sum-row is-main"><dt>Total Harga Barang</dt><dd>{{ format_rp($order->total) }}</dd></div>
+                    {{-- Harga barang saja. Ongkir & premi asuransi punya barisnya
+                         sendiri di atas; memakai $order->total di sini akan
+                         mencampur keduanya ke dalam "harga barang". --}}
+                    <div class="od-sum-row is-main"><dt>Total Harga Barang</dt><dd>{{ format_rp($order->totalBarang()) }}</dd></div>
                     @if (($paymentMethod->type ?? '') === 'qris' && (float) $order->fee_qris > 0)
                         <div class="od-sum-row"><dt>Fee QRIS</dt><dd>{{ format_rp($order->fee_qris) }}</dd></div>
                     @endif
