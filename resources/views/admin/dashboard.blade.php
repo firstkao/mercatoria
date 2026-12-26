@@ -7,6 +7,26 @@
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
         {{-- ─── BARIS 1: 4 CARD STATISTIK (4x1) ─── --}}
+        {{-- ─── BARIS 2: QUICK ACTIONS (4 aksi utama) ─── --
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6" style="background:#F9FAFB; border-radius:12px; padding:24px;">
+            <div class="flex flex-col items-center gap-2 p-3 rounded-lg border border-[#E0E7FF] hover:border-[#A5D8FF] transition-border-color cursor-pointer" style="background:white; border-radius:8px;" title="Verifikasi Pembayaran (Ctrl+V)">
+                <div class="w-8 h-8 rounded-lg bg-[#DCFFFB] text-[#065F46] flex items-center justify-center mb-1"><i class="bi bi-check-lg"></i></div>
+                <span class="text-xs font-medium text-[#3F3A4A]">Verifikasi</span>
+            </div>
+            <div class="flex flex-col items-center gap-2 p-3 rounded-lg border border-[#E0E7FF] hover:border-[#A5D8FF] transition-border-color cursor-pointer" style="background:white; border-radius:8px;" title="Ekspor Data (Ctrl+E)">
+                <div class="w-8 h-8 rounded-lg bg-[#FFFDE7] text-[#715A0A] flex items-center justify-center mb-1"><i class="bi bi-download"></i></div>
+                <span class="text-xs font-medium text-[#3F3A4A]">Ekspor</span>
+            </div>
+            <div class="flex flex-col items-center gap-2 p-3 rounded-lg border border-[#E0E7FF] hover:border-[#A5D8FF] transition-border-color cursor-pointer" style="background:white; border-radius:8px;" title="Cetak Label (Ctrl+P)">
+                <div class="w-8 h-8 rounded-lg bg-[#FDE8E7] text-[#9B2C20] flex items-center justify-center mb-1"><i class="bi bi-printer"></i></div>
+                <span class="text-xs font-medium text-[#3F3A4A]">Cetak</span>
+            </div>
+            <div class="flex flex-col items-center gap-2 p-3 rounded-lg border border-[#E0E7FF] hover:border-[#A5D8FF] transition-border-color cursor-pointer" style="background:white; border-radius:8px;" title="Setting (Ctrl+S)">
+                <div class="w-8 h-8 rounded-lg bg-[#F3E8FF] text-[#6B46C1] flex items-center justify-center mb-1"><i class="bi bi-gear"></i></div>
+                <span class="text-xs font-medium text-[#3F3A4A]">Setting</span>
+            </div>
+        </div>
+        {{-- AKHIR QUICK ACTIONS --}}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <!-- Total Pesanan -->
             <div class="flex flex-col rounded-2xl border border-[#ddd] bg-white p-5 shadow-sm">

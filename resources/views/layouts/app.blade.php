@@ -73,6 +73,8 @@
         @include('frontend.partials._footer')
     @endif
 
+    @include('frontend.partials._mobile-bottom-nav')
+
     {{-- Aksi mengapung SEMUA halaman user: panah ke atas + WhatsApp admin dalam
          satu tumpukan (keputusan pemilik 19 Des 2026 — sebelumnya panah ke atas
          tertutup tombol WA di beranda dan tak ada sama sekali di halaman mandiri). --}}

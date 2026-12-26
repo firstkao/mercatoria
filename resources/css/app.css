@@ -1123,3 +1123,17 @@ input[type='number'] {
 .btn-secondary:hover { border-color: #555; color: #555; }
 .btn-secondary:focus-visible { outline: 2px solid #26222f; outline-offset: 2px; }
 .btn-secondary:focus-visible:hover { border-color: #26222f; color: #26222f; }
+/* Skeleton state untuk tombol CTA — muncul saat loading, menghilangkan teks secara perlahan */
+.skeleton-btn { opacity: 0; transition: opacity .15s ease; }
+.skeleton-btn.loading { opacity: 1; }
+.skeleton-loading { display: inline-flex; align-items: center; justify-content: center; width: 1rem; height: 1rem; border: 2px solid #757575; border-radius: 50%; animation: spinner .65s linear infinite; }
+@keyframes spinner { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { 
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

@@ -23,6 +23,18 @@
 @endphp
 
 <div class="p-4 sm:p-6 lg:p-8">
+        {{-- BREADCRUMB --
+        <nav class="flex flex-col sm:flex-row items-center sm:items-start justify-between mb-6 gap-4 sm:gap-0" aria-label="Breadcrumb">
+            <ol class="flex flex-col sm:flex-row gap-2 text-sm sm:text-lg" style="color:#6b7280;">
+                <li class="flex items-center gap-1 sm:gap-2">
+                    <a href="{{ route("office.dashboard") }}" class="underline underline-offset-2 hover:underline-opacity-50" style="color:#6b7280;">Dashboard</a>
+                </li>
+                <li class="flex items-center gap-1 sm:gap-2">
+                    <span class="font-medium" style="color:#26222f;">Pengguna</span>
+                </li>
+            </ol>
+        </nav>
+        {{-- AKHIR BREADCRUMB --}}
 
     {{-- Header --}}
     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; gap:16px; flex-wrap:wrap;">
