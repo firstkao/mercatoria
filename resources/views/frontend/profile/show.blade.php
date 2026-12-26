@@ -435,9 +435,21 @@
                         masing-masing <b>+1 koin</b> untukmu.
                     </p>
                     <ul style="list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px;">
+                        @php
+                            $socialIconMap = [
+                                'instagram' => 'instagram',
+                                'x' => 'twitter-x',
+                                'threads' => 'threads',
+                                'facebook' => 'facebook',
+                                'wa_channel' => 'whatsapp',
+                            ];
+                        @endphp
                         @foreach ($user->socialFollowUnclaimed() as $key => $platform)
                             <li style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid #E1E4E8;border-radius:10px;">
-                                <span style="font-size:14px;color:#3B3F4A;">{{ $platform['label'] }}</span>
+                                <span style="display:flex;align-items:center;gap:8px;">
+                                    <x-dynamic-component :component="'icons.' . ($socialIconMap[$key] ?? $key)" width="18" height="18" />
+                                    <span style="font-size:14px;color:#3B3F4A;">{{ $platform['label'] }}</span>
+                                </span>
                                 <a href="{{ $platform['url'] }}" target="_blank" rel="noopener noreferrer" data-claim="{{ $key }}"
                                    class="ac-btn is-sm" style="text-decoration:none;white-space:nowrap;">
                                     Follow +1 Koin

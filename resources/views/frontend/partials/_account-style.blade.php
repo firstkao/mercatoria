@@ -174,10 +174,13 @@
     .ac-row-end { display: flex; align-items: center; gap: 14px; }
 
     /* Chip filter */
-    .ac-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 16px 20px; border-bottom: 1px solid #ddd; }
-    .ac-chip { height: 36px; padding: 0 14px; border: 1px solid #ddd; border-radius: 0; background: #fff; font: 400 14px/34px 'Roboto', system-ui, sans-serif; color: #555; cursor: pointer; transition: border-color .15s; }
+    .ac-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 16px 20px; border-bottom: 1px solid #ddd; position: relative; }
+    .ac-chip { height: 36px; padding: 0 14px; border: 1px solid #ddd; border-radius: 0; background: #fff; font: 400 14px/34px 'Roboto', system-ui, sans-serif; color: #555; cursor: pointer; transition: border-color .15s, transform .2s ease, box-shadow .2s ease; }
     .ac-chip:hover { border-color: #26222f; }
     .ac-chip.is-on { border-color: #26222f; color: #26222f; font-weight: 500; box-shadow: inset 0 0 0 1px #26222f; }
+    .ac-chip:active { transform: scale(0.97); }
+    .ac-chip.is-on { animation: chip-pop .25s ease; }
+    @keyframes chip-pop { 0% { transform: scale(1); } 50% { transform: scale(1.04); } 100% { transform: scale(1); } }
 
     /* Toolbar & bulk (notifikasi) */
     .ac-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid #ddd; }
