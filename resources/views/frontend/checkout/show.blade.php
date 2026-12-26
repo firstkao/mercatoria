@@ -142,37 +142,41 @@
                                  laporan lama tetap membaca satu kolom. --}}
                             <div class="ck-field">
                                 <span class="ck-label">Pengiriman</span>
-                                <div class="ck-opts">
-                                    <label class="ck-opt"><input type="radio" name="platform" value="toco" class="summary-trigger" checked><span>Toco</span></label>
-                                    <label class="ck-opt"><input type="radio" name="platform" value="shopee" class="summary-trigger"><span>Shopee</span></label>
-                                    <label class="ck-opt"><input type="radio" name="platform" value="manual" class="summary-trigger"><span>JNE<small>Dikirim ke alamat</small></span></label>
+                                <div class="ck-group">
+                                    <span class="ck-group-label">Marketplace</span>
+                                    <div class="ck-opts ck-opts--platform">
+                                        <label class="ck-opt"><input type="radio" name="platform" value="toco" class="summary-trigger" checked><span>Toco</span></label>
+                                        <label class="ck-opt"><input type="radio" name="platform" value="shopee" class="summary-trigger"><span>Shopee</span></label>
+                                    </div>
+                                </div>
+                                <div class="ck-group">
+                                    <span class="ck-group-label">Kurir</span>
+                                    <div class="ck-opts ck-opts--platform">
+                                        <label class="ck-opt"><input type="radio" name="platform" value="manual" class="summary-trigger"><span>JNE<small>Dikirim ke alamat</small></span></label>
+                                    </div>
                                 </div>
                                 <input type="hidden" name="courier" id="courier_hidden" value="">
-                                <p class="ck-hint" id="courier-hint" style="display:none;">Alamat &amp; nomor HP dari profilmu dipakai sebagai alamat kirim.</p>
 
-                                {{-- Layanan kurir: optgroup (JNE Reguler / JNE Trucking) dari
-                                     tarif yang sudah dihitung server. Nominal dikirim hanya
+                                {{-- Layanan kurir: radio button kecil (bukan dropdown)
+                                     dari tarif yang sudah dihitung server. Nominal dikirim hanya
                                      untuk ditampilkan — server menghitung ulang saat pesanan
                                      dibuat, jadi nilai ini tidak bisa dipalsukan. --}}
                                 <div class="ck-field" id="shipping-service-field" style="display:none; margin-top:14px;">
-                                    <label for="shipping_service" class="ck-label">Layanan Pengiriman</label>
+                                    <span class="ck-label">Layanan Pengiriman</span>
 
                                     @if ($shippingGroups !== [])
-                                        <select name="shipping_service" id="shipping_service" class="ck-input summary-trigger">
+                                        <div class="ck-opts ck-opts--service">
                                             @foreach ($shippingGroups as $group)
-                                                <optgroup label="{{ $group['label'] }}">
-                                                    @foreach ($group['options'] as $opt)
-                                                        <option value="{{ $opt['code'] }}:{{ $opt['service'] }}"
-                                                                data-cost="{{ (int) $opt['cost'] }}">
-                                                            {{ $opt['service'] }} — {{ format_rp($opt['cost']) }}{{ $opt['etd'] ? ' · '.$opt['etd'] : '' }}
-                                                        </option>
-                                                    @endforeach
-                                                </optgroup>
+                                                @foreach ($group['options'] as $opt)
+                                                    <label class="ck-opt ck-opt--sm">
+                                                        <input type="radio" name="shipping_service" value="{{ $opt['code'] }}:{{ $opt['service'] }}"
+                                                               data-cost="{{ (int) $opt['cost'] }}" class="summary-trigger"
+                                                               {{ $loop->parent->first && $loop->first ? 'checked' : '' }}>
+                                                        <span>{{ $opt['service'] }} — {{ format_rp($opt['cost']) }}{{ $opt['etd'] ? ' · '.$opt['etd'] : '' }}</span>
+                                                    </label>
+                                                @endforeach
                                             @endforeach
-                                        </select>
-                                        {{-- Yang ditagih kurir adalah berat tagih (produk CN × faktor btm→jkt,
-                                             dibulatkan per kg). Berat CN tetap ditampilkan sebagai asal-usulnya. --}}
-                                        <p class="ck-hint">Berat kiriman {{ number_format($shippingBillableGram / 1000, 2, ',', '.') }} kg — sudah digabung dalam satu kotak &amp; dibulatkan sesuai aturan kurir.</p>
+                                        </div>
                                     @else
                                         <p class="ck-hint">Ongkir untuk alamatmu belum bisa dihitung otomatis. Pesanan tetap bisa dibuat dan ongkir akan ditagih admin setelah dicek.</p>
                                     @endif
@@ -366,11 +370,13 @@
                 const sumOngkir = document.getElementById('sum-ongkir');
                 const sumOngkirLabel = document.getElementById('sum-ongkir-label');
                 const sumAsuransi = document.getElementById('sum-asuransi');
-                const shippingService = document.getElementById('shipping_service');
                 const shippingServiceField = document.getElementById('shipping-service-field');
                 const schemeDpOpt = document.getElementById('scheme-dp-opt');
                 const courierHidden = document.getElementById('courier_hidden');
-                const courierHint = document.getElementById('courier-hint');
+
+                function getShippingService() {
+                    return document.querySelector('input[name="shipping_service"]:checked');
+                }
 
                 // ═══ Ongkir & premi asuransi ═══
                 // Nilai diambil dari tarif yang sudah dirender server (atribut
@@ -379,9 +385,8 @@
                 // supaya ringkasan langsung berubah saat pembeli ganti layanan.
                 function getShippingCost() {
                     if (form.platform.value !== 'manual') return 0;
-                    if (!shippingService) return 0;
-                    const opt = shippingService.options[shippingService.selectedIndex];
-                    return opt ? (parseInt(opt.dataset.cost) || 0) : 0;
+                    const svc = getShippingService();
+                    return svc ? (parseInt(svc.dataset.cost) || 0) : 0;
                 }
 
                 // Premi dihitung dari nilai barang setelah diskon (bukan dari
@@ -396,9 +401,10 @@
                 // Label ongkir memakai layanan yang dipilih supaya pembeli tahu
                 // tarif mana yang sedang dilihat (JNE REG vs JTR).
                 function shippingLabel() {
-                    if (!shippingService) return 'Ongkir';
-                    const opt = shippingService.options[shippingService.selectedIndex];
-                    return opt ? 'Ongkir (' + opt.textContent.split(' — ')[0].trim() + ')' : 'Ongkir';
+                    const svc = getShippingService();
+                    if (!svc) return 'Ongkir';
+                    const label = svc.nextElementSibling ? svc.nextElementSibling.textContent.split(' — ')[0].trim() : '';
+                    return label ? 'Ongkir (' + label + ')' : 'Ongkir';
                 }
 
                 let selectedVoucherId = 0;
@@ -437,7 +443,6 @@
                     // supaya validasi server (required_if) tidak menolak order lama.
                     const manual = form.platform.value === 'manual';
                     if (courierHidden) courierHidden.value = manual ? 'jne' : '';
-                    if (courierHint) courierHint.style.display = manual ? '' : 'none';
                     if (shippingServiceField) shippingServiceField.style.display = manual ? '' : 'none';
 
                     // Kurir wajib bayar penuh: ongkir & asuransi adalah biaya nyata
@@ -585,7 +590,7 @@
                         user_voucher_id: voucherIdHidden.value ? Number(voucherIdHidden.value) : null,
                         // Kode layanan saja — nominal ongkir selalu dihitung ulang
                         // server dari tarif RajaOngkir, tidak pernah dari sini.
-                        shipping_service: shippingService ? shippingService.value : null,
+                        shipping_service: (function () { const s = getShippingService(); return s ? s.value : null; })(),
                     };
 
                     try {
