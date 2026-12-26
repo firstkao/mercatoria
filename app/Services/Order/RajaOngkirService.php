@@ -446,6 +446,47 @@ class RajaOngkirService
         return 10000;
     }
 
+    /**
+     * Lacak pengiriman berdasarkan nomor resi (awb) dan kurir.
+     *
+     * @return array{status: string, details: array<int, array{date: string, desc: string, location: string}>}|null
+     */
+    public function track(string $awb, string $courier = 'jne'): ?array
+    {
+        if (! $this->isConfigured() || trim($awb) === '') {
+            return null;
+        }
+
+        try {
+            $response = Http::timeout((int) config('services.rajaongkir.timeout', 8))
+                ->withHeaders(['key' => $this->apiKey()])
+                ->asForm()
+                ->post(rtrim((string) config('services.rajaongkir.base_url'), '/').'/track/waybill', [
+                    'awb' => trim($awb),
+                    'courier' => strtolower(trim($courier)),
+                ]);
+        } catch (Throwable $e) {
+            Log::warning('RajaOngkir: tracking gagal', [
+                'awb' => $awb,
+                'error' => $e->getMessage(),
+            ]);
+
+            return null;
+        }
+
+        if (! $response->successful()) {
+            return null;
+        }
+
+        $data = $response->json('data');
+
+        if (! is_array($data)) {
+            return null;
+        }
+
+        return $data;
+    }
+
     private function courierLabel(string $code): string
     {
         return self::COURIER_NAMES[$code] ?? strtoupper($code);

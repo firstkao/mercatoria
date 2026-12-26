@@ -13,6 +13,7 @@ use App\Models\VisitorTracking;
 use App\Services\Order\InvoiceDataService;
 use App\Services\Order\LatePenaltyService;
 use App\Services\Order\OrderStatusService;
+use App\Services\Order\RajaOngkirService;
 use App\Services\Seo\Ga4EventService;
 use App\Services\User\UserTierService;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -196,6 +197,35 @@ class OrderController extends Controller
             // PRD 18.2: tombol WA kontekstual per status barang.
             'waAction' => $this->waActionFor($order),
         ]);
+    }
+
+    /**
+     * Input/update nomor resi (tracking) untuk order kurir manual (JNE).
+     * Notifikasi dikirim ke pembeli saat resi diisi.
+     */
+    public function updateTracking(Request $request, Order $order, RajaOngkirService $rajaOngkir): RedirectResponse
+    {
+        $data = $request->validate([
+            'tracking_number' => ['required', 'string', 'max:60'],
+        ]);
+
+        $order->update([
+            'tracking_number' => trim($data['tracking_number']),
+            'shipped_at' => now(),
+        ]);
+
+        // Notifikasi ke pembeli
+        if ($order->user) {
+            app(\App\Services\User\UserNotificationService::class)->notify(
+                $order->user,
+                'tracking_updated',
+                'Resi pengiriman: '.$data['tracking_number'],
+                '/profile/orders/'.$order->no_order
+            );
+        }
+
+        return redirect()->route('admin.orders.show', $order)
+            ->with('success', 'Nomor resi berhasil disimpan.');
     }
 
     /**

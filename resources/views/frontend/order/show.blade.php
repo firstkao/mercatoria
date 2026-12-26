@@ -183,6 +183,26 @@
             </div>
         </section>
 
+        @if (filled($order->tracking_number))
+            <section class="ac-sec">
+                <div class="ac-sec-h">
+                    <h2>Pelacakan Pengiriman</h2>
+                </div>
+                <div class="ac-body">
+                    <p style="margin:0 0 8px;font-size:14px;color:var(--color-ink)">
+                        Kurir: <strong>{{ strtoupper($order->courier ?: 'JNE') }}</strong>
+                        · Resi: <strong>{{ $order->tracking_number }}</strong>
+                        @if ($order->shipped_at)
+                            · Dikirim {{ $order->shipped_at->translatedFormat('d M Y, H:i') }} WIB
+                        @endif
+                    </p>
+                    <p style="margin:0;font-size:13px;color:var(--color-neutral-muted)">
+                        Lacak pengirimanmu di website JNE dengan nomor resi di atas.
+                    </p>
+                </div>
+            </section>
+        @endif
+
         @if ($order->status === 'menunggu_pelunasan_pengambilan' && $order->pickup_deadline_at)
             @php
                 $sisaJam = now()->diffInHours($order->pickup_deadline_at, false);

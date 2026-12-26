@@ -291,6 +291,7 @@ Route::middleware(['auth', 'auth.session', 'admin', 'no.store'])->prefix('office
     Route::post('/orders/inject', [AdminInjectOrderController::class, 'store'])->name('orders.inject.store');
     Route::post('/orders/bulk-status', [AdminOrderController::class, 'bulkStatus'])->name('orders.bulk-status');
     Route::get('/orders/{order:no_order}', [AdminOrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order:no_order}/tracking', [AdminOrderController::class, 'updateTracking'])->name('orders.tracking.update');
     Route::get('/orders/{order:no_order}/invoice', [AdminOrderController::class, 'invoice'])->name('orders.invoice');
     Route::get('/orders/{order:no_order}/packing-list', [AdminOrderController::class, 'packingList'])->name('orders.packing-list');
     Route::get('/orders/{order:no_order}/shipping-label', [AdminOrderController::class, 'shippingLabel'])->name('orders.shipping-label');

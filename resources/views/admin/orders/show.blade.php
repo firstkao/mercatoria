@@ -152,6 +152,27 @@
                                 <i class="bi bi-cloud-download"></i> Tarik dari Profil
                             </button>
                         </form>
+                        @if (filled($order->courier) && $order->platform === 'manual')
+                            <div class="ord-field" style="margin-top:10px;">
+                                <label class="ord-label">No. Resi (Tracking)</label>
+                                <form method="POST" action="{{ route('office.orders.tracking.update', $order->no_order) }}" style="display:flex; gap:6px;">
+                                    @csrf
+                                    <input type="text" name="tracking_number" class="ord-inp" style="flex:1;"
+                                           value="{{ $order->tracking_number }}" placeholder="Masukkan nomor resi JNE">
+                                    <button type="submit" class="ord-btn ord-btn-primary ord-btn-sm">
+                                        <i class="bi bi-truck"></i> Simpan
+                                    </button>
+                                </form>
+                                @if (filled($order->tracking_number))
+                                    <p style="margin:6px 0 0; font-size:12px; color:#555;">
+                                        Resi: <strong>{{ $order->tracking_number }}</strong>
+                                        @if ($order->shipped_at)
+                                            · Dikirim {{ $order->shipped_at->format('d/m/Y H:i') }}
+                                        @endif
+                                    </p>
+                                @endif
+                            </div>
+                        @endif
                     </div>
                 </div>
 

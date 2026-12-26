@@ -152,7 +152,7 @@
                                 <div class="ck-group">
                                     <span class="ck-group-label">Kurir</span>
                                     <div class="ck-opts ck-opts--platform">
-                                        <label class="ck-opt"><input type="radio" name="platform" value="manual" class="summary-trigger"><span>JNE<small>Dikirim ke alamat</small></span></label>
+                                        <label class="ck-opt"><input type="radio" name="platform" value="manual" class="summary-trigger"><span>JNE<small>Dikirim langsung</small></span></label>
                                     </div>
                                 </div>
                                 <input type="hidden" name="courier" id="courier_hidden" value="">
