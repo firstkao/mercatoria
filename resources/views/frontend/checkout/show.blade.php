@@ -169,7 +169,6 @@
                                     @if ($shippingGroups !== [])
                                         <div class="ck-opts ck-opts--service">
                                             @foreach ($shippingGroups as $group)
-                                                <div class="ck-group-label" style="width:100%; font-size:11px; font-weight:600; color:#757575; margin:8px 0 4px;">{{ $group['label'] }}</div>
                                                 @foreach ($group['options'] as $opt)
                                                     <label class="ck-opt ck-opt--sm">
                                                         <input type="radio" name="shipping_service" value="{{ $opt['code'] }}:{{ $opt['service'] }}"
@@ -456,18 +455,9 @@
 
                     // Tampilkan hanya layanan kurir yang dipilih
                     if (manual) {
-                        document.querySelectorAll('.ck-group-label').forEach(el => {
-                            const grp = el.textContent.trim().toUpperCase();
-                            const match = grp === selectedCourier.toUpperCase()
-                                || (selectedCourier === 'jne' && grp === 'JNE')
-                                || (selectedCourier === 'jnt' && grp === 'J&T')
-                                || (selectedCourier === 'lion' && grp === 'LION PARCEL');
-                            el.style.display = match ? '' : 'none';
-                            let next = el.nextElementSibling;
-                            while (next && !next.classList.contains('ck-group-label')) {
-                                if (next.tagName === 'LABEL') next.style.display = match ? '' : 'none';
-                                next = next.nextElementSibling;
-                            }
+                        document.querySelectorAll('input[name="shipping_service"]').forEach(inp => {
+                            const courier = String(inp.value).split(':')[0];
+                            inp.closest('label').style.display = (courier === selectedCourier) ? '' : 'none';
                         });
                     }
 
