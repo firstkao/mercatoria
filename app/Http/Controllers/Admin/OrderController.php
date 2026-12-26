@@ -491,6 +491,12 @@ class OrderController extends Controller
             $digits = '62'.substr((string) $digits, 1);
         }
 
+        // Pesanan kurir (JNE/J&T/Lion Parcel): semuanya serba sistem yang jalan,
+        // customer sudah full bayar → tidak perlu tombol WA manual.
+        if ($order->platform === Order::PLATFORM_MANUAL) {
+            return null;
+        }
+
         [$label, $text] = match ($order->status) {
             OrderStatus::SampaiWhIndonesia->value => [
                 'WA: Barang Sampai WH Indonesia',
