@@ -253,8 +253,8 @@ test('refund ditolak untuk order tanpa pembayaran terverifikasi atau berstatus t
 
 test('tolak bukti denda tidak error dan order tetap Menunggu Denda', function () {
     [, $order] = placeTestOrder();
-    $order->forceFill(['status' => 'menunggu_denda'])->save();
-    $payment = Payment::factory()->create(['order_id' => $order->id, 'type' => Payment::TYPE_PENALTY, 'status' => Payment::STATUS_PENDING]);
+    $order->forceFill(['status' => 'menunggu_denda', 'penalty_amount' => 100000])->save();
+    $payment = Payment::factory()->create(['order_id' => $order->id, 'type' => Payment::TYPE_PENALTY, 'status' => Payment::STATUS_PENDING, 'amount' => 100000]);
     $this->actingAs(User::factory()->admin()->create());
 
     $this->post("/office/orders/{$order->no_order}/payments/{$payment->id}/reject", ['reason' => 'Buram'])
