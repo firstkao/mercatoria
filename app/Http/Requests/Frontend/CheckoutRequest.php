@@ -33,7 +33,7 @@ class CheckoutRequest extends FormRequest
             'cart_item_ids.*' => ['integer'],
             // 'manual' = kurir (JNE), bukan marketplace; courier wajib ikut.
             'platform' => ['required', 'in:toco,shopee,manual'],
-            'courier' => ['nullable', 'required_if:platform,manual', 'in:jne'],
+            'courier' => ['nullable', 'required_if:platform,manual', 'in:jne,jnt,lion'],
             // Layanan kurir dari tarif RajaOngkir, format "jne:REG". Hanya kode
             // layanan yang divalidasi di sini — nominalnya dihitung ulang server.
             'shipping_service' => ['nullable', 'string', 'max:32', 'regex:/^[a-z]+:[A-Z0-9<>]+$/'],

@@ -152,7 +152,9 @@
                                 <div class="ck-group">
                                     <span class="ck-group-label">Kurir</span>
                                     <div class="ck-opts ck-opts--platform">
-                                        <label class="ck-opt"><input type="radio" name="platform" value="manual" class="summary-trigger"><span>JNE<small>Dikirim langsung</small></span></label>
+                                        <label class="ck-opt"><input type="radio" name="platform" value="manual" data-courier="jne" class="summary-trigger" checked><span>JNE<small>Dikirim langsung</small></span></label>
+                                        <label class="ck-opt"><input type="radio" name="platform" value="manual" data-courier="jnt" class="summary-trigger"><span>J&T<small>Dikirim langsung</small></span></label>
+                                        <label class="ck-opt"><input type="radio" name="platform" value="manual" data-courier="lion" class="summary-trigger"><span>Lion Parcel<small>Dikirim langsung</small></span></label>
                                     </div>
                                 </div>
                                 <input type="hidden" name="courier" id="courier_hidden" value="">
@@ -448,8 +450,26 @@
                     // Jalur kurir: courier wajib ikut, kalau marketplace dikosongkan
                     // supaya validasi server (required_if) tidak menolak order lama.
                     const manual = form.platform.value === 'manual';
-                    if (courierHidden) courierHidden.value = manual ? 'jne' : '';
+                    const selectedCourier = manual ? (form.querySelector('input[name="platform"]:checked')?.dataset?.courier || 'jne') : '';
+                    if (courierHidden) courierHidden.value = manual ? selectedCourier : '';
                     if (shippingServiceField) shippingServiceField.style.display = manual ? '' : 'none';
+
+                    // Tampilkan hanya layanan kurir yang dipilih
+                    if (manual) {
+                        document.querySelectorAll('.ck-group-label').forEach(el => {
+                            const grp = el.textContent.trim().toUpperCase();
+                            const match = grp === selectedCourier.toUpperCase()
+                                || (selectedCourier === 'jne' && grp === 'JNE')
+                                || (selectedCourier === 'jnt' && grp === 'J&T')
+                                || (selectedCourier === 'lion' && grp === 'LION PARCEL');
+                            el.style.display = match ? '' : 'none';
+                            let next = el.nextElementSibling;
+                            while (next && !next.classList.contains('ck-group-label')) {
+                                if (next.tagName === 'LABEL') next.style.display = match ? '' : 'none';
+                                next = next.nextElementSibling;
+                            }
+                        });
+                    }
 
                     // Kurir wajib bayar penuh: ongkir & asuransi adalah biaya nyata
                     // yang harus dilunasi di muka, bukan bagian barang yang bisa
@@ -588,7 +608,7 @@
                     const payload = {
                         cart_item_ids: cartItemIds,
                         platform: form.platform.value,
-                        courier: form.platform.value === 'manual' ? 'jne' : null,
+                        courier: form.platform.value === 'manual' ? (form.querySelector('input[name="platform"]:checked')?.dataset?.courier || 'jne') : null,
                         scheme: form.scheme.value,
                         payment_method: form.payment_method.value,
                         discount_type: discountTypeHidden.value,
