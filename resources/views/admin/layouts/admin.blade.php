@@ -676,5 +676,27 @@
         })();
     </script>
     @endif
+
+    {{-- Doherty threshold: feedback segera saat form submit --}}
+    <script>
+        document.addEventListener('submit', function (e) {
+            var form = e.target;
+            if (!form || form.tagName !== 'FORM') return;
+            var btn = form.querySelector('button[type="submit"], input[type="submit"]');
+            if (!btn || btn.disabled) return;
+            btn.disabled = true;
+            btn.setAttribute('aria-busy', 'true');
+            var origText = btn.textContent.trim();
+            btn.dataset.origText = origText;
+            btn.innerHTML = '<span class="inline-flex items-center gap-1.5"><svg class="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Sedang diproses...</span>';
+            setTimeout(function () {
+                if (btn.disabled) {
+                    btn.disabled = false;
+                    btn.removeAttribute('aria-busy');
+                    btn.textContent = btn.dataset.origText || origText;
+                }
+            }, 10000);
+        });
+    </script>
 </body>
 </html>

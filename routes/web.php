@@ -200,7 +200,7 @@ Route::post('/reseller/apply', [ResellerController::class, 'apply'])
 | Admin Panel (PRD 8/13/22) — auth + admin
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'auth.session', 'admin', 'no.store'])->prefix('office')->name('office.')->group(function () {
+Route::middleware(['auth', 'auth.session', 'admin', 'no.store', \App\Http\Middleware\ResponseTimeMiddleware::class])->prefix('office')->name('office.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     // ── Reseller / Sócio (PRD §52 v4.21) — tanpa ACC/tolak manual ──
