@@ -34,7 +34,7 @@ class RajaOngkirService
      * Layanan curah yang hanya masuk akal untuk kiriman besar. Minimum JTR
      * memang 10 kg, jadi menawarkannya untuk paket 1 kg cuma membingungkan.
      */
-    private const TRUCKING_SERVICES = ['JTR'];
+    private const TRUCKING_SERVICES = ['JTR', 'BIGPACK'];
 
     /** Nama pendek kurir untuk label grup (API mengirim nama panjang). */
     private const COURIER_NAMES = [
@@ -259,9 +259,8 @@ class RajaOngkirService
                 'description' => (string) ($row['description'] ?? ''),
                 'cost' => $cost,
                 'etd' => $this->humanEtd($row['etd'] ?? null),
-                'group_key' => $code.':'.(in_array($service, self::TRUCKING_SERVICES, true) ? 'trucking' : 'reguler'),
-                'group' => $this->courierLabel($code)
-                    .(in_array($service, self::TRUCKING_SERVICES, true) ? ' Trucking' : ' Reguler'),
+                'group_key' => $code,
+                'group' => $this->courierLabel($code),
             ];
         }
 

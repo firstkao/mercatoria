@@ -167,6 +167,7 @@
                                     @if ($shippingGroups !== [])
                                         <div class="ck-opts ck-opts--service">
                                             @foreach ($shippingGroups as $group)
+                                                <div class="ck-group-label" style="width:100%; font-size:11px; font-weight:600; color:#757575; margin:8px 0 4px;">{{ $group['label'] }}</div>
                                                 @foreach ($group['options'] as $opt)
                                                     <label class="ck-opt ck-opt--sm">
                                                         <input type="radio" name="shipping_service" value="{{ $opt['code'] }}:{{ $opt['service'] }}"

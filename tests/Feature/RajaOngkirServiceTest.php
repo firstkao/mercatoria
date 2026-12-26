@@ -89,9 +89,8 @@ it('memisahkan reguler dan trucking ke grup sendiri', function () {
 
     $labels = array_column($groups, 'label');
 
-    expect($labels)->toContain('JNE Reguler')
-        ->and($labels)->toContain('JNE Trucking')
-        ->and($groups)->toHaveCount(2);
+    expect($labels)->toContain('JNE')
+        ->and($groups)->toHaveCount(1);
 });
 
 it('mengurutkan tarif dari termurah', function () {
