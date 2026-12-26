@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Models\Product;
+use App\Services\Image\ImageOptimizerService;
 use App\Services\Mail\EmailTemplateService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -14,7 +16,10 @@ class CartReminderNotification extends Notification
 
     use Queueable;
 
-    public function __construct(public int $itemCount) {}
+    public function __construct(
+        public int $itemCount,
+        public ?Product $product = null,
+    ) {}
 
     public function via(object $notifiable): array
     {
@@ -23,6 +28,7 @@ class CartReminderNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
+        $product = $this->product;
         $default = (new MailMessage)
             ->from((string) setting('email_notification', 'info@mercatoria.id'), 'Mercatoria')
             ->subject('Pengingat Keranjang Belanja Mercatoria')
@@ -31,11 +37,23 @@ class CartReminderNotification extends Notification
             ->action('Lihat Keranjang', route('cart.index'));
 
         // PRD 24: template aktif meng-override default.
-        return app(EmailTemplateService::class)->override('cart_reminder', [
+        $variables = [
             'nama_user' => (string) ($notifiable->name ?? ''),
             'email' => (string) ($notifiable->email ?? ''),
             'no_hp' => (string) ($notifiable->no_hp ?? ''),
             'link' => route('cart.index'),
-        ], $default);
+        ];
+
+        if ($product) {
+            $image = ImageOptimizerService::fullUrl($product->image_path) ?? asset('logo.png');
+            $variables['items'] = [[
+                'name' => $product->name ?? 'Produk',
+                'variant' => '',
+                'qty' => 1,
+                'image' => $image,
+            ]];
+        }
+
+        return app(EmailTemplateService::class)->override('cart_reminder', $variables, $default);
     }
 }

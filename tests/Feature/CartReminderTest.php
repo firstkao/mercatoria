@@ -42,7 +42,7 @@ test('item yang sudah dihapus dari cart tidak dapat reminder', function () {
     Notification::assertNotSentTo($user, CartReminderNotification::class);
 });
 
-test('reminder tidak dikirim dua kali dalam 30 menit', function () {
+test('reminder tidak dikirim dua kali dalam 1 jam', function () {
     Notification::fake();
     $user = User::factory()->create();
     Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id]);
@@ -54,22 +54,25 @@ test('reminder tidak dikirim dua kali dalam 30 menit', function () {
     Notification::assertSentToTimes($user, CartReminderNotification::class, 1);
 });
 
-test('reminder kembali terkirim setelah 30 menit', function () {
+test('reminder kembali terkirim setelah 1 jam untuk item berikutnya', function () {
     Notification::fake();
     $user = User::factory()->create();
-    Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id]);
+    $product1 = productFinal255();
+    $product2 = productFinal85();
+    Cart::factory()->create(['user_id' => $user->id, 'product_id' => $product1->id]);
+    Cart::factory()->create(['user_id' => $user->id, 'product_id' => $product2->id]);
 
     $this->artisan('cart:send-reminder')->assertSuccessful();
-    CartReminder::query()->update(['created_at' => now()->subMinutes(31)]);
+    CartReminder::query()->update(['created_at' => now()->subMinutes(61)]);
     $this->artisan('cart:send-reminder')->assertSuccessful();
 
     expect(CartReminder::where('user_id', $user->id)->count())->toBe(2);
 });
 
-test('jadwal cart:send-reminder terdaftar tiap 30 menit', function () {
+test('jadwal cart:send-reminder terdaftar tiap jam', function () {
     $events = collect(app(Schedule::class)->events());
     $event = $events->first(fn ($e) => str_contains((string) $e->command, 'cart:send-reminder'));
 
-    expect($event->expression)->toBe('*/30 * * * *')
+    expect($event->expression)->toBe('0 * * * *')
         ->and($event->timezone)->toBe('Asia/Jakarta');
 });

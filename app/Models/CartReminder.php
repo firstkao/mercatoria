@@ -12,8 +12,14 @@ class CartReminder extends Model
 
     protected $fillable = [
         'user_id',
+        'product_id',
         'followed_up_at',
     ];
+
+    public function product(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Product::class);
+    }
 
     protected function casts(): array
     {

@@ -64,7 +64,6 @@ final class SettingsCatalog
         ['key' => 'auto_delete_crush_days', 'value' => '30', 'type' => 'int', 'group' => 'user', 'description' => 'Auto-delete akun Crush tanpa transaksi.'],
         ['key' => 'view_limit', 'value' => '10', 'type' => 'int', 'group' => 'user', 'description' => 'View limit detail produk untuk Crush/Ex/ONS.'],
         ['key' => 'email_verification_hours', 'value' => '24', 'type' => 'int', 'group' => 'user', 'description' => 'Masa berlaku link verifikasi email.'],
-        ['key' => 'cart_reminder_minutes', 'value' => '30', 'type' => 'int', 'group' => 'user', 'description' => 'Interval pengingat keranjang.'],
         ['key' => 'cart_abandoned_hours', 'value' => '24', 'type' => 'int', 'group' => 'user', 'description' => 'Batas jam keranjang dianggap ditinggalkan.'],
         ['key' => 'unblock_grace_days', 'value' => '7', 'type' => 'int', 'group' => 'user', 'description' => 'Grace period setelah unblock.'],
         ['key' => 'state_threshold_ex_days', 'value' => '30', 'type' => 'int', 'group' => 'user', 'description' => 'Ambang transisi ke Ex (hari sejak pesanan terakhir keputus).'],

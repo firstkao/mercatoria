@@ -11,10 +11,11 @@ return new class extends Migration
         Schema::create('cart_reminders', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('product_id')->nullable()->constrained()->nullOnDelete();
             $table->timestamp('followed_up_at')->nullable();
             $table->timestamps();
 
-            $table->index(['user_id', 'created_at']);
+            $table->index(['user_id', 'product_id', 'created_at']);
         });
     }
 

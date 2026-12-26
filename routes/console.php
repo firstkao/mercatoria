@@ -43,8 +43,8 @@ Schedule::command('orders:expire-unpaid')->everyFifteenMinutes()->timezone('Asia
 Schedule::command('orders:expire-penalties')->everyFifteenMinutes()->timezone('Asia/Jakarta');
 Schedule::command('orders:hangus-expired')->everyFifteenMinutes()->timezone('Asia/Jakarta');
 
-// Cart reminder (PRD 16.3/37.3) — Bell + Email info@ tiap 30 menit selama item masih di cart.
-Schedule::command('cart:send-reminder')->everyThirtyMinutes()->timezone('Asia/Jakarta');
+// Cart reminder (PRD 16.3/37.3) — 1 produk/jam via Bell + Email info@ selama item masih di cart.
+Schedule::command('cart:send-reminder')->hourly()->timezone('Asia/Jakarta');
 
 // CRM win-back (keputusan desain): pelanggan pasif diemail biar mampir lagi.
 // Batas & anti-spam via settings winback_days / winback_repeat_days.
