@@ -3,7 +3,7 @@
 {{-- Bell notifikasi (PRD 43.2&ndash;43.4): navbar — badge merah #9E2B25 (token danger), dropdown 10 terbaru --}}
 <details class="notification-bell relative">
     <summary class="relative list-none cursor-pointer text-[#26222f] transition-colors hover:text-[#0C6FA6]" aria-label="Notifikasi">
-        <x-icons.bell width="18" height="18" />
+        <x-icons.bell width="18" height="18" class="{{ $unreadCount > 0 ? 'bell-ring' : '' }}" />
         @if ($unreadCount > 0)
             <span class="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#9E2B25] px-1 text-[9px] font-semibold text-white"
                   data-unread="{{ $unreadCount }}">

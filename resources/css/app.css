@@ -628,6 +628,21 @@ input[type='number'] {
         .ck-group:first-child { margin-top: 0; }
         .ck-group-label { display: block; font-size: 12px; font-weight: 500; color: #757575; margin-bottom: 6px; }
 
+        /* Bell ring micro-interaction */
+        @keyframes bell-ring {
+            0% { transform: rotate(0deg); }
+            15% { transform: rotate(15deg); }
+            30% { transform: rotate(-12deg); }
+            45% { transform: rotate(8deg); }
+            60% { transform: rotate(-5deg); }
+            75% { transform: rotate(2deg); }
+            100% { transform: rotate(0deg); }
+        }
+        .bell-ring {
+            animation: bell-ring 0.6s ease-in-out 1;
+            transform-origin: top center;
+        }
+
         /* ═══ Diskon — toggle row ═══ */
         .ck-disc-toggle {
             display: flex; align-items: center; gap: 10px; cursor: pointer;
@@ -1102,3 +1117,9 @@ input[type='number'] {
 .fv-err { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: #9E2B25; }
 [data-validate] .is-invalid { border-color: #9E2B25; }
 [data-validate] select.is-invalid { border-color: #9E2B25; }
+/* Tombol sekunder — digunakan untuk aksi pendukung (batal, bantu) di seluruh admin.
+   Warna #757575 dengan letter-spacing kapital, bukan solid accent, agar tidak konkurensi dengan primary action. */
+.btn-secondary { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; font: 500 13px/19px "Roboto", system-ui, sans-serif; padding: 6px 12px; border: 1px solid #757575; border-radius: 9999px; color: #757575; background: transparent; cursor: pointer; transition: border-color .15s, color .15s; }
+.btn-secondary:hover { border-color: #555; color: #555; }
+.btn-secondary:focus-visible { outline: 2px solid #26222f; outline-offset: 2px; }
+.btn-secondary:focus-visible:hover { border-color: #26222f; color: #26222f; }
