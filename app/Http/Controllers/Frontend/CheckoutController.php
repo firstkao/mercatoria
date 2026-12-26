@@ -79,7 +79,8 @@ class CheckoutController extends Controller
             // Dua angka: berat produk CN (dasar) dan berat tagih yang dikirim ke kurir.
             'shippingWeightGram' => $this->shipping->totalWeightGram($lines),
             'shippingBillableGram' => $this->rajaOngkir->billableWeight($this->shipping->totalWeightGram($lines)),
-            'insurancePercent' => (float) setting('insurance_percent', 0.2),
+            'insurancePercent' => \App\Services\Order\RajaOngkirService::insurancePercentFor('jne'),
+            'insuranceRates' => \App\Services\Order\RajaOngkirService::insuranceRates(),
             'methods' => PaymentMethod::where('is_active', true)->get(),
             'coinBalance' => (int) Coin::where('user_id', $request->user()->id)->value('balance'),
             'maxCoin' => (int) $this->shipping->maxCoinDiscount(
@@ -139,7 +140,7 @@ class CheckoutController extends Controller
             $data['platform'],
             $data['payment_method'],
             (float) ($quote['cost'] ?? 0),
-            $this->shipping->insuranceCost($subtotal, $discount, $data['platform']),
+            $this->shipping->insuranceCost($subtotal, $discount, $data['platform'], $data['courier'] ?? null),
         );
 
         return response()->json($totals);

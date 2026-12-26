@@ -239,7 +239,6 @@ class SettingsController extends Controller
             'promo_min_spend',
             'promo_discount',
             'insurance_min_cost',
-            'shipping_free_min_total',
         ];
 
         $boolKeys = [

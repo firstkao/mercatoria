@@ -133,9 +133,9 @@
                         </div>
                     </section>
 
-                    {{-- Pembayaran --}}
+                    {{-- Pengiriman & Pembayaran --}}
                     <section class="ck-sec">
-                        <h2>Pembayaran</h2>
+                        <h2>Pengiriman & Pembayaran</h2>
                         <div class="ck-body">
                             {{-- Satu grup: marketplace (Toco/Shopee) atau kurir (JNE).
                                  JNE disimpan sebagai platform=manual + courier=jne supaya
@@ -340,6 +340,7 @@
                     // dengan minimum dari setting. Dihitung ulang di server saat
                     // pesanan dibuat; angka di sini hanya untuk tampilan instan.
                     insurancePercent: @json((float) $insurancePercent) / 100,
+                    insuranceRates: @json($insuranceRates ?? ['jne' => 0.2, 'jnt' => 0.2, 'lion' => 0.4]),
                     insuranceMin: @json((float) setting('insurance_min_cost', 0)),
                 };
 
@@ -393,8 +394,12 @@
                 // ongkir), persis seperti ShippingCalculatorService::insuranceCost.
                 function getInsuranceCost(totalBarang) {
                     if (form.platform.value !== 'manual') return 0;
-                    if (!CONFIG.insurancePercent) return 0;
-                    const premi = Math.round(totalBarang * CONFIG.insurancePercent);
+                    // Premi per kurir: JNE 0.2%, J&T 0.2%, Lion Parcel 0.4%.
+                    const svc = getShippingService();
+                    const courier = svc ? String(svc.value).split(':')[0] : 'jne';
+                    const rate = (CONFIG.insuranceRates && CONFIG.insuranceRates[courier]) || CONFIG.insurancePercent;
+                    if (!rate) return 0;
+                    const premi = Math.round(totalBarang * (rate / 100));
                     return Math.max(CONFIG.insuranceMin || 0, premi);
                 }
 

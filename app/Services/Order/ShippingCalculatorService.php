@@ -340,13 +340,15 @@ class ShippingCalculatorService
      * marketplace dan sudah ditanggung platformnya, jadi menghitung premi di
      * sini berarti menagih jasa yang tidak kita berikan.
      */
-    public function insuranceCost(float $subtotal, float $discount, string $platform): float
+    public function insuranceCost(float $subtotal, float $discount, string $platform, ?string $courier = null): float
     {
         if ($platform !== Order::PLATFORM_MANUAL) {
             return 0.0;
         }
 
-        $percent = (float) setting('insurance_percent', 0.2);
+        $percent = $courier !== null
+            ? \App\Services\Order\RajaOngkirService::insurancePercentFor($courier)
+            : (float) setting('insurance_percent', 0.2);
 
         if ($percent <= 0) {
             return 0.0;

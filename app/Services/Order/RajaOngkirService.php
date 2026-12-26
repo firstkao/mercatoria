@@ -28,7 +28,7 @@ class RajaOngkirService
      * JTR biasa (per-kg) tetap dipakai: 20 kg = Rp 560.000, 130 kg = Rp 3,64
      * juta — selalu lebih murah daripada varian charter di berat yang sama.
      */
-    private const DEFAULT_ALLOWED = 'jne:CTC,jne:CTCYES,jne:CTCSPS,jne:JTR';
+    private const DEFAULT_ALLOWED = 'jne:CTC,jne:CTCYES,jne:CTCSPS,jne:JTR,jnt:EZ,lion:REGPACK,lion:BIGPACK';
 
     /**
      * Layanan curah yang hanya masuk akal untuk kiriman besar. Minimum JTR
@@ -45,7 +45,30 @@ class RajaOngkirService
         'ninja' => 'Ninja Xpress',
         'pos' => 'POS Indonesia',
         'tiki' => 'TIKI',
+        'lion' => 'Lion Parcel',
     ];
+
+    /**
+     * Premi asuransi per kurir (% dari nilai barang setelah diskon).
+     * JNE 0.2%, J&T 0.2%, Lion Parcel 0.4%.
+     */
+    private const INSURANCE_RATES = [
+        'jne' => 0.2,
+        'jnt' => 0.2,
+        'lion' => 0.4,
+    ];
+
+    public static function insurancePercentFor(string $courier): float
+    {
+        $code = strtolower(trim($courier));
+        return (float) (self::INSURANCE_RATES[$code] ?? 0.2);
+    }
+
+    /** @return array<string, float> */
+    public static function insuranceRates(): array
+    {
+        return self::INSURANCE_RATES;
+    }
 
     public function isConfigured(): bool
     {
@@ -150,7 +173,7 @@ class RajaOngkirService
      */
     public function couriers(): array
     {
-        $raw = 'jne';
+        $raw = 'jne,jnt,lion';
         $codes = array_filter(array_map(
             fn (string $c) => strtolower(trim($c)),
             explode(',', $raw)
@@ -303,7 +326,7 @@ class RajaOngkirService
      */
     private function allowedServices(): array
     {
-        $raw = 'jne:CTC,jne:CTCYES,jne:CTCSPS,jne:JTR';
+        $raw = 'jne:CTC,jne:CTCYES,jne:CTCSPS,jne:JTR,jnt:EZ,lion:REGPACK,lion:BIGPACK';
 
         $list = array_filter(array_map(function (string $pair): string {
             $parts = explode(':', trim($pair));
@@ -331,7 +354,7 @@ class RajaOngkirService
      */
     public function effectiveWeight(int $productWeightGram): int
     {
-        $factor = 0.5;
+        $factor = (float) setting('rajaongkir_weight_factor', 0.5);
         $factor = max(0.0, $factor);
 
         return max(0, (int) round($productWeightGram * $factor));

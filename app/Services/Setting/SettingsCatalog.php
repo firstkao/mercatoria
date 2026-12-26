@@ -35,7 +35,6 @@ final class SettingsCatalog
         // Kurir & ongkir otomatis (RajaOngkir). API key TIDAK disimpan di sini —
         // kredensial tetap di .env (RAJAONGKIR_API_KEY) supaya tidak ikut
         // terekspos lewat halaman Settings atau log perubahan admin.
-        ['key' => 'shipping_free_min_total', 'value' => '0', 'type' => 'int', 'group' => 'pricing', 'description' => 'Minimal belanja untuk gratis ongkir. 0 = tidak ada.'],
         // Asuransi pengiriman: wajib, ditagih sebagai baris terpisah dari ongkir.
         ['key' => 'insurance_percent', 'value' => '0.2', 'type' => 'string', 'group' => 'pricing', 'description' => 'Premi asuransi pengiriman (%). 0 = tanpa premi.'],
         ['key' => 'insurance_min_cost', 'value' => '0', 'type' => 'int', 'group' => 'pricing', 'description' => 'Premi asuransi minimum (Rp). 0 = tanpa minimum.'],

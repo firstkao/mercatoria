@@ -360,13 +360,12 @@
             <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:24px;">
                 <h3 style="margin:0 0 4px; font-size:14px; font-weight:600; color:#26222f;">Asuransi &amp; Gratis Ongkir</h3>
                 <p style="margin:0 0 16px; font-size:12px; color:#757575; line-height:1.5;">
-                    Kurir &amp; ongkir otomatis (JNE REG/YES/JTR) dihitung dari RajaOngkir — konfigurasi ada di kode, tidak perlu diatur di sini.
+                    Kurir &amp; ongkir otomatis (JNE, J&T, Lion Parcel) dihitung dari RajaOngkir — konfigurasi ada di kode, tidak perlu diatur di sini.
                 </p>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px;">
                     @foreach ([
                         ['insurance_percent', 'Premi Asuransi', 'text', 'Persen dari nilai barang. 0 = tanpa premi.'],
                         ['insurance_min_cost', 'Premi Asuransi Minimum', 'number', 'Premi minimum (Rp). 0 = tanpa minimum.'],
-                        ['shipping_free_min_total', 'Gratis Ongkir Mulai', 'number', 'Min. belanja gratis ongkir (Rp). 0 = tidak ada.'],
                         
                     ] as [$key, $label, $inputType, $hint])
                         <div>

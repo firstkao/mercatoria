@@ -176,7 +176,7 @@ class CheckoutService
             }
 
             $shippingCost = (float) $quote['cost'];
-            $insuranceCost = $this->shipping->insuranceCost($subtotal, $discountAmount, $data['platform']);
+            $insuranceCost = $this->shipping->insuranceCost($subtotal, $discountAmount, $data['platform'], $isManual ? ($data['courier'] ?? 'jne') : null);
 
             $totals = $this->shipping->calculateCheckoutTotal(
                 $lines->map(fn ($line) => [
@@ -202,7 +202,7 @@ class CheckoutService
                 'shipping_etd' => $quote['option']['etd'] ?? null,
                 'shipping_cost' => $totals['shipping_cost'],
                 'insurance_cost' => $totals['insurance_cost'],
-                'insurance_percent' => $isManual ? setting('insurance_percent', 0.2) : null,
+                'insurance_percent' => $isManual ? $this->rajaOngkir->insurancePercentFor($data['courier'] ?? 'jne') : null,
                 'weight_gram' => $weightGram,
                 // Berat yang benar-benar dikirim ke kurir: sudah dikali faktor
                 // btm→jkt dan dibulatkan ke atas per kg. Disimpan terpisah supaya

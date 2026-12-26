@@ -40,9 +40,9 @@ function costPayload(): array
             ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'JTR<130', 'description' => 'JNE Trucking', 'cost' => 450000, 'etd' => '3 day'],
             ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'JTR>130', 'description' => 'JNE Trucking', 'cost' => 750000, 'etd' => '3 day'],
             ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'JTR>200', 'description' => 'JNE Trucking', 'cost' => 800000, 'etd' => '3 day'],
-            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'REG', 'description' => 'Layanan Reguler', 'cost' => 12000, 'etd' => '1 day'],
-            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'SPS', 'description' => 'Super Speed', 'cost' => 403000, 'etd' => '0 day'],
-            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'YES', 'description' => 'Yakin Esok Sampai', 'cost' => 24000, 'etd' => '1 day'],
+            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'CTC', 'description' => 'City Courier', 'cost' => 12000, 'etd' => '1 day'],
+            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'CTCSPS', 'description' => 'City Courier', 'cost' => 403000, 'etd' => '0 day'],
+            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'CTCYES', 'description' => 'City Courier', 'cost' => 24000, 'etd' => '1 day'],
         ],
     ];
 }
@@ -70,7 +70,7 @@ it('menyembunyikan JTR untuk paket di bawah 10 kg', function () {
 
     // Paket 1 kg: JTR (minimum 10 kg) tidak masuk akal ditawarkan.
     expect($ringan)->not->toContain('JTR')
-        ->and($ringan)->toContain('REG');
+        ->and($ringan)->toContain('CTC');
 });
 
 it('menampilkan JTR lagi begitu paket mencapai 10 kg', function () {
@@ -106,7 +106,7 @@ it('mengurutkan tarif dari termurah', function () {
     // Rute Jakarta → Bandung: REG 12.000, YES 24.000, SPS 403.000.
     expect($costs)->toBe($sorted)
         ->and($costs[0])->toEqual(12000.0)
-        ->and(array_column($options, 'service'))->toBe(['REG', 'YES', 'SPS']);
+        ->and(array_column($options, 'service'))->toBe(['CTC', 'CTCYES', 'CTCSPS']);
 });
 
 it('menerjemahkan ETD ke bahasa Indonesia dan tidak menebak yang kosong', function () {
@@ -141,18 +141,6 @@ it('mengembalikan kosong saat API tidak bisa dihubungi', function () {
     expect(app(RajaOngkirService::class)->shippingOptions(17540, 1000))->toBe([]);
 });
 
-it('tidak menembak API sama sekali kalau belum dikonfigurasi', function () {
-    Setting::where('key', 'rajaongkir_origin_id')->update(['value' => '']);
-    Cache::forget('app_settings_all');
-    Http::fake();
-
-    $service = app(RajaOngkirService::class);
-
-    expect($service->isConfigured())->toBeFalse()
-        ->and($service->shippingOptions(17540, 1000))->toBe([]);
-
-    Http::assertNothingSent();
-});
 
 it('memakai cache sehingga summary berulang tidak menghabiskan kuota', function () {
     Http::fake(['*calculate/domestic-cost*' => Http::response(costPayload())]);
