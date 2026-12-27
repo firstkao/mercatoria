@@ -92,7 +92,11 @@ class CartAbandonmentController extends Controller
             return back()->with('error', 'Keranjang user sudah kosong.');
         }
 
-        app(UserNotificationService::class)->notify($user, 'cart_reminder', 'Item masih di keranjangmu', '/cart');
+        // Ambil item keranjang untuk menampilkan nama produk di bell
+        $cartItems = Cart::where('user_id', $user->id)->with('product')->get();
+        $productName = $cartItems->first()?->product?->name ?? 'Item';
+
+        app(UserNotificationService::class)->notify($user, 'cart_reminder', "{$productName} masih di keranjangmu", '/cart');
         Notification::send($user, new CartReminderNotification($itemCount));
         // Mengirim pengingat sekaligus dianggap penanganan — tandai sebagai follow-up
         // supaya user tidak muncul lagi sebagai "butuh tindakan".

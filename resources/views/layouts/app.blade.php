@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ trim($__env->yieldContent('title')) ?: ($seo['title'] ?? 'MERCATORIA') }}</title>
     @if (isset($seo))
         <meta name="description" content="{{ $seo['description'] }}">
@@ -29,7 +29,7 @@
     <script src="{{ asset('js/app-modal.js') }}" defer></script>
     <x-ga4 />
 </head>
-<body id="top" class="flex min-h-screen flex-col bg-[#f7f7f7] font-sans text-ink antialiased">
+<body id="top" class="has-mnav flex min-h-screen flex-col bg-[#f7f7f7] font-sans text-ink antialiased">
     @include('frontend.partials._header')
 
     @if (setting('footer_position', 'bottom') === 'top')
@@ -73,7 +73,6 @@
         @include('frontend.partials._footer')
     @endif
 
-    @include('frontend.partials._mobile-bottom-nav')
 
     {{-- Aksi mengapung SEMUA halaman user: panah ke atas + WhatsApp admin dalam
          satu tumpukan (keputusan pemilik 19 Des 2026 — sebelumnya panah ke atas

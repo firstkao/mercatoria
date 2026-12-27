@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <x-seo-head :seo="$seo" :json-ld="$jsonLd" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,7 +11,7 @@
     <x-ga4 />
     @include('frontend.partials._home-style')
 </head>
-<body id="top" class="flex min-h-screen flex-col font-sans text-ink antialiased" style="background:#f7f7f7;font-family:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif">
+<body id="top" class="has-mnav flex min-h-screen flex-col font-sans text-ink antialiased" style="background:#f7f7f7;font-family:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif">
     @include('frontend.partials._header')
 
     @if (setting('footer_position', 'bottom') === 'top')

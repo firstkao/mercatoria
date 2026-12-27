@@ -1,109 +1,172 @@
-{{-- Mobile bottom nav (Centre FAB pattern). Hanya tampil di mobile (<768px). --}}
+{{--
+    Bilah tab bawah — SATU-SATUNYA navigasi utama di layar < 1024px.
+
+    Rombakan 21 Des 2026. Sebelumnya navigasi mobile tersebar di tiga tempat
+    (hamburger: Beranda + Akun Saya · header: keranjang + profil · tab bar:
+    Home, Katalog, keranjang, Pesanan, Akun) sehingga satu tujuan bisa dicapai
+    lewat dua-tiga tombol berbeda. Sekarang tab bar memegang semua tujuan
+    utama; header hanya menyisakan logo + cari + notifikasi, dan laci menu
+    hanya memuat hal yang tidak muat di tab (game/developer, program, info).
+
+    Tab "Akun" membuka bottom sheet: tamu melihat Masuk/Daftar, pengguna login
+    melihat pintasan akun + Keluar. Jadi tab ini bukan tautan ke halaman
+    desktop, melainkan pintu akun versi ponsel.
+--}}
 @php
-    $cartCount = auth()->check() ? \App\Models\Cart::where('user_id', auth()->id())->sum('qty') : 0;
-    $activeRoute = request()->route()?->getName();
+    $auth = auth()->check();
+    $cartCount = $auth ? ($cartCount ?? 0) : 0;
+    $unreadCount = (int) ($bellUnreadCount ?? 0);
+    $routeName = (string) request()->route()?->getName();
+
+    $tabs = [
+        [
+            'key' => 'home',
+            'label' => 'Beranda',
+            'href' => route('home'),
+            'icon' => 'home',
+            'on' => $routeName === 'home',
+        ],
+        [
+            'key' => 'catalog',
+            'label' => 'Katalog',
+            'href' => route('catalog.all'),
+            'icon' => 'grid',
+            'on' => str_starts_with($routeName, 'catalog') || in_array($routeName, ['search', 'product.show', 'page.preorder-baru'], true),
+        ],
+        [
+            'key' => 'cart',
+            'label' => 'Keranjang',
+            'href' => route('cart.index'),
+            'icon' => 'shopping-cart',
+            'badge' => $cartCount,
+            'on' => str_starts_with($routeName, 'cart') || str_starts_with($routeName, 'checkout'),
+        ],
+        [
+            'key' => 'orders',
+            'label' => 'Pesanan',
+            'href' => route('orders.index'),
+            'icon' => 'receipt',
+            'on' => str_starts_with($routeName, 'orders'),
+        ],
+    ];
+
+    $accountOn = str_starts_with($routeName, 'profile') || in_array($routeName, ['dashboard', 'verification.notice'], true);
 @endphp
-<nav class="mbn" aria-label="Navigasi mobile">
-    <a href="{{ route('home') }}" class="mbn-item {{ $activeRoute === 'home' ? 'is-on' : '' }}">
-        <i class="bi bi-house"></i>
-        <span>Home</span>
-    </a>
-    <a href="{{ route('catalog.all') }}" class="mbn-item {{ str_starts_with($activeRoute ?? '', 'catalog') ? 'is-on' : '' }}">
-        <i class="bi bi-grid"></i>
-        <span>Katalog</span>
-    </a>
-    <a href="{{ route('cart.index') }}" class="mbn-fab" aria-label="Keranjang">
-        <i class="bi bi-cart3"></i>
-        @if ($cartCount > 0)
-            <span class="mbn-badge">{{ $cartCount > 99 ? '99+' : $cartCount }}</span>
-        @endif
-    </a>
-    <a href="{{ route('orders.index') }}" class="mbn-item {{ str_starts_with($activeRoute ?? '', 'orders') ? 'is-on' : '' }}">
-        <i class="bi bi-receipt"></i>
-        <span>Pesanan</span>
-    </a>
-    <a href="{{ route('profile.edit') }}" class="mbn-item {{ str_starts_with($activeRoute ?? '', 'profile') ? 'is-on' : '' }}">
-        <i class="bi bi-person"></i>
-        <span>Akun</span>
-    </a>
+
+<nav class="mtb" aria-label="Navigasi utama">
+    @foreach ($tabs as $tab)
+        <a href="{{ $tab['href'] }}" class="mtb-item {{ $tab['on'] ? 'is-on' : '' }}" @if ($tab['on']) aria-current="page" @endif>
+            <span class="mtb-ico">
+                <x-dynamic-component :component="'icons.'.$tab['icon']" width="22" height="22" />
+                @if (($tab['badge'] ?? 0) > 0)
+                    <span class="mtb-badge">{{ $tab['badge'] > 99 ? '99+' : $tab['badge'] }}</span>
+                @endif
+            </span>
+            <span class="mtb-label">{{ $tab['label'] }}</span>
+        </a>
+    @endforeach
+
+    <button type="button" class="mtb-item {{ $accountOn ? 'is-on' : '' }}" data-mnav-open="account" aria-expanded="false" aria-controls="mnav-account">
+        <span class="mtb-ico">
+            <x-icons.user width="22" height="22" />
+            @if ($auth && $unreadCount > 0)
+                <span class="mtb-badge mtb-badge--dot" aria-hidden="true"></span>
+            @endif
+        </span>
+        <span class="mtb-label">Akun</span>
+    </button>
 </nav>
-<style>
-    .mbn {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        z-index: 50;
-        display: flex;
-        align-items: center;
-        justify-content: space-around;
-        height: 64px;
-        padding-bottom: env(safe-area-inset-bottom, 0);
-        background: #fff;
-        border-top: 1px solid #ddd;
-        box-shadow: 0 -2px 10px rgba(0,0,0,.05);
-    }
-    .mbn-item {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 2px;
-        flex: 1;
-        height: 100%;
-        font-size: 11px;
-        color: #757575;
-        text-decoration: none;
-        transition: color .15s;
-    }
-    .mbn-item i { font-size: 20px; }
-    .mbn-item.is-on { color: #26222f; font-weight: 500; }
-    .mbn-item.is-on::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        width: 24px;
-        height: 2px;
-        background: #26222f;
-        border-radius: 1px;
-    }
-    .mbn-item { position: relative; }
-    .mbn-fab {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 56px;
-        height: 56px;
-        margin-top: -20px;
-        border-radius: 50%;
-        background: #26222f;
-        color: #fff;
-        box-shadow: 0 4px 12px rgba(38,34,47,.3);
-        transition: transform .15s, box-shadow .15s;
-    }
-    .mbn-fab i { font-size: 22px; }
-    .mbn-fab:active { transform: scale(0.95); }
-    .mbn-badge {
-        position: absolute;
-        top: -4px;
-        right: -4px;
-        min-width: 18px;
-        height: 18px;
-        padding: 0 4px;
-        border-radius: 9px;
-        background: #9E2B25;
-        color: #fff;
-        font-size: 10px;
-        font-weight: 600;
-        line-height: 18px;
-        text-align: center;
-    }
-    @media (min-width: 768px) {
-        .mbn { display: none; }
-    }
-    body { padding-bottom: 64px; }
-    @media (min-width: 768px) {
-        body { padding-bottom: 0; }
-    }
-</style>
+
+{{-- ═══ Sheet akun ═══ --}}
+<div class="mnav-sheet mnav-sheet--account" id="mnav-account" role="dialog" aria-modal="true" aria-label="Akun" hidden>
+    <div class="mnav-sheet__head">
+        @if ($auth)
+            <div class="mnav-account-id">
+                <p class="mnav-sheet__title">{{ auth()->user()->name }}</p>
+                <p class="mnav-account-mail">{{ auth()->user()->email }}</p>
+            </div>
+        @else
+            <p class="mnav-sheet__title">Akun</p>
+        @endif
+        <button type="button" class="mnav-hit mnav-hit--quiet" data-mnav-close aria-label="Tutup">
+            <x-icons.x-lg width="18" height="18" />
+        </button>
+    </div>
+
+    <div class="mnav-sheet__body">
+        @auth
+            @php
+                $socio = auth()->user()->customer?->reseller_status;
+                $isSocio = $socio !== null && $socio !== 'none';
+            @endphp
+
+            <div class="mnav-group">
+                <p class="mnav-eyebrow">Belanja</p>
+                <a href="{{ route('dashboard') }}" class="mnav-row mnav-row--icon">
+                    <x-icons.receipt width="17" height="17" /><span>Tagihan Saya</span>
+                </a>
+                <a href="{{ route('orders.index') }}?redirect={{ url()->current() }}" class="mnav-row mnav-row--icon">
+                    <x-icons.bag width="17" height="17" /><span>Pesanan Saya</span>
+                </a>
+                <a href="{{ route('cart.index') }}?redirect={{ url()->current() }}" class="mnav-row mnav-row--icon">
+                    <x-icons.shopping-cart width="17" height="17" /><span>Keranjang</span>
+                    @if ($cartCount > 0)<span class="mnav-row__count">{{ $cartCount }}</span>@endif
+                </a>
+            </div>
+
+            @unless ($isSocio)
+                <div class="mnav-group">
+                    <p class="mnav-eyebrow">Loyalitas</p>
+                    <a href="{{ route('profile.coins') }}" class="mnav-row mnav-row--icon">
+                        <x-icons.coins width="17" height="17" /><span>Koin</span>
+                    </a>
+                    <a href="{{ route('profile.wallet') }}" class="mnav-row mnav-row--icon">
+                        <x-icons.ticket width="17" height="17" /><span>Voucher</span>
+                    </a>
+                    <a href="{{ route('profile.referral') }}" class="mnav-row mnav-row--icon">
+                        <x-icons.people width="17" height="17" /><span>Undang Teman</span>
+                    </a>
+                </div>
+            @endunless
+
+            <div class="mnav-group">
+                <p class="mnav-eyebrow">Profil</p>
+                <a href="{{ route('profile.notifications') }}" class="mnav-row mnav-row--icon">
+                    <x-icons.bell width="17" height="17" /><span>Notifikasi</span>
+                    @if ($unreadCount > 0)<span class="mnav-row__count">{{ $unreadCount > 99 ? '99+' : $unreadCount }}</span>@endif
+                </a>
+                <a href="{{ route('login') }}?redirect={{ url()->current() }}" class="mnav-row mnav-row--icon">
+                    <x-icons.user width="17" height="17" /><span>Edit Profil</span>
+                </a>
+                @if ($isSocio)
+                    <a href="{{ route('reseller.masuk') }}" class="mnav-row mnav-row--icon">
+                        <x-icons.trophy width="17" height="17" /><span>Area Sócio</span>
+                    </a>
+                @endif
+            </div>
+
+            <form method="POST" action="{{ route('logout') }}" class="mnav-group mnav-group--end">
+                @csrf
+                <button type="submit" class="mnav-row mnav-row--icon mnav-row--danger">
+                    <x-icons.box-arrow-right width="17" height="17" /><span>Keluar</span>
+                </button>
+            </form>
+        @else
+            <div class="mnav-group">
+                <p class="mnav-eyebrow">Masuk dulu, ya</p>
+                <p class="mnav-note">Katalog, keranjang, dan pesanan terbuka setelah kamu punya akun. Halaman informasi tetap bisa dibaca tanpa masuk.</p>
+                <div class="mnav-auth">
+                    <a href="{{ route('login') }}" class="mnav-auth__btn is-primary">Masuk</a>
+                    <a href="{{ route('register') }}" class="mnav-auth__btn">Buat akun</a>
+                </div>
+            </div>
+
+            <div class="mnav-group">
+                <p class="mnav-eyebrow">Kenali dulu</p>
+                <a href="{{ route('page.cara-belanja') }}" class="mnav-row">Cara Belanja</a>
+                <a href="{{ route('page.faq') }}" class="mnav-row">Tanya Jawab Umum</a>
+                <a href="{{ route('reseller.show') }}" class="mnav-row">Program Sócio</a>
+            </div>
+        @endauth
+    </div>
+</div>

@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>@yield('title', 'MERCATORIA')</title>
     {{-- Halaman auth tidak punya nilai di hasil pencarian — jangan diindeks. --}}
     <meta name="robots" content="noindex, follow">
@@ -15,7 +15,7 @@
     <script src="{{ asset('js/app-modal.js') }}" defer></script>
     <x-ga4 />
 </head>
-<body id="top" class="flex min-h-screen flex-col font-sans text-ink antialiased">
+<body id="top" class="has-mnav flex min-h-screen flex-col font-sans text-ink antialiased">
     @include('frontend.partials._header')
 
     <main class="flex flex-1 items-start justify-center px-4 py-8 sm:py-10">
