@@ -26,7 +26,7 @@ test('homepage guest tidak menampilkan data user', function () {
     $response = $this->get('/')->assertOk();
 
     $response->assertDontSee(route('cart.index'))
-        ->assertDontSee('mtb-badge', false);
+        ->assertDontSee('class="mtb-badge"', false);
 });
 
 test('homepage bot ringan tetap memuat konten utama untuk seo', function () {

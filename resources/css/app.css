@@ -1109,6 +1109,46 @@ input[type='number'] {
             .cg-range { width: 260px; }
         }
 
+        /* Ponsel (<640px): katalog & pencarian memakai ukuran sendiri, bukan
+         * desktop yang dipersempit. Tiga hal yang dikoreksi di sini:
+         * 1. Gutter. `calc(100vw - 48px)` menyisakan 24px per sisi, terlalu
+         *    lebar untuk 390px; disamakan dengan beranda (16px per sisi).
+         * 2. Rapat grid. Column-gap 16/20px + row-gap 20/44px memakan ruang
+         *    yang di layar ini lebih berguna untuk gambar produk.
+         * 3. Target ketuk. Chip kategori/filter dan select setinggi 36px —
+         *    di bawah ambang 44px yang dipakai tab bar.
+         * Aturan .pc-* butuh selektor dua kelas: style kartu ditanam di body
+         * lewat @once, jadi urutan dokumen saja tidak cukup untuk menang. */
+        @media (max-width: 640px) {
+            .cg-wrap, .sr-wrap { width: calc(100vw - 32px); }
+            .sr-wrap { margin: 20px 0 24px; }
+
+            .cg-crumb { justify-content: flex-start; }
+            .cg-head { margin-top: 12px; }
+            .cg-logo { width: 48px; height: 48px; }
+            .cg-wrap .cg-title { font-size: 22px; line-height: 28px; }
+            .cg-sub { font-size: 13px; line-height: 19px; }
+            .cg-layout { margin-top: 18px; }
+
+            .cg-grid { column-gap: 10px; row-gap: 14px; }
+            .sr-grid { column-gap: 10px; row-gap: 18px; margin-top: 18px; }
+
+            .cg-grid .pc-body, .sr-grid .pc-body { gap: 6px; padding: 10px; }
+            .cg-grid .pc-name, .sr-grid .pc-name { font-size: 13px; line-height: 19px; -webkit-line-clamp: 2; }
+            .cg-grid .pc-was, .sr-grid .pc-was { font-size: 11px; line-height: 16px; }
+            .cg-grid .pc-now, .sr-grid .pc-now { font-size: 13px; line-height: 19px; }
+            .cg-grid .pc-flag, .sr-grid .pc-flag { height: 20px; padding: 0 14px 0 8px; line-height: 20px; font-size: 10px; }
+            .cg-grid .pc-variant, .sr-grid .pc-variant { font-size: 10px; line-height: 15px; padding: 1px 6px; }
+
+            .cg-count { font-size: 10px; line-height: 15px; }
+            .cg-card-h { font-size: 10px; line-height: 14px; }
+            .cg-link { height: 40px; padding: 9px 13px; }
+            .cg-sel, .sr-sel { height: 40px; padding: 0 12px; font-size: 13px; line-height: 38px; }
+            .cg-filters .au-btn.is-sm, .sr-filters button { height: 40px; padding: 0 16px; line-height: 38px; }
+            .cg-range { width: 240px; }
+            .cg-empty { padding: 36px 16px; }
+        }
+
 /* Alpine.js: sembunyikan elemen ber-direktif sebelum Alpine init (anti flash modal). */
 [x-cloak] { display: none !important; }
 
