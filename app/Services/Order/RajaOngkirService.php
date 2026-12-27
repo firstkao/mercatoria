@@ -28,7 +28,7 @@ class RajaOngkirService
      * JTR biasa (per-kg) tetap dipakai: 20 kg = Rp 560.000, 130 kg = Rp 3,64
      * juta — selalu lebih murah daripada varian charter di berat yang sama.
      */
-    private const DEFAULT_ALLOWED = 'jne:CTC,jne:CTCYES,jne:CTCSPS,jne:JTR,jnt:EZ,lion:REGPACK,lion:BIGPACK';
+    private const DEFAULT_ALLOWED = 'jne:REG,jne:YES,jne:SPS,jne:CTC,jne:CTCYES,jne:CTCSPS,jne:JTR,jnt:EZ,lion:REGPACK,lion:BIGPACK';
 
     /**
      * Kurir yang dipakai toko ini. Tiga kurir saja — JNE, J&T, Lion Parcel —
