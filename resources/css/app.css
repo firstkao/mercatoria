@@ -1177,3 +1177,56 @@ input[type='number'] {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* ============================================================
+   MOBILE OPTIMIZATION — Semua halaman user di <640px
+   Memastikan UI mobile khusus, bukan hanya desktop di-resize.
+   ============================================================ */
+
+        /* Orders (ol) — mobile compact */
+        @media (max-width: 767px) {
+            .ol-head { padding: 20px 12px; }
+            .ol-title { font-size: 24px; line-height: 32px; }
+            .ol-table th, .ol-table td { padding: 8px 10px; font-size: 12px; }
+        }
+
+        /* Checkout (ck-box) — mobile compact */
+        @media (max-width: 767px) {
+            .ck-box { margin: 20px 0; padding: 32px 20px 40px; }
+            .ck-title { font-size: 24px; line-height: 32px; }
+        }
+
+        @media (max-width: 480px) {
+            .ck-box { padding: 24px 16px 32px; }
+            .ck-title { font-size: 22px; line-height: 30px; }
+        }
+
+        /* Product cards di halaman umum — tap target minimum 44px */
+        @media (max-width: 640px) {
+            .pc-body { gap: 8px; padding: 12px; }
+            .pc-name { font-size: 13px; line-height: 19px; -webkit-line-clamp: 2; }
+            .pc-price { font-size: 14px; line-height: 21px; }
+            .pc-was { font-size: 11px; line-height: 16px; }
+            .pc-now { font-size: 13px; line-height: 20px; }
+            .pc-flag { height: 24px; padding: 0 10px 0 6px; line-height: 24px; font-size: 10px; }
+        }
+
+        /* Breadcrumb mobile */
+        @media (max-width: 640px) {
+            .cg-crumb { justify-content: flex-start; gap: 4px; }
+            .cg-crumb a { font-size: 11px; line-height: 16px; }
+        }
+
+        /* Tombol dan input minimum height di mobile */
+        @media (max-width: 640px) {
+            .au-btn { height: 44px; padding: 0 20px; font-size: 14px; }
+            .au-btn.is-sm { height: 36px; padding: 0 12px; font-size: 12px; }
+            .au-input { height: 44px; padding: 0 16px; font-size: 14px; }
+        }
+
+        /* Fv error messages */
+        @media (max-width: 640px) {
+            .fv-err { font-size: 12px; line-height: 16px; }
+        }
+
+/* End Mobile Optimization */

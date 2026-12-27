@@ -34,9 +34,7 @@
     </a>
 
     <div class="mnav-bar__end">
-        <a href="{{ route('search') }}" class="mnav-hit" aria-label="Cari produk">
-            <x-icons.magnifying-glass width="20" height="20" />
-        </a>
+        
 
         @auth
             <a href="{{ route('profile.notifications') }}" class="mnav-hit" aria-label="Notifikasi{{ $unreadCount > 0 ? ' ('.$unreadCount.' belum dibaca)' : '' }}">
