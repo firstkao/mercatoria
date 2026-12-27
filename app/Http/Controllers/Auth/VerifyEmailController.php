@@ -76,8 +76,11 @@ class VerifyEmailController extends Controller
         // Keputusan desain: verifikasi email tercatat di Log Sistem.
         AuthLog::record(AuthLog::ACTION_EMAIL_VERIFIED, $user->email, $user->id);
 
+        // intended(): pendaftar yang datang dari tab mobile sudah punya url.intended
+        // (halaman asal yang tadi dituju) sejak form daftar dibuka. Tanpa target,
+        // intended() jatuh ke dashboard seperti sebelumnya.
         $redirect = $request->user()
-            ? redirect()->route('dashboard')
+            ? redirect()->intended(route('dashboard'))
             : redirect('/login');
 
         return $wasPendingReseller

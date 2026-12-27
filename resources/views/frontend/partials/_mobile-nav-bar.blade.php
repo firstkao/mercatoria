@@ -12,6 +12,16 @@
 --}}
 @php
     $unreadCount = (int) ($bellUnreadCount ?? 0);
+
+    // Tombol Masuk membawa halaman asal sebagai ?redirect= supaya setelah login
+    // tamu mendarat di tempat yang tadi dituju. Di halaman auth sendiri parameter
+    // ini tidak berguna (login → login), jadi tautannya dibiarkan polos.
+    // getRequestUri(), bukan url()->current(): safe_redirect_target() hanya
+    // menerima path internal, sedangkan url() menghasilkan URL absolut.
+    $authRoute = request()->routeIs('login', 'login.store', 'register', 'register.store', 'password.*', 'reseller.masuk');
+    $loginHref = $authRoute
+        ? route('login')
+        : route('login').'?redirect='.urlencode(request()->getRequestUri());
 @endphp
 
 <div class="mnav-bar">
@@ -38,7 +48,7 @@
                  (Masuk). "Daftar" membuka sheet akun yang sudah memuat
                  tombol daftar — halaman login/daftar tetap punya tautan
                  silang sendiri di dalam form. --}}
-            <a href="{{ route('login') }}" class="mnav-login">Masuk</a>
+            <a href="{{ $loginHref }}" class="mnav-login">Masuk</a>
         @endauth
     </div>
 </div>

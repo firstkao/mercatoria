@@ -289,3 +289,41 @@ test('honeypot terisi ditolak secara diam-diam', function () {
 
     $this->assertGuest();
 });
+
+test('?redirect= mengembalikan tamu ke halaman asal setelah login', function () {
+    $user = User::factory()->create([
+        'email' => 'budi@example.com',
+        'password' => 'password123',
+    ]);
+
+    // Tab bar mobile mengirim tamu ke /login?redirect=<path> (lihat _mobile-bottom-nav).
+    $this->get('/login?redirect=%2Fcara-belanja')->assertOk();
+
+    $this->post('/login', loginPayload())->assertRedirect('/cara-belanja');
+
+    $this->assertAuthenticatedAs($user);
+});
+
+test('?redirect= menolak URL eksternal (open redirect)', function () {
+    User::factory()->create([
+        'email' => 'budi@example.com',
+        'password' => 'password123',
+    ]);
+
+    $this->get('/login?redirect=https%3A%2F%2Fevil.example.com')->assertOk();
+    $this->get('/login?redirect=%2F%2Fevil.example.com')->assertOk();
+
+    // Tanpa target valid, intended() jatuh ke dashboard seperti sebelumnya.
+    $this->post('/login', loginPayload())->assertRedirect('/dashboard');
+});
+
+test('?redirect= abai terhadap fragment', function () {
+    User::factory()->create([
+        'email' => 'budi@example.com',
+        'password' => 'password123',
+    ]);
+
+    $this->get('/login?redirect=%2Fkeranjang%23ringkasan')->assertOk();
+
+    $this->post('/login', loginPayload())->assertRedirect('/keranjang');
+});

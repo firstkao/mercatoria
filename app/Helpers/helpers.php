@@ -7,6 +7,41 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Mews\Purifier\Facades\Purifier;
 
+if (! function_exists('safe_redirect_target')) {
+    /**
+     * Ubah ?redirect= dari tautan menjadi URL absolut yang aman untuk url.intended.
+     *
+     * Hanya path internal yang diterima: `//evil.com` dan `https://evil.com`
+     * ditolak supaya parameter ini tidak bisa dipakai sebagai open redirect.
+     * Fragment dibuang karena url.intended disimpan sebagai URL utuh.
+     */
+    function safe_redirect_target(?string $target): ?string
+    {
+        $target = trim((string) $target);
+
+        if ($target === '' || ! str_starts_with($target, '/') || str_starts_with($target, '//')) {
+            return null;
+        }
+
+        return url()->to(explode('#', $target, 2)[0]);
+    }
+}
+
+if (! function_exists('remember_redirect_target')) {
+    /**
+     * Simpan tujuan ?redirect= ke url.intended supaya redirect()->intended()
+     * membawa pengguna kembali ke halaman asal setelah login atau verifikasi email.
+     */
+    function remember_redirect_target(Request $request, string $param = 'redirect'): void
+    {
+        $target = safe_redirect_target($request->query($param));
+
+        if ($target !== null) {
+            $request->session()->put('url.intended', $target);
+        }
+    }
+}
+
 if (! function_exists('doc_extract_accent')) {
     /**
      * Ambil warna aksen dominan dari file logo (untuk dokumen: invoice/packing list).

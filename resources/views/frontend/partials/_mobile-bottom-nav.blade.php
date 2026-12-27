@@ -31,6 +31,7 @@
             'label' => 'Katalog',
             'href' => route('catalog.all'),
             'icon' => 'grid',
+            'needs_auth' => true,
             'on' => str_starts_with($routeName, 'catalog') || in_array($routeName, ['search', 'product.show', 'page.preorder-baru'], true),
         ],
         [
@@ -38,6 +39,7 @@
             'label' => 'Keranjang',
             'href' => route('cart.index'),
             'icon' => 'shopping-cart',
+            'needs_auth' => true,
             'badge' => $cartCount,
             'on' => str_starts_with($routeName, 'cart') || str_starts_with($routeName, 'checkout'),
         ],
@@ -46,11 +48,31 @@
             'label' => 'Pesanan',
             'href' => route('orders.index'),
             'icon' => 'receipt',
+            'needs_auth' => true,
             'on' => str_starts_with($routeName, 'orders'),
         ],
     ];
 
     $accountOn = str_starts_with($routeName, 'profile') || in_array($routeName, ['dashboard', 'verification.notice'], true);
+
+    // PRD 7.2 + 38: katalog, keranjang, dan pesanan tertutup untuk tamu. Di desktop
+    // middleware yang memantulkan mereka ke /login; di ponsel pantulan itu terasa
+    // seperti tombol rusak (ketuk tab → ditolak). Jadi untuk tamu, tab yang butuh
+    // akun langsung menuju /login dan membawa halaman asal sebagai ?redirect=,
+    // supaya setelah masuk mereka mendarat di tempat yang tadi dituju.
+    //
+    // request()->getRequestUri() dipakai, bukan url()->current(): helper
+    // safe_redirect_target() hanya menerima path internal, sedangkan url()
+    // menghasilkan URL absolut (skema + host) yang justru ditolak.
+    $backPath = request()->getRequestUri();
+    $loginBack = route('login').'?redirect='.urlencode($backPath);
+
+    foreach ($tabs as $i => $tab) {
+        if (! empty($tab['needs_auth']) && ! $auth) {
+            $tabs[$i]['href'] = $loginBack;
+            $tabs[$i]['on'] = false;
+        }
+    }
 @endphp
 
 <nav class="mtb" aria-label="Navigasi utama">
@@ -105,10 +127,10 @@
                 <a href="{{ route('dashboard') }}" class="mnav-row mnav-row--icon">
                     <x-icons.receipt width="17" height="17" /><span>Tagihan Saya</span>
                 </a>
-                <a href="{{ route('orders.index') }}?redirect={{ url()->current() }}" class="mnav-row mnav-row--icon">
+                <a href="{{ route('orders.index') }}" class="mnav-row mnav-row--icon">
                     <x-icons.bag width="17" height="17" /><span>Pesanan Saya</span>
                 </a>
-                <a href="{{ route('cart.index') }}?redirect={{ url()->current() }}" class="mnav-row mnav-row--icon">
+                <a href="{{ route('cart.index') }}" class="mnav-row mnav-row--icon">
                     <x-icons.shopping-cart width="17" height="17" /><span>Keranjang</span>
                     @if ($cartCount > 0)<span class="mnav-row__count">{{ $cartCount }}</span>@endif
                 </a>
@@ -135,7 +157,7 @@
                     <x-icons.bell width="17" height="17" /><span>Notifikasi</span>
                     @if ($unreadCount > 0)<span class="mnav-row__count">{{ $unreadCount > 99 ? '99+' : $unreadCount }}</span>@endif
                 </a>
-                <a href="{{ route('login') }}?redirect={{ url()->current() }}" class="mnav-row mnav-row--icon">
+                <a href="{{ route('profile.edit') }}" class="mnav-row mnav-row--icon">
                     <x-icons.user width="17" height="17" /><span>Edit Profil</span>
                 </a>
                 @if ($isSocio)
@@ -156,8 +178,8 @@
                 <p class="mnav-eyebrow">Masuk dulu, ya</p>
                 <p class="mnav-note">Katalog, keranjang, dan pesanan terbuka setelah kamu punya akun. Halaman informasi tetap bisa dibaca tanpa masuk.</p>
                 <div class="mnav-auth">
-                    <a href="{{ route('login') }}" class="mnav-auth__btn is-primary">Masuk</a>
-                    <a href="{{ route('register') }}" class="mnav-auth__btn">Buat akun</a>
+                    <a href="{{ $loginBack }}" class="mnav-auth__btn is-primary">Masuk</a>
+                    <a href="{{ route('register') }}?redirect={{ urlencode($backPath) }}" class="mnav-auth__btn">Buat akun</a>
                 </div>
             </div>
 

@@ -19,6 +19,11 @@ class RegisterController extends Controller
 {
     public function create(Request $request): View
     {
+        // Tautan "Buat akun" di sheet akun mobile membawa ?redirect= halaman asal.
+        // Disimpan sekarang karena form daftar berakhir di verification.notice,
+        // bukan langsung ke halaman tujuan.
+        remember_redirect_target($request);
+
         return view('auth.register', [
             'referralCode' => $request->query('ref'),
         ]);
@@ -68,6 +73,10 @@ class RegisterController extends Controller
         $user->sendEmailVerificationNotification();
 
         Auth::login($user);
+
+        // url.intended yang disimpan RegisterController::create() sengaja dibiarkan:
+        // pendaftar dari tab mobile masih lewat verifikasi email, dan
+        // VerifyEmailController yang memakainya agar tidak mendarat di dashboard.
 
         ActivityLog::record('register', 'Registrasi akun baru');
 

@@ -14,14 +14,20 @@ use Illuminate\View\View;
 
 class LoginController extends Controller
 {
-    public function create(): View
+    public function create(Request $request): View
     {
+        remember_redirect_target($request);
+
         return view('auth.login');
     }
 
     /** Login Sócio (PRD §52.1): form sama, konteks beda — CTA daftar mengarah ke form Sócio. */
-    public function createSocio(): View
+    public function createSocio(Request $request): View
     {
+        // Tab bar mobile mengirim tamu ke /login?redirect=<path> supaya setelah masuk
+        // mereka kembali ke halaman yang tadi mereka tuju, bukan mendarat di dashboard.
+        remember_redirect_target($request);
+
         return view('auth.login', ['socio' => true]);
     }
 

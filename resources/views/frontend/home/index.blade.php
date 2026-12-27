@@ -52,7 +52,10 @@
                     </div>
                 @else
                     <div class="hp-hero-box">
-                        <div class="hp-hero-track">
+                        {{-- Tanpa slide, gambar placeholder 1200×400 (3:1) dipasang
+                             `contain`. Frame-nya ikut 3:1 supaya tidak menyisakan
+                             rongga kosong di atas-bawah banner. --}}
+                        <div class="hp-hero-track hp-hero-track--empty">
                             <div class="hp-slide is-on">
                                 <img src="{{ asset('img/placeholder/placeholder-lanskap-1200x400.png') }}" alt="Belum ada banner promo" style="width:100%;height:100%;object-fit:contain;background:#eff1f3">
                             </div>

@@ -20,9 +20,13 @@ test('homepage guest tampil dengan navbar footer dan tanpa menu konfirmasi pemba
 });
 
 test('homepage guest tidak menampilkan data user', function () {
-    $this->get('/')->assertOk()
-        ->assertDontSee('Keranjang')
-        ->assertDontSee(route('cart.index'));
+    // Tab bar mobile tetap menampilkan label "Keranjang" untuk tamu, tapi
+    // tautannya diarahkan ke login — bukan ke halaman keranjang. Yang harus
+    // tidak ada adalah tujuan keranjang dan angka isinya.
+    $response = $this->get('/')->assertOk();
+
+    $response->assertDontSee(route('cart.index'))
+        ->assertDontSee('mtb-badge', false);
 });
 
 test('homepage bot ringan tetap memuat konten utama untuk seo', function () {

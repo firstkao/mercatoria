@@ -16,7 +16,9 @@
         /* Hero 1140×650 */
         .hp-hero { padding-top: 10px; }
         .hp-hero-box { position: relative; overflow: hidden; }
-        .hp-hero-track { position: relative; aspect-ratio: 1140 / 650; background: #26222F; }
+        .hp-hero-track { position: relative; aspect-ratio: 16 / 9; background: #26222F; }
+        /* Kosong: belum ada slide, jadi frame mengikuti rasio gambar placeholder. */
+        .hp-hero-track--empty { aspect-ratio: 3 / 1; }
         .hp-slide { position: absolute; inset: 0; display: none; }
         .hp-slide.is-on { display: block; }
         .hp-slide img { width: 100%; height: 100%; object-fit: cover; }
@@ -63,7 +65,38 @@
 
         @media (max-width: 1100px) { .hp-merch { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
         @media (max-width: 900px)  { .hp-games { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hp-merch { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hp-h2 { font-size: 36px; line-height: 44px; } }
-        @media (max-width: 560px)  { .hp-games, .hp-merch { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hp-h2 { font-size: 28px; line-height: 36px; margin-top: 32px; } .hp-sub { font-size: 13px; } .hp-merch-h { font-size: 24px; margin-top: 40px; } }
+
+        /* Ponsel: tata letak sendiri, bukan versi desktop yang dipersempit.
+           Gutter 24px per sisi memakan 48px dari 390px layar, dan grid 6 kolom
+           menyisakan tile 50px sehingga judul game tak terbaca. Di sini gutter
+           dirapatkan ke 16px, grid game jadi 3 kolom, merch 2 kolom. */
+        @media (max-width: 640px) {
+            .hp { width: calc(100vw - 32px); margin: 12px 0 20px; }
+
+            .hp-hero { padding-top: 0; }
+            /* 16:9 = rasio banner yang diminta panel admin ("dipotong otomatis"
+               berlaku untuk `cover` pada gambar asli), jadi tidak ada yang
+               terpotong di ponsel. */
+            .hp-hero-track { aspect-ratio: 16 / 9; }
+            .hp-arrow { padding: 8px; } /* 36px tetap di atas tap target minimum karena tombolnya di tepi */
+            .hp-dots button { width: 32px; height: 32px; margin: 0 -8px; }
+            .hp-dots { bottom: 2px; }
+            .hp-line { margin-top: 18px; }
+
+            .hp-h2 { font-size: 24px; line-height: 30px; margin-top: 24px; }
+            .hp-sub { font-size: 13px; line-height: 19px; margin-top: 10px; }
+
+            .hp-games { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 8px; row-gap: 8px; margin-top: 18px; }
+            .hp-game-label { bottom: 0; width: 100%; padding: 5px 3px; }
+            .hp-game-label h3 { font-size: 10px; line-height: 14px; letter-spacing: .01em; }
+            .hp-game-ph { font-size: 36px; padding-bottom: 24px; }
+
+            .hp-merch-h { font-size: 20px; line-height: 26px; margin-top: 32px; }
+            .hp-merch { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; row-gap: 24px; margin-top: 14px; padding-bottom: 28px; }
+            .hp-name { margin-top: 8px; font-size: 13px; line-height: 18px; }
+            .hp-price { margin-top: 3px; font-size: 13px; line-height: 18px; }
+            .hp-flag { height: 18px; padding: 0 11px 0 6px; font-size: 11px; line-height: 18px; }
+        }
     /* Fokus keyboard: cincin ink untuk semua kontrol di home — dunia ac-/au-
        sudah punya pola ini, home dulunya mengandalkan ring default browser. */
     button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
