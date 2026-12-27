@@ -12,17 +12,17 @@ uses(RefreshDatabase::class);
 /**
  * Ongkir otomatis + premi asuransi di jalur checkout.
  *
- * Angka tarif di sini diambil dari respons RajaOngkir sungguhan
- * (Batam 9147 → Jakarta Melawai 17540, 1 kg) supaya tes tidak mengunci
- * asumsi buatan sendiri: REG 45.000, YES 51.000, SPS 286.000, JTR 280.000,
- * plus varian charter JTR<130/>130/>200 yang harus selalu dibuang.
+ * Angka tarif di sini mengikuti respons RajaOngkir sungguhan supaya tes tidak
+ * mengunci asumsi buatan sendiri. Kode layanan mengikuti API Komerce yang
+ * dipakai sekarang: JNE mengirim CTC/CTCYES/CTCSPS, BUKAN REG/YES/SPS.
  */
 beforeEach(function () {
     Cache::flush();
     config(['services.rajaongkir.key' => 'test-key-32-characters-panjangnya']);
 
     foreach ([
-        ['rajaongkir_origin_id', '9147'],
+        // Gudang asal kirim: Grogol Petamburan, Jakarta Barat (kode pos 11480).
+        ['rajaongkir_origin_id', '17499'],
         ['rajaongkir_default_courier', 'jne'],
         ['rajaongkir_rounding_gram', '1000'],
         // 0,2% — nilai sah di bawah 1%, jadi tidak boleh jatuh ke validasi integer.
@@ -52,9 +52,9 @@ function costPayloadForCheckout(): array
             ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'JTR<130', 'description' => 'JNE Trucking', 'cost' => 4500000, 'etd' => '18 day'],
             ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'JTR>130', 'description' => 'JNE Trucking', 'cost' => 5600000, 'etd' => '14 day'],
             ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'JTR>200', 'description' => 'JNE Trucking', 'cost' => 5600000, 'etd' => '14 day'],
-            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'REG', 'description' => 'Layanan Reguler', 'cost' => 45000, 'etd' => '2 day'],
-            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'SPS', 'description' => 'Super Speed', 'cost' => 286000, 'etd' => '0 day'],
-            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'YES', 'description' => 'Yakin Esok Sampai', 'cost' => 51000, 'etd' => '1 day'],
+            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'CTC', 'description' => 'City Courier', 'cost' => 45000, 'etd' => '2 day'],
+            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'CTCSPS', 'description' => 'City Courier', 'cost' => 286000, 'etd' => '0 day'],
+            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'CTCYES', 'description' => 'City Courier', 'cost' => 51000, 'etd' => '1 day'],
         ],
     ];
 }
@@ -84,7 +84,7 @@ function manualCheckoutPayload(Cart $cart, array $extra = []): array
         'cart_item_ids' => [$cart->id],
         'platform' => 'manual',
         'courier' => 'jne',
-        'shipping_service' => 'jne:REG',
+        'shipping_service' => 'jne:CTC',
         'scheme' => 'fp',
         'payment_method' => 'bca',
         'discount_type' => 'none',
@@ -101,10 +101,11 @@ it('menampilkan layanan kurir berkelompok di halaman checkout', function () {
         ->assertOk()
         ->getContent();
 
-    // Optgroup dari tarif server, bukan taksiran browser.
+    // Optgroup dari tarif server, bukan taksiran browser. Label memakai kode
+    // layanan apa adanya (CTC), bukan deskripsi API yang sama untuk ketiganya.
     expect($html)->toContain('name="shipping_service"')
-        ->and($html)->toContain('JNE Reguler')
-        ->and($html)->toContain('jne:REG')
+        ->and($html)->toContain('JNE CTC')
+        ->and($html)->toContain('jne:CTC')
         ->and($html)->toContain('45000')
         // Baris ringkasan ongkir & premi harus ada supaya pembeli tahu apa
         // yang ditagih — bukan lagi teks "Dihitung admin".
@@ -119,7 +120,7 @@ it('tidak menawarkan JTR untuk paket di bawah 10 kg di halaman checkout', functi
     $html = $this->actingAs($user)->get('/checkout?items[]='.$cart->id)->getContent();
 
     // 500 g: JTR minimum 10 kg, jadi tidak boleh muncul sebagai pilihan.
-    expect($html)->toContain('JNE Reguler')
+    expect($html)->toContain('JNE CTC')
         ->and($html)->not->toContain('JNE Trucking');
 });
 
@@ -134,9 +135,9 @@ it('menyimpan ongkir dan premi asuransi ke order', function () {
 
     $order = $user->orders()->latest('id')->firstOrFail();
 
-    // REG 45.000 dari tarif server, bukan angka dari browser.
+    // CTC 45.000 dari tarif server, bukan angka dari browser.
     expect((float) $order->shipping_cost)->toBe(45000.0)
-        ->and($order->courier_service)->toBe('REG')
+        ->and($order->courier_service)->toBe('CTC')
         ->and($order->courier)->toBe('jne');
 
     // Premi = 0,2% dari nilai barang setelah diskon.

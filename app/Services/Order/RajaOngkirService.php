@@ -31,6 +31,22 @@ class RajaOngkirService
     private const DEFAULT_ALLOWED = 'jne:CTC,jne:CTCYES,jne:CTCSPS,jne:JTR,jnt:EZ,lion:REGPACK,lion:BIGPACK';
 
     /**
+     * Kurir yang dipakai toko ini. Tiga kurir saja — JNE, J&T, Lion Parcel —
+     * karena hanya ketiganya yang punya agen di rute gudang → pembeli.
+     */
+    private const DEFAULT_COURIERS = 'jne,jnt,lion';
+
+    /**
+     * Kode pos gudang asal kirim (Grogol Petamburan, Jakarta Barat).
+     *
+     * Angka `destination_id`-nya (17499) sengaja TIDAK ditanam di kode: ID itu
+     * milik RajaOngkir dan bisa berubah. Yang stabil adalah kode pos, jadi ID
+     * dicari dari sini lalu di-cache 7 hari. Kalau admin mengisi setting
+     * `rajaongkir_origin_id`, nilai itu yang menang. Lihat originId().
+     */
+    private const DEFAULT_ORIGIN_POSTAL_CODE = '11480';
+
+    /**
      * Layanan curah yang hanya masuk akal untuk kiriman besar. Minimum JTR
      * memang 10 kg, jadi menawarkannya untuk paket 1 kg cuma membingungkan.
      */
@@ -72,12 +88,34 @@ class RajaOngkirService
 
     public function isConfigured(): bool
     {
-        return false;
+        return $this->apiKey() !== '' && $this->originId() > 0;
     }
 
+    /**
+     * destination_id gudang asal kirim.
+     *
+     * Urutan: setting `rajaongkir_origin_id` (admin menimpa manual) → hasil
+     * pencarian dari kode pos gudang (setting `rajaongkir_origin_postal_code`,
+     * default 11480 = Grogol Petamburan, Jakarta Barat) → 0.
+     *
+     * 0 berarti asal belum diketahui; pemanggil memperlakukannya sebagai
+     * "ongkir otomatis belum siap", bukan menebak ID tertentu.
+     */
     public function originId(): int
     {
-        return 17499;
+        $configured = (int) setting('rajaongkir_origin_id', 0);
+
+        if ($configured > 0) {
+            return $configured;
+        }
+
+        if (! $this->hasApiKey()) {
+            return 0;
+        }
+
+        $postalCode = trim((string) setting('rajaongkir_origin_postal_code', self::DEFAULT_ORIGIN_POSTAL_CODE));
+
+        return $postalCode === '' ? 0 : (int) ($this->searchDestination($postalCode) ?? 0);
     }
 
     /**
@@ -173,7 +211,7 @@ class RajaOngkirService
      */
     public function couriers(): array
     {
-        $raw = 'jne,jnt,lion';
+        $raw = (string) setting('rajaongkir_default_courier', self::DEFAULT_COURIERS);
         $codes = array_filter(array_map(
             fn (string $c) => strtolower(trim($c)),
             explode(',', $raw)
@@ -325,7 +363,7 @@ class RajaOngkirService
      */
     private function allowedServices(): array
     {
-        $raw = 'jne:CTC,jne:CTCYES,jne:CTCSPS,jne:JTR,jnt:EZ,lion:REGPACK,lion:BIGPACK';
+        $raw = (string) setting('rajaongkir_allowed_services', self::DEFAULT_ALLOWED);
 
         $list = array_filter(array_map(function (string $pair): string {
             $parts = explode(':', trim($pair));
@@ -465,7 +503,7 @@ class RajaOngkirService
      */
     public function truckingMinGram(): int
     {
-        return 10000;
+        return (int) setting('rajaongkir_trucking_min_gram', 10000);
     }
 
     /**
@@ -514,9 +552,21 @@ class RajaOngkirService
         return self::COURIER_NAMES[$code] ?? strtoupper($code);
     }
 
+    /**
+     * Kunci API RajaOngkir — HANYA dari config/env.
+     *
+     * Jangan pernah menaruh kunci asli sebagai fallback di kode: berkas ini ikut
+     * ter-commit, jadi kunci yang mengeras di sini bocor ke repo dan riwayat git.
+     * Kosong = fitur ongkir otomatis mati (isConfigured() false), yang memang
+     * perilaku yang diinginkan untuk lingkungan tanpa kunci.
+     */
     private function apiKey(): string
     {
-        $key = trim((string) config('services.rajaongkir.key', ''));
-        return $key !== '' ? $key : 'QCiyopmqWHHBgegAVHfV9uRmnvw6oldF';
+        return trim((string) config('services.rajaongkir.key', ''));
+    }
+
+    private function hasApiKey(): bool
+    {
+        return $this->apiKey() !== '';
     }
 }

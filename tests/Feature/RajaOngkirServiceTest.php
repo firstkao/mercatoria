@@ -11,9 +11,10 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     Cache::flush();
     config(['services.rajaongkir.key' => 'test-key-32-characters-panjangnya']);
-    // Gudang kirim ada di Jakarta (Grogol Petamburan), bukan Batam: jalur CN →
-    // Batam → Jakarta sudah selesai sebelum paket dikirim ke pembeli.
-    Setting::create(['key' => 'rajaongkir_origin_id', 'value' => '17473', 'type' => 'int', 'group' => 'pricing', 'description' => 'test']);
+    // Gudang kirim ada di Grogol Petamburan, Jakarta Barat (kode pos 11480 →
+    // destination_id 17499), bukan Batam: jalur CN → Batam → Jakarta sudah
+    // selesai sebelum paket dikirim ke pembeli.
+    Setting::create(['key' => 'rajaongkir_origin_id', 'value' => '17499', 'type' => 'int', 'group' => 'pricing', 'description' => 'test']);
     Setting::create(['key' => 'rajaongkir_default_courier', 'value' => 'jne', 'type' => 'string', 'group' => 'pricing', 'description' => 'test']);
     Setting::create(['key' => 'rajaongkir_rounding_gram', 'value' => '1000', 'type' => 'int', 'group' => 'pricing', 'description' => 'test']);
     // Berkas ini menguji perilaku API (pembulatan, whitelist, grup), jadi faktor
@@ -177,4 +178,83 @@ it('jatuh ke pencarian nama kalau kode pos kosong', function () {
     ]);
 
     expect(app(RajaOngkirService::class)->resolveDestinationId(null, 'Kebayoran Baru'))->toBe(17540);
+});
+
+// ── Nilai yang dulu mengeras di kode ──────────────────────────────────────
+// Tiga test di bawah mengunci setting yang sebelumnya diabaikan service:
+// kurir, ID asal, dan batas berat trucking. Kalau seseorang mengubahnya jadi
+// konstanta lagi, test ini merah.
+
+it('memakai tiga kurir toko: JNE, J&T, Lion', function () {
+    Setting::where('key', 'rajaongkir_default_courier')->update(['value' => 'jne,jnt,lion']);
+    Cache::forget('app_settings_all');
+
+    expect(app(RajaOngkirService::class)->couriers())->toBe(['jne', 'jnt', 'lion']);
+});
+
+it('membaca kurir dari setting, bukan dari konstanta', function () {
+    Setting::where('key', 'rajaongkir_default_courier')->update(['value' => 'jne,sicepat']);
+    Cache::forget('app_settings_all');
+
+    expect(app(RajaOngkirService::class)->couriers())->toBe(['jne', 'sicepat']);
+});
+
+it('mencari ID asal dari kode pos gudang saat setting origin_id kosong', function () {
+    Setting::where('key', 'rajaongkir_origin_id')->delete();
+    Cache::forget('app_settings_all');
+    Cache::flush();
+
+    Http::fake([
+        '*destination/domestic-destination*' => Http::response([
+            'meta' => ['code' => 200],
+            'data' => [['id' => 17499, 'label' => 'GROGOL PETAMBURAN', 'zip_code' => '11480']],
+        ]),
+    ]);
+
+    // Tidak boleh menebak ID sendiri: 17499 harus datang dari pencarian 11480.
+    expect(app(RajaOngkirService::class)->originId())->toBe(17499);
+
+    Http::assertSent(fn ($request) => str_contains($request->url(), 'domestic-destination')
+        && ($request['search'] ?? '') === '11480');
+});
+
+it('menganggap ongkir otomatis belum siap saat kode pos gudang tidak ditemukan', function () {
+    Setting::where('key', 'rajaongkir_origin_id')->delete();
+    Cache::forget('app_settings_all');
+    Cache::flush();
+
+    Http::fake(['*destination/domestic-destination*' => Http::response(['meta' => ['code' => 200], 'data' => []])]);
+
+    $service = app(RajaOngkirService::class);
+
+    expect($service->originId())->toBe(0)
+        ->and($service->isConfigured())->toBeFalse();
+});
+
+it('memakai batas berat trucking dari setting', function () {
+    Setting::where('key', 'rajaongkir_trucking_min_gram')->delete();
+    Setting::create(['key' => 'rajaongkir_trucking_min_gram', 'value' => '20000', 'type' => 'int', 'group' => 'pricing', 'description' => 'test']);
+    Cache::forget('app_settings_all');
+
+    expect(app(RajaOngkirService::class)->truckingMinGram())->toBe(20000);
+});
+
+it('mengizinkan layanan J&T EZ dan Lion untuk ketiga kurir itu', function () {
+    Setting::where('key', 'rajaongkir_allowed_services')->delete();
+    Cache::forget('app_settings_all');
+
+    Http::fake(['*calculate/domestic-cost*' => Http::response([
+        'meta' => ['code' => 200],
+        'data' => [
+            ['name' => 'JNE', 'code' => 'jne', 'service' => 'CTC', 'description' => 'City Courier', 'cost' => 12000, 'etd' => '1 day'],
+            ['name' => 'J&T', 'code' => 'jnt', 'service' => 'EZ', 'description' => 'EZ', 'cost' => 15000, 'etd' => '1 day'],
+            ['name' => 'Lion Parcel', 'code' => 'lion', 'service' => 'REGPACK', 'description' => 'Regpack', 'cost' => 13000, 'etd' => '2 day'],
+            ['name' => 'SiCepat', 'code' => 'sicepat', 'service' => 'BEST', 'description' => 'SiCepat', 'cost' => 11000, 'etd' => '1 day'],
+        ],
+    ])]);
+
+    $services = array_column(app(RajaOngkirService::class)->shippingOptions(17540, 1000), 'service');
+
+    // Tiga kurir toko masuk; SiCepat bukan kurir toko ini, jadi dibuang.
+    expect($services)->toBe(['CTC', 'REGPACK', 'EZ']);
 });

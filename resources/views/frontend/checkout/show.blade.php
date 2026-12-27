@@ -174,7 +174,7 @@
                                                         <input type="radio" name="shipping_service" value="{{ $opt['code'] }}:{{ $opt['service'] }}"
                                                                data-cost="{{ (int) $opt['cost'] }}" class="summary-trigger"
                                                                {{ $loop->parent->first && $loop->first ? 'checked' : '' }}>
-                                                        <span>{{ $opt['service'] }} — {{ format_rp($opt['cost']) }}{{ $opt['etd'] ? ' · '.$opt['etd'] : '' }}</span>
+                                                        <span>{{ $opt['group'] }} {{ $opt['service'] }} — {{ format_rp($opt['cost']) }}{{ $opt['etd'] ? ' · '.$opt['etd'] : '' }}</span>
                                                     </label>
                                                 @endforeach
                                             @endforeach

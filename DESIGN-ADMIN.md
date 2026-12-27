@@ -107,8 +107,15 @@ Layout dan alur tetap WooCommerce; yang diangkat hanya kulit. Diterapkan lewat C
 
 - **Kontrol form seragam 8px** — semua input/select/textarea/label pilih-file inline-styled memakai radius 8px (sebelumnya campur 6px di tabel edit-inline). Frame upload & chip kode tetap radius kecil.
 - **Tombol bahaya = outline merah** (`border #F3C4C4`, teks `#9E2B25`) di semua halaman. Merah **solid** hanya boleh di langkah konfirmasi modal (`x-admin.confirm-modal`) — merah yang keras milik momen konfirmasi, bukan tiap baris tabel.
-- **Pagination `links()` ikut gaya pill admin** — rule sentral menimpa styling app.css yang memakai palet frontend (IBM Plex Mono, `#141B22`) di dunia admin. Teks Indonesia lewat `lang/id.json` (Showing/to/of/results).
+- **Pagination = `.admin-pager`** — view khusus `vendor/pagination/admin-pager` dipakai semua index admin lewat `$paginator->links('pagination::admin-pager')`; menimpa rule lama yang menimpa styling `links()` default (sistem itu pensiun 13 Des karena 99 halaman produk menjadikannya deretan pil identik merentang selebar layar). Teks Indonesia tetap lewat `lang/id.json` (Showing/to/of/results).
 - View pagination vendor dipublish ke `resources/views/vendor/pagination` + `@source` eksplisit di `app.css` — Tailwind v4 tidak memindai `vendor/` (gitignored), tanpa ini class view pagination tidak pernah digenerate dan halaman admin dengan `links()` tampil rusak.
+
+## Redesign Pagination (13 Des 2026)
+
+- **Satu baris, dua ujung** — ringkasan hitungan kiri (mono 12px `#757575`, angka `600` ink), kontrol di kanan; `flex-wrap` agar layar sempit melipat ke baris kedua tanpa overflow.
+- **Kontrol berjendela tersegmentasi** — `‹ 1 2 3 4 … 98 99 ›`: window ±3 halaman + ujung. Ellipsis **tanpa bingkai** (mono 12.5px `#b3b3b3`) — penanda lompatan, bukan tombol; jangan pernah dibingkai jadi pil.
+- **Pil 32px** (bukan 36px) — di baris data yang padat kontrol halaman itu alat, bukan dekorasi. Chevron panah = SVG 14px stroke 1.5 (bukan unicode).
+- **State**: halaman aktif = pil ink `#26222f` putih `600`; prev/next di ujung mati = `#ccc` border `#eee` + `aria-disabled`; hover = `#F9FAFB` border `#757575`; fokus keyboard = cincin `rgba(38,34,47,0.18)` via `:focus-visible`.
 
 ## Audit Seragam (3 Des 2026)
 

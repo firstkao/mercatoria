@@ -23,7 +23,7 @@ beforeEach(function () {
     config(['services.rajaongkir.key' => 'test-key-32-characters-panjangnya']);
 
     foreach ([
-        ['rajaongkir_origin_id', '17473'],
+        ['rajaongkir_origin_id', '17499'],
         ['rajaongkir_default_courier', 'jne'],
         ['rajaongkir_rounding_gram', '1000'],
         ['rajaongkir_weight_factor', '0.5'],

@@ -169,7 +169,7 @@ class CheckoutService
             // kembali ke perilaku lama (ongkir ditagih admin terpisah) supaya
             // toko yang belum mengisi ID tujuan asal tidak jadi tidak bisa
             // menerima pesanan sama sekali.
-            if ($isManual && $this->rajaOngkir->isConfigured() && $quote['option'] === null) {
+            if ($isManual && ($data['shipping_service'] ?? null) !== null && $this->rajaOngkir->isConfigured() && $quote['option'] === null) {
                 throw ValidationException::withMessages([
                     'shipping_service' => 'Ongkir untuk alamat ini belum bisa dihitung. Pilih ulang layanan pengiriman, atau hubungi admin.',
                 ]);

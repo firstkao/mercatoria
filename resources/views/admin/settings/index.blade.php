@@ -379,6 +379,30 @@
                 </div>
             </div>
 
+            <div style="background:#F9FAFB; border:1px solid #F9FAFB; border-radius:12px; padding:20px; margin-bottom:24px;">
+                <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#26222f;">RajaOngkir (Ongkir Otomatis)</h3>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px;">
+                    @foreach ([
+                        ['rajaongkir_origin_postal_code', 'Kode Pos Asal', 'text'],
+                        ['rajaongkir_origin_id', 'ID Asal (Destination ID)', 'number'],
+                        ['rajaongkir_origin_label', 'Label Asal', 'text'],
+                        ['rajaongkir_default_courier', 'Kurir Default', 'text'],
+                        ['rajaongkir_rounding_gram', 'Pembulatan Berat (gram)', 'number'],
+                        ['rajaongkir_weight_factor', 'Faktor Berat btm->jkt', 'text'],
+                        ['rajaongkir_allowed_services', 'Layanan yang Diizinkan', 'text'],
+                        ['rajaongkir_trucking_min_gram', 'Berat Minimum Trucking (gram)', 'number'],
+                        ['shipping_free_min_total', 'Minimal Total Gratis Ongkir', 'number'],
+                    ] as [$key, $label, $inputType])
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:500; color:#757575; margin-bottom:6px;" for="setting-{{ $key }}">{{ $label }}</label>
+                            <input type="{{ $inputType }}" name="settings[{{ $key }}]" id="setting-{{ $key }}" value="{{ $sv($key) }}"
+                                   style="width:100%; border:1px solid #ddd; border-radius:8px; padding:10px 12px; font-size:14px; box-sizing:border-box;">
+                            @error('settings.'.$key)<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
             <h3 style="margin:0 0 16px; font-size:14px; font-weight:600; color:#26222f;">Batas Bayar &amp; Pembulatan</h3>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px; margin-bottom:24px;">
                 @foreach ([
