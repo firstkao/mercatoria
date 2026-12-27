@@ -41,9 +41,9 @@ function costPayload(): array
             ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'JTR<130', 'description' => 'JNE Trucking', 'cost' => 450000, 'etd' => '3 day'],
             ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'JTR>130', 'description' => 'JNE Trucking', 'cost' => 750000, 'etd' => '3 day'],
             ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'JTR>200', 'description' => 'JNE Trucking', 'cost' => 800000, 'etd' => '3 day'],
-            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'CTC', 'description' => 'City Courier', 'cost' => 12000, 'etd' => '1 day'],
-            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'CTCSPS', 'description' => 'City Courier', 'cost' => 403000, 'etd' => '0 day'],
-            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'CTCYES', 'description' => 'City Courier', 'cost' => 24000, 'etd' => '1 day'],
+            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'REG', 'description' => 'Layanan Reguler', 'cost' => 12000, 'etd' => '1 day'],
+            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'SPS', 'description' => 'Super Speed', 'cost' => 403000, 'etd' => '0 day'],
+            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'YES', 'description' => 'Yakin Esok Sampai', 'cost' => 24000, 'etd' => '1 day'],
         ],
     ];
 }
@@ -71,7 +71,7 @@ it('menyembunyikan JTR untuk paket di bawah 10 kg', function () {
 
     // Paket 1 kg: JTR (minimum 10 kg) tidak masuk akal ditawarkan.
     expect($ringan)->not->toContain('JTR')
-        ->and($ringan)->toContain('CTC');
+        ->and($ringan)->toContain('REG');
 });
 
 it('menampilkan JTR lagi begitu paket mencapai 10 kg', function () {
@@ -106,7 +106,7 @@ it('mengurutkan tarif dari termurah', function () {
     // Rute Jakarta → Bandung: REG 12.000, YES 24.000, SPS 403.000.
     expect($costs)->toBe($sorted)
         ->and($costs[0])->toEqual(12000.0)
-        ->and(array_column($options, 'service'))->toBe(['CTC', 'CTCYES', 'CTCSPS']);
+        ->and(array_column($options, 'service'))->toBe(['REG', 'YES', 'SPS']);
 });
 
 it('menerjemahkan ETD ke bahasa Indonesia dan tidak menebak yang kosong', function () {
@@ -246,7 +246,7 @@ it('mengizinkan layanan J&T EZ dan Lion untuk ketiga kurir itu', function () {
     Http::fake(['*calculate/domestic-cost*' => Http::response([
         'meta' => ['code' => 200],
         'data' => [
-            ['name' => 'JNE', 'code' => 'jne', 'service' => 'CTC', 'description' => 'City Courier', 'cost' => 12000, 'etd' => '1 day'],
+            ['name' => 'JNE', 'code' => 'jne', 'service' => 'REG', 'description' => 'Layanan Reguler', 'cost' => 12000, 'etd' => '1 day'],
             ['name' => 'J&T', 'code' => 'jnt', 'service' => 'EZ', 'description' => 'EZ', 'cost' => 15000, 'etd' => '1 day'],
             ['name' => 'Lion Parcel', 'code' => 'lion', 'service' => 'REGPACK', 'description' => 'Regpack', 'cost' => 13000, 'etd' => '2 day'],
             ['name' => 'SiCepat', 'code' => 'sicepat', 'service' => 'BEST', 'description' => 'SiCepat', 'cost' => 11000, 'etd' => '1 day'],
@@ -256,17 +256,18 @@ it('mengizinkan layanan J&T EZ dan Lion untuk ketiga kurir itu', function () {
     $services = array_column(app(RajaOngkirService::class)->shippingOptions(17540, 1000), 'service');
 
     // Tiga kurir toko masuk; SiCepat bukan kurir toko ini, jadi dibuang.
-    expect($services)->toBe(['CTC', 'REGPACK', 'EZ']);
+    expect($services)->toBe(['REG', 'REGPACK', 'EZ']);
 });
 
-// ── JNE berganti kode layanan menurut rute ────────────────────────────────
+// ── JNE hanya memakai kode luar kota ──────────────────────────────────────
 // Dua test di bawah memakai respons API sungguhan. Rute dalam kota (Palmerah →
 // Gambir) mengirim CTC/CTCYES/CTCSPS; rute luar kota (Palmerah → Bekasi)
-// mengirim REG/YES/SPS tanpa satu pun CTC. Whitelist harus memuat keduanya:
-// kalau hanya salah satu, pembeli di sisi rute lain kehilangan JNE — termasuk
-// REG yang biasanya paling murah — tanpa error apa pun.
+// mengirim REG/YES/SPS. Toko ini sengaja hanya memakai yang luar kota, jadi
+// kode City Courier harus dibuang dan kode luar kota harus lolos — kebalikan
+// dari bug yang pernah lolos: whitelist sempit membuat pembeli luar kota
+// kehilangan JNE tanpa error apa pun.
 
-it('tidak membuang layanan JNE di rute dalam kota', function () {
+it('membuang layanan JNE dalam kota karena toko hanya memakai kode luar kota', function () {
     Setting::where('key', 'rajaongkir_allowed_services')->delete();
     Cache::forget('app_settings_all');
 
@@ -280,12 +281,16 @@ it('tidak membuang layanan JNE di rute dalam kota', function () {
         ['name' => 'Lion', 'code' => 'lion', 'service' => 'REGPACK', 'description' => 'Regular Service', 'cost' => 9095, 'etd' => '1-2 day'],
     ]])]);
 
-    // 1 kg: JTR/BIGPACK tersaring batas trucking, sisanya harus lolos semua.
+    // 1 kg: JTR/BIGPACK tersaring batas trucking. Sisa JNE di rute ini hanya
+    // kode City Courier, dan toko ini sengaja tidak memakainya — jadi seluruh
+    // JNE hilang dan pembeli dalam kota hanya melihat J&T dan Lion.
     $services = array_column(app(RajaOngkirService::class)->shippingOptions(17601, 1000), 'service');
 
-    expect($services)->toContain('CTC')
-        ->and($services)->toContain('CTCYES')
-        ->and($services)->toContain('CTCSPS');
+    expect($services)->not->toContain('CTC')
+        ->and($services)->not->toContain('CTCYES')
+        ->and($services)->not->toContain('CTCSPS')
+        ->and($services)->toContain('EZ')
+        ->and($services)->toContain('REGPACK');
 });
 
 it('tidak membuang layanan JNE di rute luar kota', function () {

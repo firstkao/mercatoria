@@ -14,7 +14,8 @@ uses(RefreshDatabase::class);
  *
  * Angka tarif di sini mengikuti respons RajaOngkir sungguhan supaya tes tidak
  * mengunci asumsi buatan sendiri. Kode layanan mengikuti API Komerce yang
- * dipakai sekarang: JNE mengirim CTC/CTCYES/CTCSPS, BUKAN REG/YES/SPS.
+ * dipakai sekarang: toko ini hanya memakai kode luar kota JNE (REG/YES/SPS),
+ * bukan kode City Courier (CTC/CTCYES/CTCSPS).
  */
 beforeEach(function () {
     Cache::flush();
@@ -52,9 +53,9 @@ function costPayloadForCheckout(): array
             ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'JTR<130', 'description' => 'JNE Trucking', 'cost' => 4500000, 'etd' => '18 day'],
             ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'JTR>130', 'description' => 'JNE Trucking', 'cost' => 5600000, 'etd' => '14 day'],
             ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'JTR>200', 'description' => 'JNE Trucking', 'cost' => 5600000, 'etd' => '14 day'],
-            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'CTC', 'description' => 'City Courier', 'cost' => 45000, 'etd' => '2 day'],
-            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'CTCSPS', 'description' => 'City Courier', 'cost' => 286000, 'etd' => '0 day'],
-            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'CTCYES', 'description' => 'City Courier', 'cost' => 51000, 'etd' => '1 day'],
+            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'REG', 'description' => 'Layanan Reguler', 'cost' => 45000, 'etd' => '2 day'],
+            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'SPS', 'description' => 'Super Speed', 'cost' => 286000, 'etd' => '0 day'],
+            ['name' => 'Jalur Nugraha Ekakurir (JNE)', 'code' => 'jne', 'service' => 'YES', 'description' => 'Yakin Esok Sampai', 'cost' => 51000, 'etd' => '1 day'],
         ],
     ];
 }
@@ -84,7 +85,7 @@ function manualCheckoutPayload(Cart $cart, array $extra = []): array
         'cart_item_ids' => [$cart->id],
         'platform' => 'manual',
         'courier' => 'jne',
-        'shipping_service' => 'jne:CTC',
+        'shipping_service' => 'jne:REG',
         'scheme' => 'fp',
         'payment_method' => 'bca',
         'discount_type' => 'none',
@@ -102,10 +103,10 @@ it('menampilkan layanan kurir berkelompok di halaman checkout', function () {
         ->getContent();
 
     // Optgroup dari tarif server, bukan taksiran browser. Label memakai kode
-    // layanan apa adanya (CTC), bukan deskripsi API yang sama untuk ketiganya.
+    // layanan apa adanya (REG), bukan deskripsi API.
     expect($html)->toContain('name="shipping_service"')
-        ->and($html)->toContain('JNE CTC')
-        ->and($html)->toContain('jne:CTC')
+        ->and($html)->toContain('JNE REG')
+        ->and($html)->toContain('jne:REG')
         ->and($html)->toContain('45000')
         // Baris ringkasan ongkir & premi harus ada supaya pembeli tahu apa
         // yang ditagih — bukan lagi teks "Dihitung admin".
@@ -120,7 +121,7 @@ it('tidak menawarkan JTR untuk paket di bawah 10 kg di halaman checkout', functi
     $html = $this->actingAs($user)->get('/checkout?items[]='.$cart->id)->getContent();
 
     // 500 g: JTR minimum 10 kg, jadi tidak boleh muncul sebagai pilihan.
-    expect($html)->toContain('JNE CTC')
+    expect($html)->toContain('JNE REG')
         ->and($html)->not->toContain('JNE Trucking');
 });
 
@@ -135,9 +136,9 @@ it('menyimpan ongkir dan premi asuransi ke order', function () {
 
     $order = $user->orders()->latest('id')->firstOrFail();
 
-    // CTC 45.000 dari tarif server, bukan angka dari browser.
+    // REG 45.000 dari tarif server, bukan angka dari browser.
     expect((float) $order->shipping_cost)->toBe(45000.0)
-        ->and($order->courier_service)->toBe('CTC')
+        ->and($order->courier_service)->toBe('REG')
         ->and($order->courier)->toBe('jne');
 
     // Premi = 0,2% dari nilai barang setelah diskon.

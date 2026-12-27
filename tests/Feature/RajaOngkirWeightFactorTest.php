@@ -41,8 +41,8 @@ beforeEach(function () {
         '*calculate/domestic-cost*' => Http::response([
             'meta' => ['code' => 200, 'status' => 'success'],
             'data' => [
-                ['name' => 'JNE', 'code' => 'jne', 'service' => 'CTC', 'description' => 'City Courier', 'cost' => 12000, 'etd' => '1 day'],
-                ['name' => 'JNE', 'code' => 'jne', 'service' => 'CTCYES', 'description' => 'City Courier', 'cost' => 24000, 'etd' => '1 day'],
+                ['name' => 'JNE', 'code' => 'jne', 'service' => 'REG', 'description' => 'Layanan Reguler', 'cost' => 12000, 'etd' => '1 day'],
+                ['name' => 'JNE', 'code' => 'jne', 'service' => 'YES', 'description' => 'Yakin Esok Sampai', 'cost' => 24000, 'etd' => '1 day'],
             ],
         ]),
     ]);
@@ -53,7 +53,7 @@ function sentWeight(int $productGram): int
 {
     Http::fake(['*calculate/domestic-cost*' => Http::response([
         'meta' => ['code' => 200],
-        'data' => [['name' => 'JNE', 'code' => 'jne', 'service' => 'CTC', 'cost' => 12000, 'etd' => '1 day']],
+        'data' => [['name' => 'JNE', 'code' => 'jne', 'service' => 'REG', 'cost' => 12000, 'etd' => '1 day']],
     ])]);
 
     app(RajaOngkirService::class)->shippingOptions(4816, $productGram);
@@ -134,7 +134,7 @@ it('menyimpan berat produk dan berat tagih terpisah di order', function () {
         'cart_item_ids' => [$cart->id],
         'platform' => 'manual',
         'courier' => 'jne',
-        'shipping_service' => 'jne:CTC',
+        'shipping_service' => 'jne:REG',
         'scheme' => 'fp',
         'payment_method' => 'bca',
         'discount_type' => 'none',
