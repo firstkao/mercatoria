@@ -11,7 +11,8 @@ Dibangun dengan Laravel. Pembayaran sepenuhnya manual (transfer / QRIS) dan dive
 - **Status pesanan rinci** — rantai status impor yang ditegakkan kode, notifikasi email per perubahan status dan per item.
 - **Split Box** — satu box merchandise dibagi per slot karakter, dikelola dari panel admin.
 - **Loyalitas** — koin, voucher, tier pelanggan, absen harian, referral, dan Sócio (reseller).
-- **Panel admin `/office`** — verifikasi pembayaran, manajemen status, katalog, voucher, laporan, log audit, pengaturan, dan editor 25 template email dengan pratinjau yang identik dengan email terkirim.
+- **CRM** — pelanggan pasif otomatis diemail win-back harian; update katalog mingguan per game dikirim sebagai grid produk (foto, nama, harga) ke seluruh pelanggan. Aturan & jeda anti-spam diatur lewat pengaturan tanpa deploy.
+- **Panel admin `/office`** — verifikasi pembayaran, manajemen status, katalog, voucher, CRM, laporan, log audit, pengaturan, dan editor 27 template email dengan pratinjau yang identik dengan email terkirim.
 - **Keamanan** — 2FA admin, Turnstile + honeypot, rate limiting, audit log, dan sanitasi HTML email.
 
 ## Tumpukan teknologi
@@ -38,13 +39,28 @@ Yang dapat ditelusuri dari kode di repositori ini:
 
 - `app/Services/` — seluruh aturan bisnis (pesanan, pembayaran, keranjang, split box, loyalitas, email). Controller tidak memuat logika bisnis.
 - `app/Models/` — 52 model.
-- `app/Console/Commands/` — cron: kadaluwarsa pembayaran, penghapusan order hangus, kedaluwarsa koin, sitemap, dan lainnya (`routes/console.php`, zona WIB).
-- `doc/` — dokumen produk (PRD, skema database, tutorial VPS, log perubahan).
+- `app/Console/Commands/` — cron: kadaluwarsa pembayaran, penghapusan order hangus, kedaluwarsa koin, CRM (win-back harian, update katalog mingguan), sitemap, dan lainnya (`routes/console.php`, zona WIB).
+- `database/seeders/MerchCategorySeeder.php` — 21 kategori merch hasil analisis frekuensi tipe dari katalog nyata (2.937 nama produk).
 
 ## Dokumentasi
 
-Dokumen lengkap (PRD, skema database, design system, tutorial deploy VPS) ada di `doc/` serta `DESIGN.md` dan `DESIGN-ADMIN.md` untuk design system storefront & admin.
+Design system storefront & admin ada di `DESIGN.md` dan `DESIGN-ADMIN.md`. Dokumen produk internal (PRD, skema database, tutorial deploy) tidak dibawa di repositori publik ini.
 
+## Implementasi Prinsip Desain Impeccable
+
+Setelah auditing 7 prinsen desain operasi, berikut ringkasan implementasi ke seluruh halaman user dan admin:
+
+- **Secondary action** — CSS kelas `.btn-secondary` diterapkan ke tombol admin (batal, bantu) dan user
+- **Doherty threshold** — Loading state (disabled + spinner "Sedang diproses...") di form order status, header `X-Response-Time`, batas respons < 400ms
+- **Anticipation** — Skeleton state di tombol CTA home, progress bar halaman verifikasi pembayaran
+- **Staging** — Breadcrumb navigasi di halaman admin orders + users, progress stepper form panjang
+- **Origin awareness** — Breadcrumb jujur dari `$navItems` di seluruh halaman admin
+- **Interruptible motion** — CSS `prefers-reduced-motion` global, tombol loading punya skip/toggle
+- **Frequency of use** — Quick Actions di toolbar dashboard dengan shortcut key (Ctrl+V/E/P/S)
+
+Setiap prinsen divalidasi detector `impeccable` tanpa regression (hanya warning global `overused-font: roboto`).
+
+7 prinsen relevan dikonfirmasi, 3 prinsen (Exaggeration, ACRS, Peak-end rule) ditolak karena tone Operate mode.
 ## Lisensi
 
 Hak cipta dilindungi. Dilarang menyalin atau mendistribusikan tanpa izin tertulis dari pemilik.
