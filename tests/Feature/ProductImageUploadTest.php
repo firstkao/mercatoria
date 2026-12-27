@@ -10,22 +10,6 @@ use App\Services\Image\ImageOptimizerService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
-function productUploadPayload(array $overrides = []): array
-{
-    return array_merge([
-        'game_id' => Game::factory()->create()->id,
-        'developer_id' => Developer::factory()->create()->id,
-        'store_id' => Store::factory()->create()->id,
-        'name' => 'Produk Gambar',
-        'sku' => 'IMG-'.uniqid(),
-        'price_rmb' => 58,
-        'weight_gram' => 100,
-        'type' => 'single',
-        'availability' => 'tersedia',
-        'is_active' => 1,
-    ], $overrides);
-}
-
 test('upload gambar produk menyimpan versi watermark dan master asli', function () {
     $admin = User::factory()->admin()->create();
     $file = noisyUploadedImage('foto.jpg', 400, 400);

@@ -109,3 +109,89 @@ test('penolakan sukses memunculkan flash (keputusan desain)', function () {
         ->assertRedirect()
         ->assertSessionHas('status', fn ($m) => str_contains($m, 'ditolak'));
 });
+
+// ── Penjaga nominal (security 97b7de3d) ───────────────────────────────────
+// Nominal bukti dibandingkan dengan yang MEMANG ditagihkan: tagihan_web untuk
+// pembayaran biasa, penalty_amount untuk bukti denda. Membandingkan ke
+// orders.total (yang sudah memuat ongkir + asuransi) menolak semua bukti sah.
+
+test('verifikasi bukti bernominal salah ditolak 422', function () {
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->create();
+
+    $cart = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id, 'qty' => 1]);
+    $order = app(CheckoutService::class)->placeOrder($user, [$cart->id], [
+        'platform' => 'toco', 'scheme' => 'fp', 'payment_method' => 'bca', 'discount_type' => 'none', 'customer_note' => null,
+    ]);
+
+    // Admin menambah pembayaran manual dengan nominal yang tidak sesuai tagihan.
+    $payment = Payment::create([
+        'order_id' => $order->id, 'type' => Payment::TYPE_FULL, 'method' => 'bca',
+        'amount' => (float) $order->tagihan_web - 10000, 'file_path' => 'test/'.$order->no_order.'.jpg',
+        'status' => Payment::STATUS_PENDING, 'uploaded_at' => now(),
+    ]);
+
+    $this->actingAs($admin)
+        ->post(route('office.payments.verify', [$order->no_order, $payment->id]))
+        ->assertStatus(422);
+
+    expect($payment->fresh()->status)->toBe(Payment::STATUS_PENDING);
+});
+
+test('menolak bukti bernominal salah juga ditolak 422 (uang tidak boleh diakui)', function () {
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->create();
+
+    $cart = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id, 'qty' => 1]);
+    $order = app(CheckoutService::class)->placeOrder($user, [$cart->id], [
+        'platform' => 'toco', 'scheme' => 'fp', 'payment_method' => 'bca', 'discount_type' => 'none', 'customer_note' => null,
+    ]);
+
+    $payment = Payment::create([
+        'order_id' => $order->id, 'type' => Payment::TYPE_FULL, 'method' => 'bca',
+        'amount' => 1000, 'file_path' => 'test/'.$order->no_order.'.jpg',
+        'status' => Payment::STATUS_PENDING, 'uploaded_at' => now(),
+    ]);
+
+    $this->actingAs($admin)
+        ->post(route('office.payments.reject', [$order->no_order, $payment->id]), ['reason' => 'Nominal salah'])
+        ->assertStatus(422);
+
+    expect($payment->fresh()->status)->toBe(Payment::STATUS_PENDING);
+});
+
+test('bukti denda dinilai terhadap penalty_amount, bukan tagihan_web', function () {
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->create();
+
+    $cart = Cart::factory()->create(['user_id' => $user->id, 'product_id' => productFinal255()->id, 'qty' => 1]);
+    $order = app(CheckoutService::class)->placeOrder($user, [$cart->id], [
+        'platform' => 'toco', 'scheme' => 'fp', 'payment_method' => 'bca', 'discount_type' => 'none', 'customer_note' => null,
+    ]);
+    $order->forceFill(['status' => 'menunggu_denda', 'penalty_amount' => 70000])->save();
+
+    // Nominal sama dengan tagihan_web, tapi untuk bukti denda yang benar adalah
+    // penalty_amount — jadi harus ditolak, bukan diterima.
+    $salah = Payment::create([
+        'order_id' => $order->id, 'type' => Payment::TYPE_PENALTY, 'method' => 'bca',
+        'amount' => (float) $order->tagihan_web, 'file_path' => 'test/denda-a.jpg',
+        'status' => Payment::STATUS_PENDING, 'uploaded_at' => now(),
+    ]);
+
+    $this->actingAs($admin)
+        ->post(route('office.payments.verify', [$order->no_order, $salah->id]))
+        ->assertStatus(422);
+
+    // Nominal denda yang tepat diterima.
+    $benar = Payment::create([
+        'order_id' => $order->id, 'type' => Payment::TYPE_PENALTY, 'method' => 'bca',
+        'amount' => 70000, 'file_path' => 'test/denda-b.jpg',
+        'status' => Payment::STATUS_PENDING, 'uploaded_at' => now(),
+    ]);
+
+    $this->actingAs($admin)
+        ->post(route('office.payments.verify', [$order->no_order, $benar->id]))
+        ->assertRedirect();
+
+    expect($benar->fresh()->status)->toBe(Payment::STATUS_VERIFIED);
+});

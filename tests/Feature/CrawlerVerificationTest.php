@@ -5,29 +5,6 @@ use App\Models\SpammerIp;
 use App\Models\User;
 use App\Services\Security\CrawlerVerifier;
 
-/**
- * Resolver DNS palsu: peta IP → PTR, dan host → IP balik.
- *
- * @param  array<string, array<int, string>>  $map
- */
-function fakeHosts(array $map): HostResolver
-{
-    return new class($map) implements HostResolver
-    {
-        public function __construct(private array $map) {}
-
-        public function reverse(string $ip): array
-        {
-            return $this->map[$ip] ?? [];
-        }
-
-        public function forward(string $host): array
-        {
-            return $this->map[$host] ?? [];
-        }
-    };
-}
-
 function banIp(string $ip): void
 {
     SpammerIp::create([

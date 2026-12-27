@@ -19,8 +19,11 @@ use App\Models\Store;
 use App\Models\User;
 use App\Models\UserVoucher;
 use App\Models\Voucher;
+use App\Contracts\HostResolver;
+use App\Models\Developer;
 use App\Services\Cart\CheckoutService;
 use App\Services\Order\OrderStatusService;
+use App\Services\SplitBox\SplitBoxService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -477,6 +480,61 @@ function tierUser(array $userAttrs = []): array
     ]);
 
     return [$user, $customer];
+}
+
+/**
+ * Resolver DNS palsu: peta IP → PTR, dan host → IP balik.
+ *
+ * Ditaruh di sini karena dipakai lebih dari satu file test (CatalogPageTest dan
+ * CrawlerVerificationTest). Kalau tetap di file test, satu file saja gagal jalan
+ * dengan "undefined function" saat dijalankan sendirian.
+ *
+ * @param  array<string, array<int, string>>  $map
+ */
+function fakeHosts(array $map): HostResolver
+{
+    return new class($map) implements HostResolver
+    {
+        public function __construct(private array $map) {}
+
+        public function reverse(string $ip): array
+        {
+            return $this->map[$ip] ?? [];
+        }
+
+        public function forward(string $host): array
+        {
+            return $this->map[$host] ?? [];
+        }
+    };
+}
+
+/** Service SplitBox untuk test (dipakai lintas file SplitBox*). */
+function splitBoxService(): SplitBoxService
+{
+    return app(SplitBoxService::class);
+}
+
+/**
+ * Payload pembuatan produk untuk test upload gambar (dipakai lintas file).
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function productUploadPayload(array $overrides = []): array
+{
+    return array_merge([
+        'game_id' => Game::factory()->create()->id,
+        'developer_id' => Developer::factory()->create()->id,
+        'store_id' => Store::factory()->create()->id,
+        'name' => 'Produk Gambar',
+        'sku' => 'IMG-'.uniqid(),
+        'price_rmb' => 58,
+        'weight_gram' => 100,
+        'type' => 'single',
+        'availability' => 'tersedia',
+        'is_active' => 1,
+    ], $overrides);
 }
 
 /** Tulis setting uji lalu invalidate cache gabungan settings (dipakai lintas test reseller/settings). */

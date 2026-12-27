@@ -5,11 +5,6 @@ use App\Models\Order;
 use App\Services\SplitBox\SplitBoxService;
 use Illuminate\Support\Str;
 
-function splitBoxService(): SplitBoxService
-{
-    return app(SplitBoxService::class);
-}
-
 test('pair kumulatif — 1 hot wajib 1 normal', function () {
     $fx = splitBoxFixture();
 
