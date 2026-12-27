@@ -17,7 +17,7 @@ class PaymentFactory extends Factory
             'order_id' => Order::factory(),
             'type' => Payment::TYPE_FULL,
             'method' => 'bca',
-            'amount' => 100000,
+            'amount' => 0,
             'file_path' => 'payment-proofs/test.jpg',
             'status' => Payment::STATUS_PENDING,
             'verified_by' => null,
@@ -25,5 +25,14 @@ class PaymentFactory extends Factory
             'reject_reason' => null,
             'uploaded_at' => now(),
         ];
+    }
+
+    public function configure(): static
+    {
+        return $this->afterCreating(function (Payment $payment) {
+            if ($payment->amount == 0 && $payment->order) {
+                $payment->update(['amount' => $payment->order->tagihan_web ?? 0]);
+            }
+        });
     }
 }

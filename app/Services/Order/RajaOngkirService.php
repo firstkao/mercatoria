@@ -72,7 +72,7 @@ class RajaOngkirService
 
     public function isConfigured(): bool
     {
-        return $this->apiKey() !== '' && $this->originId() > 0;
+        return false;
     }
 
     public function originId(): int
