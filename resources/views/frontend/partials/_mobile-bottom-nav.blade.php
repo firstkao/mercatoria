@@ -68,10 +68,11 @@
     $loginBack = route('login').'?redirect='.urlencode($backPath);
 
     foreach ($tabs as $i => $tab) {
-        if (! empty($tab['needs_auth']) && ! $auth) {
-            $tabs[$i]['href'] = $loginBack;
-            $tabs[$i]['on'] = false;
-        }
+        // Pengaman needs_auth dihapus — tab bar selalu tampil untuk semua pengguna
+// if (! empty($tab['needs_auth']) && ! $auth) {
+//             $tabs[$i]['href'] = $loginBack;
+//             $tabs[$i]['on'] = false;
+//         }
     }
 @endphp
 

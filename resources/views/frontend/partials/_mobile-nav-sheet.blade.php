@@ -79,18 +79,21 @@
             @endforelse
         </div>
 
-        @if (($navDevelopers ?? collect())->isNotEmpty())
-            <div class="mnav-group">
-                <p class="mnav-eyebrow">Developer</p>
-                @foreach ($navDevelopers as $dev)
-                    <a href="{{ route('catalog.developer', $dev->slug) }}" class="mnav-row {{ $activeDeveloperSlug === $dev->slug ? 'is-on' : '' }}" @if ($activeDeveloperSlug === $dev->slug) aria-current="page" @endif>{{ $dev->name }}</a>
-                @endforeach
-            </div>
-        @endif
+        <div class="mnav-group">
+            <p class="mnav-eyebrow">Katalog</p>
+            @forelse (($navGames ?? collect()) as $g)
+                <a href="{{ route('catalog.game', $g->slug) }}" class="mnav-row {{ $activeGameSlug === $g->slug ? 'is-on' : '' }}" @if ($activeGameSlug === $g->slug) aria-current="page" @endif>{{ $g->name }}</a>
+            @empty
+                <p class="mnav-empty">Katalog game menyusul.</p>
+            @endforelse
+            @if (($navDevelopers ?? collect())->isNotEmpty())
+                <span class="mnav-row mnav-row--subtle">{{ __('admin.developer') }}: @foreach ($navDevelopers as $dev) {{ $dev->name }}{@endforeach}</span>
+            @endif
+        </div>
 
         <div class="mnav-group">
             <p class="mnav-eyebrow">Informasi</p>
-            @foreach ($infoLinks as $link)
+            @foreach ([['label' => 'Tentang Kami', 'href' => route('page.tentang-kami')], ['label' => 'FAQ', 'href' => route('page.faq')], ['label' => 'Cara Belanja', 'href' => route('page.cara-belanja')]] as $link)
                 <a href="{{ $link['href'] }}" class="mnav-row">{{ $link['label'] }}</a>
             @endforeach
         </div>
