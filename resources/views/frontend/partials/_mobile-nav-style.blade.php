@@ -155,6 +155,7 @@
         bottom: 0;
         z-index: 71;
         max-height: min(84vh, 720px);
+        width: 100%;
         display: flex;
         flex-direction: column;
         background: #fff;
