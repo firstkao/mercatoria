@@ -17,7 +17,7 @@
         [
             'label' => 'Pesanan',
             'icon' => 'ri-shopping-basket-line',
-            'href' => route('orders'),
+            'href' => route('profile.orders.index'),
             'needs_auth' => true,
             'on' => str_starts_with($routeName, 'orders'),
         ],
