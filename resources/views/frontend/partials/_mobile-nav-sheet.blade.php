@@ -64,14 +64,7 @@
             <button type="submit">Cari</button>
         </form>
 
-        <div class="mnav-group">
-            <a href="{{ url('preorder-baru') }}" class="mnav-row {{ request()->routeIs('page.preorder-baru') ? 'is-on' : '' }}">Pre-order Baru</a>
-            <a href="{{ route('reseller.show') }}" class="mnav-row {{ request()->routeIs('reseller.*') ? 'is-on' : '' }}">Sócio <span class="mnav-row__hint">Program reseller</span></a>
-            <a href="{{ route('page.cara-belanja') }}" class="mnav-row {{ request()->routeIs('page.cara-belanja') ? 'is-on' : '' }}">Cara Belanja</a>
-        </div>
-
-        {{-- Satu grup katalog saja. Sebelumnya "Game" dan "Katalog" berdiri
-             berdampingan dan mencetak daftar game yang sama dua kali. --}}
+        {{-- Katalog dulu: konten utama yang paling sering dicari. --}}
         <div class="mnav-group">
             <p class="mnav-eyebrow">Katalog</p>
             @forelse (($navGames ?? collect()) as $g)
@@ -88,7 +81,14 @@
         </div>
 
         <div class="mnav-group">
+            <p class="mnav-eyebrow">Program</p>
+            <a href="{{ url('preorder-baru') }}" class="mnav-row {{ request()->routeIs('page.preorder-baru') ? 'is-on' : '' }}">Pre-order Baru</a>
+            <a href="{{ route('reseller.show') }}" class="mnav-row {{ request()->routeIs('reseller.*') ? 'is-on' : '' }}">Sócio <span class="mnav-row__hint">Program reseller</span></a>
+        </div>
+
+        <div class="mnav-group">
             <p class="mnav-eyebrow">Informasi</p>
+            <a href="{{ route('page.cara-belanja') }}" class="mnav-row {{ request()->routeIs('page.cara-belanja') ? 'is-on' : '' }}">Cara Belanja</a>
             @foreach ($infoLinks as $link)
                 <a href="{{ $link['href'] }}" class="mnav-row">{{ $link['label'] }}</a>
             @endforeach
