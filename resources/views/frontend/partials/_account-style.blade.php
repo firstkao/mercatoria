@@ -244,6 +244,28 @@
     .ac-cart-bulk { margin-top: 18px; border: 1px solid #ddd; border-bottom: 0; }
     .ac-cart-table-wrap { border: 1px solid #ddd; overflow-x: auto; }
     .ac-cart-table { width: 100%; min-width: 760px; table-layout: fixed; }
+
+    /* Mobile: tabel keranjang jadi kartu per item */
+    @media (max-width: 720px) {
+        .ac-cart-table-wrap { border: 0; overflow-x: visible; }
+        .ac-cart-table, .ac-cart-table tbody, .ac-cart-table tr, .ac-cart-table td { display: block; width: 100%; }
+        .ac-cart-table thead { display: none; }
+        .ac-cart-table tr { border: 1px solid #e5e5e5; border-radius: 10px; margin-bottom: 12px; padding: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+        .ac-cart-table td { padding: 4px 0; border: 0; height: auto; }
+        .ac-cart-table .c-check { position: absolute; top: 12px; right: 12px; width: auto; padding: 0; }
+        .ac-cart-table tr { position: relative; }
+        .ac-cart-table td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; line-height: 14px; font-weight: 600; color: #757575; margin-bottom: 2px; text-transform: uppercase; letter-spacing: .04em; }
+        .ac-cart-thumb { width: 72px; height: 72px; border-radius: 6px; }
+        .ac-cart-table td:nth-child(2), .ac-cart-table td:nth-child(3) { display: inline-block; vertical-align: top; width: auto; }
+        .ac-cart-table td:nth-child(2) { width: 72px; margin-right: 10px; }
+        .ac-cart-table td:nth-child(3) { width: calc(100% - 86px); }
+        .ac-cart-table td:nth-child(4), .ac-cart-table td:nth-child(5), .ac-cart-table td:nth-child(6) { display: block; width: 33.33%; float: left; }
+        .ac-cart-table tr::after { content: ''; display: block; clear: both; }
+        .ac-cart-qty { width: 100%; max-width: 120px; }
+        .ac-cart-sub { white-space: normal; }
+        .ac-cart-lower { flex-direction: column; align-items: stretch; }
+        .ac-cart-total { width: 100%; }
+    }
     .ac-cart-table th { height: 50px; padding: 0 12px; background: #fbfbfb; }
     .ac-cart-table td { height: 93px; padding: 12px; vertical-align: middle; }
     .ac-cart-table .c-check { width: 44px; padding-left: 16px; }
