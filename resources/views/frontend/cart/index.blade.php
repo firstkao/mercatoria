@@ -95,7 +95,7 @@
                                             </a>
                                         @endif
                                     </td>
-                                    <td>
+                                    <td data-label="Produk">
                                         @if ($tautanMati)
                                             <span class="ac-cart-name is-locked">{{ $item->product->name }}</span>
                                         @else
