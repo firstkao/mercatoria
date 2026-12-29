@@ -118,7 +118,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Navbar dropdown Game / Developer → route katalog (PRD 7.2) + bell (PRD 43.2) + keranjang.
-        View::composer(['layouts.app', 'layouts.guest', 'frontend.home.index', 'frontend.home.bot', 'frontend.profile.show', 'frontend.partials._navbar'], function ($view): void {
+        View::composer(['layouts.app', 'layouts.guest', 'frontend.home.index', 'frontend.home.bot', 'frontend.profile.show', 'frontend.partials._navbar', 'frontend.partials._mobile-nav-sheet'], function ($view): void {
             $user = auth()->user();
 
             $cartTotal = 0;
