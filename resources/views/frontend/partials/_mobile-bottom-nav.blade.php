@@ -43,14 +43,6 @@
             'href' => route('cart.index'),
             'needs_auth' => true,
             'badge' => $cartCount,
-            'on' => str_starts_with($routeName, 'cart') || str_starts_with($routeName, 'checkout'),
-        ],
-        [
-            'label' => 'Cari',
-            'icon' => 'magnifying-glass',
-            'href' => route('search'),
-            'needs_auth' => false,
-            'on' => $routeName === 'search',
         ],
         [
             'label' => 'Daftar',
