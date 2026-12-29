@@ -346,12 +346,14 @@
                     clearTimeout(timer);
                     sheet.style.display = 'flex';
                     scrim.style.display = 'block';
+                    scrim.style.opacity = '1';
                     void sheet.offsetHeight;
                     sheet.classList.add('is-open');
                     document.body.style.overflow = 'hidden';
                 };
                 var close = function () {
                     sheet.classList.remove('is-open');
+                    scrim.style.opacity = '0';
                     document.body.style.overflow = '';
                     timer = setTimeout(function () {
                         sheet.style.display = 'none';

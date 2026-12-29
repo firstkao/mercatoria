@@ -1,6 +1,11 @@
 @props(['product', 'shipping', 'matchedVariant' => null])
 
 @php
+    // Produk varian: kalau tidak ada matchedVariant, pakai varian termurah
+    // supaya harga tidak 0 (price_rmb induk = 0 untuk produk varian).
+    if ($matchedVariant === null && $product->isVariable() && $product->variants->isNotEmpty()) {
+        $matchedVariant = $product->variants->sortBy(fn ($v) => $shipping->calculateItemShipping($product, $v)['final_price_bersih'])->first();
+    }
     $pricing = $shipping->calculateItemShipping($product, $matchedVariant);
     $tags = $product->tags;
     $href = '/'.$product->game->slug.'/'.$product->slug
@@ -101,7 +106,22 @@
             @if ($product->hasActiveDiscount())
                 <span class="pc-was">{{ format_rp($pricing['base_price_bersih']) }}</span>
             @endif
-            <span class="pc-now">{{ format_rp($pricing['final_price_bersih']) }}</span>
+            @if ($product->isVariable() && $product->variants->isNotEmpty())
+                @php
+                    $vPrices = $product->variants->map(fn ($v) => $shipping->calculateItemShipping($product, $v)['final_price_bersih']);
+                    $vMin = $vPrices->min();
+                    $vMax = $vPrices->max();
+                @endphp
+                <span class="pc-now">
+                    @if ($vMin != $vMax)
+                        {{ format_rp($vMin) }} – {{ format_rp($vMax) }}
+                    @else
+                        {{ format_rp($vMin) }}
+                    @endif
+                </span>
+            @else
+                <span class="pc-now">{{ format_rp($pricing['final_price_bersih']) }}</span>
+            @endif
         </div>
     </div>
 </a>
