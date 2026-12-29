@@ -1236,3 +1236,49 @@ input[type='number'] {
         }
 
 /* End Mobile Optimization */
+
+/* ═══ Bottom sheet filter katalog (mobile) ═══ */
+.cg-filter-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border: 1px solid #e1e1e1; border-radius: 8px;
+    background: #fff; font-size: 13px; font-weight: 500; color: #26222f;
+    cursor: pointer; white-space: nowrap;
+}
+.cg-filter-btn i { font-size: 14px; }
+.cg-filter-scrim {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(38, 34, 47, .42); opacity: 0;
+    transition: opacity .18s ease;
+}
+.cg-filter-sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
+    max-height: 85vh; width: 100%;
+    background: #fff; border-radius: 16px 16px 0 0;
+    box-shadow: 0 -8px 30px rgba(38, 34, 47, .16);
+    transform: translateY(100%); transition: transform .22s cubic-bezier(.2, .8, .2, 1);
+    display: flex; flex-direction: column;
+    overscroll-behavior: contain;
+}
+.cg-filter-sheet.is-open { transform: translateY(0); }
+.cg-filter-sheet__head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; border-bottom: 1px solid #eee; flex: none;
+}
+.cg-filter-sheet__title { margin: 0; font: 700 15px/1.3 'Roboto', system-ui, sans-serif; color: #26222f; }
+.cg-filter-sheet__head button {
+    border: 0; background: none; padding: 4px; cursor: pointer; color: #757575;
+    font-size: 18px; line-height: 1;
+}
+.cg-filter-sheet__body {
+    padding: 16px 18px; overflow-y: auto; flex: 1 1 auto; min-height: 0;
+    -webkit-overflow-scrolling: touch;
+}
+.cg-filter-sheet__form { display: flex; flex-direction: column; gap: 12px; }
+.cg-filter-label { font: 600 12px/1.4 'Roboto', system-ui, sans-serif; color: #26222f; margin-bottom: 4px; }
+.cg-filter-full { width: 100%; }
+.cg-filter-sheet__actions { display: flex; gap: 8px; margin-top: 8px; }
+.cg-filter-sheet__actions .au-btn { flex: 1; }
+
+@media (min-width: 768px) {
+    .cg-filter-btn, .cg-filter-scrim, .cg-filter-sheet { display: none !important; }
+}

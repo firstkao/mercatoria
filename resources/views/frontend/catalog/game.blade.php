@@ -10,7 +10,7 @@
         {{-- ═══════════════════════════════════════════════
              BREADCRUMB — handle 3 konteks
              ═══════════════════════════════════════════════ --}}
-        <nav class="cg-crumb">
+        <nav class="cg-crumb hidden md:flex">
             <a href="/">Beranda</a>
             <span>/</span>
             @if ($developer)
@@ -161,6 +161,11 @@
                         dari {{ $products->total() }} hasil
                     </p>
 
+                    {{-- Tombol filter mobile — buka bottom sheet --}}
+                    <button type="button" class="cg-filter-btn md:hidden" data-cg-filter-open aria-label="Buka filter">
+                        <i class="bi bi-sliders"></i> Filter
+                    </button>
+
                     <form method="GET" class="cg-filters">
                         <select name="tag" onchange="this.form.submit()" class="cg-sel">
                             <option value="">Semua Tag</option>
@@ -224,11 +229,91 @@
                     </div>
                 @endif
             </div>
+
+            {{-- ═══ BOTTOM SHEET FILTER (mobile) ═══ --}}
+            <div class="cg-filter-scrim md:hidden" data-cg-filter-scrim hidden></div>
+            <div class="cg-filter-sheet md:hidden" id="cg-filter-sheet" hidden>
+                <div class="cg-filter-sheet__head">
+                    <p class="cg-filter-sheet__title">Filter & Urutkan</p>
+                    <button type="button" data-cg-filter-close aria-label="Tutup filter">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+                <div class="cg-filter-sheet__body">
+                    <form method="GET" class="cg-filter-sheet__form">
+                        <label class="cg-filter-label">Tag</label>
+                        <select name="tag" class="cg-sel cg-filter-full">
+                            <option value="">Semua Tag</option>
+                            @foreach ($tags as $t)
+                                <option value="{{ $t->slug }}" @selected(request('tag') === $t->slug)>{{ $t->name }}</option>
+                            @endforeach
+                        </select>
+
+                        <label class="cg-filter-label">Ketersediaan</label>
+                        <select name="availability" class="cg-sel cg-filter-full">
+                            <option value="">Semua</option>
+                            <option value="tersedia" @selected(request('availability') === 'tersedia')>Tersedia</option>
+                            <option value="kosong" @selected(request('availability') === 'kosong')>Kosong</option>
+                        </select>
+
+                        <label class="cg-filter-label">Urutan</label>
+                        <select name="sort" class="cg-sel cg-filter-full">
+                            <option value="">Relevansi</option>
+                            <option value="termurah" @selected(request('sort') === 'termurah')>Termurah</option>
+                            <option value="termahal" @selected(request('sort') === 'termahal')>Termahal</option>
+                            <option value="terpopuler" @selected(request('sort') === 'terpopuler')>Terpopuler</option>
+                            <option value="terbaru" @selected(request('sort') === 'terbaru')>Terbaru</option>
+                            <option value="abjad" @selected(request('sort') === 'abjad')>Abjad (A-Z)</option>
+                        </select>
+
+                        @if ($priceBounds['max'] > 0)
+                            <label class="cg-filter-label">Rentang Harga</label>
+                            <div class="cg-range" data-range-min="{{ $priceBounds['min'] }}" data-range-max="{{ $priceBounds['max'] }}"
+                                 data-step="1000"
+                                 data-cur-min="{{ request('min_price', '') }}" data-cur-max="{{ request('max_price', '') }}">
+                                <div class="cg-range-track">
+                                    <div class="cg-range-fill" data-fill></div>
+                                    <input type="range" class="cg-range-input is-min" data-thumb="min"
+                                           min="{{ $priceBounds['min'] }}" max="{{ $priceBounds['max'] }}" step="1000"
+                                           value="{{ request('min_price') ?: $priceBounds['min'] }}" aria-label="Harga minimum">
+                                    <input type="range" class="cg-range-input is-max" data-thumb="max"
+                                           min="{{ $priceBounds['min'] }}" max="{{ $priceBounds['max'] }}" step="1000"
+                                           value="{{ request('max_price') ?: $priceBounds['max'] }}" aria-label="Harga maksimum">
+                                </div>
+                                <p class="cg-range-vals">
+                                    <span data-val="min">{{ format_rp(request('min_price') ?: $priceBounds['min']) }}</span>
+                                    <span data-val="max">{{ format_rp(request('max_price') ?: $priceBounds['max']) }}</span>
+                                </p>
+                                <input type="hidden" name="min_price" data-hid="min" value="{{ request('min_price') }}">
+                                <input type="hidden" name="max_price" data-hid="max" value="{{ request('max_price') }}">
+                            </div>
+                        @endif
+
+                        <div class="cg-filter-sheet__actions">
+                            <button type="submit" class="au-btn is-sm">Terapkan</button>
+                            <a href="{{ url()->current() }}" class="au-btn is-sm is-ghost">Reset</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
         (function () {
+            // Bottom sheet filter mobile
+            var openBtn = document.querySelector('[data-cg-filter-open]');
+            var sheet = document.getElementById('cg-filter-sheet');
+            var scrim = document.querySelector('[data-cg-filter-scrim]');
+            if (openBtn && sheet && scrim) {
+                function open() { sheet.hidden = false; scrim.hidden = false; void sheet.offsetHeight; sheet.classList.add('is-open'); scrim.style.opacity = '1'; document.body.style.overflow = 'hidden'; }
+                function close() { sheet.classList.remove('is-open'); scrim.style.opacity = '0'; document.body.style.overflow = ''; setTimeout(function(){ sheet.hidden = true; scrim.hidden = true; }, 220); }
+                openBtn.addEventListener('click', open);
+                scrim.addEventListener('click', close);
+                var closeBtn = sheet.querySelector('[data-cg-filter-close]');
+                if (closeBtn) closeBtn.addEventListener('click', close);
+                document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
+            }
             var box = document.querySelector('.cg-range');
             if (!box) return;
             var loMin = parseInt(box.getAttribute('data-range-min'), 10);
