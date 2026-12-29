@@ -232,9 +232,8 @@
 
             {{-- ═══ BOTTOM SHEET FILTER (mobile) ═══ --}}
             {{-- Scrim transparan: tidak menggelapkan halaman, tapi tap di luar tetap menutup --}}
-            <div class="cg-filter-scrim md:hidden" data-cg-filter-scrim
-                 style="display:none; background:transparent !important; backdrop-filter:none !important;"></div>
-            <div class="cg-filter-sheet md:hidden" id="cg-filter-sheet" style="display:none;">
+            <div class="cg-filter-scrim md:hidden" data-cg-filter-scrim></div>
+            <div class="cg-filter-sheet md:hidden" id="cg-filter-sheet">
                 <div class="cg-filter-sheet__head">
                     <p class="cg-filter-sheet__title">Filter & Urutkan</p>
                     <button type="button" data-cg-filter-close aria-label="Tutup filter">

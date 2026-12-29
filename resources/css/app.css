@@ -1289,5 +1289,7 @@ input[type='number'] {
 .cg-filter-sheet__actions .au-btn { flex: 1; }
 
 @media (min-width: 768px) {
-    .cg-filter-btn, .cg-filter-scrim, .cg-filter-sheet { display: none !important; }
+    /* filter bar tetap tampil di desktop, grid layout tetap aktif */
+    .cg-filters { display: flex; }
+    .cg-sidebar { display: block; }
 }

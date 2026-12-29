@@ -96,11 +96,7 @@
     <div class="pc-body">
         <p class="pc-name">{{ $product->name }}</p>
 
-        @if ($matchedVariant)
-            <p class="pc-variant">
-                Varian tersedia: {{ $matchedVariant->name }}
-            </p>
-        @endif
+        
 
         <div class="pc-price">
             @if ($product->hasActiveDiscount())
