@@ -56,7 +56,7 @@
     </div>
         {{-- Cari: tamu belum punya tab Katalog, jadi akses cari ditaruh di sini juga. --}}
         {{-- Cari: tamu bisa akses dari sheet ini --}}
-        <form method="GET" action="{{ route(search) }}" class="mnav-search" role="search">
+        <form method="GET" action="{{ route('search') }}" class="mnav-search" role="search">
             <x-icons.magnifying-glass width="17" height="17" />
             <input type="search" name="q" placeholder="Cari merch, karakter, game" aria-label="Kata kunci pencarian" autocomplete="off" enterkeyhint="search">
             <button type="submit">Cari</button>
