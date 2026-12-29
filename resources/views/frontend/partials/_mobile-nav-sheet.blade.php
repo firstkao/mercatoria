@@ -79,6 +79,9 @@
             @empty
                 <p class="mnav-empty">Katalog game menyusul.</p>
             @endforelse
+            @if (($navDevelopers ?? collect())->isNotEmpty())
+                <p class="mnav-eyebrow" style="margin-top:8px;">Developer</p>
+            @endif
             @foreach (($navDevelopers ?? collect()) as $dev)
                 <a href="{{ route('catalog.developer', $dev->slug) }}" class="mnav-row {{ $activeDeveloperSlug === $dev->slug ? 'is-on' : '' }}" @if ($activeDeveloperSlug === $dev->slug) aria-current="page" @endif>{{ $dev->name }}</a>
             @endforeach
