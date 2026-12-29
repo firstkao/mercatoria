@@ -6,6 +6,7 @@
     // redirect tidak digunakan (sudah ada di form).
     $backPath = request()->getRequestUri();
     $loginBack = route('login').'?redirect='.urlencode($backPath);
+    $registerBack = route('register').'?redirect='.urlencode($backPath);
 
     $auth = \Illuminate\Support\Facades\Auth::check();
 
