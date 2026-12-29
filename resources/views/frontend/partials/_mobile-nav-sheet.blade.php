@@ -80,7 +80,7 @@
                 <p class="mnav-empty">Katalog game menyusul.</p>
             @endforelse
             @foreach (($navDevelopers ?? collect()) as $dev)
-                <a href="{{ route('catalog.developer', $dev->slug) }}" class="mnav-row {{ $activeDeveloperSlug === $dev->slug ? 'is-on' : '' }}" @if ($activeDeveloperSlug === $dev->slug) aria-current="page" @endif>{{ $dev->name }} <span class="mnav-row__hint">Developer</span></a>
+                <a href="{{ route('catalog.developer', $dev->slug) }}" class="mnav-row {{ $activeDeveloperSlug === $dev->slug ? 'is-on' : '' }}" @if ($activeDeveloperSlug === $dev->slug) aria-current="page" @endif>{{ $dev->name }}</a>
             @endforeach
         </div>
 
