@@ -3,6 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#26222f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Mercatoria">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/logo.png">
     <title>{{ trim($__env->yieldContent('title')) ?: ($seo['title'] ?? 'MERCATORIA') }}</title>
     @if (isset($seo))
         <meta name="description" content="{{ $seo['description'] }}">
@@ -27,9 +34,16 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script src="{{ asset('js/app-modal.js') }}" defer></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('/sw.js').catch(function () {});
+            });
+        }
+    </script>
     <x-ga4 />
 </head>
-<body id="top" class="has-mnav flex min-h-screen flex-col bg-[#f7f7f7] font-sans text-ink antialiased">
+<body id="top" class="has-mnav flex min-h-screen flex-col bg-[#f7f7f7] font-sans text-ink antialiased" style="overscroll-behavior-y: contain;">
     @include('frontend.partials._header')
 
     @if (setting('footer_position', 'bottom') === 'top')

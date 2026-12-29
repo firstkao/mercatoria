@@ -31,6 +31,7 @@
 
     /* Navigasi tab akun */
     .ac-tabs { display: flex; flex-wrap: wrap; gap: 0 30px; margin-top: 28px; border-bottom: 1px solid #ddd; }
+    @media (max-width: 720px) { .ac-tabs { display: none; } }
     .ac-box .ac-tab { padding: 12px 0; margin-bottom: -1px; border-bottom: 2px solid transparent; font-size: 15px; line-height: 24px; color: #555; transition: color .15s; }
     .ac-box .ac-tab:hover { color: #26222f; }
     .ac-box .ac-tab.is-on { color: #26222f; font-weight: 500; border-bottom-color: #26222f; }

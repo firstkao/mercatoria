@@ -42,6 +42,8 @@
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
     }
+    .mnav-hit.is-on { color: #26222f; font-weight: 700; }
+    .mnav-hit.is-on::after { content: ''; position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); width: 16px; height: 2px; background: #26222f; border-radius: 2px; }
     .mnav-hit--quiet { color: #757575; }
     .mnav-login {
         display: inline-flex;

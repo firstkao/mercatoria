@@ -35,7 +35,7 @@
 
     <div class="mnav-bar__end">
         @auth
-            <a href="{{ route('profile.notifications') }}" class="mnav-hit" aria-label="Notifikasi{{ $unreadCount > 0 ? ' ('.$unreadCount.' belum dibaca)' : '' }}">
+            <a href="{{ route('profile.notifications') }}" class="mnav-hit {{ request()->routeIs('profile.notifications') ? 'is-on' : '' }}" aria-label="Notifikasi{{ $unreadCount > 0 ? ' ('.$unreadCount.' belum dibaca)' : '' }}">
                 <x-icons.bell width="20" height="20" />
                 <span class="mnav-dot" data-unread @if ($unreadCount < 1) hidden @endif>{{ $unreadCount > 99 ? '99+' : $unreadCount }}</span>
             </a>
