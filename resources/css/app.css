@@ -963,6 +963,10 @@ input[type='number'] {
         .cg-crumb a { color: #757575; }
         .cg-crumb a:hover { color: #26222f; text-decoration: underline; }
         .cg-crumb .is-current { color: #26222f; }
+        @media (max-width: 767px) {
+            .cg-crumb--mobile-hide,
+            .pp-crumb--mobile-hide { display: none !important; }
+        }
 
         .cg-head { max-width: 576px; margin: 16px auto 0; text-align: center; }
         .cg-logo {
@@ -1062,7 +1066,7 @@ input[type='number'] {
              * tiap kartu selebar konten scroll-nya (ribuan px) — halaman
              * melebar dan muncul scroll horizontal di HP. */
             .cg-layout { flex-direction: column; align-items: stretch; gap: 14px; }
-            .cg-side { display: contents; }
+            .cg-side { display: none; }
             .cg-card { order: 1; display: flex; align-items: center; gap: 12px; padding: 2px 0; background: none; border: 0; }
             .cg-layout > .cg-main { order: 3; }
             .cg-card:has(.cg-offers) { order: 4; flex-direction: column; align-items: stretch; padding: 4px 0; }
@@ -1094,6 +1098,8 @@ input[type='number'] {
              * selebar layar. Slider harga tetap memenuhi barisnya sendiri
              * di bawah. Scrollbar disembunyikan; chip terpotong di tepi
              * sebagai sinyal scroll. Berlaku untuk katalog dan halaman cari. */
+            /* Filter bar asli disembunyikan di mobile — diganti bottom sheet */
+            .cg-filters { display: none; }
             .cg-filters, .sr-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; gap: 8px; }
             .cg-filters::-webkit-scrollbar, .sr-filters::-webkit-scrollbar { display: none; }
             .cg-filters > *, .sr-filters > * { flex: none; }
@@ -1276,6 +1282,9 @@ input[type='number'] {
 .cg-filter-sheet__form { display: flex; flex-direction: column; gap: 12px; }
 .cg-filter-label { font: 600 12px/1.4 'Roboto', system-ui, sans-serif; color: #26222f; margin-bottom: 4px; }
 .cg-filter-full { width: 100%; }
+.cg-filter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.cg-filter-chips .cg-link { display: inline-block; padding: 7px 14px; border: 1px solid #e1e1e1; background: #fff; font-size: 13px; line-height: 20px; white-space: nowrap; border-radius: 6px; text-decoration: none; color: #26222f; }
+.cg-filter-chips .cg-link.is-on { background: #26222f; border-color: #26222f; color: #fff; }
 .cg-filter-sheet__actions { display: flex; gap: 8px; margin-top: 8px; }
 .cg-filter-sheet__actions .au-btn { flex: 1; }
 

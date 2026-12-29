@@ -119,7 +119,7 @@
 
                 {{-- KANAN: Info --}}
                 <div>
-                    <nav class="pp-crumb hidden md:flex">
+                    <nav class="pp-crumb pp-crumb--mobile-hide">
                         <a href="/">Beranda</a> / <a href="/{{ $game->slug }}">{{ $game->name }}</a> / {{ $product->name }}
                     </nav>
 

@@ -10,7 +10,7 @@
         {{-- ═══════════════════════════════════════════════
              BREADCRUMB — handle 3 konteks
              ═══════════════════════════════════════════════ --}}
-        <nav class="cg-crumb hidden md:flex">
+        <nav class="cg-crumb cg-crumb--mobile-hide">
             <a href="/">Beranda</a>
             <span>/</span>
             @if ($developer)
@@ -240,6 +240,38 @@
                     </button>
                 </div>
                 <div class="cg-filter-sheet__body">
+                    {{-- Navigasi Katalog (game/developer/merch) --}}
+                    @unless ($developer)
+                        <p class="cg-filter-label">Kategori Game</p>
+                        <div class="cg-filter-chips">
+                            <a href="{{ route('catalog.all') }}" class="cg-link {{ ! $game ? 'is-on' : '' }}">Semua Produk</a>
+                            @foreach ($games as $g)
+                                <a href="/{{ $g->slug }}" class="cg-link {{ ($game?->id ?? null) === $g->id ? 'is-on' : '' }}">{{ $g->name }}</a>
+                            @endforeach
+                        </div>
+                    @endunless
+
+                    @if ($developer)
+                        <p class="cg-filter-label">Developer Lain</p>
+                        <div class="cg-filter-chips">
+                            @foreach (($footerDevelopers ?? collect()) as $dev)
+                                @if ($dev->id !== $developer->id)
+                                    <a href="{{ route('catalog.developer', $dev) }}" class="cg-link">{{ $dev->name }}</a>
+                                @endif
+                            @endforeach
+                        </div>
+                    @endif
+
+                    @if ($game)
+                        <p class="cg-filter-label">Kategori Merch</p>
+                        <div class="cg-filter-chips">
+                            <a href="/{{ $game->slug }}" class="cg-link {{ ! $activeCategory ? 'is-on' : '' }}">Semua</a>
+                            @foreach ($categories as $category)
+                                <a href="/{{ $game->slug }}/kategori/{{ $category->slug }}" class="cg-link {{ ($activeCategory?->id ?? null) === $category->id ? 'is-on' : '' }}">{{ $category->name }}</a>
+                            @endforeach
+                        </div>
+                    @endif
+
                     <form method="GET" class="cg-filter-sheet__form">
                         <label class="cg-filter-label">Tag</label>
                         <select name="tag" class="cg-sel cg-filter-full">
