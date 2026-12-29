@@ -231,8 +231,8 @@
             </div>
 
             {{-- ═══ BOTTOM SHEET FILTER (mobile) ═══ --}}
-            <div class="cg-filter-scrim md:hidden" data-cg-filter-scrim hidden></div>
-            <div class="cg-filter-sheet md:hidden" id="cg-filter-sheet" hidden>
+            <div class="cg-filter-scrim md:hidden" data-cg-filter-scrim style="display:none;"></div>
+            <div class="cg-filter-sheet md:hidden" id="cg-filter-sheet" style="display:none;">
                 <div class="cg-filter-sheet__head">
                     <p class="cg-filter-sheet__title">Filter & Urutkan</p>
                     <button type="button" data-cg-filter-close aria-label="Tutup filter">
@@ -338,8 +338,8 @@
             var sheet = document.getElementById('cg-filter-sheet');
             var scrim = document.querySelector('[data-cg-filter-scrim]');
             if (openBtn && sheet && scrim) {
-                function open() { sheet.removeAttribute('hidden'); scrim.removeAttribute('hidden'); sheet.style.display = 'flex'; void sheet.offsetHeight; sheet.classList.add('is-open'); scrim.style.opacity = '1'; document.body.style.overflow = 'hidden'; }
-                function close() { sheet.classList.remove('is-open'); scrim.style.opacity = '0'; document.body.style.overflow = ''; setTimeout(function(){ sheet.style.display = ''; sheet.setAttribute('hidden',''); scrim.setAttribute('hidden',''); }, 220); }
+                function open() { sheet.style.display = 'flex'; scrim.style.display = 'block'; void sheet.offsetHeight; sheet.classList.add('is-open'); scrim.style.opacity = '1'; document.body.style.overflow = 'hidden'; }
+                function close() { sheet.classList.remove('is-open'); scrim.style.opacity = '0'; document.body.style.overflow = ''; setTimeout(function(){ sheet.style.display = 'none'; scrim.style.display = 'none'; }, 220); }
                 openBtn.addEventListener('click', open);
                 scrim.addEventListener('click', close);
                 var closeBtn = sheet.querySelector('[data-cg-filter-close]');
