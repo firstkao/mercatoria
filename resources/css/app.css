@@ -778,10 +778,8 @@ input[type='number'] {
         .sr-wrap, .sr-wrap *, .sr-wrap *::before, .sr-wrap *::after { box-sizing: border-box; }
         .sr-wrap {
             position: relative;
-            left: 50%;
-            transform: translateX(-50%);
+            margin: 32px auto 28px;
             width: min(1300px, calc(100vw - 48px));
-            margin: 32px 0 28px;
             font-family: 'Roboto', system-ui, sans-serif;
             color: #26222f;
             -webkit-font-smoothing: antialiased;
@@ -953,7 +951,7 @@ input[type='number'] {
 
         /* Katalog game / developer / semua produk — CSS biasa (tidak bergantung build Tailwind), selaras dengan au-* & hp-*/pp-*. */
         .cg-wrap, .cg-wrap *, .cg-wrap *::before, .cg-wrap *::after { box-sizing: border-box; }
-        .cg-wrap { position: relative; left: 50%; transform: translateX(-50%); width: min(1300px, calc(100vw - 48px)); font-family: 'Roboto', system-ui, sans-serif; color: #555; -webkit-font-smoothing: antialiased; }
+        .cg-wrap { position: relative; margin: 0 auto; width: min(1300px, calc(100vw - 48px)); font-family: 'Roboto', system-ui, sans-serif; color: #555; -webkit-font-smoothing: antialiased; }
         .cg-wrap a { text-decoration: none; }
 
         .cg-crumb {
@@ -1258,7 +1256,7 @@ input[type='number'] {
 }
 .cg-filter-sheet {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
-    max-height: 85vh; width: 100%;
+    max-height: 78vh; width: 100%;
     background: #fff; border-radius: 16px 16px 0 0;
     box-shadow: 0 -8px 30px rgba(38, 34, 47, .16);
     transform: translateY(100%); transition: transform .22s cubic-bezier(.2, .8, .2, 1);
@@ -1289,7 +1287,5 @@ input[type='number'] {
 .cg-filter-sheet__actions .au-btn { flex: 1; }
 
 @media (min-width: 768px) {
-    /* filter bar tetap tampil di desktop, grid layout tetap aktif */
-    .cg-filters { display: flex; }
-    .cg-sidebar { display: block; }
+    .cg-filter-btn, .cg-filter-scrim, .cg-filter-sheet { display: none !important; }
 }

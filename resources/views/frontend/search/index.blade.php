@@ -43,41 +43,41 @@
         <form method="GET" class="sr-filters">
             <input type="hidden" name="q" value="{{ $q }}">
 
-            <select name="game_id" onchange="this.form.submit()" class="sr-sel">
+            <select name="game_id" class="sr-sel">
                 <option value="">Semua Game</option>
                 @foreach ($games as $g)
                     <option value="{{ $g->id }}" @selected($filters['game_id'] == $g->id)>{{ $g->name }}</option>
                 @endforeach
             </select>
 
-            <select name="developer_id" onchange="this.form.submit()" class="sr-sel">
+            <select name="developer_id" class="sr-sel">
                 <option value="">Semua Developer</option>
                 @foreach ($developers ?? [] as $dev)
                     <option value="{{ $dev->id }}" @selected(($filters['developer_id'] ?? null) == $dev->id)>{{ $dev->name }}</option>
                 @endforeach
             </select>
 
-            <select name="merch_category_id" onchange="this.form.submit()" class="sr-sel">
+            <select name="merch_category_id" class="sr-sel">
                 <option value="">Kategori Merch</option>
                 @foreach ($categories as $category)
                     <option value="{{ $category->id }}" @selected($filters['merch_category_id'] == $category->id)>{{ $category->name }}</option>
                 @endforeach
             </select>
 
-            <select name="tag" onchange="this.form.submit()" class="sr-sel">
+            <select name="tag" class="sr-sel">
                 <option value="">Tag</option>
                 @foreach ($tags as $t)
                     <option value="{{ $t->slug }}" @selected($filters['tag'] === $t->slug)>{{ $t->name }}</option>
                 @endforeach
             </select>
 
-            <select name="availability" onchange="this.form.submit()" class="sr-sel">
+            <select name="availability" class="sr-sel">
                 <option value="">Ketersediaan</option>
                 <option value="tersedia" @selected(request('availability') === 'tersedia')>Tersedia</option>
                 <option value="kosong" @selected(request('availability') === 'kosong')>Kosong</option>
             </select>
 
-            <select name="sort" onchange="this.form.submit()" class="sr-sel">
+            <select name="sort" class="sr-sel">
                 <option value="relevansi" @selected(request('sort') === 'relevansi' || request('sort') === '')>Relevansi</option>
                 <option value="termurah" @selected(request('sort') === 'termurah')>Termurah</option>
                 <option value="termahal" @selected(request('sort') === 'termahal')>Termahal</option>
