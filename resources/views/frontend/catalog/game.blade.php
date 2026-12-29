@@ -5,6 +5,12 @@
 @section('content')
     @include('frontend.partials._auth-style')
 
+    <style>
+        .cg-filter-scrim { display: none !important; }
+        #cg-filter-sheet { box-shadow: 0 -1px 0 #e5e7eb !important; }
+        #cg-filter-sheet::before, #cg-filter-sheet::after { display: none !important; }
+    </style>
+
     <div class="cg-wrap">
 
         {{-- ═══════════════════════════════════════════════
@@ -231,9 +237,7 @@
             </div>
 
             {{-- ═══ BOTTOM SHEET FILTER (mobile) ═══ --}}
-            {{-- Scrim transparan: tidak menggelapkan halaman, tapi tap di luar tetap menutup --}}
-            <div class="cg-filter-scrim md:hidden" data-cg-filter-scrim></div>
-            <div class="cg-filter-sheet md:hidden" id="cg-filter-sheet">
+            <div class="cg-filter-sheet md:hidden" id="cg-filter-sheet" style="display:none;">
                 <div class="cg-filter-sheet__head">
                     <p class="cg-filter-sheet__title">Filter & Urutkan</p>
                     <button type="button" data-cg-filter-close aria-label="Tutup filter">
@@ -337,32 +341,32 @@
             // Bottom sheet filter mobile
             var openBtn = document.querySelector('[data-cg-filter-open]');
             var sheet = document.getElementById('cg-filter-sheet');
-            var scrim = document.querySelector('[data-cg-filter-scrim]');
 
-            if (openBtn && sheet && scrim) {
+            if (openBtn && sheet) {
                 var timer;
                 var open = function () {
                     clearTimeout(timer);
                     sheet.style.display = 'flex';
-                    scrim.style.display = 'block';
-                    scrim.style.opacity = '1';
                     void sheet.offsetHeight;
                     sheet.classList.add('is-open');
                     document.body.style.overflow = 'hidden';
                 };
                 var close = function () {
                     sheet.classList.remove('is-open');
-                    scrim.style.opacity = '0';
                     document.body.style.overflow = '';
-                    timer = setTimeout(function () {
-                        sheet.style.display = 'none';
-                        scrim.style.display = 'none';
-                    }, 220);
+                    timer = setTimeout(function () { sheet.style.display = 'none'; }, 220);
                 };
                 openBtn.addEventListener('click', open);
-                scrim.addEventListener('click', close);
                 sheet.querySelector('[data-cg-filter-close]').addEventListener('click', close);
                 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+                // Tap di luar panel = tutup, tanpa ikut membuka produk di belakangnya
+                document.addEventListener('click', function (e) {
+                    if (!sheet.classList.contains('is-open')) return;
+                    if (sheet.contains(e.target) || openBtn.contains(e.target)) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    close();
+                }, true);
             }
 
             function rp(n) {
