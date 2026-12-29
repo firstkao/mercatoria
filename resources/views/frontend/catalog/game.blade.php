@@ -176,7 +176,7 @@
                         <select name="availability" onchange="this.form.submit()" class="cg-sel">
                             <option value="">Ketersediaan</option>
                             <option value="tersedia" @selected(request('availability') === 'tersedia')>Tersedia</option>
-                <option value="kosong" @selected(request('availability') === 'kosong')>Kosong</option>
+                            <option value="kosong" @selected(request('availability') === 'kosong')>Kosong</option>
                         </select>
                         @if ($priceBounds['max'] > 0)
                             {{-- Filter harga: slider ganda ala katalog lama. Nilai min/max
@@ -231,7 +231,9 @@
             </div>
 
             {{-- ═══ BOTTOM SHEET FILTER (mobile) ═══ --}}
-            <div class="cg-filter-scrim md:hidden" data-cg-filter-scrim style="display:none;"></div>
+            {{-- Scrim transparan: tidak menggelapkan halaman, tapi tap di luar tetap menutup --}}
+            <div class="cg-filter-scrim md:hidden" data-cg-filter-scrim
+                 style="display:none; background:transparent !important; backdrop-filter:none !important;"></div>
             <div class="cg-filter-sheet md:hidden" id="cg-filter-sheet" style="display:none;">
                 <div class="cg-filter-sheet__head">
                     <p class="cg-filter-sheet__title">Filter & Urutkan</p>
@@ -337,52 +339,62 @@
             var openBtn = document.querySelector('[data-cg-filter-open]');
             var sheet = document.getElementById('cg-filter-sheet');
             var scrim = document.querySelector('[data-cg-filter-scrim]');
+
             if (openBtn && sheet && scrim) {
-                function open() { sheet.style.display = 'flex'; scrim.style.display = 'block'; void sheet.offsetHeight; sheet.classList.add('is-open'); scrim.style.opacity = '1'; document.body.style.overflow = 'hidden'; }
-                function close() { sheet.classList.remove('is-open'); scrim.style.opacity = '0'; document.body.style.overflow = ''; setTimeout(function(){ sheet.style.display = 'none'; scrim.style.display = 'none'; }, 220); }
+                var timer;
+                var open = function () {
+                    clearTimeout(timer);
+                    sheet.style.display = 'flex';
+                    scrim.style.display = 'block';
+                    void sheet.offsetHeight;
+                    sheet.classList.add('is-open');
+                    document.body.style.overflow = 'hidden';
+                };
+                var close = function () {
+                    sheet.classList.remove('is-open');
+                    document.body.style.overflow = '';
+                    timer = setTimeout(function () {
+                        sheet.style.display = 'none';
+                        scrim.style.display = 'none';
+                    }, 220);
+                };
                 openBtn.addEventListener('click', open);
                 scrim.addEventListener('click', close);
-                var closeBtn = sheet.querySelector('[data-cg-filter-close]');
-                if (closeBtn) closeBtn.addEventListener('click', close);
-                document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
-            }
-            var box = document.querySelector('.cg-range');
-            if (!box) return;
-            var loMin = parseInt(box.getAttribute('data-range-min'), 10);
-            var loMax = parseInt(box.getAttribute('data-range-max'), 10);
-            var step = parseInt(box.getAttribute('data-step'), 10) || 1000;
-            var min = box.querySelector('[data-thumb="min"]');
-            var max = box.querySelector('[data-thumb="max"]');
-            var fill = box.querySelector('[data-fill]');
-            var valMin = box.querySelector('[data-val="min"]');
-            var valMax = box.querySelector('[data-val="max"]');
-            var hidMin = box.querySelector('[data-hid="min"]');
-            var hidMax = box.querySelector('[data-hid="max"]');
-
-            function rp(n) { return 'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
-
-            function render() {
-                var a = parseInt(min.value, 10), b = parseInt(max.value, 10);
-                if (a > b) { var t = a; a = b; b = t; }
-                var span = loMax - loMin;
-                fill.style.left = ((a - loMin) / span * 100) + '%';
-                fill.style.right = (100 - (b - loMin) / span * 100) + '%';
-                valMin.textContent = rp(a);
-                valMax.textContent = rp(b);
-                // Nilai di batas = tanpa filter → hidden kosong supaya URL bersih
-                hidMin.value = a > loMin ? a : '';
-                hidMax.value = b < loMax ? b : '';
+                sheet.querySelector('[data-cg-filter-close]').addEventListener('click', close);
+                document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
             }
 
-            min.addEventListener('input', function () {
-                if (parseInt(min.value, 10) > parseInt(max.value, 10)) min.value = max.value;
+            function rp(n) {
+                return 'Rp ' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            }
+
+            // Slider harga: jalan untuk desktop DAN mobile
+            document.querySelectorAll('.cg-range').forEach(function (box) {
+                var q = function (s) { return box.querySelector(s); };
+                var lo = +box.dataset.rangeMin, hi = +box.dataset.rangeMax;
+                var min = q('[data-thumb="min"]'), max = q('[data-thumb="max"]');
+
+                function render() {
+                    var a = +min.value, b = +max.value, span = (hi - lo) || 1;
+                    q('[data-fill]').style.left = ((a - lo) / span * 100) + '%';
+                    q('[data-fill]').style.right = (100 - (b - lo) / span * 100) + '%';
+                    q('[data-val="min"]').textContent = rp(a);
+                    q('[data-val="max"]').textContent = rp(b);
+                    // Nilai di batas = tanpa filter, hidden dikosongkan
+                    q('[data-hid="min"]').value = a > lo ? a : '';
+                    q('[data-hid="max"]').value = b < hi ? b : '';
+                }
+
+                min.addEventListener('input', function () {
+                    if (+min.value > +max.value) min.value = max.value;
+                    render();
+                });
+                max.addEventListener('input', function () {
+                    if (+max.value < +min.value) max.value = min.value;
+                    render();
+                });
                 render();
             });
-            max.addEventListener('input', function () {
-                if (parseInt(max.value, 10) < parseInt(min.value, 10)) max.value = min.value;
-                render();
-            });
-            render();
         })();
     </script>
 @endsection
