@@ -27,7 +27,7 @@
     // safe_redirect_target() hanya menerima path internal.
     $backPath = request()->getRequestUri();
     $loginBack = route('login').'?redirect='.urlencode($backPath);
-    $registerBack = route('register').'?redirect='.urlencode($backPath);
+    $registerBack = route("register");
 
     $tabs = [
         [
