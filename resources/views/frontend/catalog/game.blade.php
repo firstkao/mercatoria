@@ -234,6 +234,7 @@
                     </div>
                 @endif
             </div>
+    </div>
 
             {{-- ═══ BOTTOM SHEET FILTER (mobile) ═══ --}}
             {{-- Scrim transparan: tidak menggelapkan halaman, tapi tap di luar tetap menutup --}}
@@ -336,7 +337,6 @@
                 </div>
             </div>
         </div>
-    </div>
 
     <script>
         (function () {
