@@ -234,7 +234,6 @@
                     </div>
                 @endif
             </div>
-    </div>
 
             {{-- ═══ BOTTOM SHEET FILTER (mobile) ═══ --}}
             {{-- Scrim transparan: tidak menggelapkan halaman, tapi tap di luar tetap menutup --}}
@@ -337,18 +336,14 @@
                 </div>
             </div>
         </div>
+    </div>
 
     <script>
         (function () {
-            // Pastikan sheet & scrim jadi anak langsung <body> agar position:fixed
-            // selalu anchor ke viewport (bukan ke wrapper yang punya transform/relative).
-            var scrim = document.querySelector('[data-cg-filter-scrim]');
-            var sheet = document.getElementById('cg-filter-sheet');
-            if (scrim && scrim.parentNode !== document.body) document.body.appendChild(scrim);
-            if (sheet && sheet.parentNode !== document.body) document.body.appendChild(sheet);
-
             // Bottom sheet filter mobile
             var openBtn = document.querySelector('[data-cg-filter-open]');
+            var sheet = document.getElementById('cg-filter-sheet');
+            var scrim = document.querySelector('[data-cg-filter-scrim]');
 
             if (openBtn && sheet && scrim) {
                 var timer;
