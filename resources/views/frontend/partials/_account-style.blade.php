@@ -245,6 +245,13 @@
     .ac-cart-table-wrap { border: 1px solid #ddd; overflow-x: auto; }
     .ac-cart-table { width: 100%; min-width: 760px; table-layout: fixed; }
 
+    /* Desktop: sembunyikan kartu mobile; Mobile: sembunyikan tabel */
+    .ac-cart-mobile { display: none; }
+    @media (max-width: 720px) {
+        .ac-cart-table-wrap { display: none; }
+        .ac-cart-mobile { display: block; }
+    }
+
     /* Mobile: tabel keranjang jadi kartu per item */
     @media (max-width: 720px) {
         .ac-cart-table-wrap { border: 0; overflow-x: visible; }
@@ -259,7 +266,7 @@
         .ac-cart-table td:nth-child(2), .ac-cart-table td:nth-child(3) { display: inline-block; vertical-align: top; width: auto; }
         .ac-cart-table td:nth-child(2) { width: 72px; margin-right: 10px; }
         .ac-cart-table td:nth-child(3) { width: calc(100% - 86px); }
-        .ac-cart-table td:nth-child(4), .ac-cart-table td:nth-child(5), .ac-cart-table td:nth-child(6) { display: block; width: 33.33%; float: left; }
+        .ac-cart-table td:nth-child(4), .ac-cart-table td:nth-child(5), .ac-cart-table td:nth-child(6) { display: inline-block; vertical-align: middle; width: 33.33%; }
         .ac-cart-table tr::after { content: ''; display: block; clear: both; }
         .ac-cart-qty { width: 100%; max-width: 120px; }
         .ac-cart-sub { white-space: normal; }
@@ -292,6 +299,25 @@
     .ac-box .ac-cart-remove { display: inline-flex; flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 0; background: transparent; color: #757575; cursor: pointer; }
     .ac-cart-remove:hover { color: #9E2B25; }
     .ac-cart-lower { display: flex; justify-content: flex-end; margin-top: 28px; }
+    @media (max-width: 720px) {
+        .ac-cart-lower { position: sticky; bottom: 0; background: #fff; padding: 12px; margin: 0 -12px; border-top: 1px solid #ddd; box-shadow: 0 -2px 8px rgba(0,0,0,.06); z-index: 10; }
+        .ac-cart-total { width: 100%; }
+    }
+
+    /* Mobile card (Shopee-style) */
+    .ac-cart-mcard { border: 1px solid #e5e5e5; border-radius: 10px; padding: 12px; margin-bottom: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.04); position: relative; }
+    .ac-cart-mcard__check { position: absolute; top: 12px; right: 12px; }
+    .ac-cart-mcard__head { display: flex; gap: 10px; margin-bottom: 10px; }
+    .ac-cart-mcard__head .ac-cart-thumb { width: 72px; height: 72px; flex: none; border-radius: 6px; overflow: hidden; }
+    .ac-cart-mcard__info { flex: 1; min-width: 0; }
+    .ac-cart-mcard__info .ac-cart-name { font-size: 14px; line-height: 20px; color: #26222f; font-weight: 500; display: block; }
+    .ac-cart-mcard__info .ac-cart-variant { margin: 2px 0 0; font-size: 12px; line-height: 16px; color: #757575; }
+    .ac-cart-mcard__info .ac-cart-bundle { margin: 2px 0 0; font-size: 12px; line-height: 16px; color: #9E2B25; }
+    .ac-cart-mcard__price { margin-top: 4px; font-size: 14px; line-height: 20px; font-weight: 700; color: #26222f; }
+    .ac-cart-mcard__mid { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid #f0f0f0; }
+    .ac-cart-mcard__qty .ac-cart-qty { max-width: 120px; }
+    .ac-cart-mcard__foot { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; margin-top: 8px; border-top: 1px solid #f0f0f0; font-size: 13px; line-height: 18px; color: #555; }
+    .ac-cart-mcard__foot b { font-size: 15px; line-height: 20px; color: #26222f; }
 
     /* Detail pesanan (/profile/orders/{no_order}): tabel item + ringkasan + timeline. */
     .ac-od-items { padding: 6px 20px 16px; }

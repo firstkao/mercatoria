@@ -135,6 +135,60 @@
                     </table>
                 </div>
 
+                {{-- ═══ MOBILE: kartu per item (Shopee-style) ═══ --}}
+                <div class="ac-cart-mobile">
+                    @foreach ($rows as $r)
+                        @php
+                            $item = $r['item'];
+                            $price = $r['p']['final_price_bersih'];
+                            $img = $item->variant?->image_path ?? $item->product->image_path;
+                            $url = '/'.$item->product->game->slug.'/'.$item->product->slug;
+                            $tautanMati = $kuotaHabis ?? false;
+                        @endphp
+                        <div class="ac-cart-mcard" data-row data-price="{{ $price }}" data-sub="{{ $price * $item->qty }}">
+                            <label class="ac-check ac-cart-mcard__check">
+                                <input type="checkbox" name="items[]" value="{{ $item->id }}" checked form="checkout-form" class="ac-cart-check" data-pick aria-label="Pilih {{ $item->product->name }}" @if ($item->bundle_group_id) data-bundle="{{ $item->bundle_group_id }}" @endif>
+                            </label>
+                            @if ($tautanMati)
+                                <span class="ac-cart-thumb is-locked"><x-product-image :path="$img" :alt="$item->product->name" loading="lazy" /></span>
+                            @else
+                                <a href="{{ $url }}" class="ac-cart-thumb"><x-product-image :path="$img" :alt="$item->product->name" loading="lazy" /></a>
+                            @endif
+                            <div class="ac-cart-mcard__info">
+                                @if ($tautanMati)
+                                    <span class="ac-cart-name is-locked">{{ $item->product->name }}</span>
+                                @else
+                                    <a href="{{ $url }}" class="ac-cart-name">{{ $item->product->name }}</a>
+                                @endif
+                                @if ($item->variant)
+                                    <p class="ac-cart-variant">{{ $item->variant->attributeLabel() ?? 'Varian: '.$item->variant->name }}</p>
+                                @endif
+                                @if ($item->bundle_group_id)
+                                    <p class="ac-cart-bundle">Paket Split Box</p>
+                                @endif
+                                <div class="ac-cart-mcard__price">{{ format_rp($price) }}</div>
+                            </div>
+                            <div class="ac-cart-mcard__mid">
+                                @if ($item->bundle_group_id)
+                                    <div class="ac-cart-qty is-static">{{ $item->qty }}</div>
+                                @else
+                                    <div class="ac-cart-qty">
+                                        <x-button variant="ghost" type="button" data-step="-1" aria-label="Kurangi">-</x-button>
+                                        <input type="number" name="qty" value="{{ $item->qty }}" min="1" max="999" form="qty-form-{{ $item->id }}" data-qty-input>
+                                        <x-button variant="ghost" type="button" data-step="1" aria-label="Tambah">+</x-button>
+                                    </div>
+                                @endif
+                                <x-button variant="danger" type="submit" form="delete-form-{{ $item->id }}" class="cart-x ac-cart-remove" aria-label="Hapus {{ $item->product->name }}" title="Hapus">
+                                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="m7 7 6 6m0-6-6 6"/></svg>
+                                </x-button>
+                            </div>
+                            <div class="ac-cart-mcard__foot">
+                                <span>Subtotal</span>
+                                <b data-row-sub>{{ format_rp($price * $item->qty) }}</b>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
                 <div class="ac-cart-lower">
                     <section class="ac-sec ac-cart-total">
                         <div class="ac-sec-h"><h2>Total keranjang belanja</h2></div>
@@ -155,6 +209,8 @@
                         </div>
                     </section>
                 </div>
+
+
             </form>
 
             @foreach ($items as $item)
@@ -169,13 +225,23 @@
             <script>
                 (function () {
                     var rp = function (n) { return 'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
-                    var picks = document.querySelectorAll('[data-pick]');
+                    // Nonaktifkan input di layout yang sedang tersembunyi (hindari duplikat submit)
+                    function syncDisabled() {
+                        var mobile = window.matchMedia('(max-width: 720px)').matches;
+                        document.querySelectorAll('.ac-cart-table-wrap input, .ac-cart-table-wrap button, .ac-cart-table-wrap select').forEach(function (el) { el.disabled = mobile; });
+                        document.querySelectorAll('.ac-cart-mobile input, .ac-cart-mobile button, .ac-cart-mobile select').forEach(function (el) { el.disabled = !mobile; });
+                    }
+                    syncDisabled();
+                    window.addEventListener('resize', syncDisabled);
+
+                    var picks = Array.prototype.filter.call(document.querySelectorAll('[data-pick]'), function (c) { return !c.disabled; });
                     var all = document.getElementById('cart-all');
 
                     // Total & koin mengikuti item yang dicentang
                     function recalc() {
                         var sum = 0;
                         document.querySelectorAll('[data-row]').forEach(function (tr) {
+                            if (tr.offsetParent === null) return;
                             var c = tr.querySelector('[data-pick]');
                             if (c && c.checked) sum += parseFloat(tr.getAttribute('data-sub')) || 0;
                         });
