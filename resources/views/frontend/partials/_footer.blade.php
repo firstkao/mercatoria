@@ -1,5 +1,9 @@
 <footer id="footer" class="bg-[#1E1E2D] text-white">
     <style>
+        /* Di mobile, footer disembunyikan — info & sosmed sudah ada di burger sheet. */
+        @media (max-width: 1023px) {
+            #footer { display: none; }
+        }
         /* Chevron accordion footer: tertutup tunjuk bawah, terbuka tunjuk atas (mobile/tab saja). */
         @media (max-width: 1023px) {
             #footer details .f-chev { rotate: 180deg; transition: rotate .2s; }

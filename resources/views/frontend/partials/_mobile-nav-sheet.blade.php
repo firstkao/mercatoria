@@ -94,6 +94,28 @@
             @endforeach
         </div>
 
+        @php
+            \$socialIcons = array_filter([
+                'url_instagram' => ['instagram', 'Instagram'],
+                'url_facebook' => ['facebook', 'Facebook'],
+                'url_x' => ['twitter-x', 'X'],
+                'url_threads' => ['threads', 'Threads'],
+            ], fn (\$key) => social_link(\$key) !== null, ARRAY_FILTER_USE_KEY);
+        @endphp
+        @if (\$socialIcons || wa_link())
+            <div class="mnav-group">
+                <p class="mnav-eyebrow">Sosial Media</p>
+                <div class="flex items-center gap-3 px-4 py-2">
+                    @foreach (\$socialIcons as \$key => [\$icon, \$label])
+                        <a href="{{ social_link(\$key) }}" target="_blank" rel="noopener" class="mnav-row" style="min-height:auto; padding:8px;" aria-label="{{ \$label }}"><x-dynamic-component :component="'icons.'.\$icon" width="20" height="20" /></a>
+                    @endforeach
+                    @if (\$waIcon = wa_link())
+                        <a href="{{ \$waIcon }}" target="_blank" rel="noopener" class="mnav-row" style="min-height:auto; padding:8px;" aria-label="WhatsApp"><x-icons.whatsapp width="20" height="20" /></a>
+                    @endif
+                </div>
+            </div>
+        @endif
+
         @auth
             <div class="mnav-group mnav-group--end">
                 <p class="mnav-eyebrow">Sesi</p>
