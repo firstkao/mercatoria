@@ -55,6 +55,14 @@
         </button>
     </div>
         {{-- Cari: tamu belum punya tab Katalog, jadi akses cari ditaruh di sini juga. --}}
+        {{-- Cari: tamu bisa akses dari sheet ini --}}
+        <form method="GET" action="{{ route(search) }}" class="mnav-search" role="search">
+            <x-icons.magnifying-glass width="17" height="17" />
+            <input type="search" name="q" placeholder="Cari merch, karakter, game" aria-label="Kata kunci pencarian" autocomplete="off" enterkeyhint="search">
+            <button type="submit">Cari</button>
+        </form>
+
+
             <a href="{{ url('preorder-baru') }}" class="mnav-row {{ request()->routeIs('page.preorder-baru') ? 'is-on' : '' }}">Pre-order Baru</a>
             <a href="{{ route('reseller.show') }}" class="mnav-row {{ request()->routeIs('reseller.*') ? 'is-on' : '' }}">Sócio <span class="mnav-row__hint">Program reseller</span></a>
             <a href="{{ route('page.cara-belanja') }}" class="mnav-row {{ request()->routeIs('page.cara-belanja') ? 'is-on' : '' }}">Cara Belanja</a>
