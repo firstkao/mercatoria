@@ -194,6 +194,8 @@
         padding: 4px 0 calc(20px + env(safe-area-inset-bottom, 0px));
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
+        flex: 1 1 auto;
+        min-height: 0;
     }
     .mnav-group { padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
     .mnav-group:last-child { border-bottom: 0; }
