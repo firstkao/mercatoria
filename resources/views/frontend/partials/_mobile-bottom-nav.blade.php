@@ -29,7 +29,7 @@
             </span>
             <span class="mtb-label">Keranjang</span>
         </a>
-        <a href="{{ route('profile.show') }}" class="mtb-item {{ str_starts_with($routeName, 'profile') ? 'is-on' : '' }}" @if (str_starts_with($routeName, 'profile')) aria-current="page" @endif>
+        <a href="{{ route('dashboard') }}" class="mtb-item {{ str_starts_with($routeName, 'profile') || $routeName === 'dashboard' ? 'is-on' : '' }}" @if (str_starts_with($routeName, 'profile') || $routeName === 'dashboard') aria-current="page" @endif>
             <span class="mtb-ico">
                 <x-icons.user width="22" height="22" />
             </span>
