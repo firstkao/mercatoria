@@ -338,8 +338,8 @@
             var sheet = document.getElementById('cg-filter-sheet');
             var scrim = document.querySelector('[data-cg-filter-scrim]');
             if (openBtn && sheet && scrim) {
-                function open() { sheet.hidden = false; scrim.hidden = false; void sheet.offsetHeight; sheet.classList.add('is-open'); scrim.style.opacity = '1'; document.body.style.overflow = 'hidden'; }
-                function close() { sheet.classList.remove('is-open'); scrim.style.opacity = '0'; document.body.style.overflow = ''; setTimeout(function(){ sheet.hidden = true; scrim.hidden = true; }, 220); }
+                function open() { sheet.removeAttribute('hidden'); scrim.removeAttribute('hidden'); sheet.style.display = 'flex'; void sheet.offsetHeight; sheet.classList.add('is-open'); scrim.style.opacity = '1'; document.body.style.overflow = 'hidden'; }
+                function close() { sheet.classList.remove('is-open'); scrim.style.opacity = '0'; document.body.style.overflow = ''; setTimeout(function(){ sheet.style.display = ''; sheet.setAttribute('hidden',''); scrim.setAttribute('hidden',''); }, 220); }
                 openBtn.addEventListener('click', open);
                 scrim.addEventListener('click', close);
                 var closeBtn = sheet.querySelector('[data-cg-filter-close]');
