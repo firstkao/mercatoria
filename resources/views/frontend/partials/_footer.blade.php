@@ -4,6 +4,24 @@
         @media (max-width: 1023px) {
             #footer details .f-chev { rotate: 180deg; transition: rotate .2s; }
             #footer details[open] .f-chev { rotate: 0deg; }
+
+            /* Tautan footer tingginya cuma 14-21px karena mewarisi leading teks
+               12px. Di ponsel itu jauh di bawah ambang 44px dan tautannya
+               berdempet vertikal, jadi mudah salah tap ke game di baris sebelah.
+               Tinggi dinaikkan tanpa menggeser teks: padding kiri dikompensasi
+               margin negatif supaya kolomnya tetap rata dengan judul di atasnya. */
+            #footer details ul a {
+                display: flex;
+                align-items: center;
+                min-height: 44px;
+                padding: 0 8px;
+                margin: 0 -8px;
+            }
+            /* Daftar produk: tautan judul berada di samping thumbnail 48px, jadi
+               tanpa aturan ini judulnya tetap cuma 21px. Jangan diberi padding
+               negatif — teksnya harus rata dengan harga di bawahnya. */
+            #footer details ul li.flex a { min-height: 44px; padding: 0; margin: 0; }
+            #footer details ul.mt-3\.5 > li { margin-bottom: 2px; }
         }
     </style>
     <div class="mx-auto max-w-[1300px] px-4 py-10 sm:px-8 lg:py-14">

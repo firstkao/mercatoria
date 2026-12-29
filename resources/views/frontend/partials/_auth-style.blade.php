@@ -17,7 +17,13 @@
     .au-hr { height: 0; margin: 24px 0 0; border: 0; border-top: 1px solid #ddd; }
 
     .au-form { display: flex; flex-direction: column; gap: 20px; margin-top: 24px; }
-    .au-form .cf-turnstile { align-self: center; max-width: 100%; }
+    /* Turnstile memasang lebar minimum 300px pada iframe-nya (data-size="flexible").
+       Dulu `max-width: 100%` memaksa kotak menyusut mengikuti kolom form — di ponsel
+       kolom itu cuma 248–288px, jadi sisi kanan kotak terpotong. Deklarasi berikut
+       membiarkan kotak selebar kolom tapi tidak pernah lebih sempit dari minimum
+       widget; sisa ruangnya di-center oleh flex. */
+    .au-form .cf-turnstile { align-self: center; width: max(100%, 300px); min-height: 65px; display: flex; justify-content: center; }
+    .au-form .cf-turnstile > div { margin: 0 auto; }
     .au-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 
     .au-label { display: block; font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #26222f; }
@@ -74,6 +80,13 @@
         .au-card { padding: 28px 20px 32px; }
         .au-title { font-size: 24px; line-height: 30px; }
         .au-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Di 320px kartu hanya 288px, jadi kotak Turnstile 300px akan menggantung
+       6px keluar kartu. Kartu dilonggarkan sedikit supaya kotaknya tetap di
+       dalam tepi putih, bukan menyembul ke latar abu-abu. */
+    @media (max-width: 340px) {
+        .au { margin-left: -8px; margin-right: -8px; }
     }
 </style>
 

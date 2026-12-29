@@ -22,7 +22,10 @@
         min-height: calc(var(--mnav-h) + env(safe-area-inset-top, 0px));
         padding: env(safe-area-inset-top, 0px) 8px 0;
     }
-    .mnav-logo { flex: 1; display: flex; justify-content: center; }
+    /* Logo tampil 32px, tapi kotak sentuhnya 44px: ia tautan ke beranda dan
+       berdempet dengan tombol menu, jadi tanpa tinggi penuh ibu jari sering
+       mendarat di celah mati. Tinggi bilah (56px) sudah lebih dari cukup. */
+    .mnav-logo { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 44px; }
     .mnav-logo img { height: 32px; width: auto; }
     .mnav-bar__end { display: flex; align-items: center; gap: 2px; }
 
@@ -43,7 +46,7 @@
     .mnav-login {
         display: inline-flex;
         align-items: center;
-        height: 36px;
+        height: 44px;
         padding: 0 14px;
         margin-right: 4px;
         border: 1px solid #26222f;

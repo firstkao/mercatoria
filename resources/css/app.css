@@ -1142,9 +1142,12 @@ input[type='number'] {
 
             .cg-count { font-size: 10px; line-height: 15px; }
             .cg-card-h { font-size: 10px; line-height: 14px; }
-            .cg-link { height: 40px; padding: 9px 13px; }
-            .cg-sel, .sr-sel { height: 40px; padding: 0 12px; font-size: 13px; line-height: 38px; }
-            .cg-filters .au-btn.is-sm, .sr-filters button { height: 40px; padding: 0 16px; line-height: 38px; }
+            /* 44px, bukan 40px: chip kategori, filter, dan tombol Terapkan ditekan
+             * dengan ibu jari di baris yang bisa di-scroll — 40px terlalu sering
+             * salah tekan ke chip sebelahnya. Angka ini juga yang dipakai tab bar. */
+            .cg-link { height: 44px; padding: 12px 14px; }
+            .cg-sel, .sr-sel { height: 44px; padding: 0 12px; font-size: 13px; line-height: 42px; }
+            .cg-filters .au-btn.is-sm, .sr-filters button { height: 44px; padding: 0 16px; line-height: 42px; }
             .cg-range { width: 240px; }
             .cg-empty { padding: 36px 16px; }
         }
@@ -1214,7 +1217,10 @@ input[type='number'] {
         /* Breadcrumb mobile */
         @media (max-width: 640px) {
             .cg-crumb { justify-content: flex-start; gap: 4px; }
-            .cg-crumb a { font-size: 11px; line-height: 16px; }
+            /* Breadcrumb tampil kecil (11px) tapi sasaran sentuhnya tetap 44px —
+             * tautannya pendek dan berdempet, jadi hitbox tinggi mencegah salah tap
+             * ke "Beranda" saat maksudnya "Semua Produk". */
+            .cg-crumb a { display: inline-flex; align-items: center; min-height: 44px; font-size: 11px; line-height: 16px; }
         }
 
         /* Tombol dan input minimum height di mobile */
