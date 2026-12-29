@@ -89,22 +89,22 @@
             var head = panel.querySelector('.mnav-sheet__head');
             if (!head) return;
 
-            var startY = 0;
+            var startX = 0;
             var delta = 0;
             var dragging = false;
 
             head.addEventListener('pointerdown', function (event) {
                 if (event.target.closest('[data-mnav-close]')) return;
                 dragging = true;
-                startY = event.clientY;
+                startX = event.clientX;
                 delta = 0;
                 panel.style.transition = 'none';
             });
 
             head.addEventListener('pointermove', function (event) {
                 if (!dragging) return;
-                delta = Math.max(0, event.clientY - startY);
-                panel.style.transform = 'translateY(' + delta + 'px)';
+                delta = Math.min(0, event.clientX - startX);
+                panel.style.transform = 'translateX(' + delta + 'px)';
             });
 
             function endDrag() {
@@ -112,7 +112,7 @@
                 dragging = false;
                 panel.style.transition = '';
                 panel.style.transform = '';
-                if (delta > 90) close();
+                if (delta < -90) close();
                 delta = 0;
             }
 

@@ -163,23 +163,23 @@
     }
     .mnav-sheet {
         position: fixed;
+        top: 0;
         left: 0;
-        right: 0;
         bottom: 0;
         z-index: 71;
-        max-height: min(84vh, 720px);
-        width: 100%;
+        width: min(85vw, 340px);
+        height: 100%;
         display: flex;
         flex-direction: column;
         background: #fff;
-        border-radius: 16px 16px 0 0;
-        box-shadow: 0 -8px 30px rgba(38, 34, 47, .16);
-        transform: translateY(100%);
+        border-radius: 0 16px 16px 0;
+        box-shadow: 8px 0 30px rgba(38, 34, 47, .16);
+        transform: translateX(-100%);
         transition: transform .22s cubic-bezier(.2, .8, .2, 1);
         overscroll-behavior: contain;
     }
     .mnav-open .mnav-scrim { opacity: 1; }
-    .mnav-open .mnav-sheet { transform: translateY(0); }
+    .mnav-open .mnav-sheet { transform: translateX(0); }
     .mnav-sheet::before {
         content: '';
         width: 36px;

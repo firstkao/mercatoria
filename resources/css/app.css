@@ -1281,7 +1281,7 @@ input[type='number'] {
 .cg-filter-label { font: 600 12px/1.4 'Roboto', system-ui, sans-serif; color: #26222f; margin-bottom: 4px; }
 .cg-filter-full { width: 100%; }
 .cg-filter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-.cg-filter-chips .cg-link { display: inline-block; padding: 7px 14px; border: 1px solid #e1e1e1; background: #fff; font-size: 13px; line-height: 20px; white-space: nowrap; border-radius: 6px; text-decoration: none; color: #26222f; }
+.cg-filter-chips .cg-link { display: inline-flex; align-items: center; justify-content: center; padding: 7px 14px; border: 1px solid #e1e1e1; background: #fff; font-size: 13px; line-height: 20px; white-space: nowrap; border-radius: 6px; text-decoration: none; color: #26222f; text-align: center; }
 .cg-filter-chips .cg-link.is-on { background: #26222f; border-color: #26222f; color: #fff; }
 .cg-filter-sheet__actions { display: flex; gap: 8px; margin-top: 8px; }
 .cg-filter-sheet__actions .au-btn { flex: 1; }
