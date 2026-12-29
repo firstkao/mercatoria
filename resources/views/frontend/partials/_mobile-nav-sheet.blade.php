@@ -70,15 +70,8 @@
             <a href="{{ route('page.cara-belanja') }}" class="mnav-row {{ request()->routeIs('page.cara-belanja') ? 'is-on' : '' }}">Cara Belanja</a>
         </div>
 
-        <div class="mnav-group">
-            <p class="mnav-eyebrow">Game</p>
-            @forelse (($navGames ?? collect()) as $g)
-                <a href="{{ route('catalog.game', $g->slug) }}" class="mnav-row {{ $activeGameSlug === $g->slug ? 'is-on' : '' }}" @if ($activeGameSlug === $g->slug) aria-current="page" @endif>{{ $g->name }}</a>
-            @empty
-                <p class="mnav-empty">Katalog game menyusul.</p>
-            @endforelse
-        </div>
-
+        {{-- Satu grup katalog saja. Sebelumnya "Game" dan "Katalog" berdiri
+             berdampingan dan mencetak daftar game yang sama dua kali. --}}
         <div class="mnav-group">
             <p class="mnav-eyebrow">Katalog</p>
             @forelse (($navGames ?? collect()) as $g)
@@ -86,9 +79,9 @@
             @empty
                 <p class="mnav-empty">Katalog game menyusul.</p>
             @endforelse
-            @if (($navDevelopers ?? collect())->isNotEmpty())
-                <span class="mnav-row mnav-row--subtle">{{ __('admin.developer') }}: @foreach ($navDevelopers as $dev) {{ $dev->name }}{@endforeach}</span>
-            @endif
+            @foreach (($navDevelopers ?? collect()) as $dev)
+                <a href="{{ route('catalog.developer', $dev->slug) }}" class="mnav-row {{ $activeDeveloperSlug === $dev->slug ? 'is-on' : '' }}" @if ($activeDeveloperSlug === $dev->slug) aria-current="page" @endif>{{ $dev->name }} <span class="mnav-row__hint">Developer</span></a>
+            @endforeach
         </div>
 
         <div class="mnav-group">

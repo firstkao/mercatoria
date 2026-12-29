@@ -34,8 +34,6 @@
     </a>
 
     <div class="mnav-bar__end">
-        
-
         @auth
             <a href="{{ route('profile.notifications') }}" class="mnav-hit" aria-label="Notifikasi{{ $unreadCount > 0 ? ' ('.$unreadCount.' belum dibaca)' : '' }}">
                 <x-icons.bell width="20" height="20" />
