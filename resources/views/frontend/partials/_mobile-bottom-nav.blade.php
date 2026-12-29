@@ -14,11 +14,17 @@
 
 <nav class="mtb {{ $auth ? 'mtb--auth' : 'mtb--guest' }}" aria-label="Navigasi utama">
     @if ($auth)
-        <a href="{{ route('orders.index') }}" class="mtb-item {{ str_starts_with($routeName, 'orders') ? 'is-on' : '' }}" @if (str_starts_with($routeName, 'orders')) aria-current="page" @endif>
+        <a href="{{ route('home') }}" class="mtb-item {{ $routeName === 'home' ? 'is-on' : '' }}" @if ($routeName === 'home') aria-current="page" @endif>
             <span class="mtb-ico">
-                <x-icons.receipt width="22" height="22" />
+                <x-icons.home width="22" height="22" />
             </span>
-            <span class="mtb-label">Pesanan</span>
+            <span class="mtb-label">Beranda</span>
+        </a>
+        <a href="{{ route('catalog.all') }}" class="mtb-item {{ $routeName === 'catalog.all' ? 'is-on' : '' }}" @if ($routeName === 'catalog.all') aria-current="page" @endif>
+            <span class="mtb-ico">
+                <x-icons.grid width="22" height="22" />
+            </span>
+            <span class="mtb-label">Katalog</span>
         </a>
         <a href="{{ route('cart.index') }}" class="mtb-item {{ str_starts_with($routeName, 'cart') || str_starts_with($routeName, 'checkout') ? 'is-on' : '' }}" @if (str_starts_with($routeName, 'cart') || str_starts_with($routeName, 'checkout')) aria-current="page" @endif>
             <span class="mtb-ico">
@@ -28,6 +34,12 @@
                 @endif
             </span>
             <span class="mtb-label">Keranjang</span>
+        </a>
+        <a href="{{ route('orders.index') }}" class="mtb-item {{ str_starts_with($routeName, 'orders') ? 'is-on' : '' }}" @if (str_starts_with($routeName, 'orders')) aria-current="page" @endif>
+            <span class="mtb-ico">
+                <x-icons.receipt width="22" height="22" />
+            </span>
+            <span class="mtb-label">Pesanan</span>
         </a>
         <a href="{{ route('dashboard') }}" class="mtb-item {{ str_starts_with($routeName, 'profile') || $routeName === 'dashboard' ? 'is-on' : '' }}" @if (str_starts_with($routeName, 'profile') || $routeName === 'dashboard') aria-current="page" @endif>
             <span class="mtb-ico">
