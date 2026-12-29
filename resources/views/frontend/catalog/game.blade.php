@@ -250,20 +250,20 @@
                     {{-- Navigasi Katalog (game/developer/merch) --}}
                     @unless ($developer)
                         <p class="cg-filter-label">Kategori Game</p>
-                        <div class="cg-filter-chips">
-                            <a href="{{ route('catalog.all') }}" class="cg-link {{ ! $game ? 'is-on' : '' }}">Semua Produk</a>
+                        <div class="cg-filter-chips" data-filter-nav>
+                            <button type="button" class="cg-link {{ ! $game ? 'is-on' : '' }}" data-go="{{ route('catalog.all') }}">Semua Produk</button>
                             @foreach ($games as $g)
-                                <a href="/{{ $g->slug }}" class="cg-link {{ ($game?->id ?? null) === $g->id ? 'is-on' : '' }}">{{ $g->name }}</a>
+                                <button type="button" class="cg-link {{ ($game?->id ?? null) === $g->id ? 'is-on' : '' }}" data-go="/{{ $g->slug }}">{{ $g->name }}</button>
                             @endforeach
                         </div>
                     @endunless
 
                     @if ($developer)
                         <p class="cg-filter-label">Developer Lain</p>
-                        <div class="cg-filter-chips">
+                        <div class="cg-filter-chips" data-filter-nav>
                             @foreach (($footerDevelopers ?? collect()) as $dev)
                                 @if ($dev->id !== $developer->id)
-                                    <a href="{{ route('catalog.developer', $dev) }}" class="cg-link">{{ $dev->name }}</a>
+                                    <button type="button" class="cg-link" data-go="{{ route('catalog.developer', $dev) }}">{{ $dev->name }}</button>
                                 @endif
                             @endforeach
                         </div>
@@ -271,15 +271,16 @@
 
                     @if ($game)
                         <p class="cg-filter-label">Kategori Merch</p>
-                        <div class="cg-filter-chips">
-                            <a href="/{{ $game->slug }}" class="cg-link {{ ! $activeCategory ? 'is-on' : '' }}">Semua</a>
+                        <div class="cg-filter-chips" data-filter-nav>
+                            <button type="button" class="cg-link {{ ! $activeCategory ? 'is-on' : '' }}" data-go="/{{ $game->slug }}">Semua</button>
                             @foreach ($categories as $category)
-                                <a href="/{{ $game->slug }}/kategori/{{ $category->slug }}" class="cg-link {{ ($activeCategory?->id ?? null) === $category->id ? 'is-on' : '' }}">{{ $category->name }}</a>
+                                <button type="button" class="cg-link {{ ($activeCategory?->id ?? null) === $category->id ? 'is-on' : '' }}" data-go="/{{ $game->slug }}/kategori/{{ $category->slug }}">{{ $category->name }}</button>
                             @endforeach
                         </div>
                     @endif
 
-                    <form method="GET" class="cg-filter-sheet__form">
+                    <form method="GET" class="cg-filter-sheet__form" id="cg-filter-form">
+                        <input type="hidden" name="_go" id="cg-filter-go" value="">
                         <label class="cg-filter-label">Tag</label>
                         <select name="tag" class="cg-sel cg-filter-full">
                             <option value="">Semua Tag</option>
@@ -340,6 +341,22 @@
 
     <script>
         (function () {
+            // Pastikan filter tertutup saat halaman dimuat / di-restore (bfcache)
+            (function resetFilter() {
+                var sh = document.getElementById('cg-filter-sheet');
+                var sc = document.querySelector('[data-cg-filter-scrim]');
+                if (sh) { sh.classList.remove('is-open'); sh.style.display = 'none'; }
+                if (sc) { sc.style.opacity = '0'; sc.style.display = 'none'; }
+                document.body.style.overflow = '';
+            })();
+            window.addEventListener('pageshow', function () {
+                var sh = document.getElementById('cg-filter-sheet');
+                var sc = document.querySelector('[data-cg-filter-scrim]');
+                if (sh) { sh.classList.remove('is-open'); sh.style.display = 'none'; }
+                if (sc) { sc.style.opacity = '0'; sc.style.display = 'none'; }
+                document.body.style.overflow = '';
+            });
+
             // Bottom sheet filter mobile
             var openBtn = document.querySelector('[data-cg-filter-open]');
             var sheet = document.getElementById('cg-filter-sheet');
@@ -369,6 +386,27 @@
                 scrim.addEventListener('click', close);
                 sheet.querySelector('[data-cg-filter-close]').addEventListener('click', close);
                 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+                // Chip navigasi (game/dev/merch): tidak langsung pindah halaman,
+                // hanya tandai pilihan; pindah saat klik Terapkan.
+                var goInput = document.getElementById('cg-filter-go');
+                document.querySelectorAll('[data-filter-nav] .cg-link').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        document.querySelectorAll('[data-filter-nav] .cg-link').forEach(function (b) { b.classList.remove('is-on'); });
+                        btn.classList.add('is-on');
+                        if (goInput) goInput.value = btn.getAttribute('data-go') || '';
+                    });
+                });
+                var form = document.getElementById('cg-filter-form');
+                if (form) {
+                    form.addEventListener('submit', function (e) {
+                        var go = goInput ? goInput.value : '';
+                        if (go) {
+                            e.preventDefault();
+                            window.location.href = go;
+                        }
+                    });
+                }
             }
 
             function rp(n) {
