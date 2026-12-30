@@ -111,21 +111,21 @@
     @foreach ($items as $index => $item)
         @php $img = $item->variant?->image_path ?? $item->product->image_path; @endphp
         <tr>
-            <td style="color:#26222f;font-weight:500;font-size:14px;">{{ $loop->iteration }}</td>
-            <td>
+            <td data-label="No" style="color:#26222f;font-weight:500;font-size:14px;">{{ $loop->iteration }}</td>
+            <td data-label="Foto">
                 <span class="ck-thumb">
                     <x-product-image :path="$img" :alt="$item->product->name" />
                 </span>
             </td>
-            <td>
+            <td data-label="Produk">
                 <p class="ck-item-name">{{ $item->product->name }}</p>
                 @if ($item->variant)
                     <p class="ck-item-var">{{ $item->variant->attributeLabel() ?? 'Varian: '.$item->variant->name }}</p>
                 @endif
             </td>
-            <td>{{ format_rp($lines[$index]['final_price_bersih']) }}</td>
-            <td>{{ $item->qty }}</td>
-            <td style="text-align:right;padding-right:20px">{{ format_rp($lines[$index]['final_price_bersih'] * $item->qty) }}</td>
+            <td data-label="Harga">{{ format_rp($lines[$index]['final_price_bersih']) }}</td>
+            <td data-label="Jumlah">{{ $item->qty }}</td>
+            <td data-label="Subtotal" style="text-align:right;padding-right:20px">{{ format_rp($lines[$index]['final_price_bersih'] * $item->qty) }}</td>
         </tr>
     @endforeach
 </tbody>
