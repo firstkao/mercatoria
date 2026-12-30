@@ -491,7 +491,10 @@
                         // service=jnt:EZ).
                         const checked = document.querySelector('input[name="shipping_service"]:checked');
                         if (!checked || String(checked.value).split(':')[0] !== selectedCourier) {
-                            if (firstVisible) firstVisible.checked = true;
+                            if (firstVisible) {
+                                firstVisible.checked = true;
+                                firstVisible.dispatchEvent(new Event('change', { bubbles: true }));
+                            }
                         }
                     }
 
