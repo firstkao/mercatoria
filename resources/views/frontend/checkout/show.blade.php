@@ -478,10 +478,21 @@
 
                     // Tampilkan hanya layanan kurir yang dipilih
                     if (manual) {
+                        let firstVisible = null;
                         document.querySelectorAll('input[name="shipping_service"]').forEach(inp => {
                             const courier = String(inp.value).split(':')[0];
-                            inp.closest('label').style.display = (courier === selectedCourier) ? '' : 'none';
+                            const show = (courier === selectedCourier);
+                            inp.closest('label').style.display = show ? '' : 'none';
+                            if (show && firstVisible === null) firstVisible = inp;
                         });
+                        // Kalau layanan yang sedang checked bukan milik kurir aktif,
+                        // pindahkan pilihan ke layanan pertama kurir aktif supaya
+                        // shipping_service tidak mismatch (mis. courier=jne tapi
+                        // service=jnt:EZ).
+                        const checked = document.querySelector('input[name="shipping_service"]:checked');
+                        if (!checked || String(checked.value).split(':')[0] !== selectedCourier) {
+                            if (firstVisible) firstVisible.checked = true;
+                        }
                     }
 
                     // Kurir wajib bayar penuh: ongkir & asuransi adalah biaya nyata
