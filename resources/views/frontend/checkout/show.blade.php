@@ -165,7 +165,7 @@
                                 <div class="ck-group">
                                     <span class="ck-group-label">Marketplace</span>
                                     <div class="ck-opts ck-opts--platform">
-                                        <label class="ck-opt"><input type="radio" name="platform" value="toco" class="summary-trigger"><span>Toco</span></label>
+                                        <label class="ck-opt"><input type="radio" name="platform" value="toco" class="summary-trigger" checked><span>Toco</span></label>
                                         <label class="ck-opt"><input type="radio" name="platform" value="shopee" class="summary-trigger"><span>Shopee</span></label>
                                     </div>
                                 </div>
@@ -207,7 +207,7 @@
                             <div class="ck-field">
                                 <span class="ck-label">Skema Pembayaran</span>
                                 <div class="ck-opts">
-                                    <label class="ck-opt"><input type="radio" name="scheme" value="fp" class="summary-trigger"><span>Bayar Penuh<small>Langsung lunas</small></span></label>
+                                    <label class="ck-opt"><input type="radio" name="scheme" value="fp" class="summary-trigger" checked><span>Bayar Penuh<small>Langsung lunas</small></span></label>
                                     @if (! $isReseller)
                                         {{-- DP disembunyikan otomatis saat pembeli memilih kurir:
                                              ongkir & asuransi harus lunas di muka, tidak bisa
