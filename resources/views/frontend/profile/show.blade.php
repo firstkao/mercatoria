@@ -17,6 +17,7 @@
     <div class="ac-box">
 
         <div class="ac-head">
+            <a href="javascript:history.back()" class="ac-back" aria-label="Kembali"><i class="bi bi-arrow-left"></i></a>
             <div>
                 <h1 class="ac-title">Dashboard</h1>
                 <p class="ac-lead">Selamat datang, {{ $user->name }}</p>
@@ -265,6 +266,28 @@
         </section>
 
         @endunless
+
+        {{-- Grid akses cepat (mobile: pengganti tab akun) --}}
+        <div class="ac-quickgrid">
+            <a href="{{ route('profile.edit') }}" class="ac-quickgrid__item">
+                <i class="bi bi-person"></i>
+                <span>Edit Profil</span>
+            </a>
+            @if (auth()->user()?->customer === null || in_array(auth()->user()->customer?->reseller_status, [null, 'none'], true))
+                <a href="{{ route('profile.coins') }}" class="ac-quickgrid__item">
+                    <i class="bi bi-coin"></i>
+                    <span>Koin</span>
+                </a>
+                <a href="{{ route('profile.wallet') }}" class="ac-quickgrid__item">
+                    <i class="bi bi-ticket-perforated"></i>
+                    <span>Voucher</span>
+                </a>
+                <a href="{{ route('profile.referral') }}" class="ac-quickgrid__item">
+                    <i class="bi bi-people"></i>
+                    <span>Undang Teman</span>
+                </a>
+            @endif
+        </div>
 
         @include('frontend.partials._account-nav', ['active' => 'tagihan'])
 
