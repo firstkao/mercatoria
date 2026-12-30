@@ -207,7 +207,7 @@
                             <div class="ck-field">
                                 <span class="ck-label">Skema Pembayaran</span>
                                 <div class="ck-opts">
-                                    <label class="ck-opt"><input type="radio" name="scheme" value="fp" class="summary-trigger" checked><span>Bayar Penuh<small>Langsung lunas</small></span></label>
+                                    <label class="ck-opt"><input type="radio" name="scheme" value="fp" class="summary-trigger"><span>Bayar Penuh<small>Langsung lunas</small></span></label>
                                     @if (! $isReseller)
                                         {{-- DP disembunyikan otomatis saat pembeli memilih kurir:
                                              ongkir & asuransi harus lunas di muka, tidak bisa
@@ -555,8 +555,9 @@
                     if (submitBtn) {
                         const platformOk = !!form.platform.value;
                         const paymentOk = !!form.payment_method.value;
+                        const schemeOk = !!form.scheme.value;
                         const courierOk = !manual || !!form.querySelector('input[name="shipping_service"]:checked');
-                        submitBtn.disabled = !(platformOk && paymentOk && courierOk);
+                        submitBtn.disabled = !(platformOk && paymentOk && schemeOk && courierOk);
                     }
                 }
 
