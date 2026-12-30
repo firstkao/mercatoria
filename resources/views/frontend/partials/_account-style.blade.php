@@ -22,7 +22,8 @@
     .ac-box .ac-btn:focus-visible, .ac-box .ac-chip.is-on:focus-visible { outline-color: #26222f; }
 
     /* Kepala halaman */
-    .ac-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .ac-head { display: flex; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-start; gap: 12px; }
+    .ac-head > div { flex: 1 1 auto; min-width: 0; }
     .ac-back { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; background: #f7f7f7; color: #26222f; text-decoration: none; flex: none; }
     .ac-back i { font-size: 18px; }
     /* Judul rata dengan garis konten: dulu ditarik -8px supaya optical-align,
@@ -349,7 +350,8 @@
 
     /* Mobile card (Shopee-style) */
     .ac-cart-mcard { border: 1px solid #e5e5e5; border-radius: 10px; padding: 12px; margin-bottom: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.04); position: relative; }
-    .ac-cart-mcard__check { position: absolute; top: 12px; right: 12px; }
+    .ac-cart-mcard__check { position: absolute; top: 12px; left: 12px; }
+    .ac-cart-mcard__head { padding-left: 28px; }
     .ac-cart-mcard__head { display: flex; gap: 10px; margin-bottom: 10px; }
     .ac-cart-mcard__head .ac-cart-thumb { width: 72px; height: 72px; flex: none; border-radius: 6px; overflow: hidden; }
     .ac-cart-mcard__info { flex: 1; min-width: 0; }
