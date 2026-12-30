@@ -281,14 +281,7 @@ class ProfileController extends Controller
             return redirect()->route('profile.edit')->with('status', 'Profil diperbarui. Email baru perlu diverifikasi — cek inbox Anda.');
         }
 
-        // PRD 48.5: gerbang EnsureProfileComplete melempar akun arsip ke halaman
-        // profil; begitu datanya lengkap (termasuk tanggal lahir & email
-        // terverifikasi), tidak perlu menekan menu lain untuk keluar dari gerbang
-        // — langsung ke dashboard.
-        if (! $user->needsProfileUpdate()) {
-            return redirect()->route('dashboard')->with('status', 'Profil diperbarui. Selamat berbelanja!');
-        }
-
+        // Selalu tetap di halaman edit profil setelah simpan (user request).
         return redirect()->route('profile.edit')->with('status', 'Profil diperbarui.');
     }
 
