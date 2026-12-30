@@ -15,7 +15,10 @@
     <div class="ac-box">
         <div class="ac-head">
             <a href="javascript:history.back()" class="ac-back" aria-label="Kembali"><i class="bi bi-arrow-left"></i></a>
-            <h1 class="ac-title">Edit Profil</h1>
+            <div>
+                <h1 class="ac-title">Edit Profil</h1>
+                <p class="ac-lead">Ubah data diri dan alamat pengiriman kamu.</p>
+            </div>
         </div>
 
         @include('frontend.partials._ac-flash')
