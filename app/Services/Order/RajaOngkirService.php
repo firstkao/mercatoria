@@ -33,7 +33,7 @@ class RajaOngkirService
      * Toko ini hanya mau yang luar kota, jadi kiriman dalam satu kota memang
      * tidak dilayani JNE — itu pilihan, bukan kelalaian.
      */
-    private const DEFAULT_ALLOWED = 'jne:CTC,jne:CTCYES,jne:CTCSPS,jne:JTR,jnt:EZ,lion:REGPACK,lion:BIGPACK';
+    private const DEFAULT_ALLOWED = 'jne:CTC,jne:CTCYES,jne:CTCSPS,jne:REG,jne:YES,jne:SPS,jne:JTR,jnt:EZ,lion:REGPACK,lion:BIGPACK';
 
     /**
      * Kurir yang dipakai toko ini. Tiga kurir saja — JNE, J&T, Lion Parcel —
