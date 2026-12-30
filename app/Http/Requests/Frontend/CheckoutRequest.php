@@ -38,7 +38,7 @@ class CheckoutRequest extends FormRequest
             // layanan yang divalidasi di sini — nominalnya dihitung ulang server.
             'shipping_service' => ['nullable', 'required_if:platform,manual', 'string', 'max:32', 'regex:/^[a-z]+:[A-Z0-9<>]+$/'],
             'scheme' => ['required', 'in:fp,dp'],
-            'payment_method' => ['nullable', 'in:bca,qris,shopeepay'],
+            'payment_method' => ['nullable', 'string', 'max:32'],
             'discount_type' => ['nullable', 'in:none,coin,voucher'],
             'coin_amount' => ['nullable', 'integer', 'min:0'],
             'user_voucher_id' => ['nullable', 'integer', 'exists:user_vouchers,id'],
