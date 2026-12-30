@@ -38,7 +38,7 @@ class CheckoutRequest extends FormRequest
             // layanan yang divalidasi di sini — nominalnya dihitung ulang server.
             'shipping_service' => ['nullable', 'string', 'max:32', 'regex:/^[a-z]+:[A-Z0-9<>]+$/'],
             'scheme' => ['required', 'in:fp,dp'],
-            'payment_method' => ['required', 'in:bca,qris,shopeepay'],
+            'payment_method' => ['nullable', 'in:bca,qris,shopeepay'],
             'discount_type' => ['nullable', 'in:none,coin,voucher'],
             'coin_amount' => ['nullable', 'integer', 'min:0'],
             'user_voucher_id' => ['nullable', 'integer', 'exists:user_vouchers,id'],
@@ -85,6 +85,11 @@ class CheckoutRequest extends FormRequest
             // sesungguhnya dijaga di sini — request langsung tetap ditolak.
             if ($this->input('platform') === Order::PLATFORM_MANUAL && $this->input('scheme') === 'dp') {
                 $validator->errors()->add('scheme', 'Pembayaran DP tidak tersedia untuk pengiriman kurir — ongkir dan asuransi harus dilunasi di muka. Pilih Bayar Penuh.');
+            }
+
+            // payment_method wajib saat submit order (bukan saat summary).
+            if ($this->routeIs('checkout.store') && ! $this->filled('payment_method')) {
+                $validator->errors()->add('payment_method', 'Pilih metode pembayaran.');
             }
 
             // PRD §52 v4.21: koin & voucher MATI untuk semua status Sócio (bukan
