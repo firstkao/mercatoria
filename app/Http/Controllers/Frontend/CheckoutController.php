@@ -138,7 +138,7 @@ class CheckoutController extends Controller
             $discount,
             $data['scheme'],
             $data['platform'],
-            $data['payment_method'],
+            $data['payment_method'] ?? 'bca',
             (float) ($quote['cost'] ?? 0),
             $this->shipping->insuranceCost($subtotal, $discount, $data['platform'], $data['courier'] ?? null),
         );
