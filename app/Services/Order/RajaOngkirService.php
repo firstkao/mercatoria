@@ -33,7 +33,7 @@ class RajaOngkirService
      * Toko ini hanya mau yang luar kota, jadi kiriman dalam satu kota memang
      * tidak dilayani JNE — itu pilihan, bukan kelalaian.
      */
-    private const DEFAULT_ALLOWED = 'jne:REG,jne:YES,jne:SPS,jne:JTR,jnt:EZ,lion:REGPACK,lion:BIGPACK';
+    private const DEFAULT_ALLOWED = 'jne:CTC,jne:CTCYES,jne:CTCSPS,jne:JTR,jnt:EZ,lion:REGPACK,lion:BIGPACK';
 
     /**
      * Kurir yang dipakai toko ini. Tiga kurir saja — JNE, J&T, Lion Parcel —
@@ -94,6 +94,23 @@ class RajaOngkirService
     public function isConfigured(): bool
     {
         return $this->apiKey() !== '' && $this->originId() > 0;
+    }
+
+    /**
+     * SSL verification: enabled by default (prod). Di environment local, CA bundle
+     * PHP sering tidak memuat intermediate Google Trust Services, sehingga
+     * request HTTPS ke RajaOngkir gagal. Bisa di-override via env
+     * RAJAONGKIR_VERIFY_SSL=false.
+     */
+    protected function verifySsl(): bool
+    {
+        $env = (string) env('RAJAONGKIR_VERIFY_SSL', '');
+
+        if ($env !== '') {
+            return filter_var($env, FILTER_VALIDATE_BOOLEAN);
+        }
+
+        return ! app()->environment('local');
     }
 
     /**
@@ -236,6 +253,7 @@ class RajaOngkirService
     {
         try {
             $response = Http::timeout((int) config('services.rajaongkir.timeout', 8))
+                ->withOptions(['verify' => $this->verifySsl()])
                 ->withHeaders(['key' => $this->apiKey()])
                 ->asForm()
                 ->post(rtrim((string) config('services.rajaongkir.base_url'), '/').'/calculate/domestic-cost', [
@@ -324,6 +342,7 @@ class RajaOngkirService
         try {
             return Cache::remember($key, now()->addDays(7), function () use ($term) {
                 $response = Http::timeout((int) config('services.rajaongkir.timeout', 8))
+                    ->withOptions(['verify' => $this->verifySsl()])
                     ->withHeaders(['key' => $this->apiKey()])
                     ->get(rtrim((string) config('services.rajaongkir.base_url'), '/').'/destination/domestic-destination', [
                         'search' => $term,
@@ -524,6 +543,7 @@ class RajaOngkirService
 
         try {
             $response = Http::timeout((int) config('services.rajaongkir.timeout', 8))
+                ->withOptions(['verify' => $this->verifySsl()])
                 ->withHeaders(['key' => $this->apiKey()])
                 ->asForm()
                 ->post(rtrim((string) config('services.rajaongkir.base_url'), '/').'/track/waybill', [
