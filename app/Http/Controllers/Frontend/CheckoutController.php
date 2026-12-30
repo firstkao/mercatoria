@@ -140,7 +140,9 @@ class CheckoutController extends Controller
             $data['platform'],
             $data['payment_method'] ?? 'bca',
             (float) ($quote['cost'] ?? 0),
-            $this->shipping->insuranceCost($subtotal, $discount, $data['platform'], $data['courier'] ?? null),
+            ($data['shipping_service'] ?? null) !== null
+                ? $this->shipping->insuranceCost($subtotal, $discount, $data['platform'], $data['courier'] ?? null)
+                : 0.0,
         );
 
         return response()->json($totals);
