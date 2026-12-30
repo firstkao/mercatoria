@@ -222,7 +222,7 @@
                                 <div class="ck-opts ck-opts--pay">
                                     @foreach ($methods as $method)
                                         <label class="ck-opt">
-                                            <input type="radio" name="payment_method" value="{{ $method->code }}" class="summary-trigger">
+                                            <input type="radio" name="payment_method" value="{{ $method->code }}" class="summary-trigger" {{ $method->code === "bca" ? "checked" : "" }}>
                                             <span>{{ $method->name }}</span>
                                         </label>
                                     @endforeach
