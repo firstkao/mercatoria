@@ -481,7 +481,7 @@
         .ac-od-items { padding: 0 12px 16px; }
         .ac-od-table { min-width: 0; border-collapse: separate; border-spacing: 0; }
         .ac-od-table thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-        .ac-od-table tbody tr { display: grid; grid-template-columns: 56px minmax(0,1fr) minmax(0,1fr); gap: 4px 10px; padding: 14px 0; border-bottom: 1px solid #ddd; }
+        .ac-od-table tbody tr { display: grid; grid-template-columns: 56px minmax(0,1fr) minmax(0,1fr); gap: 4px 10px; padding: 14px 0; border: 0; border-bottom: 1px solid #ddd; border-radius: 0; background: transparent; margin-bottom: 0; }
         .ac-od-table tbody tr:last-child { border-bottom: 0; }
         .ac-od-table td { display: block; min-width: 0; padding: 0; border: 0; font-size: 14px; line-height: 20px; }
         .ac-od-table td:first-child { grid-column: 1; grid-row: 1; }
