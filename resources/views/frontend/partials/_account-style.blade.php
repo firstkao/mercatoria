@@ -353,8 +353,8 @@
     .ac-cart-mcard__check { flex: none; display: flex; align-items: flex-start; padding-top: 4px; }
     .ac-cart-mcard__head { display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-start; }
     .ac-cart-mcard__head .ac-cart-thumb { width: 72px; height: 72px; flex: none; border-radius: 6px; overflow: hidden; }
-    .ac-cart-mcard__info { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .ac-cart-mcard__info .ac-cart-name { font-size: 14px; line-height: 20px; color: #26222f; font-weight: 500; display: block; margin-bottom: 4px; }
+    .ac-cart-mcard__info { flex: 1; min-width: 0; }
+    .ac-cart-mcard__info .ac-cart-name { font-size: 14px; line-height: 20px; color: #26222f; font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 4px; }
     .ac-cart-mcard__info .ac-cart-variant { margin: 2px 0 0; font-size: 12px; line-height: 16px; color: #757575; margin-bottom: 4px; }
     .ac-cart-mcard__info .ac-cart-bundle { margin: 2px 0 0; font-size: 12px; line-height: 16px; color: #9E2B25; }
     .ac-cart-mcard__price { margin-top: 8px; font-size: 14px; line-height: 20px; font-weight: 700; color: #26222f; }
