@@ -167,7 +167,7 @@
                                 @if ($item->bundle_group_id)
                                     <p class="ac-cart-bundle">Paket Split Box</p>
                                 @endif
-                                <div class="ac-cart-mcard__price">{{ format_rp($price) }}</div>
+                                <div class="ac-cart-mcard__price"><span class="ac-cart-mcard__price-label">Harga</span> {{ format_rp($price) }}</div>
                             </div>
                             </div>
                             <div class="ac-cart-mcard__mid">
