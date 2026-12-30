@@ -36,7 +36,7 @@ class CheckoutRequest extends FormRequest
             'courier' => ['nullable', 'required_if:platform,manual', 'in:jne,jnt,lion'],
             // Layanan kurir dari tarif RajaOngkir, format "jne:REG". Hanya kode
             // layanan yang divalidasi di sini — nominalnya dihitung ulang server.
-            'shipping_service' => ['nullable', 'string', 'max:32', 'regex:/^[a-z]+:[A-Z0-9<>]+$/'],
+            'shipping_service' => ['nullable', 'required_if:platform,manual', 'string', 'max:32', 'regex:/^[a-z]+:[A-Z0-9<>]+$/'],
             'scheme' => ['required', 'in:fp,dp'],
             'payment_method' => ['nullable', 'in:bca,qris,shopeepay'],
             'discount_type' => ['nullable', 'in:none,coin,voucher'],
