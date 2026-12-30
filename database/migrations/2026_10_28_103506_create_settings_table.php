@@ -17,7 +17,7 @@ return new class extends Migration
             $table->text('value')->nullable();
             $table->string('type', 16)->default('string');
             $table->string('group', 50)->default('general');
-            $table->string('description')->nullable();
+            $table->text('description')->nullable();
             $table->timestamps();
         });
     }
