@@ -146,15 +146,16 @@
                             $tautanMati = $kuotaHabis ?? false;
                         @endphp
                         <div class="ac-cart-mcard" data-row data-price="{{ $price }}" data-sub="{{ $price * $item->qty }}">
-                            <label class="ac-check ac-cart-mcard__check">
-                                <input type="checkbox" name="items[]" value="{{ $item->id }}" checked form="checkout-form" class="ac-cart-check" data-pick aria-label="Pilih {{ $item->product->name }}" @if ($item->bundle_group_id) data-bundle="{{ $item->bundle_group_id }}" @endif>
-                            </label>
-                            @if ($tautanMati)
-                                <span class="ac-cart-thumb is-locked"><x-product-image :path="$img" :alt="$item->product->name" loading="lazy" /></span>
-                            @else
-                                <a href="{{ $url }}" class="ac-cart-thumb"><x-product-image :path="$img" :alt="$item->product->name" loading="lazy" /></a>
-                            @endif
-                            <div class="ac-cart-mcard__info">
+                            <div class="ac-cart-mcard__head">
+                                <label class="ac-check ac-cart-mcard__check">
+                                    <input type="checkbox" name="items[]" value="{{ $item->id }}" checked form="checkout-form" class="ac-cart-check" data-pick aria-label="Pilih {{ $item->product->name }}" @if ($item->bundle_group_id) data-bundle="{{ $item->bundle_group_id }}" @endif>
+                                </label>
+                                @if ($tautanMati)
+                                    <span class="ac-cart-thumb is-locked"><x-product-image :path="$img" :alt="$item->product->name" loading="lazy" /></span>
+                                @else
+                                    <a href="{{ $url }}" class="ac-cart-thumb"><x-product-image :path="$img" :alt="$item->product->name" loading="lazy" /></a>
+                                @endif
+                                <div class="ac-cart-mcard__info">
                                 @if ($tautanMati)
                                     <span class="ac-cart-name is-locked">{{ $item->product->name }}</span>
                                 @else
@@ -167,6 +168,7 @@
                                     <p class="ac-cart-bundle">Paket Split Box</p>
                                 @endif
                                 <div class="ac-cart-mcard__price">{{ format_rp($price) }}</div>
+                            </div>
                             </div>
                             <div class="ac-cart-mcard__mid">
                                 @if ($item->bundle_group_id)
