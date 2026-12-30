@@ -219,7 +219,7 @@
                 <form id="qty-form-{{ $item->id }}" method="POST" action="{{ route('cart.update', $item) }}" style="display:none">
                     @csrf @method('PATCH')
                 </form>
-                <form id="delete-form-{{ $item->id }}" method="POST" action="{{ route('cart.destroy', $item) }}" style="display:none">
+                <form id="delete-form-{{ $item->id }}" method="POST" action="{{ route('cart.destroy', $item) }}" style="display:none" data-confirm="Hapus item ini dari keranjang?">
                     @csrf @method('DELETE')
                 </form>
             @endforeach
@@ -318,14 +318,11 @@
                         i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timers[i.getAttribute('form')]); save(i); } });
                     });
 
-                    // B4: konfirmasi sebelum menghapus item — form delete disubmit native (bukan AJAX)
-                    document.querySelectorAll('form[id^="delete-form-"]').forEach(function (f) {
-                        f.addEventListener('submit', function (e) {
-                            if (!window.confirm('Hapus item ini dari keranjang?')) e.preventDefault();
-                        });
-                    });
+                    // Konfirmasi hapus via modal in-app (komponen admin-confirm-modal),
+                    // bukan window.confirm() browser (dilarang).
                 })();
             </script>
         @endif
     </div>
+    <x-admin.confirm-modal />
 @endsection

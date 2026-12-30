@@ -26,5 +26,11 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /storage/framework/views/*.php
+# Harness pengukuran lokal (Node + CDP), bukan bagian kode aplikasi.
+/storage/framework/*.mjs
+/storage/framework/mtb-*.json
+/storage/framework/mtb-err.log
+/storage/framework/routes.json
 .pi/
 doc/
+PRODUCT.md

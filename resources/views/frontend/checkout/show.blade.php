@@ -171,7 +171,7 @@
                                 </div>
                                 <div class="ck-group">
                                     <span class="ck-group-label">Kurir</span>
-                                    <div class="ck-opts ck-opts--platform">
+                                    <div class="ck-opts ck-opts--platform ck-opts--courier">
                                         <label class="ck-opt"><input type="radio" name="platform" value="manual" data-courier="jne" class="summary-trigger" checked><span>JNE<small>Dikirim langsung</small></span></label>
                                         <label class="ck-opt"><input type="radio" name="platform" value="manual" data-courier="jnt" class="summary-trigger"><span>J&T<small>Dikirim langsung</small></span></label>
                                         <label class="ck-opt"><input type="radio" name="platform" value="manual" data-courier="lion" class="summary-trigger"><span>Lion Parcel<small>Dikirim langsung</small></span></label>
@@ -219,13 +219,15 @@
                             </div>
 
                             <div class="ck-field">
-                                <label for="payment_method" class="ck-label">Metode Pembayaran</label>
-                                @foreach ($methods as $method)
-                                    <label class="ck-opt" style="display:inline-block; margin-right:16px;">
-                                        <input type="radio" name="payment_method" value="{{ $method->code }}" class="summary-trigger">
-                                        <span>{{ $method->name }}</span>
-                                    </label>
-                                @endforeach
+                                <span class="ck-label">Metode Pembayaran</span>
+                                <div class="ck-opts ck-opts--pay">
+                                    @foreach ($methods as $method)
+                                        <label class="ck-opt">
+                                            <input type="radio" name="payment_method" value="{{ $method->code }}" class="summary-trigger">
+                                            <span>{{ $method->name }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
                             </div>
                         </div>
                     </section>
