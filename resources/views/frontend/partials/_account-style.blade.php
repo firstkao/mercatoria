@@ -355,13 +355,13 @@
     .ac-cart-mcard__head { display: flex; gap: 10px; margin-bottom: 10px; }
     .ac-cart-mcard__head .ac-cart-thumb { width: 72px; height: 72px; flex: none; border-radius: 6px; overflow: hidden; }
     .ac-cart-mcard__info { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .ac-cart-mcard__info .ac-cart-name { font-size: 14px; line-height: 20px; color: #26222f; font-weight: 500; display: block; }
-    .ac-cart-mcard__info .ac-cart-variant { margin: 2px 0 0; font-size: 12px; line-height: 16px; color: #757575; }
+    .ac-cart-mcard__info .ac-cart-name { font-size: 14px; line-height: 20px; color: #26222f; font-weight: 500; display: block; margin-bottom: 4px; }
+    .ac-cart-mcard__info .ac-cart-variant { margin: 2px 0 0; font-size: 12px; line-height: 16px; color: #757575; margin-bottom: 4px; }
     .ac-cart-mcard__info .ac-cart-bundle { margin: 2px 0 0; font-size: 12px; line-height: 16px; color: #9E2B25; }
-    .ac-cart-mcard__price { margin-top: 4px; font-size: 14px; line-height: 20px; font-weight: 700; color: #26222f; }
+    .ac-cart-mcard__price { margin-top: 8px; font-size: 14px; line-height: 20px; font-weight: 700; color: #26222f; }
     .ac-cart-mcard__mid { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid #f0f0f0; }
-    .ac-cart-mcard__qty .ac-cart-qty { max-width: 120px; }
-    .ac-cart-mcard__foot { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; margin-top: 8px; border-top: 1px solid #f0f0f0; font-size: 13px; line-height: 18px; color: #555; }
+    .ac-cart-mcard__qty .ac-cart-qty { max-width: 120px; margin-top: 8px; }
+    .ac-cart-mcard__foot { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; margin-top: 8px; }
     .ac-cart-mcard__foot b { font-size: 15px; line-height: 20px; color: #26222f; }
 
     /* Detail pesanan (/profile/orders/{no_order}): tabel item + ringkasan + timeline. */
