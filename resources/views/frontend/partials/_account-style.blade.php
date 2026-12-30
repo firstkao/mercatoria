@@ -34,6 +34,22 @@
     /* Navigasi tab akun */
     .ac-tabs { display: flex; flex-wrap: wrap; gap: 0 30px; margin-top: 28px; border-bottom: 1px solid #ddd; }
 
+    /* Coins: mobile cards */
+    .ac-coin-mobile { display: none; }
+    .ac-coin-table { display: block; }
+    @media (max-width: 720px) {
+        .ac-coin-mobile { display: block; }
+        .ac-coin-table { display: none; }
+    }
+    .ac-coin-mcard { border: 1px solid #e5e5e5; border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+    .ac-coin-mcard__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .ac-coin-mcard__date { font-size: 12px; line-height: 16px; color: #757575; }
+    .ac-coin-mcard__body { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid #f0f0f0; border-bottom: 1px solid #f0f0f0; }
+    .ac-coin-mcard__src { font-size: 13px; line-height: 18px; color: #555; }
+    .ac-coin-mcard__amt { font-size: 15px; line-height: 20px; font-weight: 700; }
+    .ac-coin-mcard__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; font-size: 12px; line-height: 16px; color: #757575; }
+    .ac-coin-mcard__foot b { color: #26222f; }
+
     /* Mobile: tabel koin jadi kartu */
     @media (max-width: 720px) {
         .ac-table-wrap { border: 0; overflow-x: visible; }
@@ -191,6 +207,10 @@
     /* Baris daftar */
     .ac-rows { margin: 0; padding: 0; list-style: none; }
     .ac-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #ddd; }
+    @media (max-width: 720px) {
+        .ac-row { border: 1px solid #e5e5e5; border-radius: 10px; margin-bottom: 10px; padding: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.04); border-bottom: 0; }
+        .ac-row-end { width: 100%; justify-content: flex-end; }
+    }
     .ac-row:last-child { border-bottom: 0; }
     .ac-row-t { margin: 0; font-weight: 500; color: #26222f; }
     .ac-row-s { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: #555; }
