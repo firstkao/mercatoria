@@ -352,7 +352,7 @@
     .ac-cart-mcard { border: 1px solid #e5e5e5; border-radius: 10px; padding: 12px; margin-bottom: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.04); position: relative; }
     .ac-cart-mcard__check { position: absolute; top: 12px; left: 12px; }
     .ac-cart-mcard__head { }
-    .ac-cart-mcard__head { display: flex; gap: 10px; margin-bottom: 10px; }
+    .ac-cart-mcard__head { display: flex; gap: 10px; margin-bottom: 10px; padding-left: 28px; }
     .ac-cart-mcard__head .ac-cart-thumb { width: 72px; height: 72px; flex: none; border-radius: 6px; overflow: hidden; }
     .ac-cart-mcard__info { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .ac-cart-mcard__info .ac-cart-name { font-size: 14px; line-height: 20px; color: #26222f; font-weight: 500; display: block; margin-bottom: 4px; }
