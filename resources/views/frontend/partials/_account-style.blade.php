@@ -358,6 +358,7 @@
     .ac-cart-mcard__info .ac-cart-variant { margin: 2px 0 0; font-size: 12px; line-height: 16px; color: #757575; margin-bottom: 4px; }
     .ac-cart-mcard__info .ac-cart-bundle { margin: 2px 0 0; font-size: 12px; line-height: 16px; color: #9E2B25; }
     .ac-cart-mcard__price { margin-top: 8px; font-size: 14px; line-height: 20px; font-weight: 700; color: #26222f; }
+    .ac-cart-mcard__price-label { font-size: 11px; font-weight: 600; color: #757575; text-transform: uppercase; letter-spacing: .04em; margin-right: 6px; }
     .ac-cart-mcard__mid { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid #f0f0f0; }
     .ac-cart-mcard__qty .ac-cart-qty { max-width: 120px; margin-top: 8px; }
     .ac-cart-mcard__foot { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; margin-top: 8px; }
