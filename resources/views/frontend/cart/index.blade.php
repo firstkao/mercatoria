@@ -207,7 +207,7 @@
                                     <p class="is-link"><a href="{{ route('profile.edit') }}">Ubah alamat</a></p>
                                 </div>
                             </div>
-                            <x-button variant="primary" type="submit" form="checkout-form" class="w-full">Lanjutkan ke checkout</x-button>
+                            <x-button variant="primary" type="submit" form="checkout-form" class="w-full" id="cart-checkout-btn">Lanjutkan ke checkout</x-button>
                         </div>
                     </section>
                 </div>
@@ -250,6 +250,12 @@
                         document.getElementById('cart-subtotal').textContent = rp(sum);
                         document.getElementById('cart-coin-n').textContent = Math.floor(sum / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
                         if (all) all.checked = Array.prototype.every.call(picks, function (c) { return c.checked; });
+                        // Nonaktifkan tombol checkout kalau tidak ada item yang dicentang.
+                        var checkoutBtn = document.getElementById('cart-checkout-btn');
+                        if (checkoutBtn) {
+                            var anyChecked = Array.prototype.some.call(picks, function (c) { return c.checked; });
+                            checkoutBtn.disabled = !anyChecked;
+                        }
                     }
 
                     picks.forEach(function (c) {
@@ -264,6 +270,9 @@
                         picks.forEach(function (c) { c.checked = all.checked; });
                         recalc();
                     });
+
+                    // Init: set state tombol checkout sesuai pilihan awal.
+                    recalc();
 
                     // Qty: stepper (+/-) atau ketik → hitung ulang langsung, simpan otomatis ke server
                     var timers = {};
