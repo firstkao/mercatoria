@@ -131,6 +131,26 @@
 </tbody>
                             </table>
                         </div>
+                        {{-- Mobile-only: kartu item ala keranjang --}}
+                        <div class="ck-mob-items">
+                            @foreach ($items as $index => $item)
+                                @php $img = $item->variant?->image_path ?? $item->product->image_path; @endphp
+                                <div class="ck-mob-card">
+                                    <span class="ck-thumb"><x-product-image :path="$img" :alt="$item->product->name" /></span>
+                                    <div class="ck-mob-info">
+                                        <p class="ck-item-name">{{ $item->product->name }}</p>
+                                        @if ($item->variant)
+                                            <p class="ck-item-var">{{ $item->variant->attributeLabel() ?? 'Varian: '.$item->variant->name }}</p>
+                                        @endif
+                                        <div class="ck-mob-stats">
+                                            <div><span class="ck-mob-label">Harga</span>{{ format_rp($lines[$index]['final_price_bersih']) }}</div>
+                                            <div><span class="ck-mob-label">Jumlah</span>{{ $item->qty }}</div>
+                                            <div><span class="ck-mob-label">Subtotal</span>{{ format_rp($lines[$index]['final_price_bersih'] * $item->qty) }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
                     </section>
 
                     {{-- Pengiriman & Pembayaran --}}
