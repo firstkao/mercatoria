@@ -165,14 +165,14 @@
                                 <div class="ck-group">
                                     <span class="ck-group-label">Marketplace</span>
                                     <div class="ck-opts ck-opts--platform">
-                                        <label class="ck-opt"><input type="radio" name="platform" value="toco" class="summary-trigger" checked><span>Toco</span></label>
+                                        <label class="ck-opt"><input type="radio" name="platform" value="toco" class="summary-trigger"><span>Toco</span></label>
                                         <label class="ck-opt"><input type="radio" name="platform" value="shopee" class="summary-trigger"><span>Shopee</span></label>
                                     </div>
                                 </div>
                                 <div class="ck-group">
                                     <span class="ck-group-label">Kurir</span>
                                     <div class="ck-opts ck-opts--platform ck-opts--courier">
-                                        <label class="ck-opt"><input type="radio" name="platform" value="manual" data-courier="jne" class="summary-trigger" checked><span>JNE<small>Dikirim langsung</small></span></label>
+                                        <label class="ck-opt"><input type="radio" name="platform" value="manual" data-courier="jne" class="summary-trigger"><span>JNE<small>Dikirim langsung</small></span></label>
                                         <label class="ck-opt"><input type="radio" name="platform" value="manual" data-courier="jnt" class="summary-trigger"><span>J&T<small>Dikirim langsung</small></span></label>
                                         <label class="ck-opt"><input type="radio" name="platform" value="manual" data-courier="lion" class="summary-trigger"><span>Lion Parcel<small>Dikirim langsung</small></span></label>
                                     </div>
@@ -192,8 +192,7 @@
                                                 @foreach ($group['options'] as $opt)
                                                     <label class="ck-opt ck-opt--sm">
                                                         <input type="radio" name="shipping_service" value="{{ $opt['code'] }}:{{ $opt['service'] }}"
-                                                               data-cost="{{ (int) $opt['cost'] }}" class="summary-trigger"
-                                                               {{ $loop->parent->first && $loop->first ? 'checked' : '' }}>
+                                                               data-cost="{{ (int) $opt['cost'] }}" class="summary-trigger">
                                                         <span>{{ $opt['group'] }} {{ $opt['service'] }} — {{ format_rp($opt['cost']) }}{{ $opt['etd'] ? ' · '.$opt['etd'] : '' }}</span>
                                                     </label>
                                                 @endforeach
@@ -548,6 +547,16 @@
                     } else {
                         discountTypeHidden.value = 'none';
                         voucherIdHidden.value = '';
+                    }
+
+                    // Aktifkan tombol submit hanya kalau data wajib lengkap,
+                    // supaya tidak klik lalu reload karena ada yang kurang.
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        const platformOk = !!form.platform.value;
+                        const paymentOk = !!form.payment_method.value;
+                        const courierOk = !manual || !!form.querySelector('input[name="shipping_service"]:checked');
+                        submitBtn.disabled = !(platformOk && paymentOk && courierOk);
                     }
                 }
 
