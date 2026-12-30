@@ -33,13 +33,23 @@
 
     /* Navigasi tab akun */
     .ac-tabs { display: flex; flex-wrap: wrap; gap: 0 30px; margin-top: 28px; border-bottom: 1px solid #ddd; }
+
+    /* Mobile: tabel koin jadi kartu */
+    @media (max-width: 720px) {
+        .ac-table-wrap { border: 0; overflow-x: visible; }
+        .ac-table, .ac-table tbody, .ac-table tr, .ac-table td { display: block; width: 100%; }
+        .ac-table thead { display: none; }
+        .ac-table tr { border: 1px solid #e5e5e5; border-radius: 10px; margin-bottom: 10px; padding: 12px; background: #fff; }
+        .ac-table td { padding: 4px 0; border: 0; height: auto; font-size: 13px; line-height: 18px; }
+        .ac-table td::before { content: attr(data-label); display: block; font-size: 11px; line-height: 14px; font-weight: 600; color: #757575; margin-bottom: 2px; text-transform: uppercase; letter-spacing: .04em; }
+    }
     @media (max-width: 720px) { .ac-logout-desktop { display: none; } }
     @media (max-width: 720px) { .ac-tabs { display: none; } }
 
     /* Quick grid (mobile: pengganti tab akun) */
     .ac-quickgrid { display: none; }
     @media (max-width: 720px) {
-        .ac-quickgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0; }
+        .ac-quickgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 16px 0; }
         .ac-quickgrid__item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px 8px; background: #fff; border: 1px solid #ddd; border-radius: 10px; text-decoration: none; color: #26222f; font-size: 12px; line-height: 16px; font-weight: 500; }
         .ac-quickgrid__item i { font-size: 20px; color: #26222f; }
         .ac-quickgrid__item:active { background: #f7f7f7; }

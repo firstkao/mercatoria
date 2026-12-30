@@ -17,7 +17,6 @@
     <div class="ac-box">
 
         <div class="ac-head">
-            <a href="javascript:history.back()" class="ac-back" aria-label="Kembali"><i class="bi bi-arrow-left"></i></a>
             <div>
                 <h1 class="ac-title">Dashboard</h1>
                 <p class="ac-lead">Selamat datang, {{ $user->name }}</p>

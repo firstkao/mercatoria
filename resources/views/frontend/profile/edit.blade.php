@@ -14,6 +14,7 @@
 
     <div class="ac-box">
         <div class="ac-head">
+            <a href="javascript:history.back()" class="ac-back" aria-label="Kembali"><i class="bi bi-arrow-left"></i></a>
             <h1 class="ac-title">Edit Profil</h1>
         </div>
 

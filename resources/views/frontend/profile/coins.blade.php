@@ -7,6 +7,7 @@
 
     <div class="ac-box">
         <div class="ac-head">
+            <a href="javascript:history.back()" class="ac-back" aria-label="Kembali"><i class="bi bi-arrow-left"></i></a>
             <div>
                 <h1 class="ac-title">Koin Saya</h1>
                 <p class="ac-lead">1 Koin = Rp1. Bisa dipakai maksimal 5% dari total pesanan.</p>
@@ -52,14 +53,14 @@
                                 $statusClass = $isExpired ? 'expired' : ($isExpiring ? 'expiring' : 'aktif');
                             @endphp
                             <tr data-coin-row="{{ $statusClass }}">
-                                <td>{{ $tx->created_at->translatedFormat('d M Y, H:i') }}</td>
-                                <td>{{ $tx->typeLabel() }}</td>
-                                <td class="{{ $tx->amount >= 0 ? 'ac-pos' : 'ac-neg' }}">
+                                <td data-label="Tanggal">{{ $tx->created_at->translatedFormat('d M Y, H:i') }}</td>
+                                <td data-label="Sumber">{{ $tx->typeLabel() }}</td>
+                                <td data-label="Awal" class="{{ $tx->amount >= 0 ? 'ac-pos' : 'ac-neg' }}">
                                     {{ $tx->amount >= 0 ? '+' : '' }}{{ number_format($tx->amount, 0, ',', '.') }}
                                 </td>
-                                <td>{{ number_format($tx->balance_after, 0, ',', '.') }}</td>
-                                <td>{{ $tx->expired_at?->translatedFormat('d M Y') ?? '-' }}</td>
-                                <td>
+                                <td data-label="Sisa">{{ number_format($tx->balance_after, 0, ',', '.') }}</td>
+                                <td data-label="Kedaluwarsa">{{ $tx->expired_at?->translatedFormat('d M Y') ?? '-' }}</td>
+                                <td data-label="Status">
                                     @if ($isExpired)
                                         <span class="ac-badge is-bad">Habis</span>
                                     @else

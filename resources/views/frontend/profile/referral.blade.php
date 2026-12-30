@@ -7,6 +7,7 @@
 
     <div class="ac-box">
         <div class="ac-head">
+            <a href="javascript:history.back()" class="ac-back" aria-label="Kembali"><i class="bi bi-arrow-left"></i></a>
             <div>
                 <h1 class="ac-title">Undang Teman</h1>
                 <p class="ac-lead">Ajak teman berbelanja dan dapatkan koin.</p>
@@ -48,7 +49,7 @@
         </div>
 
         @isset($shareStats)
-            <div class="ac-stats is-3">
+            <div class="ac-stats is-2">
                 <div class="ac-stat">
                     <p class="ac-stat-l">Link Dibuka</p>
                     <p class="ac-stat-v">{{ $shareStats['opens'] ?? 0 }}</p>
@@ -56,10 +57,6 @@
                 <div class="ac-stat">
                     <p class="ac-stat-l">Koin dari Share</p>
                     <p class="ac-stat-v">{{ number_format($shareStats['coins'] ?? 0, 0, ',', '.') }}</p>
-                </div>
-                <div class="ac-stat">
-                    <p class="ac-stat-l">Reward</p>
-                    <p class="ac-stat-v">5 / klik</p>
                 </div>
             </div>
         @endisset
