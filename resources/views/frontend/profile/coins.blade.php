@@ -33,7 +33,40 @@
                 <button type="button" data-coin-tab="riwayat" class="ac-chip coin-tab">Riwayat</button>
             </div>
 
-            <div class="ac-table-wrap">
+            {{-- Mobile: kartu per transaksi --}}
+            <div class="ac-coin-mobile">
+                @forelse ($transactions as $tx)
+                    @php
+                        $isExpired = $tx->expired_at && $tx->expired_at->isPast();
+                        $isExpiring = $tx->expired_at && ! $tx->expired_at->isPast() && $tx->expired_at->diffInDays(now()) <= 30;
+                        $statusClass = $isExpired ? 'expired' : ($isExpiring ? 'expiring' : 'aktif');
+                    @endphp
+                    <div class="ac-coin-mcard" data-coin-row="{{ $statusClass }}">
+                        <div class="ac-coin-mcard__head">
+                            <span class="ac-coin-mcard__date">{{ $tx->created_at->translatedFormat('d M Y, H:i') }}</span>
+                            @if ($isExpired)
+                                <span class="ac-badge is-bad">Habis</span>
+                            @else
+                                <span class="ac-badge is-ok">Aktif</span>
+                            @endif
+                        </div>
+                        <div class="ac-coin-mcard__body">
+                            <span class="ac-coin-mcard__src">{{ $tx->typeLabel() }}</span>
+                            <span class="ac-coin-mcard__amt {{ $tx->amount >= 0 ? 'ac-pos' : 'ac-neg' }}">
+                                {{ $tx->amount >= 0 ? '+' : '' }}{{ number_format($tx->amount, 0, ',', '.') }}
+                            </span>
+                        </div>
+                        <div class="ac-coin-mcard__foot">
+                            <span>Sisa: <b>{{ number_format($tx->balance_after, 0, ',', '.') }}</b></span>
+                            <span>Kedaluwarsa: {{ $tx->expired_at?->translatedFormat('d M Y') ?? '-' }}</span>
+                        </div>
+                    </div>
+                @empty
+                    <div class="ac-empty">Belum ada transaksi koin.</div>
+                @endforelse
+            </div>
+
+            <div class="ac-table-wrap ac-coin-table">
                 <table class="ac-table">
                     <thead>
                         <tr>
