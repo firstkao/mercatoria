@@ -518,7 +518,9 @@
         .ac-modal-body { padding: 24px 18px; }
         .ac-code { font-size: 20px; letter-spacing: .1em; }
         .ac-cart { padding: 28px 18px 48px; }
-        .ac-cart-bulk { padding: 12px; }
+        .ac-cart-bulk { padding: 12px; margin-bottom: 8px; border-radius: 10px 10px 0 0; }
+        .ac-cart-mobile .ac-cart-mcard:first-child { border-radius: 0 0 10px 10px; margin-top: 0; }
+        .ac-cart-mobile .ac-cart-mcard { margin-bottom: 8px; }
         .ac-cart-tr { gap: 10px; }
         .ac-cart-tr > b { flex-basis: 32%; }
     }
