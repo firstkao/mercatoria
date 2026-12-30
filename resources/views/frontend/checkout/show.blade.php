@@ -494,6 +494,10 @@
                             if (firstVisible) {
                                 firstVisible.checked = true;
                                 firstVisible.dispatchEvent(new Event('change', { bubbles: true }));
+                            } else {
+                                // Tidak ada layanan untuk kurir ini → kosongkan pilihan
+                                // agar data lama (mis. lion:REGPACK) tidak nyangkut.
+                                document.querySelectorAll('input[name="shipping_service"]').forEach(inp => { inp.checked = false; });
                             }
                         }
                     }
