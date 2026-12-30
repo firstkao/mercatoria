@@ -120,6 +120,13 @@
             head.addEventListener('pointercancel', endDrag);
         });
 
+        // Konfirmasi sebelum logout dari profil sheet (mobile)
+        document.querySelectorAll('.mnav-signout').forEach(function (form) {
+            form.addEventListener('submit', function (e) {
+                if (!window.confirm('Yakin ingin keluar dari akun ini?')) e.preventDefault();
+            });
+        });
+
         // Halaman di-restore dari bfcache bisa membawa kelas kunci gulir.
         window.addEventListener('pageshow', function () {
             if (!active) document.body.classList.remove('mnav-open', 'mnav-lock');

@@ -31,7 +31,7 @@
                 </div>
             </div>
 
-            <form method="POST" action="{{ route('logout') }}">
+            <form method="POST" action="{{ route('logout') }}" class="ac-logout-desktop">
                 @csrf
                 <button type="submit" class="ac-btn is-ghost is-sm">Keluar</button>
             </form>
