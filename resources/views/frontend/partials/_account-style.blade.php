@@ -23,6 +23,8 @@
 
     /* Kepala halaman */
     .ac-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .ac-back { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; background: #f7f7f7; color: #26222f; text-decoration: none; flex: none; }
+    .ac-back i { font-size: 18px; }
     /* Judul rata dengan garis konten: dulu ditarik -8px supaya optical-align,
        hasilnya justru menggantung keluar dari semua blok di bawahnya. */
     .ac-title { margin: 0; font-size: 28px; line-height: 34px; font-weight: 500; color: #26222f; }
@@ -33,6 +35,15 @@
     .ac-tabs { display: flex; flex-wrap: wrap; gap: 0 30px; margin-top: 28px; border-bottom: 1px solid #ddd; }
     @media (max-width: 720px) { .ac-logout-desktop { display: none; } }
     @media (max-width: 720px) { .ac-tabs { display: none; } }
+
+    /* Quick grid (mobile: pengganti tab akun) */
+    .ac-quickgrid { display: none; }
+    @media (max-width: 720px) {
+        .ac-quickgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0; }
+        .ac-quickgrid__item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px 8px; background: #fff; border: 1px solid #ddd; border-radius: 10px; text-decoration: none; color: #26222f; font-size: 12px; line-height: 16px; font-weight: 500; }
+        .ac-quickgrid__item i { font-size: 20px; color: #26222f; }
+        .ac-quickgrid__item:active { background: #f7f7f7; }
+    }
     .ac-box .ac-tab { padding: 12px 0; margin-bottom: -1px; border-bottom: 2px solid transparent; font-size: 15px; line-height: 24px; color: #555; transition: color .15s; }
     .ac-box .ac-tab:hover { color: #26222f; }
     .ac-box .ac-tab.is-on { color: #26222f; font-weight: 500; border-bottom-color: #26222f; }
