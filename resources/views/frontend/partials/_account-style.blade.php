@@ -296,15 +296,9 @@
         .ac-cart-mobile { display: block; }
     }
 
-    /* Mobile: tabel order jadi kartu per item */
+    /* Mobile: tabel order jadi grid (tanpa kotak) */
     @media (max-width: 720px) {
         .ac-od-items { border: 0; padding: 0; }
-        .ac-od-table, .ac-od-table tbody, .ac-od-table tr, .ac-od-table td { display: block; width: 100%; }
-        .ac-od-table thead { display: none; }
-        .ac-od-table tr { border: 1px solid #e5e5e5; border-radius: 10px; margin-bottom: 12px; padding: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
-        .ac-od-table td { padding: 4px 0; border: 0; height: auto; font-size: 13px; line-height: 18px; }
-        .ac-od-table td::before { content: attr(data-label); display: block; font-size: 11px; line-height: 14px; font-weight: 600; color: #757575; margin-bottom: 2px; text-transform: uppercase; letter-spacing: .04em; }
-        .ac-od-table td:first-child { padding: 0 0 8px; margin-bottom: 8px; border-bottom: 1px solid #f0f0f0; }
         .ac-od-thumb { width: 48px; height: 48px; }
         .ac-od-name { font-size: 14px; line-height: 20px; margin: 0 0 2px; }
         .ac-od-sub { font-size: 12px; line-height: 16px; margin: 0; }
