@@ -12,7 +12,8 @@ Dibangun dengan Laravel. Pembayaran sepenuhnya manual (transfer / QRIS) dan dive
 - **Split Box** — satu box merchandise dibagi per slot karakter, dikelola dari panel admin.
 - **Loyalitas** — koin, voucher, tier pelanggan, absen harian, referral, dan Sócio (reseller).
 - **CRM** — pelanggan pasif otomatis diemail win-back harian; update katalog mingguan per game dikirim sebagai grid produk (foto, nama, harga) ke seluruh pelanggan. Aturan & jeda anti-spam diatur lewat pengaturan tanpa deploy.
-- **Panel admin `/office`** — verifikasi pembayaran, manajemen status, katalog, voucher, CRM, laporan, log audit, pengaturan, dan editor 27 template email dengan pratinjau yang identik dengan email terkirim.
+- **Panel admin** — verifikasi pembayaran, manajemen status, katalog, voucher, CRM, laporan, log audit, pengaturan, dan editor template email dengan pratinjau yang identik dengan email terkirim.
+- **Responsif mobile-first** — storefront memakai tab bar bawah sebagai navigasi utama di ponsel (bukan salinan navbar desktop), target sentuh ≥ 44px, safe-area iOS, dan lebar konten yang menyusut sampai 320px tanpa scroll horizontal — termasuk kotak Turnstile di halaman masuk/daftar.
 - **Keamanan** — 2FA admin, Turnstile + honeypot, rate limiting, audit log, dan sanitasi HTML email.
 
 ## Tumpukan teknologi

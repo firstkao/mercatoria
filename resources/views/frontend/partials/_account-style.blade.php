@@ -299,7 +299,7 @@
     /* Mobile: tabel order jadi grid (tanpa kotak) */
     @media (max-width: 720px) {
         .ac-od-items { border: 0; padding: 0; }
-        .ac-od-thumb { width: 48px; height: 48px; }
+        .ac-od-thumb { width: 48px; height: 48px; object-fit: cover; display: block; }
         .ac-od-name { font-size: 14px; line-height: 20px; margin: 0 0 2px; }
         .ac-od-sub { font-size: 12px; line-height: 16px; margin: 0; }
     }

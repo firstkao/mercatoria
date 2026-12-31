@@ -309,7 +309,7 @@ class ProductController extends Controller
             $product->tags()->sync($request->input('tags', []));
             $this->syncAttributes($request, $product);
             $this->syncVariants($request, $product);
-            // Model WooCommerce: Simpan Perubahan GAK menyentuh struktur varian —
+            // Simpan Perubahan GAK menyentuh struktur varian —
             // varian hanya digerakkan dari tab Varian (Generate/Simpan Varian/Hapus).
         });
 
@@ -350,7 +350,7 @@ class ProductController extends Controller
             'attributes.*.values.*.modifier' => ['nullable', 'integer', 'between:0,99'],
         ]);
 
-        // Model WooCommerce: Simpan Atribut murni atribut — varian TIDAK disentuh.
+        // Simpan Atribut murni atribut — varian TIDAK disentuh.
         // Varian hanya digerakkan dari tab Varian: Generate / Tambah Manual /
         // Simpan Varian / Hapus (lihat generateVariations & saveVariants).
         try {

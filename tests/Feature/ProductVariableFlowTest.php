@@ -370,7 +370,7 @@ test('menambah atribut lalu generate menghapus varian yang sudah basi', function
         ],
     ])->assertSessionHasNoErrors();
 
-    // Model WooCommerce: Simpan Perubahan GAK menyentuh varian — atribut baru
+    // Simpan Perubahan GAK menyentuh varian — atribut baru
     // tersimpan, varian lama tetap utuh sampai pemilik menekan Generate.
     expect($product->variants()->count())->toBe(2);
 
@@ -788,7 +788,7 @@ test('varian manual selamat dari rekonsiliasi lewat penanda is_manual', function
     $attr = $product->attributes()->create(['name' => 'Ukuran', 'position' => 1]);
     $vals = collect(['S', 'M'])->map(fn ($v, $i) => $attr->values()->create(['value' => $v, 'modifier' => 0, 'position' => $i]));
 
-    // Model WooCommerce: rekonsiliasi hidup di tombol Generate Varian, bukan di
+    // rekonsiliasi hidup di tombol Generate Varian, bukan di
     // Simpan Atribut — varian manual tetap dilindungi lewat penanda is_manual.
     $res = $this->actingAs($admin)->postJson(route('office.products.generate-variations', $product));
 

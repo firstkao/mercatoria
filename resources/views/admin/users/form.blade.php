@@ -4,6 +4,7 @@
 
 @section('content')
 <style>
+    :root { --color-neutral-paper:#fff; --color-ink:#26222F; --color-neutral-muted:#757575; --color-rule:#DDDDDD; --color-white:#fff; --color-neutral-color:#F9FAFB; }
     .usr-input { height:40px; width:100%; border:1px solid var(--color-rule); border-radius:8px; padding:0 12px;
                  font-size:14px; color:var(--color-ink); background:var(--color-neutral-paper); }
     .usr-input:focus { outline:none; border-color:var(--color-ink); box-shadow:0 0 0 1px var(--color-ink); }

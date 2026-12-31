@@ -30,6 +30,7 @@
 
     {{-- State interaktif yang tak bisa diekspresikan via inline style (hover/focus/file input). --}}
     <style>
+        #pf-page { --color-neutral-paper:#fff; --color-ink:#1E1E2D; --color-neutral-muted:#555; --color-rule:#ddd; }
         #pf-page [data-prod-tab]:hover:not(.is-on) { color:var(--color-ink); }
         #pf-page button:focus-visible { outline:2px solid #26222f; outline-offset:2px; }
         #pf-page button[type="submit"]:hover { filter:brightness(0.94); }
@@ -281,7 +282,7 @@
                                         style="background:#26222f; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
                                     Simpan Atribut
                                 </button>
-                                <span style="font-size:12px; color:var(--color-neutral-muted);">Model WooCommerce: Simpan Atribut cuma menyimpan atribut — varian dibuat lewat tombol “Generate Varian” di tab Varian.</span>
+
                             </div>
                             {{-- Keputusan desain: pesan atribut tampil inline di seksi ini — bukan kotak global atas halaman. --}}
                             <div id="attr-msg" style="display:none; padding:10px 14px; border-radius:10px; margin-top:12px; font-size:13px;"></div>
@@ -806,7 +807,7 @@
                 // Atribut sudah ada isinya — panduan awal tidak relevan lagi.
                 var attrHint = document.querySelector('[data-attr-hint]');
                 if (data.attrCount > 0 && attrHint) attrHint.remove();
-                // Model WooCommerce: Simpan Atribut gak menyentuh varian — tab
+                // Simpan Atribut gak menyentuh varian — tab
                 // Varian di-update lewat Generate/Simpan Varians di tempatnya.
                 flash('success', 'Atribut tersimpan.', 'attr');
             }).catch(function (e) { showJsonErrors(e, 'attr'); }).finally(finish);
