@@ -154,7 +154,9 @@
                                         : $cs;
                                 @endphp
                                 <td style="padding:12px 16px;">
-                                    @if ($cs !== null && $cs !== '')
+                                    @if (in_array($user->role, ['admin', 'super_admin', 'assistant'], true))
+                                        <span style="color:#ddd;">—</span>
+                                    @elseif ($cs !== null && $cs !== '')
                                         <span class="usr-badge" style="background:{{ $stateBg[$csKey] ?? '#F9FAFB' }}; color:{{ $stateFg[$csKey] ?? '#555' }};"><span style="display:inline-block; width:6px; height:6px; border-radius:9999px; background:currentColor; margin-right:6px; vertical-align:1px;"></span>{{ $csLabel }}</span>
                                     @else
                                         <span style="color:#ddd;">—</span>

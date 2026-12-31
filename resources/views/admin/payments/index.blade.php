@@ -226,8 +226,8 @@
                             </div>
                             @if ($payment->status === 'pending' && $isMoneyIn)
                                 <p style="margin:10px 0 0; padding-top:10px; border-top:1px solid #F9FAFB; font-size:12px; color:#757575;">
-                                    Kalau pembayaran ini diterima → sisa
-                                    <strong style="color:{{ $sisaSetelah > 0 ? '#26222f' : '#167A3D' }}">{{ $sisaSetelah > 0 ? format_rp($sisaSetelah) : 'Rp 0 — lunas' }}</strong>
+                                    Jika diterima → sisa:
+                                    <strong style="color:{{ $sisaSetelah > 0 ? '#26222f' : '#167A3D' }}">{{ $sisaSetelah > 0 ? format_rp($sisaSetelah) : 'Rp 0 (lunas)' }}</strong>
                                 </p>
                             @endif
                         </div>
