@@ -167,6 +167,7 @@
                                 <i class="bi bi-cloud-download"></i> Tarik dari Profil
                             </button>
                         </form>
+
                         @if (filled($order->courier) && $order->platform === 'manual')
                             <div class="ord-field" style="margin-top:10px;">
                                 <label class="ord-label">No. Resi (Tracking)</label>
@@ -277,7 +278,7 @@
                                             <p style="margin:1px 0 0; font-size:11.5px; color:#757575;">{{ $item->snapshot->variant_name }}</p>
                                         @endif
                                         <p class="ord-mono" style="margin:1px 0 0; font-size:10px; color:#757575;">
-                                            SKU: {{ $item->snapshot->variant_sku ?: ($item->snapshot->product_sku ?: '—') }}
+                                            SKU: {{ $item->snapshot->product_sku ?: '—' }}@if ($item->snapshot->variant_sku && $item->snapshot->variant_sku !== $item->snapshot->product_sku) · Varian: {{ $item->snapshot->variant_sku }}@endif
                                         </p>
                                     </td>
                                     <td class="ord-td ord-td-num" style="color:#555;">
@@ -459,18 +460,7 @@
                  tersedia untuk bukti yang masih pending. --}}
             <x-admin.card title="Riwayat Pembayaran">
                 @if ($proofPayment && $proofPayment->status === 'pending')
-                    <p style="margin:0 0 8px; font-size:12.5px; color:#757575;">Ada bukti menunggu verifikasi — lihat lewat kolom Bukti di tabel.</p>
-                    <div style="display:flex; gap:8px;">
-                        <form method="POST" action="{{ route('office.payments.verify', [$order->no_order, $proofPayment->id]) }}" style="flex:1;" data-confirm="Verifikasi pembayaran ini?">
-                            @csrf
-                            <button type="submit" class="ord-btn ord-btn-block" style="background:#167A3D; border-color:#167A3D; color:#fff;">Verifikasi</button>
-                        </form>
-                        <form method="POST" action="{{ route('office.payments.reject', [$order->no_order, $proofPayment->id]) }}" style="flex:1;" data-confirm="Tolak pembayaran ini?">
-                            @csrf
-                            <input type="hidden" name="reason" value="Ditolak admin">
-                            <button type="submit" class="ord-btn ord-btn-danger ord-btn-block">Tolak</button>
-                        </form>
-                    </div>
+                    <p style="margin:0 0 8px; font-size:12.5px; color:#757575;">Ada bukti menunggu verifikasi — proses di menu Pembayaran.</p>
                     <hr class="ord-divider">
                 @endif
 

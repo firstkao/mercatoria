@@ -124,7 +124,7 @@
                         <td>
                             <span class="item-name">{{ $snapshot->product_name }}</span>
                             @if ($snapshot->product_sku)
-                                <div class="item-sku mono">SKU: {{ $snapshot->product_sku }}</div>
+                                <div class="item-sku mono">SKU: {{ $snapshot->product_sku }}@if ($snapshot->variant_sku && $snapshot->variant_sku !== $snapshot->product_sku) · Varian: {{ $snapshot->variant_sku }}@endif</div>
                             @endif
                         </td>
                         <td>{{ $snapshot->variant_name ?: '—' }}</td>

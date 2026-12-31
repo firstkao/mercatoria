@@ -151,7 +151,7 @@
                                                     <span><i class="bi bi-shop" style="margin-right:2px;"></i>{{ $item->snapshot->store_name }}</span>
                                                     <span style="margin:0 4px;" aria-hidden="true">·</span>
                                                 @endif
-                                                <span>{{ $item->snapshot->variant_sku ?: ($item->snapshot->product_sku ?? '—') }}</span>
+                                                <span>{{ $item->snapshot->product_sku ?? '—' }}@if ($item->snapshot->variant_sku && $item->snapshot->variant_sku !== $item->snapshot->product_sku) · {{ $item->snapshot->variant_sku }}@endif</span>
                                             </div>
                                         </div>
                                     </div>

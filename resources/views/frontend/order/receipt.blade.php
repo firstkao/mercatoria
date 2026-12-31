@@ -218,7 +218,7 @@
                                 <div style="font-size:11px; color:#64748B; margin-top:2px;">Tipe: <strong style="font-weight:500; color:#475569;">{{ $snapshot->variant_name }}</strong></div>
                             @endif
                             @if ($snapshot->product_sku)
-                                <div class="item-sku">SKU: {{ $snapshot->product_sku }}</div>
+                                <div class="item-sku">SKU: {{ $snapshot->product_sku }}@if ($snapshot->variant_sku && $snapshot->variant_sku !== $snapshot->product_sku) · Varian: {{ $snapshot->variant_sku }}@endif</div>
                             @endif
                         </td>
                         <td style="text-align:center;">
