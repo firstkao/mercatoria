@@ -149,7 +149,7 @@ class AppServiceProvider extends ServiceProvider
                     ->with(['game.defaultStore', 'store', 'variants'])
                     ->orderByDesc('sold_count')
                     ->orderByDesc('id')
-                    ->limit(5)
+                    ->limit(9)
                     ->get()
                     ->map(fn (Product $product) => [
                         'image' => $product->image_path ? Storage::url($product->image_path) : null,

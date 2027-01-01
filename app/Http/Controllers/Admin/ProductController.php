@@ -642,10 +642,10 @@ class ProductController extends Controller
 
     private function generateCombinations($attributes): array
     {
-        $sets = $attributes->map(fn ($attr) => $attr->values->map(fn ($v) => [
+        $sets = $attributes->map(fn ($attr) => $attr->values->reverse()->map(fn ($v) => [
             'id' => $v->id,
             'value' => $v->value,
-        ])->all())->all();
+        ])->values()->all())->all();
 
         $result = [[]];
         foreach ($sets as $set) {
