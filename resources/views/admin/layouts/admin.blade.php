@@ -684,6 +684,8 @@
             if (!form || form.tagName !== 'FORM') return;
             var btn = form.querySelector('button[type="submit"], input[type="submit"]');
             if (!btn || btn.disabled) return;
+            // Jangan disable kalau form tidak valid (HTML5 validation) — biar user bisa perbaiki.
+            if (typeof form.checkValidity === 'function' && !form.checkValidity()) return;
             btn.disabled = true;
             btn.setAttribute('aria-busy', 'true');
             var origText = btn.textContent.trim();
@@ -695,7 +697,7 @@
                     btn.removeAttribute('aria-busy');
                     btn.textContent = btn.dataset.origText || origText;
                 }
-            }, 10000);
+            }, 3000);
         });
     </script>
 </body>

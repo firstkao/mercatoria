@@ -83,7 +83,7 @@
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
                             <div>
                                 <label for="field-name" style="display:block; font-size:12px; font-weight:500; color:var(--color-neutral-muted); margin-bottom:6px;">Nama Produk <span style="color:#9E2B25;">*</span></label>
-                                <input type="text" name="name" id="field-name" value="{{ old('name', $product->name === 'Draft tanpa judul' ? '' : $product->name) }}"
+                                <input type="text" name="name" id="field-name" value="{{ old('name', $product->name === 'Draft tanpa judul' ? '' : $product->name) }}" required
                                        style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                 @error('name')<p style="margin:4px 0 0; font-size:12px; color:#9E2B25;">{{ $message }}</p>@enderror
                             </div>
@@ -96,7 +96,7 @@
                             </div>
                             <div>
                                 <label for="field-game" style="display:block; font-size:12px; font-weight:500; color:var(--color-neutral-muted); margin-bottom:6px;">Game <span style="color:#9E2B25;">*</span></label>
-                                <select name="game_id" id="field-game" style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
+                                <select name="game_id" id="field-game" required style="width:100%; border:1px solid #ddd; border-radius:8px; padding:8px 12px; font-size:14px; box-sizing:border-box;">
                                     {{-- Placeholder wajib: tanpa ini browser memilih item pertama seolah sudah terpilih. --}}
                                     <option value="" @selected(! old('game_id', $product->game_id))>— silahkan pilih —</option>
                                     @foreach ($games as $game)
