@@ -100,7 +100,7 @@ class ProductFormRequest extends FormRequest
                 'merch_category_id' => ['nullable', 'exists:merch_categories,id'],
                 // Nama wajib hanya saat diterbitkan; draft boleh tanpa nama (seperti auto-draft WooCommerce).
                 'name' => ['nullable', Rule::requiredIf(fn () => $this->wantsPublished()), 'string', 'max:150'],
-                'sku' => ['required', 'string', 'max:64', $sku],
+                'sku' => ['required', 'string', 'max:100', $sku],
                 // Slug: JS form selalu mengisi (auto dari nama); controller mengisi otomatis bila kosong
                 // (auto-draft WooCommerce). Unik dicek di sini untuk slug manual.
                 'slug' => $this->boolean('slug_auto') ? ['nullable', 'string', 'max:170'] : ['nullable', 'string', 'max:170', $slug],
@@ -127,7 +127,7 @@ class ProductFormRequest extends FormRequest
                 'tags' => ['nullable', 'array'],
                 'tags.*' => ['integer', 'exists:tags,id'],
                 'variants' => ['nullable', 'array'],
-                'variants.*.sku' => ['nullable', 'string', 'max:64'],
+                'variants.*.sku' => ['nullable', 'string', 'max:100'],
                 // Harga varian: boleh kosong saat draft (hasil generate), tapi 0 tidak pernah valid.
                 'variants.*.price_rmb' => ['nullable', 'numeric', 'gt:0'],
                 'variants.*.weight_gram' => ['nullable', 'integer', 'min:1'],
@@ -150,7 +150,7 @@ class ProductFormRequest extends FormRequest
 
             return [
                 'name' => ['required', 'string', 'max:150'],
-                'sku' => ['nullable', 'string', 'max:64', $sku],
+                'sku' => ['nullable', 'string', 'max:100', $sku],
                 'price_rmb' => ['required', 'numeric', 'min:0'],
                 'weight_gram' => ['nullable', 'integer', 'min:1'],
                 'availability' => ['required', 'in:tersedia,kosong'],

@@ -41,7 +41,7 @@
         <div class="flex flex-wrap items-end gap-4">
             <div>
                 <label class="mb-1.5 block text-[12px] font-medium text-[#757575]">Periode</label>
-                <select name="period" class="h-10 rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
+                <select name="period" required class="h-10 rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     @foreach ([['all', 'Semua'], ['1', 'Hari ini'], ['3', '3 hari terakhir'], ['7', '7 hari terakhir']] as [$val, $label])
                         <option value="{{ $val }}" @selected(($filters['period'] ?? 'all') === $val)>{{ $label }}</option>
                     @endforeach
@@ -49,7 +49,7 @@
             </div>
             <div>
                 <label class="mb-1.5 block text-[12px] font-medium text-[#757575]">Status</label>
-                <select name="status" class="h-10 rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
+                <select name="status" required class="h-10 rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
                     @foreach ([['all', 'Semua'], ['abandoned', 'Ditinggalkan'], ['followed_up', 'Sudah follow-up']] as [$val, $label])
                         <option value="{{ $val }}" @selected(($filters['status'] ?? 'all') === $val)>{{ $label }}</option>
                     @endforeach
@@ -57,7 +57,7 @@
             </div>
             <div class="min-w-[200px] flex-1">
                 <label class="mb-1.5 block text-[12px] font-medium text-[#757575]">Cari</label>
-                <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Nama / email pengguna"
+                <input type="text" name="q" required value="{{ $filters['q'] ?? '' }}" placeholder="Nama / email pengguna"
                        class="h-10 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm text-[#26222f] outline-none focus:border-[#26222f] focus:ring-1 focus:ring-[#26222f]">
             </div>
             <button type="submit"

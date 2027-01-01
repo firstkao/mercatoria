@@ -38,7 +38,7 @@ class VariantFormRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:150'],
-            'sku' => ['nullable', 'string', 'max:64', $sku],
+            'sku' => ['nullable', 'string', 'max:100', $sku],
             'price_rmb' => ['required', 'numeric', 'gt:0'],
             // Nominal diskon varian dalam RMB; tanggalnya mengikuti produk induk.
             'discount_amount' => ['nullable', 'numeric', 'min:0'],

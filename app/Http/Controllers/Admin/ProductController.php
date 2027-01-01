@@ -343,10 +343,10 @@ class ProductController extends Controller
         $request->validate([
             'attributes' => ['present', 'array'],
             'attributes.*.id' => ['nullable', 'integer'],
-            'attributes.*.name' => ['nullable', 'string', 'max:150'],
+            'attributes.*.name' => ['nullable', 'string', 'max:50'],
             'attributes.*.values' => ['nullable', 'array'],
             'attributes.*.values.*.id' => ['nullable', 'integer'],
-            'attributes.*.values.*.value' => ['nullable', 'string', 'max:255'],
+            'attributes.*.values.*.value' => ['nullable', 'string', 'max:50'],
             'attributes.*.values.*.modifier' => ['nullable', 'integer', 'between:0,99'],
         ]);
 

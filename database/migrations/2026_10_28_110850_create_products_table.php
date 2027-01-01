@@ -21,7 +21,7 @@ return new class extends Migration
 
             // ── Product info ──
             $table->string('name', 150);
-            $table->string('sku', 64)->unique();
+            $table->string('sku', 100)->unique();
             $table->string('slug', 170)->nullable()->unique();
             $table->decimal('price_rmb', 10, 2);
             $table->integer('weight_gram')->nullable();

@@ -44,10 +44,10 @@
                     <div id="pe-banner"></div>
                     <div style="display:flex; gap:16px; flex-wrap:wrap; margin-top:14px;">
                         <label class="pe-date-wrap"><span>Mulai</span>
-                            <input type="date" id="pe-start" class="pe-date-input">
+                            <input type="date" id="pe-start" required class="pe-date-input">
                         </label>
                         <label class="pe-date-wrap"><span>Selesai</span>
-                            <input type="date" id="pe-end" class="pe-date-input">
+                            <input type="date" id="pe-end" required class="pe-date-input">
                         </label>
                     </div>
                 </div>
@@ -62,11 +62,11 @@
                 <div style="padding:20px; display:flex; gap:16px; flex-wrap:wrap;">
                     <div>
                         <label for="pe-bonus-nominal" class="pe-field-label">Bonus maksimal (¥)</label>
-                        <input type="number" id="pe-bonus-nominal" min="0" max="9999999" step="1" placeholder="cth: 1340" class="pe-num-input">
+                        <input type="number" id="pe-bonus-nominal" required min="0" max="9999999" step="1" placeholder="cth: 1340" class="pe-num-input">
                     </div>
                     <div>
                         <label for="pe-bonus-items" class="pe-field-label">Maks item bonus</label>
-                        <input type="number" id="pe-bonus-items" min="0" max="99" step="1" placeholder="cth: 5" class="pe-num-input">
+                        <input type="number" id="pe-bonus-items" required min="0" max="99" step="1" placeholder="cth: 5" class="pe-num-input">
                     </div>
                 </div>
             </div>
@@ -95,7 +95,7 @@
                 <div style="padding:20px; display:flex; gap:20px; flex-wrap:wrap; align-items:center;">
                     <div>
                         <label for="field-status" class="pe-field-label">Status</label>
-                        <select name="status" id="field-status" style="height:38px; border:1px solid #ddd; border-radius:8px; padding:0 12px; font-size:14px; color:#26222f; background:#fff;">
+                        <select name="status" required id="field-status" style="height:38px; border:1px solid #ddd; border-radius:8px; padding:0 12px; font-size:14px; color:#26222f; background:#fff;">
                             <option value="draft" @selected(old('status', $preorderPage?->status ?? 'draft') === 'draft') >Draf</option>
                             <option value="publish" @selected(old('status', $preorderPage?->status ?? 'draft') === 'publish') >Terbit</option>
                         </select>

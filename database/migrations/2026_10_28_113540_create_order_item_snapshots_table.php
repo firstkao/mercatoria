@@ -18,9 +18,9 @@ return new class extends Migration
             $table->string('split_role', 16)->nullable();
             $table->unsignedSmallInteger('split_batch_no')->nullable();
             $table->string('product_name', 150);
-            $table->string('product_sku', 64);
+            $table->string('product_sku', 100);
             $table->string('variant_name', 150)->nullable();
-            $table->string('variant_sku', 64)->nullable();
+            $table->string('variant_sku', 100)->nullable();
             $table->decimal('base_price', 14, 2);
             $table->decimal('discount_amount', 14, 2)->default(0);
             $table->decimal('final_price', 14, 2);
