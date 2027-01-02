@@ -148,3 +148,9 @@ Dua PDF Dompdf (A4/A5) satu dunia desain comp Official Receipt — **bukan** dun
 - Row hover di semua tabel data.
 - Accent satu per tampilan; status hijau/merah/kuning fungsional.
 - Jangan serif Fraunces di admin, jangan gradient biru-ungu, jangan shadow tebal, jangan glassmorphism.
+
+## Catatan Terbaru (v4.20)
+- Panjang SKU induk & varian dinaikkan dari 64 → 100 karakter
+- Validasi attribute name/value diupdate max 50 karakter
+- Required fields ditambahkan ke form-produk, cart-abandonments, preorder, stores
+- Footer popular products dinaikkan dari 5 → 9 item

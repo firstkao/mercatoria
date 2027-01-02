@@ -120,3 +120,9 @@ Map: resources/views/admin/layouts/admin.blade.php
 Map: DESIGN-ADMIN.md
 Map: resources/views/layouts/app.blade.php
 Full: .impeccable/design-full.md (read a section when you need its detail)
+
+## Catatan Terbaru (v4.20)
+- Panjang SKU induk & varian dinaikkan dari 64 → 100 karakter (support SKU Mandarin panjang + slug atribut)
+- Validasi attribute name/value diupdate max 50 karakter
+- Required fields ditambahkan ke form-produk, cart-abandonments, preorder, stores, dan form admin lainnya
+- Panjang footer popular products dinaikkan dari 5 → 9 item

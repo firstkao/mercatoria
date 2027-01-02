@@ -65,3 +65,10 @@ Setiap prinsen divalidasi detector `impeccable` tanpa regression (hanya warning 
 ## Lisensi
 
 Hak cipta dilindungi. Dilarang menyalin atau mendistribusikan tanpa izin tertulis dari pemilik.
+
+## Catatan Pembaruan v4.20
+- Panjang SKU induk & varian dinaikkan dari 64 → 100 karakter
+- Validasi attribute name/value diupdate max 50 karakter
+- Required fields ditambahkan ke form-produk, cart-abandonments, preorder, stores, dan form admin lainnya
+- Panjang footer popular products dinaikkan dari 5 → 9 item
+- Admin: spinner timeout dikurangi 10s → 3s, don't disable submit jika form invalid
